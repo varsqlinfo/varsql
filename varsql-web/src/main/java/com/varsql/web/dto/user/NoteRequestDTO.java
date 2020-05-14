@@ -15,8 +15,8 @@ import lombok.Setter;
  * 
 *-----------------------------------------------------------------------------
 * @PROJECT	: varsql
-* @NAME		: MemoInfo.java
-* @DESC		: 메모 정보. 
+* @NAME		: NoteRequestDTO.java
+* @DESC		: 쪽지 정보. 
 * @AUTHOR	: ytkim
 *-----------------------------------------------------------------------------
   DATE			AUTHOR			DESCRIPTION

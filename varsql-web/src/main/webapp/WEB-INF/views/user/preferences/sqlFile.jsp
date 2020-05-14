@@ -66,7 +66,7 @@
 							</thead>
 							<tbody class="dataTableContent">
 								<tr v-for="(item,index) in gridData" class="gradeA" :class="(index%2==0?'add':'even')">
-									<td><input type="checkbox" :value="item.SQL_ID" v-model="selectItem"></td>
+									<td><input type="checkbox" :value="item.sqlId" v-model="selectItem"></td>
 									<td><a href="javascript:;" @click="detail(item)">{{item.GUERY_TITLE}}</a></td>
 									<td class="center">{{item.VNAME}}</td>
 									<td class="center">{{item.CHAR_REG_DT}}</td>
@@ -145,7 +145,7 @@ VarsqlAPP.vueServiceBean({
 				this.selectItem = [];
 				
 				for(var i =0 ;i <this.gridData.length; i++){
-					this.selectItem.push(this.gridData[i].SQL_ID)
+					this.selectItem.push(this.gridData[i].sqlId)
 				}
 			}
 		}
@@ -176,7 +176,7 @@ VarsqlAPP.vueServiceBean({
 				url : {type:VARSQL.uri.user, url:'/preferences/sqlFile/detail'}
 				,loadSelector : '#main-content'
 				,data : {
-					sqlid : item.SQL_ID
+					sqlId : item.sqlId
 				}
 				,success:function (resData){
 					_this.detailItem = resData.item;
