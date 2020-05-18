@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<var-ddl>
+	<!-- 테이블 생성-->
+	<ddl id="tableScript"><![CDATA[
+	
+	]]></ddl>
+	
+	<!-- view 생성-->
+	<ddl id="viewScript"><![CDATA[
+	
+	]]></ddl>
+	
+	<!-- function 생성-->
+	<ddl id="functionScript"><![CDATA[
+		CREATE FUNCTION {{OBJECT_NAME}} ({{ARGUMENTS}}) RETURN {{RETURN_TYPE}}
+		AS LANGUAGE {{LANG}}
+		NAME {{SOURCE}};
+	]]></ddl>
+	
+	<!-- procedure 생성-->
+	<ddl id="procedureScript"><![CDATA[
+		CREATE PROCEDURE {{OBJECT_NAME}} ({{ARGUMENTS}}) RETURN {{RETURN_TYPE}}
+		AS LANGUAGE {{LANG}}
+		NAME {{SOURCE}};
+	]]></ddl>
+	
+	<!-- trigger 생성-->
+	<ddl id="triggerScript"><![CDATA[
+		/* DROP TRIGGER ; */ 
+		CREATE OR REPLACE 
+	]]></ddl>
+	
+	<!-- index 생성-->
+	<ddl id="indexScript"><![CDATA[
+		
+	]]></ddl>
+	
+	<!-- sequence 생성-->
+	<ddl id="sequenceScript"><![CDATA[
+{{#equals true ddlOption.addDropClause}}/* DROP SERIAL {{OBJECT_NAME}}; */
+{{/equals}}
+
+CREATE SERIAL {{OBJECT_NAME}}
+START WITH 0
+INCREMENT BY {{INCREMENT_BY}}
+MINVALUE {{MIN_VALUE}}
+MAXVALUE {{MAX_VALUE}}
+CACHE {{CACHED}}
+	]]></ddl>
+</var-ddl>

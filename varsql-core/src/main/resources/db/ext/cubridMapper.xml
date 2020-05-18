@@ -141,17 +141,61 @@
 	</select>
 	
 	<select id="functionMeta" parameterType="databaseParamInfo" resultType="objectInfo">
-		select func.sp_name AS "OBJECT_NAME" 
-			,func.lang as "OBJECT_TYPE"
-			, func.arg_count AS "ARGUMENT_NAME"
-			, func.target as "DATA_TYPE"
-			,'' as "CHAR_LENGTH"
-			,'' as "COLUMN_SIZE"
-			,'' as "DECIMAL_DIGITS"
-			,comment as "COMMENT"
-			,return_type as "IN_OUT"
+		SELECT dsp.sp_name as "OBJECT_NAME",
+			dsp.sp_type as "TYPE",
+			dsp.return_type as "RETURN_TYPE",
+			dsp.arg_count,
+			dsp.lang as "LANG",
+			dsp.target as "SOURCE",
+			dspa.data_type AS "DATA_TYPE",
+			dspa.mode as "IN_OUT",
+			dsp.COMMENT as "COMMENT"
+		FROM db_stored_procedure dsp LEFT JOIN db_stored_procedure_args dspa
+		ON dsp.sp_name = dspa.sp_name
+		WHERE 1=1
+		AND sp_type = 'FUNCTION'
+		<if test="custom != null and custom.objectNameList != null">
+			and 
+			<foreach item="item" index="index" collection="custom.objectNameList" open="(" close=")" separator="or">
+				dsp.sp_name in (${item}) 
+			</foreach>
+		</if>
+		ORDER BY  dspa.sp_name , dspa.index_of
+	</select>
+	
+	
+	<!-- procedure list -->
+	<select id="procedureList" parameterType="databaseParamInfo" resultType="objectInfo">
+		select func.sp_name AS "NAME" 
+			,func.sp_type as "TYPE"
+			, func.comment AS "REMARKS"
+			, '' as "CREATED"
+			, '' as "STATUS"
 		FROM db_stored_procedure   func
-		WHERE sp_type = 'FUNCTION'
+		WHERE sp_type = 'PROCEDURE'
+	</select>
+	
+	<select id="procedureMeta" parameterType="databaseParamInfo" resultType="objectInfo">
+		SELECT dsp.sp_name as "OBJECT_NAME",
+			dsp.sp_type as "TYPE",
+			dsp.return_type as "RETURN_TYPE",
+			dsp.arg_count,
+			dsp.lang as "LANG",
+			dsp.target as "SOURCE",
+			dspa.data_type AS "DATA_TYPE",
+			dspa.mode as "IN_OUT",
+			dsp.COMMENT as "COMMENT"
+		FROM db_stored_procedure dsp LEFT JOIN db_stored_procedure_args dspa
+		ON dsp.sp_name = dspa.sp_name
+		WHERE 1=1
+		AND sp_type = 'PROCEDURE'
+		<if test="custom != null and custom.objectNameList != null">
+			and 
+			<foreach item="item" index="index" collection="custom.objectNameList" open="(" close=")" separator="or">
+				dsp.sp_name in (${item}) 
+			</foreach>
+		</if>
+		ORDER BY  dspa.sp_name , dspa.index_of
 	</select>
 	
 	<!-- index list -->
@@ -258,77 +302,133 @@
 	
 	<!-- sequence list -->
 	<select id="sequenceList" parameterType="databaseParamInfo" resultType="objectInfo">
-		select 
-			SEQUENCE_NAME as  "NAME",
-			INCREMENT as  "increment",
-			CURRENT_VALUE as "current_value"
-		from information_schema.SEQUENCES seq
-		WHERE seq.SEQUENCE_SCHEMA = #{schema}
+		SELECT 
+			NAME as  "NAME",
+			owner,
+			current_val as "current_value",
+			increment_val as  "increment",
+			max_val,
+			min_val,
+			cyclic,
+			started,
+			class_name,
+			att_name,
+			cached_num,
+			COMMENT
+		FROM db_serial
 	</select> 
 	
 	<!-- 
 		시퀸스 목록 보기.
 	 -->
 	<select id="sequenceMetadata" parameterType="databaseParamInfo" resultMap="sequenceInfoMap">
-		select 
-			SEQUENCE_NAME as "OBJECT_NAME"
-			,'' as CREATED
-			,MIN_VALUE as "MIN_VALUE"
-			,INCREMENT as "INCREMENT_BY"
-			,CURRENT_VALUE as "LAST_NUMBER"
-		from information_schema.SEQUENCES seq
-		WHERE seq.SEQUENCE_SCHEMA = #{schema}
+		SELECT 
+			name as  "OBJECT_NAME",
+			owner,
+			current_val as "LAST_NUMBER",
+			increment_val as  "INCREMENT_BY",
+			max_val as "MAX_VALUE",
+			min_val as "MIN_VALUE",
+			comment AS "COMMENT",
+			cached_num as "CACHED"
+		FROM db_serial seq
 		<if test="custom != null and custom.objectNameList != null">
 			<foreach item="item" index="index" collection="custom.objectNameList" open="and (" close=")" separator="or">
-				seq.SEQUENCE_NAME in (${item})
+				seq.NAME in (${item})
 			</foreach>
 		</if>
-		order by SEQUENCE_NAME
+		order by NAME
 	</select>    
 	
 	<!-- 
 		시퀸스 script
 	 -->
 	<select id="sequenceScript" parameterType="databaseParamInfo" resultType="hashmap">
-		select 
-			SEQUENCE_NAME as "OBJECT_NAME"
-			,'' as CREATED
-			,MIN_VALUE as "MIN_VALUE"
-			,INCREMENT as "INCREMENT_BY"
-			,CURRENT_VALUE as "LAST_NUMBER"
-		from information_schema.SEQUENCES seq
-		WHERE seq.SEQUENCE_SCHEMA = #{schema}
-		and seq.SEQUENCE_NAME = #{objectName}
+		SELECT 
+			NAME as  "OBJECT_NAME",
+			owner,
+			current_val as "LAST_NUMBER",
+			increment_val as  "INCREMENT_BY",
+			max_val as "MAX_VALUE",
+			min_val as "MIN_VALUE",
+			COMMENT AS "COMMENT",
+			cached_num as "CACHED"
+		FROM db_serial seq
+		and seq.NAME = #{objectName}
 	</select>    
 	
 	<!-- 
 	 view script 생성  create 문	
 	 -->
+	<select id="tableScript" resultType="string" parameterType="databaseParamInfo">
+		SHOW CREATE TABLE ${objectName}
+	</select>
+	
+	<!-- 
+	 view script 생성  create 문	
+	 -->
 	<select id="viewScript" resultType="string" parameterType="databaseParamInfo">
-		select VIEW_DEFINITION
-		from information_schema.views
-		WHERE TABLE_SCHEMA = #{schema}
-		and TABLE_NAME =#{objectName}
+		SHOW CREATE VIEW ${objectName}
 	</select>
 
 	<!-- 
 		create index  Script 
 	 -->
 	<select id="indexScript" resultType="string" parameterType="databaseParamInfo">
-		select 
-			SQL
-		from information_schema.INDEXES
-		WHERE TABLE_SCHEMA = #{schema}
-		and INDEX_NAME =#{objectName}
-		and ORDINAL_POSITION = 1
+		SELECT 
+			a.class_name AS "TABLE_NAME",
+			a.index_name AS "INDEX_NAME",
+			b.key_attr_name AS "COLUMN_NAME",
+			b.key_order AS "COLUMN_POSITION",
+			b.key_prefix_length AS column_length,
+			CASE WHEN a.is_primary_key =  'YES' THEN 'PK'
+	         WHEN a.is_foreign_key = 'YES' THEN 'FK'
+	         WHEN a.is_unique = 'YES' then 'UQ'
+	        ELSE ' ' END as "INDEX_TYPE",
+			(CASE WHEN  a.is_reverse = 'NO'  then 'ASC' ELSE 'DESC' END)  as "ASC_OR_DESC",
+			'' as "STATUS"
+		FROM 
+			db_index a 
+			left join db_index_key b on  a.index_name = b.index_name
+		WHERE 1=1
+		    AND a.index_name = #{objectName}
+		ORDER BY a.class_name,  a.index_name , b.key_order
 	</select>
 	
 	<!-- create function script -->
 	<select id="functionScript" resultType="string" parameterType="databaseParamInfo">
-		select SOURCE
-		from information_schema.FUNCTION_ALIASES func
-		WHERE func.ALIAS_SCHEMA = 'PUBLIC'
-		and func.ALIAS_NAME = #{objectName}
+		SELECT dsp.sp_name as "OBJECT_NAME",
+			dsp.sp_type as "TYPE",
+			dsp.return_type as "RETURN_TYPE",
+			dsp.arg_count,
+			dsp.lang as "LANG",
+			dsp.target as "SOURCE",
+			dspa.data_type AS "DATA_TYPE",
+			dspa.mode as "IN_OUT",
+			dsp.COMMENT as "COMMENT"
+		FROM db_stored_procedure dsp LEFT JOIN db_stored_procedure_args dspa
+		ON dsp.sp_name = dspa.sp_name
+		WHERE 1=1
+		AND sp_type = 'FUNCTION'
+		where sp_name= #{objectName}
+	</select>
+	
+	<!-- create procedure script -->
+	<select id="procedureScript" resultType="string" parameterType="databaseParamInfo">
+		SELECT dsp.sp_name as "OBJECT_NAME",
+			dsp.sp_type as "TYPE",
+			dsp.return_type as "RETURN_TYPE",
+			dsp.arg_count,
+			dsp.lang as "LANG",
+			dsp.target as "SOURCE",
+			dspa.data_type AS "DATA_TYPE",
+			dspa.mode as "IN_OUT",
+			dsp.COMMENT as "COMMENT"
+		FROM db_stored_procedure dsp LEFT JOIN db_stored_procedure_args dspa
+		ON dsp.sp_name = dspa.sp_name
+		WHERE 1=1
+		AND sp_type = 'PROCEDURE'
+		where sp_name= #{objectName}
 	</select>
 
 </mapper>
