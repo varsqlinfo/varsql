@@ -38,7 +38,9 @@ import com.varsql.core.sql.builder.SqlSourceBuilder;
 import com.varsql.core.sql.builder.SqlSourceResultVO;
 import com.varsql.core.sql.builder.VarsqlStatementType;
 import com.varsql.core.sql.format.VarsqlFormatterUtil;
-import com.varsql.core.sql.util.SQLUtil;
+import com.varsql.core.sql.mapping.ParameterMapping;
+import com.varsql.core.sql.util.SqlParamUtils;
+import com.varsql.core.sql.util.SqlUtils;
 import com.varsql.web.app.database.beans.SqlGridDownloadInfo;
 import com.varsql.web.app.database.beans.SqlLogInfo;
 import com.varsql.web.app.database.beans.SqlParamInfo;
@@ -224,7 +226,7 @@ public class SQLServiceImpl{
 		}finally{
 			if(conn !=null){
 				conn.setAutoCommit(true);
-				SQLUtil.close(conn);
+				SqlUtils.close(conn);
 			}
 		}
 
@@ -275,11 +277,25 @@ public class SQLServiceImpl{
 		}else{
 			PreparedStatement pstmt = conn.prepareStatement(tmpSqlSource.getQuery());
 
-			List param= tmpSqlSource.getParam();
-
-			if(param != null){
-				for(int i =0 ;i < param.size() ;i++){
-					pstmt.setObject(i+1, param.get(i));
+			List<ParameterMapping> paramList= tmpSqlSource.getParamList();
+			
+			if(paramList != null){
+				Map orginParamMap = tmpSqlSource.getOrginSqlParam();
+				
+				for(int i =0 ;i < paramList.size() ;i++){
+					ParameterMapping param = paramList.get(i);
+					Object objVal;
+					if(param.isFunction()) {
+						objVal = SqlParamUtils.functionValue(param, orginParamMap); 
+					}else {
+						objVal = orginParamMap.get(param.getProperty());
+					}
+					
+					if(param.getJdbcType()==null) {
+						pstmt.setObject(i, objVal);
+					}else {
+						param.getJdbcType().setParameter(pstmt, i, objVal);
+					}
 				}
 			}
 
@@ -353,7 +369,7 @@ public class SQLServiceImpl{
 	    	logger.error(getClass().getName()+" sqlData", e);
 	    	throw new SQLException(e);
 		} finally {
-	    	SQLUtil.close(stmt, rs);
+	    	SqlUtils.close(stmt, rs);
 	    }
 	}
 
@@ -407,7 +423,7 @@ public class SQLServiceImpl{
 		} catch (SQLException e) {
 			logger.error(getClass().getName()+" dataExport ", e);
 		}finally{
-			SQLUtil.close(conn);
+			SqlUtils.close(conn);
 		}
 
 		String exportFileName = paramMap.getString("fileName", tmpName);

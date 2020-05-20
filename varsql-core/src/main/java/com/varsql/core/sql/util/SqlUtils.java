@@ -16,7 +16,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-public class SQLUtil {
+public class SqlUtils {
 	public static void close(ResultSet rs) {
 		close(null, null, rs);
 	}
