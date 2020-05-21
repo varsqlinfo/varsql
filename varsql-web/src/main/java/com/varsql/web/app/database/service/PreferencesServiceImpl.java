@@ -1,4 +1,6 @@
 package com.varsql.web.app.database.service;
+import java.util.Optional;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -40,7 +42,7 @@ public class PreferencesServiceImpl{
 		return selectPreferencesInfo(preferencesInfo, false);
 	}
 	public String selectPreferencesInfo(PreferencesRequestDTO preferencesInfo ,boolean flag) {
-		UserDBPreferencesEntity item = userDBPreferencesEntityRepository.findOne(UserDBPreferencesSpec.findPrefVal(preferencesInfo)).get(); 
+		UserDBPreferencesEntity item = userDBPreferencesEntityRepository.findOne(UserDBPreferencesSpec.findPrefVal(preferencesInfo)).orElse(null);
 		return  item==null ? (flag ? "{}" : null) : (item.getPrefVal() ==null? "{}" :item.getPrefVal()) ;
 	}
 	
@@ -55,15 +57,17 @@ public class PreferencesServiceImpl{
 	 * @return
 	 */
 	public ResponseResult savePreferencesInfo(PreferencesRequestDTO preferencesInfo) {
-		UserDBPreferencesEntity item = userDBPreferencesEntityRepository.findOne(UserDBPreferencesSpec.findPrefVal(preferencesInfo)).get(); 
+		Optional<UserDBPreferencesEntity> item = userDBPreferencesEntityRepository.findOne(UserDBPreferencesSpec.findPrefVal(preferencesInfo)); 
 		
+		UserDBPreferencesEntity userDBPreferencesEntity = null; 
 		if(item==null) {
-			item = preferencesInfo.toEntity();
+			userDBPreferencesEntity = preferencesInfo.toEntity();
 		}else {
-			item.setPrefVal(preferencesInfo.getPrefVal());
+			userDBPreferencesEntity = item.get();
+			userDBPreferencesEntity.setPrefVal(preferencesInfo.getPrefVal());
 		}
 		
-		userDBPreferencesEntityRepository.save(item);
+		userDBPreferencesEntityRepository.save(userDBPreferencesEntity);
 		
 		return VarsqlUtils.getResponseResultItemOne(1); 
 	}

@@ -1,5 +1,8 @@
 package com.varsql.web.model.entity.db;
 
+import java.sql.Timestamp;
+import java.time.LocalDateTime;
+
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
@@ -14,8 +17,8 @@ import lombok.NoArgsConstructor;
 @Getter
 @NoArgsConstructor
 @Entity
-@Table(name = DBConnHist._TB_NAME)
-public class DBConnHist{
+@Table(name = DBConnHistEntity._TB_NAME)
+public class DBConnHistEntity{
 	public final static String _TB_NAME="VTDATABASE_CONN_HIST";
 	
 	@Id
@@ -30,13 +33,13 @@ public class DBConnHist{
 	private String viewid;
 
 	@Column(name ="CONN_TIME")
-	private String connTime;
+	private Timestamp connTime;
 
 	@Column(name ="REQ_URL")
 	private String reqUrl;
 
 	@Builder
-	public DBConnHist(String vconnid, String viewid, String connTime, String reqUrl) {
+	public DBConnHistEntity(String vconnid, String viewid, Timestamp connTime, String reqUrl) {
 		this.vconnid = vconnid;
 		this.viewid = viewid;
 		this.connTime = connTime;
