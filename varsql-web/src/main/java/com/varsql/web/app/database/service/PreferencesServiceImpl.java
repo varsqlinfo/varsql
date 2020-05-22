@@ -1,6 +1,4 @@
 package com.varsql.web.app.database.service;
-import java.util.Optional;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -57,13 +55,11 @@ public class PreferencesServiceImpl{
 	 * @return
 	 */
 	public ResponseResult savePreferencesInfo(PreferencesRequestDTO preferencesInfo) {
-		Optional<UserDBPreferencesEntity> item = userDBPreferencesEntityRepository.findOne(UserDBPreferencesSpec.findPrefVal(preferencesInfo)); 
+		UserDBPreferencesEntity userDBPreferencesEntity = userDBPreferencesEntityRepository.findOne(UserDBPreferencesSpec.findPrefVal(preferencesInfo)).orElse(null);
 		
-		UserDBPreferencesEntity userDBPreferencesEntity = null; 
-		if(item==null) {
+		if(userDBPreferencesEntity==null) {
 			userDBPreferencesEntity = preferencesInfo.toEntity();
 		}else {
-			userDBPreferencesEntity = item.get();
 			userDBPreferencesEntity.setPrefVal(preferencesInfo.getPrefVal());
 		}
 		

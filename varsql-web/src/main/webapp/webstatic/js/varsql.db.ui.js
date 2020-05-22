@@ -418,7 +418,7 @@ _ui.headerMenu ={
 							_self.exportInfo(menu_mode3);
 							break;
 						case 'setting':	//설정.
-							_self.openPreferences('설정',VARSQL.getContextPathUrl('/database/preferences/main.vsql?conuid='+_g_options.param.conuid));
+							_self.openPreferences('설정',VARSQL.getContextPathUrl('/database/preferences/main?conuid='+_g_options.param.conuid));
 							break;
 						case 'show':	//추가 항목 보기.
 							
@@ -474,7 +474,7 @@ _ui.headerMenu ={
 								conuid : _g_options.param.conuid
 							}
 							VARSQL.req.ajax({      
-								url:{type:VARSQL.uri.database, url:'/dbInfo.vsql'}
+								url:{type:VARSQL.uri.database, url:'/dbInfo'}
 								,data: param
 								,success:function (resData){
 									var list = resData.items; 
@@ -664,7 +664,7 @@ _ui.preferences= {
 			,prefVal : JSON.stringify(prefInfo)
 		}
 		VARSQL.req.ajax({
-			url:{type:VARSQL.uri.database, url:'/preferences/save.vsql'}
+			url:{type:VARSQL.uri.database, url:'/preferences/save'}
 			,data: param
 			,success:function (resData){
 
@@ -2794,15 +2794,15 @@ _ui.SQL = {
 	,deleteEditorInfo : function (item){
 		this.sqlFileTabObj.removeItem(item);
 		
-		if(this.allTabSqlEditorObj[item.SQL_ID]){
-			if(this.allTabSqlEditorObj[item.SQL_ID].editor){
-				this.allTabSqlEditorObj[item.SQL_ID].editor.toTextArea();
+		if(this.allTabSqlEditorObj[item.sqlId]){
+			if(this.allTabSqlEditorObj[item.sqlId].editor){
+				this.allTabSqlEditorObj[item.sqlId].editor.toTextArea();
 			}
 			
-			$('.sql-editor-item[data-editor-id="'+item.SQL_ID+'"]').remove();
-			$('.sql-parameter-area[data-parameter-id="'+item.SQL_ID+'"]').remove();
+			$('.sql-editor-item[data-editor-id="'+item.sqlId+'"]').remove();
+			$('.sql-parameter-area[data-parameter-id="'+item.sqlId+'"]').remove();
 			
-			delete this.allTabSqlEditorObj[item.SQL_ID];
+			delete this.allTabSqlEditorObj[item.sqlId];
 		}
 		_ui.sqlDataArea.removeDataGridEle(item);
 		if(this.sqlFileTabObj.getItemLength() < 1){
@@ -2831,7 +2831,7 @@ _ui.SQL = {
 				right :{
 					html : '<i class="fa fa-remove"></i>'
 					,click : function (item, idx){
-						var sqlId =item.SQL_ID; 
+						var sqlId =item.sqlId; 
 						
 						var editorObj= _self.allTabSqlEditorObj[sqlId];
 						item = editorObj.item;
@@ -2875,14 +2875,14 @@ _ui.SQL = {
 				}
 			}	
 			,click : function (item){
-				var sqlId =item.SQL_ID; 
+				var sqlId =item.sqlId; 
 				
 				_self.loadEditor(item);
 				
 			}
 			,itemKey :{							// item key mapping
-				title :'GUERY_TITLE'
-				,id : 'SQL_ID'
+				title :'sqlTitle'
+				,id : 'sqlId'
 			}
 		})
 	}
@@ -3523,18 +3523,18 @@ _ui.SQL = {
 			if (mode=='title'){
 				if(_self.sqlFileTabObj.isItem(item.sqlId)){
 					_self.sqlFileTabObj.updateItem({item:{
-						"SQL_ID":item.sqlId
-			    		,"GUERY_TITLE":item.sqlTitle
+						"sqlId":item.sqlId
+			    		,"sqlTitle":item.sqlTitle
 					}, enabled:false});
 				}; 
 			}else if('newfile' == mode){
-				params.prevTabId = (_self.sqlFileTabObj.getLastItem().SQL_ID ||'');
+				params.prevSqlId = (_self.sqlFileTabObj.getLastItem().sqlId ||'');
 			}
 		}
 		
 		VARSQL.req.ajax({      
 		    loadSelector : (mode=='query' ? '#sql_editor_wrapper' :'')
-		    ,url:{type:VARSQL.uri.sql, url:'/base/saveQuery'}
+		    ,url:{type:VARSQL.uri.sql, url:'/file/saveQuery'}
 		    ,data:params 
 		    ,success:function (res){
 		    	var item = res.item; 
@@ -3543,9 +3543,9 @@ _ui.SQL = {
 		    		_self.sqlFileList();
 		    		if('newfile' == mode){
 		    			var  newfileItem = {
-		    				"SQL_ID":item.sqlId
-		    				,"GUERY_TITLE":params.sqlTitle
-		    				,"QUERY_CONT": ''
+		    				"sqlId":item.sqlId
+		    				,"sqlTitle":params.sqlTitle
+		    				,"sqlCont": ''
 		    			}
 		    			_self.addTabSqlEditorInfo(newfileItem);
 		    			_self.loadEditor(newfileItem);
@@ -3555,7 +3555,7 @@ _ui.SQL = {
 					currentEditorInfo.item._isChange = false; 
 					
 					_self.sqlFileTabObj.updateItem({item:{
-						"SQL_ID":currentEditorInfo.SQL_ID
+						"sqlId":currentEditorInfo.sqlId
 					}, enabled:false});
 		    	}
 			}
@@ -3585,7 +3585,7 @@ _ui.SQL = {
 			
 			VARSQL.req.ajax({      
 				loadSelector : '#sql_editor_wrapper'
-			    ,url:{type:VARSQL.uri.sql, url:'/base/saveAllQuery'}
+			    ,url:{type:VARSQL.uri.sql, url:'/file/saveAllQuery'}
 			    ,data : params
 			    ,success:function (resData){
 			    	
@@ -3596,7 +3596,7 @@ _ui.SQL = {
 			    		editorObj.item._isChange = false; 
 			    		
 			    		_self.sqlFileTabObj.updateItem({item:{
-							"SQL_ID":sqlId
+							"sqlId":sqlId
 						}, enabled:false});
 			    	}
 				}
@@ -3674,7 +3674,7 @@ _ui.SQL = {
 		
 		VARSQL.req.ajax({
 		    loadSelector : '#sql_editor_wrapper'
-		    ,url:{type:VARSQL.uri.sql, url:'/base/sqlFileTab'}
+		    ,url:{type:VARSQL.uri.sql, url:'/file/sqlFileTab'}
 		    ,data:_g_options.param 
 		    ,success:function (res){
 		    	var items = res.items
@@ -3711,7 +3711,7 @@ _ui.SQL = {
 		
 		VARSQL.req.ajax({
 		    loadSelector : '#sql_editor_wrapper'
-		    ,url:{type:VARSQL.uri.sql, url:'/base/sqlList'}
+		    ,url:{type:VARSQL.uri.sql, url:'/file/sqlList'}
 		    ,data:params 
 		    ,success:function (res){
 		    	var items = res.items;
@@ -3722,7 +3722,7 @@ _ui.SQL = {
 		    	if(items.length > 0){
 		    		for(var i =0 ;i <len; i++){
 		    			var item = items[i];
-		    			strHtm.push('<li class="sql-flie-item-area" _idx="'+i+'"><a href="javascript:;" class="sql-flielist-item text-ellipsis" _mode="view" title="'+item.GUERY_TITLE+'">'+item.GUERY_TITLE+'</a>');
+		    			strHtm.push('<li class="sql-flie-item-area" _idx="'+i+'"><a href="javascript:;" class="sql-flielist-item text-ellipsis" _mode="view" title="'+item.sqlTitle+'">'+item.sqlTitle+'</a>');
 		    			strHtm.push('<a href="javascript:;" class="pull-right sql-flielist-item" _mode="del" title="삭제"><i class="fa fa-remove"></i></a>');
 		    			strHtm.push('<a href="javascript:;" class="pull-right sql-flielist-item" _mode="setting" title="설정" style="margin-right:5px;"><i class="fa fa-gear"></i></a></li>');
 		    		}
@@ -3740,7 +3740,7 @@ _ui.SQL = {
 		    		
 		    		var sItem =items[idx]; 
 		    		
-		    		var sqlId = sItem.SQL_ID; 
+		    		var sqlId = sItem.sqlId; 
 		    		
 		    		if(mode=='view'){
 		    			
@@ -3750,7 +3750,7 @@ _ui.SQL = {
 		    				params['sqlId'] = sqlId;
 		    				VARSQL.req.ajax({
 			    			    loadSelector : '#sql_editor_wrapper'
-			    			    ,url:{type:VARSQL.uri.sql, url:'/base/sqlFileDetailInfo'}
+			    			    ,url:{type:VARSQL.uri.sql, url:'/file/sqlFileDetailInfo'}
 			    			    ,data:params
 			    			    ,success:function (res){
 			    			    	_self.addTabSqlEditorInfo(res.item);
@@ -3760,18 +3760,18 @@ _ui.SQL = {
 		    			}
 		    		}else if(mode=='setting'){
 		    			$('#editorSqlFileId').val(sqlId);
-						$('#editorSqlFileNameText').val(sItem.GUERY_TITLE);
+						$('#editorSqlFileNameText').val(sItem.sqlTitle);
 						
 						_self.sqlFileNameDialogEle.dialog("open");
 		    		}else{
-		    			if(!confirm(VARSQL.messageFormat('varsql.0015', {itemText : sItem.GUERY_TITLE}))){
+		    			if(!confirm(VARSQL.messageFormat('varsql.0015', {itemText : sItem.sqlTitle}))){
 		    				return ; 
 		    			}
 		    			
 		    			params['sqlId'] = sqlId;
 		    			VARSQL.req.ajax({
 		    				loadSelector : '#sql_editor_wrapper'
-		    			    ,url:{type:VARSQL.uri.sql, url:'/base/delSqlSaveInfo'}
+		    			    ,url:{type:VARSQL.uri.sql, url:'/file/delSqlSaveInfo'}
 		    			    ,data:params 
 		    			    ,success:function (res){
 		    			    	itemArea.remove();
@@ -3787,7 +3787,7 @@ _ui.SQL = {
 	,loadEditor : function (sItem, viewTabSaveFlag){
 		var _self = this; 
 		
-		var sqlId = sItem.SQL_ID;
+		var sqlId = sItem.sqlId;
 		
 		sItem = (_self.allTabSqlEditorObj[sqlId] ? _self.allTabSqlEditorObj[sqlId].item : sItem);
 		var editorEle = $('.sql-editor-item[data-editor-id="'+sqlId+'"]');
@@ -3819,13 +3819,13 @@ _ui.SQL = {
 			var lastItem = _self.sqlFileTabObj.getLastItem();
 			
 			_self.sqlFileTabObj.addItem({item:{
-				SQL_ID : sqlId
-				,GUERY_TITLE : sItem.GUERY_TITLE
+				sqlId : sqlId
+				,sqlTitle : sItem.sqlTitle
 			},enabled:false});
 			
 			_self.saveSqlFile({
 				sqlId : sqlId
-				, prevTabId : (lastItem.SQL_ID ||'')
+				, prevSqlId : (lastItem.sqlId ||'')
 			},'addTab');// tab 정보 추가.
 			
 			_self.setSqlEditorBtnEnable();
@@ -3847,11 +3847,11 @@ _ui.SQL = {
 		
 		editorEle.attr('data-load-yn','Y');
 		
-		$('#ta_'+sqlId).val(sItem.QUERY_CONT);
+		$('#ta_'+sqlId).val(sItem.sqlCont);
 		
 		// tab item setting
 		try{
-			_self.addParamTemplate('init_data',$.parseJSON(sItem.SQL_PARAM));
+			_self.addParamTemplate('init_data',$.parseJSON(sItem.sqlParam));
 		}catch(e){
 			_self.addParamTemplate('init_data',{'':''});
 		}
@@ -3885,7 +3885,7 @@ _ui.SQL = {
 		});
 		
 		editor.VARSQL ={
-			SQL_ID : sqlId 
+			sqlId : sqlId 
 		};
 		
 		// 자동 저장 처리.	
@@ -3904,7 +3904,7 @@ _ui.SQL = {
 			if(currentEditorInfo.item._isChange ===false){
 				currentEditorInfo.item._isChange = true; 
 				var activeItem = _self.sqlFileTabObj.getActive();
-				_self.sqlFileTabObj.updateTitle(activeItem.item.SQL_ID ,'*' + activeItem.item.GUERY_TITLE);
+				_self.sqlFileTabObj.updateTitle(activeItem.item.sqlId ,'*' + activeItem.item.sqlTitle);
 			}
 			
 			if(_g_options.autoSave.enabled !== false){
@@ -3923,15 +3923,15 @@ _ui.SQL = {
 		}
 		
 		this.currentSqlEditorInfo = {
-			SQL_ID : item.SQL_ID
+			sqlId : item.sqlId
 			,item : item
-			,editor : this.allTabSqlEditorObj[item.SQL_ID].editor
+			,editor : this.allTabSqlEditorObj[item.sqlId].editor
 		};
 	}
 	// tab 정보 추가. 
 	,addTabSqlEditorInfo : function(item){
-		if(VARSQL.isUndefined(this.allTabSqlEditorObj[item.SQL_ID])){
-			this.allTabSqlEditorObj[item.SQL_ID] = {item : item , editor : false};
+		if(VARSQL.isUndefined(this.allTabSqlEditorObj[item.sqlId])){
+			this.allTabSqlEditorObj[item.sqlId] = {item : item , editor : false};
 		}
 	}
 	//텍스트 박스 object
@@ -4276,11 +4276,11 @@ _ui.sqlDataArea =  {
 	}
 	// init grid selector 
 	,initGridSelector : function (){
-		this.setGridSelector({SQL_ID : 'empty'});
+		this.setGridSelector({sqlId : 'empty'});
 	}
 	// add data grid element
 	,addDataGridEle : function(item){
-		var addTemplateHtml = '<div class="sql-editor-result active" data-sql-result-id="'+item.SQL_ID+'"><div class="sql-editor-result-grid on" data-grid-type="result"></div><div class="sql-editor-result-grid" data-grid-type="columnType"></div></div>';
+		var addTemplateHtml = '<div class="sql-editor-result active" data-sql-result-id="'+item.sqlId+'"><div class="sql-editor-result-grid on" data-grid-type="result"></div><div class="sql-editor-result-grid" data-grid-type="columnType"></div></div>';
 		$(this.options.dataGridSelector).append(addTemplateHtml);
 		//this.setGridSelector(item);
 	}
@@ -4304,7 +4304,7 @@ _ui.sqlDataArea =  {
 		this.currnetDataGridColumnSelector = this.getSqlResultSelector(item , 'columnType');
 		
 		$('.sql-editor-result[data-sql-result-id].active').removeClass('active');
-		$('.sql-editor-result[data-sql-result-id="'+item.SQL_ID+'"]').addClass('active');
+		$('.sql-editor-result[data-sql-result-id="'+item.sqlId+'"]').addClass('active');
 		
 		this.resize(this.resizeDimension);
 	}
@@ -4314,7 +4314,7 @@ _ui.sqlDataArea =  {
 		if(item =='active'){
 			sqlResultSelector = '.sql-editor-result[data-sql-result-id].active';
 		}else{
-			sqlResultSelector = '.sql-editor-result[data-sql-result-id="'+item.SQL_ID+'"]';
+			sqlResultSelector = '.sql-editor-result[data-sql-result-id="'+item.sqlId+'"]';
 		}
 		
 		if(type){

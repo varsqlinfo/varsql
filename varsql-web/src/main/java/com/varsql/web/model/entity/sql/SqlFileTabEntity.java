@@ -3,9 +3,11 @@ package com.varsql.web.model.entity.sql;
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.Id;
+import javax.persistence.IdClass;
 import javax.persistence.Table;
 
 import com.varsql.web.model.base.AbstractRegAuditorModel;
+import com.varsql.web.model.id.SqlFileTabID;
 
 import lombok.Builder;
 import lombok.Getter;
@@ -15,8 +17,9 @@ import lombok.NoArgsConstructor;
 @Getter
 @NoArgsConstructor
 @Entity
-@Table(name = SqlFileTab._TB_NAME)
-public class SqlFileTab extends AbstractRegAuditorModel{
+@IdClass(SqlFileTabID.class)
+@Table(name = SqlFileTabEntity._TB_NAME)
+public class SqlFileTabEntity extends AbstractRegAuditorModel{
 	public final static String _TB_NAME="VTSQL_SQLFILE_TAB";
 	
 	@Id
@@ -35,7 +38,7 @@ public class SqlFileTab extends AbstractRegAuditorModel{
 	private char viewYn;
 
 	@Builder
-	public SqlFileTab(String vconnid, String viewid, String prevSqlId, String sqlId, char viewYn) {
+	public SqlFileTabEntity(String vconnid, String viewid, String prevSqlId, String sqlId, char viewYn) {
 		this.vconnid = vconnid;
 		this.viewid = viewid;
 		this.prevSqlId = prevSqlId;

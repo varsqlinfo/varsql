@@ -9,9 +9,9 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 
-import com.varsql.web.app.database.beans.SqlParamInfo;
 import com.varsql.web.app.database.service.SQLFileServiceImpl;
 import com.varsql.web.common.controller.AbstractController;
+import com.varsql.web.dto.sql.SqlFileRequestDTO;
 import com.vartech.common.app.beans.ResponseResult;
 import com.vartech.common.utils.HttpUtils;
 
@@ -44,7 +44,7 @@ public class SQLFileController extends AbstractController  {
 	 * @throws Exception
 	 */
 	@RequestMapping({"/saveQuery"})
-	public @ResponseBody ResponseResult saveQuery( SqlParamInfo sqlParamInfo, HttpServletRequest req) throws Exception {
+	public @ResponseBody ResponseResult saveQuery( SqlFileRequestDTO sqlParamInfo, HttpServletRequest req) throws Exception {
 		sqlParamInfo.setCustom(HttpUtils.getServletRequestParam(req));
 		return sqlFileServiceImpl.saveQuery(sqlParamInfo);
 	}
@@ -62,7 +62,7 @@ public class SQLFileController extends AbstractController  {
 	 * @throws Exception
 	 */
 	@RequestMapping({"/saveAllQuery"})
-	public @ResponseBody ResponseResult saveAllQuery( SqlParamInfo sqlParamInfo, HttpServletRequest req) throws Exception {
+	public @ResponseBody ResponseResult saveAllQuery( SqlFileRequestDTO sqlParamInfo, HttpServletRequest req) throws Exception {
 		sqlParamInfo.setCustom(HttpUtils.getServletRequestParam(req));
 		return sqlFileServiceImpl.saveAllQuery(sqlParamInfo);
 	}
@@ -80,7 +80,7 @@ public class SQLFileController extends AbstractController  {
 	 * @throws Exception
 	 */
 	@RequestMapping({"/sqlFileDetailInfo"})
-	public @ResponseBody ResponseResult sqlFileDetailInfo( SqlParamInfo sqlParamInfo, HttpServletRequest req) throws Exception {
+	public @ResponseBody ResponseResult sqlFileDetailInfo( SqlFileRequestDTO sqlParamInfo, HttpServletRequest req) throws Exception {
 		sqlParamInfo.setCustom(HttpUtils.getServletRequestParam(req));
 		return sqlFileServiceImpl.sqlFileDetailInfo(sqlParamInfo);
 	}
@@ -94,7 +94,7 @@ public class SQLFileController extends AbstractController  {
 	 * @throws Exception
 	 */
 	@RequestMapping({"/sqlList"})
-	public @ResponseBody ResponseResult sqlList(SqlParamInfo sqlParamInfo, HttpServletRequest req) throws Exception {
+	public @ResponseBody ResponseResult sqlList(SqlFileRequestDTO sqlParamInfo, HttpServletRequest req) throws Exception {
 		
 		sqlParamInfo.setCustom(HttpUtils.getServletRequestParam(req));
 		
@@ -102,7 +102,7 @@ public class SQLFileController extends AbstractController  {
 	}
 	
 	@RequestMapping({"/sqlFileTab"})
-	public @ResponseBody ResponseResult sqlFileTab(SqlParamInfo sqlParamInfo, HttpServletRequest req) throws Exception {
+	public @ResponseBody ResponseResult sqlFileTab(SqlFileRequestDTO sqlParamInfo, HttpServletRequest req) throws Exception {
 		
 		sqlParamInfo.setCustom(HttpUtils.getServletRequestParam(req));
 		
@@ -117,7 +117,7 @@ public class SQLFileController extends AbstractController  {
 	 * @throws Exception
 	 */
 	@RequestMapping({"/delSqlSaveInfo"})
-	public @ResponseBody ResponseResult delSqlSaveInfo(SqlParamInfo sqlParamInfo, HttpServletRequest req) throws Exception {
+	public @ResponseBody ResponseResult delSqlSaveInfo(SqlFileRequestDTO sqlParamInfo, HttpServletRequest req) throws Exception {
 		return sqlFileServiceImpl.deleteSqlSaveInfo(sqlParamInfo);
 	}
 }

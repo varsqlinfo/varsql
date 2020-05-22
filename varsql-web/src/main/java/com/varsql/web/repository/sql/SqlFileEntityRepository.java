@@ -14,5 +14,10 @@ public interface SqlFileEntityRepository extends DefaultJpaRepository, JpaReposi
 	
 	@Query("delete from SqlFileEntity c where c.viewid = :viewid and c.sqlId in :sqlIds")
 	void deleteSqlFiles(@Param("viewid") String viewid ,@Param("sqlIds") String [] sqlIds);
+
+	void findSqlFile();
+	
+	@Query("delete from SqlFileEntity c where c.vconnid = :vconnid and c.sqlId = :sqlId")
+	void deleteSqlFileInfo(@Param("vconnid") String vconnid,@Param("sqlId") String sqlId);
 		
 }

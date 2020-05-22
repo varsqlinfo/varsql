@@ -15,8 +15,8 @@ import com.varsql.core.db.MetaControlFactory;
 import com.varsql.core.sql.beans.GridColumnInfo;
 import com.varsql.core.sql.builder.SqlSourceResultVO;
 import com.varsql.core.sql.resultset.handler.ResultSetHandler;
-import com.varsql.web.app.database.beans.SqlParamInfo;
 import com.varsql.web.constants.SqlDataConstants;
+import com.varsql.web.dto.sql.SqlExecuteDTO;
 import com.varsql.web.exception.VarsqlResultConvertException;
 
 /**
@@ -41,20 +41,20 @@ public final class SqlResultUtils {
 	 * 리스트 형식 List<Map> rows = new ArrayList<Map>();
 	 * @param rs
 	 * @param ssrv
-	 * @param sqlParamInfo
+	 * @param sqlExecuteInfo
 	 * @param maxRow
 	 * @param vconnid
 	 * @return
 	 * @throws SQLException
 	 */
-	public static SqlSourceResultVO resultSetHandler(ResultSet rs, SqlSourceResultVO ssrv, SqlParamInfo sqlParamInfo, int maxRow) throws SQLException{
+	public static SqlSourceResultVO resultSetHandler(ResultSet rs, SqlSourceResultVO ssrv, SqlExecuteDTO sqlExecuteInfo, int maxRow) throws SQLException{
 		if (rs == null) {
 			return ssrv;
 		}
 
 		ResultSetMetaData rsmd = rs.getMetaData();
 
-		ResultSetHandler resultsetHandler = MetaControlFactory.getConnidToDbInstanceFactory(sqlParamInfo.getConuid()).getResultsetHandler();
+		ResultSetHandler resultsetHandler = MetaControlFactory.getConnidToDbInstanceFactory(sqlExecuteInfo.getConuid()).getResultsetHandler();
 
 		int count = rsmd.getColumnCount();
 		String [] columnNameArr = new String[count];

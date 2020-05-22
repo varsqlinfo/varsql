@@ -10,10 +10,10 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 
-import com.varsql.web.app.database.beans.SqlGridDownloadInfo;
-import com.varsql.web.app.database.beans.SqlParamInfo;
 import com.varsql.web.app.database.service.SQLServiceImpl;
 import com.varsql.web.common.controller.AbstractController;
+import com.varsql.web.dto.sql.SqlExecuteDTO;
+import com.varsql.web.dto.sql.SqlGridDownloadInfo;
 import com.vartech.common.app.beans.ResponseResult;
 import com.vartech.common.utils.HttpUtils;
 
@@ -44,8 +44,8 @@ public class SQLController extends AbstractController  {
 	 * @throws Exception
 	 */
 	@RequestMapping({"/sqlData"})
-	public @ResponseBody ResponseResult sqlData(SqlParamInfo sqlParamInfo, HttpServletRequest req) throws Exception {
-		return sQLServiceImpl.sqlData(sqlParamInfo, req);
+	public @ResponseBody ResponseResult sqlData(SqlExecuteDTO sqlExecuteInfo, HttpServletRequest req) throws Exception {
+		return sQLServiceImpl.sqlData(sqlExecuteInfo, req);
 	}
 	
 	/**
@@ -58,9 +58,9 @@ public class SQLController extends AbstractController  {
 	 * @throws Exception
 	 */
 	@RequestMapping({"/sqlFormat"})
-	public @ResponseBody ResponseResult sqlFormat(SqlParamInfo sqlParamInfo, HttpServletRequest req) throws Exception {
-		sqlParamInfo.addCustom("formatType", HttpUtils.getString(req, "formatType"));
-		return sQLServiceImpl.sqlFormat(sqlParamInfo);
+	public @ResponseBody ResponseResult sqlFormat(SqlExecuteDTO sqlExecuteInfo, HttpServletRequest req) throws Exception {
+		sqlExecuteInfo.addCustom("formatType", HttpUtils.getString(req, "formatType"));
+		return sQLServiceImpl.sqlFormat(sqlExecuteInfo);
 	}
 	
 	/**
@@ -81,8 +81,8 @@ public class SQLController extends AbstractController  {
 	 * @throws Exception
 	 */
 	@RequestMapping({"/dataExport"})
-	public void dataExport(SqlParamInfo sqlParamInfo, HttpServletRequest req ,HttpServletResponse response) throws Exception {
-		sQLServiceImpl.dataExport(HttpUtils.getServletRequestParam(req), sqlParamInfo, response);
+	public void dataExport(SqlExecuteDTO sqlExecuteInfo, HttpServletRequest req ,HttpServletResponse response) throws Exception {
+		sQLServiceImpl.dataExport(HttpUtils.getServletRequestParam(req), sqlExecuteInfo, response);
 	}
 
 	/**
