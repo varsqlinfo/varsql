@@ -129,7 +129,7 @@ var userHeader = {
 		VARSQL.req.ajax({
 			url : {
 				type : VARSQL.uri.user,
-				url : '/connectionInfo.vsql'
+				url : '/connectionInfo'
 			},
 			data : {},
 			success : function(res) {
@@ -159,7 +159,7 @@ var userHeader = {
 			VARSQL.req.ajax({
 				url : {
 					type : VARSQL.uri.user,
-					url : '/updMsgViewDt.vsql'
+					url : '/updMsgViewDt'
 				},
 				data : {
 					memo_id : item.MEMO_ID

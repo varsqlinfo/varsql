@@ -48,6 +48,9 @@ public final class SqlResultUtils {
 	 * @throws SQLException
 	 */
 	public static SqlSourceResultVO resultSetHandler(ResultSet rs, SqlSourceResultVO ssrv, SqlExecuteDTO sqlExecuteInfo, int maxRow) throws SQLException{
+		return resultSetHandler(rs, ssrv, sqlExecuteInfo, maxRow, true);
+	}
+	public static SqlSourceResultVO resultSetHandler(ResultSet rs, SqlSourceResultVO ssrv, SqlExecuteDTO sqlExecuteInfo, int maxRow, boolean gridKeyAlias) throws SQLException{
 		if (rs == null) {
 			return ssrv;
 		}
@@ -90,7 +93,14 @@ public final class SqlResultUtils {
 
 			columnInfo = new GridColumnInfo();
 			columnInfo.setLabel(columnName);
-			columnInfo.setKey(columnName);
+			if(gridKeyAlias) {
+				columnInfo.setKey(columnGridKeyArr[i]);
+
+			}else {
+				columnInfo.setKey(columnName);
+				columnGridKeyArr[i]= columnName;
+			}
+
 			columnInfo.setDbType(columnTypeName);
 
 			if(count > 10) columnInfo.setWidth(70);

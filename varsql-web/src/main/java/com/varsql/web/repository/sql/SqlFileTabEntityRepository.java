@@ -1,10 +1,10 @@
 package com.varsql.web.repository.sql;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.jpa.repository.support.QuerydslRepositorySupport;
 import org.springframework.data.repository.query.Param;
@@ -18,15 +18,16 @@ import com.varsql.web.model.entity.sql.QSqlFileEntity;
 import com.varsql.web.model.entity.sql.QSqlFileTabEntity;
 import com.varsql.web.model.entity.sql.SqlFileTabEntity;
 import com.varsql.web.repository.DefaultJpaRepository;
-import com.varsql.web.util.ConvertUtils;
 import com.vartech.common.sort.TreeDataSort;
 
 @Repository
 public interface SqlFileTabEntityRepository extends DefaultJpaRepository, JpaRepository<SqlFileTabEntity, String>, JpaSpecificationExecutor<SqlFileTabEntity> ,SqlFileTabEntityCustom  {
 
+	@Modifying
 	@Query(value = "update SqlFileTabEntity as ste set ste.viewYn= 'N' where ste.vconnid = :vconnid and ste.viewid = :viewid and ste.viewYn= 'Y'")
 	void updateSqlFileTabDisable(@Param("vconnid") String vconnid,@Param("viewid") String viewid);
 
+	@Modifying
 	@Query(value = "update SqlFileTabEntity as ste set ste.viewYn= 'Y' where ste.vconnid = :vconnid and ste.viewid = :viewid and ste.sqlId = :sqlId")
 	void updateSqlFileTabEnable(@Param("vconnid") String vconnid, @Param("viewid") String viewid, @Param("sqlId") String sqlId);
 

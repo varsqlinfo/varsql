@@ -46,6 +46,7 @@ public class SQLFileServiceImpl{
 	 * 쿼리 저장.
 	 * @param sqlFileRequestDTO
 	 */
+	@Transactional(value = ResourceConfigConstants.APP_TRANSMANAGER,rollbackFor=Throwable.class)
 	public ResponseResult saveQuery(SqlFileRequestDTO sqlFileRequestDTO) {
 		ResponseResult result = new ResponseResult();
 

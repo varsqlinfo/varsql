@@ -70,10 +70,10 @@ import com.vartech.common.utils.VartechUtils;
 @Service
 public class SQLServiceImpl{
 	private static final Logger logger = LoggerFactory.getLogger(SQLServiceImpl.class);
-	
+
 	@Autowired
 	private SqlHistoryEntityRepository sqlHistoryEntityRepository;
-	
+
 	@Autowired
 	private SqlStatisticsEntityRepository sqlStatisticsEntityRepository;
 
@@ -167,7 +167,7 @@ public class SQLServiceImpl{
 				tmpSqlSource.setResult(ssrv);
 				ssrv.setStarttime(System.currentTimeMillis());
 
-				getRequestSqlData(sqlExecuteInfo, conn, tmpSqlSource, dbinfo);
+				getRequestSqlData(sqlExecuteInfo, conn, tmpSqlSource, dbinfo, true);
 
 				ssrv.setEndtime(System.currentTimeMillis());
 				ssrv.setDelay((ssrv.getEndtime()- ssrv.getStarttime())/1000);
@@ -233,7 +233,7 @@ public class SQLServiceImpl{
 		}
 
 		long enddt = System.currentTimeMillis();
-		
+
 		try {
 			sqlHistoryEntityRepository.save(SqlHistoryEntity.builder()
 				.vconnid(sqlLogInfo.getVconnid())
@@ -282,19 +282,19 @@ public class SQLServiceImpl{
 			PreparedStatement pstmt = conn.prepareStatement(tmpSqlSource.getQuery());
 
 			List<ParameterMapping> paramList= tmpSqlSource.getParamList();
-			
+
 			if(paramList != null){
 				Map orginParamMap = tmpSqlSource.getOrginSqlParam();
-				
+
 				for(int i =0 ;i < paramList.size() ;i++){
 					ParameterMapping param = paramList.get(i);
 					Object objVal;
 					if(param.isFunction()) {
-						objVal = SqlParamUtils.functionValue(param, orginParamMap); 
+						objVal = SqlParamUtils.functionValue(param, orginParamMap);
 					}else {
 						objVal = orginParamMap.get(param.getProperty());
 					}
-					
+
 					if(param.getJdbcType()==null) {
 						pstmt.setObject(i, objVal);
 					}else {
@@ -342,7 +342,7 @@ public class SQLServiceImpl{
 	 * @return
 	 * @throws SQLException
 	 */
-	protected void getRequestSqlData(SqlExecuteDTO sqlExecuteInfo, Connection conn, SqlSource tmpSqlSource, DatabaseInfo dbInfo) throws SQLException {
+	protected void getRequestSqlData(SqlExecuteDTO sqlExecuteInfo, Connection conn, SqlSource tmpSqlSource, DatabaseInfo dbInfo ,boolean gridKeyAlias) throws SQLException {
 		Statement stmt = null;
 		ResultSet rs  = null;
 		SqlSourceResultVO ssrv = tmpSqlSource.getResult();
@@ -355,7 +355,7 @@ public class SQLServiceImpl{
 			rs = stmt.getResultSet();
 
 			if(rs != null){
-				SqlResultUtils.resultSetHandler(rs, ssrv, sqlExecuteInfo, maxRow);
+				SqlResultUtils.resultSetHandler(rs, ssrv, sqlExecuteInfo, maxRow , gridKeyAlias);
 				ssrv.setViewType(SqlDataConstants.VIEWTYPE.GRID.val());
 				ssrv.setResultMessage("success result count : "+ssrv.getResultCnt());
 			}else{
@@ -433,7 +433,7 @@ public class SQLServiceImpl{
 
 		try {
 			conn = ConnectionFactory.getInstance().getConnection(sqlParamInfo.getVconnid());
-			getRequestSqlData(sqlParamInfo,conn,sqlSource, dbinfo);
+			getRequestSqlData(sqlParamInfo,conn,sqlSource, dbinfo, false);
 			result = sqlSource.getResult();
 		} catch (SQLException e) {
 			logger.error(getClass().getName()+" dataExport ", e);
