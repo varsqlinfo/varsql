@@ -20,15 +20,15 @@ import com.vartech.common.sort.TreeDataSort;
 
 @Repository
 public class SQLDAO extends BaseDAO{
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(SQLDAO.class);
-	
+
 	/**
-	 * 
+	 *
 	 * @Method Name  : insertSqlUserLog
 	 * @Method 설명 : sql 로그
 	 * @작성자   : ytkim
-	 * @작성일   : 2018. 11. 1. 
+	 * @작성일   : 2018. 11. 1.
 	 * @변경이력  :
 	 * @param logInfo
 	 * @return
@@ -38,11 +38,11 @@ public class SQLDAO extends BaseDAO{
 	}
 
 	/**
-	 * 
+	 *
 	 * @Method Name  : saveQueryInfo
 	 * @Method 설명 :  editor 쿼리 저장.
 	 * @작성자   : ytkim
-	 * @작성일   : 2018. 11. 1. 
+	 * @작성일   : 2018. 11. 1.
 	 * @변경이력  :
 	 * @param sqlParamInfo
 	 * @return
@@ -50,13 +50,13 @@ public class SQLDAO extends BaseDAO{
 	public int saveQueryInfo(SqlFileRequestDTO sqlParamInfo) {
 		return getSqlSession().insert("sqlServiceMapper.saveQueryInfo", sqlParamInfo );
 	}
-	
+
 	/**
-	 * 
+	 *
 	 * @Method Name  : updateQueryInfo
 	 * @Method 설명 : 쿼리 업데이트.
 	 * @작성자   : ytkim
-	 * @작성일   : 2018. 11. 1. 
+	 * @작성일   : 2018. 11. 1.
 	 * @변경이력  :
 	 * @param sqlParamInfo
 	 * @return
@@ -64,27 +64,27 @@ public class SQLDAO extends BaseDAO{
 	public int updateQueryInfo(SqlFileRequestDTO sqlParamInfo) {
 		return getSqlSession().update("sqlServiceMapper.updateQueryInfo", sqlParamInfo );
 	}
-	
+
 
 	/**
-	 * 
+	 *
 	 * @Method Name  : insertSqlFileTabInfo
 	 * @Method 설명 : insert sql tab info
 	 * @작성자   : ytkim
-	 * @작성일   : 2018. 11. 7. 
+	 * @작성일   : 2018. 11. 7.
 	 * @변경이력  :
 	 * @param sqlParamInfo
 	 */
 	public int insertSqlFileTabInfo(SqlFileRequestDTO sqlParamInfo) {
 		return getSqlSession().update("sqlServiceMapper.insertSqlFileTabInfo", sqlParamInfo);
-		
+
 	}
 	/**
-	 * 
+	 *
 	 * @Method Name  : deleteSqlFileTabInfo
 	 * @Method 설명 : delete sql file tab info
 	 * @작성자   : ytkim
-	 * @작성일   : 2018. 11. 7. 
+	 * @작성일   : 2018. 11. 7.
 	 * @변경이력  :
 	 * @param sqlParamInfo
 	 * @return
@@ -92,18 +92,18 @@ public class SQLDAO extends BaseDAO{
 	@Transactional
 	public int deleteSqlFileTabInfo(SqlFileRequestDTO sqlParamInfo) {
 		SqlSession sqlSession = getSqlSession();
-		
+
 		sqlSession.update("sqlServiceMapper.updateSqlFileTabPrevSqlIdInfo",sqlParamInfo);
-		
+
 		return sqlSession.delete("sqlServiceMapper.deleteSqlFileTabInfo", sqlParamInfo);
 	}
-	
+
 	/**
-	 * 
+	 *
 	 * @Method Name  : deleteAllSqlFileTabInfo
-	 * @Method 설명 : 사용자 file tab 정보 전부 삭제 . 
+	 * @Method 설명 : 사용자 file tab 정보 전부 삭제 .
 	 * @작성자   : ytkim
-	 * @작성일   : 2018. 11. 22. 
+	 * @작성일   : 2018. 11. 22.
 	 * @변경이력  :
 	 * @param sqlParamInfo
 	 * @return
@@ -111,13 +111,13 @@ public class SQLDAO extends BaseDAO{
 	public int deleteAllSqlFileTabInfo(SqlFileRequestDTO sqlParamInfo) {
 		return getSqlSession().delete("sqlServiceMapper.deleteAllSqlFileTabInfo", sqlParamInfo);
 	}
-	
+
 	/**
-	 * 
+	 *
 	 * @Method Name  : updateSqlFileViewYInfo
 	 * @Method 설명 : 쿼리 viewyn N으로 처리.
 	 * @작성자   : ytkim
-	 * @작성일   : 2018. 11. 1. 
+	 * @작성일   : 2018. 11. 1.
 	 * @변경이력  :
 	 * @param sqlParamInfo
 	 * @return
@@ -125,13 +125,13 @@ public class SQLDAO extends BaseDAO{
 	public int updateSqlFileTabDisable(SqlFileRequestDTO sqlParamInfo) {
 		return getSqlSession().update("sqlServiceMapper.updateSqlFileTabDisable", sqlParamInfo);
 	}
-	
+
 	/**
-	 * 
+	 *
 	 * @Method Name  : updateSqlFileTabEnable
 	 * @Method 설명 : tab enable
 	 * @작성자   : ytkim
-	 * @작성일   : 2018. 11. 1. 
+	 * @작성일   : 2018. 11. 1.
 	 * @변경이력  :
 	 * @param sqlParamInfo
 	 * @return
@@ -143,44 +143,44 @@ public class SQLDAO extends BaseDAO{
 	public List selectSqlFileList(SqlFileRequestDTO sqlParamInfo) {
 		return getSqlSession().selectList("sqlServiceMapper.selectSqlFileList", sqlParamInfo );
 	}
-	
+
 	public int deleteSqlSaveInfo(SqlFileRequestDTO sqlParamInfo) {
 		return getSqlSession().delete("sqlServiceMapper.deleteSqlSaveInfo", sqlParamInfo );
 	}
-	
-	
+
+
 	public int insertUserHistory(SqlUserHistoryInfo sqlUserHistoryInfo) {
 		try{
 			return getSqlSession().insert("sqlServiceMapper.insertUserHistory", sqlUserHistoryInfo );
 		}catch(Exception e){
 			logger.error("insertUserHistory message : {} ",e.getMessage());
 			logger.error("insertUserHistory ",e);
-			// exception 상광없이 돌아야 함으로 처리. 
-			return -1; 
+			// exception 상광없이 돌아야 함으로 처리.
+			return -1;
 		}
 	}
-	
+
 	/**
-	 * 
+	 *
 	 * @Method Name  : selectSqlFileTabList
 	 * @Method 설명 : sql editor tab 정보.
 	 * @작성자   : ytkim
-	 * @작성일   : 2018. 11. 9. 
+	 * @작성일   : 2018. 11. 9.
 	 * @변경이력  :
 	 * @param sqlParamInfo
 	 * @return
 	 */
 	public List selectSqlFileTabList(SqlFileRequestDTO sqlParamInfo) {
-		
+
 		class TabListResultHandler implements ResultHandler<Map> {
-			
+
 			TreeDataSort tds = new TreeDataSort("SQL_ID", "PREV_SQL_ID");
-			
+
 			@Override
 			public void handleResult(ResultContext<? extends Map> paramResultContext) {
 				tds.sortTreeData(paramResultContext.getResultObject());
 			}
-			
+
 			public List getResultList(){
 				return tds.getSortList();
 			}
@@ -188,15 +188,15 @@ public class SQLDAO extends BaseDAO{
 
 		TabListResultHandler reportResultHandler = new TabListResultHandler();
 		getSqlSession().select("sqlServiceMapper.selectSqlFileTabList", sqlParamInfo , reportResultHandler);
-		return reportResultHandler.getResultList(); 
+		return reportResultHandler.getResultList();
 	}
 
 	/**
-	 * 
+	 *
 	 * @Method Name  : selectSqlFileDetailInfo
 	 * @Method 설명 : sql 상세보기.
 	 * @작성자   : ytkim
-	 * @작성일   : 2018. 11. 26. 
+	 * @작성일   : 2018. 11. 26.
 	 * @변경이력  :
 	 * @param sqlParamInfo
 	 * @return

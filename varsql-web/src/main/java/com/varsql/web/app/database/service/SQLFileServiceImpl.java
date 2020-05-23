@@ -35,12 +35,12 @@ public class SQLFileServiceImpl{
 
 	@Autowired
 	private SQLDAO sqlDAO;
-	
+
 	@Autowired
-	private SqlFileEntityRepository sqlFileEntityRepository; 
-	
+	private SqlFileEntityRepository sqlFileEntityRepository;
+
 	@Autowired
-	private SqlFileTabEntityRepository sqlFileTabEntityRepository; 
+	private SqlFileTabEntityRepository sqlFileTabEntityRepository;
 
 	/**
 	 * 쿼리 저장.
@@ -48,12 +48,12 @@ public class SQLFileServiceImpl{
 	 */
 	public ResponseResult saveQuery(SqlFileRequestDTO sqlFileRequestDTO) {
 		ResponseResult result = new ResponseResult();
-		
+
 		SqlFileEntity sqlFileInfo = sqlFileRequestDTO.toEntity();
-		
+
 		if("".equals(sqlFileRequestDTO.getSqlId())){
 			sqlFileTabEntityRepository.updateSqlFileTabDisable(sqlFileRequestDTO.getVconnid(), sqlFileRequestDTO.getViewid());
-			
+
 			sqlFileEntityRepository.save(sqlFileInfo);
 		}else{
 			String mode = String.valueOf(sqlFileRequestDTO.getCustom().get("mode"));
@@ -61,7 +61,7 @@ public class SQLFileServiceImpl{
 			if("addTab".equals(mode)){
 				sqlFileTabEntityRepository.updateSqlFileTabDisable(sqlFileRequestDTO.getVconnid(), sqlFileRequestDTO.getViewid());
 				sqlDAO.insertSqlFileTabInfo(sqlFileRequestDTO); // 이전 활성 view mode  N으로 변경.
-				
+
 				sqlFileTabEntityRepository.save(SqlFileTabEntity.builder()
 					.vconnid(sqlFileRequestDTO.getVconnid())
 					.viewid(sqlFileRequestDTO.getViewid())
@@ -124,7 +124,7 @@ public class SQLFileServiceImpl{
 		String sqlIdStr = String.valueOf(customParam.get("sqlIdArr"));
 
 		String[] sqlIdArr= sqlIdStr.split(";");
-		
+
 		List<SqlFileEntity> sqlFileInfos = new ArrayList<>();
 		for (int i = 0; i < sqlIdArr.length; i++) {
 			String sqlId = sqlIdArr[i];
@@ -132,10 +132,10 @@ public class SQLFileServiceImpl{
 			sqlParamInfo.setSqlId(sqlId);
 			sqlParamInfo.setSqlParam(String.valueOf(customParam.get(sqlId+"_param")));
 			sqlParamInfo.setSql(String.valueOf(customParam.get(sqlId)));
-			
+
 			sqlFileInfos.add(sqlParamInfo.toEntity());
 		}
-		
+
 		sqlFileEntityRepository.saveAll(sqlFileInfos);
 
 		return VarsqlUtils.getResponseResultItemOne(1);
@@ -147,7 +147,7 @@ public class SQLFileServiceImpl{
 	 * @return
 	 */
 	public ResponseResult selectSqlFileList(SqlFileRequestDTO sqlParamInfo) {
-		
+
 		List<SqlFileResponseDTO> files = new ArrayList<>();
 		sqlFileEntityRepository.findAll(SqlFileSpec.searchVconnSqlFile(sqlParamInfo.getVconnid(), String.valueOf(sqlParamInfo.getCustom().get("searchVal")))).forEach(item ->{
 			files.add(SqlFileResponseDTO.builder()
@@ -156,7 +156,7 @@ public class SQLFileServiceImpl{
 				.build()
 			);
 		});
-		
+
 		return VarsqlUtils.getResponseResultItemList(files);
 	}
 
@@ -169,7 +169,7 @@ public class SQLFileServiceImpl{
 	public ResponseResult deleteSqlSaveInfo(SqlFileRequestDTO sqlFileRequestDTO) {
 		sqlFileEntityRepository.deleteSqlFileInfo(sqlFileRequestDTO.getVconnid(), sqlFileRequestDTO.getSqlId());
 		sqlFileTabEntityRepository.deleteTabInfo(sqlFileRequestDTO.getVconnid(), sqlFileRequestDTO.getViewid(), sqlFileRequestDTO.getSqlId());
-		
+
 		return VarsqlUtils.getResponseResultItemOne(1);
 	}
 
@@ -184,9 +184,7 @@ public class SQLFileServiceImpl{
 	 * @return
 	 */
 	public ResponseResult selectSqlFileTabList(SqlFileRequestDTO sqlParamInfo) {
-		ResponseResult result = new ResponseResult();
-		result.setItemList(sqlDAO.selectSqlFileTabList(sqlParamInfo));
-		return result;
+		return VarsqlUtils.getResponseResultItemList(sqlFileTabEntityRepository.findSqlFileTab(sqlParamInfo.getVconnid() , sqlParamInfo.getViewid()));
 	}
 
 	/**

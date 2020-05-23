@@ -6,6 +6,7 @@ import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
+import javax.persistence.Lob;
 import javax.persistence.OneToOne;
 import javax.persistence.Table;
 
@@ -27,7 +28,7 @@ import lombok.NoArgsConstructor;
 @Table(name = SqlFileEntity._TB_NAME)
 public class SqlFileEntity extends AabstractAuditorModel{
 	public final static String _TB_NAME="VTSQL_SQLFILE";
-	
+
 	@Id
 	@GenericGenerator(name = "sqlIdGenerator"
 		, strategy = "com.varsql.web.model.id.generator.AppUUIDGenerator"
@@ -39,7 +40,7 @@ public class SqlFileEntity extends AabstractAuditorModel{
     @GeneratedValue(generator = "sqlIdGenerator")
 	@Column(name ="SQL_ID")
 	private String sqlId;
-	
+
 	@Column(name ="VCONNID")
 	private String vconnid;
 
@@ -49,12 +50,13 @@ public class SqlFileEntity extends AabstractAuditorModel{
 	@Column(name ="SQL_TITLE")
 	private String sqlTitle;
 
-	@Column(name ="SQL_CONT")
+	@Column(name ="SQL_CONT" ,columnDefinition="CLOB")
+	@Lob
 	private String sqlCont;
 
 	@Column(name ="SQL_PARAM")
 	private String sqlParam;
-	
+
 	@OneToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "VCONNID" ,nullable = false, insertable =false , updatable =false)
 	private DBConnectionEntity connInfo;
