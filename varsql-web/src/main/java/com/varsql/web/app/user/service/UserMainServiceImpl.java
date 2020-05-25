@@ -60,8 +60,8 @@ public class UserMainServiceImpl extends AbstractService{
 	
 	/**
 	 * 
-	 * @Method Name  : insertSendMemoInfo
-	 * @Method 설명 : sql 보내기
+	 * @Method Name  : insertSendNoteInfo
+	 * @Method 설명 : 쪽지 정보 저장
 	 * @작성자   : ytkim
 	 * @작성일   : 2017. 11. 29. 
 	 * @변경이력  :
@@ -69,9 +69,9 @@ public class UserMainServiceImpl extends AbstractService{
 	 * @return
 	 */
 	@Transactional(value=ResourceConfigConstants.APP_TRANSMANAGER, rollbackFor=Exception.class)
-	public ResponseResult insertSendMemoInfo(NoteRequestDTO noteInfo, boolean resendFlag) {
+	public ResponseResult insertSendNoteInfo(NoteRequestDTO noteInfo, boolean resendFlag) {
 		
-		logger.debug("insertSendMemoInfo resendFlag : {} , noteInfo : {} ", resendFlag, noteInfo );
+		logger.debug("insertSendNoteInfo resendFlag : {} , noteInfo : {} ", resendFlag, noteInfo );
 		
 		if(resendFlag) {
 			noteInfo.setNoteCont(noteInfo.getReNoteCont());
@@ -107,7 +107,7 @@ public class UserMainServiceImpl extends AbstractService{
 	/**
 	 * 
 	 * @Method Name  : selectMessageInfo
-	 * @Method 설명 : 메시지 목록. 
+	 * @Method 설명 : 쪽지 목록. 
 	 * @작성자   : ytkim
 	 * @작성일   : 2019. 8. 16. 
 	 * @변경이력  :
@@ -120,8 +120,8 @@ public class UserMainServiceImpl extends AbstractService{
 	
 	/**
 	 * 
-	 * @Method Name  : updateMemoViewDate
-	 * @Method 설명 : 메모 확인일  업데이트.
+	 * @Method Name  : updateNoteViewDate
+	 * @Method 설명 : 쪽지 확인일  업데이트.
 	 * @작성자   : ytkim
 	 * @작성일   : 2017. 11. 29. 
 	 * @변경이력  :

@@ -186,7 +186,7 @@ public class UserPreferencesController extends AbstractController{
 		ModelMap model = mav.getModelMap();
 		setModelDefaultValue(req , model);
 
-		return getModelAndView("/memoMgmt", VIEW_PAGE.USER_PREFERENCES, model);
+		return getModelAndView("/noteMgmt", VIEW_PAGE.USER_PREFERENCES, model);
 	}
 
 	/**

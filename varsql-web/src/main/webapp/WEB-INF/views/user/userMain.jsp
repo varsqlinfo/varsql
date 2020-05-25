@@ -177,8 +177,8 @@ $(function (){
 		</table>
 	</div>
 </div>
-<div id="memoTemplate_view_dialog" style="display:none;">
-	<div class="memo-view-area">
-		<textarea id="memo_content" name="memo_content"></textarea>
+<div id="noteTemplate_view_dialog" style="display:none;">
+	<div class="note-view-area">
+		<textarea id="note_content" name="note_content"></textarea>
 	</div>
 </div>

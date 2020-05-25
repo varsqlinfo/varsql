@@ -43,10 +43,10 @@ public class SQLFileController extends AbstractController  {
 	 * @return
 	 * @throws Exception
 	 */
-	@RequestMapping({"/saveQuery"})
-	public @ResponseBody ResponseResult saveQuery( SqlFileRequestDTO sqlParamInfo, HttpServletRequest req) throws Exception {
+	@RequestMapping({"/saveSql"})
+	public @ResponseBody ResponseResult saveSql( SqlFileRequestDTO sqlParamInfo, HttpServletRequest req) throws Exception {
 		sqlParamInfo.setCustom(HttpUtils.getServletRequestParam(req));
-		return sqlFileServiceImpl.saveQuery(sqlParamInfo);
+		return sqlFileServiceImpl.saveSql(sqlParamInfo);
 	}
 	
 	/**
@@ -61,10 +61,10 @@ public class SQLFileController extends AbstractController  {
 	 * @return
 	 * @throws Exception
 	 */
-	@RequestMapping({"/saveAllQuery"})
-	public @ResponseBody ResponseResult saveAllQuery( SqlFileRequestDTO sqlParamInfo, HttpServletRequest req) throws Exception {
+	@RequestMapping({"/saveAllSql"})
+	public @ResponseBody ResponseResult saveAllSql( SqlFileRequestDTO sqlParamInfo, HttpServletRequest req) throws Exception {
 		sqlParamInfo.setCustom(HttpUtils.getServletRequestParam(req));
-		return sqlFileServiceImpl.saveAllQuery(sqlParamInfo);
+		return sqlFileServiceImpl.saveAllSql(sqlParamInfo);
 	}
 	
 	/**

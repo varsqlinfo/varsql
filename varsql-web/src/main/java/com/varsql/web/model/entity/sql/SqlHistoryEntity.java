@@ -17,8 +17,10 @@ import com.varsql.web.model.entity.user.RegInfoEntity;
 import com.varsql.web.model.id.generator.AppUUIDGenerator;
 
 import lombok.Builder;
+import lombok.NoArgsConstructor;
 
 @Entity
+@NoArgsConstructor
 @Table(name = SqlHistoryEntity._TB_NAME)
 public class SqlHistoryEntity{
 	public final static String _TB_NAME="VTSQL_HISTORY";

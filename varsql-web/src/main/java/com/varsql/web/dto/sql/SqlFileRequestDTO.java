@@ -25,16 +25,16 @@ import lombok.Setter;
 @Setter
 public class SqlFileRequestDTO extends DatabaseParamInfo{
 
-	// sql_id
+	// sql id
 	private String sqlId;
 	
 	private String prevSqlId;
 
-	// sql_id
+	// sql title
 	private String sqlTitle;
 
-	// sql
-	private String sql;
+	// sql content
+	private String sqlCont;
 
 	// limit count
 	private int limit;
@@ -57,8 +57,8 @@ public class SqlFileRequestDTO extends DatabaseParamInfo{
 	public SqlFileEntity toEntity() {
 		return SqlFileEntity.builder()
 			.sqlId(sqlId)
-			.sqlTitle(sqlTitle)
-			.sqlCont(sql)
+			.sqlTitle(sqlTitle ==null ? "":sqlTitle)
+			.sqlCont(sqlCont)
 			.sqlParam(sqlParam)
 			.vconnid(getVconnid())
 			.viewid(getViewid())

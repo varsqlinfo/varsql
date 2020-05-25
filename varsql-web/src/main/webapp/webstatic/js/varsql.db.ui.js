@@ -2698,7 +2698,7 @@ _ui.SQL = {
 	,sqlEditorSelector : '#sql_editor_area' 
 	,sqlParameterSelector : '#sql_parameter_area' 
 	,sqlEditorEle : null
-	,memoDialog : null
+	,noteDialog : null
 	,findTextDialog : null
 	,currentSqlData :''
 	,options :{
@@ -2846,7 +2846,7 @@ _ui.SQL = {
 								,autoOpen:true
 								,buttons: {
 									"Save and close":function (){
-										param.sql = editorObj.editor.getValue();
+										param.sqlCont = editorObj.editor.getValue();
 										_self.deleteEditorInfo(item);
 										param.len =_self.sqlFileTabObj.getItemLength();
 										_self.saveSqlFile(param ,'query_del');
@@ -3229,7 +3229,7 @@ _ui.SQL = {
 		
 		$.pubAutocomplete('#recv_user_search' , {
 			minLength : 0
-			,itemkey : 'UID'
+			,itemkey : 'uid'
 			,viewAreaSelector:'#recv_autocomplete_area'
 			,autoClose:false
 			,searchDelay : 100
@@ -3253,22 +3253,22 @@ _ui.SQL = {
 				
 				this.selectorElement.val('');
 				
-				if($('.recv_id_item[_recvid="'+item.VIEWID+'"]').length > 0 ) {
+				if($('.recv_id_item[_recvid="'+item.viewid+'"]').length > 0 ) {
 					return false;
 				}
 				
-				strHtm.push('<div class="recv_id_item" _recvid="'+item.VIEWID+'">'+item.UNAME+'('+item.UID+')');
+				strHtm.push('<div class="recv_id_item" _recvid="'+item.viewid+'">'+item.uname+'('+item.uid+')');
 				strHtm.push('<a href="javascript:;" class="pull-right">X</a></div>');
 				$('#recvIdArr').append(strHtm.join(''));
 				
-				$('.recv_id_item[_recvid="'+item.VIEWID+'"] a').on('click', function (){
+				$('.recv_id_item[_recvid="'+item.viewid+'"] a').on('click', function (){
 					$(this).closest('[_recvid]').remove();
 				})
 				
 				return false; 
 			}
 			,renderItem : function (matchData,item){
-				return item.UNAME+'('+matchData+')';
+				return item.uname+'('+matchData+')';
 			}
 		});
 	}
@@ -3504,14 +3504,14 @@ _ui.SQL = {
 		
 		if(mode=='query'){
 			params =VARSQL.util.objectMerge ({},_g_options.param,{
-				'sql' :_self.getSqlEditorObj().getValue()
+				'sqlCont' :_self.getSqlEditorObj().getValue()
 				,'sqlId' : $('#sqlFileId').val()
 				,'sqlParam' : JSON.stringify(_self.getSqlParam())
 				,'mode' : mode
 			});
 		}else if(mode =='query_del'){
 			params =VARSQL.util.objectMerge ({},_g_options.param,{
-				'sql' : item.sql
+				'sqlCont' : item.sqlCont
 				,'sqlId' : item.sqlId
 				,'sqlParam' : JSON.stringify(_self.getSqlParam(item.sqlId))
 				,'mode' : mode
@@ -3534,7 +3534,7 @@ _ui.SQL = {
 		
 		VARSQL.req.ajax({      
 		    loadSelector : (mode=='query' ? '#sql_editor_wrapper' :'')
-		    ,url:{type:VARSQL.uri.sql, url:'/file/saveQuery'}
+		    ,url:{type:VARSQL.uri.sql, url:'/file/saveSql'}
 		    ,data:params 
 		    ,success:function (res){
 		    	var item = res.item; 
@@ -3585,7 +3585,7 @@ _ui.SQL = {
 			
 			VARSQL.req.ajax({      
 				loadSelector : '#sql_editor_wrapper'
-			    ,url:{type:VARSQL.uri.sql, url:'/file/saveAllQuery'}
+			    ,url:{type:VARSQL.uri.sql, url:'/file/saveAllSql'}
 			    ,data : params
 			    ,success:function (resData){
 			    	
@@ -3614,11 +3614,11 @@ _ui.SQL = {
 			sqlVal=$.trim(sqlVal);
 		}
 		
-		$('#memoTitle').val(VARSQL.util.dateFormat(new Date(), 'yyyy-mm-dd HH:MM')+'_제목');
-		$('#memoContent').val(sqlVal);
+		$('#noteTitle').val(VARSQL.util.dateFormat(new Date(), 'yyyy-mm-dd HH:MM')+'_제목');
+		$('#noteContent').val(sqlVal);
 		
-		if(_self.memoDialog==null){
-			_self.memoDialog = $('#memoTemplate').dialog({
+		if(_self.noteDialog==null){
+			_self.noteDialog = $('#noteTemplate').dialog({
 				height: 350
 				,width: 640
 				,modal: true
@@ -3639,8 +3639,8 @@ _ui.SQL = {
 						});
 
 						var params = {
-							'memoTitle' : $('#memoTitle').val()
-							,'memoCont' : $('#memoContent').val()
+							'noteTitle' : $('#noteTitle').val()
+							,'noteCont' : $('#noteContent').val()
 							,'recvId' : recv_id.join(';;')
 						};
 						
@@ -3649,21 +3649,21 @@ _ui.SQL = {
 						    ,url:{type:VARSQL.uri.user, url:'/sendMemo'}
 						    ,data:params 
 						    ,success:function (resData){
-						    	_self.memoDialog.dialog( "close" );
+						    	_self.noteDialog.dialog( "close" );
 							}
 						});
 					}
 					,Cancel: function() {
-						_self.memoDialog.dialog( "close" );
+						_self.noteDialog.dialog( "close" );
 					}
 				}
 				,close: function() {
-					_self.memoDialog.dialog( "close" );
+					_self.noteDialog.dialog( "close" );
 				}
 			});
 		}
 		
-		_self.memoDialog.dialog("open");
+		_self.noteDialog.dialog("open");
 		
 		$('#recvIdArr').html('');
 		
@@ -3688,7 +3688,7 @@ _ui.SQL = {
 		    			sItem._isChange = false; 
 		    			_self.addTabSqlEditorInfo(sItem);
 		    			
-		    			if(sItem.VIEW_YN=='Y'){
+		    			if(sItem.viewYn){
 		    				enableItem = sItem ; 
 		    			}
 		    		}

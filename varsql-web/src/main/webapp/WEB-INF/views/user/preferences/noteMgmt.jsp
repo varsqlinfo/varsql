@@ -80,7 +80,7 @@
 							</thead>
 							<tbody class="dataTableContent">
 								<tr v-for="(item,index) in gridData" class="gradeA" :class="(index%2==0?'add':'even')">
-									<td><input type="checkbox" :value="item.MEMO_ID" v-model="selectItem"></td>
+									<td><input type="checkbox" :value="item.noteId" v-model="selectItem"></td>
 									<td><a href="javascript:;" @click="viewItem(item)"> {{item.noteTitle}} </a></td>
 									<td class="center">{{item.sendNm}}</td>
 									<td class="center">{{item.regDt}}</td>
@@ -110,7 +110,7 @@
 							</thead>
 							<tbody class="dataTableContent">
 								<tr v-for="(item,index) in gridData" class="gradeA" :class="(index%2==0?'add':'even')">
-									<td><input type="checkbox" :value="item.MEMO_ID" v-model="selectItem"></td>
+									<td><input type="checkbox" :value="item.noteId" v-model="selectItem"></td>
 									<td><a href="javascript:;" @click="viewItem(item)"> {{item.noteTitle}} </a></td>
 									<td class="center">{{item.regDt}}</td>
 								</tr>
@@ -159,7 +159,7 @@
 					</div>
 					<div v-else>
 						<div class="pull-right" style="margin-bottom:10px;">
-							<button type="button" class="btn btn-sm btn-primary" @click="resendMemo()"><spring:message code="reply" text="답장"/></button>
+							<button type="button" class="btn btn-sm btn-primary" @click="resendNote()"><spring:message code="reply" text="답장"/></button>
 						</div>
 						<textarea class="form-control text required" rows="5" v-model="detailItem.reNoteCont"></textarea>
 						
@@ -219,7 +219,7 @@ VarsqlAPP.vueServiceBean( {
 		,detailItem :{}
 		,selectItem :[]
 		,replyList :[]
-		,reMemoItem :{}
+		,reNoteItem :{}
 	}
 	,methods:{
 		deleteMsg : function(){
@@ -250,7 +250,7 @@ VarsqlAPP.vueServiceBean( {
 		}
 		,viewItem : function (item){
 			var _self =this; 
-			item.reMemoCont ='';
+			item.reNoteCont ='';
 			this.detailItem = item;
 			this.replyList = [];
 			
@@ -265,14 +265,14 @@ VarsqlAPP.vueServiceBean( {
 		,allCheck : function (sEle){
 			console.log($(sEle));
 		}
-		,resendMemo  : function (){
+		,resendNote  : function (){
 			var _this =this; 
 			
 			var params = VARSQL.util.getConvertCamelObject(this.detailItem);
 			params.recvId = 'resend';
 			
 			this.$ajax({
-			    url:{type:VARSQL.uri.user, url:'/resendMemo'}
+			    url:{type:VARSQL.uri.user, url:'/resendNote'}
 			    ,data:params 
 			    ,success:function (resData){
 			    	VARSQLUI.toast.open(VARSQL.messageFormat('varsql.0002'));
@@ -282,7 +282,7 @@ VarsqlAPP.vueServiceBean( {
 			});
 		}
 		,replyViewItem : function (item){
-			this.reMemoItem = item; 
+			this.reNoteItem = item; 
 			
 			Vue.set(item, '_visible',  !item._visible)
 		}

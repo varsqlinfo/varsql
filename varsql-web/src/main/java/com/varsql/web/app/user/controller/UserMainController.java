@@ -96,23 +96,23 @@ public class UserMainController extends AbstractController{
 
 	/**
 	 *
-	 * @Method Name  : sendMemo
-	 * @Method 설명 : 메시지 보내기
+	 * @Method Name  : sendNote
+	 * @Method 설명 : 쪽지 보내기
 	 * @작성자   : ytkim
 	 * @작성일   : 2019. 5. 2.
 	 * @변경이력  :
-	 * @param memoInfo
+	 * @param noteInfo
 	 * @param result
 	 * @param req
 	 * @return
 	 * @throws Exception
 	 */
-	@RequestMapping({"/sendMemo", "/resendMemo"})
-	public @ResponseBody ResponseResult sendMemo(@Valid NoteRequestDTO memoInfo, BindingResult result,HttpServletRequest req) throws Exception {
+	@RequestMapping({"/sendNote", "/resendNote"})
+	public @ResponseBody ResponseResult sendNote(@Valid NoteRequestDTO noteInfo, BindingResult result,HttpServletRequest req) throws Exception {
 		ResponseResult resultObject = new ResponseResult();
 		if(result.hasErrors()){
 			for(ObjectError errorVal :result.getAllErrors()){
-				logger.warn("###  UserMainController sendMemo check {}",errorVal.toString());
+				logger.warn("###  UserMainController sendNote check {}",errorVal.toString());
 			}
 			resultObject.setResultCode(ResultConst.CODE.DATA_NOT_VALID.toInt());
 			resultObject.setMessageCode(ResultConst.ERROR_MESSAGE.VALID.toString());
@@ -120,7 +120,7 @@ public class UserMainController extends AbstractController{
 		}else{
 
 			String requestURI = req.getRequestURI();
-			resultObject = userMainServiceImpl.insertSendMemoInfo(memoInfo, requestURI.indexOf("resendMemo") > -1 ? true : false);
+			resultObject = userMainServiceImpl.insertSendNoteInfo(noteInfo, requestURI.indexOf("resendNote") > -1 ? true : false);
 		}
 
 		return  resultObject;

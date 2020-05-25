@@ -14,9 +14,11 @@ import com.varsql.web.model.id.SqlFileTabID;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @SuppressWarnings("serial")
 @Getter
+@Setter
 @NoArgsConstructor
 @Entity
 @IdClass(SqlFileTabID.class)
