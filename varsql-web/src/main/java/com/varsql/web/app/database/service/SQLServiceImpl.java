@@ -286,8 +286,8 @@ public class SQLServiceImpl{
 			if(paramList != null){
 				Map orginParamMap = tmpSqlSource.getOrginSqlParam();
 
-				for(int i =0 ;i < paramList.size() ;i++){
-					ParameterMapping param = paramList.get(i);
+				for(int i =1 ;i <= paramList.size() ;i++){
+					ParameterMapping param = paramList.get(i-1);
 					Object objVal;
 					if(param.isFunction()) {
 						objVal = SqlParamUtils.functionValue(param, orginParamMap);
@@ -370,8 +370,8 @@ public class SQLServiceImpl{
 	    	ssrv.setViewType(SqlDataConstants.VIEWTYPE.MSG.val());
 	    	ssrv.setResultType(ResultType.FAIL.name());
 	    	ssrv.setResultMessage(String.format("errorcode :%s ; sql state : %s ; message : %s",e.getErrorCode() ,e.getSQLState() , e.getMessage()));
-	    	logger.error(getClass().getName()+" sqlData", e);
-	    	throw new SQLException(e);
+	    	logger.error(" sqlData : {}", tmpSqlSource.getQuery() ,e);
+	    	throw new SQLException(tmpSqlSource.getQuery() , e);
 		} finally {
 	    	SqlUtils.close(stmt, rs);
 	    }
@@ -503,7 +503,7 @@ public class SQLServiceImpl{
 				DataExportUtil.jsonStringToCsv(jsonString, columnInfo, os);
 			}else if("json".equals(exportType)){
 				VarsqlUtils.setResponseDownAttr(res, java.net.URLEncoder.encode(downloadName + ".json",VarsqlConstants.CHAR_SET));
-				DataExportUtil.toTextWrite(jsonString, os);
+				DataExportUtil.jsonStringToJson(jsonString, columnInfo, os);
 			}else if("xml".equals(exportType)){
 				VarsqlUtils.setResponseDownAttr(res, java.net.URLEncoder.encode(downloadName + ".xml",VarsqlConstants.CHAR_SET));
 				DataExportUtil.jsonStringToXml(jsonString, columnInfo , os);

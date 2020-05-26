@@ -3,7 +3,7 @@
 	 PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 	 "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
-<mapper namespace="h2.mata">
+<mapper namespace="cubrid.mata">
 	<!-- db 정보보기. -->
 	<select id="dbSystemView" parameterType="databaseParamInfo" resultType="hashmap">
 		SELECT 'VERSION : CUBRID ' || VERSION() ||  ' , charset = ' || CHARSET('abc')
@@ -16,7 +16,6 @@
 			, comment "REMARKS"
 		FROM DB_CLASS tbl
 		WHERE  tbl.is_system_class = 'NO' 
-		-- and tbl.owner_name = #{schema}
 		AND tbl.class_type = 'CLASS'
 		<if test="custom != null and custom.objectNameList != null">
 			and 
@@ -36,7 +35,7 @@
 			,(CASE WHEN  col.is_nullable = 'NO'  then 'N' ELSE 'Y' END)  as "IS_NULLABLE"
 			,col.prec as "CHAR_LENGTH" 
 			,col.prec as "COLUMN_SIZE" 
-			,col.prec as "DECIMAL_DIGITS" 
+			,col.scale as "DECIMAL_DIGITS" 
 			, col.default_value as "COLUMN_DEF"
 			,col.comment AS "COMMENT"
 			, col.attr_type as "extra"
@@ -68,7 +67,6 @@
 			, comment "REMARKS"
 		FROM DB_CLASS tbl
 		WHERE  tbl.is_system_class = 'NO' 
-		-- and tbl.owner_name = #{schema}
 		AND tbl.class_type = 'VCLASS'
 		<if test="custom != null and custom.objectNameList != null">
 			and 
@@ -88,7 +86,7 @@
 			,(CASE WHEN  col.is_nullable = 'NO'  then 'N' ELSE 'Y' END)  as "IS_NULLABLE"
 			,col.prec as "CHAR_LENGTH" 
 			,col.prec as "COLUMN_SIZE" 
-			,col.prec as "DECIMAL_DIGITS" 
+			,col.scale as "DECIMAL_DIGITS" 
 			, col.default_value as "COLUMN_DEF"
 			,col.comment AS "COMMENT"
 			, col.attr_type as "extra"
@@ -118,6 +116,7 @@
 	    <result property="type" column="OBJECT_TYPE"/>
 	    <result property="created" column="CREATED"/>
 	    <result property="status" column="STATUS"/>
+	    <result property="returnType" column="RETURN_TYPE"/>
 	    <collection property="colList" javaType="java.util.ArrayList" resultMap="objectColInfoMap"/>
 	</resultMap>
 
@@ -130,8 +129,8 @@
 	<!-- object info info map end  -->
 	
 	<!-- function list -->
-	<select id="functionList" parameterType="databaseParamInfo" resultType="objectInfo">
-		select func.sp_name AS "NAME" 
+	<select id="functionList" parameterType="databaseParamInfo" resultMap="objectInfoMap">
+		select func.sp_name AS "OBJECT_NAME" 
 			,func.sp_type as "TYPE"
 			, func.comment AS "REMARKS"
 			, '' as "CREATED"
@@ -140,20 +139,21 @@
 		WHERE sp_type = 'FUNCTION'
 	</select>
 	
-	<select id="functionMeta" parameterType="databaseParamInfo" resultType="objectInfo">
+	<select id="functionMeta" parameterType="databaseParamInfo" resultMap="objectInfoMap">
 		SELECT dsp.sp_name as "OBJECT_NAME",
-			dsp.sp_type as "TYPE",
+			dsp.sp_type as "OBJECT_TYPE",
 			dsp.return_type as "RETURN_TYPE",
 			dsp.arg_count,
 			dsp.lang as "LANG",
 			dsp.target as "SOURCE",
+			dspa.arg_name AS "ARGUMENT_NAME",
 			dspa.data_type AS "DATA_TYPE",
 			dspa.mode as "IN_OUT",
 			dsp.COMMENT as "COMMENT"
 		FROM db_stored_procedure dsp LEFT JOIN db_stored_procedure_args dspa
 		ON dsp.sp_name = dspa.sp_name
 		WHERE 1=1
-		AND sp_type = 'FUNCTION'
+		AND dsp.sp_type = 'FUNCTION'
 		<if test="custom != null and custom.objectNameList != null">
 			and 
 			<foreach item="item" index="index" collection="custom.objectNameList" open="(" close=")" separator="or">
@@ -165,9 +165,9 @@
 	
 	
 	<!-- procedure list -->
-	<select id="procedureList" parameterType="databaseParamInfo" resultType="objectInfo">
-		select func.sp_name AS "NAME" 
-			,func.sp_type as "TYPE"
+	<select id="procedureList" parameterType="databaseParamInfo" resultMap="objectInfoMap">
+		select func.sp_name AS "OBJECT_NAME" 
+			,func.sp_type as "OBJECT_TYPE"
 			, func.comment AS "REMARKS"
 			, '' as "CREATED"
 			, '' as "STATUS"
@@ -175,20 +175,21 @@
 		WHERE sp_type = 'PROCEDURE'
 	</select>
 	
-	<select id="procedureMeta" parameterType="databaseParamInfo" resultType="objectInfo">
+	<select id="procedureMeta" parameterType="databaseParamInfo" resultMap="objectInfoMap">
 		SELECT dsp.sp_name as "OBJECT_NAME",
-			dsp.sp_type as "TYPE",
+			dsp.sp_type as "OBJECT_TYPE",
 			dsp.return_type as "RETURN_TYPE",
 			dsp.arg_count,
 			dsp.lang as "LANG",
 			dsp.target as "SOURCE",
+			dspa.arg_name AS "ARGUMENT_NAME",
 			dspa.data_type AS "DATA_TYPE",
 			dspa.mode as "IN_OUT",
 			dsp.COMMENT as "COMMENT"
 		FROM db_stored_procedure dsp LEFT JOIN db_stored_procedure_args dspa
 		ON dsp.sp_name = dspa.sp_name
 		WHERE 1=1
-		AND sp_type = 'PROCEDURE'
+		AND dsp.sp_type = 'PROCEDURE'
 		<if test="custom != null and custom.objectNameList != null">
 			and 
 			<foreach item="item" index="index" collection="custom.objectNameList" open="(" close=")" separator="or">
@@ -360,21 +361,21 @@
 	<!-- 
 	 view script 생성  create 문	
 	 -->
-	<select id="tableScript" resultType="string" parameterType="databaseParamInfo">
+	<select id="tableScript" resultType="paramMap" parameterType="databaseParamInfo">
 		SHOW CREATE TABLE ${objectName}
 	</select>
 	
 	<!-- 
 	 view script 생성  create 문	
 	 -->
-	<select id="viewScript" resultType="string" parameterType="databaseParamInfo">
+	<select id="viewScript" resultType="paramMap" parameterType="databaseParamInfo">
 		SHOW CREATE VIEW ${objectName}
 	</select>
 
 	<!-- 
 		create index  Script 
 	 -->
-	<select id="indexScript" resultType="string" parameterType="databaseParamInfo">
+	<select id="indexScript" resultType="paramMap" parameterType="databaseParamInfo">
 		SELECT 
 			a.class_name AS "TABLE_NAME",
 			a.index_name AS "INDEX_NAME",
@@ -396,7 +397,7 @@
 	</select>
 	
 	<!-- create function script -->
-	<select id="functionScript" resultType="string" parameterType="databaseParamInfo">
+	<select id="functionScript" resultType="paramMap" parameterType="databaseParamInfo">
 		SELECT dsp.sp_name as "OBJECT_NAME",
 			dsp.sp_type as "TYPE",
 			dsp.return_type as "RETURN_TYPE",
@@ -409,12 +410,12 @@
 		FROM db_stored_procedure dsp LEFT JOIN db_stored_procedure_args dspa
 		ON dsp.sp_name = dspa.sp_name
 		WHERE 1=1
-		AND sp_type = 'FUNCTION'
-		where sp_name= #{objectName}
+		AND dsp.sp_type = 'FUNCTION'
+		AND dsp.sp_name= #{objectName}
 	</select>
 	
 	<!-- create procedure script -->
-	<select id="procedureScript" resultType="string" parameterType="databaseParamInfo">
+	<select id="procedureScript" resultType="paramMap" parameterType="databaseParamInfo">
 		SELECT dsp.sp_name as "OBJECT_NAME",
 			dsp.sp_type as "TYPE",
 			dsp.return_type as "RETURN_TYPE",
@@ -427,8 +428,8 @@
 		FROM db_stored_procedure dsp LEFT JOIN db_stored_procedure_args dspa
 		ON dsp.sp_name = dspa.sp_name
 		WHERE 1=1
-		AND sp_type = 'PROCEDURE'
-		where sp_name= #{objectName}
+		AND dsp.sp_type = 'PROCEDURE'
+		AND dsp.sp_name= #{objectName}
 	</select>
 
 </mapper>

@@ -3437,9 +3437,11 @@ _ui.SQL = {
 				
 				var chkQuery = sqlEditorObj.getRange(startCursor,currEditorCursor);
 				
-				//var addTextFormat = addColumnPrefix(chkQuery); 
+				var addTextFormat = addColumnPrefix(chkQuery); 
 				//addText = addColumnPrefix(chkQuery)+addText+' ';
-				addText = VARSQL.messageFormat(addColumnPrefix(chkQuery) ,{key:addText,val:''}) +' ';
+				
+				
+				addText = (addTextFormat=='{key}' ? '' : ' ')+ VARSQL.messageFormat(addTextFormat ,{key:addText,val:''});
 			}
 		}
 		
@@ -4430,7 +4432,7 @@ _ui.sqlDataArea =  {
 					enabled : true	
 					,click :  function (clickInfo){
 						var item = clickInfo.item; 
-						_ui.SQL.addTextToEditorArea(item.key ,{type:'column' , dataType : item.type});
+						_ui.SQL.addTextToEditorArea(item.label ,{type:'column' , dataType : item.type});
 					}
 				}
 			}
