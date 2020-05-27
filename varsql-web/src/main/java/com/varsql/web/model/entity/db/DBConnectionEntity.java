@@ -28,6 +28,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+@SuppressWarnings("serial")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -36,7 +37,6 @@ import lombok.Setter;
 @Audited
 @Table(name = DBConnectionEntity._TB_NAME)
 public class DBConnectionEntity extends AabstractAuditorModel{
-	private static final Long serialVersionUID = 1L;
 
 	public final static String _TB_NAME="VTCONNECTION";
 

@@ -183,7 +183,12 @@
 <entry key="manage.answeryn">답변여부</entry>
 <entry key="manage.dbnuser.dbuseuser">데이타 베이스 사용자 관리</entry>
 
-
+<!-- user menu -->
+<entry key="user.prefernces.menu.general">General</entry>
+<entry key="user.prefernces.menu.pasword">Password</entry>
+<entry key="user.prefernces.menu.message">Note</entry>
+<entry key="user.prefernces.menu.qna"><![CDATA[Q&A]]></entry>
+<entry key="user.prefernces.menu.sqlfile">SQL FILE</entry>
 
 <entry key="user.edit.msgtitle">Title</entry>
 <entry key="user.edit.send_id">sender</entry>

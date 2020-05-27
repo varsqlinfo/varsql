@@ -16,7 +16,6 @@ import com.varsql.core.common.util.StringUtil;
 import com.varsql.core.configuration.Configuration;
 import com.varsql.web.app.manager.dao.ManagerDAO;
 import com.varsql.web.common.beans.DataCommonVO;
-import com.varsql.web.common.dao.CommonDAO;
 import com.varsql.web.common.service.AbstractService;
 import com.varsql.web.constants.ResourceConfigConstants;
 import com.varsql.web.dto.user.UserResponseDTO;
@@ -52,9 +51,6 @@ public class UserMgmtServiceImpl extends AbstractService{
 	@Autowired
 	ManagerDAO manageDAO;
 
-	@Autowired
-	CommonDAO commonDAO;
-	
 	@Autowired
 	private UserMgmtRepository userMgmtRepository;
 	
@@ -203,7 +199,7 @@ public class UserMgmtServiceImpl extends AbstractService{
 		if(SecurityUtil.isAdmin()){
 			chkFlag =true;
 		}else if(SecurityUtil.isManager()){
-			if(commonDAO.selectManagerCheck(paramMap) > 0) {
+			if(manageDAO.selectManagerCheck(paramMap) > 0) {
 				chkFlag =true;
 			}
 		}

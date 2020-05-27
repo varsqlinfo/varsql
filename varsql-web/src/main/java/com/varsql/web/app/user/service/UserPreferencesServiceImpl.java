@@ -6,11 +6,14 @@ import java.util.Locale;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import javax.validation.Valid;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.domain.Page;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.servlet.LocaleResolver;
@@ -26,6 +29,7 @@ import com.varsql.web.dto.user.NoteRequestDTO;
 import com.varsql.web.dto.user.NoteResponseDTO;
 import com.varsql.web.dto.user.PasswordRequestDTO;
 import com.varsql.web.dto.user.QnARequesetDTO;
+import com.varsql.web.dto.user.UserModReqeustDTO;
 import com.varsql.web.dto.user.UserReqeustDTO;
 import com.varsql.web.model.entity.app.NoteEntity;
 import com.varsql.web.model.entity.app.QnAEntity;
@@ -36,7 +40,6 @@ import com.varsql.web.repository.user.NoteEntityRepository;
 import com.varsql.web.repository.user.NoteMappingUserEntityRepository;
 import com.varsql.web.repository.user.QnAEntityRepository;
 import com.varsql.web.repository.user.UserMgmtRepository;
-import com.varsql.web.util.PasswordUtils;
 import com.varsql.web.util.VarsqlUtils;
 import com.vartech.common.app.beans.ResponseResult;
 import com.vartech.common.app.beans.SearchParameter;
@@ -57,6 +60,10 @@ public class UserPreferencesServiceImpl extends AbstractService{
 	
 	@Autowired
 	private NoteMappingUserEntityRepository noteMappingUserEntityRepository;
+	
+	@Autowired
+	@Qualifier("varsqlPasswordEncoder")
+	private PasswordEncoder passwordEncoder;
 
 	/**
 	 *
@@ -84,7 +91,7 @@ public class UserPreferencesServiceImpl extends AbstractService{
 	 * @param res
 	 * @return
 	 */
-	public boolean updateUserInfo(UserReqeustDTO userForm, HttpServletRequest req, HttpServletResponse res) {
+	public boolean updateUserInfo(UserModReqeustDTO userForm, HttpServletRequest req, HttpServletResponse res) {
 		
 		logger.debug("updateUserInfo : {}" , userForm);
 		
@@ -138,8 +145,8 @@ public class UserPreferencesServiceImpl extends AbstractService{
 		UserEntity userInfo = userMgmtRepository.findByViewid(SecurityUtil.userViewId());
 		
 		ResponseResult resultObject = new ResponseResult();
-		if(userInfo.getUpw().equals(PasswordUtils.encode(passwordForm.getCurrPw()))){
-			
+		
+		if(passwordEncoder.matches(passwordForm.getCurrPw(), userInfo.getUpw())){
 			userInfo.setUpw(passwordForm.getUpw());
 			userInfo = userMgmtRepository.save(userInfo);
 			resultObject.setItemOne(userInfo != null?1 :0);
@@ -167,7 +174,7 @@ public class UserPreferencesServiceImpl extends AbstractService{
 		if ("send".equals(messageType)) {
 			result = noteEntityRepository.findAll(NoteSpec.sendMsg(SecurityUtil.userViewId() ,searchParameter.getKeyword()) , VarsqlUtils.convertSearchInfoToPage(searchParameter));
 		}else {
-			result = noteEntityRepository.findAll(NoteSpec.sendMsg(SecurityUtil.userViewId() ,searchParameter.getKeyword()) , VarsqlUtils.convertSearchInfoToPage(searchParameter));
+			result = noteEntityRepository.findAll(NoteSpec.recvMsg(SecurityUtil.userViewId() ,searchParameter.getKeyword()) , VarsqlUtils.convertSearchInfoToPage(searchParameter));
 		}
 		
 		List<NoteResponseDTO> noteList = new ArrayList<>();

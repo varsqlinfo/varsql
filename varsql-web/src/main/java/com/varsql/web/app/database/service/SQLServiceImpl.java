@@ -44,7 +44,7 @@ import com.varsql.web.constants.SqlDataConstants;
 import com.varsql.web.dto.sql.SqlExecuteDTO;
 import com.varsql.web.dto.sql.SqlFileRequestDTO;
 import com.varsql.web.dto.sql.SqlGridDownloadInfo;
-import com.varsql.web.dto.sql.SqlLogInfo;
+import com.varsql.web.dto.sql.SqlLogInfoDTO;
 import com.varsql.web.exception.VarsqlResultConvertException;
 import com.varsql.web.model.entity.sql.SqlHistoryEntity;
 import com.varsql.web.model.entity.sql.SqlStatisticsEntity;
@@ -141,7 +141,7 @@ public class SQLServiceImpl{
 		long stddt = System.currentTimeMillis();
 		String[] mmddHH = DateUtils.dateformat("MM-dd-HH", stddt).split("-");
 
-		SqlLogInfo sqlLogInfo= new SqlLogInfo();
+		SqlLogInfoDTO sqlLogInfo= new SqlLogInfoDTO();
 		sqlLogInfo.setVconnid(sqlExecuteInfo.getVconnid());
 		sqlLogInfo.setViewid(sqlExecuteInfo.getViewid());
 		sqlLogInfo.setStartTime(stddt);
@@ -388,7 +388,7 @@ public class SQLServiceImpl{
 	 * @param tmpSqlSource
 	 * @param ssrv
 	 */
-	private void sqlLogInsert(SqlLogInfo logInfo) {
+	private void sqlLogInsert(SqlLogInfoDTO logInfo) {
 		try{
 			sqlStatisticsEntityRepository.save(SqlStatisticsEntity.builder()
 				.vconnid(logInfo.getVconnid())

@@ -1,4 +1,4 @@
-package com.varsql.web.common.beans;
+package com.varsql.web.dto.file;
 
 /**
 *-----------------------------------------------------------------------------

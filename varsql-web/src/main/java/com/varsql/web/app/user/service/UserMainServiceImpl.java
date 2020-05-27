@@ -74,17 +74,16 @@ public class UserMainServiceImpl extends AbstractService{
 		logger.debug("insertSendNoteInfo resendFlag : {} , noteInfo : {} ", resendFlag, noteInfo );
 		
 		if(resendFlag) {
+			NoteEntity orginNoteInfo= noteEntityRepository.findByNoteId(noteInfo.getNoteId());
 			noteInfo.setNoteCont(noteInfo.getReNoteCont());
 			noteInfo.setNoteTitle("[re]" + noteInfo.getNoteTitle());
 			noteInfo.setParentNoteId(noteInfo.getNoteId());
+			noteInfo.setRecvId(orginNoteInfo.getRegInfo().getViewid());
 		}
 		
 		NoteEntity saveInfo = noteInfo.toEntity();
+		saveInfo.setNoteId(resendFlag ? null : saveInfo.getNoteId());
 		saveInfo = noteEntityRepository.save(saveInfo);
-		
-		if(resendFlag) {
-			noteInfo.setRecvId(saveInfo.getRegId());
-		}
 		
 		String [] recvArr = noteInfo.getRecvId().split(";;");
 

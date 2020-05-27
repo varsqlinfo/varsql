@@ -865,6 +865,9 @@ _$base.util = {
 			sdtObj.val(tmped);
 		}
 	}
+	,copyObject : function (obj){
+		return this.objectMerge({},obj);
+	}
 	/**
 	 * @method objectMerge
 	 * @param target

@@ -3648,7 +3648,7 @@ _ui.SQL = {
 						
 						VARSQL.req.ajax({      
 						    loadSelector : '#sql_editor_wrapper'
-						    ,url:{type:VARSQL.uri.user, url:'/sendMemo'}
+						    ,url:{type:VARSQL.uri.user, url:'/sendNote'}
 						    ,data:params 
 						    ,success:function (resData){
 						    	_self.noteDialog.dialog( "close" );
@@ -4603,10 +4603,10 @@ _ui.registerPlugin({
 			_self.gridObj = $.pubGrid('#glossaryResultArea', {
 				asideOptions :{lineNumber : {enabled : true	,width : 30}}
 				,tColItem : [
-					{ label: '용어', key: 'WORD',width:80 },
-					{ label: '영문명', key: 'WORD_EN' },
-					{ label: '약어', key: 'WORD_ABBR', width:45},
-					{ label: '설명', key: 'WORD_DESC',width:45},
+					{ label: 'WORD', key: 'word',width:80 },
+					{ label: 'EN', key: 'wordEn' },
+					{ label: 'ABBR', key: 'wordAbbr', width:45},
+					{ label: 'DESC', key: 'wordDesc',width:45},
 				]
 				,tbodyItem :[]
 				,bodyOptions : {
@@ -4614,7 +4614,7 @@ _ui.registerPlugin({
 						
 						var selKey =cellInfo.keyItem.key;
 						
-						if(selKey != 'WORD' && selKey !='WORD_DESC'){
+						if(selKey !='wordDesc'){
 							
 							var variableText = $(_self.selector+' #glossaryConvertTxt').val();
 							
@@ -4669,7 +4669,7 @@ _ui.registerPlugin({
 			}
 			
 			var params ={
-				keyword : schVal
+				searchVal : schVal
 			}
 			
 			VARSQL.req.ajax({      
@@ -4721,10 +4721,10 @@ _ui.registerPlugin({
 			_self.gridObj = $.pubGrid('#historyResultArea', {
 				asideOptions :{lineNumber : {enabled : true	,width : 30}}
 				,tColItem : [
-					{ label: 'SQL', key: 'LOG_SQL'},
-					{ label: '시작시간', key: 'VIEW_STARTDT' },
-					{ label: '종료시간', key: 'VIEW_ENDDT', width:45},
-					{ label: '걸린시간', key: 'DELAY_TIME',width:45},
+					{ label: 'SQL', key: 'logSql'},
+					{ label: 'Start Time', key: 'startTime' },
+					{ label: 'End Time', key: 'endTime', width:45},
+					{ label: 'Delay Time', key: 'delayTime',width:45},
 				]
 				,tbodyItem :[]
 				,bodyOptions : {
@@ -4732,7 +4732,7 @@ _ui.registerPlugin({
 						
 						var selKey =cellInfo.keyItem.key;
 						
-						if(selKey == 'LOG_SQL'){
+						if(selKey == 'logSql'){
 							var val =cellInfo.item[selKey]; 
 							_ui.SQL.addSqlEditContent(val , false);
 						}

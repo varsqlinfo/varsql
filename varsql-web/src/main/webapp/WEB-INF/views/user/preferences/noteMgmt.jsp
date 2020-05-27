@@ -150,9 +150,9 @@
 						<div class="form-group">
 							<div class="col-sm-12">
 								<div style="height:100px;overflow:auto;border:1px solid #ddd;">
-								<div v-for="(item,index) in detailItem.RECV_USER">
-									 {{item.recvNm}} <span>(</span> {{item.uid}}<span>)</span>
-								</div>
+									<div v-for="(item,index) in detailItem.recvUsers">
+										 {{item}}
+									</div>
 								</div>
 							</div>
 						</div>
@@ -256,7 +256,7 @@ VarsqlAPP.vueServiceBean( {
 			
 			this.$ajax({
 			    url:{type:VARSQL.uri.user, url:'/preferences/msgReplyList'}
-			    ,data : VARSQL.util.getConvertCamelObject(item) 
+			    ,data : VARSQL.util.copyObject(item) 
 			    ,success:function (resData){
 			    	_self.replyList = resData.items;
 				}
@@ -268,7 +268,7 @@ VarsqlAPP.vueServiceBean( {
 		,resendNote  : function (){
 			var _this =this; 
 			
-			var params = VARSQL.util.getConvertCamelObject(this.detailItem);
+			var params = VARSQL.util.copyObject(this.detailItem);
 			params.recvId = 'resend';
 			
 			this.$ajax({
