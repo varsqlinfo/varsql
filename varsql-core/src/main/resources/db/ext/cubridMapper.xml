@@ -355,7 +355,7 @@
 			COMMENT AS "COMMENT",
 			cached_num as "CACHED"
 		FROM db_serial seq
-		and seq.NAME = #{objectName}
+		where seq.NAME = #{objectName}
 	</select>    
 	
 	<!-- 
@@ -389,8 +389,7 @@
 			(CASE WHEN  a.is_reverse = 'NO'  then 'ASC' ELSE 'DESC' END)  as "ASC_OR_DESC",
 			'' as "STATUS"
 		FROM 
-			db_index a 
-			left join db_index_key b on  a.index_name = b.index_name
+			db_index a left join db_index_key b on  a.index_name = b.index_name
 		WHERE 1=1
 		    AND a.index_name = #{objectName}
 		ORDER BY a.class_name,  a.index_name , b.key_order

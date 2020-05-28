@@ -140,10 +140,10 @@ public class CubridDDLScript extends DDLScriptImpl {
 				for (int i = 0; i < srcScriptList.size(); i++) {
 					indexMap = (Map) srcScriptList.get(i);
 	
-					ddlStr.append(i > 0 ?"" :",");
+					ddlStr.append(i > 0 ?", " :"");
 					ddlStr.append( indexMap.get("COLUMN_NAME"));
 				}
-				ddlStr.append("\t ) \n ");
+				ddlStr.append(")").append(BlankConstants.NEW_LINE);
 			}
 			
 			ddlStr.append(ddlOption.isAddLastSemicolon()?";":"").append(BlankConstants.NEW_LINE_TWO);

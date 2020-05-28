@@ -34,6 +34,7 @@ import com.varsql.web.model.entity.user.UserEntity;
 import com.varsql.web.model.entity.user.UserLogHistEntity;
 import com.varsql.web.security.repository.UserLogHistRepository;
 import com.varsql.web.security.repository.UserRepository;
+import com.varsql.web.util.DefaultValueUtils;
 import com.vartech.common.app.beans.ParamMap;
 import com.vartech.common.utils.VartechUtils;
 
@@ -169,6 +170,7 @@ public final class AuthDAO {
 					.usrIp(cpi.getIp())
 					.browser(cpi.getBrowser())
 					.deviceType(cpi.getDeviceType())
+					.histTime(DefaultValueUtils.currentTimestamp())
 					.platform(cpi.getOsType()).build());
 		} catch (Exception e) {
 			logger.error(this.getClass().getName() +" addLog ", e);

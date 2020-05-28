@@ -25,13 +25,16 @@ public class SqlFileResponseDTO{
 	private String sqlCont;
 
 	private String sqlParam;
+	
+	private String regDt;
 
 	@Builder
-	public SqlFileResponseDTO(String sqlId, String sqlTitle, String sqlCont, String sqlParam) {
+	public SqlFileResponseDTO(String sqlId, String sqlTitle, String sqlCont, String sqlParam, String regDt) {
 		this.sqlId = sqlId;
 		this.sqlTitle = sqlTitle;
 		this.sqlCont = sqlCont;
 		this.sqlParam = sqlParam;
+		this.regDt = regDt;
 	}
 
 }

@@ -1,7 +1,6 @@
 package com.varsql.web.repository.spec;
 
 import javax.persistence.criteria.Join;
-import javax.persistence.criteria.JoinType;
 
 import org.springframework.data.jpa.domain.Specification;
 
@@ -39,8 +38,6 @@ public class NoteSpec extends DefaultSpec {
 
 	private static Specification<NoteEntity> sendMsgUser(String viewid, String keyword) {
 		return (root, query, cb) -> {
-    		Join<NoteEntity, NoteMappingUserEntity> join = root.join(NoteEntity.JOIN_RECV_LIST , JoinType.LEFT);
-    		
     		return cb.and(
     			cb.equal(root.get(EntityFieldConstants.REG_ID) , viewid)
     			,cb.like(root.get(NoteEntity.NOTE_TITLE), contains(keyword))

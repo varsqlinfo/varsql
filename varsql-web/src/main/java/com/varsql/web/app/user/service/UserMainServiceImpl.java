@@ -129,11 +129,12 @@ public class UserMainServiceImpl extends AbstractService{
 	 */
 	public ResponseResult updateNoteViewDate(String noteId) {
 		
-		NoteMappingUserEntity noteMappingInfo = noteMappingUserEntityRepository.findByNoteId(noteId);
+		NoteMappingUserEntity noteMappingInfo = noteMappingUserEntityRepository.findByNoteIdAndRecvId(noteId, SecurityUtil.userViewId());
 		
-		noteMappingInfo.setViewDt(DefaultValueUtils.currentTimestamp());
-		
-		noteMappingUserEntityRepository.save(noteMappingInfo);
+		if(noteMappingInfo != null) {
+			noteMappingInfo.setViewDt(DefaultValueUtils.currentTimestamp());
+			noteMappingInfo = noteMappingUserEntityRepository.save(noteMappingInfo);
+		}
 		
 		return VarsqlUtils.getResponseResultItemOne(1); 
 	}

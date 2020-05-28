@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE properties SYSTEM "http://java.sun.com/dtd/properties.dtd" >
+<properties>
+
+<comment>label</comment>
+
+
+<entry key="complete">Complete</entry>
+
+
+<entry key="title">Title</entry>
+<entry key="content">Content</entry>
+<entry key="reg_user">Register</entry>
+<entry key="reg_dt">Register Date</entry>
+<entry key="view_dt">View Date</entry>
+<entry key="upd_dt">Update Date</entry>
+<entry key="upd_user">Updater</entry>
+<entry key="std_day">Start Date</entry>
+<entry key="end_day">End Date</entry>
+<entry key="std_time">Start time</entry>
+<entry key="end_time">End Time</entry>
+<entry key="file_name">File Name</entry>
+<entry key="sql_file_name">File Name</entry>
+<entry key="preferences">Preferences</entry>
+<entry key="object">Object</entry>
+<entry key="export">Export</entry>
+<entry key="import">Import</entry>
+<entry key="copy">Copy</entry>
+<entry key="reply">Reply</entry>
+<entry key="desc">Desc</entry>
+<entry key="all">All</entry>
+<entry key="remarks">Remarks</entry>
+
+
+<entry key="regular.expression">Regular Expression</entry>
+<entry key="replace">Replace</entry>
+<entry key="find.word">Find</entry>
+<entry key="replace.word">Replace with</entry>
+<entry key="all.replace">Replace All</entry>
+<entry key="find">Find</entry>
+<entry key="close">Close</entry>
+<entry key="data.export">Data Export</entry>
+<entry key="data.import">Data Import</entry>
+
+<entry key="block">Block</entry>
+
+<entry key="release">Release</entry>
+<entry key="options">Options</entry>
+
+<entry key="direction">Direction</entry>
+<entry key="up">Up</entry>
+<entry key="down">Down</entry>
+
+
+<entry key="information">Information</entry>
+<entry key="basic.information">Information</entry>
+<entry key="single">Single</entry>
+<entry key="multiple">Multiple</entry>
+<entry key="addflag">추가여부</entry>
+<entry key="delflag">삭제여부</entry>
+<entry key="column">Column </entry>
+<entry key="column_name">Column Name</entry>
+<entry key="id">Id</entry>
+<entry key="ip">Ip</entry>
+<entry key="size">Size</entry>
+<entry key="loading">Loading.</entry>
+<entry key="upload">Upload</entry>
+<entry key="select">Select</entry>
+<entry key="source">Source</entry>
+<entry key="target">Target</entry>
+<entry key="result">Result</entry>
+<entry key="result.download">Result Download</entry>
+
+<entry key="compare.result">Compare Result</entry>
+<entry key="compare.detail">Compare Detail</entry>
+
+<entry key="label.db">Db</entry>
+<entry key="label.database">Database</entry>
+<entry key="label.remove">Remove</entry>
+<entry key="label.user">User</entry>
+<entry key="label.username">User Name</entry>
+<entry key="label.orgnm">Organization</entry>
+<entry key="label.deptnm">Dept</entry>
+<entry key="label.manager">Manager</entry>
+<entry key="label.block">block</entry>
+<entry key="label.release">Release</entry>
+<entry key="label.id">Id</entry>
+<entry key="label.pw">Password</entry>
+<entry key="label.login">Login</entry>
+
+<entry key="label.dbgroup">DB Group</entry>
+<entry key="label.dbgroup">DB Group</entry>
+
+<entry key="label.first.name">First Name</entry>
+<entry key="label.last.name">Last Name</entry>
+<entry key="label.email">Email</entry>
+<entry key="label.pw_re">Re Enter Password</entry>
+<entry key="label.birthday">Birthday</entry>
+<entry key="label.sex">Sex</entry>
+<entry key="label.category">Category</entry>
+<entry key="label.file.import_export"><![CDATA[Export & Import ...]]></entry>
+
+<entry key="label.user.preferences">Preferences</entry>
+
+
+<entry key="label.table">Table</entry>
+<entry key="label.view">View</entry>
+<entry key="label.schema">Schema</entry>
+<entry key="label.function">Function</entry>
+<entry key="label.procedure">Procedure</entry>
+
+<entry key="label.back">Back</entry>
+<entry key="label.complete">Complete</entry>
+<entry key="label.prev">Prev</entry>
+<entry key="label.next">Next</entry>
+<entry key="label.add">Add</entry>
+<entry key="label.delete">Delete</entry>
+<entry key="label.cancel">Cancel</entry>
+
+<entry key="label.recv.msg">Recv Message</entry>
+<entry key="label.send.msg">Send Message</entry>
+
+<entry key="label.recv.user">Recv User</entry>
+
+<entry key="label.wrap.search">Wrap Search</entry>
+<entry key="label.case.sensitive">Case Sensitive</entry>
+
+<entry key="btn.close">Close</entry>
+
+<entry key="ko.lang">한국어</entry>
+<entry key="en.lang">English</entry>
+
+
+</properties>

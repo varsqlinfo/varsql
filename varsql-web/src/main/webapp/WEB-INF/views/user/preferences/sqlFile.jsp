@@ -67,9 +67,9 @@
 							<tbody class="dataTableContent">
 								<tr v-for="(item,index) in gridData" class="gradeA" :class="(index%2==0?'add':'even')">
 									<td><input type="checkbox" :value="item.sqlId" v-model="selectItem"></td>
-									<td><a href="javascript:;" @click="detail(item)">{{item.GUERY_TITLE}}</a></td>
-									<td class="center">{{item.VNAME}}</td>
-									<td class="center">{{item.CHAR_REG_DT}}</td>
+									<td><a href="javascript:;" @click="detail(item)">{{item.sqlTitle}}</a></td>
+									<td class="center">{{item.vname}}</td>
+									<td class="center">{{item.regDt}}</td>
 								</tr>
 								<tr v-if="gridData.length === 0">
 									<td colspan="10"><div class="text-center"><spring:message code="msg.nodata"/></div></td>
@@ -88,7 +88,7 @@
 	<!-- /.col-lg-4 -->
 	<div class="col-xs-7" >
 		<div class="panel panel-default detail_area_wrapper" >
-			<div class="panel-heading"><spring:message code="detail.view" /><span style="margin-left:10px;font-weight:bold;">{{detailItem.TITLE}}</span></div>
+			<div class="panel-heading"><spring:message code="detail.view" /></div>
 			<!-- /.panel-heading -->
 			<div class="panel-body">
 				<form id="addForm" name="addForm" class="form-horizontal" onsubmit="return false;">
@@ -96,7 +96,7 @@
 						<div class="col-xs-12"><label class="control-label"><spring:message code="user.preferences.sqlfile" /></label></div>
 			
 						<div class="col-xs-12">
-							{{detailItem.GUERY_TITLE}}&nbsp;
+							{{detailItem.sqlTitle}}&nbsp;
 						</div>
 					</div>
 					<div class="form-group">
@@ -183,7 +183,7 @@ VarsqlAPP.vueServiceBean({
 					
 					var ele = $('#prettyprintArea');
 					
-					ele.empty().html(_this.detailItem.QUERY_CONT).removeClass('prettyprinted');
+					ele.empty().html(_this.detailItem.sqlCont).removeClass('prettyprinted');
 					ele.scrollTop(0);
 					PR.prettyPrint();
 				}

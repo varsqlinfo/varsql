@@ -109,16 +109,19 @@ public class SQLFileServiceImpl{
 		String sqlIdStr = String.valueOf(customParam.get("sqlIdArr"));
 
 		String[] sqlIdArr= sqlIdStr.split(";");
-
+		
+		SqlFileEntity sfe;
 		List<SqlFileEntity> sqlFileInfos = new ArrayList<>();
 		for (int i = 0; i < sqlIdArr.length; i++) {
 			String sqlId = sqlIdArr[i];
+			
+			sfe = sqlFileEntityRepository.findOne(SqlFileSpec.detailSqlFile(sqlParamInfo.getVconnid(), sqlId)).orElse(null);
+			
+			sfe.setSqlId(sqlId);
+			sfe.setSqlParam(String.valueOf(customParam.get(sqlId+"_param")));
+			sfe.setSqlCont(String.valueOf(customParam.get(sqlId)));
 
-			sqlParamInfo.setSqlId(sqlId);
-			sqlParamInfo.setSqlParam(String.valueOf(customParam.get(sqlId+"_param")));
-			sqlParamInfo.setSqlCont(String.valueOf(customParam.get(sqlId)));
-
-			sqlFileInfos.add(sqlParamInfo.toEntity());
+			sqlFileInfos.add(sfe);
 		}
 
 		sqlFileEntityRepository.saveAll(sqlFileInfos);
@@ -134,7 +137,7 @@ public class SQLFileServiceImpl{
 	public ResponseResult selectSqlFileList(SqlFileRequestDTO sqlParamInfo) {
 
 		List<SqlFileResponseDTO> files = new ArrayList<>();
-		sqlFileEntityRepository.findAll(SqlFileSpec.searchVconnSqlFile(sqlParamInfo.getVconnid(), String.valueOf(sqlParamInfo.getCustom().get("searchVal")))).forEach(item ->{
+		sqlFileEntityRepository.findAll(SqlFileSpec.findVconnSqlFileName(sqlParamInfo.getVconnid(), String.valueOf(sqlParamInfo.getCustom().get("searchVal")))).forEach(item ->{
 			files.add(SqlFileResponseDTO.builder()
 				.sqlId(item.getSqlId())
 				.sqlTitle(item.getSqlTitle())

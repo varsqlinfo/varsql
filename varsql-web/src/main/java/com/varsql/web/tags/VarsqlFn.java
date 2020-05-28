@@ -30,7 +30,7 @@ public final class VarsqlFn{
 		return VarsqlUtils.isRuntimelocal();
 	}
 
-	public static long randomVal(int val) {
+	public static long randomVal(Integer val) {
 		return java.lang.Math.round(java.lang.Math.random() * val);
 	}
 
