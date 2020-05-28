@@ -19,7 +19,11 @@ import com.varsql.web.common.beans.DataCommonVO;
 import com.varsql.web.common.service.AbstractService;
 import com.varsql.web.constants.ResourceConfigConstants;
 import com.varsql.web.dto.user.UserResponseDTO;
+import com.varsql.web.model.entity.db.DBBlockUserEntity;
 import com.varsql.web.model.entity.user.UserEntity;
+import com.varsql.web.repository.db.DBBlockUserEntityRepository;
+import com.varsql.web.repository.db.DBManagerEntityRepository;
+import com.varsql.web.repository.spec.DBManagerSpec;
 import com.varsql.web.repository.spec.UserSpec;
 import com.varsql.web.repository.user.UserMgmtRepository;
 import com.varsql.web.util.VarsqlUtils;
@@ -53,6 +57,12 @@ public class UserMgmtServiceImpl extends AbstractService{
 
 	@Autowired
 	private UserMgmtRepository userMgmtRepository;
+
+	@Autowired
+	private DBManagerEntityRepository dbManagerEntityRepository;
+	
+	@Autowired
+	private DBBlockUserEntityRepository dbBlockUserEntityRepository;
 	
 	@Autowired
 	@Qualifier("varsqlPasswordEncoder")
@@ -148,6 +158,7 @@ public class UserMgmtServiceImpl extends AbstractService{
 
 	/**
 	 *
+	 * @param param 
 	 * @Method Name  : removeAuth
 	 * @Method 설명 : 권한 지우기
 	 * @작성자   : ytkim
@@ -156,14 +167,15 @@ public class UserMgmtServiceImpl extends AbstractService{
 	 * @param param
 	 * @return
 	 */
-	public ResponseResult removeAuth(ParamMap param) {
+	public ResponseResult removeAuth(String viewid, String vconnid, ParamMap param) {
 		ResponseResult result = new ResponseResult();
 
 		boolean chkFlag = false;
 		if(SecurityUtil.isAdmin()){
 			chkFlag =true;
 		}else{
-			int cnt = manageDAO.selectDbManagerCheck(param);
+			
+			long cnt = dbManagerEntityRepository.count(DBManagerSpec.findVconnidManagerCheck(vconnid, viewid));
 			if(cnt > 0){
 				chkFlag =true;
 			}
@@ -171,13 +183,15 @@ public class UserMgmtServiceImpl extends AbstractService{
 
 		if(chkFlag){
 			if("block".equals(param.getString("mode"))) {
-				result.setItemOne(manageDAO.inserDbBlockUser(param));
+				dbBlockUserEntityRepository.save(DBBlockUserEntity.builder().viewid(viewid).vconnid(vconnid).build());
 			}else {
-				result.setItemOne(manageDAO.deleteDbBlockUser(param));
+				dbBlockUserEntityRepository.deleteByVconnidAndViewid(vconnid, viewid);
 			}
 		}else {
 			result.setResultCode(ResultConst.CODE.FORBIDDEN.toInt());
 		}
+		
+		result.setItemOne(1);
 
 		return result;
 	}
@@ -192,14 +206,15 @@ public class UserMgmtServiceImpl extends AbstractService{
 	 * @param paramMap
 	 * @return
 	 */
-	public ResponseResult updateBlockYn(DataCommonVO paramMap) {
+	public ResponseResult updateBlockYn(String userid, String blockYn) {
 		ResponseResult result = new ResponseResult();
 
 		boolean chkFlag = false;
 		if(SecurityUtil.isAdmin()){
 			chkFlag =true;
 		}else if(SecurityUtil.isManager()){
-			if(manageDAO.selectManagerCheck(paramMap) > 0) {
+			long cnt = userMgmtRepository.count(UserSpec.managerCheck(userid));
+			if(cnt > 0){
 				chkFlag =true;
 			}
 		}

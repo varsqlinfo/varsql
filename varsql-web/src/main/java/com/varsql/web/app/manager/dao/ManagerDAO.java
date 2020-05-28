@@ -117,8 +117,4 @@ public class ManagerDAO extends BaseDAO{
 		return getSqlSession().delete("manageMapper.deleteUserDbGroup", param);
 	}
 
-	public int selectManagerCheck(DataCommonVO paramMap) {
-		// TODO Auto-generated method stub
-		return 0;
-	}
 }
