@@ -206,7 +206,7 @@ public class UserMgmtServiceImpl extends AbstractService{
 	 * @param paramMap
 	 * @return
 	 */
-	public ResponseResult updateBlockYn(String userid, String blockYn) {
+	public ResponseResult updateBlockYn(String viewid, String blockYn) {
 		ResponseResult result = new ResponseResult();
 
 		boolean chkFlag = false;
@@ -217,6 +217,14 @@ public class UserMgmtServiceImpl extends AbstractService{
 			if(cnt > 0){
 				chkFlag =true;
 			}
+		}
+		
+		UserEntity userInfo =userMgmtRepository.findByViewid(viewid);
+		
+		if("N".equals(blockYn)) {
+			userInfo.setBlockYn(false);
+		}else {
+			userInfo.setBlockYn(true);
 		}
 
 		if(chkFlag){

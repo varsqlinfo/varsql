@@ -310,7 +310,7 @@ VarsqlAPP.vueServiceBean( {
 			}
 			
 			var param = {
-				userid : clickItem.viewid
+				viewid : clickItem.viewid
 				,blockYn: mode
 			}
 			

@@ -87,10 +87,10 @@ public class UserMgmtController extends AbstractController {
 	 * @throws Exception
 	 */
 	@RequestMapping(value = "/blockYn", method=RequestMethod.POST)
-	public @ResponseBody ResponseResult blockYn(@RequestParam(value = "userid", required = true )  String userid
+	public @ResponseBody ResponseResult blockYn(@RequestParam(value = "viewid", required = true )  String viewid
 			,@RequestParam(value = "blockYn", required = true )  String blockYn
 			) throws Exception {
-		return userMgmtServiceImpl.updateBlockYn(userid, blockYn);
+		return userMgmtServiceImpl.updateBlockYn(viewid, blockYn);
 	}
 
 	/**
