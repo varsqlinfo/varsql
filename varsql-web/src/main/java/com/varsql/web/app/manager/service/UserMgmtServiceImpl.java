@@ -20,8 +20,10 @@ import com.varsql.web.dto.user.UserResponseDTO;
 import com.varsql.web.model.entity.db.DBBlockUserEntity;
 import com.varsql.web.model.entity.user.UserEntity;
 import com.varsql.web.repository.db.DBBlockUserEntityRepository;
+import com.varsql.web.repository.db.DBGroupEntityRepository;
 import com.varsql.web.repository.db.DBGroupMappingUserEntityRepository;
 import com.varsql.web.repository.db.DBManagerEntityRepository;
+import com.varsql.web.repository.spec.DBGroupSpec;
 import com.varsql.web.repository.spec.DBManagerSpec;
 import com.varsql.web.repository.spec.UserSpec;
 import com.varsql.web.repository.user.UserMgmtRepository;
@@ -62,6 +64,9 @@ public class UserMgmtServiceImpl extends AbstractService{
 
 	@Autowired
 	private DBGroupMappingUserEntityRepository dbGroupMappingUserEntityRepository;
+	
+	@Autowired
+	private DBGroupEntityRepository dbGroupEntityRepository;
 	
 	@Autowired
 	@Qualifier("varsqlPasswordEncoder")
@@ -150,7 +155,7 @@ public class UserMgmtServiceImpl extends AbstractService{
 		result.setItemOne(domainMapper.convertToDomain(userMgmtRepository.findByViewid(viewid), UserResponseDTO.class));
 //		result.setItemList(manageDAO.selectUserDbInfo(viewid));
 //		result.addCustoms("isAdmin",SecurityUtil.isAdmin());
-//		result.addCustoms("dbGroup",manageDAO.selectUserDbGroup(viewid));
+		result.addCustoms("dbGroup",dbGroupEntityRepository.findAll(DBGroupSpec.userGroupList(viewid)));
 
 		return result;
 	}
@@ -249,6 +254,7 @@ public class UserMgmtServiceImpl extends AbstractService{
 	 * @param param
 	 * @return
 	 */
+	@Transactional(value=ResourceConfigConstants.APP_TRANSMANAGER, rollbackFor=Exception.class)
 	public ResponseResult removeDbGroup(String groupId, String viewid) {
 		ResponseResult result = new ResponseResult();
 

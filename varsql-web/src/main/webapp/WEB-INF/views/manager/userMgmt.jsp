@@ -157,7 +157,7 @@
 												</thead>
 												<tbody>
 													<tr v-for="(item,index) in dbGroup">
-														<td class="text-left">{{item.GROUP_NAME}}</td>
+														<td class="text-left">{{item.groupName}}</td>
 														<td >
 															<button type="button" @click="removeDbGroupInfo(item)"><spring:message code="label.remove" text="제거"/></button>
 														</td>
@@ -346,9 +346,12 @@ VarsqlAPP.vueServiceBean( {
 		// remove db group
 		,removeDbGroupInfo : function (item){
 			var _self = this; 
-			var param = item;
+			var param = {
+				viewid : this.clickItem.viewid
+				,groupId : item.groupId
+			};
 			
-			if(!confirm(VARSQL.messageFormat('varsql.m.0005', {itemName : item.GROUP_NAME}))){
+			if(!confirm(VARSQL.messageFormat('varsql.m.0005', {itemName : item.groupName}))){
 				return ;; 
 			}
 			
@@ -371,8 +374,8 @@ VarsqlAPP.vueServiceBean( {
 				,loadSelector : '#main-content'
 				,success: function(resData) {
 					_self.clickItem =resData.item;
-					_self.clickItemDbList =resData.items;
-					_self.clickItemCustom =resData.customs;
+					_self.clickItemDbList =resData.items || [];
+					_self.clickItemCustom =resData.customs|| [];
 					_self.dbGroup =resData.customs.dbGroup;
 					
 					//_self.detailDialog.dialog("open");
