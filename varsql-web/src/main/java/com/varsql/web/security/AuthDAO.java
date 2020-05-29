@@ -56,7 +56,7 @@ public final class AuthDAO {
 
 	@Autowired
 	private UserLogHistRepository userLogHistRepository;// = (UserLogHistRepository)BeanUtils.getBean("userLogHistRepository");
-	
+
 	@Autowired
 	@Qualifier("varsqlPasswordEncoder")
 	private PasswordEncoder passwordEncoder;
@@ -88,7 +88,7 @@ public final class AuthDAO {
 				return null;
 				//throw new UsernameNotFoundException("Wrong username or password ");
 			}
-			
+
 			if(!passwordEncoder.matches(password, userModel.getUpw())){
 				return null;
 				//throw new UsernameNotFoundException("Wrong username or password ");
@@ -189,7 +189,8 @@ public final class AuthDAO {
 
 	  	StringBuffer query = new StringBuffer();
 
-	  	query.append(" select VCONNID, VTYPE, VNAME, VDBSCHEMA, VDBVERSION, BASETABLE_YN, LAZYLOAD_YN,SCHEMA_VIEW_YN, MAX_SELECT_COUNT from VTCONNECTION a where USE_YN ='Y' and DEL_YN = 'N' AND ");
+	  	String dbColumnQuery = "select VCONNID, VTYPE, VNAME, VDBSCHEMA, VDBVERSION, BASETABLE_YN, LAZYLOAD_YN,SCHEMA_VIEW_YN, MAX_SELECT_COUNT from VTCONNECTION a where USE_YN ='Y' and DEL_YN = 'N' AND ";
+	  	query.append( dbColumnQuery);
 
 		AuthorityType tmpAuthority = user.getTopAuthority();
 
@@ -199,16 +200,20 @@ public final class AuthDAO {
 			query.append(" 1 != 1 ");
 		}else {
 			query.append(" A.VCONNID IN ( ");
-			query.append(" 	select distinct VCONNID ");
-			query.append(" 	from VTDATABASE_GROUP a ,VTDATABASE_GROUP_DB b , VTDATABASE_GROUP_USER c ");
-			query.append(" 	where a.GROUP_ID = b.GROUP_ID ");
-			query.append(" 	and b.GROUP_ID = c.GROUP_ID ");
-			query.append(" 	and c.VIEWID = '"+user.getViewid()+"' ");
-			query.append(" 	and b.VCONNID not in ( select VCONNID from VTDATABASE_BLOCK_USER where VIEWID ='"+user.getViewid()+"' )  ");
+			query.append(" select d.VCONNID ");
+			query.append(" from VTDATABASE_GROUP a inner join VTDATABASE_GROUP_DB b on a.GROUP_ID = b.GROUP_ID ");
+			query.append(" inner join VTDATABASE_GROUP_USER c on b.GROUP_ID = c.GROUP_ID ");
+			query.append(" inner join VTCONNECTION d on b.VCONNID = d.VCONNID ");
+			query.append(" left outer join VTDATABASE_BLOCK_USER e on d.VCONNID = e.VCONNID and c.VIEWID =e.VIEWID ");
+			query.append(" where c.VIEWID = '"+user.getViewid()+"'  ");
+			query.append(" and e.viewid is null ");
+			query.append(" and d.USE_YN = 'Y' ");
+			query.append(" group by d.VCONNID ");
 			query.append(" ) ");
 
 			if(tmpAuthority.equals(AuthorityType.MANAGER)){
-				query.append("  or a.VCONNID in ( select VCONNID from VTDATABASE_MANAGER where VIEWID = '"+user.getViewid()+"' ) ");
+				query.append(" union ");
+				query.append(dbColumnQuery+ "  A.VCONNID in ( select VCONNID from VTDATABASE_MANAGER where VIEWID = '"+user.getViewid()+"' ) ");
 			}
 		}
 

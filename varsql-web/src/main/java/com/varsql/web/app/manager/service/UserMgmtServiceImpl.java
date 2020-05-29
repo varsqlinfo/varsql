@@ -26,6 +26,7 @@ import com.varsql.web.repository.db.DBManagerEntityRepository;
 import com.varsql.web.repository.spec.DBGroupSpec;
 import com.varsql.web.repository.spec.DBManagerSpec;
 import com.varsql.web.repository.spec.UserSpec;
+import com.varsql.web.repository.user.UserDBConnectionEntityRepository;
 import com.varsql.web.repository.user.UserMgmtRepository;
 import com.varsql.web.util.VarsqlUtils;
 import com.vartech.common.app.beans.ParamMap;
@@ -58,16 +59,19 @@ public class UserMgmtServiceImpl extends AbstractService{
 
 	@Autowired
 	private DBManagerEntityRepository dbManagerEntityRepository;
-	
+
 	@Autowired
 	private DBBlockUserEntityRepository dbBlockUserEntityRepository;
 
 	@Autowired
 	private DBGroupMappingUserEntityRepository dbGroupMappingUserEntityRepository;
-	
+
 	@Autowired
 	private DBGroupEntityRepository dbGroupEntityRepository;
-	
+
+	@Autowired
+	private UserDBConnectionEntityRepository userDBConnectionEntityRepository;
+
 	@Autowired
 	@Qualifier("varsqlPasswordEncoder")
 	private PasswordEncoder passwordEncoder;
@@ -83,7 +87,7 @@ public class UserMgmtServiceImpl extends AbstractService{
 	 * @return
 	 */
 	public ResponseResult selectUserList(SearchParameter searchParameter) {
-		
+
 		Page<UserEntity> result = userMgmtRepository.findAll(
 			UserSpec.likeUnameOrUid(SecurityUtil.isAdmin(), searchParameter.getKeyword())
 			, VarsqlUtils.convertSearchInfoToPage(searchParameter)
@@ -106,13 +110,13 @@ public class UserMgmtServiceImpl extends AbstractService{
 	public ResponseResult updateAccept(String acceptyn, String selectItem) {
 		String[] viewidArr = StringUtil.split(selectItem,",");
 		AuthorityType role = "Y".equals(acceptyn)?AuthorityType.USER:AuthorityType.GUEST;
-		
+
 		List<UserEntity> users= userMgmtRepository.findByViewidIn(Arrays.asList(viewidArr)).stream().map(item -> {
 			item.setUserRole(role.name());
 			item.setAcceptYn("Y".equals(acceptyn)?true:false);
-			return item; 
+			return item;
 		}).collect(Collectors.toList());
-		
+
 		userMgmtRepository.saveAll(users);
 
 		return VarsqlUtils.getResponseResultItemOne(1);
@@ -131,7 +135,7 @@ public class UserMgmtServiceImpl extends AbstractService{
 	 */
 	public ResponseResult initPassword(String viewid) throws EncryptDecryptException {
 		String passwordInfo = PasswordUtil.createPassword(Configuration.getInstance().passwordType(), Configuration.getInstance().passwordInitSize());
-		
+
 		UserEntity entity= userMgmtRepository.findByViewid(viewid);
 		entity.setUpw(passwordInfo);
 		entity = userMgmtRepository.save(entity);
@@ -153,8 +157,8 @@ public class UserMgmtServiceImpl extends AbstractService{
 		ResponseResult result = new ResponseResult();
 
 		result.setItemOne(domainMapper.convertToDomain(userMgmtRepository.findByViewid(viewid), UserResponseDTO.class));
-//		result.setItemList(manageDAO.selectUserDbInfo(viewid));
-//		result.addCustoms("isAdmin",SecurityUtil.isAdmin());
+		result.setItemList(userDBConnectionEntityRepository.userConnInfo(viewid));
+		result.addCustoms("isAdmin",SecurityUtil.isAdmin());
 		result.addCustoms("dbGroup",dbGroupEntityRepository.findAll(DBGroupSpec.userGroupList(viewid)));
 
 		return result;
@@ -162,7 +166,7 @@ public class UserMgmtServiceImpl extends AbstractService{
 
 	/**
 	 *
-	 * @param param 
+	 * @param param
 	 * @Method Name  : removeAuth
 	 * @Method 설명 : 권한 지우기
 	 * @작성자   : ytkim
@@ -171,6 +175,7 @@ public class UserMgmtServiceImpl extends AbstractService{
 	 * @param param
 	 * @return
 	 */
+	@Transactional(value=ResourceConfigConstants.APP_TRANSMANAGER, rollbackFor=Exception.class)
 	public ResponseResult removeAuth(String viewid, String vconnid, ParamMap param) {
 		ResponseResult result = new ResponseResult();
 
@@ -178,7 +183,7 @@ public class UserMgmtServiceImpl extends AbstractService{
 		if(SecurityUtil.isAdmin()){
 			chkFlag =true;
 		}else{
-			
+
 			long cnt = dbManagerEntityRepository.count(DBManagerSpec.findVconnidManagerCheck(vconnid, viewid));
 			if(cnt > 0){
 				chkFlag =true;
@@ -194,7 +199,7 @@ public class UserMgmtServiceImpl extends AbstractService{
 		}else {
 			result.setResultCode(ResultConst.CODE.FORBIDDEN.toInt());
 		}
-		
+
 		result.setItemOne(1);
 
 		return result;
@@ -222,20 +227,20 @@ public class UserMgmtServiceImpl extends AbstractService{
 				chkFlag =true;
 			}
 		}
-		
-		UserEntity userInfo =userMgmtRepository.findByViewid(viewid);
-		
-		if("Y".equals(blockYn)) {
-			userInfo.setBlockYn(true);
-		}else {
-			userInfo.setBlockYn(false);
-		}
 
 		if(chkFlag){
+			UserEntity userInfo =userMgmtRepository.findByViewid(viewid);
+
 			if(SecurityUtil.loginUser().getTopAuthority().getPriority() > AuthorityType.valueOf(userInfo.getUserRole()).getPriority()){
+				if("Y".equals(blockYn)) {
+					userInfo.setBlockYn(true);
+				}else {
+					userInfo.setBlockYn(false);
+				}
+
 				userInfo = userMgmtRepository.save(userInfo);
 			}
-			
+
 			result.setItemOne(1);
 		}else {
 			result.setResultCode(ResultConst.CODE.FORBIDDEN.toInt());
