@@ -14,14 +14,13 @@ import com.varsql.core.auth.AuthorityType;
 import com.varsql.core.common.util.SecurityUtil;
 import com.varsql.core.common.util.StringUtil;
 import com.varsql.core.configuration.Configuration;
-import com.varsql.web.app.manager.dao.ManagerDAO;
-import com.varsql.web.common.beans.DataCommonVO;
 import com.varsql.web.common.service.AbstractService;
 import com.varsql.web.constants.ResourceConfigConstants;
 import com.varsql.web.dto.user.UserResponseDTO;
 import com.varsql.web.model.entity.db.DBBlockUserEntity;
 import com.varsql.web.model.entity.user.UserEntity;
 import com.varsql.web.repository.db.DBBlockUserEntityRepository;
+import com.varsql.web.repository.db.DBGroupMappingUserEntityRepository;
 import com.varsql.web.repository.db.DBManagerEntityRepository;
 import com.varsql.web.repository.spec.DBManagerSpec;
 import com.varsql.web.repository.spec.UserSpec;
@@ -53,9 +52,6 @@ import com.vartech.common.encryption.PasswordUtil;
 public class UserMgmtServiceImpl extends AbstractService{
 
 	@Autowired
-	ManagerDAO manageDAO;
-
-	@Autowired
 	private UserMgmtRepository userMgmtRepository;
 
 	@Autowired
@@ -63,6 +59,9 @@ public class UserMgmtServiceImpl extends AbstractService{
 	
 	@Autowired
 	private DBBlockUserEntityRepository dbBlockUserEntityRepository;
+
+	@Autowired
+	private DBGroupMappingUserEntityRepository dbGroupMappingUserEntityRepository;
 	
 	@Autowired
 	@Qualifier("varsqlPasswordEncoder")
@@ -213,7 +212,7 @@ public class UserMgmtServiceImpl extends AbstractService{
 		if(SecurityUtil.isAdmin()){
 			chkFlag =true;
 		}else if(SecurityUtil.isManager()){
-			long cnt = userMgmtRepository.count(UserSpec.managerCheck(userid));
+			long cnt = userMgmtRepository.count(UserSpec.managerCheck(viewid));
 			if(cnt > 0){
 				chkFlag =true;
 			}
@@ -221,14 +220,18 @@ public class UserMgmtServiceImpl extends AbstractService{
 		
 		UserEntity userInfo =userMgmtRepository.findByViewid(viewid);
 		
-		if("N".equals(blockYn)) {
-			userInfo.setBlockYn(false);
-		}else {
+		if("Y".equals(blockYn)) {
 			userInfo.setBlockYn(true);
+		}else {
+			userInfo.setBlockYn(false);
 		}
 
 		if(chkFlag){
-			result.setItemOne(manageDAO.updateBlockYn(paramMap));
+			if(SecurityUtil.loginUser().getTopAuthority().getPriority() > AuthorityType.valueOf(userInfo.getUserRole()).getPriority()){
+				userInfo = userMgmtRepository.save(userInfo);
+			}
+			
+			result.setItemOne(1);
 		}else {
 			result.setResultCode(ResultConst.CODE.FORBIDDEN.toInt());
 		}
@@ -246,7 +249,7 @@ public class UserMgmtServiceImpl extends AbstractService{
 	 * @param param
 	 * @return
 	 */
-	public ResponseResult removeDbGroup(ParamMap param) {
+	public ResponseResult removeDbGroup(String groupId, String viewid) {
 		ResponseResult result = new ResponseResult();
 
 		boolean chkFlag = false;
@@ -255,11 +258,13 @@ public class UserMgmtServiceImpl extends AbstractService{
 		}
 
 		if(chkFlag){
-			result.setItemOne(manageDAO.deleteUserDbGroup(param));
+			dbGroupMappingUserEntityRepository.deleteByGroupIdAndViewid(groupId, viewid);
+			result.setItemOne(1);
 		}else {
 			result.setResultCode(ResultConst.CODE.FORBIDDEN.toInt());
 		}
 
 		return result;
 	}
+
 }

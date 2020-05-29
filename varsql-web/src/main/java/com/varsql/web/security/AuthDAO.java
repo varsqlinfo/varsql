@@ -114,24 +114,17 @@ public final class AuthDAO {
 
 			String userRole = userModel.getUserRole();
 
-			String [] roleArr = StringUtil.split(userRole, role_delim);
 
 			List<Authority> roles = new ArrayList<Authority>();
 			Authority r = new Authority();
 
-			AuthorityType maxPriority = AuthorityType.GUEST;
-			for (int i = 0; i < roleArr.length; i++) {
-				String roleName = roleArr[i];
-				AuthorityType rolePriority = AuthorityType.valueOf(roleName);
-				r = new Authority();
-				r.setName(roleName);
-				r.setPriority(rolePriority.getPriority());
-				roles.add(r);
+			AuthorityType authType = AuthorityType.valueOf(userRole);
+			r = new Authority();
+			r.setName(userRole);
+			r.setPriority(authType.getPriority());
+			roles.add(r);
 
-				maxPriority = rolePriority.getPriority() > maxPriority.getPriority() ? rolePriority : maxPriority;
-			}
-
-			user.setTopAuthority(maxPriority);
+			user.setTopAuthority(authType);
 			user.setAuthorities(roles);
 
 			return user;

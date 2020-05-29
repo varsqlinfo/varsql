@@ -159,12 +159,9 @@ public class UserMgmtController extends AbstractController {
 	 * @throws Exception
 	 */
 	@RequestMapping(value = "/removeDbGroup", method=RequestMethod.POST)
-	public @ResponseBody ResponseResult removeDbGroup(@RequestParam(value = "VIEWID", required = true )  String viewid
-			,@RequestParam(value = "GROUP_ID", required = true )  String groupId, HttpServletRequest req) throws Exception {
-		ParamMap param = VarsqlUtils.getIncludeDefaultParam(req);
-		param.put("viewid", viewid);
-		param.put("groupId", groupId);
+	public @ResponseBody ResponseResult removeDbGroup(@RequestParam(value = "viewid", required = true )  String viewid
+			,@RequestParam(value = "groupId", required = true )  String groupId, HttpServletRequest req) throws Exception {
 
-		return userMgmtServiceImpl.removeDbGroup(param);
+		return userMgmtServiceImpl.removeDbGroup(groupId, viewid);
 	}
 }
