@@ -1,6 +1,6 @@
-package com.varsql.core.db.valueobject;
+package com.varsql.core.db;
 
-public enum VarSqlDbType {
+public enum VarSqlDbDataType {
 	
 	NUMBER(1)
 	,STRING(2)
@@ -10,7 +10,7 @@ public enum VarSqlDbType {
 	
 	private int typeNum;
 	
-	VarSqlDbType(int typeNum){
+	VarSqlDbDataType(int typeNum){
 		this.typeNum = typeNum;
 	}
 	

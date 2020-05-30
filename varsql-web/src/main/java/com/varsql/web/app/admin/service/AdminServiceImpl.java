@@ -13,6 +13,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.varsql.core.common.util.SecurityUtil;
 import com.varsql.core.common.util.VarsqlJdbcUtil;
@@ -20,12 +21,15 @@ import com.varsql.core.configuration.prop.ValidationProperty;
 import com.varsql.core.connection.ConnectionFactory;
 import com.varsql.core.sql.util.SqlUtils;
 import com.varsql.web.common.service.AbstractService;
+import com.varsql.web.constants.ResourceConfigConstants;
 import com.varsql.web.dto.db.DBConnectionRequestDTO;
 import com.varsql.web.dto.db.DBConnectionResponseDTO;
 import com.varsql.web.model.entity.db.DBConnectionEntity;
 import com.varsql.web.model.entity.db.DBTypeDriverEntity;
 import com.varsql.web.model.entity.db.DBTypeEntity;
 import com.varsql.web.repository.db.DBConnectionEntityRepository;
+import com.varsql.web.repository.db.DBGroupMappingDbEntityRepository;
+import com.varsql.web.repository.db.DBManagerEntityRepository;
 import com.varsql.web.repository.db.DBTypeDriverEntityRepository;
 import com.varsql.web.repository.db.DBTypeEntityRepository;
 import com.varsql.web.repository.spec.DBConnectionSpec;
@@ -55,6 +59,12 @@ public class AdminServiceImpl extends AbstractService{
 
 	@Autowired
 	private DBTypeDriverEntityRepository dbTypeDriverModelRepository;
+
+	@Autowired
+	private DBGroupMappingDbEntityRepository dbGroupMappingDbEntityRepository;
+
+	@Autowired
+	private DBManagerEntityRepository dbManagerRepository;
 
 	/**
 	 *
@@ -204,7 +214,7 @@ public class AdminServiceImpl extends AbstractService{
 		}else {
 			vtConnection.setVdbschema(schemeType);
 		}
-		
+
 		DBConnectionEntity saveEntity = vtConnection.toEntity();
 		logger.debug("saveVtconnectionInfo object param :  {}" , VartechUtils.reflectionToString(saveEntity));
 
@@ -232,11 +242,16 @@ public class AdminServiceImpl extends AbstractService{
 	 * @param vconnid
 	 * @return
 	 */
+
+	@Transactional(value=ResourceConfigConstants.APP_TRANSMANAGER, rollbackFor=Exception.class)
 	public boolean deleteVtconnectionInfo(String vconnid) {
 
 		DBConnectionEntity dbInfo = dbConnectionModelRepository.findOne(DBConnectionSpec.detailInfo(vconnid)).orElseThrow(NullPointerException::new);
 		dbInfo.setDelYn(true);
 		DBConnectionEntity result = dbConnectionModelRepository.save(dbInfo);
+
+		dbGroupMappingDbEntityRepository.deleteByVconnid(vconnid);
+		dbManagerRepository.deleteByVconnid(vconnid);
 
 		return result != null;
 	}
@@ -263,7 +278,7 @@ public class AdminServiceImpl extends AbstractService{
 	 * @method  : connectionClose
 	 * @desc : db 연결 전부 닫기
 	 * @author   : ytkim
-	 * @date   : 2020. 5. 24. 
+	 * @date   : 2020. 5. 24.
 	 * @param vtConnection
 	 * @return
 	 */
@@ -276,8 +291,8 @@ public class AdminServiceImpl extends AbstractService{
 			resultObject.setResultCode(ResultConst.CODE.ERROR.toInt());
 			resultObject.setMessage(e.getMessage());
 		}
-		
-		return resultObject; 
+
+		return resultObject;
 	}
 
 }

@@ -1,8 +1,8 @@
 package com.varsql.db.ext.cubrid;
 
+import com.varsql.core.db.VarSqlDbDataType;
 import com.varsql.core.db.meta.datatype.DataTypeImpl;
 import com.varsql.core.db.valueobject.DataTypeInfo;
-import com.varsql.core.db.valueobject.VarSqlDbType;
 
 /**
  * 
@@ -17,7 +17,7 @@ public class CubridDataType extends DataTypeImpl{
 	// 버전별 데이타를 체크 하기위해서 버전을 받음. 
 	public CubridDataType() {
 		// TODO Auto-generated constructor stub
-		setDataTypeInfo("DATETIME", new  DataTypeInfo("TIMESTAMP", false , false, false, VarSqlDbType.DATE));
+		setDataTypeInfo("DATETIME", new  DataTypeInfo("TIMESTAMP", false , false, false, VarSqlDbDataType.DATE));
 		
 	}
 }
