@@ -75,6 +75,7 @@ public class PostgresqlDBMeta extends DBMetaImpl{
 	}
 	@Override
 	public List<ObjectInfo> getFunctionMetadata(DatabaseParamInfo dataParamInfo, String... objNames) throws Exception {
+		setObjectNameList(dataParamInfo , objNames);
 		return SQLManager.getInstance().getSqlSession(dataParamInfo.getVconnid()).selectList("functionMeta" ,dataParamInfo);
 	}
 	
@@ -88,29 +89,7 @@ public class PostgresqlDBMeta extends DBMetaImpl{
 		
 		IndexInfoHandler handler = new IndexInfoHandler(dbInstanceFactory.getDataTypeImpl());
 		
-		if(indexName!=null && indexName.length > 0){
-			StringBuilder sb =new StringBuilder();
-			
-			List<String> indexNameList = new ArrayList<String>();
-			
-			boolean  addFlag = false; 
-			for (int i = 0; i < indexName.length; i++) {
-				sb.append(addFlag ? ",":"" ).append("'").append(indexName[i]).append("'");
-				
-				addFlag = true;
-				if(i!=0 && (i+1)%1000==0){
-					indexNameList.add(sb.toString());
-					sb =new StringBuilder();
-					addFlag = false; 
-				}
-			}
-			
-			if(sb.length() > 0){
-				indexNameList.add(sb.toString());
-			}
-			
-			dataParamInfo.addCustom("objectNameList", indexNameList);
-		}
+		setObjectNameList(dataParamInfo , indexName);
 		
 		SQLManager.getInstance().getSqlSession(dataParamInfo.getVconnid()).select("indexMetadata" ,dataParamInfo , handler);
 		
@@ -129,29 +108,7 @@ public class PostgresqlDBMeta extends DBMetaImpl{
 	
 	private List<TableInfo> tableAndColumnsInfo (DatabaseParamInfo dataParamInfo, String queryId, String... tableNmArr){
 		
-		if(tableNmArr!=null  && tableNmArr.length > 0){
-			StringBuilder sb =new StringBuilder();
-			
-			List<String> tableInfoList = new ArrayList<String>();
-			
-			boolean  addFlag = false; 
-			for (int i = 0; i < tableNmArr.length; i++) {
-				sb.append(addFlag ? ",":"" ).append("'").append(tableNmArr[i]).append("'");
-				
-				addFlag = true;
-				if(i!=0 && (i+1)%1000==0){
-					tableInfoList.add(sb.toString());
-					sb =new StringBuilder();
-					addFlag = false; 
-				}
-			}
-			
-			if(sb.length() > 0){
-				tableInfoList.add(sb.toString());
-			}
-			
-			dataParamInfo.addCustom("objectNameList", tableInfoList);
-		}
+		setObjectNameList(dataParamInfo , tableNmArr);
 		
 		SqlSession sqlSession = SQLManager.getInstance().getSqlSession(dataParamInfo.getVconnid());
 		
@@ -182,6 +139,7 @@ public class PostgresqlDBMeta extends DBMetaImpl{
 	
 	@Override
 	public List getSequenceMetadata(DatabaseParamInfo dataParamInfo, String... sequenceArr) throws Exception {
+		setObjectNameList(dataParamInfo , sequenceArr);
 		return SQLManager.getInstance().getSqlSession(dataParamInfo.getVconnid()).selectList("sequenceMetadata" ,dataParamInfo);
 	}
 	
@@ -191,6 +149,7 @@ public class PostgresqlDBMeta extends DBMetaImpl{
 	}
 	@Override
 	public List<ObjectInfo> getProcedureMetadata(DatabaseParamInfo dataParamInfo, String... objNames) throws Exception {
+		setObjectNameList(dataParamInfo , objNames);
 		return SQLManager.getInstance().getSqlSession(dataParamInfo.getVconnid()).selectList("procedureMeta" ,dataParamInfo);
 	}
 }

@@ -23,10 +23,10 @@
 		    <if test="custom != null and custom.objectNameList != null">
 				and 
 				<foreach item="item" index="index" collection="custom.objectNameList" open="(" close=")" separator="or">
-					relname in (${item})
+					a.relname in (${item})
 				</foreach>
 			</if>
-		GROUP BY schema_name, realname, name, comment
+		order BY a.relname
 	</select>
 	
 	<!-- table adn column info -->
@@ -80,7 +80,7 @@
 					relname in (${item})
 				</foreach>
 			</if>
-		GROUP BY schema_name, realname, name, comment
+		order BY a.relname
 	</select>
 	
 	<!-- view and column info -->
@@ -149,27 +149,23 @@
 	</select>
 	
 	<select id="functionMeta" parameterType="databaseParamInfo" resultMap="objectInfoMap">
-		SELECT dsp.sp_name as "OBJECT_NAME",
-			dsp.sp_type as "OBJECT_TYPE",
-			dsp.return_type as "RETURN_TYPE",
-			dsp.arg_count,
-			dsp.lang as "LANG",
-			dsp.target as "SOURCE",
-			dspa.arg_name AS "ARGUMENT_NAME",
-			dspa.data_type AS "DATA_TYPE",
-			dspa.mode as "IN_OUT",
-			dsp.COMMENT as "COMMENT"
-		FROM db_stored_procedure dsp LEFT JOIN db_stored_procedure_args dspa
-		ON dsp.sp_name = dspa.sp_name
-		WHERE 1=1
-		AND dsp.sp_type = 'FUNCTION'
+		SELECT  proname as "OBJECT_NAME"
+				,pg_catalog.pg_get_function_arguments(proname::regproc) as "ARGUMENTS"
+				, text(typname) as "RETURN_TYPES"
+				,proargdefaults as "DEFAULT_VALUE"
+		FROM pg_catalog.pg_namespace n 
+			inner join pg_catalog.pg_proc p ON pronamespace = n.oid 
+			left join pg_catalog.pg_type t on t.oid = p.prorettype
+		WHERE 1=1  
+			AND nspname = #{schema}
+			and prorettype != 2278
 		<if test="custom != null and custom.objectNameList != null">
 			and 
 			<foreach item="item" index="index" collection="custom.objectNameList" open="(" close=")" separator="or">
-				dsp.sp_name in (${item}) 
+				proname in (${item}) 
 			</foreach>
 		</if>
-		ORDER BY  dspa.sp_name , dspa.index_of
+		ORDER BY  proname
 	</select>
 	
 	
@@ -188,27 +184,23 @@
 	</select>
 	
 	<select id="procedureMeta" parameterType="databaseParamInfo" resultMap="objectInfoMap">
-		SELECT dsp.sp_name as "OBJECT_NAME",
-			dsp.sp_type as "OBJECT_TYPE",
-			dsp.return_type as "RETURN_TYPE",
-			dsp.arg_count,
-			dsp.lang as "LANG",
-			dsp.target as "SOURCE",
-			dspa.arg_name AS "ARGUMENT_NAME",
-			dspa.data_type AS "DATA_TYPE",
-			dspa.mode as "IN_OUT",
-			dsp.COMMENT as "COMMENT"
-		FROM db_stored_procedure dsp LEFT JOIN db_stored_procedure_args dspa
-		ON dsp.sp_name = dspa.sp_name
-		WHERE 1=1
-		AND dsp.sp_type = 'PROCEDURE'
+		SELECT  proname as "OBJECT_NAME"
+				,pg_catalog.pg_get_function_arguments(proname::regproc) as "ARGUMENTS"
+				, text(typname) as "RETURN_TYPES"
+				,proargdefaults as "DEFAULT_VALUE"
+		FROM pg_catalog.pg_namespace n 
+			inner join pg_catalog.pg_proc p ON pronamespace = n.oid 
+			left join pg_catalog.pg_type t on t.oid = p.prorettype
+		WHERE 1=1  
+			AND nspname = #{schema}
+			and prorettype = 2278
 		<if test="custom != null and custom.objectNameList != null">
 			and 
 			<foreach item="item" index="index" collection="custom.objectNameList" open="(" close=")" separator="or">
-				dsp.sp_name in (${item}) 
+				proname in (${item}) 
 			</foreach>
 		</if>
-		ORDER BY  dspa.sp_name , dspa.index_of
+		ORDER BY  proname
 	</select>
 	
 	<!-- index list -->
@@ -377,9 +369,9 @@
 	<select id="tableScript" resultType="paramMap" parameterType="databaseParamInfo">
 		SELECT
                 b.nspname as schema_name,
-                b.relname as table_name,
-                a.attname as column_name,
-                pg_catalog.format_type(a.atttypid, a.atttypmod) as column_type,
+                b.relname as "TABLE_NAME",
+                a.attname as "COLUMN_NAME",
+                pg_catalog.format_type(a.atttypid, a.atttypmod) as "DATA_TYPE",
                 CASE WHEN
                     (SELECT substring(pg_catalog.pg_get_expr(d.adbin, d.adrelid) for 128)
                      FROM pg_catalog.pg_attrdef d
@@ -389,12 +381,12 @@
                                   WHERE d.adrelid = a.attrelid AND d.adnum = a.attnum AND a.atthasdef)
                 ELSE
                     ''
-                END as column_default_value,
+                END as "COLUMN_DEF",
                 CASE WHEN a.attnotnull = true THEN
                     'NOT NULL'
                 ELSE
                     'NULL'
-                END as column_not_null,
+                END as "NULLABLE",
                 a.attnum as attnum,
                 e.max_attnum as max_attnum
             FROM
@@ -444,7 +436,7 @@
 		<![CDATA[
 		select COMMENT_SCRIPT as "COMMENT_SCRIPT" from (	
 			SELECT 
-				'COMMENT ON TABLE '|| PS.RELNAMe || ' IS '|| ' ''' ||PD.DESCRIPTION || ' '';' as COMMENT_SCRIPT
+				'COMMENT ON TABLE '|| PS.RELNAMe || ' IS '|| ' ''' ||PD.DESCRIPTION || ''';' as COMMENT_SCRIPT
 				, 0 as sort_order
 			FROM pg_catalog.PG_STAT_ALL_TABLES  PS
 			  ,pg_catalog.PG_DESCRIPTION      PD
@@ -453,7 +445,7 @@
 			AND PD.OBJSUBID  = 0
 			union
 			SELECT 
-				'COMMENT ON COLUMN '|| PS.RELNAME ||'.'||PA.ATTNAME || ' is ' || ' ''' || PD.DESCRIPTION || ' '';' as COMMENT_SCRIPT
+				'COMMENT ON COLUMN '|| PS.RELNAME ||'.'||PA.ATTNAME || ' is ' || ' ''' || PD.DESCRIPTION || ''';' as COMMENT_SCRIPT
 				,PA.ATTNUM as sort_order
 			FROM PG_STAT_ALL_TABLES PS
 			  ,PG_DESCRIPTION     PD
@@ -522,7 +514,7 @@
 	<!-- create trigger script -->
 	<select id="triggerScript" resultType="paramMap" parameterType="databaseParamInfo">
 		select tgname
-			,pg_get_triggerdef(oid) s "CREATE_SOURCE"
+			,pg_get_triggerdef(oid) as "CREATE_SOURCE"
 		from pg_trigger a ,information_schema.triggers b
 		where a.tgname = b.trigger_name
 		and trigger_schema = #{schema} 

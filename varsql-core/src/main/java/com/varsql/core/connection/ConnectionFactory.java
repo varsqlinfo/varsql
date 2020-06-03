@@ -144,7 +144,11 @@ public final class ConnectionFactory implements ConnectionContext{
 				connInfo.setPassword(rs.getString(VarsqlKeyConstants.CONN_PW));
 			}else {
 				try {
-					connInfo.setPassword(EncryptionFactory.getInstance().decrypt(rs.getString(VarsqlKeyConstants.CONN_PW)));
+					String str = rs.getString(VarsqlKeyConstants.CONN_PW);
+					connInfo.setPassword("");
+					if(str != null) {
+						connInfo.setPassword(EncryptionFactory.getInstance().decrypt(rs.getString(VarsqlKeyConstants.CONN_PW)));
+					}
 				}catch(Exception e) {
 					logger.error("EncryptionFactory.getInstance().decrypt : {} ", connInfo.getConnid() ,e);
 				}
