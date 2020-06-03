@@ -2507,6 +2507,55 @@ _ui.addODbServiceObjectMetadata('function', {
 			}
 		});
 	}
+	,_functionInfo :function (colData ,callParam, eleName, reloadFlag){
+		var _self = this;
+		
+			var $objType = 'function';
+		
+			var metaEleId = _self.getTabContEleId($objType,callParam.metaTabKey); 
+		
+		var items = colData.items;
+		
+		var gridObj = $.pubGrid(metaEleId);
+		
+		if(gridObj){
+			gridObj.setData(items,'reDraw');
+			return ;
+		}
+		
+		gridObj = $.pubGrid(metaEleId, {
+			headerOptions : {redraw : false}
+			,setting : {
+				enabled : true
+				,enableSearch : true
+			}
+			,asideOptions :{lineNumber : {enabled : true	,width : 30}}
+			,tColItem : [
+				{ label: '파라미터명', key: 'name',width:80 },
+				{ label: '데이타타입', key: 'dataType' },
+				{ label: 'IN, OUT', key: 'columnType',width:45},
+				{ label: '설명', key: 'comment',width:45},
+			]
+			,tbodyItem :items
+			,rowOptions :{
+				contextMenu : {
+					beforeSelect :function (){
+						$(this).trigger('click');
+					}
+					,callback: function(key,sObj) {
+						
+						if(key =='copy'){
+							gridObj.copyData();
+							return ; 
+						}
+					},
+					items: [
+						{key : "copy" , "name": "복사", hotkey :'Ctrl+C'}
+					]
+				}
+			}
+		});
+	}
 	,_functionMetaResize : function (dimension){
 		var gridObj = $.pubGrid(this.getTabContEleId('function',"column"));
 		
