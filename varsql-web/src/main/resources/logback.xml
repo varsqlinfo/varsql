@@ -1,8 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <configuration scan="true" scanPeriod="30 seconds">
 
-	<property name="LOG_DIR" value="c:/zzz/logs/varsql" />
-	<property name="runtime" value="local" />
+	 <if condition='"local".equals("${varsql.runtime}")'>
+        <then>
+        	<property name="LOG_DIR" value="c:/zzz/logs/varsql" />
+			<property name="runtime" value="local" />
+        </then>
+        <else>
+            <property name="LOG_DIR" value="${catalina.base}/logs/varsql" />
+			<property name="runtime" value="prod" />
+        </else>
+    </if>
+
+	<property name="LOG_DIR" value="${catalina.base}/logs/varsql" />
+	<property name="runtime" value="${varsql.runtime}" />
 
 	<appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
 		<layout class="ch.qos.logback.classic.PatternLayout">

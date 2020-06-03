@@ -1405,7 +1405,7 @@ _ui.addDbServiceObject('table',{
 								return ;
 							}
 							
-							if(key=='java_column' || key=='java_camel_case_naming'|| key=='java_json' || key =='java_valid'){
+							if(key.indexOf('java_') == 0){
 								_ui.pluginProxy.createJavaProgram(params);
 								return ;
 							}
@@ -1448,10 +1448,16 @@ _ui.addDbServiceObject('table',{
 							}
 							,{key : "create_java","name": "java 모델생성" 
 								,subMenu:[
-									{key : "java_column","name": "컬럼명"}
+									{key : "java_jpa","name": "jpa Model"}
+									,{key : "java_jpa2","name": "jpa Model(length추가)"}
+									,{key : "java_jpares","name": "jpa res dto"}
+									,{key : "java_jpareq","name": "jpa req dto"}
+									,{key : "java_jpa2","name": "jpa Model(length추가)"}
+									,{key : "java_column","name": "컬럼명"}
 									,{key : "java_camel_case_naming","name": "Camel case naming"}
 									,{key : "java_json","name": "json형식"}
 									,{key : "java_valid","name": "우효성 체크 Bean"}
+									
 									]
 							}
 							,{divider:true}
@@ -4530,7 +4536,7 @@ _ui.sqlDataArea =  {
 				lineNumber : {enabled : true	,width : 30	,styleCss : 'text-align:right;padding-right:3px;'}				
 			}
 			,tColItem : [
-				{label: "NAME", key: "key"}
+				{label: "NAME", key: "label"}
 				,{label: "TYPE", key: "dbType"}
 			]
 			,tbodyItem :columnTypeArr
@@ -4911,22 +4917,82 @@ _ui.JAVA = {
 			}
 			
 			codeStr.push(newLine);
-			codeStr.push('//@author'+newLine);
 			
-			codeStr.push('public class '+capitalizeFirstLetter(convertCamel(tmpName))+'{' +newLine);
+			var jpaFlag =createType.indexOf('jpa') == 0; 
+
+			var classSuffix = createType =='jpares'?'Response' :(createType =='jpareq' ? 'Request':'');
+			var className = capitalizeFirstLetter(convertCamel(tmpName))+classSuffix; 
+			
+			if(createType =='jpa' || createType =='jpa2'){
+				codeStr.push('@Entity'+newLine);
+				codeStr.push('@Table(name = '+className+'._TB_NAME)'+newLine);
+			}else {
+				if(createType =='jpares'){
+					codeStr.push('@Getter'+newLine);
+					codeStr.push('@Setter'+newLine);
+				}else if(createType =='jpareq'){
+					codeStr.push('@Getter'+newLine);
+					codeStr.push('@Setter'+newLine);
+					codeStr.push('@NoArgsConstructor'+newLine);
+				}
+			}
+
+			codeStr.push('public class '+className +'{' +newLine);
+
 			var methodStr = [];
+			var constructorStr= [];
+			var argumentStr= [];
+			var memberConstantStr= [];
+			
+			if(createType =='jpares'){
+				//constructorStr.push(tabStr+'public '+capitalizeFirstLetter(convertCamel(tmpName))+classSuffix+'('+tmpName+' entity) {' +newLine);
+			}else{
+				codeStr.push(tabStr+'public final static String _TB_NAME="'+tmpName+'";' +newLine +newLine);
+
+				constructorStr.push(tabStr+'@Builder'+newLine);
+				constructorStr.push(tabStr+'public '+className +'(#args#) {' +newLine);
+			}
+
 			for(var i=0; i < len; i++){
 				item = dataArr[i];
 				var tmpDbType = VARSQLCont.dataType.getDataTypeInfo(item[VARSQLCont.tableColKey.TYPE_NAME])
 					,tmpJavaType=tmpDbType.javaType;
 				
-				var tmpColumnNm,tmpMethodNm; 
+				var tmpColumnNm,tmpMethodNm, orginColumnNm; 
+				orginColumnNm = item[VARSQLCont.tableColKey.NAME];
 				if(createType =='column'){
-					tmpColumnNm = item[VARSQLCont.tableColKey.NAME];
+					tmpColumnNm = orginColumnNm;
 					tmpMethodNm = capitalizeFirstLetter(tmpColumnNm);
 				}else{
-					tmpColumnNm = convertCamel(item[VARSQLCont.tableColKey.NAME]);
+					tmpColumnNm = convertCamel(orginColumnNm);
 					tmpMethodNm = capitalizeFirstLetter(tmpColumnNm);
+				}
+
+				if(jpaFlag){
+
+					if(createType =='jpa' || createType =='jpa2'){
+						var columnSize = item[VARSQLCont.tableColKey.SIZE];
+						if($.isFunction (tmpDbType.getLen)){
+							columnSize = tmpDbType.getLen(columnSize);
+						}
+
+						var lowJavaType = (tmpJavaType+'').toLowerCase(); 
+						var collenInfo = '';
+						if(createType=='jpa2'){
+							if(lowJavaType =='date' || lowJavaType =='timestamp'){
+							
+							}else{
+								collenInfo= ', length='+columnSize;
+							}
+						}
+						codeStr.push(tabStr+'@Column(name ="'+orginColumnNm+'"'+collenInfo+')'+newLine);
+					}
+
+					if(createType =='jpares'){
+						//constructorStr.push(tabStr+tabStr+tmpColumnNm + ' = entity.get'+tmpMethodNm+'();'+newLine);
+					}else{
+						constructorStr.push(tabStr+tabStr+'this.'+tmpColumnNm + ' = ' +tmpColumnNm+';'+newLine);
+					}
 				}
 				
 				if(createType =='json'){
@@ -4948,6 +5014,12 @@ _ui.JAVA = {
 				colComment = colComment !='' && colComment != null ?' //'+colComment :'';
 				
 				codeStr.push(tabStr+'private '+tmpJavaType+' ' +tmpColumnNm +';'+colComment+newLine+newLine);
+
+				memberConstantStr.push(tabStr+'public final static String '+orginColumnNm+'="' +tmpColumnNm +'";'+colComment+newLine+newLine);
+
+				argumentStr.push((i==0?'':', ')+tmpJavaType+' ' +tmpColumnNm );
+
+				if(jpaFlag) continue;
 				
 				methodStr.push(tabStr+'public '+tmpJavaType+' ' + 'get' +tmpMethodNm +'(){'+newLine);
 				methodStr.push(tabStr+tabStr+'return this.'+tmpColumnNm+';'+newLine);
@@ -4957,28 +5029,30 @@ _ui.JAVA = {
 				methodStr.push(tabStr+tabStr+'this.'+tmpColumnNm+'='+tmpColumnNm+';'+newLine);
 				methodStr.push(tabStr+'}'+newLine);
 			}
-			
+
 			codeStr.push(methodStr.join('')+newLine);
+			if(jpaFlag){
+				if(createType !='jpares'){
+					codeStr.push(constructorStr.join('').replace('#args#',argumentStr.join(''))+newLine + tabStr +'}'+newLine);
+				}	
+
+				if(createType =='jpa' || createType =='jpa2'){
+					codeStr.push(memberConstantStr.join(''));
+				}
+			}
+			
 			codeStr.push('}');
 			
 			return codeStr.join('');
 		}
 		var reval = '';
+		var creType = key.replace('java_','');
+
 		// java camel case
-		if(key=='java_camel_case_naming'){
+		if(creType=='camel_case_naming'){
 			reval = javaCreate('default');
-		}
-		// java_json
-		else if(key=='java_json'){
-			reval = javaCreate('json');
-		}
-		// java valid
-		else if(key=='java_valid'){
-			reval = javaCreate('valid');
-		}
-		// java column
-		else if(key=='java_column'){
-			reval = javaCreate('column');
+		}else{
+			reval = javaCreate(creType);
 		}
 		_ui.text.copy(reval , 'java');
 	}
