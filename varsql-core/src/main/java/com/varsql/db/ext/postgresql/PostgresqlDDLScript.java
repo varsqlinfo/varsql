@@ -173,8 +173,6 @@ public class PostgresqlDDLScript extends DDLScriptImpl {
 			Map indexInfo = sqlSesseion.selectOne("indexScript", dataParamInfo);
 			ddlStr.append(indexInfo.get(MetaColumnConstants.CREATE_SOURCE));
 	
-			
-			
 			ddlStr.append(ddlOption.isAddLastSemicolon()?";":"").append(BlankConstants.NEW_LINE_TWO);
 			
 			ddlInfo.setCreateScript(ddlStr.toString());
@@ -206,23 +204,9 @@ public class PostgresqlDDLScript extends DDLScriptImpl {
 				ddlStr.append("/* DROP FUNCTION " + dataParamInfo.getObjectName() + "; */").append(BlankConstants.NEW_LINE_TWO);
 			}
 
-			List<Map> scriptInfoList = sqlSesseion.selectList("functionScript", dataParamInfo);
+			Map scriptInfo = sqlSesseion.selectOne("functionScript", dataParamInfo);
 			
-			Map param = scriptInfoList.get(0);
-			
-			StringBuffer argsSb = new StringBuffer();
-			for (int i = 0; i < scriptInfoList.size(); i++) {
-				Map scriptInfoMap = scriptInfoList.get(i);
-				argsSb.append(scriptInfoMap.get("")).append(scriptInfoMap.get(""));
-				
-			}
-			
-			param.put("schema", dataParamInfo.getSchema());
-			
-			param.put("ddlOption", ddlOption);
-			param.put("ARGUMENTS",argsSb.toString());
-			
-			ddlStr.append(DDLTemplateFactory.getInstance().ddlRender(DBType.CUBRID.getDbVenderName(), "functionScript", param));
+			ddlStr.append(scriptInfo.get(MetaColumnConstants.CREATE_SOURCE));
 			
 			ddlStr.append(BlankConstants.NEW_LINE_TWO);
 			
@@ -254,25 +238,11 @@ public class PostgresqlDDLScript extends DDLScriptImpl {
 			if(ddlOption.isAddDropClause()){
 				ddlStr.append("/* DROP PROCEDURE " + dataParamInfo.getObjectName() + "; */").append(BlankConstants.NEW_LINE_TWO);
 			}
+			
+			Map scriptInfo = sqlSesseion.selectOne("procedureScript", dataParamInfo);
+			
+			ddlStr.append(scriptInfo.get(MetaColumnConstants.CREATE_SOURCE));
 
-			List<Map> scriptInfoList = sqlSesseion.selectList("procedureScript", dataParamInfo);
-			
-			Map param = scriptInfoList.get(0);
-			
-			StringBuffer argsSb = new StringBuffer();
-			for (int i = 0; i < scriptInfoList.size(); i++) {
-				Map scriptInfoMap = scriptInfoList.get(i);
-				argsSb.append(scriptInfoMap.get("")).append(scriptInfoMap.get(""));
-				
-			}
-			
-			param.put("schema", dataParamInfo.getSchema());
-			
-			param.put("ddlOption", ddlOption);
-			param.put("ARGUMENTS",argsSb.toString());
-			
-			ddlStr.append(DDLTemplateFactory.getInstance().ddlRender(DBType.CUBRID.getDbVenderName(), "procedureScript", param));
-			
 			ddlStr.append(BlankConstants.NEW_LINE_TWO);
 			
 			ddlInfo.setCreateScript(ddlStr.toString());

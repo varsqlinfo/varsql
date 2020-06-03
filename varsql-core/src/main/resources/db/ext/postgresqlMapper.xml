@@ -491,38 +491,32 @@
 	
 	<!-- create function script -->
 	<select id="functionScript" resultType="paramMap" parameterType="databaseParamInfo">
-		SELECT dsp.sp_name as "OBJECT_NAME",
-			dsp.sp_type as "TYPE",
-			dsp.return_type as "RETURN_TYPE",
-			dsp.arg_count,
-			dsp.lang as "LANG",
-			dsp.target as "SOURCE",
-			dspa.data_type AS "DATA_TYPE",
-			dspa.mode as "IN_OUT",
-			dsp.COMMENT as "COMMENT"
-		FROM db_stored_procedure dsp LEFT JOIN db_stored_procedure_args dspa
-		ON dsp.sp_name = dspa.sp_name
-		WHERE 1=1
-		AND dsp.sp_type = 'FUNCTION'
-		AND dsp.sp_name= #{objectName}
+		SELECT pg_get_functiondef(proname::regproc)  as "CREATE_SOURCE"
+				, 'FUNCTION' as "OBJECT_TYPE"
+				, proargtypes as definer
+				, array_cat(COALESCE(proargnames, array['none']), array['RETURNS ' || text(typname)]) as "REMARKS" 
+		FROM pg_catalog.pg_namespace n 
+			inner join pg_catalog.pg_proc p ON pronamespace = n.oid 
+			left join pg_catalog.pg_type t on t.oid = p.prorettype
+		WHERE 1=1  
+			AND nspname = #{schema}
+			and prorettype != 2278
+		AND proname= #{objectName}
 	</select>
 	
 	<!-- create procedure script -->
 	<select id="procedureScript" resultType="paramMap" parameterType="databaseParamInfo">
-		SELECT dsp.sp_name as "OBJECT_NAME",
-			dsp.sp_type as "TYPE",
-			dsp.return_type as "RETURN_TYPE",
-			dsp.arg_count,
-			dsp.lang as "LANG",
-			dsp.target as "SOURCE",
-			dspa.data_type AS "DATA_TYPE",
-			dspa.mode as "IN_OUT",
-			dsp.COMMENT as "COMMENT"
-		FROM db_stored_procedure dsp LEFT JOIN db_stored_procedure_args dspa
-		ON dsp.sp_name = dspa.sp_name
-		WHERE 1=1
-		AND dsp.sp_type = 'PROCEDURE'
-		AND dsp.sp_name= #{objectName}
+		SELECT pg_get_functiondef(proname::regproc)  as "CREATE_SOURCE"
+				, 'FUNCTION' as "OBJECT_TYPE"
+				, proargtypes as definer
+				, array_cat(COALESCE(proargnames, array['none']), array['RETURNS ' || text(typname)]) as "REMARKS" 
+		FROM pg_catalog.pg_namespace n 
+			inner join pg_catalog.pg_proc p ON pronamespace = n.oid 
+			left join pg_catalog.pg_type t on t.oid = p.prorettype
+		WHERE 1=1  
+			AND nspname = #{schema}
+			and prorettype = 2278
+		AND proname= #{objectName}
 	</select>
 
 </mapper>
