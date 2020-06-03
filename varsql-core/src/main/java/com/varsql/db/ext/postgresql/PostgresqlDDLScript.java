@@ -286,18 +286,9 @@ public class PostgresqlDDLScript extends DDLScriptImpl {
 				ddlStr.append("/* DROP Trigger " + dataParamInfo.getObjectName() + "; */").append(BlankConstants.NEW_LINE_TWO);
 			}
 			
-			List<String> scrList = sqlSesseion.selectList("objectScriptSource", dataParamInfo);
-			addFlag = false; 
-			for (int i = 0; i < scrList.size(); i++) {
-				if(addFlag==false && !"".equals(StringUtils.trim(scrList.get(i)))){
-					addFlag = true; 
-				}
-				
-				if(addFlag){
-					ddlStr.append(scrList.get(i));
-				}
-			}
+			Map scriptInfo = sqlSesseion.selectOne("triggerScript", dataParamInfo);
 			
+			ddlStr.append(scriptInfo.get(MetaColumnConstants.CREATE_SOURCE));
 			ddlStr.append(ddlOption.isAddLastSemicolon()?";":"").append(BlankConstants.NEW_LINE_TWO);
 			
 			ddlInfo.setCreateScript(ddlStr.toString());

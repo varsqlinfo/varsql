@@ -518,5 +518,15 @@
 			and prorettype = 2278
 		AND proname= #{objectName}
 	</select>
+	
+	<!-- create trigger script -->
+	<select id="triggerScript" resultType="paramMap" parameterType="databaseParamInfo">
+		select tgname
+			,pg_get_triggerdef(oid) s "CREATE_SOURCE"
+		from pg_trigger a ,information_schema.triggers b
+		where a.tgname = b.trigger_name
+		and trigger_schema = #{schema} 
+		and tgname= #{objectName}
+	</select>
 
 </mapper>
