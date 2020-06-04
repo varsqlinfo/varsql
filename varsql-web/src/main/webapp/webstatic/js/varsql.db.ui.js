@@ -114,6 +114,9 @@ _ui.pluginProxy = {
 	,getActiveObjectMenu : function (){
 		return _ui.dbSchemaObject.selectObjectMenu;
 	}
+	,getActiveMetaTabInfo  : function (objType){
+		return _ui.dbObjectMetadata.getActiveTabId(objType);
+	}
 }
 
 //컨텍스트 메뉴 sql 생성 부분 처리 .
@@ -1282,7 +1285,25 @@ _ui.dbSchemaObject ={
 	}
 	,getObjectMetadata : function (param,refresh){
 		_ui.dbObjectMetadata.getServiceObjectMetadata(param,refresh);
-	} 
+	}
+	,setMetaTabDataCache : function (objType, cacheItem){
+		var metaTabId = _ui.pluginProxy.getActiveMetaTabInfo(objType); 
+		if(metaTabId == 'column'){
+			_g_cache.setSOMetaCache(objType,cacheItem.name, 'column', {items:cacheItem.colList});
+		}else if(metaTabId == 'info'){
+			
+			var colList = [];
+			
+			for(var key in cacheItem){
+				colList.push({
+					name : convertUnderscoreCase(key)
+					,val : cacheItem[key];
+				});
+			}
+			
+			_g_cache.setSOMetaCache(objType,cacheItem.name, 'column', {items:colList});
+		}
+	}
 };
 
 //table
@@ -1721,12 +1742,6 @@ _ui.addDbServiceObject('index',{
     		
 			var itemArr = resData.items;
 			
-			$.each(itemArr , function (_idx, _item){
-				var _name =_item.name;
-				var colList = _item.colList; 
-				_g_cache.setSOMetaCache($$objectType,_name, 'column', {items:colList});
-			})
-		
 			var itemArr = resData.items;
     				
 			var indexObj = $.pubGrid(_self.options.objectTypeTabContentEleId+'>#'+$$objectType,{
@@ -1749,6 +1764,7 @@ _ui.addDbServiceObject('index',{
 				,rowOptions :{
 					click : function (rowInfo){
 						var item = rowInfo.item; 
+						
 		    			_self.getObjectMetadata({'objectType':$$objectType,'objectName':item.name});
 					}
 					,contextMenu :{
@@ -1923,6 +1939,7 @@ _ui.dbObjectMetadata= {
 	,metaInfoLoadComplete : true
 	,selectMetadata : {} 
 	,metadataTabInfo:{}
+	,activeTabInfo : {}
 	,selector : {
 		contEleId : _getSelector('objectMeta',_selectorType.PLUGIN, _selectorSuffix.CONT)
 	}
@@ -2003,6 +2020,8 @@ _ui.dbObjectMetadata= {
 						, objectType : objType
 						, objectName : objectName
 					};
+					
+					_self.activeTabInfo[objType] = metaTabKey;
 					
 					var tabGroupContEleId = _self.getTabGroupEleId(objType);
 					
@@ -2085,6 +2104,10 @@ _ui.dbObjectMetadata= {
 	// meta tab content id
 	,getTabContEleId : function(objType, metaKey){
 		return this.selector.contEleId +' [data-so-meta-tab-content="'+objType+'_'+ metaKey+'"]'; 
+	}
+	// active tab id
+	,getActiveTabId : function (objType){
+		return this.activeTabInfo[objType] || this.metadataTabInfo[objType][0].tabid;
 	}
 	// meta content group id 
 	,getTabGroupEleId : function(objType){
@@ -2507,12 +2530,13 @@ _ui.addODbServiceObjectMetadata('function', {
 			}
 		});
 	}
+	// function 대한 메타 정보 보기 .
 	,_functionInfo :function (colData ,callParam, eleName, reloadFlag){
 		var _self = this;
 		
-			var $objType = 'function';
-		
-			var metaEleId = _self.getTabContEleId($objType,callParam.metaTabKey); 
+		var $objType = 'function';
+	
+		var metaEleId = _self.getTabContEleId($objType,callParam.metaTabKey); 
 		
 		var items = colData.items;
 		
@@ -2525,16 +2549,14 @@ _ui.addODbServiceObjectMetadata('function', {
 		
 		gridObj = $.pubGrid(metaEleId, {
 			headerOptions : {redraw : false}
+			,asideOptions :{lineNumber : {enabled : true	,width : 30}}
 			,setting : {
 				enabled : true
 				,enableSearch : true
 			}
-			,asideOptions :{lineNumber : {enabled : true	,width : 30}}
 			,tColItem : [
-				{ label: '파라미터명', key: 'name',width:80 },
-				{ label: '데이타타입', key: 'dataType' },
-				{ label: 'IN, OUT', key: 'columnType',width:45},
-				{ label: '설명', key: 'comment',width:45},
+				{ label: 'Name', key: 'name'},
+				{ label: 'Value', key: 'val',width:80 },
 			]
 			,tbodyItem :items
 			,rowOptions :{
