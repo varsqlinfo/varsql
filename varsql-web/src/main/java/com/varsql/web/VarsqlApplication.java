@@ -17,7 +17,7 @@ public class VarsqlApplication extends SpringBootServletInitializer {
 
 	static {
 		String catalinaHome = System.getProperty("catalina.home" ,"");
-		
+
 		if("".equals(catalinaHome)) {
 			System.setProperty("varsql.runtime", "local");
 			System.setProperty("com.varsql.install.root", "C:/zzz/resources/");
