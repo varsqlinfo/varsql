@@ -369,9 +369,9 @@ public class SQLServiceImpl{
 	    }catch(SQLException e){
 	    	ssrv.setViewType(SqlDataConstants.VIEWTYPE.MSG.val());
 	    	ssrv.setResultType(ResultType.FAIL.name());
-	    	ssrv.setResultMessage(String.format("errorcode :%s ; sql state : %s ; message : %s",e.getErrorCode() ,e.getSQLState() , e.getMessage()));
+	    	ssrv.setResultMessage(String.format("error code :%s ;\nsql state : %s ;\nmessage : %s",e.getErrorCode() ,e.getSQLState() , e.getMessage()));
 	    	logger.error(" sqlData : {}", tmpSqlSource.getQuery() ,e);
-	    	throw new SQLException(tmpSqlSource.getQuery() , e);
+	    	throw new SQLException(ssrv.getResultMessage() , e);
 		} finally {
 	    	SqlUtils.close(stmt, rs);
 	    }

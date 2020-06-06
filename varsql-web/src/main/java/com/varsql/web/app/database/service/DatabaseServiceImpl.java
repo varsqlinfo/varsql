@@ -31,7 +31,7 @@ import com.vartech.common.app.beans.ResponseResult;
 @Service
 public class DatabaseServiceImpl{
 	private static final Logger logger = LoggerFactory.getLogger(DatabaseServiceImpl.class);
-	
+
 	@Autowired
 	private DBConnHistEntityRepository dbConnHistEntityRepository;
 

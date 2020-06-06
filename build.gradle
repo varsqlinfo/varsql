@@ -192,6 +192,10 @@ subprojects {
 		implementation group: 'commons-codec' , name: 'commons-codec' , version: '1.11'
 
 		implementation group: 'com.alibaba' , name: 'druid' , version: '1.1.12'
+
+		// sql formatter
+		implementation group: 'com.github.vertical-blank', name: 'sql-formatter', version: '1.0'
+
 		implementation group: 'com.thoughtworks.xstream' , name: 'xstream' , version: '1.4.11'
 		implementation group: 'org.antlr' , name: 'stringtemplate' , version: '4.0.2'
 		implementation group: 'com.github.jknack' , name: 'handlebars' , version: '4.1.0'
