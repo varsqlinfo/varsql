@@ -11,7 +11,7 @@
 		<div class="col-xs-6">
 			<div class="panel">
 				<div class="panel-heading">
-					<input type="text" id="recv_user_search" style="margin-bottom:5px;" name="recv_user_search" class="form-control" placeholder="<spring:message code="msg.sendmsg.recv.txt.holder" />">
+					<input type="text" id="recv_user_search" style="margin-bottom:5px;" name="recv_user_search" autocomplete="false" class="form-control" placeholder="<spring:message code="msg.sendmsg.recv.txt.holder" />">
 					<div id="recv_autocomplete_area" class=""></div>
 				</div>
 				<!-- /.panel-heading -->
@@ -171,7 +171,7 @@
 <div id="data-export-modal" title="<spring:message code="data.export" />">
 	<div class="export-dialog-area">
 		<div id="data-export-column-list" class="export-column-area">
-			
+
 		</div>
 		<div class="export-type-area">
 			<div style="margin-bottom:5px;">
