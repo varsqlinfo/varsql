@@ -13,32 +13,32 @@ var userMain = {
 	,tabObj : ''
 	,preferencesUrl : '<c:url value="/user/preferences?header=N" />'
 	,init : function (){
-		var _self = this; 
-		_self.iframeLoadTemplate = $('#iframeLoadTemplate').html(); 
+		var _self = this;
+		_self.iframeLoadTemplate = $('#iframeLoadTemplate').html();
 		_self.initTab();
 		_self.evtInit();
 	}
 	,evtInit : function (){
-		var _self = this; 
-		
+		var _self = this;
+
 		$(_self._userConnectionInfo).on('change',function (){
 			var selectObj = $(this);
-			
+
 			if(selectObj.val()=='') return ;
-			
+
 			var sEle =$(_self._userConnectionInfo+" option:selected");
-			
+
 			var sItemInfo = {
 				conuid : sEle.val()
 				,'name' : sEle.attr('vname')
 			};
-			
+
 			_self.addTabInfo(sItemInfo);
 		});
 	}
 	,initTab : function (){
-		var _self =this; 
-		
+		var _self =this;
+
 		_self.tabObj = $.pubTab('#connection_tab',{
 			items :[]
 			,height : 20
@@ -54,14 +54,14 @@ var userMain = {
 					,html :  '<i class="fa fa-refresh" style="cursor:pointer;"></i>'
 					,click : function (item, idx){
 						var sconid = item.conuid;
-					
+
 						if($('#wrapper_'+sconid+'> .connection_select_msg_wrapper').length) {
 							alert('로드중입니다.');
 							return ;
 						}
-						
+
 						if(!confirm('새로고침 하시겠습니까?')) return ;
-						
+
 						$('.iframe_'+sconid).attr('src', _self.getDbClientUrl(sconid));
 					}
 				}
@@ -69,14 +69,14 @@ var userMain = {
 					html :  '<i class="fa fa-close" style="cursor:pointer;"></i>'
 					,click : function (item, idx){
 						var tmpid = item.conuid;
-						
-						if(!confirm(item.name+' db를 닫으시겠습니까?')) return ; 
-						
+
+						if(!confirm(item.name+' db를 닫으시겠습니까?')) return ;
+
 						_self.tabObj.removeItem(item);
-						
+
 						$('.tabs_'+tmpid).remove();
 						$('#wrapper_'+tmpid).remove();
-						
+
 						if(_self.tabObj.getItemLength() < 1){
 							$(_self._userConnectionInfo).val('');
 							$('#connectionMsg').show();
@@ -85,54 +85,54 @@ var userMain = {
 				}
 			}
 			,click : function (item){
-				var sconid = item.conuid; 
-				
+				var sconid = item.conuid;
+
 				$('.db_sql_view_area').css('z-index',1);
 				$('#wrapper_'+sconid).css('z-index',100);
-				
+
 				if(sconid =='preferences'){
 					$(_self._userConnectionInfo).val('');
-					return ; 
+					return ;
 				}
-				
+
 				$(_self._userConnectionInfo).val(sconid);
-				
-				return ; 
+
+				return ;
 			}
 		})
 	}
 	// add tab
 	,addTabInfo : function (sItem){
-		var _self =this;		
-		
-		var sconid = sItem.conuid; 
-		
+		var _self =this;
+
+		var sconid = sItem.conuid;
+
 		if(_self.tabObj.isItem(sconid)){
 			_self.tabObj.itemClick(sItem);
-			return ; 
+			return ;
 		}
-		
+
 		_self.tabObj.addItem({item:sItem});
-		
+
 		$('#connection_select_msg_wrapper').show();
-		
+
 		sItem.url= _self.getDbClientUrl(sconid);
-		 
+
 		$(_self._connectionIframe).append(VARSQL.util.renderHtml(_self.iframeLoadTemplate, sItem));
-		
+
 		$('.iframe_'+sconid).on('load',function(){
 			$('#wrapper_'+sconid+'> .connection_select_msg_wrapper').remove();
 		});
-		
+
 		$('#connectionMsg').hide();
 	}
 	,getDbClientUrl : function (sconid){
 		if(sconid =='preferences'){
-			return this.preferencesUrl; 
+			return this.preferencesUrl;
 		}else{
 			return VARSQL.url(VARSQL.uri.database)+'/?conuid='+sconid;
 		}
-	} 
+	}
 	,activeClose : function (){
 		this.tabObj.rightIconClick(this.tabObj.getSelectItem());
 	}
@@ -170,7 +170,7 @@ $(function (){
 			<tbody>
 				<tr>
 					<td style="text-align: center; font-size: 3em;">
-						<div class="var-db-select-text">접속할 <img src="${pageContext.request.contextPath}/webstatic/imgs/Database.gif">db를 선택하시오.</div>	
+						<div class="var-db-select-text">접속할 <img src="${pageContext.request.contextPath}/webstatic/imgs/Database.gif">db를 선택하시오.</div>
 					</td>
 				</tr>
 			</tbody>
@@ -179,6 +179,7 @@ $(function (){
 </div>
 <div id="noteTemplate_view_dialog" style="display:none;">
 	<div class="note-view-area">
-		<textarea id="note_content" name="note_content"></textarea>
+		<div>보낸사람 : <span id="noteSendInfo"></span></div>
+		<textarea id="note_content" name="note_content" style="height: calc(100% - 20px);"></textarea>
 	</div>
 </div>

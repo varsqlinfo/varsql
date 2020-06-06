@@ -32,11 +32,11 @@
 	        </ul>
 	    </li>
 		<li class="dropdown">
-			<a href="#" class="dropdown-toggle user-profile text-ellipsis"	data-toggle="dropdown"> 
+			<a href="#" class="dropdown-toggle user-profile text-ellipsis"	data-toggle="dropdown">
 				<sec:authentication	property="principal.fullname" /> <b class="caret"></b>
 			</a>
 			<ul class="dropdown-menu">
-		        
+
 		        <jsp:include page="/WEB-INF/include/screen.jsp" flush="false">
 					<jsp:param name="popup_yn" value="y" />
 				</jsp:include>
@@ -52,7 +52,7 @@
 		</li>
 	</ul>
 </div>
- 
+
 <script>
 var userHeader = {
 	noteDialog : false,
@@ -66,13 +66,13 @@ var userHeader = {
 		$('.ui-note-btn').on('click', function(e) {
 			_self.messageLoad();
 		})
-		
+
 		$('.main-logo-area').on('click', function(e) {
 			_self.getConnectionInfo();
 		})
-		
+
 		$('.preferences').on('click', function(e) {
-			return ; 
+			return ;
 			/*
 			// 191030 popup 로 호출 하게 철
 			userMain.addTabInfo({
@@ -93,7 +93,7 @@ var userHeader = {
 			success : function(res) {
 				var items = res.items;
 				var strHtm = [], len = items.length;
-				
+
 				if (len > 0) {
 					$('.alram-count').addClass('on').html(len);
 					for (var i = 0; i < len; i++) {
@@ -122,9 +122,9 @@ var userHeader = {
 		});
 	}
 	,getConnectionInfo : function (){
-		
+
 		if(!confirm('커넥션 정보를 새로고침 하시겠습니까?')){
-			return ; 
+			return ;
 		}
 		VARSQL.req.ajax({
 			url : {
@@ -134,15 +134,15 @@ var userHeader = {
 			data : {},
 			success : function(res) {
 				var strHtm = [];
-				
+
 				var items = res.items;
-				
+
 				strHtm.push('<option value="">----connection info---</option>');
 				for(var i =0, len = items.length;i <len; i++){
 					var item = items[i];
 					strHtm.push('<option value="'+item.uuid+'" dbtype="'+item.type+'" vname="'+item.name+'">'+item.name+'</option>');
 				}
-				
+
 				$('#user_connection_info').empty().html(strHtm.join(''));
 			},
 			error : function(data, status, err) {
@@ -153,6 +153,7 @@ var userHeader = {
 	,noteDetail : function(item) {
 		var _self = this;
 
+		$('#noteSendInfo').text(item.regInfo.viewName);
 		$('#note_content').val(item.noteCont);
 
 		if (item.updDt == null) {
