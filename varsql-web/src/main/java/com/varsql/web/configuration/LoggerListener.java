@@ -32,9 +32,8 @@ public class LoggerListener extends ContextAwareBase implements LoggerContextLis
 
         Context context = getContext();
 
-        context.putProperty("runtime", "local");
-
         if("local".equals(varsqlRuntime)) {
+        	context.putProperty("runtime", "local");
         	context.putProperty("LOG_DIR", "c:/zzz/logs/varsql");
         }else {
         	context.putProperty("runtime", "prod");
