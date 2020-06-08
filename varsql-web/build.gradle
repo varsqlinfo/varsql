@@ -21,7 +21,7 @@ plugins {
 
 
 ext{
-	appVersion = '0.0.1'
+	appVersion = project.property('varsqlVersion')
 	jsMinifyVersion = '2.14.1'
 
 	webResourceConfig = [

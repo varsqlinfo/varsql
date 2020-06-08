@@ -42,6 +42,8 @@ def def_build= [
 	dir : 'target'
 ]
 
+ext.varsqlVersion = '1.0.0'
+
 subprojects {
     apply plugin: 'java'
     apply plugin: 'eclipse'

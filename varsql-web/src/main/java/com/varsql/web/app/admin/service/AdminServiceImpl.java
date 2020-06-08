@@ -1,21 +1,32 @@
 package com.varsql.web.app.admin.service;
+import java.lang.reflect.InvocationTargetException;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Properties;
+import java.util.Set;
 
 import javax.validation.Valid;
 
+import org.apache.commons.beanutils.PropertyUtils;
+import org.codehaus.janino.Java;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.BeanWrapper;
+import org.springframework.beans.BeanWrapperImpl;
+import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.varsql.core.common.util.SecurityUtil;
+import com.varsql.core.common.util.StringUtil;
 import com.varsql.core.common.util.VarsqlJdbcUtil;
 import com.varsql.core.configuration.prop.ValidationProperty;
 import com.varsql.core.connection.ConnectionFactory;
@@ -194,8 +205,12 @@ public class AdminServiceImpl extends AbstractService{
 	 * @변경이력  :
 	 * @param vtConnection
 	 * @return
+	 * @throws NoSuchMethodException
+	 * @throws InvocationTargetException
+	 * @throws IllegalAccessException
+	 * @throws BeansException
 	 */
-	public ResponseResult saveVtconnectionInfo(DBConnectionRequestDTO vtConnection) {
+	public ResponseResult saveVtconnectionInfo(DBConnectionRequestDTO vtConnection) throws BeansException, IllegalAccessException, InvocationTargetException, NoSuchMethodException {
 
 		ResponseResult resultObject = new ResponseResult();
 
@@ -215,7 +230,14 @@ public class AdminServiceImpl extends AbstractService{
 			vtConnection.setVdbschema(schemeType);
 		}
 
-		DBConnectionEntity saveEntity = vtConnection.toEntity();
+		DBConnectionEntity reqEntity = vtConnection.toEntity();;
+
+		DBConnectionEntity saveEntity= dbConnectionModelRepository.findByVconnid(reqEntity.getVconnid());
+
+
+		copyNonNullProperties(reqEntity, saveEntity, "vpw");
+
+
 		logger.debug("saveVtconnectionInfo object param :  {}" , VartechUtils.reflectionToString(saveEntity));
 
 		DBConnectionEntity result = dbConnectionModelRepository.save(saveEntity);
@@ -232,6 +254,33 @@ public class AdminServiceImpl extends AbstractService{
 			}
 		}
 		return resultObject;
+	}
+
+	public static void copyNonNullProperties(Object src, Object target, String... checkProperty) throws BeansException, IllegalAccessException, InvocationTargetException, NoSuchMethodException {
+	    BeanUtils.copyProperties(src, target, getNullPropertyNames(src, checkProperty));
+	}
+
+	public static String[] getNullPropertyNames (Object source, String[] checkProperty) throws IllegalAccessException, InvocationTargetException, NoSuchMethodException {
+	    final BeanWrapper src = new BeanWrapperImpl(source);
+	    java.beans.PropertyDescriptor[] pds = src.getPropertyDescriptors();
+	    List<String> prop = Arrays.asList(checkProperty);
+	    Set<String> emptyNames = new HashSet<String>();
+	    for(java.beans.PropertyDescriptor pd : pds) {
+	    	String name = pd.getName();
+
+	    	if(prop.contains(name)) {
+	    		Object srcValue = src.getPropertyValue(pd.getName());
+		        if (srcValue == null || "".equals(srcValue)) {
+		        	emptyNames.add(name);
+		        }else {
+		        	if("".equals(srcValue.toString().trim())) {
+		        		PropertyUtils.setProperty(source, name, srcValue.toString().trim());
+		        	}
+		        }
+	    	}
+	    }
+	    String[] result = new String[emptyNames.size()];
+	    return emptyNames.toArray(result);
 	}
 
 	/**
