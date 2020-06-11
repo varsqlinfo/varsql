@@ -230,13 +230,19 @@ public class AdminServiceImpl extends AbstractService{
 			vtConnection.setVdbschema(schemeType);
 		}
 
-		DBConnectionEntity reqEntity = vtConnection.toEntity();;
+		DBConnectionEntity reqEntity = vtConnection.toEntity();
+		
+		DBConnectionEntity saveEntity= null;
+		if(reqEntity.getVconnid() != null) {
+			saveEntity= dbConnectionModelRepository.findByVconnid(reqEntity.getVconnid());
+			if(saveEntity!= null) {
+				copyNonNullProperties(reqEntity, saveEntity, "vpw");
+			}
+		}
 
-		DBConnectionEntity saveEntity= dbConnectionModelRepository.findByVconnid(reqEntity.getVconnid());
-
-
-		copyNonNullProperties(reqEntity, saveEntity, "vpw");
-
+		if(saveEntity==null) {
+			saveEntity= reqEntity;
+		}
 
 		logger.debug("saveVtconnectionInfo object param :  {}" , VartechUtils.reflectionToString(saveEntity));
 

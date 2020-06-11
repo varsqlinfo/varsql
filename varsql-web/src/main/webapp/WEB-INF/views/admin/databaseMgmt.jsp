@@ -143,13 +143,14 @@
 						<div class="form-group">
 							<label class="col-sm-4 control-label"><spring:message code="admin.form.db.vid" /></label>
 							<div class="col-sm-8">
-								<input class="form-control text required" id="vid" name="vid" value="" autocomplete="false" v-model="detailItem.vid">
+								<input class="form-control text required" id="vid" name="vid" value="" autocomplete="off" v-model="detailItem.vid">
 							</div>
 						</div>
 
 						<div class="form-group" :class="errors.has('password') || errors.has('password_confirmation') ? 'has-error' :''">
 							<label class="col-sm-4 control-label"><spring:message code="admin.form.db.vpw" /></label>
 							<div class="col-sm-8">
+								<input type="password" name="password_fake" value="" style="display:none;" />
 								<input v-model="detailItem.vpw" v-validate="'confirmed:password_confirmation'" name="password" type="password" autocomplete="false" class="form-control" placeholder="Password" ref="password" data-vv-as="password_confirmation"  style="margin-bottom:5px;">
 								<input v-model="detailItem.CONFIRM_PW" v-validate="" name="password_confirmation" type="password" class="form-control" autocomplete="false" placeholder="Password, Again" data-vv-as="password" ref="password_confirmation">
 							    <div class="help-block" v-if="errors.has('password')">
@@ -499,10 +500,7 @@ VarsqlAPP.vueServiceBean( {
 		    			return ;
 		    		}
 
-		    		if(_this.detailItem.vdriver==''){
-		    			_this.detailItem.vdriver = resData.items[0].driverId
-		    		}
-
+		    		_this.detailItem.vdriver = resData.items[0].driverId
 		    		_this.driverList = result;
 
 		    		return ;
