@@ -20,13 +20,6 @@ public class RememberMeTokenRepository implements PersistentTokenRepository {
 
 	@Override
 	public void createNewToken(PersistentRememberMeToken token) {
-
-		System.out.println("11111111111");
-		System.out.println("11111111111");
-		System.out.println("11111111111");
-		System.out.println("11111111111");
-		System.out.println("11111111111");
-		System.out.println("11111111111");
 		RememberMeEntity me = RememberMeEntity.builder()
 				.series(token.getSeries())
 				.token(token.getTokenValue())
