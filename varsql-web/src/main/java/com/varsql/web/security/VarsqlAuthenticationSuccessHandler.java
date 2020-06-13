@@ -28,10 +28,10 @@ import com.varsql.core.common.util.CommUtil;
 import com.varsql.core.common.util.SecurityUtil;
 
 /**
- * 
+ *
  * @FileName  : VarsqlAuthenticationSuccessHandler.java
  * @프로그램 설명 : 로그인 성공시
- * @Date      : 2019. 6. 14. 
+ * @Date      : 2019. 6. 14.
  * @작성자      : ytkim
  * @변경이력 :
  */
@@ -40,7 +40,7 @@ public class VarsqlAuthenticationSuccessHandler implements	AuthenticationSuccess
 	private static final Logger logger = LoggerFactory.getLogger(VarsqlAuthenticationSuccessHandler.class);
 
 	private RedirectStrategy redirectStrategy = new DefaultRedirectStrategy();
-	
+
 	@Autowired
 	@Qualifier("authDao")
 	private AuthDAO authDao;
@@ -61,43 +61,43 @@ public class VarsqlAuthenticationSuccessHandler implements	AuthenticationSuccess
 			final Authentication authentication) throws IOException {
 		User userInfo = SecurityUtil.loginUser();
 		final String targetUrl = determineTargetUrl(request ,response, userInfo, authentication);
-		
+
 		if (response.isCommitted()) {
 			logger.debug("Response has already been committed. Unable to redirect to "
 					+ targetUrl);
 			return;
 		}
-		
+
 		authDao.addLog(userInfo , "login", CommUtil.getClientPcInfo(request));
 
 		redirectStrategy.sendRedirect(request, response, targetUrl);
 	}
 
 	protected String determineTargetUrl(HttpServletRequest request, HttpServletResponse response,User userInfo , final Authentication authentication) {
-		
+
 		AuthorityType topAuthority = userInfo.getTopAuthority();
-		
+
 		List<AuthorityType> userScreen = new ArrayList<AuthorityType>();
 		for(AuthorityType auth : AuthorityType.values()){
 			if(!AuthorityType.GUEST.equals(auth) &&  topAuthority.getPriority() >=auth.getPriority()){
 				userScreen.add(auth);
 			}
 		}
-		String lang = request.getParameter("lang"); 
-		
+		String lang = request.getParameter("lang");
+
 		if(lang !=null && !"".equals(lang)){
 			Locale userLacle= LocaleConstants.parseLocaleString(lang);
 			if( userLacle != null) {
 				userInfo.setUserLocale(userLacle);
 			}
 		}
-		
+
 		request.getSession().setAttribute("var.user.screen", userScreen);
-		
+
 		return userInfo.getTopAuthority().mainPage();
 	}
-	
-	
+
+
 
 	/**
 	 * Removes temporary authentication-related data which may have been stored

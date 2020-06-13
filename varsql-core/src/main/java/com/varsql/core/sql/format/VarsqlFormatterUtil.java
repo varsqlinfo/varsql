@@ -12,6 +12,7 @@ import com.alibaba.druid.sql.visitor.VisitorFeature;
 import com.github.vertical_blank.sqlformatter.SqlFormatter;
 import com.github.vertical_blank.sqlformatter.core.FormatConfig;
 import com.varsql.core.common.constants.BlankConstants;
+import com.varsql.core.pattern.convert.SQLCommentRemoveConverter;
 import com.varsql.core.sql.util.SqlReplaceUtils;
 import com.vartech.common.app.beans.ResponseResult;
 
@@ -78,6 +79,8 @@ public final class VarsqlFormatterUtil {
 		ResponseResult result = new ResponseResult();
 
 		String resultSql = "";
+
+		sql = new SQLCommentRemoveConverter().convert(sql,dbType);
 
 		if(format_type.equals(FORMAT_TYPE.VARSQL)){
 			resultSql = new VarsqlFormatterImpl().execute(sql);

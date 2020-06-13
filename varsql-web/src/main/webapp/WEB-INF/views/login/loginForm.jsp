@@ -90,7 +90,7 @@ $(document).ready(function (){
 	})
 
 	if(localStorage.getItem('varsqlLoginID') && localStorage.getItem('varsqlLoginID') !=''){
-		$('#rememberMe').prop('checked',true);
+		$('#varsqlRememberMe').prop('checked',true);
 		$('#vsql_login_id').val(localStorage.getItem('varsqlLoginID'));
 	}
 
@@ -106,7 +106,7 @@ $(document).ready(function (){
 		$('#vsql_login_id').val(loginID);
 		$('#vsql_login_password').val($.trim($('#vsql_login_password').val()))
 
-		if($('#rememberMe').is(':checked')){
+		if($('#varsqlRememberMe').is(':checked')){
 			localStorage.setItem('varsqlLoginID', loginID);
 		}else{
 			localStorage.removeItem('varsqlLoginID');
@@ -127,7 +127,7 @@ $(document).ready(function (){
 			<input class="form-control" id="vsql_login_password" name="vsql_login_password" type="password" placeholder="<spring:message code="login.form.pw"/>" value="">
 			<div class="checkbox" style="margin-bottom:13px;">
 				<label style="padding-top:5px;">
-					<input type="checkbox" id="rememberMe" value="remember-me"> Remember me
+					<input type="checkbox" id="varsqlRememberMe" name="varsqlRememberMe" value="on"> Remember me
 				</label>
 				<div class="pull-right" style="display:none;">
 					<select name="lang" style="padding:3px;">

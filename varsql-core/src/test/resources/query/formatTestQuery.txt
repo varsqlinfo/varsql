@@ -1,1 +1,21 @@
-SELECT /*+FIRST_ROWS */EMPNO,ENAME	/* name */-- , test FROM EMP WHERE EMPNO = 7655;
+SELECT 'Total income is', ((OrderQty * UnitPrice) * (1.0 - UnitPriceDiscount)), ' for ',
+p.Name AS ProductName -- test
+FROM Production.Product AS p
+INNER JOIN Sales.SalesOrderDetail AS sod
+ON p.ProductID = sod.ProductID
+ORDER BY ProductName ASC;
+
+
+
+
+
+SELECT ProductNumber,
+CASE ProductLine
+WHEN 'R' THEN 'Road'	--test
+WHEN 'M' THEN 'Mountain'	--test2
+WHEN 'T' THEN 'Touring'
+WHEN 'S' THEN 'Other sale items'
+ELSE 'Not for sale'
+END as test , Name
+FROM Production.Product
+ORDER BY ProductNumber; GO

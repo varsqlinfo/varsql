@@ -77,10 +77,15 @@ public final class AuthDAO {
 		String username = userInfo.getString("username");
 		String password = userInfo.getString("password");
 
-		return loadUserByUsername(username, password);
+		return loadUserByUsername(username, password, false);
 	}
 
-	public User loadUserByUsername(String username, String password) {
+	public User loadUserByUsername(String username, boolean remembermeFlag) {
+
+		return loadUserByUsername(username, null, true);
+	}
+
+	public User loadUserByUsername(String username, String password, boolean remembermeFlag) {
 		try {
 			UserEntity userModel= userRepository.findByUid(username);
 
@@ -89,9 +94,11 @@ public final class AuthDAO {
 				//throw new UsernameNotFoundException("Wrong username or password ");
 			}
 
-			if(!passwordEncoder.matches(password, userModel.getUpw())){
-				return null;
-				//throw new UsernameNotFoundException("Wrong username or password ");
+			if(remembermeFlag==false) {
+				if(!passwordEncoder.matches(password, userModel.getUpw())){
+					return null;
+					//throw new UsernameNotFoundException("Wrong username or password ");
+				}
 			}
 
 			User user = new User();

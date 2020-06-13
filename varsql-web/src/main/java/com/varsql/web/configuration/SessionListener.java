@@ -8,7 +8,8 @@ public class SessionListener implements HttpSessionListener {
 
     @Override
     public void sessionCreated(HttpSessionEvent event) {
-        event.getSession().setMaxInactiveInterval(1440);
+    	// 60*60 1hour
+        event.getSession().setMaxInactiveInterval(3600);
     }
 
     @Override

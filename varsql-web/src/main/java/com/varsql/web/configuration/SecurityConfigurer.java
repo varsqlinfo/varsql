@@ -12,6 +12,8 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.authentication.rememberme.PersistentTokenBasedRememberMeServices;
+import org.springframework.security.web.authentication.rememberme.PersistentTokenRepository;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.firewall.StrictHttpFirewall;
 import org.springframework.security.web.session.HttpSessionEventPublisher;
@@ -19,6 +21,8 @@ import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 
 import com.varsql.core.auth.AuthorityType;
 import com.varsql.core.configuration.VarsqlWebConfig;
+import com.varsql.web.security.RememberMeTokenRepository;
+import com.varsql.web.security.RememberMeUserService;
 import com.varsql.web.security.UserService;
 import com.varsql.web.security.VarsqlAccessDeniedHandler;
 import com.varsql.web.security.VarsqlAuthenticationFailHandler;
@@ -43,6 +47,10 @@ import com.varsql.web.security.VarsqlAuthenticationSuccessHandler;
 @EnableWebSecurity
 public class SecurityConfigurer extends WebSecurityConfigurerAdapter {
 
+	final static private String REMEMBERME_KEY = "varsqlRememberKey";
+	final static private String REMEMBERME_PARAMETER = "varsqlRememberMe";
+	final static private String REMEMBERME_COOKIENAME = "varsql-remember-me-ck";
+
 	@Autowired
 	private RestAuthenticationEntryPoint restAuthenticationEntryPoint;
 
@@ -61,6 +69,14 @@ public class SecurityConfigurer extends WebSecurityConfigurerAdapter {
 	@Autowired
 	private VarsqlAuthenticationLogoutSuccessHandler varsqlAuthenticationLogoutSuccessHandler;
 
+	@Autowired
+	private UserService userService;
+
+	@Autowired
+	private RememberMeTokenRepository rememberMeTokenRepository;
+
+	@Autowired
+	private RememberMeUserService rememberMeUserService;
 
 	@Override
     public void configure(WebSecurity web) throws Exception {
@@ -77,6 +93,7 @@ public class SecurityConfigurer extends WebSecurityConfigurerAdapter {
 
 	@Override
     protected void configure(HttpSecurity http) throws Exception {
+		configureRememberMe(http);
 		configureHttpSecurity(http);
     }
 
@@ -125,7 +142,7 @@ public class SecurityConfigurer extends WebSecurityConfigurerAdapter {
 	        .addLogoutHandler(varsqlAuthenticationLogoutHandler)
 	        .logoutSuccessHandler(varsqlAuthenticationLogoutSuccessHandler)
 	        .invalidateHttpSession(true)
-	        .deleteCookies("JSESSIONID").permitAll()
+	        .deleteCookies("JSESSIONID" ).permitAll()
 	        .logoutRequestMatcher(new AntPathRequestMatcher("/logout"))
 
 		.and()
@@ -136,7 +153,7 @@ public class SecurityConfigurer extends WebSecurityConfigurerAdapter {
 	public HttpSessionEventPublisher httpSessionEventPublisher() {
 	    return new HttpSessionEventPublisher();
 	}
-	
+
 	@Bean("varsqlPasswordEncoder")
     public PasswordEncoder varsqlPasswordEncoder(){
         return new BCryptPasswordEncoder();
@@ -144,7 +161,10 @@ public class SecurityConfigurer extends WebSecurityConfigurerAdapter {
 
     @Override
     protected UserDetailsService userDetailsService() {
-    	return new UserService();
+    	if(userService==null) {
+    		userService = new UserService();
+    	}
+    	return userService;
     }
 
     @Bean
@@ -156,6 +176,16 @@ public class SecurityConfigurer extends WebSecurityConfigurerAdapter {
     protected void configure(AuthenticationManagerBuilder auth) throws Exception {
     	 auth.authenticationProvider(varsqlAuthenticationProvider);
     }
-    
-    
+
+    private void configureRememberMe(HttpSecurity http) throws Exception {
+        http.rememberMe()
+               .key(REMEMBERME_KEY)
+               .rememberMeParameter(REMEMBERME_PARAMETER)
+               .rememberMeCookieName(REMEMBERME_COOKIENAME)
+               .tokenValiditySeconds(60 * 60 * 24 * 7)
+               .authenticationSuccessHandler(varsqlAuthenticationSuccessHandler)
+               .alwaysRemember(false)
+               .tokenRepository(rememberMeTokenRepository)
+               .userDetailsService(rememberMeUserService).and();
+	}
 }
