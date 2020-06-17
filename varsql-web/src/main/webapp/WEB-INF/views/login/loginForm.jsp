@@ -70,12 +70,6 @@ if(top != window){
 
 $(document).ready(function (){
 
-
-	$('#vsql_login_id').val('varsqladmin');
-	$('#vsql_login_password').val('varsqladmin');
-	//document.f.submit();
-
-
 	$('#id,#password').on('keypress' , function (e){
 		var keyCode = 0;
 		var shiftKey=false;
