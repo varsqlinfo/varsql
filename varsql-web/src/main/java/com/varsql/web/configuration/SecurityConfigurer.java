@@ -12,10 +12,10 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.web.authentication.rememberme.PersistentTokenBasedRememberMeServices;
-import org.springframework.security.web.authentication.rememberme.PersistentTokenRepository;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.firewall.StrictHttpFirewall;
+import org.springframework.security.web.savedrequest.HttpSessionRequestCache;
+import org.springframework.security.web.savedrequest.RequestCache;
 import org.springframework.security.web.session.HttpSessionEventPublisher;
 import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 
@@ -103,6 +103,8 @@ public class SecurityConfigurer extends WebSecurityConfigurerAdapter {
 			.frameOptions().sameOrigin().httpStrictTransportSecurity()
 			.disable()
 		.and()
+			.requestCache().requestCache(requestCache())
+		.and()
 			.csrf()
 			.csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
 			.ignoringAntMatchers("/login/**","/logout","/webstatic/**","/error/**","/favicon.ico")
@@ -147,6 +149,11 @@ public class SecurityConfigurer extends WebSecurityConfigurerAdapter {
 
 		.and()
 			.httpBasic();
+	}
+	
+	@Bean("varsqlRequestCache")
+	public RequestCache requestCache() {
+	   return new HttpSessionRequestCache();
 	}
 
 	@Bean

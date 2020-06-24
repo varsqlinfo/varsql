@@ -102,7 +102,7 @@ public final class AuthDAO {
 			}
 
 			User user = new User();
-			user.setLoginUUID(UUIDUtil.generateUUID());
+			user.setLoginRememberMe(remembermeFlag);
 			user.setViewid(userModel.getViewid());
 			user.setUsername(userModel.getUid());
 			user.setPassword("");
@@ -233,7 +233,7 @@ public final class AuthDAO {
 			String vconnid;
 			String uuid = "";
 
-			String loginUUID = user.getLoginUUID();
+			String viewid = user.getViewid();
 			Map<String, DatabaseInfo> beforeDatabaseInfo = user.getDatabaseInfo();
 
 			List<String> newVconnidList = new ArrayList<String>();
@@ -244,7 +244,7 @@ public final class AuthDAO {
 				newVconnidList.add(vconnid);
 
 				if(flag){
-					uuid = UUIDUtil.nameUUIDFromBytes(loginUUID+vconnid);
+					uuid = UUIDUtil.nameUUIDFromBytes(viewid+vconnid);
 				}else{
 					uuid = vconnid;
 				}
@@ -259,7 +259,7 @@ public final class AuthDAO {
 						, rs.getLong(VarsqlKeyConstants.CONN_VDBVERSION)
 						, rs.getString(VarsqlKeyConstants.CONN_SCHEMA_VIEW_YN)
 						, rs.getInt(VarsqlKeyConstants.CONN_MAX_SELECT_COUNT)
-						)
+					)
 				);
 			}
 
