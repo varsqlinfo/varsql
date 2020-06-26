@@ -213,7 +213,7 @@ public class ExportServiceImpl{
 			List<DDLInfo> ddlList = dbMetaEnum.getDDLScript(ObjectType.getDBObjectType( objectName).getObjectTypeId(),preferencesInfo,ddlOption, objNmArr);
 
 			for (DDLInfo ddlInfo : ddlList) {
-				allDDLScript.append(ddlInfo.getCreateScript()).append(BlankConstants.NEW_LINE);
+				allDDLScript.append(ddlInfo.getCreateScript()).append(BlankConstants.NEW_LINE_TWO);
 			}
 
 			allDDLScript.append(BlankConstants.NEW_LINE).append("--------- // "+objectName+" end----------").append(BlankConstants.NEW_LINE_THREE);
