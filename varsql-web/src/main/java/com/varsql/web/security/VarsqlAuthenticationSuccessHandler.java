@@ -74,18 +74,17 @@ public class VarsqlAuthenticationSuccessHandler extends SimpleUrlAuthenticationS
 
 		authDao.addLog(userInfo , "login", CommUtil.getClientPcInfo(request));
 		
-		 super.clearAuthenticationAttributes(request);
-		 
 		if(userInfo.isLoginRememberMe()) {
 			try {
 	    		DatabaseUtils.reloadUserDatabaseInfo(); // database information reload
 	    	}catch(Throwable e) {
 	    		logger.error("database information reload error {} ", e.getMessage());
 	    	}
+			super.clearAuthenticationAttributes(request);
 			
 			String queryStr = request.getQueryString(); 
 			String reqUrl = request.getRequestURI().replaceFirst(request.getContextPath(), "") +(StringUtil.isBlank(queryStr)?"":"?"+queryStr);
-			logger.info("remember me request uri : {}, param :{}" , reqUrl , queryStr);
+			logger.debug("remember me request uri : {}, param :{}" , reqUrl , queryStr);
 		    request.getRequestDispatcher(reqUrl).forward(request, response);
 		    return ;
 		}else {
@@ -94,10 +93,20 @@ public class VarsqlAuthenticationSuccessHandler extends SimpleUrlAuthenticationS
 				SavedRequest savedRequest = requestCache.getRequest(request, response);
 				
 			    if(savedRequest != null) {
-			    	targetUrl = savedRequest.getRedirectUrl();
+			    	
+			    	String contextPath =request.getContextPath(); 
+			    	
+			    	int contextPosIdx = targetUrl.indexOf(contextPath);
+			    	
+			    	if(contextPosIdx > -1) {
+			    		String url = targetUrl.substring(contextPosIdx + contextPath.length());
+				    	if(!"".equals(url) && !"/".equals(url)) {
+				    		targetUrl = savedRequest.getRedirectUrl();
+				    	}
+			    	}
 			    }
 			}
-		    
+		    logger.debug("login targer url : {}", targetUrl);
 			redirectStrategy.sendRedirect(request, response, targetUrl);
 			super.clearAuthenticationAttributes(request);
 		}
