@@ -103,8 +103,6 @@ public class SecurityConfigurer extends WebSecurityConfigurerAdapter {
 			.frameOptions().sameOrigin().httpStrictTransportSecurity()
 			.disable()
 		.and()
-			.requestCache().requestCache(requestCache())
-		.and()
 			.csrf()
 			.csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
 			.ignoringAntMatchers("/login/**","/logout","/webstatic/**","/error/**","/favicon.ico")

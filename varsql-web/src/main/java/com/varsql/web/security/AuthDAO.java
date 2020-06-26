@@ -24,12 +24,12 @@ import com.varsql.core.common.beans.ClientPcInfo;
 import com.varsql.core.common.constants.LocaleConstants;
 import com.varsql.core.common.constants.VarsqlKeyConstants;
 import com.varsql.core.common.util.SecurityUtil;
-import com.varsql.core.common.util.StringUtil;
 import com.varsql.core.common.util.UUIDUtil;
 import com.varsql.core.configuration.Configuration;
 import com.varsql.core.connection.ConnectionFactory;
 import com.varsql.core.db.valueobject.DatabaseInfo;
 import com.varsql.core.sql.util.SqlUtils;
+import com.varsql.web.exception.VarsqlAppException;
 import com.varsql.web.model.entity.user.UserEntity;
 import com.varsql.web.model.entity.user.UserLogHistEntity;
 import com.varsql.web.security.repository.UserLogHistRepository;
@@ -141,12 +141,14 @@ public final class AuthDAO {
 		}
 	}
 
-	public void getUserDataBaseInfo() throws Exception {
+	public void getUserDataBaseInfo(){
 		Connection conn =ConnectionFactory.getInstance().getConnection();
 		PreparedStatement pstmt= null;
 		ResultSet rs= null;
 		try {
 			getUserDataBaseInfo(conn,pstmt, rs, SecurityUtil.loginInfo());
+		}catch(SQLException e) {
+			throw new VarsqlAppException("database load exception : "+e.getMessage(), e);
 		}finally{
 			SqlUtils.close(conn , pstmt, rs);
 		}
