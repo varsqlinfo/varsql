@@ -3,7 +3,7 @@
 
 <div class="user-connection-list-area">
 	<label class="main-logo-area">
-	    <img src="${webResourceRoot}/webstatic/vt/vt32.png" class="user-main-logo">
+	    <img src="${pageContextPath}/webstatic/vt/vt32.png" class="user-main-logo">
 	    <span>Connect : </span>
 	</label>
 
@@ -54,6 +54,8 @@
 </div>
 
 <script>
+(function() {
+
 var userHeader = {
 	noteDialog : false,
 	init : function() {
@@ -69,17 +71,6 @@ var userHeader = {
 
 		$('.main-logo-area').on('click', function(e) {
 			_self.getConnectionInfo();
-		})
-
-		$('.preferences').on('click', function(e) {
-			return ;
-			/*
-			// 191030 popup 로 호출 하게 철
-			userMain.addTabInfo({
-				conuid : 'preferences'
-				,name : '환경설정'
-			});
-			*/
 		})
 	},
 	messageLoad : function() {
@@ -190,7 +181,7 @@ var userHeader = {
 	}
 }
 
-$(function() {
-	userHeader.init();
-})
+userHeader.init();
+
+}());
 </script>

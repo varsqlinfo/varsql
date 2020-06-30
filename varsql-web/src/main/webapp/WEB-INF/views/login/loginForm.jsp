@@ -112,7 +112,7 @@ $(document).ready(function (){
 </head>
 <body>
 	<div class="container">
-		<form name="f" action="${varsqlLoginUrl}" method="post"
+		<form name="f" action="${varsqlfn:loginUrl(pageContext.request)}" method="post"
 			class="form-signin" role="form" onsubmit="return false;">
 			<h2 class="form-signin-heading" style="text-align:center;"><spring:message code="msg.please.sign.in" /></h2>
 			<sec:csrfInput/>
