@@ -27,7 +27,7 @@ public class SqlFileRequestDTO extends DatabaseParamInfo{
 
 	// sql id
 	private String sqlId;
-	
+
 	private String prevSqlId;
 
 	// sql title
@@ -51,9 +51,9 @@ public class SqlFileRequestDTO extends DatabaseParamInfo{
 	}
 
 	public int getLimit() {
-		return limit > -1 ? this.limit : SqlDataConstants.DEFAULT_LIMIT_ROW_COUNT; 
+		return limit > -1 ? this.limit : SqlDataConstants.DEFAULT_LIMIT_ROW_COUNT;
 	}
-	
+
 	public SqlFileEntity toEntity() {
 		return SqlFileEntity.builder()
 			.sqlId(sqlId)

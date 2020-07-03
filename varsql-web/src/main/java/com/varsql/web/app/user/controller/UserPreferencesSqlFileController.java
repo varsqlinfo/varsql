@@ -41,7 +41,7 @@ public class UserPreferencesSqlFileController extends AbstractController{
 	private static final Logger logger = LoggerFactory.getLogger(UserPreferencesSqlFileController.class);
 
 	@Autowired
-	UserPreferencesSqlFileServiceImpl userPreferencesSqlFileServiceImpl;
+	private UserPreferencesSqlFileServiceImpl userPreferencesSqlFileServiceImpl;
 
 	/**
 	 *

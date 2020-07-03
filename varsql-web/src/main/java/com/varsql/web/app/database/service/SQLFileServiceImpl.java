@@ -47,11 +47,11 @@ public class SQLFileServiceImpl{
 		ResponseResult result = new ResponseResult();
 
 		String mode = String.valueOf(sqlFileRequestDTO.getCustom().get("mode"));
-		
+
 		SqlFileEntity sqlFileInfo = sqlFileRequestDTO.toEntity();
 
 		if("newfile".equals(mode)){
-			
+
 			sqlFileTabEntityRepository.updateSqlFileTabDisable(sqlFileRequestDTO.getVconnid(), sqlFileRequestDTO.getViewid());
 
 			sqlFileInfo = sqlFileEntityRepository.save(sqlFileInfo);
@@ -61,22 +61,22 @@ public class SQLFileServiceImpl{
 				sqlFileTabEntityRepository.updateSqlFileTabDisable(sqlFileRequestDTO.getVconnid(), sqlFileRequestDTO.getViewid());
 				SqlFileTabEntity sqlFileTabEntity= SqlFileTabEntity.builder().vconnid(sqlFileRequestDTO.getVconnid()).viewid(sqlFileRequestDTO.getViewid()).sqlId(sqlFileRequestDTO.getSqlId())
 					.prevSqlId(sqlFileRequestDTO.getPrevSqlId()).viewYn(true).build();
-				
+
 				sqlFileTabEntity = sqlFileTabEntityRepository.save(sqlFileTabEntity);
-				
+
 			}else if("delTab".equals(mode)){
 				deleteSqlFileTabInfo(sqlFileRequestDTO);
 			}else if("viewTab".equals(mode)){
 				sqlFileTabEntityRepository.updateSqlFileTabDisable(sqlFileRequestDTO.getVconnid(), sqlFileRequestDTO.getViewid());
 				sqlFileTabEntityRepository.updateSqlFileTabEnable(sqlFileRequestDTO.getVconnid(), sqlFileRequestDTO.getViewid(), sqlFileRequestDTO.getSqlId());
 			}else{
-				
+
 				sqlFileInfo = sqlFileEntityRepository.findOne(SqlFileSpec.detailSqlFile(sqlFileRequestDTO.getVconnid(), sqlFileRequestDTO.getSqlId())).orElse(null);
-				
+
 				if(sqlFileRequestDTO.getSqlCont() !=null) sqlFileInfo.setSqlCont(sqlFileRequestDTO.getSqlCont());
 				if(sqlFileRequestDTO.getSqlParam() !=null) sqlFileInfo.setSqlParam(sqlFileRequestDTO.getSqlParam());
 				if(sqlFileRequestDTO.getSqlTitle() !=null) sqlFileInfo.setSqlTitle(sqlFileRequestDTO.getSqlTitle());
-				
+
 				sqlFileInfo = sqlFileEntityRepository.save(sqlFileInfo);
 
 				if("query_del".equals(mode)){
@@ -84,9 +84,9 @@ public class SQLFileServiceImpl{
 				}
 			}
 		}
-		
+
 		if(sqlFileInfo != null) sqlFileRequestDTO.setSqlId(sqlFileInfo.getSqlId());
-		
+
 		result.setItemOne(sqlFileRequestDTO);
 
 		return result;
@@ -109,14 +109,14 @@ public class SQLFileServiceImpl{
 		String sqlIdStr = String.valueOf(customParam.get("sqlIdArr"));
 
 		String[] sqlIdArr= sqlIdStr.split(";");
-		
+
 		SqlFileEntity sfe;
 		List<SqlFileEntity> sqlFileInfos = new ArrayList<>();
 		for (int i = 0; i < sqlIdArr.length; i++) {
 			String sqlId = sqlIdArr[i];
-			
+
 			sfe = sqlFileEntityRepository.findOne(SqlFileSpec.detailSqlFile(sqlParamInfo.getVconnid(), sqlId)).orElse(null);
-			
+
 			sfe.setSqlId(sqlId);
 			sfe.setSqlParam(String.valueOf(customParam.get(sqlId+"_param")));
 			sfe.setSqlCont(String.valueOf(customParam.get(sqlId)));
@@ -188,7 +188,7 @@ public class SQLFileServiceImpl{
 	public ResponseResult sqlFileDetailInfo(SqlFileRequestDTO sqlParamInfo) {
 		return VarsqlUtils.getResponseResultItemOne(sqlFileEntityRepository.findOne(SqlFileSpec.detailSqlFile(sqlParamInfo.getVconnid(), sqlParamInfo.getSqlId())).orElse(null));
 	}
-	
+
 	private void deleteSqlFileTabInfo(SqlFileRequestDTO sqlFileRequestDTO) {
 		try{
 			int tabLen = -1;

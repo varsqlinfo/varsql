@@ -1,6 +1,8 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ include file="/WEB-INF/include/tagLib.jspf"%>
 <script>
+(function() {
+
 
 VARSQL.unload();
 
@@ -12,6 +14,7 @@ var userMain = {
 	,tabItemTemplate : ''
 	,tabObj : ''
 	,preferencesUrl : '<c:url value="/user/preferences?header=N" />'
+	,tabInfo : ${conTabInfo}
 	,init : function (){
 		var _self = this;
 		_self.iframeLoadTemplate = $('#iframeLoadTemplate').html();
@@ -40,7 +43,7 @@ var userMain = {
 		var _self =this;
 
 		_self.tabObj = $.pubTab('#connection_tab',{
-			items :[]
+			items :_self.tabInfo
 			,height : 20
 			,dropItemHeight : 'auto'
 			,itemKey :{							// item key mapping
@@ -74,6 +77,8 @@ var userMain = {
 
 						_self.tabObj.removeItem(item);
 
+						_self.saveConnTabInfo(item , 'del');
+
 						$('.tabs_'+tmpid).remove();
 						$('#wrapper_'+tmpid).remove();
 
@@ -84,7 +89,7 @@ var userMain = {
 					}
 				}
 			}
-			,click : function (item){
+			,click : function (item, customInfo){
 				var sconid = item.conuid;
 
 				$('.db_sql_view_area').css('z-index',1);
@@ -97,6 +102,10 @@ var userMain = {
 
 				$(_self._userConnectionInfo).val(sconid);
 
+				if(customInfo && customInfo.mode != 'add'){
+					_self.saveConnTabInfo(item , 'view');
+				}
+
 				return ;
 			}
 		})
@@ -108,11 +117,13 @@ var userMain = {
 		var sconid = sItem.conuid;
 
 		if(_self.tabObj.isItem(sconid)){
-			_self.tabObj.itemClick(sItem);
+			_self.tabObj.itemClick(sItem , {view:true});
 			return ;
 		}
 
-		_self.tabObj.addItem({item:sItem});
+		_self.saveConnTabInfo(sItem , 'add'); // conn tab 정보 저장.
+
+		_self.tabObj.addItem({item:sItem} , {mode:'add'});
 
 		$('#connection_select_msg_wrapper').show();
 
@@ -125,6 +136,27 @@ var userMain = {
 		});
 
 		$('#connectionMsg').hide();
+	}
+	,saveConnTabInfo : function (item , mode){
+		var _self =this;
+
+		var params;
+
+		params = VARSQL.util.objectMerge ({},item);
+		params.mode = mode;
+
+		if(mode=='add'){
+			params.prevVconnid = (_self.tabObj.getLastItem().conuid ||'');
+		}
+
+		VARSQL.req.ajax({
+		    url:{type:VARSQL.uri.database, url:'/connTabInfo'}
+		    ,data:params
+		    ,success:function (res){
+		    	var item = res.item;
+
+			}
+		});
 	}
 	,getDbClientUrl : function (sconid){
 		if(sconid =='preferences'){
@@ -141,6 +173,14 @@ var userMain = {
 $(function (){
 	userMain.init();
 })
+
+window.userMain = {
+	activeClose : function (){
+		userMain.activeClose();
+	}
+}
+
+}());
 
 </script>
 <!-- Page Heading -->

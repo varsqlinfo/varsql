@@ -24,6 +24,7 @@ import org.springframework.web.servlet.ModelAndView;
 
 import com.varsql.core.common.util.SecurityUtil;
 import com.varsql.core.db.valueobject.DatabaseInfo;
+import com.varsql.web.app.database.service.DatabaseServiceImpl;
 import com.varsql.web.app.user.service.UserMainServiceImpl;
 import com.varsql.web.common.beans.DataCommonVO;
 import com.varsql.web.common.controller.AbstractController;
@@ -36,6 +37,7 @@ import com.vartech.common.app.beans.ResponseResult;
 import com.vartech.common.app.beans.SearchParameter;
 import com.vartech.common.constants.ResultConst;
 import com.vartech.common.utils.HttpUtils;
+import com.vartech.common.utils.VartechUtils;
 
 
 
@@ -62,7 +64,10 @@ public class UserMainController extends AbstractController{
 	private static final Logger logger = LoggerFactory.getLogger(UserMainController.class);
 
 	@Autowired
-	UserMainServiceImpl userMainServiceImpl;
+	private UserMainServiceImpl userMainServiceImpl;
+
+	@Autowired
+	private DatabaseServiceImpl databaseServiceImpl;
 
 	@RequestMapping({"","/","/main"})
 	public ModelAndView mainpage(HttpServletRequest req, HttpServletResponse res,ModelAndView mav) throws Exception {
@@ -70,6 +75,9 @@ public class UserMainController extends AbstractController{
 		model.addAttribute("originalURL", HttpUtils.getOriginatingRequestUri(req));
 		DatabaseUtils.reloadUserDatabaseInfo();
 		model.addAttribute("dblist", SecurityUtil.loginInfo(req).getDatabaseInfo().values());
+
+		// tab 정보
+		model.addAttribute("conTabInfo", VartechUtils.objectToString(databaseServiceImpl.findTabInfo()));
 
 		return getModelAndView("/userMain", VIEW_PAGE.USER, model);
 	}

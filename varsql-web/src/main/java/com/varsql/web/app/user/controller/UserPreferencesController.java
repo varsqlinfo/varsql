@@ -54,7 +54,7 @@ public class UserPreferencesController extends AbstractController{
 	private static final Logger logger = LoggerFactory.getLogger(UserPreferencesController.class);
 
 	@Autowired
-	UserPreferencesServiceImpl userPreferencesServiceImpl;
+	private UserPreferencesServiceImpl userPreferencesServiceImpl;
 
 	/**
 	 *
@@ -247,7 +247,7 @@ public class UserPreferencesController extends AbstractController{
 	@RequestMapping({"/deleteMsg"})
 	public @ResponseBody ResponseResult preferencesdeleteMsg(@RequestParam(value = "messageType" , required = true)  String messageType
 			,@RequestParam(value = "selectItem" , required = true)  String selectItem) throws Exception {
-		
+
 		return userPreferencesServiceImpl.deleteUserMsg( messageType,  selectItem);
 	}
 
