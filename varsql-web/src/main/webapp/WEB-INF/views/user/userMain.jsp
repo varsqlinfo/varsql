@@ -14,7 +14,7 @@ var userMain = {
 	,tabItemTemplate : ''
 	,tabObj : ''
 	,preferencesUrl : '<c:url value="/user/preferences?header=N" />'
-	,tabInfo : ${conTabInfo}
+	,tabInfo :( ${conTabInfo} ||[])
 	,init : function (){
 		var _self = this;
 		_self.iframeLoadTemplate = $('#iframeLoadTemplate').html();
@@ -46,6 +46,7 @@ var userMain = {
 			items :_self.tabInfo
 			,height : 20
 			,dropItemHeight : 'auto'
+			,activeFirstItem :false
 			,itemKey :{							// item key mapping
 				title :'name'
 				,id :'conuid'
@@ -92,15 +93,7 @@ var userMain = {
 			,click : function (item, customInfo){
 				var sconid = item.conuid;
 
-				$('.db_sql_view_area').css('z-index',1);
-				$('#wrapper_'+sconid).css('z-index',100);
-
-				if(sconid =='preferences'){
-					$(_self._userConnectionInfo).val('');
-					return ;
-				}
-
-				$(_self._userConnectionInfo).val(sconid);
+				_self.loadDbPage(item);
 
 				if(customInfo && customInfo.mode != 'add'){
 					_self.saveConnTabInfo(item , 'view');
@@ -109,6 +102,22 @@ var userMain = {
 				return ;
 			}
 		})
+
+		var viewItem= _self.tabInfo.length > 0?_self.tabInfo[0] : false;
+
+		for(var i =0 ;i <_self.tabInfo.length;i++){
+			var item = _self.tabInfo[i];
+
+			if(item.viewYn ===true){
+				viewItem = item;
+				break;
+			}
+		}
+
+		if(viewItem !== false){
+			_self.tabObj.setActive(viewItem);
+			_self.loadDbPage(viewItem);
+		}
 	}
 	// add tab
 	,addTabInfo : function (sItem){
@@ -125,6 +134,22 @@ var userMain = {
 
 		_self.tabObj.addItem({item:sItem} , {mode:'add'});
 
+		_self.loadDbPage(sItem);
+
+	}
+	// load db page
+	,loadDbPage : function (sItem){
+		var _self =this;
+
+		var sconid = sItem.conuid;
+
+		$(_self._userConnectionInfo).val(sconid);
+
+		if($('#wrapper_'+sconid).length > 0){
+			_self.dbShowHide(sconid);
+			return ;
+		}
+
 		$('#connection_select_msg_wrapper').show();
 
 		sItem.url= _self.getDbClientUrl(sconid);
@@ -135,8 +160,16 @@ var userMain = {
 			$('#wrapper_'+sconid+'> .connection_select_msg_wrapper').remove();
 		});
 
+		_self.dbShowHide(sconid);
+
 		$('#connectionMsg').hide();
 	}
+	// db page show hide
+	,dbShowHide : function (sconid){
+		$('.db_sql_view_area').css('z-index',1);
+		$('#wrapper_'+sconid).css('z-index',100);
+	}
+	// connection tab info save
 	,saveConnTabInfo : function (item , mode){
 		var _self =this;
 
