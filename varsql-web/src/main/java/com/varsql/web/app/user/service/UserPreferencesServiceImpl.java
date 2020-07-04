@@ -6,7 +6,6 @@ import java.util.Locale;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import javax.validation.Valid;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,18 +18,17 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.servlet.LocaleResolver;
 import org.springframework.web.servlet.support.RequestContextUtils;
 
+import com.varsql.core.common.code.VarsqlErrorCode;
 import com.varsql.core.common.constants.LocaleConstants;
 import com.varsql.core.common.util.SecurityUtil;
 import com.varsql.core.common.util.StringUtil;
 import com.varsql.web.common.service.AbstractService;
 import com.varsql.web.constants.ResourceConfigConstants;
-import com.varsql.web.constants.VarsqlErrorCode;
 import com.varsql.web.dto.user.NoteRequestDTO;
 import com.varsql.web.dto.user.NoteResponseDTO;
 import com.varsql.web.dto.user.PasswordRequestDTO;
 import com.varsql.web.dto.user.QnARequesetDTO;
 import com.varsql.web.dto.user.UserModReqeustDTO;
-import com.varsql.web.dto.user.UserReqeustDTO;
 import com.varsql.web.model.entity.app.NoteEntity;
 import com.varsql.web.model.entity.app.QnAEntity;
 import com.varsql.web.model.entity.user.UserEntity;
@@ -51,16 +49,16 @@ public class UserPreferencesServiceImpl extends AbstractService{
 
 	@Autowired
 	private QnAEntityRepository qnaEntityRepository;
-	
+
 	@Autowired
 	private UserMgmtRepository userMgmtRepository;
-	
+
 	@Autowired
 	private NoteEntityRepository noteEntityRepository;
-	
+
 	@Autowired
 	private NoteMappingUserEntityRepository noteMappingUserEntityRepository;
-	
+
 	@Autowired
 	@Qualifier("varsqlPasswordEncoder")
 	private PasswordEncoder passwordEncoder;
@@ -92,19 +90,19 @@ public class UserPreferencesServiceImpl extends AbstractService{
 	 * @return
 	 */
 	public boolean updateUserInfo(UserModReqeustDTO userForm, HttpServletRequest req, HttpServletResponse res) {
-		
+
 		logger.debug("updateUserInfo : {}" , userForm);
-		
+
 		UserEntity userInfo = userMgmtRepository.findByViewid(SecurityUtil.userViewId());
-		
+
 		userInfo.setLang(userForm.getLang());
 		userInfo.setUname(userForm.getUname());
 		userInfo.setOrgNm(userForm.getOrgNm());
 		userInfo.setDeptNm(userForm.getDeptNm());
 		userInfo.setDescription(userForm.getDescription());
-		
+
 		userInfo = userMgmtRepository.save(userInfo);
-		
+
 		boolean flag = userInfo != null;
 
 		if(flag) {
@@ -141,11 +139,11 @@ public class UserPreferencesServiceImpl extends AbstractService{
 	 * @throws EncryptDecryptException
 	 */
 	public ResponseResult updatePasswordInfo(PasswordRequestDTO passwordForm) throws EncryptDecryptException {
-		
+
 		UserEntity userInfo = userMgmtRepository.findByViewid(SecurityUtil.userViewId());
-		
+
 		ResponseResult resultObject = new ResponseResult();
-		
+
 		if(passwordEncoder.matches(passwordForm.getCurrPw(), userInfo.getUpw())){
 			userInfo.setUpw(passwordForm.getUpw());
 			userInfo = userMgmtRepository.save(userInfo);
@@ -159,7 +157,7 @@ public class UserPreferencesServiceImpl extends AbstractService{
 
 	/**
 	 *
-	 * @param messageType 
+	 * @param messageType
 	 * @Method Name  : selectUserMsg
 	 * @Method 설명 : 사용자 메시지 목록 [환경 설정]
 	 * @작성자   : ytkim
@@ -169,30 +167,30 @@ public class UserPreferencesServiceImpl extends AbstractService{
 	 * @return
 	 */
 	public ResponseResult selectUserMsg(String messageType, SearchParameter searchParameter) {
-		
-		Page<NoteEntity> result =null; 
+
+		Page<NoteEntity> result =null;
 		if ("send".equals(messageType)) {
 			result = noteEntityRepository.findAll(NoteSpec.sendMsg(SecurityUtil.userViewId() ,searchParameter.getKeyword()) , VarsqlUtils.convertSearchInfoToPage(searchParameter));
 		}else {
 			result = noteEntityRepository.findAll(NoteSpec.recvMsg(SecurityUtil.userViewId() ,searchParameter.getKeyword()) , VarsqlUtils.convertSearchInfoToPage(searchParameter));
 		}
-		
+
 		List<NoteResponseDTO> noteList = new ArrayList<>();
 		result.getContent().forEach(item ->{
 			NoteResponseDTO noteResDto = domainMapper.convertToDomain(item, NoteResponseDTO.class);
-			
+
 			List<String> recvUsers = new ArrayList<>();
-			
+
 			if(item.getRecvList()!=null) {
 				item.getRecvList().stream().forEach(recvItem->{
 					recvUsers.add(recvItem.getRecvInfo().getUname()+"("+recvItem.getRecvInfo().getUid()+")");
 				});
 				noteResDto.setRecvUsers(recvUsers);
 			}
-			
+
 			noteList.add(noteResDto);
 		});
-		
+
 		return VarsqlUtils.getResponseResult(noteList, result.getTotalElements() , searchParameter);
 	}
 
@@ -224,14 +222,14 @@ public class UserPreferencesServiceImpl extends AbstractService{
 	public ResponseResult deleteUserMsg(String messageType, String selectItem) {
 
 		String[] noteIdArr = StringUtil.split(selectItem,",");
-		
+
     	if("send".equals(messageType)){ // 보낸 메시지 삭제시 만 처리.
     		noteEntityRepository.saveAllMsgDelYn(noteIdArr);
     		noteMappingUserEntityRepository.deleteSendMsgInfo(noteIdArr , SecurityUtil.userViewId());
     	}else {
     		noteMappingUserEntityRepository.deleteRecvMsgInfo(noteIdArr , SecurityUtil.userViewId());
     	}
-        	
+
 		return VarsqlUtils.getResponseResultItemOne(1);
 	}
 
@@ -250,7 +248,7 @@ public class UserPreferencesServiceImpl extends AbstractService{
 			QnASpec.userQnaSearch(searchParameter)
 			, VarsqlUtils.convertSearchInfoToPage(searchParameter)
 		);
-		
+
 		return VarsqlUtils.getResponseResult(result, searchParameter);
 	}
 	/**
@@ -281,16 +279,16 @@ public class UserPreferencesServiceImpl extends AbstractService{
 	 */
 	@Transactional(value=ResourceConfigConstants.APP_TRANSMANAGER, rollbackFor=Exception.class)
 	public ResponseResult deleteQnaInfo(String qnaid) {
-		
+
 		QnAEntity entity = qnaEntityRepository.findByQnaid(qnaid);
-		
+
 		if(entity.getAnswerId() ==null) {
 			qnaEntityRepository.delete(entity);
 		}
-		
+
 		ResponseResult result = new ResponseResult();
 		result.setMessageCode("answer.msg.notdelete");
-		
+
 		return result;
 	}
 

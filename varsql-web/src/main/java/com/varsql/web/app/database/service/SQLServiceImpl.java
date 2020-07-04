@@ -23,6 +23,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.varsql.core.common.code.VarsqlErrorCode;
 import com.varsql.core.common.constants.VarsqlConstants;
 import com.varsql.core.common.type.ResultType;
 import com.varsql.core.common.util.DataExportUtil;
@@ -42,7 +43,6 @@ import com.varsql.core.sql.util.SqlParamUtils;
 import com.varsql.core.sql.util.SqlUtils;
 import com.varsql.web.constants.SqlDataConstants;
 import com.varsql.web.dto.sql.SqlExecuteDTO;
-import com.varsql.web.dto.sql.SqlFileRequestDTO;
 import com.varsql.web.dto.sql.SqlGridDownloadInfo;
 import com.varsql.web.dto.sql.SqlLogInfoDTO;
 import com.varsql.web.exception.VarsqlResultConvertException;
@@ -192,7 +192,7 @@ public class SQLServiceImpl{
 			errorMsg = e.getMessage();
 
 			if(e instanceof VarsqlResultConvertException){
-				result.setResultCode(SqlDataConstants.ERROR.RESULT_CONVERT.intVal());
+				result.setResultCode(VarsqlErrorCode.SQL_RESULT_CONVERT.code());
 				ssrv= ((VarsqlResultConvertException)e).getSsrv();
 				ssrv.setViewType(SqlDataConstants.VIEWTYPE.GRID.val());
 			}else {
@@ -207,9 +207,13 @@ public class SQLServiceImpl{
 				tmpMsg = (tmpMsg  == null || "".equals(tmpMsg) ?"" :StringUtil.escape(parseInfo.getMessage(), EscapeType.html)+"<br/>");
 
 				if(e instanceof ConnectionFactoryException) {
-					result.setResultCode(SqlDataConstants.ERROR.CONNECTION.intVal());
+					if(((ConnectionFactoryException)e).getErrorCode() ==VarsqlErrorCode.DB_POOL_CLOSE.code()) {
+						result.setResultCode(VarsqlErrorCode.DB_POOL_CLOSE.code());
+					}else {
+						result.setResultCode(VarsqlErrorCode.DB_POOL_ERROR.code());
+					}
 				}else {
-					result.setResultCode(SqlDataConstants.ERROR.SQL.intVal());
+					result.setResultCode(VarsqlErrorCode.SQL.code());
 				}
 
 				result.setMessage(tmpMsg+StringUtil.escape(ssrv.getResultMessage(), EscapeType.html));

@@ -231,7 +231,7 @@ public class AdminServiceImpl extends AbstractService{
 		}
 
 		DBConnectionEntity reqEntity = vtConnection.toEntity();
-		
+
 		DBConnectionEntity saveEntity= null;
 		if(reqEntity.getVconnid() != null) {
 			saveEntity= dbConnectionModelRepository.findByVconnid(reqEntity.getVconnid());
@@ -249,16 +249,6 @@ public class AdminServiceImpl extends AbstractService{
 		DBConnectionEntity result = dbConnectionModelRepository.save(saveEntity);
 
 		resultObject.setItemOne(result != null? 1 : 0);
-
-		if("Y".equals(vtConnection.getPoolInit())){
-			try {
-				ConnectionFactory.getInstance().resetConnectionPool(vtConnection.getVconnid());
-				resultObject.setResultCode(ResultConst.CODE.SUCCESS.toInt());
-			} catch (Exception e) {
-				resultObject.setResultCode(ResultConst.CODE.ERROR.toInt());
-				resultObject.setMessage(e.getMessage());
-			}
-		}
 		return resultObject;
 	}
 
@@ -334,19 +324,39 @@ public class AdminServiceImpl extends AbstractService{
 	 * @desc : db 연결 전부 닫기
 	 * @author   : ytkim
 	 * @date   : 2020. 5. 24.
-	 * @param vtConnection
+	 * @param vconnid
 	 * @return
 	 */
-	public ResponseResult connectionClose(@Valid DBConnectionRequestDTO vtConnection) {
+	public ResponseResult connectionClose(@Valid String vconnid) {
 		ResponseResult resultObject = new ResponseResult();
 		try {
-			ConnectionFactory.getInstance().poolShutdown(vtConnection.getVconnid());
+			ConnectionFactory.getInstance().poolShutdown(vconnid);
 			resultObject.setResultCode(ResultConst.CODE.SUCCESS.toInt());
 		} catch (Exception e) {
 			resultObject.setResultCode(ResultConst.CODE.ERROR.toInt());
 			resultObject.setMessage(e.getMessage());
 		}
 
+		return resultObject;
+	}
+
+	/**
+	 * @method  : dbConnectionReset
+	 * @desc : db connection pool 초기화
+	 * @author   : ytkim
+	 * @date   : 2020. 7. 4.
+	 * @param vconnid
+	 * @return
+	 */
+	public ResponseResult dbConnectionReset(String vconnid) {
+		ResponseResult resultObject = new ResponseResult();
+		try {
+			ConnectionFactory.getInstance().resetConnectionPool(vconnid);
+			resultObject.setResultCode(ResultConst.CODE.SUCCESS.toInt());
+		} catch (Exception e) {
+			resultObject.setResultCode(ResultConst.CODE.ERROR.toInt());
+			resultObject.setMessage(e.getMessage());
+		}
 		return resultObject;
 	}
 

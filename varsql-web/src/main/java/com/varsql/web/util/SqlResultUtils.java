@@ -10,12 +10,12 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.varsql.core.common.code.VarsqlErrorCode;
 import com.varsql.core.common.util.GridUtils;
 import com.varsql.core.db.MetaControlFactory;
 import com.varsql.core.sql.beans.GridColumnInfo;
 import com.varsql.core.sql.builder.SqlSourceResultVO;
 import com.varsql.core.sql.resultset.handler.ResultSetHandler;
-import com.varsql.web.constants.SqlDataConstants;
 import com.varsql.web.dto.sql.SqlExecuteDTO;
 import com.varsql.web.exception.VarsqlResultConvertException;
 
@@ -170,7 +170,7 @@ public final class SqlResultUtils {
 			ssrv.setData(rows);
 			ssrv.setResultCnt(totalCnt);
 			ssrv.setResultMessage(e.getMessage());
-			throw new VarsqlResultConvertException(SqlDataConstants.ERROR.RESULT_CONVERT.intVal(), ssrv , e);
+			throw new VarsqlResultConvertException(VarsqlErrorCode.SQL_RESULT_CONVERT.code(), ssrv, e);
 		}
 		ssrv.setData(rows);
 		ssrv.setResultCnt(totalCnt);
