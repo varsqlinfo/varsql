@@ -387,18 +387,13 @@ _ui.headerMenu ={
 							_self.openMenuDialog(VARSQL.messageFormat('menu.file.import_export'),'fileImportExport',{type:VARSQL.uri.database, url:'/menu/fileImportExport'}, {'width':450,'height' : 400});
 							break;
 						case 'newwin': // 새창 보기.
-							var popt = 'width='+screen.width-40+',height='+screen.height-40+',scrollbars=1,resizable=1,status=0,toolbar=0,menubar=0,location=0';
+							var dimension = VARSQL.util.browserSize();
+							var popt = 'width='+(dimension.width)+',height='+(dimension.height)+',scrollbars=1,resizable=1,status=0,toolbar=0,menubar=0,location=0';
 
-							var winObj = window.open('', _g_options.conuid,popt);
-
-							if(winObj && winObj.VARSQL){
-								winObj.focus();
-							}else{
-								try{
-									winObj.location.href = location.href;
-									winObj.focus();
-								}catch(e){};
-							}
+							VARSQLUI.popup.open(location.href, {
+								name : _g_options.conuid
+								,viewOption : popt
+							});
 
 							break;
 						case 'close': // 닫기
@@ -485,6 +480,20 @@ _ui.headerMenu ={
 									return ;
 								});
 							}
+							break;
+						case 'utils':	//유틸리티
+							var componentInfo;
+							if(menu_mode3 =='genexceltoddl'){
+								var popt = 'width=800,height=700,scrollbars=1,resizable=1,status=0,toolbar=0,menubar=0,location=0';
+
+								VARSQLUI.popup.open(VARSQL.getContextPathUrl('/database/utils/genExcelToDDL?conuid='+_g_options.param.conuid), {
+									name : 'genexceltoddl'
+									,viewOption : popt
+								});
+
+								return ;
+							}
+
 							break;
 						default:
 							break;
