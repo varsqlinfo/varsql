@@ -323,6 +323,10 @@
 <entry key="msg.export.ddl.object.desc">내보내기할 object 를 선택하세요.</entry>
 <entry key="msg.export.ddl.object.nodata">object를 선택해주세요.</entry>
 
+<!-- 메인 화면  -->
+<entry key="msg.dbdata.load">db 정보를 로드중입니다.</entry>
+<entry key="msg.connect.db.select"><![CDATA[접속할 db <img src="{0}/webstatic/imgs/Database.gif"> 선택하시오.]]></entry>
+
 <entry key="back.page">이전</entry>
 <entry key="main.page">메인</entry>
 <entry key="error.message404">등록되지 않은 페이지 입니다.</entry>
