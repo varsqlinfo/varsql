@@ -49,8 +49,7 @@ public class VarsqlAuthenticationSuccessHandler extends SimpleUrlAuthenticationS
 	@Autowired
 	@Qualifier("authDao")
 	private AuthDAO authDao;
-	
-	
+
 	@Autowired
 	@Qualifier("varsqlRequestCache")
 	private RequestCache requestCache;
@@ -63,7 +62,7 @@ public class VarsqlAuthenticationSuccessHandler extends SimpleUrlAuthenticationS
 	public void onAuthenticationSuccess(final HttpServletRequest request,
 			final HttpServletResponse response,
 			final Authentication authentication) throws IOException, ServletException {
-		
+
 		User userInfo = SecurityUtil.loginUser();
 		String targetUrl = userRedirectTargetUrl(request ,response, userInfo, authentication);
 
@@ -73,7 +72,7 @@ public class VarsqlAuthenticationSuccessHandler extends SimpleUrlAuthenticationS
 		}
 
 		authDao.addLog(userInfo , "login", CommUtil.getClientPcInfo(request));
-		
+
 		if(userInfo.isLoginRememberMe()) {
 			try {
 	    		DatabaseUtils.reloadUserDatabaseInfo(); // database information reload
@@ -81,23 +80,24 @@ public class VarsqlAuthenticationSuccessHandler extends SimpleUrlAuthenticationS
 	    		logger.error("database information reload error {} ", e.getMessage());
 	    	}
 			super.clearAuthenticationAttributes(request);
-			
-			String queryStr = request.getQueryString(); 
-			String reqUrl = request.getRequestURI().replaceFirst(request.getContextPath(), "") +(StringUtil.isBlank(queryStr)?"":"?"+queryStr);
-			logger.debug("remember me request uri : {}, param :{}" , reqUrl , queryStr);
+
+			String queryStr = request.getQueryString();
+			//String reqUrl = request.getRequestURI().replaceFirst(request.getContextPath(), "") +(StringUtil.isBlank(queryStr)?"":"?"+queryStr);
+			String reqUrl = request.getRequestURI().replaceFirst(request.getContextPath(), "");
+			logger.debug("remember me request uri : {}, query string :{}" , reqUrl , queryStr);
 		    request.getRequestDispatcher(reqUrl).forward(request, response);
 		    return ;
 		}else {
-			
+
 			if(!VarsqlUtils.isAjaxRequest(request)) {
 				SavedRequest savedRequest = requestCache.getRequest(request, response);
-				
+
 			    if(savedRequest != null) {
-			    	
-			    	String contextPath =request.getContextPath(); 
-			    	
+
+			    	String contextPath =request.getContextPath();
+
 			    	int contextPosIdx = targetUrl.indexOf(contextPath);
-			    	
+
 			    	if(contextPosIdx > -1) {
 			    		String url = targetUrl.substring(contextPosIdx + contextPath.length());
 				    	if(!"".equals(url) && !"/".equals(url)) {
