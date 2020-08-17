@@ -3555,8 +3555,10 @@ _ui.SQL = {
 			var dataLen = Object.keys(data||{}).length;
 			if(dataLen < 1) data = {'' :''};
 
+			var template = Handlebars.compile(_self.getParamTemplate(true));
+
 			for(var key in data){
-				paramHtm.push(Mustache.render(_self.getParamTemplate(true), {key: key , val : data[key]}));
+				paramHtm.push(template({key: key , val : data[key]}));
 			}
 
 			if('init_data' ==mode){
