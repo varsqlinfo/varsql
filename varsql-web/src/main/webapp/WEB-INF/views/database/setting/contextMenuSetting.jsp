@@ -4,102 +4,108 @@
 ul >li{
     clear: both;
 }
+.sub-list{
+	margin-left:10px;
+}
 </style>
 <div id="varsqlVueArea" class="display-off">
-	<div class="col-xs-12"  style="height:140px;overflow:auto;">
-		<div class="col-xs-5">
-			<ul>
-				<li v-for="(item,index) in contextItems">
-					<a>
-						<span>{{item.name}}</span>
+	<div>
+		<div class="col-xs-12"  style="height:140px;overflow:auto;">
+			<div class="col-xs-5">
+				<ul>
+					<li v-for="(item,index) in contextItems">
+						<a>
+							<span @click="viewItem(item,'catg')">{{item.name}}</span>
 
-						<span class="pull-right">
-							<button class="btn btn-sm btn-default" @click="addChildItem(item)"><spring:message code="btn.sub.add"/></button>
-							<button class="btn btn-sm btn-default" @click="removeItem(contextItems,index,item)"><spring:message code="btn.delete"/></button>
-						</span>
-					</a>
-					<template v-if="item.child.length > 0">
-						<ul class="sub-list">
-							<li v-for="(childItem,index2) in item.child">
-								<a>
-									<span>{{childItem.name}}</span>
-									<span class="pull-right">
-										<button class="btn btn-sm btn-default" @click="removeItem(item.child, index2, childItem)"><spring:message code="btn.delete"/></button>
-									</span>
-								</a>
-							</li>
-						</ul>
-					</template>
-				</li>
-			</ul>
-		</div>
-		<div class="col-xs-7">
-			<div class="col-sm-12">
-				<div class="pull-right">
-					<button type="button" class="btn btn-md btn-default" @click="newItem()"><spring:message code="btn.new"/></button>
-					<button type="button" class="btn btn-md btn-default" @click="save()" v-show="this.addMode=='new'"><spring:message code="btn.save"/></button>
+							<span class="pull-right">
+								<button class="btn btn-sm btn-default" @click="addChildItem(item)"><spring:message code="btn.sub.add"/></button>
+								<button class="btn btn-sm btn-default" @click="removeItem(contextItems,index,item)"><spring:message code="btn.delete"/></button>
+							</span>
+						</a>
+						<template v-if="item.child.length > 0">
+							<ul class="sub-list">
+								<li v-for="(childItem,index2) in item.child">
+									<a>
+										<span @click="viewItem(childItem,'child')">{{childItem.name}}</span>
+										<span class="pull-right">
+											<button class="btn btn-sm btn-default" @click="removeItem(item.child, index2, childItem)"><spring:message code="btn.delete"/></button>
+										</span>
+									</a>
+								</li>
+							</ul>
+						</template>
+					</li>
+				</ul>
+			</div>
+			<div class="col-xs-7">
+				<div class="col-sm-12">
+					<div class="pull-right">
+						<button type="button" class="btn btn-md btn-default" @click="newItem()"><spring:message code="btn.new"/></button>
+						<button type="button" class="btn btn-md btn-default" @click="save()" v-show="this.viewMode=='new'"><spring:message code="btn.save"/></button>
+					</div>
+				</div>
+				<div class="col-xs-12">
+					<div class="field-group">
+						<label class="col-xs-2 control-label">컨텍스트명</label>
+						<div class="col-xs-10">
+							<input v-model="deteilItem.name" class="form-control text required input-sm">
+						</div>
+					</div>
+					<div class="field-group">
+						<label class="col-xs-2 control-label">정렬순서</label>
+						<div class="col-xs-10">
+							<input v-model="deteilItem.sortOrder" class="form-control text required input-sm">
+						</div>
+					</div>
 				</div>
 			</div>
-			<div class="col-xs-12">
-				<div class="field-group">
-					<label class="col-xs-2 control-label">컨텍스트명</label>
-					<div class="col-xs-10">
-						<input v-model="deteilItem.name" class="form-control text required input-sm">
+		</div>
+
+		<div class="col-xs-12" style="height:300px;">
+			<div class="col-xs-8 h100">
+				<div class="col-xs-5 h100">
+					template :
+					<textarea id="genSourceCode" v-model="templateInfo.main" class="wh100" @blur="setProperty()"></textarea>
+				</div>
+				<div class="col-xs-7 h100">
+					<div>
+						<table class="w100">
+						    <colgroup style="width:130px;"></colgroup>
+						    <colgroup style="width:*;"></colgroup>
+						    <tr>
+						        <td style="vertical-align: top;">
+						        	key :
+						            <ul>
+						                <template v-for="(item,index) in this.templateInfo.propItems">
+						                    <li><a @click="setGenCode(item)">{{item.key}}</a> <a v-if="item.isRemove===true" @click="removeTemplateProp(index);">삭제</a></li>
+						                </template>
+						            </ul>
+						        </td>
+						        <td>
+						        	code :
+						            <textarea v-model="codeDetailInfo.code"  style="width:100%;height: 150px"></textarea>
+						        </td>
+						    </tr>
+						</table>
+					</div>
+					<div style="height:calc(100% - 150px);">
+						 <pre class="wh100">{{codeDetailInfo.compileValue}}</pre>
 					</div>
 				</div>
-				<div class="field-group">
-					<label class="col-xs-2 control-label">정렬순서</label>
-					<div class="col-xs-10">
-						<input v-model="deteilItem.sortOrder" class="form-control text required input-sm">
-					</div>
-				</div>
+			</div>
+			<div class="col-xs-4 h100">
+				<div><button @click="generate()">Check source</button></div>
+				<textarea id="resultCode" class="wh100">{{resultCode}}</textarea>
 			</div>
 		</div>
 	</div>
-
-	<div class="col-xs-12" style="height:300px;">
-		<div class="col-xs-8 h100">
-			<div class="col-xs-5 h100">
-				template :
-				<textarea id="genSourceCode" v-model="template" class="wh100" @blur="setProperty()"></textarea>
-			</div>
-			<div class="col-xs-7 h100">
-				<div>
-					<table class="w100">
-					    <colgroup style="width:130px;"></colgroup>
-					    <colgroup style="width:*;"></colgroup>
-					    <tr>
-					        <td style="vertical-align: top;">
-					        	key :
-					            <ul>
-					                <template v-for="(item,index) in allTemplateProp">
-					                    <li><a @click="setGenCode(item)">{{item.key}}</a> <a v-if="item.isRemove===true" @click="removeTemplateProp(index);">삭제</a></li>
-					                </template>
-					            </ul>
-					        </td>
-					        <td>
-					        	code :
-					            <textarea v-model="propItem.code"  style="width:100%;height: 150px"></textarea>
-					        </td>
-					    </tr>
-					</table>
-				</div>
-				<div style="height:calc(100% - 150px);">
-					 <pre class="wh100">{{propItem.compileValue}}</pre>
-				</div>
-			</div>
-		</div>
-		<div class="col-xs-4 h100">
-			<div><button @click="generate()">gensource</button></div>
-			<textarea id="resultCode" class="wh100">{{resultCode}}</textarea>
-		</div>
-	</div>
+	<div class="col-xs-12">
+    	<div class="pull-right"><button @click="contextSave()">적용</button></div>
+    </div>
 </div>
 
 <script>
-var tableInfo = {"name":"t_banner_link_mapping"
-    ,"remarks":""
-};
+var tableInfo = {"name":"t_banner_link_mapping"  ,"remarks":""};
 
 var columns = [
     {"no":0,"name":"code_id","dataType":"STRING","typeName":"VARCHAR","typeAndLength":"VARCHAR(32)","length":32,"nullable":"N","comment":"","constraints":"PK","autoincrement":null,"defaultVal":""},{"no":0,"name":"link_id","dataType":"STRING","typeName":"VARCHAR","typeAndLength":"VARCHAR(32)","length":32,"nullable":"N","comment":"","constraints":"PK","autoincrement":null,"defaultVal":""},{"no":0,"name":"open_type","dataType":"CHAR","typeName":"CHAR","typeAndLength":"CHAR(1)","length":1,"nullable":"Y","comment":"","constraints":"","autoincrement":null,"defaultVal":""},{"no":0,"name":"open_option","dataType":"STRING","typeName":"VARCHAR","typeAndLength":"VARCHAR(1000)","length":1000,"nullable":"Y","comment":"","constraints":"","autoincrement":null,"defaultVal":""},{"no":0,"name":"img_src","dataType":"STRING","typeName":"VARCHAR","typeAndLength":"VARCHAR(500)","length":500,"nullable":"Y","comment":"","constraints":"","autoincrement":null,"defaultVal":""},{"no":0,"name":"sort_order","dataType":"NUMERIC","typeName":"NUMERIC","typeAndLength":"NUMERIC(6)","length":6,"nullable":"Y","comment":"","constraints":"","autoincrement":null,"defaultVal":""},{"no":0,"name":"reg_id","dataType":"STRING","typeName":"VARCHAR","typeAndLength":"VARCHAR(50)","length":50,"nullable":"N","comment":"","constraints":"","autoincrement":null,"defaultVal":""},{"no":0,"name":"reg_dt","dataType":"TIMESTAMP","typeName":"TIMESTAMP","typeAndLength":"TIMESTAMP","length":19,"nullable":"N","comment":"","constraints":"","autoincrement":null,"defaultVal":"CURRENT_TIMESTAMP"}
@@ -153,26 +159,47 @@ Handlebars.registerHelper("capitalize", function(text, options) {
 var allPropArr = [
     {
         key : 'classProperty'
-        ,code : document.getElementById('classPropertyTemplate').innerHTML
+        ,code : VARSQL.str.trim(document.getElementById('classPropertyTemplate').innerHTML)
         ,compileValue : ''
     }
     ,{
         key : 'get_set'
-        ,code : document.getElementById('get_setPropertyTemplate').innerHTML
+        ,code : VARSQL.str.trim(document.getElementById('get_setPropertyTemplate').innerHTML)
         ,compileValue : ''
     }
 ]
 
 var contextItems = [
 	{
-		name : '일반'
-		,sortOrder : 1
-		,child :[]
-	}
-	,{
 		name : 'mybatis'
+		,type : 'parent'
 		,sortOrder : 2
-		,child :[]
+		,child :[
+			{
+				name :'test', type:'child' ,sortOrder : 1
+				,templateInfo :{
+					main : 'test111'
+					,propItems : [{
+			            key : '11'
+			            ,code : '22'
+			            ,compileValue :''
+			        }
+					,{
+			            key : 'asdf'
+			            ,code : 'faewfawe'
+			            ,compileValue :''
+			        }
+					]
+				}
+			}
+			,{
+				name :'test22', type:'child' ,sortOrder : 1
+				,templateInfo :{
+					main : 'aaaa'
+					,propItems : []
+				}
+			}
+		]
 	}
 	,{
 		name : 'JAVA'
@@ -185,20 +212,18 @@ VarsqlAPP.vueServiceBean( {
     el: '#varsqlVueArea'
     ,validateCheck : true
     ,data: {
-        addMode : 'new'
-    	,template : ''
-        ,allTemplateProp : allPropArr
+        viewMode : 'new'
         ,resultCode : ''
-        ,propItem : {
-            key : ''
-            ,code : ''
-            ,compileValue :''
-        }
         ,deteilItem :{}
         ,contextItems : contextItems
+        ,templateInfo : {}
+        ,codeDetailInfo: {}
+    }
+    ,created : function (){
+    	this.templateInfo = this.createSubItem().templateInfo;
     }
     ,watch: {
-        'propItem.code': {
+        'codeDetailInfo.code': {
             handler: function (after, before) {
                 this.compilePropCode();
             },
@@ -208,48 +233,80 @@ VarsqlAPP.vueServiceBean( {
     ,methods:{
         init : function(){
         	this.newItem();
-        	this.template = document.getElementById('template').innerHTML;
+        	//this.templateInfo.main = VARSQL.str.trim(document.getElementById('template').innerHTML);
         }
+    	// 정보 저장 및 적용.
+    	,contextSave :function (){
+			console.log(JSON.stringify(this.contextItems));
+    	}
+    	// item 보기
+    	,viewItem : function (item){
+    		this.viewMode = 'view';
+    		this.deteilItem = item;
+    		this.resultCode = '';
+
+    		if(!VARSQL.isUndefined(item.templateInfo)){
+    			this.templateInfo = item.templateInfo;
+    			this.codeDetailInfo = item.templateInfo.propItems[0]||{};
+    		}else{
+    			this.templateInfo = this.createSubItem().templateInfo;
+    			this.codeDetailInfo = {}
+
+    		}
+    	}
+    	// 신규
     	,newItem : function (){
-    		this.addMode = 'new';
+    		this.viewMode = 'new';
 			this.deteilItem = {
 				name : ''
+				,type : 'parent'
 				,sortOrder : this.contextItems.length +1
 				,child :[]
 			}
     	}
-    	,addChildItem : function (pItem) {
-			this.addMode = 'child';
-    		var item = {
+    	,createSubItem : function (pItem){
+    		return {
 				name : 'sub-menu'
-				,sortOrder : pItem.child.length +1
-			}
+				,type : 'child'
+				,sortOrder : VARSQL.isUndefined(pItem) ? 0 : pItem.child.length +1
+				,templateInfo :{
+					main : ''
+					,propItems : []
+				}
+			};
+    	}
+    	,addChildItem : function (pItem) {
+			this.viewMode = 'child';
+    		var item = this.createSubItem(pItem);
+
     		pItem.child.push(item);
 
     		this.deteilItem = item;
     	}
+    	// 신규  item 정보 저장
     	,save : function (){
 			this.contextItems.push(this.deteilItem);
+			this.newItem();
     	}
+    	// item 삭제.
     	,removeItem : function (items,index,item){
     		if(!confirm(VARSQL.messageFormat('varsql.0016'))){
 				return ;
 			}
 
 			items.splice(index,1);
-
     	}
         , generate : function(){
-            var template = Handlebars.compile(this.template);
-            var allTemplateProp = this.allTemplateProp;
+            var template = Handlebars.compile(this.templateInfo.main);
+            var allPropItems = this.templateInfo.propItems;
 
             var allParam = {
                 'table' : tableInfo
                 ,'columns' : columns
             };
 
-            for(var i=0; i< allTemplateProp.length; i++){
-                var item = allTemplateProp[i];
+            for(var i=0; i< allPropItems.length; i++){
+                var item = allPropItems[i];
                 this.compilePropCode(item);
                 allParam[item.key] = item.compileValue;
             }
@@ -259,43 +316,45 @@ VarsqlAPP.vueServiceBean( {
             this.resultCode = html;
         }
         , compilePropCode : function (item){
-            var propItem = item || this.propItem;
-            try{
-                var template = Handlebars.compile(propItem.code);
-                propItem.compileValue = template({
-                    'table' : tableInfo
-                    ,'columns' : columns
-                });
+            var propItem = item || this.codeDetailInfo;
 
+            try{
+            	if(propItem.code){
+            		var template = Handlebars.compile(propItem.code);
+                    propItem.compileValue = template({
+                        'table' : tableInfo
+                        ,'columns' : columns
+                    });
+            	}
             }catch(e){
                 console.log(e)
             }
         }
         , setGenCode : function(item){
-            this.propItem = item;
+			this.codeDetailInfo = item;
 
             if(item.code !=''  && item.compileValue ==''){
 
             }
         }
         ,removeTemplateProp : function (idx){
-            this.allTemplateProp.splice(idx,1);
+        	this.templateInfo.propItems.splice(idx,1);
         }
         , setProperty: function(){
-            var source = this.template;
+            var source = this.templateInfo.main;
             var parser = Handlebars.parse(source);
 
             var len = parser.body.length;
-            var allTemplateProp = this.allTemplateProp;
+            var currentPropItems = this.templateInfo.propItems;
 
             if(len > 0){
 
-                var allTEmplateObj = {};
+                var addPropObj = {};
 
-                for(var i=0; i< allTemplateProp.length; i++){
-                    var bodyItem = allTemplateProp[i];
+                for(var i=0; i< currentPropItems.length; i++){
+                    var bodyItem = currentPropItems[i];
 
-                    allTEmplateObj[bodyItem.key]  = bodyItem;
+                    addPropObj[bodyItem.key]  = bodyItem;
                 }
 
                 var addPropItems = [];
@@ -306,15 +365,18 @@ VarsqlAPP.vueServiceBean( {
 
                         var propKey = bodyItem.path.original;
 
+                        propKey = propKey +'';
+
                         if(propKey.indexOf('.') > -1 || bodyItem.params.length > 0){
                             continue;
                         }
 
                         var templateProp;
 
-                        if(allTEmplateObj[propKey]){
-                            templateProp = allTEmplateObj[propKey];
-                            delete allTEmplateObj[propKey];
+                        if(addPropObj[propKey]){
+                            templateProp = addPropObj[propKey];
+                            templateProp.isRemove =false;
+                            delete addPropObj[propKey];
                         }else{
                             templateProp = {
                                 key : propKey
@@ -326,16 +388,16 @@ VarsqlAPP.vueServiceBean( {
                     }
                 }
 
-                for(var key in allTEmplateObj){
-                    var bodyItem = allTEmplateObj[key];
+                for(var key in addPropObj){
+                    var bodyItem = addPropObj[key];
                     bodyItem.isRemove = true;
                     addPropItems.push(bodyItem);
                 }
 
-                this.allTemplateProp =  addPropItems;
+                this.templateInfo.propItems =  addPropItems;
             }else{
-                for(var i=0; i< allTemplateProp.length; i++){
-                    var bodyItem = allTemplateProp[i];
+                for(var i=0; i< currentPropItems.length; i++){
+                    var bodyItem = currentPropItems[i];
                     bodyItem.isRemove = true;
                 }
             }
