@@ -245,7 +245,7 @@
 	         WHEN a.is_foreign_key = 'YES' THEN 'FK'
 	         WHEN a.is_unique = 'YES' then 'UQ'
 	        ELSE ' ' END as "TYPE",
-			(CASE WHEN  a.is_reverse = 'NO'  then 'ASC' ELSE 'DESC' END)  as "ASC_OR_DESC",
+			b.asc_desc  as "ASC_OR_DESC",
 			'' as "STATUS"
 		FROM 
 			db_index a 
@@ -406,7 +406,7 @@
 	         WHEN a.is_foreign_key = 'YES' THEN 'FK'
 	         WHEN a.is_unique = 'YES' then 'UQ'
 	        ELSE ' ' END as "INDEX_TYPE",
-			(CASE WHEN  a.is_reverse = 'NO'  then 'ASC' ELSE 'DESC' END)  as "ASC_OR_DESC",
+			b.asc_desc  as "ASC_OR_DESC",
 			'' as "STATUS"
 		FROM 
 			db_index a left join db_index_key b on  a.index_name = b.index_name
