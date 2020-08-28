@@ -8,13 +8,34 @@
     <!-- /.col-lg-12 -->
 </div>
 <div class="row display-off" id="varsqlVueArea">
-	<div class="col-xs-7">
+	<div class="col-xs-3">
 		<div class="panel panel-default">
 			<div class="panel-heading">
 				<div class="field-group" style="height: 42px;">
-					<label class="col-xs-2 control-label">Table Name : </label>
+					<label class="col-xs-2 control-label"><spring:message code="manage.glossary.word" /></label>
 					<div class="col-xs-10">
-						<input class="form-control text required input-md" name="tableName" id="tableName" style="margin:0px 5px 0px 5px;width: calc(100% - 120px);" placeholder="Table Name">
+						<input class="form-control text required input-md" v-model="glossarySearchTxt" @keydown.enter="searchGlossary()" style="margin:0px 5px 0px 5px;width: calc(100% - 120px);" placeholder="<spring:message code="manage.glossary.word" />">
+						<button @click="searchGlossary()" class="varsql-btn-info btn-md" style="padding: 3px 10px;width: 100px;vertical-align: top;"><spring:message code="btn.search" /></button>
+					</div>
+
+				</div>
+			</div>
+			<!-- /.panel-heading -->
+			<div class="panel-body">
+				<div id="glossaryInfo"></div>
+			</div>
+			<!-- /.panel-body -->
+		</div>
+		<!-- /.panel -->
+	</div>
+	<div class="col-xs-5">
+		<div class="panel panel-default">
+			<div class="panel-heading">
+				<div class="field-group" style="height: 42px;">
+					<div class="col-xs-12">
+						<input class="form-control text required input-md" v-model="tableName" style="margin:0px 5px 0px 5px;width: calc(100% - 228px);" placeholder="Table Name">
+						<button @click="addRow()" class="varsql-btn-info btn-md" style="padding: 3px 10px;width: 50px;vertical-align: top;">Add</button>
+						<button @click="removeRow()" class="varsql-btn-info btn-md" style="padding: 3px 10px;width: 50px;vertical-align: top;">Del</button>
 						<button @click="convertDDL()" class="varsql-btn-info btn-md" style="padding: 3px 10px;width: 100px;vertical-align: top;">Excel ->  DDL</button>
 					</div>
 
@@ -28,10 +49,9 @@
 		</div>
 		<!-- /.panel -->
 	</div>
-	<!-- /.col-lg-4 -->
-	<div class="col-xs-5" >
+	<div class="col-xs-4" >
 		<div class="panel panel-default detail_area_wrapper" >
-			<div class="panel-heading"><spring:message code="admin.form.header" /></div>
+			<div class="panel-heading">DDL</div>
 			<!-- /.panel-heading -->
 			<div class="panel-body">
 				<textarea style="height:375px" class="table-ddl" id="tableDDLInfo"></textarea>
@@ -51,26 +71,112 @@ VarsqlAPP.vueServiceBean( {
 	,data: {
 		list_count :10
 		,detailFlag :false
-		,searchVal : ''
+		,glossarySearchTxt : ''
 		,pageInfo : {}
 		,gridData :  []
 		,detailItem :{}
 		,viewMode : 'view'
 		,driverList : []
+		,tableName : ''
+		,glossaryGridObj : {}
+		,tableGridObj : {}
 	}
 	,methods:{
 		init : function(){
 			var _this =this;
+			
+			_this.initGlossary();
+			_this.initExcelTableInfo();
+		}
+		,initGlossary : function (){
+			var _this = this;
 
+			_this.glossaryGridObj = $.pubGrid('#glossaryInfo', {
+				asideOptions :{lineNumber : {enabled : true	,width : 30}}
+				, height: 350
+				,tColItem : [
+					{ label: 'WORD', key: 'word',width:80 },
+					{ label: 'EN', key: 'wordEn' },
+					{ label: 'ABBR', key: 'wordAbbr', width:45},
+					{ label: 'DESC', key: 'wordDesc',width:45},
+				]
+				,tbodyItem :[]
+				,rowOptions :{
+					contextMenu :{
+						callback: function(key,sObj) {
+							var sItem = this.gridItem;
+							
+							if(key =='addItem'){
+								_this.tableGridObj.addRow({
+					        		name : sItem['wordAbbr']
+					        		,typeAndLength : ''
+					        		,nullable : ''
+					        		,defaultVal : ''
+					        		,comment : sItem['word']
+					        	});
+								return ;
+							}
+						},
+						items: [
+							{key : "addItem", "name": "추가"	}
+						]
+					}
+				}
+				,bodyOptions : {
+					cellDblClick : function (cellInfo){
+
+						var selKey =cellInfo.keyItem.key;
+						
+			        	var sItem = cellInfo.item;
+			        	
+			        	var colName = sItem['wordAbbr'];
+			        	
+			        	if(selKey == 'wordEn'){
+			        		colName = sItem['wordEn'];
+			        	}
+			        	
+			        	_this.tableGridObj.addRow({
+			        		name : colName
+			        		,typeAndLength : ''
+			        		,nullable : ''
+			        		,defaultVal : ''
+			        		,comment : sItem['word']
+			        	});
+					}
+				}
+			});
+		}
+		,searchGlossary :  function (){
+			var _this = this;
+			var schVal = $.trim(_this.glossarySearchTxt);
+
+			if(schVal.length < 1){
+				return ;
+			}
+
+			var params ={
+				searchVal : schVal
+			}
+
+			VARSQL.req.ajax({
+			    loadSelector : '#glossaryInfo'
+			    ,url:{type:VARSQL.uri.plugin, url:'/glossary/search'}
+			    ,data : params
+			    ,success:function (res){
+			    	_this.glossaryGridObj.setData(res.items,'reDraw');
+				}
+			});
+		}
+		,initExcelTableInfo : function(){
+			var _this =this;
 			var tbodyItems = [];
-		    for (var i = 0; i < 50; i++) {
-		        tbodyItems.push({});
-		    }
-		    $.pubGrid('#tableInfo', {
+		    
+		    _this.tableGridObj = $.pubGrid('#tableInfo', {
 		        headerOptions: {
 		            redraw: false
 		        }
 		        , height: 350
+		        ,selectionMode : 'multiple-row'
 		        , asideOptions: {
 		            lineNumber: {
 		                enabled: true,
@@ -87,6 +193,19 @@ VarsqlAPP.vueServiceBean( {
 		        	pasteAfter : function (e){
 						_this.convertDDL();
 		        	}
+			        ,contextMenu :{
+						callback: function(key,sObj) {
+							var sItem = this.gridItem;
+							
+							if(key =='selectionDelete'){
+								_this.tableGridObj.removeSelectionRow();
+								return ;
+							}
+						},
+						items: [
+							{key : "selectionDelete", "name": "선택 삭제"	}
+						]
+					}
 		        }
 		        ,editable: true
 		        , setting: {
@@ -102,15 +221,26 @@ VarsqlAPP.vueServiceBean( {
 		        ]
 		        , tbodyItem: tbodyItems
 		    });
-
+		}
+		,addRow : function(){
+			this.tableGridObj.addRow({
+        		name : ''
+        		,typeAndLength : ''
+        		,nullable : ''
+        		,defaultVal : ''
+        		,comment : ''
+        	});
+		}
+		,removeRow : function(){
+			this.tableGridObj.removeSelectionRow()
 		}
 		,convertDDL : function(){
-			var tableInfoObj = $.pubGrid('#tableInfo');
+			var tableInfoObj = this.tableGridObj;
 	        var items = tableInfoObj.options.tbodyItem;
 	        var ddlStr = [];
 	        var keyCols = [];
 	        var firstFlag = true;
-	        var tableName = $.trim($('#tableName').val());
+	        var tableName = $.trim(this.tableName);
 	        ddlStr.push('CREATE TABLE ' + tableName + ' (\n');
 	        for (var i = 0; i < items.length; i++) {
 	            var item = items[i];

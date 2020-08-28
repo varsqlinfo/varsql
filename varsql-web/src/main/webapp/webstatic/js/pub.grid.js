@@ -41,8 +41,6 @@ var _initialized = false
 		,addStyle : false	// 추가할 style method
 		,dblClick : false	// row dblclick event
 		,dblClickCheck : false	// double click row checkbox checked true 여부.
-		,pasteBefore :false
-		,pasteAfter :false
 	}
 	,formatter :{
 		money :{prefix :'$', suffix :'원' , fixed : 0}	// money 설정 prefix 앞에 붙일 문구 , suffix : 마지막에 뭍일것 , fixed : 소수점 
@@ -886,32 +884,52 @@ Plugin.prototype ={
 	 * @param idx {Integer,String} //number index ,'first' , 'last','checked'  - remove row item
 	 * @description 데이타 그리기
 	 */
-	,removeRow : function (idx){
+	,removeRow : function (idxs){
 		var removeRowInfo=[];
-		if(idx =='checked'){
-			var idxArr = this.getCheckItems('index');
-			
-			idxArr.sort(function (a,b){
-				return a < b;
-			});
+		var removeIdxs =[];
 
-			for(var i =idxArr.length-1; i >= 0 ;i--){
-				removeRowInfo.push(this.options.tbodyItem.splice(idxArr[i], 1)[0]);
-			}
+		if(idxs =='checked'){
+			removeIdxs = this.getCheckItems('index');
 		}else{
-			if(idx =='first'){
-				idx = 0; 
-			}else if(idx =='last'){
-				idx = this.options.tbodyItem.length -1;
-			}else if(!isNaN(idx)){
-				idx = parseInt(idx,10);
+			if($.isArray(idxs)){
+				removeIdxs = idxs;
+			}else{
+				if(idxs =='first'){
+					removeIdxs.push(0); 
+				}else if(idxs =='last'){
+					removeIdxs.push(this.options.tbodyItem.length -1); 
+				}else if(!isNaN(idxs)){
+					removeIdxs.push(parseInt(idxs,10)); 
+				}
 			}
+		}
 
-			removeRowInfo = this.options.tbodyItem.splice(idx, 1);
+		removeIdxs.sort(function (a,b){
+			return a < b;
+		});
+
+		for(var i =removeIdxs.length-1; i >= 0 ;i--){
+			var removeIdx = removeIdxs[i]; 
+			var removeItem = this.options.tbodyItem.splice(removeIdx, 1)[0]; 
+			if(removeItem){
+				removeItem['$removeIndex'] = removeIdx
+				removeRowInfo.push(removeItem);
+			}
+			
 		}
 		
 		this.setData(this.options.tbodyItem,'reDraw');	
 		return removeRowInfo; 
+	}
+	,removeSelectionRow : function (idx){
+		var removeIdxs; 
+		if(idx){
+			removeIdxs = idx
+		}else{
+			removeIdxs = this.getRowSelectionIdx();	
+		}
+		
+		return this.removeRow(removeIdxs); 
 	}
 	/**
 	 * @method updateRow
@@ -962,11 +980,11 @@ Plugin.prototype ={
 		}	
 	}
 	/**
-	 * @method removeRowSelections
+	 * @method clearRowSelections
 	 * @param idxs {Array} - select position index
 	 * @description row 선택 clear.
 	 */
-	,removeRowSelections : function (idxs){
+	,clearRowSelections : function (idxs){
 
 		if(!$.isArray(idxs)){
 			idxs = [idxs];
@@ -1391,11 +1409,50 @@ Plugin.prototype ={
 	}
 
 	/**
-	* @method getRowCount
+	* @method getViewRow
 	* @description view row count
 	*/
 	,getViewRow: function (){
 		return this.config.scroll.bodyViewCount;
+	}
+	/**
+	* @method getRowSelectionIdx
+	* @description row selection idx
+	*/
+	,getRowSelectionIdx: function (){
+		var _this = this; 
+		
+		var sIdx,eIdx;
+
+		var allSelectFlag = _this._isAllSelect(); 
+		
+		if(allSelectFlag){
+			sIdx= 0;
+			eIdx = _this.config.dataInfo.orginRowLen;
+		}else{
+			var colInfo = _this.config.selection;
+			sIdx= colInfo.minIdx;
+			eIdx =  colInfo.maxIdx;
+		}
+
+		if(sIdx < 0 || eIdx < 0) return []; 
+
+		var selectItem = [], addRowFlag= false;
+		
+		for(var i = sIdx ; i <= eIdx ; i++){
+			var item = _this.options.tbodyItem[i];
+
+			addRowFlag = false;
+
+			if((allSelectFlag && !_this.isAllSelectUnSelectPosition( i,'row')) || _this.isSelectPosition(i,'row')) {
+				addRowFlag = true; 
+				
+			}
+			
+			if(addRowFlag) 	selectItem.push(i);
+		}
+
+		return selectItem;
 	}
 	/**
 	 * @method getTbodyHtml
@@ -3502,13 +3559,6 @@ Plugin.prototype ={
 		
 		if(_this.options.editable===true){
 			// paste event
-				_this.options.rowOptions.pasteBefore
-			var pasteBeforeFn = _this.options.rowOptions.pasteBefore;
-			var pasteBeforeFnFlag = isFunction(pasteBeforeFn); 
-
-			var pasteAfterFn = _this.options.rowOptions.pasteAfter;
-			var pasteAfterFnFlag = isFunction(pasteAfterFn); 
-
 			_this.element.pasteArea.on('paste.pubGrid', function (e){
 				
 				var orginEvt = e.originalEvent;
@@ -3519,10 +3569,6 @@ Plugin.prototype ={
 					content = e.clipboardData.getData('text/plain');
 				}else if( window.clipboardData  && window.clipboardData.getData ){
 					content = window.clipboardData.getData('Text');
-				}
-
-				if(pasteBeforeFnFlag){
-					content = pasteBeforeFn.call(null , content);
 				}
 
 				if(content !=''){
@@ -3578,10 +3624,6 @@ Plugin.prototype ={
 					},true, false);
 
 					_this.setData(tbodyItems,'reDraw_paste' ,{focus:true,index: _this.config.scroll.viewIdx});
-
-					if(pasteAfterFnFlag){
-						pasteAfterFn.call(null , content);
-					}
 				}
 			})
 		}
@@ -4086,7 +4128,11 @@ Plugin.prototype ={
 	,isSelectPosition: function (row , col, currFlag){
 		
 		function isSelRange(range,row,col){
-			return range.minIdx <=row && row <= range.maxIdx && range.minCol <=col && col <= range.maxCol;
+			if(col =='row'){
+				return range.minIdx <=row && row <= range.maxIdx;
+			}else{
+				return range.minIdx <=row && row <= range.maxIdx && range.minCol <=col && col <= range.maxCol;
+			}
 		}
 
 		if(hasProperty(this.config.selection.unSelectPosition, row+','+col)){
