@@ -8,7 +8,7 @@
     <!-- /.col-lg-12 -->
 </div>
 <div class="row display-off page-content" id="varsqlVueArea">
-	<div class="col-xs-3 h100">
+	<div class="col-xs-4 h100">
 		<div class="panel panel-default">
 			<div class="panel-heading">
 				<div class="field-group" style="height: 42px;">
@@ -49,7 +49,7 @@
 		</div>
 		<!-- /.panel -->
 	</div>
-	<div class="col-xs-4 h100" >
+	<div class="col-xs-3 h100" >
 		<div class="panel panel-default detail_area_wrapper" >
 			<div class="panel-heading">DDL</div>
 			<!-- /.panel-heading -->
@@ -114,11 +114,12 @@ VarsqlAPP.vueServiceBean( {
 			}
 
 			_this.glossaryGridObj = $.pubGrid('#glossaryInfo', {
-				asideOptions :{lineNumber : {enabled : true	,width : 30}}
+				asideOptions :{lineNumber : {enabled : false	,width : 30}}
 				,tColItem : [
 					{ label: 'WORD', key: 'word',width:80 },
 					{ label: 'EN', key: 'wordEn' },
 					{ label: 'ABBR', key: 'wordAbbr', width:45},
+					{ label: 'TYPE', key: 'wordType',width:45},
 					{ label: 'DESC', key: 'wordDesc',width:45},
 				]
 				,tbodyItem :[]
