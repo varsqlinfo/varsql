@@ -1,14 +1,14 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ include file="/WEB-INF/include/tagLib.jspf"%>
 <!-- Page Heading -->
-<div class="row">
+<div class="row page-header-area">
     <div class="col-lg-12">
         <h1 class="page-header"><spring:message code="header.menu.tool.utils.genexceltoddl" /></h1>
     </div>
     <!-- /.col-lg-12 -->
 </div>
-<div class="row display-off" id="varsqlVueArea">
-	<div class="col-xs-3">
+<div class="row display-off page-content" id="varsqlVueArea">
+	<div class="col-xs-3 h100">
 		<div class="panel panel-default">
 			<div class="panel-heading">
 				<div class="field-group" style="height: 42px;">
@@ -22,13 +22,13 @@
 			</div>
 			<!-- /.panel-heading -->
 			<div class="panel-body">
-				<div id="glossaryInfo"></div>
+				<div id="glossaryInfo" class="wh100"></div>
 			</div>
 			<!-- /.panel-body -->
 		</div>
 		<!-- /.panel -->
 	</div>
-	<div class="col-xs-5">
+	<div class="col-xs-5 h100">
 		<div class="panel panel-default">
 			<div class="panel-heading">
 				<div class="field-group" style="height: 42px;">
@@ -43,18 +43,18 @@
 			</div>
 			<!-- /.panel-heading -->
 			<div class="panel-body">
-				<div id="tableInfo"></div>
+				<div id="tableInfo" class="wh100"></div>
 			</div>
 			<!-- /.panel-body -->
 		</div>
 		<!-- /.panel -->
 	</div>
-	<div class="col-xs-4" >
+	<div class="col-xs-4 h100" >
 		<div class="panel panel-default detail_area_wrapper" >
 			<div class="panel-heading">DDL</div>
 			<!-- /.panel-heading -->
 			<div class="panel-body">
-				<textarea style="height:375px" class="table-ddl" id="tableDDLInfo"></textarea>
+				<textarea class="table-ddl wh100" id="tableDDLInfo"></textarea>
 			</div>
 			<!-- /.panel-body -->
 		</div>
@@ -65,6 +65,8 @@
 <!-- /.row -->
 
 <script>
+VARSQLCont.init('other' , {});
+
 VarsqlAPP.vueServiceBean( {
 	el: '#varsqlVueArea'
 	,validateCheck : true
@@ -84,16 +86,35 @@ VarsqlAPP.vueServiceBean( {
 	,methods:{
 		init : function(){
 			var _this =this;
-			
+
 			_this.initGlossary();
 			_this.initExcelTableInfo();
 		}
 		,initGlossary : function (){
 			var _this = this;
 
+			function addColumnItem (sItem, colName){
+				var typeInfo = VARSQLCont.dataType.getDataTypeInfo(sItem.wordType);
+				var typeAndLength = sItem.wordType;
+	        	if(typeInfo.isDate){
+
+	        	}else{
+					if(sItem.wordLength){
+						typeAndLength = typeAndLength + '('+sItem.wordLength+')';
+					}
+	        	}
+	        	_this.tableGridObj.addRow({
+	        		name : colName
+	        		,typeAndLength : typeAndLength
+	        		,nullable : ''
+	        		,defaultVal : ''
+	        		,comment : sItem['word']
+	        	});
+				return ;
+			}
+
 			_this.glossaryGridObj = $.pubGrid('#glossaryInfo', {
 				asideOptions :{lineNumber : {enabled : true	,width : 30}}
-				, height: 350
 				,tColItem : [
 					{ label: 'WORD', key: 'word',width:80 },
 					{ label: 'EN', key: 'wordEn' },
@@ -105,16 +126,9 @@ VarsqlAPP.vueServiceBean( {
 					contextMenu :{
 						callback: function(key,sObj) {
 							var sItem = this.gridItem;
-							
+
 							if(key =='addItem'){
-								_this.tableGridObj.addRow({
-					        		name : sItem['wordAbbr']
-					        		,typeAndLength : ''
-					        		,nullable : ''
-					        		,defaultVal : ''
-					        		,comment : sItem['word']
-					        	});
-								return ;
+								addColumnItem(sItem, sItem['wordAbbr']);
 							}
 						},
 						items: [
@@ -126,22 +140,15 @@ VarsqlAPP.vueServiceBean( {
 					cellDblClick : function (cellInfo){
 
 						var selKey =cellInfo.keyItem.key;
-						
+
 			        	var sItem = cellInfo.item;
-			        	
+
 			        	var colName = sItem['wordAbbr'];
-			        	
+
 			        	if(selKey == 'wordEn'){
 			        		colName = sItem['wordEn'];
 			        	}
-			        	
-			        	_this.tableGridObj.addRow({
-			        		name : colName
-			        		,typeAndLength : ''
-			        		,nullable : ''
-			        		,defaultVal : ''
-			        		,comment : sItem['word']
-			        	});
+			        	addColumnItem (sItem, colName);
 					}
 				}
 			});
@@ -170,12 +177,11 @@ VarsqlAPP.vueServiceBean( {
 		,initExcelTableInfo : function(){
 			var _this =this;
 			var tbodyItems = [];
-		    
+
 		    _this.tableGridObj = $.pubGrid('#tableInfo', {
 		        headerOptions: {
 		            redraw: false
 		        }
-		        , height: 350
 		        ,selectionMode : 'multiple-row'
 		        , asideOptions: {
 		            lineNumber: {
@@ -196,7 +202,7 @@ VarsqlAPP.vueServiceBean( {
 			        ,contextMenu :{
 						callback: function(key,sObj) {
 							var sItem = this.gridItem;
-							
+
 							if(key =='selectionDelete'){
 								_this.tableGridObj.removeSelectionRow();
 								return ;
