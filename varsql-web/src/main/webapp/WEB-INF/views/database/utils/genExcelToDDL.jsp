@@ -94,15 +94,22 @@ VarsqlAPP.vueServiceBean( {
 			var _this = this;
 
 			function addColumnItem (sItem, colName){
-				var typeInfo = VARSQLCont.dataType.getDataTypeInfo(sItem.wordType);
-				var typeAndLength = sItem.wordType;
-	        	if(typeInfo.isDate){
+				var typeAndLength ='';
+				var wordType = sItem.wordType;
+				if(wordType){
+					var typeInfo = VARSQLCont.dataType.getDataTypeInfo(wordType);
+					var typeAndLength = wordType;
+		        	if(typeInfo.isDate){
 
-	        	}else{
-					if(sItem.wordLength){
-						typeAndLength = typeAndLength + '('+sItem.wordLength+')';
-					}
-	        	}
+		        	}else{
+						if(sItem.wordLength){
+							typeAndLength = typeAndLength + '('+sItem.wordLength+')';
+						}
+		        	}
+				}
+
+				colName = colName.split(' ').join('_');
+
 	        	_this.tableGridObj.addRow({
 	        		name : colName
 	        		,typeAndLength : typeAndLength
