@@ -2,6 +2,7 @@ package com.varsql.web.app.database.controller;
 
 import javax.servlet.http.HttpServletRequest;
 
+import org.apache.commons.beanutils.BeanUtilsBean;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,6 +21,7 @@ import com.varsql.web.constants.VIEW_PAGE;
 import com.varsql.web.constants.VarsqlParamConstants;
 import com.varsql.web.dto.db.DBConnTabRequestDTO;
 import com.varsql.web.dto.user.PreferencesRequestDTO;
+import com.varsql.web.util.BeanUtils;
 import com.vartech.common.app.beans.ResponseResult;
 import com.vartech.common.utils.HttpUtils;
 
@@ -62,6 +64,8 @@ public class DatabaseController extends AbstractController {
 		preferencesInfo.setPrefKey("main.database.setting");
 
 		databaseServiceImpl.insertDbConnectionHistory(preferencesInfo); // 접속 로그.
+		
+		BeanUtilsBean.getInstance().copyProperties(new PreferencesRequestDTO(), preferencesInfo);
 
 		model.addAttribute(VarsqlParamConstants.DATABASE_SCREEN_SETTING, preferencesServiceImpl.selectPreferencesInfo(preferencesInfo, true));
 
