@@ -1,17 +1,10 @@
 <%@ page contentType="text/html; charset=utf-8" pageEncoding="utf-8"%>
 <%@ include file="/WEB-INF/include/tagLib.jspf"%>
-<style>
-ul >li{
-    clear: both;
-}
-.sub-list{
-	margin-left:10px;
-}
-</style>
-<div id="varsqlVueArea" class="display-off">
-	<div>
-		<div class="col-xs-12"  style="height:140px;overflow:auto;">
-			<div class="col-xs-5">
+
+<div id="varsqlVueArea" class="context-menu-config display-off">
+	<div class="wh100-abs" style="padding: 5px;">
+		<div class="col-xs-12"  style="height:140px;">
+			<div class="col-xs-5 wh100" style="overflow:auto;" >
 				<ul>
 					<li v-for="(item,index) in contextItems">
 						<a>
@@ -61,54 +54,58 @@ ul >li{
 			</div>
 		</div>
 
-		<div class="col-xs-12" style="height:300px;">
+		<div class="col-xs-12" style="height:calc(100% - 170px);min-height:300px;padding-bottom: 10px;" :class="VARSQL.isArray(deteilItem.child) ? 'hidden' : ''">
 			<div class="col-xs-8 h100">
 				<div class="col-xs-5 h100">
-					template :
-					<textarea id="genSourceCode" v-model="templateInfo.main" class="wh100" @blur="setProperty()"></textarea>
+					<div class="sub-cont-title">Template</div>
+					<textarea id="genSourceCode" v-model="templateInfo.main" class="wh100" @blur="setProperty()" style="height:calc(100% - 30px);"></textarea>
 				</div>
 				<div class="col-xs-7 h100">
-					<div>
-						<table class="w100">
-						    <colgroup style="width:130px;"></colgroup>
-						    <colgroup style="width:*;"></colgroup>
-						    <tr>
-						        <td style="vertical-align: top;">
-						        	key :
-						            <ul>
-						                <template v-for="(item,index) in this.templateInfo.propItems">
-						                    <li><a @click="setGenCode(item)">{{item.key}}</a> <a v-if="item.isRemove===true" @click="removeTemplateProp(index);">삭제</a></li>
-						                </template>
-						            </ul>
-						        </td>
-						        <td>
-						        	code :
-						            <textarea v-model="codeDetailInfo.code"  style="width:100%;height: 150px"></textarea>
-						        </td>
-						    </tr>
-						</table>
-					</div>
-					<div style="height:calc(100% - 150px);">
-						 <pre class="wh100">{{codeDetailInfo.compileValue}}</pre>
-					</div>
+					<table class="wh100">
+					    <colgroup style="width:130px;"></colgroup>
+					    <colgroup style="width:*;"></colgroup>
+					    <tr>
+					        <td class="h50" style="vertical-align: top;">
+					        	<div class="sub-cont-title">Template key</div>
+					            <ul>
+					                <template v-for="(item,index) in this.templateInfo.propItems">
+					                    <li><a @click="setGenCode(item)">{{item.key}}</a> <a v-if="item.isRemove===true" @click="removeTemplateProp(index);">삭제</a></li>
+					                </template>
+					            </ul>
+					        </td>
+					        <td style="vertical-align: top;">
+					        	<div class="sub-cont-title">Template code</div>
+					            <textarea v-model="codeDetailInfo.code"  style="width:100%;height: 150px"></textarea>
+					            
+					            <div class="w100" style="height:calc(100% - 185px)">
+					            	<pre class="wh100">{{codeDetailInfo.compileValue}}</pre>
+					            </div>
+					        </td>
+					    </tr>
+					</table>
 				</div>
 			</div>
 			<div class="col-xs-4 h100">
-				<div><button @click="generate()">Check source</button></div>
-				<textarea id="resultCode" class="wh100">{{resultCode}}</textarea>
+				<div class="sub-cont-title" style="padding-top: 3px;"><button @click="generate()">Check source</button></div>
+				<textarea id="resultCode" class="wh100" style="height:calc(100% - 30px);">{{resultCode}}</textarea>
 			</div>
 		</div>
+		
+		<div class="col-xs-12" style="padding-right: 10px;">
+	    	<div class="pull-right">
+	    		<button type="button" class="btn btn-md btn-default" @click="importInfo()"><spring:message code="import"/></button>
+				<button type="button" class="btn btn-md btn-default" @click="exportInfo()"><spring:message code="export"/></button>
+	    		<button type="button" class="btn btn-md btn-info" @click="contextSave()">적용</button>
+	    	</div>
+	    </div>
 	</div>
-	<div class="col-xs-12">
-    	<div class="pull-right"><button @click="contextSave()">적용</button></div>
-    </div>
 </div>
 
 <script>
-var tableInfo = {"name":"t_banner_link_mapping"  ,"remarks":""};
+var tableInfo = {"name":"t_test_table"  ,"remarks":"test table"};
 
 var columns = [
-    {"no":0,"name":"code_id","dataType":"STRING","typeName":"VARCHAR","typeAndLength":"VARCHAR(32)","length":32,"nullable":"N","comment":"","constraints":"PK","autoincrement":null,"defaultVal":""},{"no":0,"name":"link_id","dataType":"STRING","typeName":"VARCHAR","typeAndLength":"VARCHAR(32)","length":32,"nullable":"N","comment":"","constraints":"PK","autoincrement":null,"defaultVal":""},{"no":0,"name":"open_type","dataType":"CHAR","typeName":"CHAR","typeAndLength":"CHAR(1)","length":1,"nullable":"Y","comment":"","constraints":"","autoincrement":null,"defaultVal":""},{"no":0,"name":"open_option","dataType":"STRING","typeName":"VARCHAR","typeAndLength":"VARCHAR(1000)","length":1000,"nullable":"Y","comment":"","constraints":"","autoincrement":null,"defaultVal":""},{"no":0,"name":"img_src","dataType":"STRING","typeName":"VARCHAR","typeAndLength":"VARCHAR(500)","length":500,"nullable":"Y","comment":"","constraints":"","autoincrement":null,"defaultVal":""},{"no":0,"name":"sort_order","dataType":"NUMERIC","typeName":"NUMERIC","typeAndLength":"NUMERIC(6)","length":6,"nullable":"Y","comment":"","constraints":"","autoincrement":null,"defaultVal":""},{"no":0,"name":"reg_id","dataType":"STRING","typeName":"VARCHAR","typeAndLength":"VARCHAR(50)","length":50,"nullable":"N","comment":"","constraints":"","autoincrement":null,"defaultVal":""},{"no":0,"name":"reg_dt","dataType":"TIMESTAMP","typeName":"TIMESTAMP","typeAndLength":"TIMESTAMP","length":19,"nullable":"N","comment":"","constraints":"","autoincrement":null,"defaultVal":"CURRENT_TIMESTAMP"}
+    {"no":0,"name":"test_id","dataType":"STRING","typeName":"VARCHAR","typeAndLength":"VARCHAR(32)","length":32,"nullable":"N","comment":"","constraints":"PK","autoincrement":null,"defaultVal":""},{"no":0,"name":"link_id","dataType":"STRING","typeName":"VARCHAR","typeAndLength":"VARCHAR(32)","length":32,"nullable":"N","comment":"","constraints":"PK","autoincrement":null,"defaultVal":""},{"no":0,"name":"open_type","dataType":"CHAR","typeName":"CHAR","typeAndLength":"CHAR(1)","length":1,"nullable":"Y","comment":"","constraints":"","autoincrement":null,"defaultVal":""},{"no":0,"name":"open_option","dataType":"STRING","typeName":"VARCHAR","typeAndLength":"VARCHAR(1000)","length":1000,"nullable":"Y","comment":"","constraints":"","autoincrement":null,"defaultVal":""},{"no":0,"name":"img_src","dataType":"STRING","typeName":"VARCHAR","typeAndLength":"VARCHAR(500)","length":500,"nullable":"Y","comment":"","constraints":"","autoincrement":null,"defaultVal":""},{"no":0,"name":"sort_order","dataType":"NUMERIC","typeName":"NUMERIC","typeAndLength":"NUMERIC(6)","length":6,"nullable":"Y","comment":"","constraints":"","autoincrement":null,"defaultVal":""},{"no":0,"name":"reg_id","dataType":"STRING","typeName":"VARCHAR","typeAndLength":"VARCHAR(50)","length":50,"nullable":"N","comment":"","constraints":"","autoincrement":null,"defaultVal":""},{"no":0,"name":"reg_dt","dataType":"TIMESTAMP","typeName":"TIMESTAMP","typeAndLength":"TIMESTAMP","length":19,"nullable":"N","comment":"","constraints":"","autoincrement":null,"defaultVal":"CURRENT_TIMESTAMP"}
 ];
 </script>
 
@@ -203,6 +200,7 @@ var contextItems = [
 	}
 	,{
 		name : 'JAVA'
+		,type : 'parent'
 		,sortOrder : 3
 		,child :[]
 	}
@@ -218,6 +216,8 @@ VarsqlAPP.vueServiceBean( {
         ,contextItems : contextItems
         ,templateInfo : {}
         ,codeDetailInfo: {}
+        ,detailParentFlag :true
+        ,conuid: '<c:out value="${param.conuid}" escapeXml="true"></c:out>'
     }
     ,created : function (){
     	this.templateInfo = this.createSubItem().templateInfo;
@@ -237,14 +237,21 @@ VarsqlAPP.vueServiceBean( {
         }
     	// 정보 저장 및 적용.
     	,contextSave :function (){
-			console.log(JSON.stringify(this.contextItems));
+    		if(!confirm(VARSQL.messageFormat('varsql.0020'))){
+    			return ;
+    		}
+    		
+    		VARSQLApi.preferences.save({
+    			conuid : this.conuid
+    			,prefKey : 'main.contextmenu.serviceobject'
+    			,prefVal : JSON.stringify(this.contextItems)
+    		});
     	}
     	// item 보기
     	,viewItem : function (item){
     		this.viewMode = 'view';
     		this.deteilItem = item;
     		this.resultCode = '';
-
     		if(!VARSQL.isUndefined(item.templateInfo)){
     			this.templateInfo = item.templateInfo;
     			this.codeDetailInfo = item.templateInfo.propItems[0]||{};
@@ -259,7 +266,6 @@ VarsqlAPP.vueServiceBean( {
     		this.viewMode = 'new';
 			this.deteilItem = {
 				name : ''
-				,type : 'parent'
 				,sortOrder : this.contextItems.length +1
 				,child :[]
 			}
@@ -267,7 +273,6 @@ VarsqlAPP.vueServiceBean( {
     	,createSubItem : function (pItem){
     		return {
 				name : 'sub-menu'
-				,type : 'child'
 				,sortOrder : VARSQL.isUndefined(pItem) ? 0 : pItem.child.length +1
 				,templateInfo :{
 					main : ''

@@ -702,24 +702,10 @@ _ui.headerMenu ={
 // 환경 설정 관련
 _ui.preferences= {
 	save : function (prefInfo , callback){
-
-		prefInfo = VARSQL.util.objectMerge(_g_options.screenSetting, prefInfo);
-
-		var param = {
+		VARSQLApi.preferences.save({
 			conuid : _g_options.param.conuid
 			,prefKey : 'main.database.setting'
-			,prefVal : JSON.stringify(prefInfo)
-		}
-		VARSQL.req.ajax({
-			url:{type:VARSQL.uri.database, url:'/preferences/save'}
-			,data: param
-			,success:function (resData){
-
-				if(VARSQL.isFunction(callback)){
-					callback.call(null, resData);
-					return ;
-				}
-			}
+			,prefVal : JSON.stringify(VARSQL.util.objectMerge(_g_options.screenSetting, prefInfo))
 		});
 	}
 }

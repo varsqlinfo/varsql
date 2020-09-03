@@ -107,6 +107,17 @@ _$base.isObject = function(obj){
 };
 
 /**
+ * array check
+ */
+_$base.isArray = function (obj){
+	if(Array.isArray){
+		return Array.isArray(obj)
+	}else{
+		return Object.prototype.toString.call(obj) === '[object Array]';
+	}
+}
+
+/**
  * undefined check
  */
 _$base.isUndefined = function(obj){

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<items key="main.contextmenu.serviceobject">
+	<item id="java">
+		<name>Java</name>
+		<sortOrder>2</sortOrder>
+		<child>
+			<name>javaBean</name>
+			<sortOrder>1</sortOrder>
+			<templateInfo>
+				<main>
+				<![CDATA[
+@Entity
+@Table(name = {{table.name}}._TB_NAME)
+public class {{table.name}}{
+    public final static String _TB_NAME="{{camelCase table.name}}";
+
+    {{classProperty}}
+    {{get_set}}
+}
+				]]>
+				</main>
+				<propItems>
+					<propItem>
+						<key>classPropertyTemplate</key>
+						<code><![CDATA[
+{{#columns}}
+    private {{typeName}} {{camelCase name}}; {{comment}}
+{{/columns}}
+						]]></code>
+						<compileValue/>
+					</propItem>
+					<propItem>
+						<key>get_set</key>
+						<code><![CDATA[
+{{#columns}}
+    public {{typeName}} get{{capitalize (camelCase name)}}(){
+        return this.{{camelCase name}};
+    }
+{{/columns}}
+						]]></code>
+						<compileValue/>
+					</propItem>
+				</propItems>
+			</templateInfo>
+		</child>
+	</item>
+</items>
+
