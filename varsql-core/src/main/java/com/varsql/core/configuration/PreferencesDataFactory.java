@@ -1,26 +1,31 @@
 package com.varsql.core.configuration;
 
+import java.io.IOException;
+import java.nio.charset.Charset;
 import java.util.HashMap;
 import java.util.Map;
 
 import javax.xml.xpath.XPath;
 import javax.xml.xpath.XPathFactory;
 
+import org.apache.commons.io.IOUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 import org.springframework.core.io.support.ResourcePatternResolver;
 
-import com.varsql.core.db.DBType;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.varsql.core.common.constants.VarsqlConstants;
+import com.vartech.common.utils.VartechUtils;
 
 
 /**
  *
- * @FileName : Configuration.java
+ * @FileName : PreferencesDataFactory.java
  * @작성자 	 : ytkim
- * @Date	 : 2014. 2. 28.
- * @프로그램설명: varsql 관련 설정값 읽는 클래스.
+ * @Date	 : 2020. 09. 04.
+ * @프로그램설명: varsql 환경설정 기본 값 
  * @변경이력	:
  */
 public class PreferencesDataFactory{
@@ -29,6 +34,7 @@ public class PreferencesDataFactory{
 	XPath xpath = XPathFactory.newInstance().newXPath();
 
 	private final String TEMPLATE_PACKAGE= "classpath*:db/preferences/pref*.xml";
+	private final String DEFAULT_KEY_NAME= "key";
 
 	private Map<String ,String> defaultPreferencesInfo = new HashMap<String,String>();
 	
@@ -55,25 +61,37 @@ public class PreferencesDataFactory{
 
 	/**
 	 * initialize config file
+	 * @throws IOException 
 	 * @Method Name  : initConfig
 	 * @Author : ytkim
 	 * @Method desc :
 	 * @History :
-	 * @throws Exception
 	 */
-	private void initConfig() throws Exception {
+	private void initConfig() throws IOException {
 		logger.debug("default preferences template file path : {}, prefix : {} ", TEMPLATE_PACKAGE);
 		
 		ClassLoader cl = Thread.currentThread().getContextClassLoader(); 
 		ResourcePatternResolver resolver = new PathMatchingResourcePatternResolver(cl);
 		Resource[] resources = resolver.getResources(TEMPLATE_PACKAGE) ;
+		
 		for (Resource resource: resources){
-			System.out.println(resource.getFilename());
+			
+			String xml = IOUtils.toString(resource.getInputStream(), Charset.forName(VarsqlConstants.CHAR_SET));
+			
+			JsonNode node = VartechUtils.xmlToJsonNode(xml);
+			
+			if(node.get(DEFAULT_KEY_NAME) == null) {
+				logger.debug("key empty resource name : {} , path : {} ",resource.getFilename() ,resource.getFile().getPath());
+				continue; 
+			}
+			
+			String key =node.get(DEFAULT_KEY_NAME).asText();
+
+			defaultPreferencesInfo.put(key, VartechUtils.objectToJsonString(node));
 		}
 	}
 	
-	
-	public static void main(String[] args) {
-		PreferencesDataFactory.getInstance();
+	public String getDefaultValue(String key) {
+		return defaultPreferencesInfo.get(key);
 	}
 }

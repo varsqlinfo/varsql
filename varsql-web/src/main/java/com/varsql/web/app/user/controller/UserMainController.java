@@ -77,7 +77,7 @@ public class UserMainController extends AbstractController{
 		model.addAttribute("dblist", SecurityUtil.loginInfo(req).getDatabaseInfo().values());
 
 		// tab 정보
-		model.addAttribute("conTabInfo", VartechUtils.objectToString(databaseServiceImpl.findTabInfo()));
+		model.addAttribute("conTabInfo", VartechUtils.objectToJsonString(databaseServiceImpl.findTabInfo()));
 
 		return getModelAndView("/userMain", VIEW_PAGE.USER, model);
 	}

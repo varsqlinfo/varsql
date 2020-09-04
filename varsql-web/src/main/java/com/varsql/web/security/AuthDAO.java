@@ -74,7 +74,7 @@ public final class AuthDAO {
 	 * @throws UsernameNotFoundException
 	 */
 	public User loadUserByUsername(final String userInfoJson) throws UsernameNotFoundException {
-		ParamMap userInfo = VartechUtils.stringToObject(userInfoJson);
+		ParamMap userInfo = VartechUtils.jsonStringToObject(userInfoJson);
 		String username = userInfo.getString("username");
 		String password = userInfo.getString("password");
 
