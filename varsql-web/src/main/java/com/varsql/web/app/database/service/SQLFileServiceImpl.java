@@ -201,8 +201,8 @@ public class SQLFileServiceImpl{
 			if(tabLen ==0){
 				sqlFileTabEntityRepository.deleteAllSqlFileTabInfo(sqlFileRequestDTO.getVconnid(), sqlFileRequestDTO.getViewid());
 			}else{
+				sqlFileTabEntityRepository.updateSqlFilePrevID(sqlFileRequestDTO.getVconnid(), sqlFileRequestDTO.getViewid(), sqlFileRequestDTO.getSqlId());
 				sqlFileTabEntityRepository.deleteTabInfo(sqlFileRequestDTO.getVconnid(), sqlFileRequestDTO.getViewid(), sqlFileRequestDTO.getSqlId());
-				sqlFileTabEntityRepository.updateSqlFilePrevID(sqlFileRequestDTO.getVconnid(), sqlFileRequestDTO.getViewid(), sqlFileRequestDTO.getSqlId(), sqlFileRequestDTO.getPrevSqlId());
 			}
 		}catch(Exception e){
 			logger.error("deleteSqlFileTabInfo" ,e);
