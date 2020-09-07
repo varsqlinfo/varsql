@@ -39,9 +39,8 @@ public interface SqlFileTabEntityRepository extends DefaultJpaRepository, JpaRep
 	@Query(value = "delete from SqlFileTabEntity ste where ste.vconnid = :vconnid and ste.viewid = :viewid")
 	void deleteAllSqlFileTabInfo(@Param("vconnid") String vconnid, @Param("viewid") String viewid);
 	
-	
 	@Modifying
-	@Query(value = "update SqlFileTabEntity as ste set ste.prevSqlId= :prevId where ste.vconnid = :vconnid and ste.viewid = :viewid and ste.prevSqlId = :prevSqlId")
+	@Query(value = "update SqlFileTabEntity as ste set ste.prevSqlId= :prevId where ste.vconnid = :vconnid and ste.viewid = :viewid and ste.prevSqlId = :sqlId")
 	void updateSqlFilePrevID(@Param("vconnid") String vconnid, @Param("viewid") String viewid, @Param("sqlId") String sqlId, @Param("prevId") String prevId);
 
 	@Transactional(readOnly = true , value=ResourceConfigConstants.APP_TRANSMANAGER)
