@@ -33,7 +33,7 @@ public class PreferencesDataFactory{
 
 	XPath xpath = XPathFactory.newInstance().newXPath();
 
-	private final String TEMPLATE_PACKAGE= "classpath*:db/preferences/pref*.xml";
+	private final String TEMPLATE_PACKAGE= "classpath*:preferences/*/*.xml";
 	private final String DEFAULT_KEY_NAME= "key";
 
 	private Map<String ,String> defaultPreferencesInfo = new HashMap<String,String>();

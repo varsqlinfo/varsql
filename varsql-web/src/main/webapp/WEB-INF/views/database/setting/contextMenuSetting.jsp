@@ -54,16 +54,16 @@
 			</div>
 		</div>
 
-		<div class="col-xs-12" style="height:calc(100% - 170px);min-height:300px;padding-bottom: 10px;" :class="VARSQL.isArray(deteilItem.child) ? 'hidden' : ''">
+		<div id="subCodeSettingArea" class="col-xs-12" style="height:calc(100% - 170px);min-height:300px;padding-bottom: 10px;">
 			<div class="col-xs-8 h100">
 				<div class="col-xs-5 h100">
 					<div class="sub-cont-title">Template</div>
-					<textarea id="genSourceCode" v-model="templateInfo.main" class="wh100" @blur="setProperty()" style="height:calc(100% - 30px);"></textarea>
+					<textarea id="mainTemplate" class="wh100" style="height:calc(100% - 30px);"></textarea>
 				</div>
 				<div class="col-xs-7 h100">
 					<table class="wh100">
 					    <colgroup style="width:130px;"></colgroup>
-					    <colgroup style="width:*;"></colgroup>
+					    <colgroup style="width:calc(100% - 130px);"></colgroup>
 					    <tr>
 					        <td class="h50" style="vertical-align: top;">
 					        	<div class="sub-cont-title">Template key</div>
@@ -75,7 +75,7 @@
 					        </td>
 					        <td style="vertical-align: top;">
 					        	<div class="sub-cont-title">Template code</div>
-					            <textarea v-model="codeDetailInfo.code"  style="width:100%;height: 150px"></textarea>
+					            <textarea id="subCodeTemplate"  style="width:100%;height: 150px"></textarea>
 					            
 					            <div class="w100" style="height:calc(100% - 185px)">
 					            	<pre class="wh100">{{codeDetailInfo.compileValue}}</pre>
@@ -100,6 +100,8 @@
 	    </div>
 	</div>
 </div>
+
+<varsql:editorResource/>
 
 <script>
 var tableInfo = {"name":"t_test_table"  ,"remarks":"test table"};
@@ -153,6 +155,41 @@ Handlebars.registerHelper("capitalize", function(text, options) {
     return  VARSQL.util.capitalize(text);;
 });
 
+Handlebars.registerHelper("addChar", function(idx,ch) {
+	return idx > 0 ? ch : '';
+});
+
+Handlebars.registerHelper("addPreSuffix", function(prefix, suffix , text) {
+	return prefix + text + suffix;
+});
+
+Handlebars.registerHelper("isPk", function(item) {
+	var constraintVal = item[VARSQLCont.tableColKey.CONSTRAINTS];
+	if(constraintVal =='PK' || constraintVal.indexOf('PRIMARY') > -1 ){
+		return true; 
+	}
+	return false;
+});
+
+Handlebars.registerHelper('xif', function (v1,o1,v2,mainOperator,v3,o2,v4,options) {
+    var operators = {
+         '==': function(a, b){ return a==b},
+         '===': function(a, b){ return a===b},
+         '!=': function(a, b){ return a!=b},
+         '!==': function(a, b){ return a!==b},
+         '<': function(a, b){ return a<b},
+         '<=': function(a, b){ return a<=b},
+         '>': function(a, b){ return a>b},
+         '>=': function(a, b){ return a>=b},
+         '&&': function(a, b){ return a&&b},
+         '||': function(a, b){ return a||b},
+      }
+    var a1 = operators[o1](v1,v2);
+    var a2 = operators[o2](v3,v4);
+    var isTrue = operators[mainOperator](a1, a2);
+    return isTrue ? options.fn(this) : options.inverse(this);
+});
+
 var allPropArr = [
     {
         key : 'classProperty'
@@ -166,45 +203,7 @@ var allPropArr = [
     }
 ]
 
-var contextItems = [
-	{
-		name : 'mybatis'
-		,type : 'parent'
-		,sortOrder : 2
-		,child :[
-			{
-				name :'test', type:'child' ,sortOrder : 1
-				,templateInfo :{
-					main : 'test111'
-					,propItems : [{
-			            key : '11'
-			            ,code : '22'
-			            ,compileValue :''
-			        }
-					,{
-			            key : 'asdf'
-			            ,code : 'faewfawe'
-			            ,compileValue :''
-			        }
-					]
-				}
-			}
-			,{
-				name :'test22', type:'child' ,sortOrder : 1
-				,templateInfo :{
-					main : 'aaaa'
-					,propItems : []
-				}
-			}
-		]
-	}
-	,{
-		name : 'JAVA'
-		,type : 'parent'
-		,sortOrder : 3
-		,child :[]
-	}
-]
+var contextItems = ${settingInfo}
 
 VarsqlAPP.vueServiceBean( {
     el: '#varsqlVueArea'
@@ -212,8 +211,10 @@ VarsqlAPP.vueServiceBean( {
     ,data: {
         viewMode : 'new'
         ,resultCode : ''
+        ,mainTemplateEditor : {}
+        ,subCodeTemplateEditor : {}
         ,deteilItem :{}
-        ,contextItems : contextItems
+        ,contextItems : contextItems.item
         ,templateInfo : {}
         ,codeDetailInfo: {}
         ,detailParentFlag :true
@@ -232,9 +233,28 @@ VarsqlAPP.vueServiceBean( {
     }
     ,methods:{
         init : function(){
+        	this.initEditor();
         	this.newItem();
-        	//this.templateInfo.main = VARSQL.str.trim(document.getElementById('template').innerHTML);
         }
+    	,initEditor : function (){
+    		var _this = this; 
+			// main code
+    		this.mainTemplateEditor = CodeMirror.fromTextArea(document.getElementById('mainTemplate'), {
+				mode: 'text/x-handlebars-template'
+			})
+			this.mainTemplateEditor.on('change', function(cm) {
+				_this.templateInfo.main = cm.getValue();
+		    })
+		    
+		    // sub code
+    		this.subCodeTemplateEditor = CodeMirror.fromTextArea(document.getElementById('subCodeTemplate'), {
+				mode: 'text/x-handlebars-template'
+			})
+			this.subCodeTemplateEditor.on('change', function(cm) {
+				_this.codeDetailInfo.code = cm.getValue();
+		    })
+    		
+    	}
     	// 정보 저장 및 적용.
     	,contextSave :function (){
     		if(!confirm(VARSQL.messageFormat('varsql.0020'))){
@@ -252,14 +272,18 @@ VarsqlAPP.vueServiceBean( {
     		this.viewMode = 'view';
     		this.deteilItem = item;
     		this.resultCode = '';
+    		
     		if(!VARSQL.isUndefined(item.templateInfo)){
     			this.templateInfo = item.templateInfo;
     			this.codeDetailInfo = item.templateInfo.propItems[0]||{};
     		}else{
     			this.templateInfo = this.createSubItem().templateInfo;
     			this.codeDetailInfo = {}
-
     		}
+    		this.setSubArea();
+    		
+    		this.mainTemplateEditor.setValue(this.templateInfo.main||'');
+			this.mainTemplateEditor.setHistory({done:[],undone:[]});
     	}
     	// 신규
     	,newItem : function (){
@@ -269,6 +293,16 @@ VarsqlAPP.vueServiceBean( {
 				,sortOrder : this.contextItems.length +1
 				,child :[]
 			}
+			this.setSubArea();
+    	}
+    	,setSubArea : function (){
+    		if(VARSQL.isArray(this.deteilItem.child)){
+    			$('#subCodeSettingArea').hide();
+    		}else{
+    			$('#subCodeSettingArea').show();
+    		}
+    		this.mainTemplateEditor.setValue(this.templateInfo.main||'');
+			this.mainTemplateEditor.setHistory({done:[],undone:[]});
     	}
     	,createSubItem : function (pItem){
     		return {

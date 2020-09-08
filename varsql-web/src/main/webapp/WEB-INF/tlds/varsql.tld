@@ -35,4 +35,9 @@
 			<required>true</required>
 		</attribute>
 	</tag>
+	
+	<tag-file>
+		<name>editorResource</name>
+		<path>/WEB-INF/tags/editorResource.tag</path>
+	</tag-file>
 </taglib>

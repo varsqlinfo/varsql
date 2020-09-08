@@ -8,6 +8,7 @@ class PreferencesDataFactoryTest {
 
 	@Test
 	void test() {
+		System.out.println(PreferencesDataFactory.getInstance().getDefaultValue("main.contextmenu.serviceobject"));
 		assertNotNull(PreferencesDataFactory.getInstance().getDefaultValue("main.contextmenu.serviceobject"));
 	}
 

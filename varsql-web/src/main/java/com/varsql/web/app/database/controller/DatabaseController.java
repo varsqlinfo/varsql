@@ -17,6 +17,7 @@ import com.varsql.core.db.valueobject.DatabaseParamInfo;
 import com.varsql.web.app.database.service.DatabaseServiceImpl;
 import com.varsql.web.app.database.service.PreferencesServiceImpl;
 import com.varsql.web.common.controller.AbstractController;
+import com.varsql.web.constants.PreferencesConstants;
 import com.varsql.web.constants.VIEW_PAGE;
 import com.varsql.web.constants.VarsqlParamConstants;
 import com.varsql.web.dto.db.DBConnTabRequestDTO;
@@ -61,7 +62,7 @@ public class DatabaseController extends AbstractController {
 		model.addAttribute(VarsqlParamConstants.SCREEN_CONFIG_INFO, databaseServiceImpl.schemas(preferencesInfo));
 		model.addAttribute("vname", SecurityUtil.loginInfo(req).getDatabaseInfo().get(preferencesInfo.getConuid()).getName());
 
-		preferencesInfo.setPrefKey("main.database.setting");
+		preferencesInfo.setPrefKey(PreferencesConstants.PREFKEY.MAIN_SETTING.key());
 
 		databaseServiceImpl.insertDbConnectionHistory(preferencesInfo); // 접속 로그.
 		
