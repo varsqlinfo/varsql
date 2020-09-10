@@ -23,7 +23,7 @@ import com.vartech.common.utils.VartechReflectionUtils;
  */
 public class DBPasswordCryptionFactory {
 	private final static Logger logger = LoggerFactory.getLogger(DBPasswordCryptionFactory.class);
-	
+
 	private AbstractCrypto abstractCrypto;
 
 	private static class ConfigurationHolder{
@@ -35,31 +35,29 @@ public class DBPasswordCryptionFactory {
     }
 
 	private DBPasswordCryptionFactory(){
+
+		String secretKey = Configuration.getInstance().getDbPwSecurityKey();
+		String cryptoType = Configuration.getInstance().getDbPWCryptoType();
+		String customClass = Configuration.getInstance().getDbPWCustomClass();
 		try {
-			
-			String secretKey = Configuration.getInstance().getDbPwSecurityKey(); 
-			String cryptoType = Configuration.getInstance().getDbPWCryptoType();
-			
 			logger.debug("db password crypto type  : {}" , cryptoType);
-			
 			if("aes".equals(cryptoType.toLowerCase())) {
 				abstractCrypto = new AESEncryptDecrypt(secretKey);
 			}else if("seed".equals(cryptoType.toLowerCase())) {
 				abstractCrypto = new VartechSeed(secretKey);
 			}else{
-				String customClass = Configuration.getInstance().getDbPWCustomClass();
-				
 				logger.debug("db password crypto custom class  : {}" , customClass);
-				
 				if("".equals(customClass)) {
 					throw new EncryptDecryptException("custom crypto class not found : ["+customClass+"]");
 				}else {
-					abstractCrypto = (AbstractCrypto)VartechReflectionUtils.getConstructorIfAvailable(VartechReflectionUtils.forName(customClass)).newInstance(secretKey);
+					abstractCrypto = (AbstractCrypto)VartechReflectionUtils.getConstructorIfAvailable(VartechReflectionUtils.forName(customClass), String.class).newInstance(secretKey);
 				}
 			}
 		}catch(EncryptDecryptException e){
 			logger.error("EncryptionFactory init error :  ",e);
 		}catch (Exception e) {
+			logger.error("db password crypto type  : {} :  ",cryptoType);
+			logger.error("db password crypto custom class  : {}" , customClass);
 			logger.error("EncryptionFactory init error :  ",e);
 		}
 	}
