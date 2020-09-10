@@ -37,10 +37,10 @@ import com.varsql.core.exception.VarsqlRuntimeException;
 public final class SQLManager {
 
 	private static Logger logger = LoggerFactory.getLogger(SQLManager.class);
+	final private String resource = "db/template/mybatis/mybatis.template";
 
 	private Map<String, SqlSessionTemplate> sqlSessionMap = new ConcurrentHashMap<String, SqlSessionTemplate>();
 	private Map<String, SqlSessionFactory> sqlSessionFactoryMap = new ConcurrentHashMap<String, SqlSessionFactory>();
-	private String resource = "template/mybatis/mybatis.template";
 
 	private String defaultConfigTemplate;
 	private PropertyDescriptor[] propertyDescs = PropertyUtils.getPropertyDescriptors(ConnectionInfo.class);

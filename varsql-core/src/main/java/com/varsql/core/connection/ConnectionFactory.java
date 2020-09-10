@@ -17,7 +17,7 @@ import com.varsql.core.configuration.prop.ValidationProperty;
 import com.varsql.core.connection.beans.ConnectionInfo;
 import com.varsql.core.connection.pool.ConnectionPoolInterface;
 import com.varsql.core.connection.pool.PoolType;
-import com.varsql.core.db.encryption.EncryptionFactory;
+import com.varsql.core.crypto.EncryptionFactory;
 import com.varsql.core.db.mybatis.SQLManager;
 import com.varsql.core.exception.ConnectionFactoryException;
 import com.varsql.core.sql.util.SqlUtils;

@@ -6,8 +6,8 @@ import javax.persistence.Converter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.varsql.core.db.encryption.EncryptionFactory;
-import com.vartech.common.encryption.EncryptDecryptException;
+import com.varsql.core.crypto.EncryptionFactory;
+import com.vartech.common.crypto.EncryptDecryptException;
 
 @Converter
 public class DbPasswordEncodeConverter implements AttributeConverter<String, String> {

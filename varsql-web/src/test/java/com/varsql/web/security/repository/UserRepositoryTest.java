@@ -6,10 +6,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import com.varsql.core.db.encryption.EncryptionFactory;
 import com.varsql.test.BaseJpaTestCase;
 import com.varsql.web.model.entity.user.UserEntity;
-import com.vartech.common.encryption.EncryptDecryptException;
+import com.vartech.common.crypto.EncryptDecryptException;
 
 class UserRepositoryTest extends BaseJpaTestCase{
 
@@ -67,8 +66,6 @@ class UserRepositoryTest extends BaseJpaTestCase{
 		// Run the test
 		final UserEntity result = userRepository.findByUid(id);
 
-		// Verify the results
-		//assertEquals(EncryptionFactory.getInstance().encrypt("123456"), result.getUpw());
 	}
 
 }

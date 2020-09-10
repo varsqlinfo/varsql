@@ -282,7 +282,7 @@ VarsqlAPP.vueServiceBean( {
     		}
     		this.setSubArea();
     		
-    		this.mainTemplateEditor.setValue(this.templateInfo.main||'');
+    		this.mainTemplateEditor.setValue(VARSQL.str.trim(this.templateInfo.main||''));
 			this.mainTemplateEditor.setHistory({done:[],undone:[]});
     	}
     	// 신규
