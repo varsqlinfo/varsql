@@ -94,6 +94,42 @@ public class {{table.name}}{
 				</propItems>
 			</templateInfo>
 		</child>
+		<child name="java_jpa">
+			<templateInfo>
+				<main>
+				<![CDATA[
+@Entity
+@Table(name = {{table.name}}._TB_NAME)
+public class {{table.name}}{
+    public final static String _TB_NAME="{{camelCase table.name}}";
+
+    {{classProperty}}
+    {{get_set}}
+}
+				]]>
+				</main>
+				<propItems>
+					<key>classPropertyTemplate</key>
+					<code><![CDATA[
+{{#columns}}
+    private {{typeName}} {{camelCase name}}; {{comment}}
+{{/columns}}
+						]]></code>
+					<compileValue/>
+				</propItems>
+				<propItems>
+					<key>get_set</key>
+					<code><![CDATA[
+{{#columns}}
+    public {{typeName}} get{{capitalize (camelCase name)}}(){
+        return this.{{camelCase name}};
+    }
+{{/columns}}
+						]]></code>
+					<compileValue/>
+				</propItems>
+			</templateInfo>
+		</child>
 	</item>
 </preferences-item>
 
