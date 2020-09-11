@@ -58,31 +58,31 @@
 			<div class="col-xs-8 h100">
 				<div class="col-xs-5 h100">
 					<div class="sub-cont-title">Template</div>
-					<textarea id="mainTemplate" class="wh100" style="height:calc(100% - 30px);"></textarea>
+					<div style="height:calc(100% - 30px);">
+						<textarea id="mainTemplate" class="wh100"></textarea>
+					</div>
 				</div>
 				<div class="col-xs-7 h100">
-					<table class="wh100">
-					    <colgroup style="width:130px;"></colgroup>
-					    <colgroup style="width:calc(100% - 130px);"></colgroup>
-					    <tr>
-					        <td class="h50" style="vertical-align: top;">
-					        	<div class="sub-cont-title">Template key</div>
-					            <ul>
-					                <template v-for="(item,index) in this.templateInfo.propItems">
-					                    <li><a @click="setGenCode(item)">{{item.key}}</a> <a v-if="item.isRemove===true" @click="removeTemplateProp(index);">삭제</a></li>
-					                </template>
-					            </ul>
-					        </td>
-					        <td style="vertical-align: top;">
-					        	<div class="sub-cont-title">Template code</div>
-					            <textarea id="subCodeTemplate"  style="width:100%;height: 150px"></textarea>
-					            
-					            <div class="w100" style="height:calc(100% - 185px)">
-					            	<pre class="wh100">{{codeDetailInfo.compileValue}}</pre>
-					            </div>
-					        </td>
-					    </tr>
-					</table>
+					<div class="wh100">
+					    <div class="h100" style="float:left; width:130px;">
+					      	<div class="sub-cont-title">Template key</div>
+				            <ul>
+				                <template v-for="(item,index) in this.templateInfo.propItems">
+				                    <li><a @click="setGenCode(item)">{{item.key}}</a> <a v-if="item.isRemove===true" @click="removeTemplateProp(index);">삭제</a></li>
+				                </template>
+				           </ul>
+						</div>
+					
+						<div class="h100" style="float:left;width : calc(100% -  130px)">
+							<div class="sub-cont-title">Template code</div>
+							<div style="width:100%;height: 150px;">
+								<textarea id="subCodeTemplate" class="wh100"></textarea>
+							</div>
+							<div class="w100" style="height:calc(100% - 180px);padding-top: 10px;">
+								<pre class="wh100">{{codeDetailInfo.compileValue}}</pre>
+							</div>
+						</div>
+					</div>
 				</div>
 			</div>
 			<div class="col-xs-4 h100">
@@ -93,18 +93,19 @@
 		
 		<div class="col-xs-12" style="padding-right: 10px;">
 	    	<div class="pull-right">
+	    		<button type="button" class="btn btn-md btn-default" @click="restoreDefault()"><spring:message code="restore.default"/></button>
 	    		<button type="button" class="btn btn-md btn-default" @click="importInfo()"><spring:message code="import"/></button>
 				<button type="button" class="btn btn-md btn-default" @click="exportInfo()"><spring:message code="export"/></button>
-	    		<button type="button" class="btn btn-md btn-info" @click="contextSave()">적용</button>
+	    		<button type="button" class="btn btn-md btn-info" @click="contextSave()"><spring:message code="apply"/></button>
 	    	</div>
 	    </div>
 	</div>
 </div>
 
-<varsql:editorResource/>
+<varsql:editorResource editorHeight="100%"/>
 
 <script>
-var tableInfo = {"name":"t_test_table"  ,"remarks":"test table"};
+var tableInfo = {"name":"test_table"  ,"remarks":"test table"};
 
 var columns = [
     {"no":0,"name":"test_id","dataType":"STRING","typeName":"VARCHAR","typeAndLength":"VARCHAR(32)","length":32,"nullable":"N","comment":"","constraints":"PK","autoincrement":null,"defaultVal":""},{"no":0,"name":"link_id","dataType":"STRING","typeName":"VARCHAR","typeAndLength":"VARCHAR(32)","length":32,"nullable":"N","comment":"","constraints":"PK","autoincrement":null,"defaultVal":""},{"no":0,"name":"open_type","dataType":"CHAR","typeName":"CHAR","typeAndLength":"CHAR(1)","length":1,"nullable":"Y","comment":"","constraints":"","autoincrement":null,"defaultVal":""},{"no":0,"name":"open_option","dataType":"STRING","typeName":"VARCHAR","typeAndLength":"VARCHAR(1000)","length":1000,"nullable":"Y","comment":"","constraints":"","autoincrement":null,"defaultVal":""},{"no":0,"name":"img_src","dataType":"STRING","typeName":"VARCHAR","typeAndLength":"VARCHAR(500)","length":500,"nullable":"Y","comment":"","constraints":"","autoincrement":null,"defaultVal":""},{"no":0,"name":"sort_order","dataType":"NUMERIC","typeName":"NUMERIC","typeAndLength":"NUMERIC(6)","length":6,"nullable":"Y","comment":"","constraints":"","autoincrement":null,"defaultVal":""},{"no":0,"name":"reg_id","dataType":"STRING","typeName":"VARCHAR","typeAndLength":"VARCHAR(50)","length":50,"nullable":"N","comment":"","constraints":"","autoincrement":null,"defaultVal":""},{"no":0,"name":"reg_dt","dataType":"TIMESTAMP","typeName":"TIMESTAMP","typeAndLength":"TIMESTAMP","length":19,"nullable":"N","comment":"","constraints":"","autoincrement":null,"defaultVal":"CURRENT_TIMESTAMP"}
@@ -240,7 +241,15 @@ VarsqlAPP.vueServiceBean( {
     		var _this = this; 
 			// main code
     		this.mainTemplateEditor = CodeMirror.fromTextArea(document.getElementById('mainTemplate'), {
-				mode: 'text/x-handlebars-template'
+				mode: 'text/x-handlebars-template',
+				indentWithTabs: true,
+				smartIndent: true,
+				autoCloseBrackets: true,
+				indentUnit : 4,
+				lineNumbers: true,
+				lineWrapping: false,
+				matchBrackets : true,
+				theme: "eclipse"
 			})
 			this.mainTemplateEditor.on('change', function(cm) {
 				_this.templateInfo.main = cm.getValue();
@@ -267,30 +276,38 @@ VarsqlAPP.vueServiceBean( {
     			,prefVal : JSON.stringify(this.contextItems)
     		});
     	}
+    	,restoreDefault :function (){
+    		if(!confirm(VARSQL.messageFormat('varsql.0021'))){
+    			return ;
+    		}
+    		
+    		VARSQLApi.preferences.save({
+    			conuid : this.conuid
+    			,prefKey : 'main.contextmenu.serviceobject'
+    			,prefVal : ''
+    		});
+    	}
     	// item 보기
     	,viewItem : function (item){
     		this.viewMode = 'view';
     		this.deteilItem = item;
     		this.resultCode = '';
     		
+    		var codeDetailInfo = {};
     		if(!VARSQL.isUndefined(item.templateInfo)){
     			this.templateInfo = item.templateInfo;
-    			this.codeDetailInfo = item.templateInfo.propItems[0]||{};
+    			codeDetailInfo = item.templateInfo.propItems[0]||{};
     		}else{
     			this.templateInfo = this.createSubItem().templateInfo;
-    			this.codeDetailInfo = {}
     		}
     		this.setSubArea();
-    		
-    		this.mainTemplateEditor.setValue(VARSQL.str.trim(this.templateInfo.main||''));
-			this.mainTemplateEditor.setHistory({done:[],undone:[]});
+    		this.setGenCode(codeDetailInfo);
     	}
     	// 신규
     	,newItem : function (){
     		this.viewMode = 'new';
 			this.deteilItem = {
 				name : ''
-				,sortOrder : this.contextItems.length +1
 				,child :[]
 			}
 			this.setSubArea();
@@ -301,7 +318,7 @@ VarsqlAPP.vueServiceBean( {
     		}else{
     			$('#subCodeSettingArea').show();
     		}
-    		this.mainTemplateEditor.setValue(this.templateInfo.main||'');
+    		this.mainTemplateEditor.setValue(VARSQL.str.trim(this.templateInfo.main||''));
 			this.mainTemplateEditor.setHistory({done:[],undone:[]});
     	}
     	,createSubItem : function (pItem){
@@ -349,9 +366,8 @@ VarsqlAPP.vueServiceBean( {
                 this.compilePropCode(item);
                 allParam[item.key] = item.compileValue;
             }
-
+            
             var html = template(allParam);
-
             this.resultCode = html;
         }
         , compilePropCode : function (item){
@@ -371,10 +387,9 @@ VarsqlAPP.vueServiceBean( {
         }
         , setGenCode : function(item){
 			this.codeDetailInfo = item;
-
-            if(item.code !=''  && item.compileValue ==''){
-
-            }
+			
+			this.subCodeTemplateEditor.setValue(VARSQL.str.trim(this.codeDetailInfo.code||''));
+			this.subCodeTemplateEditor.setHistory({done:[],undone:[]});
         }
         ,removeTemplateProp : function (idx){
         	this.templateInfo.propItems.splice(idx,1);

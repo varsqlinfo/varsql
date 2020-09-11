@@ -43,7 +43,15 @@ public class PreferencesServiceImpl{
 	}
 	public String selectPreferencesInfo(PreferencesRequestDTO preferencesInfo ,boolean flag) {
 		UserDBPreferencesEntity item = userDBPreferencesEntityRepository.findOne(UserDBPreferencesSpec.findPrefVal(preferencesInfo)).orElse(null);
-		return  item==null ? (flag ? "{}" : null) : (item.getPrefVal() ==null? "{}" :item.getPrefVal()) ;
+		
+		if(item != null) {
+			String prefVal = item.getPrefVal(); 
+			if(prefVal != null && !"".equals(prefVal)) {
+				return prefVal;
+			}
+		}
+		
+		return (flag ? "{}" : null);
 	}
 	
 

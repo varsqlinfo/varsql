@@ -32,8 +32,8 @@ values( {{columnValue}} );
 				<![CDATA[
 update {{table.name}}
 set 
-	{{updateColumn}}
-{{condition}}
+	{{{updateColumn}}}
+where {{{condition}}}
 				]]>
 				</main>
 				<propItems>
@@ -49,7 +49,7 @@ set
 					<key>condition</key>
 					<code><![CDATA[
 {{~#columns ~}}
-    {{addChar @index ','}}{{name}} = {{ addPreSuffix '#{' '}' (camelCase name)}}  
+    {{addChar @index 'and'}} {{name}} = {{ addPreSuffix '#{' '}' (camelCase name)}}  
 {{/columns}}
 						]]></code>
 					<compileValue/>
