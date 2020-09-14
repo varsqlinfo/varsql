@@ -463,7 +463,7 @@ public abstract class DBMetaImpl implements DBMeta{
 			
 			ObjectColumnInfo oci = null;
 			
-			List<ObjectColumnInfo> columnList = null;
+			List<ObjectColumnInfo> columnList = new ArrayList<ObjectColumnInfo>();
 			String tblName; 
 			for (int i = 0 , len = tableList.size(); i < len; i++) {
 				tblName = tableList.get(i).getName();

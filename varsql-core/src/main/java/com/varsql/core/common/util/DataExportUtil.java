@@ -208,9 +208,9 @@ public class DataExportUtil {
 		
 		Map<String,String> columnKeyLabel = getKeyMap(columnInfos);
     	
-    	JsonParser parser = factory.createParser(jsonString);
-    	
+		JsonParser parser =null; 
     	try {
+    		parser = factory.createParser(jsonString);
 	        parser.nextToken();                                     //start reading the file
 	        while (parser.nextToken() != JsonToken.END_ARRAY) {    //loop until "}"
 	        	rowInfo = new HashMap();
@@ -265,9 +265,10 @@ public class DataExportUtil {
 		Map rowInfo =null;
 		JsonFactory factory = new JsonFactory();
 		
-    	JsonParser parser = factory.createParser(jsonString);
+    	JsonParser parser = null;
     	
     	try {
+    		parser = factory.createParser(jsonString);
 	        parser.nextToken();                                     //start reading the file
 	        while (parser.nextToken() != JsonToken.END_ARRAY) {    //loop until "}"
 	        	rowInfo = new HashMap();
@@ -310,9 +311,10 @@ public class DataExportUtil {
 		boolean firstFlag = true; 
 		int keyLen = -1;
 		
-    	JsonParser parser = factory.createParser(jsonString);
+    	JsonParser parser = null;
     	
     	try {
+    		parser = factory.createParser(jsonString);
 	        parser.nextToken();                                     //start reading the file
 	        while (parser.nextToken() != JsonToken.END_ARRAY) {    //loop until "}"
 	        	rowInfo = new HashMap();

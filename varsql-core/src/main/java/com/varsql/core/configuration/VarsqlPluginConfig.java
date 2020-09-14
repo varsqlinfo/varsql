@@ -75,10 +75,6 @@ public class VarsqlPluginConfig extends AbstractXmlLoad{
 					
 				is = new FileInputStream(propFile);
 				
-				if ( is == null ) {
-					throw new ConfigurationLoadException( this.getClass().getName() + " - Can't open jdf configuration file path: [" + propFile +"]");
-				}
-				
 				SAXBuilder builder = new SAXBuilder();
 				Element root = builder.build(is).getRootElement();
 				
