@@ -68,7 +68,7 @@ public class PreferencesDataFactory{
 	 * @History :
 	 */
 	private void initConfig() throws IOException {
-		logger.debug("default preferences template file path : {}, prefix : {} ", TEMPLATE_PACKAGE);
+		logger.debug("default preferences template file path : {} ", TEMPLATE_PACKAGE);
 		
 		ClassLoader cl = Thread.currentThread().getContextClassLoader(); 
 		ResourcePatternResolver resolver = new PathMatchingResourcePatternResolver(cl);

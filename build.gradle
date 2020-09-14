@@ -5,12 +5,13 @@
  * For more details take a look at the Java Libraries chapter in the Gradle
  * User Manual available at https://docs.gradle.org/6.0.1/userguide/java_library_plugin.html
  */
-
+ 
 buildscript {
 	ext {
         springBootVersion = '2.2.6.RELEASE'
         springDependencyVersion = '1.0.9.RELEASE'
         querydslPluginVersion = '1.0.10'
+        sonarVersion = '3.0'
     }
 
 	repositories {
@@ -25,6 +26,7 @@ buildscript {
         classpath "org.springframework.boot:spring-boot-gradle-plugin:${springBootVersion}"
         classpath "io.spring.gradle:dependency-management-plugin:${springDependencyVersion}"
         classpath "gradle.plugin.com.ewerk.gradle.plugins:querydsl-plugin:${querydslPluginVersion}"
+        classpath "org.sonarsource.scanner.gradle:sonarqube-gradle-plugin:${sonarVersion}"
     }
 }
 
@@ -44,6 +46,15 @@ def def_build= [
 
 ext.varsqlVersion = '1.0.0'
 
+//소스 분석. 
+apply plugin: 'org.sonarqube'
+
+sonarqube {
+    properties {
+    	property "sonar.sourceEncoding", "UTF-8"
+    }
+}
+
 subprojects {
     apply plugin: 'java'
     apply plugin: 'eclipse'
@@ -59,7 +70,7 @@ subprojects {
 	bootWar {
 	    enabled = false
 	}
-
+	
     repositories {
         jcenter()
     	flatDir{dirs rootProject.file( 'libs' )}
@@ -268,6 +279,18 @@ subprojects {
 
 	// JAVA file compile charset
 	[compileJava, compileTestJava]*.options*.encoding = 'UTF-8'
+	
+	// 소스 분석. 
+	sonarqube {
+	    properties {
+	        property "sonar.sources", "src"
+	        property "sonar.exclusions", "**/*Test*.*, **/Q*.JAVA"
+	        property "sonar.test.inclusions", "**/*Test.groovy, **/*Test.java"
+	        property "sonar.coverage.exclusions", "**/*Test*.*, **/Q*.java"
+	        property "sonar.java.junit.reportPaths", "${buildDir}/test-results"
+	        property "sonar.jacoco.reportPaths", "${buildDir}/jacoco/jacoco.exec"
+	    }
+	}
 }
 
 project(':varsql-core') {
