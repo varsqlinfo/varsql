@@ -303,11 +303,11 @@ public class Configuration extends AbstractConfiguration{
 	public String getDbPwSecurityKey() {
 		return getProperties().getProperty("varsql.db.pw.secret.key","MTZkNzMwM2QtMDQ4NS0zOTlhLWEyZmMtODAwNTg0NDY0NzZk");
 	}
-	
+
 	public String getDbPWCryptoType() {
 		return getProperties().getProperty("varsql.db.pw.crpyto","aes");
 	}
-	
+
 	public String getDbPWCustomClass() {
 		return getProperties().getProperty("varsql.db.pw.custom.class","");
 	}
