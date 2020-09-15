@@ -228,8 +228,8 @@ public class DataExportUtil {
 	        printer.close();
 	        parser.close();
     	}finally{
-    		if(printer!=null)printer.close();
     		if(parser!=null)parser.close();
+    		if(printer!=null)printer.close();
     	}
 	}
 	

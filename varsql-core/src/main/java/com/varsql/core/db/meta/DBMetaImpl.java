@@ -6,6 +6,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
@@ -14,7 +15,6 @@ import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.varsql.core.auth.AuthorityType;
 import com.varsql.core.common.util.SecurityUtil;
 import com.varsql.core.db.MetaControlBean;
 import com.varsql.core.db.meta.column.MetaColumnConstants;
@@ -80,27 +80,16 @@ public abstract class DBMetaImpl implements DBMeta{
 	@Override
 	public List getVersion(DatabaseParamInfo dataParamInfo)  {
 		
-		HashMap reMap = new HashMap();
-		
-		Connection conn = SQLManager.getInstance().getConnection(dataParamInfo.getVconnid()); 
-		
-		List result = new ArrayList();
+		List<Map> result = new ArrayList();
 		try {
-			DatabaseMetaData  meta = conn.getMetaData();
+			DatabaseMetaData  meta = SQLManager.getInstance().getSqlSession(dataParamInfo.getVconnid()).getConnection().getMetaData();
 			
-			result.add( new HashMap() {{
-				put("VERSIONINFO",meta.getDatabaseProductVersion());
-			}});
-			
-			result.add( new HashMap() {{
-				put("DRIVERINFO",meta.getDriverMajorVersion());
-			}});
+			result.add( Collections.singletonMap("VERSIONINFO", meta.getDatabaseProductVersion()));
+			result.add( Collections.singletonMap("DRIVERINFO", meta.getDriverMajorVersion()));
 		
 		}catch(SQLException e){
 			logger.error("getVersion {} ",e.getMessage());
 			logger.error("getVersion ",e);
-		}finally{
-			SqlUtils.close(conn, null, null);
 		}
 		
 		return result;
@@ -129,7 +118,7 @@ public abstract class DBMetaImpl implements DBMeta{
 		Connection conn = null;
 		ResultSet rs = null;
 		try {
-			conn = SQLManager.getInstance().getConnection(dbAlias);
+			conn = SQLManager.getInstance().getSqlSession(dbAlias).getConnection();
 			
 			DatabaseMetaData dbmd = conn.getMetaData();
 			
@@ -155,9 +144,7 @@ public abstract class DBMetaImpl implements DBMeta{
 		} catch (SQLException e) {
 			logger.error("getSchemas {} ",e.getMessage());
 			logger.error("getSchemas",e);
-		} finally{
-			SqlUtils.close(conn, null ,rs); 
-		}
+		} 
 		
 
 		return reLst;
@@ -180,41 +167,34 @@ public abstract class DBMetaImpl implements DBMeta{
 		
 		logger.debug("DBMetaImpl getTables {}  ", VartechReflectionUtils.reflectionToString(dataParamInfo));
 		
-		Connection conn = SQLManager.getInstance().getConnection(dataParamInfo.getVconnid()); 
+		Connection conn = SQLManager.getInstance().getSqlSession(dataParamInfo.getVconnid()).getConnection();; 
 		
-		try {
-			return dBMetaDataUtil.tableInfo(dataParamInfo,conn, "TABLE");
-		}finally{
-			SqlUtils.close(conn, null, null);
-		}
+		return dBMetaDataUtil.tableInfo(dataParamInfo,conn, "TABLE");
 	}
 	
 	public List<TableInfo> getTableMetadata(DatabaseParamInfo dataParamInfo, String... tableArr) throws Exception {
 		
 		logger.debug("DBMetaImpl getTableMetadata {}  tableArr :: {}", VartechReflectionUtils.reflectionToString(dataParamInfo), tableArr);
 		
-		Connection conn = SQLManager.getInstance().getConnection(dataParamInfo.getVconnid());
-		try {
-			List<TableInfo> tableList = null; 
-			if(tableArr !=null  && tableArr.length > 0){
-				tableList = new ArrayList<TableInfo>();
+		Connection conn = SQLManager.getInstance().getSqlSession(dataParamInfo.getVconnid()).getConnection();;
+		
+		List<TableInfo> tableList = null; 
+		if(tableArr !=null  && tableArr.length > 0){
+			tableList = new ArrayList<TableInfo>();
+			
+			TableInfo tableInfo = null; 
+			for (String nm :tableArr) {
+				tableInfo = new TableInfo();
 				
-				TableInfo tableInfo = null; 
-				for (String nm :tableArr) {
-					tableInfo = new TableInfo();
-					
-					tableInfo.setName(nm);
-					tableInfo.setRemarks("");
-					
-					tableList.add(tableInfo);
-				}
-			}else{
-				tableList = dBMetaDataUtil.tableInfo(dataParamInfo, conn ,"TABLE");
+				tableInfo.setName(nm);
+				tableInfo.setRemarks("");
+				
+				tableList.add(tableInfo);
 			}
-			return dBMetaDataUtil.tableAndColumnsInfo(dataParamInfo,conn, dbInstanceFactory,"TABLE" ,tableList);
-		}finally{
-			SqlUtils.close(conn, null, null);
+		}else{
+			tableList = dBMetaDataUtil.tableInfo(dataParamInfo, conn ,"TABLE");
 		}
+		return dBMetaDataUtil.tableAndColumnsInfo(dataParamInfo,conn, dbInstanceFactory,"TABLE" ,tableList);
 	}
 	
 	/**
@@ -231,38 +211,30 @@ public abstract class DBMetaImpl implements DBMeta{
 	 */
 	@Override
 	public List<TableInfo> getViews(DatabaseParamInfo dataParamInfo) throws Exception{
-		Connection conn = SQLManager.getInstance().getConnection(dataParamInfo.getVconnid());
+		Connection conn = SQLManager.getInstance().getSqlSession(dataParamInfo.getVconnid()).getConnection();;
 		
-		try {
-			return dBMetaDataUtil.tableInfo(dataParamInfo,conn, "VIEW");
-		}finally{
-			SqlUtils.close(conn, null, null);
-		}
+		return dBMetaDataUtil.tableInfo(dataParamInfo,conn, "VIEW");
 	}
 	
 	@Override
 	public List<TableInfo> getViewMetadata(DatabaseParamInfo dataParamInfo, String... viewArr) throws Exception{
-		Connection conn = SQLManager.getInstance().getConnection(dataParamInfo.getVconnid());
-		try {
-			List<TableInfo> tableList = null; 
-			if(viewArr !=null  && viewArr.length > 0){
-				tableList = new ArrayList<TableInfo>();
+		Connection conn = SQLManager.getInstance().getSqlSession(dataParamInfo.getVconnid()).getConnection();;
+		List<TableInfo> tableList = null; 
+		if(viewArr !=null  && viewArr.length > 0){
+			tableList = new ArrayList<TableInfo>();
+			
+			TableInfo tableInfo = null; 
+			for (String nm :viewArr) {
+				tableInfo = new TableInfo();
 				
-				TableInfo tableInfo = null; 
-				for (String nm :viewArr) {
-					tableInfo = new TableInfo();
-					
-					tableInfo.setName(nm);
-					tableList.add(tableInfo);
-				}
-			}else{
-				tableList = dBMetaDataUtil.tableInfo(dataParamInfo,conn, "VIEW");
+				tableInfo.setName(nm);
+				tableList.add(tableInfo);
 			}
-			return dBMetaDataUtil.tableAndColumnsInfo(dataParamInfo, conn, dbInstanceFactory, "VIEW" ,tableList);
-		}finally{
-			SqlUtils.close(conn, null, null);
+		}else{
+			tableList = dBMetaDataUtil.tableInfo(dataParamInfo,conn, "VIEW");
 		}
-	}
+		return dBMetaDataUtil.tableAndColumnsInfo(dataParamInfo, conn, dbInstanceFactory, "VIEW" ,tableList);
+}
 	
 	/**
 	 * 
@@ -279,12 +251,8 @@ public abstract class DBMetaImpl implements DBMeta{
 	 */
 	@Override
 	public List<ObjectInfo> getProcedures(DatabaseParamInfo dataParamInfo) throws Exception {
-		Connection conn = SQLManager.getInstance().getConnection(dataParamInfo.getVconnid());
-		try {
-			return dBMetaDataUtil.proceduresInfo(dataParamInfo,conn);
-		}finally{
-			SqlUtils.close(conn, null, null);
-		}
+		Connection conn = SQLManager.getInstance().getSqlSession(dataParamInfo.getVconnid()).getConnection();;
+		return dBMetaDataUtil.proceduresInfo(dataParamInfo,conn);
 	}
 			
 	/**
@@ -302,26 +270,22 @@ public abstract class DBMetaImpl implements DBMeta{
 	@Override
 	public List<ObjectInfo> getProcedureMetadata(DatabaseParamInfo dataParamInfo, String... proceduresArr) throws Exception{
 		
-		Connection conn = SQLManager.getInstance().getConnection(dataParamInfo.getVconnid());
-		try {
-			List<ObjectInfo> objectInfoList = null; 
-			if(proceduresArr==null){
-				objectInfoList = dBMetaDataUtil.proceduresInfo(dataParamInfo,conn);
-			}else{
-				objectInfoList = new ArrayList<ObjectInfo>();
-				
-				ObjectInfo objInfo = null; 
-				for (String nm :proceduresArr) {
-					objInfo = new ObjectInfo();
-					objInfo.setName(nm);
-					objectInfoList.add(objInfo);
-				}
-			}
+		Connection conn = SQLManager.getInstance().getSqlSession(dataParamInfo.getVconnid()).getConnection();;
+		List<ObjectInfo> objectInfoList = null; 
+		if(proceduresArr==null){
+			objectInfoList = dBMetaDataUtil.proceduresInfo(dataParamInfo,conn);
+		}else{
+			objectInfoList = new ArrayList<ObjectInfo>();
 			
-			return dBMetaDataUtil.proceduresAndMetadatas(dataParamInfo, conn, dbInstanceFactory,objectInfoList);
-		}finally{
-			SqlUtils.close(conn, null, null);
+			ObjectInfo objInfo = null; 
+			for (String nm :proceduresArr) {
+				objInfo = new ObjectInfo();
+				objInfo.setName(nm);
+				objectInfoList.add(objInfo);
+			}
 		}
+		
+		return dBMetaDataUtil.proceduresAndMetadatas(dataParamInfo, conn, dbInstanceFactory,objectInfoList);
 	}
 	
 	/**
@@ -339,12 +303,9 @@ public abstract class DBMetaImpl implements DBMeta{
 	 */
 	@Override
 	public List<ObjectInfo> getFunctions(DatabaseParamInfo dataParamInfo) throws Exception {
-		Connection conn = SQLManager.getInstance().getConnection(dataParamInfo.getVconnid());
-		try {
-			return dBMetaDataUtil.functionInfo(dataParamInfo,conn);
-		}finally{
-			SqlUtils.close(conn, null, null);
-		}
+		Connection conn = SQLManager.getInstance().getSqlSession(dataParamInfo.getVconnid()).getConnection();;
+		return dBMetaDataUtil.functionInfo(dataParamInfo,conn);
+		
 	}
 	
 	/**
@@ -363,26 +324,22 @@ public abstract class DBMetaImpl implements DBMeta{
 	@Override
 	public List<ObjectInfo> getFunctionMetadata(DatabaseParamInfo dataParamInfo, String... functionNm)
 			throws Exception {
-		Connection conn = SQLManager.getInstance().getConnection(dataParamInfo.getVconnid());
-		try {
-			List<ObjectInfo> objectInfoList = null; 
-			if(functionNm!=null && functionNm.length > 0){
-				objectInfoList = new ArrayList<ObjectInfo>();
-				
-				ObjectInfo objInfo = null; 
-				for (String nm :functionNm) {
-					objInfo = new ObjectInfo();
-					objInfo.setName(nm);
-					objectInfoList.add(objInfo);
-				}
-			}else{
-				objectInfoList = dBMetaDataUtil.functionInfo(dataParamInfo,conn);
-			}
+		Connection conn = SQLManager.getInstance().getSqlSession(dataParamInfo.getVconnid()).getConnection();;
+		List<ObjectInfo> objectInfoList = null; 
+		if(functionNm!=null && functionNm.length > 0){
+			objectInfoList = new ArrayList<ObjectInfo>();
 			
-			return dBMetaDataUtil.functionAndMetadatas(dataParamInfo, conn, dbInstanceFactory,objectInfoList);
-		}finally{
-			SqlUtils.close(conn, null, null);
+			ObjectInfo objInfo = null; 
+			for (String nm :functionNm) {
+				objInfo = new ObjectInfo();
+				objInfo.setName(nm);
+				objectInfoList.add(objInfo);
+			}
+		}else{
+			objectInfoList = dBMetaDataUtil.functionInfo(dataParamInfo,conn);
 		}
+		
+		return dBMetaDataUtil.functionAndMetadatas(dataParamInfo, conn, dbInstanceFactory,objectInfoList);
 	}
 	
 	@Override
@@ -412,7 +369,7 @@ public abstract class DBMetaImpl implements DBMeta{
 		List<Map> keyColumn = new ArrayList<Map>();
 		
 		try {
-			conn = SQLManager.getInstance().getConnection(dataParamInfo.getVconnid());
+			conn = SQLManager.getInstance().getSqlSession(dataParamInfo.getVconnid()).getConnection();;
 			DatabaseMetaData dbmd = conn.getMetaData();
 			
 			rs = dbmd.getIndexInfo(null,dataParamInfo.getSchema(), "%" , false , false);
@@ -427,8 +384,6 @@ public abstract class DBMetaImpl implements DBMeta{
 			}
 		} catch (SQLException e) {
 			throw e;
-		}finally{
-			SqlUtils.close(conn, null ,rs);
 		}
 		return keyColumn; 
 	}
@@ -442,7 +397,7 @@ public abstract class DBMetaImpl implements DBMeta{
 		String schema = dataParamInfo.getSchema();
 		
 		try {
-			conn = SQLManager.getInstance().getConnection(dbAlias);
+			conn = SQLManager.getInstance().getSqlSession(dbAlias).getConnection();;
 			DatabaseMetaData dbmd = conn.getMetaData();
 			
 			List<TableInfo> tableList;
@@ -502,8 +457,6 @@ public abstract class DBMetaImpl implements DBMeta{
 			}
 		} catch (SQLException e) {
 			throw e;
-		}finally{
-			SqlUtils.close(conn, null ,rs);
 		}
 		return indexInfoList; 
 	}

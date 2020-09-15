@@ -23,8 +23,6 @@ import com.varsql.core.db.servicemenu.ObjectType;
 import com.varsql.core.db.valueobject.ColumnInfo;
 import com.varsql.core.db.valueobject.DataTypeInfo;
 import com.varsql.core.db.valueobject.DatabaseParamInfo;
-import com.varsql.core.db.valueobject.IndexInfo;
-import com.varsql.core.db.valueobject.ObjectInfo;
 import com.varsql.core.db.valueobject.TableInfo;
 import com.varsql.core.db.valueobject.ddl.DDLCreateOption;
 import com.varsql.core.db.valueobject.ddl.DDLInfo;
@@ -423,7 +421,7 @@ public abstract class DDLScriptImpl extends DDLScriptAbstract{
 		String schema = dataParamInfo.getSchema();
 		
 		try {
-			conn = SQLManager.getInstance().getConnection(dbAlias);
+			conn = SQLManager.getInstance().getSqlSession(dbAlias).getConnection();
 			DatabaseMetaData dbmd = conn.getMetaData();
 			
 			rs = dbmd.getPrimaryKeys(null, schema, tableNm);

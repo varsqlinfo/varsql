@@ -3,7 +3,6 @@ package com.varsql.core.db.mybatis;
 import java.beans.PropertyDescriptor;
 import java.io.Reader;
 import java.io.StringReader;
-import java.sql.Connection;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -13,16 +12,15 @@ import org.apache.commons.io.IOUtils;
 import org.apache.ibatis.cursor.Cursor;
 import org.apache.ibatis.session.ResultHandler;
 import org.apache.ibatis.session.RowBounds;
-import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionFactory;
 import org.apache.ibatis.session.SqlSessionFactoryBuilder;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.varsql.core.common.constants.VarsqlConstants;
 import com.varsql.core.connection.ConnectionFactory;
 import com.varsql.core.connection.beans.ConnectionInfo;
-import com.varsql.core.exception.ConnectionException;
 import com.varsql.core.exception.ConnectionFactoryException;
 import com.varsql.core.exception.VarsqlRuntimeException;
 
@@ -54,7 +52,7 @@ public final class SQLManager {
 
 	private SQLManager() {
 		try{
-			defaultConfigTemplate = IOUtils.toString( Thread.currentThread().getContextClassLoader().getResourceAsStream(resource));
+			defaultConfigTemplate = IOUtils.toString( Thread.currentThread().getContextClassLoader().getResourceAsStream(resource), VarsqlConstants.CHAR_SET);
 
 			logger.info("SQLManager defaultConfigTemplate {} ", defaultConfigTemplate);
 		}catch(Exception e){
@@ -63,7 +61,7 @@ public final class SQLManager {
 		}
 	}
 
-	public SqlSession getSqlSession(String sessionType) throws ConnectionFactoryException {
+	public SqlSessionTemplate getSqlSession(String sessionType) throws ConnectionFactoryException {
 		if (!sqlSessionMap.containsKey(sessionType)) {
 			setSQLMapper(ConnectionFactory.getInstance().getConnectionInfo(sessionType), this);
 		}
@@ -71,20 +69,8 @@ public final class SQLManager {
 		return sqlSessionMap.get(sessionType);
 	}
 
-	public Connection getConnection(String sessionType) throws ConnectionException {
-		try {
-			if(!sqlSessionFactoryMap.containsKey(sessionType)) {
-				getSqlSession(sessionType);
-			}
-			return sqlSessionFactoryMap.get(sessionType).openSession().getConnection();
-		}catch(Throwable e) {
-			throw new ConnectionException("connection error Cause: "+ e.getMessage());
-		}
-	}
-
 	public void setSQLMapper(ConnectionInfo connInfo , Object obj){
 		String xmlTemplate ="";
-		StringBuilder sb = new StringBuilder();
 		try{
 
 			if(!(obj instanceof ConnectionFactory ||  obj instanceof SQLManager)){

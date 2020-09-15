@@ -23,7 +23,10 @@ class VarsqlFormatterUtilTest extends BaseTest {
 	void mybatisTest() {
 		String ugly_sql_code = getResourceContent("/query/mybatisFormatTestQuery.txt");
 		
-		String result =VarsqlFormatterUtil.formatResponseResult(ugly_sql_code ,DBType.MYSQL.toString() , FORMAT_TYPE.VARSQL).getItem();
+		String result =VarsqlFormatterUtil.formatResponseResult(ugly_sql_code ,DBType.MYSQL.toString() , FORMAT_TYPE.DRUID).getItem();
+		
+		
+		System.out.println(result);
 		
 	}
 
