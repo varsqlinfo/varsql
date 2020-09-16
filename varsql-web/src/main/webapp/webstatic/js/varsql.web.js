@@ -13,7 +13,7 @@ if (typeof window != "undefined") {
 	}
 }
 
-(function( window, undefined ) {
+(function( window ) {
 'use strict';
 
 var _$base = {
@@ -193,7 +193,6 @@ _$base.messageFormat =function (fmt,msgParam){
 			return typeof msgParam[key] !== 'undefined' ? msgParam[key] : match;
 		}
     });
-	return _langInfo(key,lang);
 }
 //웹 로그 쌓기
 _$base.log={

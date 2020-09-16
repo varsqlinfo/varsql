@@ -89,7 +89,6 @@ public final class SqlResultUtils {
 				columnKeyCheck.put(columnName, 0);
 			}
 			columnNameArr[i] = columnName;
-			columnNameArr[i] = columnName;
 
 			columnInfo = new GridColumnInfo();
 			columnInfo.setLabel(columnName);

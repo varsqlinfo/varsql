@@ -3438,6 +3438,7 @@ _ui.SQL = {
 		var isNext;
 
 		if(replaceAllFlag ===true){
+			findPos = {line: 0, ch: 0};
 			var replaceCount =0;
 
 			isNext = cursor.find(isReverseFlag);
@@ -3462,10 +3463,6 @@ _ui.SQL = {
 		if(wrapSearch===true && isNext===false){
 			VARSQLUI.alert.open({key:'varsql.0012' , findText: orginTxt});
 			return ;
-		}
-
-		if(replaceAllFlag ===true){
-			findPos = {line: 0, ch: 0};
 		}
 
 		if(isNext){
