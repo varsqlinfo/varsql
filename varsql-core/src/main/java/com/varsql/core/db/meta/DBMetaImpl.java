@@ -460,11 +460,10 @@ public abstract class DBMetaImpl implements DBMeta{
 			Connection conn = null;
 			ResultSet rs = null;
 			List<IndexInfo> indexInfoList = new ArrayList<IndexInfo>();
-			String dbAlias =  dataParamInfo.getVconnid();
 			String schema = dataParamInfo.getSchema();
 
 			try {
-				conn = SQLManager.getInstance().openSession(dbAlias).getConnection();
+				conn = session.getConnection();
 				DatabaseMetaData dbmd = conn.getMetaData();
 
 				List<TableInfo> tableList;
