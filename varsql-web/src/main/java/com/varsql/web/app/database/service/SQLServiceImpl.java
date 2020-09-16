@@ -272,16 +272,17 @@ public class SQLServiceImpl{
 	 */
 	private Statement getStatement(Connection conn, SqlSource tmpSqlSource, int maxRow) throws SQLException {
 
-		Statement stmt = null;
 		if(VarsqlStatementType.STATEMENT.equals(tmpSqlSource.getStatementType())){
-			stmt = conn.createStatement();
+			Statement stmt  = conn.createStatement();
 			setMaxRow(stmt, maxRow);
 			stmt.execute(tmpSqlSource.getQuery());
+			
+			return stmt; 
 		}else if(VarsqlStatementType.CALLABLE.equals(tmpSqlSource.getStatementType())){
 			CallableStatement callStatement = conn.prepareCall(tmpSqlSource.getQuery());
 			//setMaxRow(callStatement, maxRow);
 			callStatement.execute();
-			stmt = callStatement;
+			return callStatement;
 		}else{
 			PreparedStatement pstmt = conn.prepareStatement(tmpSqlSource.getQuery());
 
@@ -306,13 +307,11 @@ public class SQLServiceImpl{
 					}
 				}
 			}
-
 			setMaxRow(pstmt, maxRow);
 			pstmt.execute();
-			stmt = pstmt;
+			
+			return pstmt;
 		}
-
-		return stmt;
 	}
 
 	/**
