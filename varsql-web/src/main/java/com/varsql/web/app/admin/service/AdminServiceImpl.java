@@ -13,7 +13,6 @@ import java.util.Set;
 import javax.validation.Valid;
 
 import org.apache.commons.beanutils.PropertyUtils;
-import org.codehaus.janino.Java;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -26,7 +25,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.varsql.core.common.util.SecurityUtil;
-import com.varsql.core.common.util.StringUtil;
 import com.varsql.core.common.util.VarsqlJdbcUtil;
 import com.varsql.core.configuration.prop.ValidationProperty;
 import com.varsql.core.connection.ConnectionFactory;
@@ -246,9 +244,10 @@ public class AdminServiceImpl extends AbstractService{
 
 		logger.debug("saveVtconnectionInfo object param :  {}" , VartechUtils.reflectionToString(saveEntity));
 
-		DBConnectionEntity result = dbConnectionModelRepository.save(saveEntity);
+		dbConnectionModelRepository.save(saveEntity);
 
-		resultObject.setItemOne(result != null? 1 : 0);
+		resultObject.setItemOne(1);
+
 		return resultObject;
 	}
 
@@ -293,12 +292,12 @@ public class AdminServiceImpl extends AbstractService{
 
 		DBConnectionEntity dbInfo = dbConnectionModelRepository.findOne(DBConnectionSpec.detailInfo(vconnid)).orElseThrow(NullPointerException::new);
 		dbInfo.setDelYn(true);
-		DBConnectionEntity result = dbConnectionModelRepository.save(dbInfo);
 
+		dbConnectionModelRepository.save(dbInfo);
 		dbGroupMappingDbEntityRepository.deleteByVconnid(vconnid);
 		dbManagerRepository.deleteByVconnid(vconnid);
 
-		return result != null;
+		return true;
 	}
 
 	public List<DBTypeEntity> selectAllDbType() {

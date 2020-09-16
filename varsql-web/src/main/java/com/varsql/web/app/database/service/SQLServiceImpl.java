@@ -54,6 +54,7 @@ import com.varsql.web.util.SqlResultUtils;
 import com.varsql.web.util.VarsqlUtils;
 import com.vartech.common.app.beans.ParamMap;
 import com.vartech.common.app.beans.ResponseResult;
+import com.vartech.common.exception.VartechRuntimeException;
 import com.vartech.common.utils.DateUtils;
 import com.vartech.common.utils.StringUtil;
 import com.vartech.common.utils.StringUtil.EscapeType;
@@ -276,8 +277,8 @@ public class SQLServiceImpl{
 			Statement stmt  = conn.createStatement();
 			setMaxRow(stmt, maxRow);
 			stmt.execute(tmpSqlSource.getQuery());
-			
-			return stmt; 
+
+			return stmt;
 		}else if(VarsqlStatementType.CALLABLE.equals(tmpSqlSource.getStatementType())){
 			CallableStatement callStatement = conn.prepareCall(tmpSqlSource.getQuery());
 			//setMaxRow(callStatement, maxRow);
@@ -309,7 +310,7 @@ public class SQLServiceImpl{
 			}
 			setMaxRow(pstmt, maxRow);
 			pstmt.execute();
-			
+
 			return pstmt;
 		}
 	}
@@ -353,18 +354,34 @@ public class SQLServiceImpl{
 		int maxRow = sqlExecuteInfo.getLimit();
 
 	    try{
-			stmt  = getStatement(conn, tmpSqlSource, maxRow);
+	    	boolean hasResults;
+			if(VarsqlStatementType.STATEMENT.equals(tmpSqlSource.getStatementType())){
+				stmt  = conn.createStatement();
+				setMaxRow(stmt, maxRow);
+				hasResults = stmt.execute(tmpSqlSource.getQuery());
+			}else if(VarsqlStatementType.CALLABLE.equals(tmpSqlSource.getStatementType())){
+				CallableStatement callStatement = conn.prepareCall(tmpSqlSource.getQuery());
+				//setMaxRow(callStatement, maxRow);
+				hasResults = callStatement.execute();
+				stmt= callStatement;
+			}else{
+				PreparedStatement pstmt = conn.prepareStatement(tmpSqlSource.getQuery());
+				setSqlParameter(pstmt , maxRow, tmpSqlSource);
+				setMaxRow(pstmt, maxRow);
+				hasResults = pstmt.execute();
 
-			rs = stmt.getResultSet();
+				stmt= pstmt;
+			}
 
-			if(rs != null){
+			if(hasResults==true) {
+				rs = stmt.getResultSet();
 				SqlResultUtils.resultSetHandler(rs, ssrv, sqlExecuteInfo, maxRow , gridKeyAlias);
 				ssrv.setViewType(SqlDataConstants.VIEWTYPE.GRID.val());
-				ssrv.setResultMessage("success result count : "+ssrv.getResultCnt());
+				ssrv.setResultMessage(String.format("select count : %s ",ssrv.getResultCnt()));
 			}else{
 				ssrv.setViewType(SqlDataConstants.VIEWTYPE.MSG.val());
 				ssrv.setResultCnt(stmt.getUpdateCount());
-				ssrv.setResultMessage("success update count : "+ ssrv.getResultCnt());
+				ssrv.setResultMessage(String.format("%s count : %s" , tmpSqlSource.getCommandType().toLowerCase(), ssrv.getResultCnt()));
 			}
 
 			ssrv.setResultType(ResultType.SUCCESS.name());
@@ -378,6 +395,30 @@ public class SQLServiceImpl{
 		} finally {
 	    	SqlUtils.close(stmt, rs);
 	    }
+	}
+
+	private void setSqlParameter(PreparedStatement pstmt, int maxRow, SqlSource tmpSqlSource) throws SQLException {
+		List<ParameterMapping> paramList= tmpSqlSource.getParamList();
+
+		if(paramList != null){
+			Map orginParamMap = tmpSqlSource.getOrginSqlParam();
+
+			for(int i =1 ;i <= paramList.size() ;i++){
+				ParameterMapping param = paramList.get(i-1);
+				Object objVal;
+				if(param.isFunction()) {
+					objVal = SqlParamUtils.functionValue(param, orginParamMap);
+				}else {
+					objVal = orginParamMap.get(param.getProperty());
+				}
+
+				if(param.getJdbcType()==null) {
+					pstmt.setObject(i, objVal);
+				}else {
+					param.getJdbcType().setParameter(pstmt, i, objVal);
+				}
+			}
+		}
 	}
 
 	/**
@@ -442,6 +483,10 @@ public class SQLServiceImpl{
 			logger.error(getClass().getName()+" dataExport ", e);
 		}finally{
 			SqlUtils.close(conn);
+		}
+
+		if(result == null) {
+			throw new VartechRuntimeException("sql data empty");
 		}
 
 		String exportFileName = paramMap.getString("fileName", tmpName);
