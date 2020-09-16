@@ -260,63 +260,6 @@ public class SQLServiceImpl{
 
 	/**
 	 *
-	 * @Method Name  : getStatement
-	 * @Method 설명 : 실행할 statement 얻기
-	 * @작성일   : 2015. 4. 9.
-	 * @작성자   : ytkim
-	 * @변경이력  :
-	 * @param conn
-	 * @param tmpSqlSource
-	 * @param maxRow
-	 * @return
-	 * @throws SQLException
-	 */
-	private Statement getStatement(Connection conn, SqlSource tmpSqlSource, int maxRow) throws SQLException {
-
-		if(VarsqlStatementType.STATEMENT.equals(tmpSqlSource.getStatementType())){
-			Statement stmt  = conn.createStatement();
-			setMaxRow(stmt, maxRow);
-			stmt.execute(tmpSqlSource.getQuery());
-
-			return stmt;
-		}else if(VarsqlStatementType.CALLABLE.equals(tmpSqlSource.getStatementType())){
-			CallableStatement callStatement = conn.prepareCall(tmpSqlSource.getQuery());
-			//setMaxRow(callStatement, maxRow);
-			callStatement.execute();
-			return callStatement;
-		}else{
-			PreparedStatement pstmt = conn.prepareStatement(tmpSqlSource.getQuery());
-
-			List<ParameterMapping> paramList= tmpSqlSource.getParamList();
-
-			if(paramList != null){
-				Map orginParamMap = tmpSqlSource.getOrginSqlParam();
-
-				for(int i =1 ;i <= paramList.size() ;i++){
-					ParameterMapping param = paramList.get(i-1);
-					Object objVal;
-					if(param.isFunction()) {
-						objVal = SqlParamUtils.functionValue(param, orginParamMap);
-					}else {
-						objVal = orginParamMap.get(param.getProperty());
-					}
-
-					if(param.getJdbcType()==null) {
-						pstmt.setObject(i, objVal);
-					}else {
-						param.getJdbcType().setParameter(pstmt, i, objVal);
-					}
-				}
-			}
-			setMaxRow(pstmt, maxRow);
-			pstmt.execute();
-
-			return pstmt;
-		}
-	}
-
-	/**
-	 *
 	 * @Method Name  : setMaxRow
 	 * @Method 설명 : row 갯수 셋팅
 	 * @작성일   : 2015. 4. 9.

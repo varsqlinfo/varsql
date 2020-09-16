@@ -27,9 +27,7 @@
 
 <script src="${pageContextPath}/webstatic/js/jquery-ui.min.js"></script>
 <script src="${pageContextPath}/webstatic/js/jquery.serializeJSON.js"></script>
-<script src="${pageContextPath}/webstatic/js/jquery.selection.js"></script>
 
-<script src="${pageContextPath}/webstatic/js/pub.ep.js?version=${pubjs_ver}"></script>
 <script src="${pageContextPath}/webstatic/js/pub.multiselect.js"></script>
 
 <script src="${pageContextPath}/webstatic/js/vue.min.js"></script>

@@ -3567,6 +3567,10 @@ _ui.SQL = {
 		mode = mode || 'query';
 
 		if(mode=='query'){
+			if(_self.getSqlEditorObj() ===false){
+				return ; 
+			}
+			
 			params =VARSQL.util.objectMerge ({},_g_options.param,{
 				'sqlCont' :_self.getSqlEditorObj().getValue()
 				,'sqlId' : $('#sqlFileId').val()
