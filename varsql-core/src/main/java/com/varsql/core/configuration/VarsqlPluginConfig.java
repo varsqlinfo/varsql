@@ -2,18 +2,13 @@ package com.varsql.core.configuration;
 
 import java.io.File;
 import java.io.FileInputStream;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Iterator;
 import java.util.List;
-import java.util.Map;
 
 import org.jdom.Element;
 import org.jdom.input.SAXBuilder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.varsql.core.configuration.VarsqlWebConfig.XmlElementsInfo;
 import com.varsql.core.configuration.xml.AbstractXmlLoad;
 import com.varsql.core.configuration.xml.XmlField;
 import com.varsql.core.exception.ConfigurationLoadException;
@@ -49,8 +44,8 @@ public class VarsqlPluginConfig extends AbstractXmlLoad{
 		try {
 			initialize(true);
 		} catch (ConfigurationLoadException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
+			logger.error("varsql plugin init error : {}" , e.getMessage());
+			logger.error("varsql plugin init error" , logger);
 		}
 	}
 

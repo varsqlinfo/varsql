@@ -17,7 +17,6 @@ import com.alibaba.druid.sql.ast.statement.SQLInsertStatement;
 import com.alibaba.druid.sql.ast.statement.SQLSelectStatement;
 import com.alibaba.druid.sql.ast.statement.SQLTruncateStatement;
 import com.alibaba.druid.sql.ast.statement.SQLUpdateStatement;
-import com.varsql.core.common.constants.SqlConstants;
 import com.varsql.core.connection.pool.ConnectionValidation;
 import com.varsql.core.pattern.convert.ConvertResult;
 import com.varsql.core.sql.mapping.ParameterMapping;

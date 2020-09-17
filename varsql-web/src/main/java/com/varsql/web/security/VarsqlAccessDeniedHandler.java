@@ -72,11 +72,8 @@ public class VarsqlAccessDeniedHandler implements AccessDeniedHandler {
 			}
 		}else{
 			if (accessDeniedException instanceof CsrfException && !response.isCommitted()) {
-	            // Remove the session cookie so that client knows it's time to obtain a new CSRF token
-	            String pCookieName = "CSRF-TOKEN";
-	            Cookie cookie = new Cookie(pCookieName, "");
+	            Cookie cookie = new Cookie("CSRF-TOKEN", "");
 	            cookie.setMaxAge(0);
-	            cookie.setHttpOnly(false);
 	            cookie.setPath("/");
 	            response.addCookie(cookie);
 	            response.sendRedirect(request.getContextPath()+csrfDeniedUrl);
