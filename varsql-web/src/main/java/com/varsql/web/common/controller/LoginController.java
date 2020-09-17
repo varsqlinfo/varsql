@@ -13,6 +13,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.ModelMap;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.servlet.ModelAndView;
 
 import com.varsql.core.auth.AuthorityType;
@@ -40,7 +41,7 @@ public class LoginController extends AbstractController {
 	/** The Constant logger. */
 	private static final Logger logger = LoggerFactory.getLogger(LoginController.class);
 
-	@RequestMapping(value = "/login")
+	@RequestMapping(value = "/login", method = RequestMethod.GET)
 	public ModelAndView login(HttpServletRequest request, HttpServletResponse response) throws Exception {
 		Authentication auth =  SecurityContextHolder.getContext().getAuthentication();
 		
@@ -72,7 +73,7 @@ public class LoginController extends AbstractController {
 		return getModelAndView("/loginForm", VIEW_PAGE.LOGIN);
 	}
 	
-	@RequestMapping(value="/login", params="mode")
+	@RequestMapping(value="/login", params="mode" , method = RequestMethod.GET)
 	public ModelAndView loginFailed(HttpServletRequest request, HttpServletResponse response , ModelAndView mav) throws Exception {
 		ModelMap model = mav.getModelMap();
 		model.addAttribute("login", "fail");
@@ -90,7 +91,7 @@ public class LoginController extends AbstractController {
 	 * @return
 	 * @throws Exception
 	 */
-	@RequestMapping(value = "/accessDenied")
+	@RequestMapping(value = "/accessDenied", method = RequestMethod.GET)
 	public ModelAndView accessDenied() throws Exception {
 		return getRedirectModelAndView("/login");
 	}

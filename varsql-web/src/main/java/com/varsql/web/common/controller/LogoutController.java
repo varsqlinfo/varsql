@@ -5,6 +5,7 @@ import javax.servlet.http.HttpServletResponse;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.servlet.ModelAndView;
 
 import com.varsql.web.constants.VIEW_PAGE;
@@ -28,7 +29,7 @@ import com.varsql.web.constants.VIEW_PAGE;
 @Controller
 public class LogoutController extends AbstractController {
 
-	@RequestMapping(value = "/logout")
+	@RequestMapping(value = "/logout", method = RequestMethod.GET )
 	public ModelAndView logout(HttpServletRequest request, HttpServletResponse response) throws Exception {
 		return getModelAndView("/loginForm",VIEW_PAGE.LOGIN);
 	}

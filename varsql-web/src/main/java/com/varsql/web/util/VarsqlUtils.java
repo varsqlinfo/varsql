@@ -32,6 +32,7 @@ import com.varsql.core.common.constants.VarsqlConstants;
 import com.varsql.core.common.util.SecurityUtil;
 import com.varsql.web.common.beans.DataCommonVO;
 import com.varsql.web.constants.VarsqlParamConstants;
+import com.varsql.web.exception.VarsqlAppException;
 import com.varsql.web.model.converter.DomainMapper;
 import com.vartech.common.app.beans.ParamMap;
 import com.vartech.common.app.beans.ResponseResult;
@@ -92,16 +93,12 @@ public final class VarsqlUtils {
 			}
 			return om.readValue(jsonString, valueType);
 		} catch (JsonParseException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
+			throw new VarsqlAppException("json error" , e);
 		} catch (JsonMappingException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
+			throw new VarsqlAppException("json error" , e);
 		} catch (IOException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
+			throw new VarsqlAppException("json error" , e);
 		}
-		return null;
 	}
 
 	public static String objectToString(Object json) {
@@ -110,16 +107,12 @@ public final class VarsqlUtils {
 			 objectMapper.setVisibility(PropertyAccessor.FIELD, Visibility.ANY);
 			return objectMapper.writeValueAsString(json);
 		} catch (JsonGenerationException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
+			throw new VarsqlAppException("json error" , e);
 		} catch (JsonMappingException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
+			throw new VarsqlAppException("json error" , e);
 		} catch (IOException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
+			throw new VarsqlAppException("json error" , e);
 		}
-		return "";
 	}
 
 

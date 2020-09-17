@@ -9,6 +9,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
 
 import com.varsql.core.common.constants.VarsqlConstants;
 import com.varsql.core.common.util.DataExportUtil;
@@ -40,7 +41,7 @@ public class DownloadController extends AbstractController {
 	private static final Logger logger = LoggerFactory.getLogger(DownloadController.class);
 
 
-	@RequestMapping({"/download"})
+	@RequestMapping(value="/download", method = RequestMethod.POST)
 	public void gridDownload(DownloadInfo downloadInfo, HttpServletRequest req ,HttpServletResponse res) throws Exception {
 
 		if(logger.isDebugEnabled()) {
@@ -62,7 +63,8 @@ public class DownloadController extends AbstractController {
 			}
 			if(os !=null) os.close();
 		}catch(Exception e) {
-			e.printStackTrace();
+			logger.error("grid download error : {}", e.getMessage());
+			logger.error("grid download error ", e);
 		}finally {
 			if(os !=null) try {os.close();}catch(Exception e) {}
 		}
