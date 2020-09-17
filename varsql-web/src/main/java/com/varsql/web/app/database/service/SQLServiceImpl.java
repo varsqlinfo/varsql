@@ -36,6 +36,7 @@ import com.varsql.core.sql.beans.GridColumnInfo;
 import com.varsql.core.sql.builder.SqlSource;
 import com.varsql.core.sql.builder.SqlSourceBuilder;
 import com.varsql.core.sql.builder.SqlSourceResultVO;
+import com.varsql.core.sql.builder.VarsqlCommandType;
 import com.varsql.core.sql.builder.VarsqlStatementType;
 import com.varsql.core.sql.format.VarsqlFormatterUtil;
 import com.varsql.core.sql.mapping.ParameterMapping;
@@ -324,7 +325,13 @@ public class SQLServiceImpl{
 			}else{
 				ssrv.setViewType(SqlDataConstants.VIEWTYPE.MSG.val());
 				ssrv.setResultCnt(stmt.getUpdateCount());
-				ssrv.setResultMessage(String.format("%s count : %s" , tmpSqlSource.getCommandType().toLowerCase(), ssrv.getResultCnt()));
+
+				if(VarsqlCommandType.isUpdateCountCommand(tmpSqlSource.getCommandType())) {
+					ssrv.setResultMessage(String.format("%s count : %s" , tmpSqlSource.getCommandType(), ssrv.getResultCnt()));
+				}else {
+					ssrv.setResultMessage(String.format("%s success" , tmpSqlSource.getCommandType()));
+				}
+
 			}
 
 			ssrv.setResultType(ResultType.SUCCESS.name());
