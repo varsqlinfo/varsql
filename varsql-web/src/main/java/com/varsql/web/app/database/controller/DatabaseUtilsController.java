@@ -47,7 +47,7 @@ public class DatabaseUtilsController extends AbstractController  {
 	 * @return
 	 * @throws Exception
 	 */
-	@RequestMapping(value="/genExcelToDDL", method = {RequestMethod.GET,RequestMethod.POST})
+	@RequestMapping(value="/genExcelToDDL", method = RequestMethod.GET)
 	public ModelAndView genExcelToDDL(PreferencesRequestDTO preferencesInfo, ModelAndView mav, HttpServletRequest req) throws Exception {
 
 		ModelMap model = mav.getModelMap();

@@ -43,7 +43,7 @@ public class ManagerController extends AbstractController{
 	@Autowired
 	private ManagerCommonServiceImpl dbnUserServiceImpl;
 
-	@RequestMapping(value = {"", "/","/main"}, method ={RequestMethod.GET,RequestMethod.POST})
+	@RequestMapping(value = {"", "/","/main"}, method =RequestMethod.GET)
 	public ModelAndView joinForm(HttpServletRequest req, HttpServletResponse res,ModelAndView mav) throws Exception {
 		ModelMap model = mav.getModelMap();
 		model.addAttribute("selectMenu", "userMgmt");
@@ -63,7 +63,7 @@ public class ManagerController extends AbstractController{
 	 * @return
 	 * @throws Exception
 	 */
-	@RequestMapping(value = {"/qnaMgmt"}, method ={RequestMethod.GET,RequestMethod.POST})
+	@RequestMapping(value = {"/qnaMgmt"}, method =RequestMethod.GET)
 	public ModelAndView qnaMgmtList(HttpServletRequest req, HttpServletResponse res, ModelAndView mav) throws Exception {
 		ModelMap model = mav.getModelMap();
 		model.addAttribute("selectMenu", "qnaMgmt");
@@ -83,7 +83,7 @@ public class ManagerController extends AbstractController{
 	 * @return
 	 * @throws Exception
 	 */
-	@RequestMapping(value = {"/glossaryMgmt"}, method ={RequestMethod.GET,RequestMethod.POST})
+	@RequestMapping(value = {"/glossaryMgmt"}, method =RequestMethod.GET)
 	public ModelAndView glossaryMgmt(HttpServletRequest req, HttpServletResponse res, ModelAndView mav) throws Exception {
 		ModelMap model = mav.getModelMap();
 		model.addAttribute("selectMenu", "glossaryMgmt");
@@ -102,7 +102,7 @@ public class ManagerController extends AbstractController{
 	 * @return
 	 * @throws Exception
 	 */
-	@RequestMapping(value = {"/dbGroupMgmt"}, method ={RequestMethod.GET,RequestMethod.POST})
+	@RequestMapping(value = {"/dbGroupMgmt"}, method =RequestMethod.GET)
 	public ModelAndView dbGroupMgmt(HttpServletRequest req, HttpServletResponse res, ModelAndView mav) throws Exception {
 		ModelMap model = mav.getModelMap();
 		model.addAttribute("selectMenu", "dbGroupMgmt");
@@ -122,7 +122,7 @@ public class ManagerController extends AbstractController{
 	 * @return
 	 * @throws Exception
 	 */
-	@RequestMapping(value="/dbGroupUserMgmt", method ={RequestMethod.GET,RequestMethod.POST})
+	@RequestMapping(value="/dbGroupUserMgmt", method =RequestMethod.GET)
 	public ModelAndView dbUserMgmt(HttpServletRequest req, HttpServletResponse res,ModelAndView mav) throws Exception {
 		ModelMap model = mav.getModelMap();
 		model.addAttribute("selectMenu", "dbGroupMgmt");
@@ -142,7 +142,7 @@ public class ManagerController extends AbstractController{
 	 * @return
 	 * @throws Exception
 	 */
-	@RequestMapping(value = {"/dbCompareMgmt"}, method ={RequestMethod.GET,RequestMethod.POST})
+	@RequestMapping(value = {"/dbCompareMgmt"}, method =RequestMethod.GET)
 	public ModelAndView dbCompareMgmt(HttpServletRequest req, HttpServletResponse res, ModelAndView mav) throws Exception {
 		ModelMap model = mav.getModelMap();
 		model.addAttribute("selectMenu", "dbCompareMgmt");
@@ -165,7 +165,7 @@ public class ManagerController extends AbstractController{
 	 * @return
 	 * @throws Exception
 	 */
-	@RequestMapping(value = {"/sqlLogStat"}, method ={RequestMethod.GET,RequestMethod.POST})
+	@RequestMapping(value = {"/sqlLogStat"}, method =RequestMethod.GET)
 	public ModelAndView sqlLogStat(HttpServletRequest req, HttpServletResponse res, ModelAndView mav) throws Exception {
 		ModelMap model = mav.getModelMap();
 		model.addAttribute("selectMenu", "sqlLog");
@@ -190,7 +190,7 @@ public class ManagerController extends AbstractController{
 	 * @return
 	 * @throws Exception
 	 */
-	@RequestMapping(value = {"/sqlLogHistory"}, method ={RequestMethod.GET,RequestMethod.POST})
+	@RequestMapping(value = {"/sqlLogHistory"}, method =RequestMethod.GET)
 	public ModelAndView sqlLogHistory(HttpServletRequest req, HttpServletResponse res, ModelAndView mav) throws Exception {
 		ModelMap model = mav.getModelMap();
 		model.addAttribute("selectMenu", "sqlLog");

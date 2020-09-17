@@ -55,7 +55,7 @@ public class DatabaseController extends AbstractController {
 	private PreferencesServiceImpl preferencesServiceImpl;
 
 
-	@RequestMapping(value={"/","/main"}, method = {RequestMethod.GET,RequestMethod.POST})
+	@RequestMapping(value={"/","/main"}, method = RequestMethod.GET)
 	public ModelAndView mainpage(PreferencesRequestDTO preferencesInfo, ModelAndView mav, HttpServletRequest req) throws Exception {
 		ModelMap model = mav.getModelMap();
 

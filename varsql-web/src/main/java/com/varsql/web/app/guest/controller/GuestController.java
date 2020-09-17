@@ -45,7 +45,7 @@ public class GuestController extends AbstractController  {
 	@Autowired
 	private UserPreferencesServiceImpl userPreferencesServiceImpl;
 
-	@RequestMapping(value = {"","/","/main"}, method ={RequestMethod.GET,RequestMethod.POST})
+	@RequestMapping(value = {"","/","/main"}, method =RequestMethod.GET)
 	public ModelAndView mainpage(HttpServletRequest req, HttpServletResponse res,ModelAndView mav) throws Exception {
 		return getModelAndView("/guestMain" , VIEW_PAGE.GUEST);
 	}

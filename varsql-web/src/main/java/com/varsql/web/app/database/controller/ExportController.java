@@ -59,7 +59,7 @@ public class ExportController extends AbstractController  {
 	 * @return
 	 * @throws Exception
 	 */
-	@RequestMapping(value="/specMain" , method = {RequestMethod.GET,RequestMethod.POST})
+	@RequestMapping(value="/specMain" , method = RequestMethod.GET)
 	public ModelAndView specMain(PreferencesRequestDTO preferencesInfo, ModelAndView mav, HttpServletRequest req) throws Exception {
 
 		ModelMap model = mav.getModelMap();
@@ -124,7 +124,7 @@ public class ExportController extends AbstractController  {
 	 * @return
 	 * @throws Exception
 	 */
-	@RequestMapping(value="/ddlMain", method =  {RequestMethod.GET,RequestMethod.POST})
+	@RequestMapping(value="/ddlMain", method =  RequestMethod.GET)
 	public ModelAndView ddlMain(DatabaseParamInfo databaseParamInfo, ModelAndView mav, HttpServletRequest req) throws Exception {
 		ModelMap model = mav.getModelMap();
 

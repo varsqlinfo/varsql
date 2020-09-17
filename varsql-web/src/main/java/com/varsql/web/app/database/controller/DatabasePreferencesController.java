@@ -45,7 +45,7 @@ public class DatabasePreferencesController extends AbstractController  {
 	@Autowired
 	private PreferencesServiceImpl preferencesServiceImpl;
 
-	@RequestMapping(value={"/main"}, method = {RequestMethod.GET,RequestMethod.POST})
+	@RequestMapping(value={"/main"}, method = RequestMethod.GET)
 	public ModelAndView main(@RequestParam(value = "vconnid", required = true, defaultValue = "" )  String vconnid, ModelAndView mav) throws Exception {
 		ModelMap model = mav.getModelMap();
 		return getModelAndView("/preferencesMain", VIEW_PAGE.DATABASE, model);
@@ -62,7 +62,7 @@ public class DatabasePreferencesController extends AbstractController  {
 	* @return
 	* @throws Exception
 	 */
-	@RequestMapping(value="/generalSetting", method = {RequestMethod.GET,RequestMethod.POST})
+	@RequestMapping(value="/generalSetting", method = RequestMethod.GET)
 	public ModelAndView generalSetting(@RequestParam(value = "vconnid", required = true, defaultValue = "" )  String vconnid, ModelAndView mav) throws Exception {
 		ModelMap model = mav.getModelMap();
 		return getModelAndView("/generalSetting", VIEW_PAGE.DATABASE_PREFERENCES, model);
@@ -79,7 +79,7 @@ public class DatabasePreferencesController extends AbstractController  {
 	* @return
 	* @throws Exception
 	 */
-	@RequestMapping(value="/keySetting", method = {RequestMethod.GET,RequestMethod.POST})
+	@RequestMapping(value="/keySetting", method = RequestMethod.GET)
 	public ModelAndView keySetting(@RequestParam(value = "vconnid", required = true, defaultValue = "" )  String vconnid, ModelAndView mav) throws Exception {
 		ModelMap model = mav.getModelMap();
 		return getModelAndView("/keySetting", VIEW_PAGE.DATABASE_PREFERENCES, model);
@@ -98,7 +98,7 @@ public class DatabasePreferencesController extends AbstractController  {
 	* @return
 	* @throws Exception
 	 */
-	@RequestMapping(value="/sqlFormatSetting", method = {RequestMethod.GET,RequestMethod.POST})
+	@RequestMapping(value="/sqlFormatSetting", method = RequestMethod.GET)
 	public ModelAndView sqlFormatSetting(@RequestParam(value = "vconnid", required = true, defaultValue = "" )  String vconnid, ModelAndView mav) throws Exception {
 		ModelMap model = mav.getModelMap();
 		return getModelAndView("/sqlFormatSetting", VIEW_PAGE.DATABASE_PREFERENCES, model);
@@ -115,7 +115,7 @@ public class DatabasePreferencesController extends AbstractController  {
 	* @return
 	* @throws Exception
 	 */
-	@RequestMapping(value="/codeEditerSetting", method = {RequestMethod.GET,RequestMethod.POST})
+	@RequestMapping(value="/codeEditerSetting", method = RequestMethod.GET)
 	public ModelAndView codeEditerSetting(@RequestParam(value = "vconnid", required = true, defaultValue = "" )  String vconnid, ModelAndView mav) throws Exception {
 		ModelMap model = mav.getModelMap();
 		return getModelAndView("/codeEditerSetting", VIEW_PAGE.DATABASE_PREFERENCES, model);
@@ -132,13 +132,13 @@ public class DatabasePreferencesController extends AbstractController  {
 	* @return
 	* @throws Exception
 	 */
-	@RequestMapping(value="/exportSetting", method = {RequestMethod.GET,RequestMethod.POST})
+	@RequestMapping(value="/exportSetting", method = RequestMethod.GET)
 	public ModelAndView exportSetting(@RequestParam(value = "vconnid", required = true, defaultValue = "" )  String vconnid, ModelAndView mav) throws Exception {
 		ModelMap model = mav.getModelMap();
 		return getModelAndView("/exportSetting", VIEW_PAGE.DATABASE_PREFERENCES, model);
 	}
 
-	@RequestMapping(value="/contextMenuSetting", method = {RequestMethod.GET,RequestMethod.POST})
+	@RequestMapping(value="/contextMenuSetting", method = RequestMethod.GET)
 	public ModelAndView contextMenuSetting(PreferencesRequestDTO preferencesInfo, ModelAndView mav) throws Exception {
 		ModelMap model = mav.getModelMap();
 		

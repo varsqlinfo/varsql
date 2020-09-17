@@ -70,7 +70,7 @@ public class UserPreferencesController extends AbstractController{
 	 * @return
 	 * @throws Exception
 	 */
-	@RequestMapping(value={"","/","/main"}, method ={RequestMethod.GET,RequestMethod.POST})
+	@RequestMapping(value={"","/","/main"}, method =RequestMethod.GET)
 	public ModelAndView preferencesMain(HttpServletRequest req, HttpServletResponse res,ModelAndView mav) throws Exception {
 		ModelMap model = mav.getModelMap();
 
@@ -129,7 +129,7 @@ public class UserPreferencesController extends AbstractController{
 	 * @return
 	 * @throws Exception
 	 */
-	@RequestMapping(value={"/password"}, method ={RequestMethod.GET,RequestMethod.POST})
+	@RequestMapping(value={"/password"}, method =RequestMethod.GET)
 	public ModelAndView preferencesPassword(HttpServletRequest req, HttpServletResponse res,ModelAndView mav) throws Exception {
 		ModelMap model = mav.getModelMap();
 		setModelDefaultValue(req , model);
@@ -365,7 +365,7 @@ public class UserPreferencesController extends AbstractController{
 	 * @return
 	 * @throws Exception
 	 */
-	@RequestMapping(value={"/sqlFile"}, method ={RequestMethod.GET,RequestMethod.POST})
+	@RequestMapping(value={"/sqlFile"}, method =RequestMethod.GET)
 	public ModelAndView sqlFile(HttpServletRequest req, HttpServletResponse res,ModelAndView mav) throws Exception {
 		ModelMap model = mav.getModelMap();
 		setModelDefaultValue(req , model);

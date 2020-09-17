@@ -55,7 +55,7 @@ public class AdminController extends AbstractController{
 	 * @return
 	 * @throws Exception
 	 */
-	@RequestMapping(value = {"", "/","/main"}, method = {RequestMethod.GET,RequestMethod.POST})
+	@RequestMapping(value = {"", "/","/main"}, method = RequestMethod.GET)
 	public ModelAndView mainpage(HttpServletRequest req, HttpServletResponse res,ModelAndView mav) throws Exception {
 		logger.debug("admin mainpage");
 		ModelMap model = mav.getModelMap();
@@ -75,35 +75,35 @@ public class AdminController extends AbstractController{
 	 * @return
 	 * @throws Exception
 	 */
-	@RequestMapping(value ={"/databaseOptMgmt"}, method = {RequestMethod.GET,RequestMethod.POST})
+	@RequestMapping(value ={"/databaseOptMgmt"}, method = RequestMethod.GET)
 	public ModelAndView databaseOptMgmt(HttpServletRequest req, HttpServletResponse res,ModelAndView mav) throws Exception {
 		ModelMap model = mav.getModelMap();
 		model.addAttribute("originalURL", HttpUtils.getOriginatingRequestUri(req));
 		return getModelAndView("/databaseOptMgmt", VIEW_PAGE.ADMIN, model);
 	}
 
-	@RequestMapping(value = "/report", method = {RequestMethod.GET,RequestMethod.POST})
+	@RequestMapping(value = "/report", method = RequestMethod.GET)
 	public ModelAndView report(HttpServletRequest req, HttpServletResponse res, ModelAndView mav) throws Exception {
 		ModelMap model = mav.getModelMap();
 		model.addAttribute("selectMenu", "report");
 		return getModelAndView("/report", VIEW_PAGE.ADMIN, model);
 	}
 
-	@RequestMapping(value = "/managerMgmt", method = {RequestMethod.GET,RequestMethod.POST})
+	@RequestMapping(value = "/managerMgmt", method = RequestMethod.GET)
 	public ModelAndView managerMgmt(HttpServletRequest req, HttpServletResponse res, ModelAndView mav) throws Exception {
 		ModelMap model = mav.getModelMap();
 		model.addAttribute("selectMenu", "managerMgmt");
 		return getModelAndView("/managerMgmt", VIEW_PAGE.ADMIN, model);
 	}
 
-	@RequestMapping(value = "/databaseUserMgmt", method = {RequestMethod.GET,RequestMethod.POST})
+	@RequestMapping(value = "/databaseUserMgmt", method = RequestMethod.GET)
 	public ModelAndView databaseUserMgmt(HttpServletRequest req, HttpServletResponse res, ModelAndView mav) throws Exception {
 		ModelMap model = mav.getModelMap();
 		model.addAttribute("selectMenu", "databaseUserMgmt");
 		return getModelAndView("/databaseUserMgmt", VIEW_PAGE.ADMIN, model);
 	}
 
-	@RequestMapping(value = "/userMenuMgmt", method = {RequestMethod.GET,RequestMethod.POST})
+	@RequestMapping(value = "/userMenuMgmt", method = RequestMethod.GET)
 	public ModelAndView userMenuMgmt(HttpServletRequest req, HttpServletResponse res, ModelAndView mav) throws Exception {
 		ModelMap model = mav.getModelMap();
 		model.addAttribute("selectMenu", "userMenuMgmt");
@@ -111,7 +111,7 @@ public class AdminController extends AbstractController{
 		return getModelAndView("/userMenuMgmt", VIEW_PAGE.ADMIN, model);
 	}
 
-	@RequestMapping(value = "/errorlogMgmt", method = {RequestMethod.GET,RequestMethod.POST})
+	@RequestMapping(value = "/errorlogMgmt", method = RequestMethod.GET)
 	public ModelAndView errorlogMgmt(HttpServletRequest req, HttpServletResponse res, ModelAndView mav) throws Exception {
 		ModelMap model = mav.getModelMap();
 		model.addAttribute("selectMenu", "errorlogMgmt");
