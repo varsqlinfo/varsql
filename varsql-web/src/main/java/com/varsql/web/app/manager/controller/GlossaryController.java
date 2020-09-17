@@ -10,13 +10,13 @@ import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.validation.ObjectError;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 import com.varsql.web.app.manager.service.GlossaryServiceImpl;
 import com.varsql.web.common.controller.AbstractController;
 import com.varsql.web.dto.user.GlossaryRequestDTO;
-import com.vartech.common.app.beans.ParamMap;
 import com.vartech.common.app.beans.ResponseResult;
 import com.vartech.common.app.beans.SearchParameter;
 import com.vartech.common.constants.ResultConst;
@@ -60,7 +60,7 @@ public class GlossaryController extends AbstractController {
 	 * @return
 	 * @throws Exception
 	 */
-	@RequestMapping({"/list"})
+	@RequestMapping(value = "/list", method = RequestMethod.POST)
 	public @ResponseBody ResponseResult list(HttpServletRequest req) throws Exception {
 		SearchParameter searchParameter = HttpUtils.getSearchParameter(req);
 		return glossaryServiceImpl.selectGlossaryList(searchParameter);
@@ -77,7 +77,7 @@ public class GlossaryController extends AbstractController {
 	 * @return
 	 * @throws Exception
 	 */
-	@RequestMapping({"/save"})
+	@RequestMapping(value = "/save", method = RequestMethod.POST)
 	public @ResponseBody ResponseResult save(@Valid GlossaryRequestDTO glossaryInfo, BindingResult result,HttpServletRequest req) throws Exception {
 		ResponseResult resultObject = new ResponseResult();
 		if(result.hasErrors()){
@@ -105,11 +105,8 @@ public class GlossaryController extends AbstractController {
 	 * @return
 	 * @throws Exception
 	 */
-	@RequestMapping({"/delete"})
+	@RequestMapping(value = "/delete", method = RequestMethod.POST)
 	public @ResponseBody ResponseResult delete(@RequestParam(value = "wordIdx" , required = true) String wordIdx) throws Exception {
 		return glossaryServiceImpl.deleteGlossaryInfo(wordIdx);
 	}
-
-
-
 }

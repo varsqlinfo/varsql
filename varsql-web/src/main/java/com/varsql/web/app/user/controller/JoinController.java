@@ -79,12 +79,12 @@ public class JoinController extends AbstractController {
 		return resultObject;
 	}
 
-	@RequestMapping(value = "/idCheck")
+	@RequestMapping(value = "/idCheck", method = RequestMethod.POST)
 	public @ResponseBody ResponseResult idCheck(@RequestParam(value = "uid" , required = true)  String uid) {
 		return joinServiceImpl.idCheck(uid);
 	}
 	
-	@RequestMapping(value = "/emailCheck")
+	@RequestMapping(value = "/emailCheck", method = RequestMethod.POST)
 	public @ResponseBody ResponseResult emailCheck(@RequestParam(value = "uemail" , required = true)  String uemail) {
 		return joinServiceImpl.emailCheck(uemail);
 	}

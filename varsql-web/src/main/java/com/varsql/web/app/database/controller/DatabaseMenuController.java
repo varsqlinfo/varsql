@@ -5,6 +5,7 @@ import javax.servlet.http.HttpServletRequest;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.ModelMap;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.servlet.ModelAndView;
 
 import com.varsql.web.common.controller.AbstractController;
@@ -29,7 +30,7 @@ import com.varsql.web.util.VarsqlUtils;
 @Controller
 @RequestMapping("/database/menu")
 public class DatabaseMenuController extends AbstractController  {
-	@RequestMapping({"/fileImportExport"})
+	@RequestMapping(value="/fileImportExport" , method = {RequestMethod.GET,RequestMethod.POST})
 	public ModelAndView mainpage(PreferencesRequestDTO preferencesInfo, ModelAndView mav, HttpServletRequest req) throws Exception {
 		ModelMap model = mav.getModelMap();
 

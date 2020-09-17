@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.ModelMap;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.ModelAndView;
@@ -44,7 +45,7 @@ public class DatabasePreferencesController extends AbstractController  {
 	@Autowired
 	private PreferencesServiceImpl preferencesServiceImpl;
 
-	@RequestMapping({"/main"})
+	@RequestMapping(value={"/main"}, method = {RequestMethod.GET,RequestMethod.POST})
 	public ModelAndView main(@RequestParam(value = "vconnid", required = true, defaultValue = "" )  String vconnid, ModelAndView mav) throws Exception {
 		ModelMap model = mav.getModelMap();
 		return getModelAndView("/preferencesMain", VIEW_PAGE.DATABASE, model);
@@ -61,7 +62,7 @@ public class DatabasePreferencesController extends AbstractController  {
 	* @return
 	* @throws Exception
 	 */
-	@RequestMapping("/generalSetting")
+	@RequestMapping(value="/generalSetting", method = {RequestMethod.GET,RequestMethod.POST})
 	public ModelAndView generalSetting(@RequestParam(value = "vconnid", required = true, defaultValue = "" )  String vconnid, ModelAndView mav) throws Exception {
 		ModelMap model = mav.getModelMap();
 		return getModelAndView("/generalSetting", VIEW_PAGE.DATABASE_PREFERENCES, model);
@@ -78,7 +79,7 @@ public class DatabasePreferencesController extends AbstractController  {
 	* @return
 	* @throws Exception
 	 */
-	@RequestMapping("/keySetting")
+	@RequestMapping(value="/keySetting", method = {RequestMethod.GET,RequestMethod.POST})
 	public ModelAndView keySetting(@RequestParam(value = "vconnid", required = true, defaultValue = "" )  String vconnid, ModelAndView mav) throws Exception {
 		ModelMap model = mav.getModelMap();
 		return getModelAndView("/keySetting", VIEW_PAGE.DATABASE_PREFERENCES, model);
@@ -97,7 +98,7 @@ public class DatabasePreferencesController extends AbstractController  {
 	* @return
 	* @throws Exception
 	 */
-	@RequestMapping("/sqlFormatSetting")
+	@RequestMapping(value="/sqlFormatSetting", method = {RequestMethod.GET,RequestMethod.POST})
 	public ModelAndView sqlFormatSetting(@RequestParam(value = "vconnid", required = true, defaultValue = "" )  String vconnid, ModelAndView mav) throws Exception {
 		ModelMap model = mav.getModelMap();
 		return getModelAndView("/sqlFormatSetting", VIEW_PAGE.DATABASE_PREFERENCES, model);
@@ -114,7 +115,7 @@ public class DatabasePreferencesController extends AbstractController  {
 	* @return
 	* @throws Exception
 	 */
-	@RequestMapping("/codeEditerSetting")
+	@RequestMapping(value="/codeEditerSetting", method = {RequestMethod.GET,RequestMethod.POST})
 	public ModelAndView codeEditerSetting(@RequestParam(value = "vconnid", required = true, defaultValue = "" )  String vconnid, ModelAndView mav) throws Exception {
 		ModelMap model = mav.getModelMap();
 		return getModelAndView("/codeEditerSetting", VIEW_PAGE.DATABASE_PREFERENCES, model);
@@ -131,13 +132,13 @@ public class DatabasePreferencesController extends AbstractController  {
 	* @return
 	* @throws Exception
 	 */
-	@RequestMapping("/exportSetting")
+	@RequestMapping(value="/exportSetting", method = {RequestMethod.GET,RequestMethod.POST})
 	public ModelAndView exportSetting(@RequestParam(value = "vconnid", required = true, defaultValue = "" )  String vconnid, ModelAndView mav) throws Exception {
 		ModelMap model = mav.getModelMap();
 		return getModelAndView("/exportSetting", VIEW_PAGE.DATABASE_PREFERENCES, model);
 	}
 
-	@RequestMapping("/contextMenuSetting")
+	@RequestMapping(value="/contextMenuSetting", method = {RequestMethod.GET,RequestMethod.POST})
 	public ModelAndView contextMenuSetting(PreferencesRequestDTO preferencesInfo, ModelAndView mav) throws Exception {
 		ModelMap model = mav.getModelMap();
 		
@@ -161,7 +162,7 @@ public class DatabasePreferencesController extends AbstractController  {
 	 * @return
 	 * @throws Exception
 	 */
-	@RequestMapping(value = "/save")
+	@RequestMapping(value = "/save", method = RequestMethod.POST)
 	public @ResponseBody ResponseResult save(PreferencesRequestDTO preferencesInfo, HttpServletRequest req) throws Exception {
 		return preferencesServiceImpl.savePreferencesInfo(preferencesInfo); // 설정 정보 저장.
 	}

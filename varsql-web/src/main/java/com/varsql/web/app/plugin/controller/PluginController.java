@@ -1,4 +1,4 @@
-package com.varsql.web.app.plugin.web;
+package com.varsql.web.app.plugin.controller;
 
 import javax.servlet.http.HttpServletRequest;
 
@@ -7,13 +7,13 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 import com.varsql.core.common.util.SecurityUtil;
 import com.varsql.web.app.plugin.service.PluginServiceImpl;
 import com.varsql.web.common.controller.AbstractController;
 import com.varsql.web.constants.VarsqlParamConstants;
-import com.vartech.common.app.beans.ParamMap;
 import com.vartech.common.app.beans.ResponseResult;
 import com.vartech.common.app.beans.SearchParameter;
 import com.vartech.common.utils.HttpUtils;
@@ -54,7 +54,7 @@ public class PluginController extends AbstractController{
 	 * @return
 	 * @throws Exception
 	 */
-	@RequestMapping(value = "/glossary/search")
+	@RequestMapping(value = "/glossary/search", method = RequestMethod.POST)
 	public @ResponseBody ResponseResult glossarySearch(HttpServletRequest req) throws Exception {
 		SearchParameter param = HttpUtils.getSearchParameter(req);
 		
@@ -72,7 +72,7 @@ public class PluginController extends AbstractController{
 	 * @return
 	 * @throws Exception
 	 */
-	@RequestMapping(value = "/history/search")
+	@RequestMapping(value = "/history/search", method = RequestMethod.POST)
 	public @ResponseBody ResponseResult historySearch(HttpServletRequest req) throws Exception {
 		SearchParameter param = HttpUtils.getSearchParameter(req);
 		

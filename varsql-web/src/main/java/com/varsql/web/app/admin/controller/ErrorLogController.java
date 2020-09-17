@@ -7,6 +7,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 import com.varsql.web.app.admin.service.ErrorLogServiceImpl;
@@ -14,7 +15,6 @@ import com.varsql.web.common.controller.AbstractController;
 import com.vartech.common.app.beans.ResponseResult;
 import com.vartech.common.app.beans.SearchParameter;
 import com.vartech.common.utils.HttpUtils;
-import com.vartech.common.utils.PagingUtil;
 
 
 
@@ -43,7 +43,7 @@ public class ErrorLogController extends AbstractController{
 	private ErrorLogServiceImpl errorLogServiceImpl; 
 	
 	
-	@RequestMapping({"/list"})
+	@RequestMapping(value="/list", method = RequestMethod.POST)
 	public @ResponseBody ResponseResult managerlist(HttpServletRequest req) throws Exception {
 		SearchParameter searchParameter = HttpUtils.getSearchParameter(req);
 		return errorLogServiceImpl.selectErrorList(searchParameter);

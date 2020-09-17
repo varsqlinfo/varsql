@@ -47,7 +47,7 @@ public class UserMgmtController extends AbstractController {
 	@Autowired
 	private UserMgmtServiceImpl userMgmtServiceImpl;
 
-	@RequestMapping({"/userList"})
+	@RequestMapping(value = "/userList", method=RequestMethod.POST)
 	public @ResponseBody ResponseResult userList(HttpServletRequest req) throws Exception {
 		SearchParameter searchParameter = HttpUtils.getSearchParameter(req);
 
@@ -102,7 +102,7 @@ public class UserMgmtController extends AbstractController {
 	 * @return
 	 * @throws Exception
 	 */
-	@RequestMapping({"/initPassword"})
+	@RequestMapping(value = "/initPassword", method=RequestMethod.POST)
 	public @ResponseBody ResponseResult initPassword(@RequestParam(value = "viewid", required = true )  String viewid) throws Exception {
 		return userMgmtServiceImpl.initPassword(viewid);
 	}

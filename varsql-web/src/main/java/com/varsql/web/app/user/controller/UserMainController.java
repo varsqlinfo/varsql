@@ -18,6 +18,7 @@ import org.springframework.ui.ModelMap;
 import org.springframework.validation.BindingResult;
 import org.springframework.validation.ObjectError;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.ModelAndView;
@@ -26,13 +27,10 @@ import com.varsql.core.common.util.SecurityUtil;
 import com.varsql.core.db.valueobject.DatabaseInfo;
 import com.varsql.web.app.database.service.DatabaseServiceImpl;
 import com.varsql.web.app.user.service.UserMainServiceImpl;
-import com.varsql.web.common.beans.DataCommonVO;
 import com.varsql.web.common.controller.AbstractController;
 import com.varsql.web.constants.VIEW_PAGE;
-import com.varsql.web.constants.VarsqlParamConstants;
 import com.varsql.web.dto.user.NoteRequestDTO;
 import com.varsql.web.util.DatabaseUtils;
-import com.vartech.common.app.beans.ParamMap;
 import com.vartech.common.app.beans.ResponseResult;
 import com.vartech.common.app.beans.SearchParameter;
 import com.vartech.common.constants.ResultConst;
@@ -69,7 +67,7 @@ public class UserMainController extends AbstractController{
 	@Autowired
 	private DatabaseServiceImpl databaseServiceImpl;
 
-	@RequestMapping({"","/","/main"})
+	@RequestMapping(value={"","/","/main"}, method = RequestMethod.GET)
 	public ModelAndView mainpage(HttpServletRequest req, HttpServletResponse res,ModelAndView mav) throws Exception {
 		ModelMap model = mav.getModelMap();
 		model.addAttribute("originalURL", HttpUtils.getOriginatingRequestUri(req));
@@ -94,7 +92,7 @@ public class UserMainController extends AbstractController{
 	 * @return
 	 * @throws Exception
 	 */
-	@RequestMapping({"/searchUserList"})
+	@RequestMapping(value={"/searchUserList"}, method = RequestMethod.POST)
 	public @ResponseBody ResponseResult searchUserList(HttpServletRequest req, HttpServletResponse response) throws Exception {
 
 		SearchParameter searchParameter = HttpUtils.getSearchParameter(req);
@@ -115,7 +113,7 @@ public class UserMainController extends AbstractController{
 	 * @return
 	 * @throws Exception
 	 */
-	@RequestMapping({"/sendNote", "/resendNote"})
+	@RequestMapping(value={"/sendNote", "/resendNote"}, method = RequestMethod.POST)
 	public @ResponseBody ResponseResult sendNote(@Valid NoteRequestDTO noteInfo, BindingResult result,HttpServletRequest req) throws Exception {
 		ResponseResult resultObject = new ResponseResult();
 		if(result.hasErrors()){
@@ -146,7 +144,7 @@ public class UserMainController extends AbstractController{
 	 * @return
 	 * @throws Exception
 	 */
-	@RequestMapping({"/message"})
+	@RequestMapping(value={"/message"}, method = RequestMethod.POST)
 	public @ResponseBody ResponseResult message(HttpServletRequest req, HttpServletResponse response) throws Exception {
 		return userMainServiceImpl.selectMessageInfo();
 	}
@@ -163,7 +161,7 @@ public class UserMainController extends AbstractController{
 	 * @return
 	 * @throws Exception
 	 */
-	@RequestMapping({"/updMsgViewDt"})
+	@RequestMapping(value={"/updMsgViewDt"}, method = RequestMethod.POST)
 	public @ResponseBody ResponseResult updMsgViewDt(@RequestParam(value = "noteId" , required = true) String noteId) throws Exception {
 		return userMainServiceImpl.updateNoteViewDate(noteId);
 	}
@@ -179,7 +177,7 @@ public class UserMainController extends AbstractController{
 	 * @return
 	 * @throws Exception
 	 */
-	@RequestMapping(value="/connectionInfo")
+	@RequestMapping(value="/connectionInfo", method = RequestMethod.POST)
 	public @ResponseBody ResponseResult connectionInfo(HttpServletRequest req) throws Exception {
 		ResponseResult resultObject = new ResponseResult();
 

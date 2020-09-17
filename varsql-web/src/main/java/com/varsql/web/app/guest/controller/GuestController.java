@@ -11,18 +11,16 @@ import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.validation.ObjectError;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.ModelAndView;
 
-import com.varsql.core.common.util.SecurityUtil;
 import com.varsql.web.app.user.service.UserPreferencesServiceImpl;
 import com.varsql.web.common.controller.AbstractController;
 import com.varsql.web.constants.VIEW_PAGE;
-import com.varsql.web.constants.VarsqlParamConstants;
 import com.varsql.web.dto.user.QnARequesetDTO;
 import com.vartech.common.app.beans.ResponseResult;
-import com.vartech.common.app.beans.SearchParameter;
 import com.vartech.common.constants.ResultConst;
 import com.vartech.common.utils.HttpUtils;
 
@@ -47,7 +45,7 @@ public class GuestController extends AbstractController  {
 	@Autowired
 	private UserPreferencesServiceImpl userPreferencesServiceImpl;
 
-	@RequestMapping(value = {"","/","/main"})
+	@RequestMapping(value = {"","/","/main"}, method ={RequestMethod.GET,RequestMethod.POST})
 	public ModelAndView mainpage(HttpServletRequest req, HttpServletResponse res,ModelAndView mav) throws Exception {
 		return getModelAndView("/guestMain" , VIEW_PAGE.GUEST);
 	}
@@ -61,7 +59,7 @@ public class GuestController extends AbstractController  {
 	 * @return
 	 * @throws Exception
 	 */
-	@RequestMapping(value = "/qnaList")
+	@RequestMapping(value = "/qnaList", method = RequestMethod.POST)
 	public @ResponseBody ResponseResult qnalist(HttpServletRequest req) throws Exception {
 		return userPreferencesServiceImpl.searchQna(HttpUtils.getSearchParameter(req));
 	}
@@ -77,10 +75,9 @@ public class GuestController extends AbstractController  {
 	 * @return
 	 * @throws Exception
 	 */
-	@RequestMapping(value="/insQna")
+	@RequestMapping(value="/insQna", method = RequestMethod.POST)
 	public @ResponseBody ResponseResult qna(@Valid QnARequesetDTO qnaInfo, BindingResult result,HttpServletRequest req) throws Exception {
 		ResponseResult resultObject = new ResponseResult();
-
 
 		if(result.hasErrors()){
 			for(ObjectError errorVal : result.getAllErrors()){
@@ -106,7 +103,7 @@ public class GuestController extends AbstractController  {
 	 * @return
 	 * @throws Exception
 	 */
-	@RequestMapping(value="/delQna")
+	@RequestMapping(value="/delQna", method = RequestMethod.POST)
 	public @ResponseBody ResponseResult qnaDelete(@RequestParam(value = "qnaid" , required=true) String qnaid) throws Exception {
 		return userPreferencesServiceImpl.deleteQnaInfo(qnaid);
 	}
@@ -122,7 +119,7 @@ public class GuestController extends AbstractController  {
 	 * @return
 	 * @throws Exception
 	 */
-	@RequestMapping(value="/updQna")
+	@RequestMapping(value="/updQna", method = RequestMethod.POST)
 	public @ResponseBody ResponseResult qnaUpdate(@Valid QnARequesetDTO qnaInfo, BindingResult result,HttpServletRequest req) throws Exception {
 		ResponseResult resultObject = new ResponseResult();
 
