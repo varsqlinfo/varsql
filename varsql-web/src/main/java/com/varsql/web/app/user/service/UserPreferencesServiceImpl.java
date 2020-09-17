@@ -18,7 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.servlet.LocaleResolver;
 import org.springframework.web.servlet.support.RequestContextUtils;
 
-import com.varsql.core.common.code.VarsqlErrorCode;
+import com.varsql.core.common.code.VarsqlAppCode;
 import com.varsql.core.common.constants.LocaleConstants;
 import com.varsql.core.common.util.SecurityUtil;
 import com.varsql.core.common.util.StringUtil;
@@ -148,7 +148,7 @@ public class UserPreferencesServiceImpl extends AbstractService{
 			userMgmtRepository.save(userInfo);
 			resultObject.setItemOne(1);
 		}else{
-			resultObject.setResultCode(VarsqlErrorCode.PASSWORD_NOT_VALID.code());
+			resultObject.setResultCode(VarsqlAppCode.COMM_PASSWORD_NOT_VALID.code());
 		}
 
 		return resultObject;

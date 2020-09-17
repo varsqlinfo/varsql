@@ -23,7 +23,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.varsql.core.common.code.VarsqlErrorCode;
+import com.varsql.core.common.code.VarsqlAppCode;
 import com.varsql.core.common.constants.VarsqlConstants;
 import com.varsql.core.common.type.ResultType;
 import com.varsql.core.common.util.DataExportUtil;
@@ -193,7 +193,7 @@ public class SQLServiceImpl{
 			errorMsg = e.getMessage();
 
 			if(e instanceof VarsqlResultConvertException){
-				result.setResultCode(VarsqlErrorCode.SQL_RESULT_CONVERT.code());
+				result.setResultCode(VarsqlAppCode.EC_SQL_RESULT_CONVERT.code());
 				ssrv= ((VarsqlResultConvertException)e).getSsrv();
 				ssrv.setViewType(SqlDataConstants.VIEWTYPE.GRID.val());
 			}else {
@@ -208,13 +208,13 @@ public class SQLServiceImpl{
 				tmpMsg = (tmpMsg  == null || "".equals(tmpMsg) ?"" :StringUtil.escape(parseInfo.getMessage(), EscapeType.html)+"<br/>");
 
 				if(e instanceof ConnectionFactoryException) {
-					if(((ConnectionFactoryException)e).getErrorCode() ==VarsqlErrorCode.DB_POOL_CLOSE.code()) {
-						result.setResultCode(VarsqlErrorCode.DB_POOL_CLOSE.code());
+					if(((ConnectionFactoryException)e).getErrorCode() ==VarsqlAppCode.EC_DB_POOL_CLOSE.code()) {
+						result.setResultCode(VarsqlAppCode.EC_DB_POOL_CLOSE.code());
 					}else {
-						result.setResultCode(VarsqlErrorCode.DB_POOL_ERROR.code());
+						result.setResultCode(VarsqlAppCode.EC_DB_POOL_ERROR.code());
 					}
 				}else {
-					result.setResultCode(VarsqlErrorCode.SQL.code());
+					result.setResultCode(VarsqlAppCode.EC_SQL.code());
 				}
 
 				result.setMessage(tmpMsg+StringUtil.escape(ssrv.getResultMessage(), EscapeType.html));
