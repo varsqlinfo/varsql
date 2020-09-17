@@ -43,7 +43,7 @@ import com.vartech.common.utils.HttpUtils;
 public class AdminDbMgmtController extends AbstractController{
 
 	/** The Constant logger. */
-	private final static Logger logger = LoggerFactory.getLogger(AdminDbMgmtController.class);
+	private final Logger logger = LoggerFactory.getLogger(AdminDbMgmtController.class);
 
 	@Autowired
 	private AdminServiceImpl adminServiceImpl;

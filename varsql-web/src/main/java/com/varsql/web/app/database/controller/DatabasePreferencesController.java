@@ -39,8 +39,7 @@ import com.vartech.common.app.beans.ResponseResult;
 @RequestMapping("/database/preferences")
 public class DatabasePreferencesController extends AbstractController  {
 
-	/** The Constant logger. */
-	private static final Logger logger = LoggerFactory.getLogger(DatabasePreferencesController.class);
+	private final Logger logger = LoggerFactory.getLogger(DatabasePreferencesController.class);
 
 	@Autowired
 	private PreferencesServiceImpl preferencesServiceImpl;
@@ -141,11 +140,11 @@ public class DatabasePreferencesController extends AbstractController  {
 	@RequestMapping(value="/contextMenuSetting", method = RequestMethod.GET)
 	public ModelAndView contextMenuSetting(PreferencesRequestDTO preferencesInfo, ModelAndView mav) throws Exception {
 		ModelMap model = mav.getModelMap();
-		
+
 		preferencesInfo.setPrefKey(PreferencesConstants.PREFKEY.CONTEXTMENU_SERVICEOBJECT.key());
-		
-		String prefVal = preferencesServiceImpl.selectPreferencesInfo(preferencesInfo); 
-		
+
+		String prefVal = preferencesServiceImpl.selectPreferencesInfo(preferencesInfo);
+
 		model.addAttribute(VarsqlParamConstants.SETTING_INFO, prefVal == null? PreferencesDataFactory.getInstance().getDefaultValue(PreferencesConstants.PREFKEY.CONTEXTMENU_SERVICEOBJECT.key()) :prefVal);
 		return getModelAndView("/contextMenuSetting", VIEW_PAGE.DATABASE_PREFERENCES, model);
 	}

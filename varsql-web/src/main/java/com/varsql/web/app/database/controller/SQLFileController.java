@@ -27,8 +27,7 @@ import com.vartech.common.utils.HttpUtils;
 @Controller
 @RequestMapping("/sql/file")
 public class SQLFileController extends AbstractController  {
-	/** The Constant logger. */
-	private static final Logger logger = LoggerFactory.getLogger(SQLFileController.class);
+	private final Logger logger = LoggerFactory.getLogger(SQLFileController.class);
 
 	@Autowired
 	private SQLFileServiceImpl sqlFileServiceImpl;

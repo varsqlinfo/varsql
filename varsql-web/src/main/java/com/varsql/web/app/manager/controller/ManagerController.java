@@ -37,8 +37,7 @@ import com.vartech.common.utils.DateUtils;
 @RequestMapping("/manager")
 public class ManagerController extends AbstractController{
 
-	/** The Constant logger. */
-	private static final Logger logger = LoggerFactory.getLogger(ManagerController.class);
+	private final Logger logger = LoggerFactory.getLogger(ManagerController.class);
 
 	@Autowired
 	private ManagerCommonServiceImpl dbnUserServiceImpl;

@@ -22,7 +22,7 @@ import org.springframework.stereotype.Component;
  */
 @Component
 public class VarsqlAuthenticationLogoutSuccessHandler implements LogoutSuccessHandler {
-	private static final Logger logger = LoggerFactory.getLogger(VarsqlAuthenticationLogoutSuccessHandler.class);
+	private final Logger logger = LoggerFactory.getLogger(VarsqlAuthenticationLogoutSuccessHandler.class);
 
 	@Override
 	public void onLogoutSuccess(HttpServletRequest request, HttpServletResponse response, Authentication authentication)

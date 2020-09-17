@@ -41,8 +41,7 @@ import com.vartech.common.utils.HttpUtils;
 @RequestMapping("/manager/dbGroup")
 public class DbGroupController extends AbstractController {
 
-	/** The Constant logger. */
-	private static final Logger logger = LoggerFactory.getLogger(DbGroupController.class);
+	private final Logger logger = LoggerFactory.getLogger(DbGroupController.class);
 
 	@Autowired
 	private DbGroupServiceImpl dbGroupServiceImpl;

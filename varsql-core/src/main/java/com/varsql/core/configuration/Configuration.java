@@ -39,7 +39,7 @@ import com.vartech.common.crypto.password.PasswordUtil;
  * @변경이력	:
  */
 public class Configuration extends AbstractConfiguration{
-	private final static Logger logger = LoggerFactory.getLogger(Configuration.class);
+	private final Logger logger = LoggerFactory.getLogger(Configuration.class);
 
 	final String VARSQL_INSTALL_PATH = getInstallRoot();
 	final String CONFIG_FILE= "config/varsqlConfig.properties";

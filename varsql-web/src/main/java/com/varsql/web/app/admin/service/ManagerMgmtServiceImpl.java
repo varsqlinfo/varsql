@@ -38,7 +38,7 @@ import com.vartech.common.app.beans.SearchParameter;
  */
 @Service
 public class ManagerMgmtServiceImpl  extends AbstractService{
-	private static final Logger logger = LoggerFactory.getLogger(ManagerMgmtServiceImpl.class);
+	private final Logger logger = LoggerFactory.getLogger(ManagerMgmtServiceImpl.class);
 
 	@Autowired
 	private UserMgmtRepository userMgmtRepository;

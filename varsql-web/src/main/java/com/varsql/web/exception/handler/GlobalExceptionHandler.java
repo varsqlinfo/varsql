@@ -51,7 +51,7 @@ import com.vartech.common.utils.VartechUtils;
 @ControllerAdvice
 public class GlobalExceptionHandler{
 
-	private static final Logger logger = LoggerFactory.getLogger("appErrorLog");
+	private final Logger logger = LoggerFactory.getLogger("appErrorLog");
 
 	@Autowired
 	private CommonServiceImpl commonServiceImpl;
@@ -326,7 +326,7 @@ public class GlobalExceptionHandler{
 			response.setContentType("application/json;charset=UTF-8");
 			response.setStatus(HttpStatus.OK.value());
 			result.setResultCode(ResultConst.CODE.ERROR.toInt());
-			
+
 			if(!SecurityUtil.isAdmin()) {
 				result.setMessage(result.getResultCode() + " :: " + ex.getClass());
 			}

@@ -27,7 +27,7 @@ public class VarsqlAccessDeniedHandler implements AccessDeniedHandler {
 	private String accessDeniedUrl;
 	private String csrfDeniedUrl;
 
-	private static final Logger logger = LoggerFactory.getLogger(VarsqlAccessDeniedHandler.class);
+	private final Logger logger = LoggerFactory.getLogger(VarsqlAccessDeniedHandler.class);
 
 	public VarsqlAccessDeniedHandler() {
 	}

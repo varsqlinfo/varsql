@@ -38,7 +38,7 @@ import com.vartech.common.utils.HttpUtils;
 @RequestMapping("/user/preferences/sqlFile")
 public class UserPreferencesSqlFileController extends AbstractController{
 
-	private static final Logger logger = LoggerFactory.getLogger(UserPreferencesSqlFileController.class);
+	private final Logger logger = LoggerFactory.getLogger(UserPreferencesSqlFileController.class);
 
 	@Autowired
 	private UserPreferencesSqlFileServiceImpl userPreferencesSqlFileServiceImpl;

@@ -31,8 +31,7 @@ import com.varsql.web.dto.user.PreferencesRequestDTO;
 @RequestMapping("/database/utils")
 public class DatabaseUtilsController extends AbstractController  {
 
-	/** The Constant logger. */
-	private static final Logger logger = LoggerFactory.getLogger(DatabaseUtilsController.class);
+	private final Logger logger = LoggerFactory.getLogger(DatabaseUtilsController.class);
 
 	/**
 	 *

@@ -44,7 +44,7 @@ import com.vartech.common.crypto.EncryptDecryptException;
 @RequestMapping("/join")
 public class JoinController extends AbstractController {
 
-	private static final Logger logger = LoggerFactory.getLogger(JoinController.class);
+	private final Logger logger = LoggerFactory.getLogger(JoinController.class);
 
 	@Autowired
 	private JoinServiceImpl joinServiceImpl;
@@ -83,7 +83,7 @@ public class JoinController extends AbstractController {
 	public @ResponseBody ResponseResult idCheck(@RequestParam(value = "uid" , required = true)  String uid) {
 		return joinServiceImpl.idCheck(uid);
 	}
-	
+
 	@RequestMapping(value = "/emailCheck", method = RequestMethod.POST)
 	public @ResponseBody ResponseResult emailCheck(@RequestParam(value = "uemail" , required = true)  String uemail) {
 		return joinServiceImpl.emailCheck(uemail);

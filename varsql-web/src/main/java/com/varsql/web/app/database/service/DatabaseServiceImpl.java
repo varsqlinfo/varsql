@@ -39,7 +39,7 @@ import com.vartech.common.sort.TreeDataSort;
  */
 @Service
 public class DatabaseServiceImpl{
-	private static final Logger logger = LoggerFactory.getLogger(DatabaseServiceImpl.class);
+	private final Logger logger = LoggerFactory.getLogger(DatabaseServiceImpl.class);
 
 	@Autowired
 	private DBConnHistEntityRepository dbConnHistEntityRepository;

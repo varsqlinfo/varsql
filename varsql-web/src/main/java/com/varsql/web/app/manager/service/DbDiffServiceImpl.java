@@ -35,8 +35,8 @@ import com.vartech.common.constants.ResultConst;
  */
 @Service
 public class DbDiffServiceImpl{
-	
-	private static final Logger logger = LoggerFactory.getLogger(DbDiffServiceImpl.class);
+
+	private final Logger logger = LoggerFactory.getLogger(DbDiffServiceImpl.class);
 
 	@Autowired
 	private DBConnectionEntityRepository  dbConnectionEntityRepository;
@@ -70,7 +70,7 @@ public class DbDiffServiceImpl{
 
 	/**
 	 *
-	 * @param objectType 
+	 * @param objectType
 	 * @Method Name  : objectList
 	 * @Method 설명 : object list
 	 * @작성자   : ytkim

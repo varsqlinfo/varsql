@@ -58,7 +58,7 @@ import com.vartech.common.utils.VartechUtils;
  */
 @Service
 public class AdminServiceImpl extends AbstractService{
-	private static final Logger logger = LoggerFactory.getLogger(AdminServiceImpl.class);
+	private final Logger logger = LoggerFactory.getLogger(AdminServiceImpl.class);
 
 	@Autowired
 	private DBTypeEntityRepository dbTypeModelRepository;

@@ -70,7 +70,7 @@ import com.vartech.common.utils.VartechUtils;
  */
 @Service
 public class SQLServiceImpl{
-	private static final Logger logger = LoggerFactory.getLogger(SQLServiceImpl.class);
+	private final Logger logger = LoggerFactory.getLogger(SQLServiceImpl.class);
 
 	@Autowired
 	private SqlHistoryEntityRepository sqlHistoryEntityRepository;

@@ -41,8 +41,7 @@ import com.vartech.common.utils.HttpUtils;
 @RequestMapping("/manager/user")
 public class UserMgmtController extends AbstractController {
 
-	/** The Constant logger. */
-	private static final Logger logger = LoggerFactory.getLogger(UserMgmtController.class);
+	private final Logger logger = LoggerFactory.getLogger(UserMgmtController.class);
 
 	@Autowired
 	private UserMgmtServiceImpl userMgmtServiceImpl;
@@ -97,7 +96,7 @@ public class UserMgmtController extends AbstractController {
 	 * @method  : initPassword
 	 * @desc : 패스워드 초기화
 	 * @author   : ytkim
-	 * @date   : 2020. 4. 30. 
+	 * @date   : 2020. 4. 30.
 	 * @param viewid
 	 * @return
 	 * @throws Exception
@@ -111,7 +110,7 @@ public class UserMgmtController extends AbstractController {
 	 * @method  : userDetail
 	 * @desc : 사용자 상세 보기.
 	 * @author   : ytkim
-	 * @date   : 2020. 4. 30. 
+	 * @date   : 2020. 4. 30.
 	 * @param viewid
 	 * @param req
 	 * @return
@@ -136,7 +135,7 @@ public class UserMgmtController extends AbstractController {
 	 * @throws Exception
 	 */
 	@RequestMapping(value = "/dbBlockInfo", method=RequestMethod.POST)
-	public @ResponseBody ResponseResult removeAuth(@RequestParam(value = "viewid", required = true )  String viewid 
+	public @ResponseBody ResponseResult removeAuth(@RequestParam(value = "viewid", required = true )  String viewid
 			,@RequestParam(value = "vconnid", required = true )  String vconnid
 			,@RequestParam(value = "mode", required = true )  String mode
 			, HttpServletRequest req) throws Exception {

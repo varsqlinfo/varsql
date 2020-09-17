@@ -38,7 +38,7 @@ import com.vartech.common.app.beans.SearchParameter;
  */
 @Service
 public class UserPreferencesSqlFileServiceImpl extends AbstractService{
-	private static final Logger logger = LoggerFactory.getLogger(UserPreferencesSqlFileServiceImpl.class);
+	private final Logger logger = LoggerFactory.getLogger(UserPreferencesSqlFileServiceImpl.class);
 
 	@Autowired
 	private SqlFileEntityRepository sqlFileEntityRepository;

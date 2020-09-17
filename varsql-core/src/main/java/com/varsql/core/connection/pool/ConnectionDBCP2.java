@@ -36,7 +36,7 @@ public class ConnectionDBCP2 extends ConnectionPoolAbstract{
 
 	protected final String DBCP_JDBC_PREFIX= "jdbc:apache:commons:dbcp:";
 
-	private static Logger logger = LoggerFactory.getLogger(ConnectionDBCP2.class);
+	private final Logger logger = LoggerFactory.getLogger(ConnectionDBCP2.class);
 
 	PoolingDriver driver;
 

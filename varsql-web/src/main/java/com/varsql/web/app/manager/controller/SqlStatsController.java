@@ -38,8 +38,7 @@ import com.vartech.common.utils.HttpUtils;
 @RequestMapping("/manager/stats")
 public class SqlStatsController extends AbstractController {
 
-	/** The Constant logger. */
-	private static final Logger logger = LoggerFactory.getLogger(SqlStatsController.class);
+	private final Logger logger = LoggerFactory.getLogger(SqlStatsController.class);
 
 	@Autowired
 	private SqlStatsServiceImpl sqlStatsServiceImpl;
@@ -62,7 +61,7 @@ public class SqlStatsController extends AbstractController {
 			,@RequestParam(value = VarsqlParamConstants.SEARCH_START_DATE, required = true, defaultValue = "" )  String s_date
 			,@RequestParam(value = VarsqlParamConstants.SEARCH_END_DATE, required = true, defaultValue = "" )  String e_date
 			) throws Exception {
-		
+
 		return sqlStatsServiceImpl.dbSqlDateStats(vconnid, s_date, e_date);
 	}
 

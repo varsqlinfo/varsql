@@ -24,7 +24,7 @@ import com.vartech.common.utils.HttpUtils;
 *-----------------------------------------------------------------------------
 * @PROJECT	: varsql
 * @NAME		: PluginController.java
-* @DESC		: 플로그인  controller 
+* @DESC		: 플로그인  controller
 * @AUTHOR	: ytkim
 *-----------------------------------------------------------------------------
   DATE			AUTHOR			DESCRIPTION
@@ -37,18 +37,17 @@ import com.vartech.common.utils.HttpUtils;
 @RequestMapping("/plugin")
 public class PluginController extends AbstractController{
 
-	/** The Constant logger. */
-	private static final Logger logger = LoggerFactory.getLogger(PluginController.class);
-	
+	private final Logger logger = LoggerFactory.getLogger(PluginController.class);
+
 	@Autowired
 	private PluginServiceImpl pluginServiceImpl;
-	
+
 	/**
-	 * 
+	 *
 	 * @Method Name  : glossarySearch
 	 * @Method 설명 : 용어 검색.
 	 * @작성자   : ytkim
-	 * @작성일   : 2018. 7. 24. 
+	 * @작성일   : 2018. 7. 24.
 	 * @변경이력  :
 	 * @param req
 	 * @return
@@ -57,16 +56,16 @@ public class PluginController extends AbstractController{
 	@RequestMapping(value = "/glossary/search", method = RequestMethod.POST)
 	public @ResponseBody ResponseResult glossarySearch(HttpServletRequest req) throws Exception {
 		SearchParameter param = HttpUtils.getSearchParameter(req);
-		
+
 		return pluginServiceImpl.glossarySearch(param);
 	}
-	
+
 	/**
-	 * 
+	 *
 	 * @Method Name  : historySearch
-	 * @Method 설명 : sql history search. 
+	 * @Method 설명 : sql history search.
 	 * @작성자   : ytkim
-	 * @작성일   : 2018. 7. 26. 
+	 * @작성일   : 2018. 7. 26.
 	 * @변경이력  :
 	 * @param req
 	 * @return
@@ -75,10 +74,10 @@ public class PluginController extends AbstractController{
 	@RequestMapping(value = "/history/search", method = RequestMethod.POST)
 	public @ResponseBody ResponseResult historySearch(HttpServletRequest req) throws Exception {
 		SearchParameter param = HttpUtils.getSearchParameter(req);
-		
+
 		param.addCustomParam(VarsqlParamConstants.CONN_UUID, SecurityUtil.getVconnid(String.valueOf(param.getCustomParam().get(VarsqlParamConstants.CONN_UUID))));
 		param.addCustomParam(VarsqlParamConstants.UID, SecurityUtil.userViewId());
-		
+
 		return pluginServiceImpl.historySearch(param);
 	}
 }

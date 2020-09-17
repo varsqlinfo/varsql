@@ -19,11 +19,11 @@ import com.vartech.common.utils.HttpUtils;
 
 
 /**
- * 
+ *
 *-----------------------------------------------------------------------------
 * @PROJECT	: varsql
 * @NAME		: ErrorLogController.java
-* @DESC		: error log view controller 
+* @DESC		: error log view controller
 * @AUTHOR	: ytkim
 *-----------------------------------------------------------------------------
   DATE			AUTHOR			DESCRIPTION
@@ -36,13 +36,12 @@ import com.vartech.common.utils.HttpUtils;
 @RequestMapping("/admin/errorlogMgmt")
 public class ErrorLogController extends AbstractController{
 
-	/** The Constant logger. */
-	private final static Logger logger = LoggerFactory.getLogger(ErrorLogController.class);
-	
+	private final Logger logger = LoggerFactory.getLogger(ErrorLogController.class);
+
 	@Autowired
-	private ErrorLogServiceImpl errorLogServiceImpl; 
-	
-	
+	private ErrorLogServiceImpl errorLogServiceImpl;
+
+
 	@RequestMapping(value="/list", method = RequestMethod.POST)
 	public @ResponseBody ResponseResult managerlist(HttpServletRequest req) throws Exception {
 		SearchParameter searchParameter = HttpUtils.getSearchParameter(req);

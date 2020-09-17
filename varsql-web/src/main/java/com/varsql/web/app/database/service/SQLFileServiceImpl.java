@@ -30,7 +30,7 @@ import com.vartech.common.app.beans.ResponseResult;
  */
 @Service
 public class SQLFileServiceImpl{
-	private static final Logger logger = LoggerFactory.getLogger(SQLFileServiceImpl.class);
+	private final Logger logger = LoggerFactory.getLogger(SQLFileServiceImpl.class);
 
 	@Autowired
 	private SqlFileEntityRepository sqlFileEntityRepository;

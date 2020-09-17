@@ -37,8 +37,7 @@ import com.vartech.common.utils.HttpUtils;
 @RequestMapping("/admin/managerMgmt")
 public class ManagerMgmtController extends AbstractController{
 
-	/** The Constant logger. */
-	private final static Logger logger = LoggerFactory.getLogger(ManagerMgmtController.class);
+	private final Logger logger = LoggerFactory.getLogger(ManagerMgmtController.class);
 
 	@Autowired
 	private ManagerMgmtServiceImpl managerMgmtServiceImpl;

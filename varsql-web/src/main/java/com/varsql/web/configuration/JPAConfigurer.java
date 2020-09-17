@@ -63,7 +63,7 @@ import com.varsql.web.constants.ResourceConfigConstants;
 })
 public class JPAConfigurer {
 
-	private static final Logger logger = LoggerFactory.getLogger(JPAConfigurer.class);
+	private final Logger logger = LoggerFactory.getLogger(JPAConfigurer.class);
 
     @Autowired
     private Environment env;

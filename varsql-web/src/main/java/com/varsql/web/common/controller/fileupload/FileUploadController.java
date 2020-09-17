@@ -49,7 +49,7 @@ import com.vartech.common.utils.VartechUtils;
 public class FileUploadController extends AbstractController {
 
 	/** The Constant logger. */
-	private static final Logger logger = LoggerFactory.getLogger(FileUploadController.class);
+	private final Logger logger = LoggerFactory.getLogger(FileUploadController.class);
 
 	String fileUploadPath = Configuration.getInstance().getFileUploadPath();
 

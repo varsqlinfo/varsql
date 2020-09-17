@@ -19,27 +19,26 @@ import com.vartech.common.app.beans.ResponseResult;
 import com.vartech.common.utils.HttpUtils;
 
 /**
- * 
+ *
  * @FileName  : SQLController.java
  * @프로그램 설명 :  sql 관련 공통으로 처리할 controller
- * @Date      : 2015. 6. 22. 
+ * @Date      : 2015. 6. 22.
  * @작성자      : ytkim
  * @변경이력 :
  */
 @Controller
 @RequestMapping("/sql/base")
 public class SQLController extends AbstractController  {
-	/** The Constant logger. */
-	private static final Logger logger = LoggerFactory.getLogger(SQLController.class);
-	
+	private final Logger logger = LoggerFactory.getLogger(SQLController.class);
+
 	@Autowired
 	private SQLServiceImpl sQLServiceImpl;
-	
+
 	/**
-	 * 
+	 *
 	 * @Method Name  : sqlData
-	 * @Method 설명 : 쿼리 실행시 처리. 
-	 * @작성일   : 2015. 6. 22. 
+	 * @Method 설명 : 쿼리 실행시 처리.
+	 * @작성일   : 2015. 6. 22.
 	 * @작성자   : ytkim
 	 * @변경이력  :
 	 * @throws Exception
@@ -48,12 +47,12 @@ public class SQLController extends AbstractController  {
 	public @ResponseBody ResponseResult sqlData(SqlExecuteDTO sqlExecuteInfo, HttpServletRequest req) throws Exception {
 		return sQLServiceImpl.sqlData(sqlExecuteInfo, req);
 	}
-	
+
 	/**
-	 * 
+	 *
 	 * @Method Name  : sqlFormat
-	 * @Method 설명 : 쿼리 포켓 
-	 * @작성일   : 2015. 6. 22. 
+	 * @Method 설명 : 쿼리 포켓
+	 * @작성일   : 2015. 6. 22.
 	 * @작성자   : ytkim
 	 * @변경이력  :
 	 * @throws Exception
@@ -63,12 +62,12 @@ public class SQLController extends AbstractController  {
 		sqlExecuteInfo.addCustom("formatType", HttpUtils.getString(req, "formatType"));
 		return sQLServiceImpl.sqlFormat(sqlExecuteInfo);
 	}
-	
+
 	/**
-	 * 
+	 *
 	 * @Method Name  : dataExport
 	 * @Method 설명 : data export
-	 * @작성일   : 2015. 6. 22. 
+	 * @작성일   : 2015. 6. 22.
 	 * @작성자   : ytkim
 	 * @변경이력  :
 	 * @param vconnid
@@ -87,11 +86,11 @@ public class SQLController extends AbstractController  {
 	}
 
 	/**
-	 * 
+	 *
 	 * @Method Name  : gridDownload
 	 * @Method 설명 : grid data download
 	 * @작성자   : ytkim
-	 * @작성일   : 2018. 10. 12. 
+	 * @작성일   : 2018. 10. 12.
 	 * @변경이력  :
 	 * @param sqlParamInfo
 	 * @param req
@@ -102,5 +101,5 @@ public class SQLController extends AbstractController  {
 	public void gridDownload(SqlGridDownloadInfo sqlGridDownloadInfo, HttpServletRequest req ,HttpServletResponse response) throws Exception {
 		sQLServiceImpl.gridDownload(sqlGridDownloadInfo, response);
 	}
-	
+
 }

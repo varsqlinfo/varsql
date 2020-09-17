@@ -40,8 +40,7 @@ import com.vartech.common.utils.HttpUtils;
 @RequestMapping("/database/tools/export")
 public class ExportController extends AbstractController  {
 
-	/** The Constant logger. */
-	private static final Logger logger = LoggerFactory.getLogger(ExportController.class);
+	private final Logger logger = LoggerFactory.getLogger(ExportController.class);
 
 	@Autowired
 	private ExportServiceImpl exportServiceImpl;

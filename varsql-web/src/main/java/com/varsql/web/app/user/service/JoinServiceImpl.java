@@ -23,7 +23,7 @@ import com.vartech.common.utils.VartechUtils;
  */
 @Service
 public class JoinServiceImpl{
-	private static final Logger logger = LoggerFactory.getLogger(JoinServiceImpl.class);
+	private final Logger logger = LoggerFactory.getLogger(JoinServiceImpl.class);
 
 	@Autowired
 	private UserMgmtRepository userMgmtRepository;

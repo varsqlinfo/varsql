@@ -39,7 +39,7 @@ import com.vartech.common.utils.HttpUtils;
 public class AdminController extends AbstractController{
 
 	/** The Constant logger. */
-	private final static Logger logger = LoggerFactory.getLogger(AdminController.class);
+	private final Logger logger = LoggerFactory.getLogger(AdminController.class);
 
 	@Autowired
 	private AdminServiceImpl adminServiceImpl;

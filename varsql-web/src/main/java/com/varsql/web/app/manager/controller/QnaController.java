@@ -41,8 +41,7 @@ import com.vartech.common.utils.HttpUtils;
 @RequestMapping("/manager")
 public class QnaController extends AbstractController {
 
-	/** The Constant logger. */
-	private static final Logger logger = LoggerFactory.getLogger(QnaController.class);
+	private final Logger logger = LoggerFactory.getLogger(QnaController.class);
 
 	@Autowired
 	private QnaServiceImpl qnaServiceImpl;

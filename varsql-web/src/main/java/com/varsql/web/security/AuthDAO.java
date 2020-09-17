@@ -49,7 +49,7 @@ import com.vartech.common.utils.VartechUtils;
 @Service(value = "authDao")
 public final class AuthDAO {
 
-	private static final Logger logger = LoggerFactory.getLogger(AuthDAO.class);
+	private final Logger logger = LoggerFactory.getLogger(AuthDAO.class);
 
 	@Autowired
 	private UserRepository userRepository;// = (UserRepository)BeanUtils.getBean("userRepository");
@@ -140,11 +140,11 @@ public final class AuthDAO {
 			throw new UsernameNotFoundException(new StringBuilder().append("Wrong username or password :").append(username).append(" ").append(e.getMessage()).toString());
 		}
 	}
-	
+
 	/**
 	 *
 	 * @Method Name  : getUserDataBaseInfo
-	 * @Method 설명 : 
+	 * @Method 설명 :
 	 * @작성일   : 2015. 6. 22.
 	 * @작성자   : ytkim
 	 * @변경이력  :
@@ -156,8 +156,8 @@ public final class AuthDAO {
 		PreparedStatement pstmt= null;
 		ResultSet rs= null;
 		try {
-			
-			User user = SecurityUtil.loginInfo(); 
+
+			User user = SecurityUtil.loginInfo();
 			StringBuffer query = new StringBuffer();
 
 		  	String dbColumnQuery = "select VCONNID, VTYPE, VNAME, VDBSCHEMA, VDBVERSION, BASETABLE_YN, LAZYLOAD_YN,SCHEMA_VIEW_YN, MAX_SELECT_COUNT from VTCONNECTION a where USE_YN ='Y' and DEL_YN = 'N' AND ";
@@ -266,5 +266,5 @@ public final class AuthDAO {
 
 	}
 
-	
+
 }

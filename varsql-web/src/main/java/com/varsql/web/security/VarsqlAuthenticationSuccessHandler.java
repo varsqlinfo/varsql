@@ -5,7 +5,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-import javax.servlet.RequestDispatcher;
 import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -28,7 +27,6 @@ import com.varsql.core.auth.User;
 import com.varsql.core.common.constants.LocaleConstants;
 import com.varsql.core.common.util.CommUtil;
 import com.varsql.core.common.util.SecurityUtil;
-import com.varsql.core.common.util.StringUtil;
 import com.varsql.web.util.DatabaseUtils;
 import com.varsql.web.util.VarsqlUtils;
 
@@ -42,7 +40,7 @@ import com.varsql.web.util.VarsqlUtils;
  */
 @Component
 public class VarsqlAuthenticationSuccessHandler extends SimpleUrlAuthenticationSuccessHandler implements AuthenticationSuccessHandler {
-	private static final Logger logger = LoggerFactory.getLogger(VarsqlAuthenticationSuccessHandler.class);
+	private final Logger logger = LoggerFactory.getLogger(VarsqlAuthenticationSuccessHandler.class);
 
 	private RedirectStrategy redirectStrategy = new DefaultRedirectStrategy();
 

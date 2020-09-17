@@ -43,8 +43,7 @@ import com.vartech.common.utils.HttpUtils;
 @RequestMapping("/manager/glossary")
 public class GlossaryController extends AbstractController {
 
-	/** The Constant logger. */
-	private static final Logger logger = LoggerFactory.getLogger(GlossaryController.class);
+	private final Logger logger = LoggerFactory.getLogger(GlossaryController.class);
 
 	@Autowired
 	private GlossaryServiceImpl glossaryServiceImpl;

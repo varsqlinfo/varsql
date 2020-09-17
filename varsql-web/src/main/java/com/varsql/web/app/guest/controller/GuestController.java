@@ -40,7 +40,7 @@ import com.vartech.common.utils.HttpUtils;
 @RequestMapping("/guest")
 public class GuestController extends AbstractController  {
 
-	private static final Logger logger = LoggerFactory.getLogger(GuestController.class);
+	private final Logger logger = LoggerFactory.getLogger(GuestController.class);
 
 	@Autowired
 	private UserPreferencesServiceImpl userPreferencesServiceImpl;
@@ -54,7 +54,7 @@ public class GuestController extends AbstractController  {
 	 * @method  : qnalist
 	 * @desc : qna list
 	 * @author   : ytkim
-	 * @date   : 2020. 4. 27. 
+	 * @date   : 2020. 4. 27.
 	 * @param req
 	 * @return
 	 * @throws Exception
@@ -68,7 +68,7 @@ public class GuestController extends AbstractController  {
 	 * @method  : qna
 	 * @desc : qna insert
 	 * @author   : ytkim
-	 * @date   : 2020. 4. 27. 
+	 * @date   : 2020. 4. 27.
 	 * @param qnaInfo
 	 * @param result
 	 * @param req
@@ -97,7 +97,7 @@ public class GuestController extends AbstractController  {
 	 * @method  : qnaDelete
 	 * @desc : qna delete
 	 * @author   : ytkim
-	 * @date   : 2020. 4. 27. 
+	 * @date   : 2020. 4. 27.
 	 * @param qnaid
 	 * @param req
 	 * @return
@@ -112,7 +112,7 @@ public class GuestController extends AbstractController  {
 	 * @method  : qnaUpdate
 	 * @desc : qna update
 	 * @author   : ytkim
-	 * @date   : 2020. 4. 27. 
+	 * @date   : 2020. 4. 27.
 	 * @param qnaInfo
 	 * @param result
 	 * @param req

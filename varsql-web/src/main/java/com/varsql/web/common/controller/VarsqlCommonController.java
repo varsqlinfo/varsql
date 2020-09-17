@@ -33,8 +33,7 @@ import com.vartech.common.constants.ResultConst;
 @Controller
 public class VarsqlCommonController extends AbstractController {
 
-	/** The Constant logger. */
-	private final static Logger logger = LoggerFactory.getLogger(VarsqlCommonController.class);
+	private final Logger logger = LoggerFactory.getLogger(VarsqlCommonController.class);
 
 	@RequestMapping(value={"","/"}, method= RequestMethod.GET)
 	public ModelAndView welcome(HttpServletRequest req, HttpServletResponse res,

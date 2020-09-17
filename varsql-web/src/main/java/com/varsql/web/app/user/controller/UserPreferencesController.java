@@ -52,7 +52,7 @@ import com.vartech.common.utils.HttpUtils;
 @RequestMapping("/user/preferences")
 public class UserPreferencesController extends AbstractController{
 
-	private static final Logger logger = LoggerFactory.getLogger(UserPreferencesController.class);
+	private final Logger logger = LoggerFactory.getLogger(UserPreferencesController.class);
 
 	@Autowired
 	private UserPreferencesServiceImpl userPreferencesServiceImpl;

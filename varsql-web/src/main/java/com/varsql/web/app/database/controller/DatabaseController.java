@@ -45,8 +45,7 @@ import com.vartech.common.utils.HttpUtils;
 @RequestMapping("/database")
 public class DatabaseController extends AbstractController {
 
-	/** The Constant logger. */
-	private static final Logger logger = LoggerFactory.getLogger(DatabaseController.class);
+	private final Logger logger = LoggerFactory.getLogger(DatabaseController.class);
 
 	@Autowired
 	private DatabaseServiceImpl databaseServiceImpl;
@@ -65,7 +64,7 @@ public class DatabaseController extends AbstractController {
 		preferencesInfo.setPrefKey(PreferencesConstants.PREFKEY.MAIN_SETTING.key());
 
 		databaseServiceImpl.insertDbConnectionHistory(preferencesInfo); // 접속 로그.
-		
+
 		BeanUtilsBean.getInstance().copyProperties(new PreferencesRequestDTO(), preferencesInfo);
 
 		model.addAttribute(VarsqlParamConstants.DATABASE_SCREEN_SETTING, preferencesServiceImpl.selectPreferencesInfo(preferencesInfo, true));

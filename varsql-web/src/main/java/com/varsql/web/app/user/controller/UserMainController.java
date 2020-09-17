@@ -58,8 +58,7 @@ import com.vartech.common.utils.VartechUtils;
 @RequestMapping("/user")
 public class UserMainController extends AbstractController{
 
-	/** The Constant logger. */
-	private static final Logger logger = LoggerFactory.getLogger(UserMainController.class);
+	private final Logger logger = LoggerFactory.getLogger(UserMainController.class);
 
 	@Autowired
 	private UserMainServiceImpl userMainServiceImpl;

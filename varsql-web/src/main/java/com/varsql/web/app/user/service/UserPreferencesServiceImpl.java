@@ -46,7 +46,7 @@ import com.vartech.common.crypto.EncryptDecryptException;
 
 @Service
 public class UserPreferencesServiceImpl extends AbstractService{
-	private static final Logger logger = LoggerFactory.getLogger(UserPreferencesServiceImpl.class);
+	private final Logger logger = LoggerFactory.getLogger(UserPreferencesServiceImpl.class);
 
 	@Autowired
 	private QnAEntityRepository qnaEntityRepository;

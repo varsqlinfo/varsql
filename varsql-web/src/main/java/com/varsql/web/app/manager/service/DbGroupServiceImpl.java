@@ -44,7 +44,7 @@ import com.vartech.common.app.beans.SearchParameter;
  */
 @Service
 public class DbGroupServiceImpl extends AbstractService{
-	private static final Logger logger = LoggerFactory.getLogger(DbGroupServiceImpl.class);
+	private final Logger logger = LoggerFactory.getLogger(DbGroupServiceImpl.class);
 
 	@Autowired
 	private DBGroupEntityRepository dbGroupEntityRepository;

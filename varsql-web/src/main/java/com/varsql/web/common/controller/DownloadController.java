@@ -38,7 +38,7 @@ import com.vartech.common.utils.VartechReflectionUtils;
 public class DownloadController extends AbstractController {
 
 	/** The Constant logger. */
-	private static final Logger logger = LoggerFactory.getLogger(DownloadController.class);
+	private final Logger logger = LoggerFactory.getLogger(DownloadController.class);
 
 
 	@RequestMapping(value="/download", method = RequestMethod.POST)

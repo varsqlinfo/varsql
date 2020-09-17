@@ -23,7 +23,7 @@ import com.varsql.core.common.util.SecurityUtil;
  */
 @Component
 public class VarsqlAuthenticationLogoutHandler implements LogoutHandler {
-	private static final Logger logger = LoggerFactory.getLogger(VarsqlAuthenticationLogoutSuccessHandler.class);
+	private final Logger logger = LoggerFactory.getLogger(VarsqlAuthenticationLogoutSuccessHandler.class);
 
 	@Autowired
 	private AuthDAO authDao;

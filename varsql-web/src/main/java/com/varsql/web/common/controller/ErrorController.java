@@ -35,7 +35,7 @@ import com.vartech.common.app.beans.ResponseResult;
 public class ErrorController extends AbstractController {
 
 	/** The Constant logger. */
-	private static final Logger logger = LoggerFactory.getLogger(ErrorController.class);
+	private final Logger logger = LoggerFactory.getLogger(ErrorController.class);
 
 	@RequestMapping(value = {"", "/"}, method ={RequestMethod.GET,RequestMethod.POST})
 	public ModelAndView errorMain(HttpServletRequest request, HttpServletResponse response) throws Exception {

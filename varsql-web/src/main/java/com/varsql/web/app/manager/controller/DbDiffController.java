@@ -34,8 +34,7 @@ import com.vartech.common.app.beans.ResponseResult;
 @RequestMapping("/manager/diff")
 public class DbDiffController extends AbstractController {
 
-	/** The Constant logger. */
-	private static final Logger logger = LoggerFactory.getLogger(DbDiffController.class);
+	private final Logger logger = LoggerFactory.getLogger(DbDiffController.class);
 
 	@Autowired
 	private DbDiffServiceImpl dbDiffServiceImpl;

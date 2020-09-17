@@ -22,7 +22,7 @@ import com.vartech.common.utils.VartechReflectionUtils;
  * @변경이력 :
  */
 public class DBPasswordCryptionFactory {
-	private final static Logger logger = LoggerFactory.getLogger(DBPasswordCryptionFactory.class);
+	private final Logger logger = LoggerFactory.getLogger(DBPasswordCryptionFactory.class);
 
 	private AbstractCrypto abstractCrypto;
 
