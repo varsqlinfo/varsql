@@ -25,7 +25,6 @@ import org.springframework.stereotype.Service;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.varsql.core.common.code.VarsqlAppCode;
 import com.varsql.core.common.constants.VarsqlConstants;
-import com.varsql.core.common.type.ResultType;
 import com.varsql.core.common.util.DataExportUtil;
 import com.varsql.core.common.util.SecurityUtil;
 import com.varsql.core.connection.ConnectionFactory;
@@ -152,7 +151,7 @@ public class SQLServiceImpl{
 		sqlLogInfo.setSDd(Integer.valueOf(mmddHH[1]));
 		sqlLogInfo.setSHh(Integer.valueOf(mmddHH[2]));
 
-		sqlLogInfo.setUsrIp(VarsqlUtils.getClientIP(req));
+		sqlLogInfo.setUsrIp(VarsqlUtils.getClientIp(req));
 
 		SqlSource tmpSqlSource =null;
 		int sqldx =0,sqlSize = sqlList.size();
@@ -334,11 +333,11 @@ public class SQLServiceImpl{
 
 			}
 
-			ssrv.setResultType(ResultType.SUCCESS.name());
+			ssrv.setResultType(SqlDataConstants.RESULT_TYPE.SUCCESS.val());
 
 	    }catch(SQLException e){
 	    	ssrv.setViewType(SqlDataConstants.VIEWTYPE.MSG.val());
-	    	ssrv.setResultType(ResultType.FAIL.name());
+	    	ssrv.setResultType(SqlDataConstants.RESULT_TYPE.FAIL.val());
 	    	ssrv.setResultMessage(String.format("error code :%s ;\nsql state : %s ;\nmessage : %s",e.getErrorCode() ,e.getSQLState() , e.getMessage()));
 	    	logger.error(" sqlData : {}", tmpSqlSource.getQuery() ,e);
 	    	throw new SQLException(ssrv.getResultMessage() , e);

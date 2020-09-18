@@ -27,6 +27,7 @@ public enum VarsqlAppCode {
 	,COMM_FILE_EMPTY(50000) // file upload empty
 	,COMM_PASSWORD_NOT_VALID(50001) // 유효 하지 않은 비밀번호
 
+
 	//db error 80000 ~90000
 	,EC_DB_POOL_ERROR(80000) // db pool error
 	,EC_DB_POOL_CLOSE(80001);

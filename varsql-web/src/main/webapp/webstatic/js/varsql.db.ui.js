@@ -3568,9 +3568,9 @@ _ui.SQL = {
 
 		if(mode=='query'){
 			if(_self.getSqlEditorObj() ===false){
-				return ; 
+				return ;
 			}
-			
+
 			params =VARSQL.util.objectMerge ({},_g_options.param,{
 				'sqlCont' :_self.getSqlEditorObj().getValue()
 				,'sqlId' : $('#sqlFileId').val()
@@ -4418,10 +4418,10 @@ _ui.sqlDataArea =  {
 				item = resData[i];
 
 				tmpMsg= item.resultMessage;
-				if(item.resultType=='FAIL' || item.viewType=='msg'){
+				if(item.resultType=='fail' || item.viewType=='msg'){
 					msgViewFlag = true;
 
-					if(item.resultType=='FAIL'){
+					if(item.resultType=='fail'){
     					resultClass = 'error';
 					}
 				}

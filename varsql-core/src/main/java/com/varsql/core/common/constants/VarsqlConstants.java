@@ -1,8 +1,8 @@
 package com.varsql.core.common.constants;
 
-import com.varsql.core.configuration.Configuration;
+import java.nio.charset.Charset;
 
-import lombok.val;
+import com.varsql.core.configuration.Configuration;
 
 /**
  * -----------------------------------------------------------------------------
@@ -27,20 +27,20 @@ public interface VarsqlConstants {
 
 	// default charset
 	final String CHAR_SET = Configuration.getInstance().getCharset();
-	
-	// sql 관련 상수. 
+
+	// sql 관련 상수.
 	enum SQL{
 		PARAM("?");
-		
-		private String code; 
-		
+
+		private String code;
+
 		SQL(String code) {
-			this.code  = code; 
+			this.code  = code;
 		}
-		
+
 		public String val() {
 			return this.code;
 		}
-		
+
 	}
 }

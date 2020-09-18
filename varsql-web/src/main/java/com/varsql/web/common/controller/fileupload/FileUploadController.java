@@ -69,7 +69,7 @@ public class FileUploadController extends AbstractController {
 			,@RequestParam(value = "param", required = true, defaultValue = "{}") String jsonParam) throws IOException {
 		logger.debug("Single file upload!");
 
-		ParamMap param = VarsqlUtils.stringToObject(jsonParam);
+		ParamMap param = VartechUtils.jsonStringToObject(jsonParam);
 
 		ResponseResult result = new ResponseResult();
 

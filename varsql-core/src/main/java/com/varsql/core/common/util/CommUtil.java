@@ -37,6 +37,8 @@ public final class CommUtil {
 
 	    HOSTNAME = hostName;
 	}
+
+	private CommUtil() {}
 	/**
 	 *
 	 * @param str
@@ -225,8 +227,5 @@ public final class CommUtil {
 		}
 
 		return req.getRemoteAddr();
-
 	}
-
-
 }

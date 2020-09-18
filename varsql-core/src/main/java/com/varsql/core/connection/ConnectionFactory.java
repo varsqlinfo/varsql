@@ -32,7 +32,7 @@ import com.varsql.core.sql.util.SqlUtils;
  */
 public final class ConnectionFactory implements ConnectionContext{
 
-	private final static Logger logger = LoggerFactory.getLogger(ConnectionFactory.class);
+	private final Logger logger = LoggerFactory.getLogger(ConnectionFactory.class);
 
 	private PoolType connectionPoolType = PoolType.DBCP2;
 

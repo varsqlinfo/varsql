@@ -17,6 +17,7 @@ import org.springframework.core.io.support.ResourcePatternResolver;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.varsql.core.common.constants.VarsqlConstants;
+import com.varsql.core.common.util.ResourceUtils;
 import com.vartech.common.utils.VartechUtils;
 
 
@@ -70,18 +71,14 @@ public class PreferencesDataFactory{
 	private void initConfig() throws IOException {
 		logger.debug("default preferences template file path : {} ", TEMPLATE_PACKAGE);
 
-		ClassLoader cl = Thread.currentThread().getContextClassLoader();
-		ResourcePatternResolver resolver = new PathMatchingResourcePatternResolver(cl);
-		Resource[] resources = resolver.getResources(TEMPLATE_PACKAGE) ;
+		Resource[] resources = ResourceUtils.getPackageResources(TEMPLATE_PACKAGE);
 
 		for (Resource resource: resources){
 
-			String xml = IOUtils.toString(resource.getInputStream(), Charset.forName(VarsqlConstants.CHAR_SET));
-
+			String xml = ResourceUtils.getResourceString(resource);
 			JsonNode node = VartechUtils.xmlToJsonNode(xml);
-
 			if(node.get(DEFAULT_KEY_NAME) == null) {
-				logger.debug("key empty resource name : {} , path : {} ",resource.getFilename() ,resource.getFile().getPath());
+				logger.debug("key empty resource name : {} , path : {} , xml : {}",resource.getFilename() ,resource.getFile().getPath() , xml);
 				continue;
 			}
 
