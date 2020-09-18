@@ -706,7 +706,7 @@ _ui.preferences= {
 			conuid : _g_options.param.conuid
 			,prefKey : 'main.database.setting'
 			,prefVal : JSON.stringify(VARSQL.util.objectMerge(_g_options.screenSetting, prefInfo))
-		});
+		}, callback);
 	}
 }
 
