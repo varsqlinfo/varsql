@@ -1,43 +1,40 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE var-ddl SYSTEM  "ddlTemplate.dtd">
+
 <var-ddl>
 	<!-- 테이블 생성-->
-	<ddl id="tableScript"><![CDATA[
+	<tableScript><![CDATA[
 
-	]]></ddl>
+	]]></tableScript>
 
 	<!-- view 생성-->
-	<ddl id="viewScript"><![CDATA[
+	<viewScript><![CDATA[
 
-	]]></ddl>
-
-	<!-- procedure 생성-->
-	<ddl id="procedureScript"><![CDATA[
-
-	]]></ddl>
+	]]></viewScript>
 
 	<!-- function 생성-->
-	<ddl id="functionScript"><![CDATA[
+	<functionScript><![CDATA[
 
-	]]></ddl>
+	]]></functionScript>
 
-	<!-- package 생성-->
-	<ddl id="packageScript"><![CDATA[
+	<!-- procedure 생성-->
+	<procedureScript><![CDATA[
 
-	]]></ddl>
+	]]></procedureScript>
 
 	<!-- trigger 생성-->
-	<ddl id="triggerScript"><![CDATA[
+	<triggerScript><![CDATA[
 		/* DROP TRIGGER ; */
 		CREATE OR REPLACE
-	]]></ddl>
+	]]></triggerScript>
 
 	<!-- index 생성-->
-	<ddl id="indexScript"><![CDATA[
+	<indexScript><![CDATA[
 
-	]]></ddl>
+	]]></indexScript>
 
 	<!-- sequence 생성-->
-	<ddl id="sequenceScript"><![CDATA[
+	<sequenceScript><![CDATA[
 {{#equals true ddlOption.addDropClause}}/* DROP SEQUENCE {{OBJECT_NAME}}; */
 {{/equals}}
 CREATE SEQUENCE "{{schema}}"."{{OBJECT_NAME}}"
@@ -45,30 +42,30 @@ MINVALUE {{MIN_VALUE}}
 MAXVALUE {{MAX_VALUE}}
 INCREMENT BY {{INCREMENT_BY}} START WITH {{LAST_NUMBER}}
 CACHE {{CACHE_SIZE}} {{#equals 'Y' ORDER_FLAG}}ORDER{{else}}NOORDER{{/equals}} {{#equals 'Y' CYCLE_FLAG}}CYCLE{{else}}NOCYCLE{{/equals}};
-	]]></ddl>
+	]]></sequenceScript>
 
 	<!-- 컬럼 추가-->
-	<ddl id="alterAddColumn"><![CDATA[
+	<alterAddColumn><![CDATA[
 		alter table {{TABLE_NAME}} add ({{COLUMN_NAME}} {{DATA_TYPE}} {{DEFAULT_VALUE}})
-	]]></ddl>
+	]]></alterAddColumn>
 
 	<!-- 컬럼명 수정 추가-->
-	<ddl id="alterRenameColumn"><![CDATA[
+	<alterRenameColumn><![CDATA[
 		alter table {{TABLE_NAME}} rename column {{COLUMN_NAME}} to {{NEW_COLUMN_NAME}}
-	]]></ddl>
+	]]></alterRenameColumn>
 
 	<!-- 컬럼 수정 추가-->
-	<ddl id="alterModifyColumn"><![CDATA[
+	<alterModifyColumn><![CDATA[
 		alter table {{TABLE_NAME}} MODIFY({{COLUMN_NAME}} {{DATA_TYPE}} {{#equals true ddlOption.isNotNull}} not null {{/equals}} {{DEFAULT_VALUE}});
-	]]></ddl>
+	]]></alterModifyColumn>
 
 	<!-- 컬럼명 수정 추가-->
-	<ddl id="alterDropColumn"><![CDATA[
+	<alterDropColumn><![CDATA[
 		alter table {{TABLE_NAME}} DROP COLUMN {{COLUMN_NAME}}
-	]]></ddl>
+	]]></alterDropColumn>
 
 	<!-- 테이블명 수정 추가-->
-	<ddl id="renameTable"><![CDATA[
+	<renameTable><![CDATA[
 		alter table {{TABLE_NAME}} rename to {{NEW_TABLE_NAME}};
-	]]></ddl>
+	]]></renameTable>
 </var-ddl>

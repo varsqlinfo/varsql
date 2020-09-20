@@ -10,7 +10,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.varsql.core.common.util.SecurityUtil;
-import com.varsql.core.common.util.StringUtil;
 import com.varsql.web.common.service.AbstractService;
 import com.varsql.web.constants.ResourceConfigConstants;
 import com.varsql.web.dto.sql.SqlFileResponseDTO;
@@ -21,6 +20,7 @@ import com.varsql.web.repository.sql.SqlFileEntityRepository;
 import com.varsql.web.util.VarsqlUtils;
 import com.vartech.common.app.beans.ResponseResult;
 import com.vartech.common.app.beans.SearchParameter;
+import com.vartech.common.utils.StringUtils;
 
 /**
  *
@@ -103,7 +103,7 @@ public class UserPreferencesSqlFileServiceImpl extends AbstractService{
 
 		logger.debug("deleteSqlFiles : {}" , selectItem);
 
-		String[] sqlIdArr = StringUtil.split(selectItem,",");
+		String[] sqlIdArr = StringUtils.split(selectItem,",");
 
 		sqlFileEntityRepository.deleteSqlFiles(SecurityUtil.userViewId() , sqlIdArr);
 

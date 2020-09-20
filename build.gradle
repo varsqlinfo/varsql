@@ -176,6 +176,7 @@ subprojects {
 			,[ group: 'org.apache.commons' , name: 'commons-lang3' , version: '3.9']
 			,[ group: 'org.apache.commons' , name: 'commons-csv' , version: '1.7']
 			,[ group: 'org.apache.commons' , name: 'commons-compress' , version: '1.18']
+			,[ group: 'org.apache.commons', name: 'commons-text', version: '1.9']
 		)
 
 		implementation( // poi

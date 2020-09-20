@@ -10,7 +10,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.varsql.core.common.util.StringUtil;
 import com.varsql.web.common.service.AbstractService;
 import com.varsql.web.constants.ResourceConfigConstants;
 import com.varsql.web.dto.db.DBConnectionResponseDTO;
@@ -28,6 +27,7 @@ import com.varsql.web.repository.spec.DBGroupSpec;
 import com.varsql.web.util.VarsqlUtils;
 import com.vartech.common.app.beans.ResponseResult;
 import com.vartech.common.app.beans.SearchParameter;
+import com.vartech.common.utils.StringUtils;
 
 /**
 *-----------------------------------------------------------------------------
@@ -140,7 +140,7 @@ public class DbGroupServiceImpl extends AbstractService{
 
 		logger.info("updateDbGroupMappingInfo  mode :{}, groupId :{} ,selectItem : {} ",mode, groupId, selectItem);
 
-		String[] vconnidArr = StringUtil.split(selectItem,",");
+		String[] vconnidArr = StringUtils.split(selectItem,",");
 
 		List<DBGroupMappingDbEntity> dbConnList = new ArrayList<>();
 		for(String id: vconnidArr){
@@ -191,7 +191,7 @@ public class DbGroupServiceImpl extends AbstractService{
 	public ResponseResult updateGroupNUserMappingInfo(String selectItem, String groupId, String mode) {
 		logger.info("updateGroupNUserMappingInfo  mode :{}, groupId :{} ,selectItem : {} ",mode, groupId, selectItem);
 
-		String[] vconnidArr = StringUtil.split(selectItem,",");
+		String[] vconnidArr = StringUtils.split(selectItem,",");
 
 		List<DBGroupMappingUserEntity> dbGroupUserList = new ArrayList<>();
 		for(String id: vconnidArr){

@@ -1,42 +1,46 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE var-ddl SYSTEM  "ddlTemplate.dtd">
+
 <var-ddl>
 	<!-- 테이블 생성-->
-	<ddl id="tableScript"><![CDATA[
-		COMMENT ON TABLE 테이블이름 IS '주석내용';
-	]]></ddl>
+	<tableScript><![CDATA[
+COMMENT ON TABLE 테이블이름 IS '주석내용';
+	]]></tableScript>
 
 	<!-- view 생성-->
-	<ddl id="viewScript"><![CDATA[
-
-	]]></ddl>
+	<viewScript><![CDATA[
+/* DROP VIEW {{objectName}}; */
+CREATE view {{objectName}}
+{{scriptSource}}
+	]]></viewScript>
 
 	<!-- function 생성-->
-	<ddl id="functionScript"><![CDATA[
-		CREATE FUNCTION {{OBJECT_NAME}} ({{ARGUMENTS}}) RETURN {{RETURN_TYPE}}
-		AS LANGUAGE {{LANG}}
-		NAME {{SOURCE}};
-	]]></ddl>
+	<functionScript><![CDATA[
+CREATE FUNCTION {{OBJECT_NAME}} ({{ARGUMENTS}}) RETURN {{RETURN_TYPE}}
+AS LANGUAGE {{LANG}}
+NAME {{SOURCE}};
+	]]></functionScript>
 
 	<!-- procedure 생성-->
-	<ddl id="procedureScript"><![CDATA[
-		CREATE PROCEDURE {{OBJECT_NAME}} ({{ARGUMENTS}}) RETURN {{RETURN_TYPE}}
-		AS LANGUAGE {{LANG}}
-		NAME {{SOURCE}};
-	]]></ddl>
+	<procedureScript><![CDATA[
+CREATE PROCEDURE {{OBJECT_NAME}} ({{ARGUMENTS}}) RETURN {{RETURN_TYPE}}
+AS LANGUAGE {{LANG}}
+NAME {{SOURCE}};
+	]]></procedureScript>
 
 	<!-- trigger 생성-->
-	<ddl id="triggerScript"><![CDATA[
-		/* DROP TRIGGER ; */
-		CREATE OR REPLACE
-	]]></ddl>
+	<triggerScript><![CDATA[
+/* DROP TRIGGER ; */
+CREATE OR REPLACE
+	]]></triggerScript>
 
 	<!-- index 생성-->
-	<ddl id="indexScript"><![CDATA[
+	<indexScript><![CDATA[
 
-	]]></ddl>
+	]]></indexScript>
 
 	<!-- sequence 생성-->
-	<ddl id="sequenceScript"><![CDATA[
+	<sequenceScript><![CDATA[
 {{#equals true ddlOption.addDropClause}}/* DROP SEQUENCE {{OBJECT_NAME}}; */
 {{/equals}}
 CREATE SEQUENCE {{OBJECT_NAME}}
@@ -46,31 +50,30 @@ MAXVALUE {{MAX_VALUE}}
 START {{START_VALUE}}
 {{#equals YES CYCLE_OPTION}}CYCLE
 {{/equals}}
-
-	]]></ddl>
+	]]></sequenceScript>
 
 	<!-- 컬럼 추가-->
-	<ddl id="alterAddColumn"><![CDATA[
-		alter table {{TABLE_NAME}} add ({{COLUMN_NAME}} {{DATA_TYPE}} {{DEFAULT_VALUE}})
-	]]></ddl>
+	<alterAddColumn><![CDATA[
+alter table {{TABLE_NAME}} add ({{COLUMN_NAME}} {{DATA_TYPE}} {{DEFAULT_VALUE}})
+	]]></alterAddColumn>
 
 	<!-- 컬럼명 수정 추가-->
-	<ddl id="alterRenameColumn"><![CDATA[
-		alter table {{TABLE_NAME}} rename column {{COLUMN_NAME}} to {{NEW_COLUMN_NAME}}
-	]]></ddl>
+	<alterRenameColumn><![CDATA[
+alter table {{TABLE_NAME}} rename column {{COLUMN_NAME}} to {{NEW_COLUMN_NAME}}
+	]]></alterRenameColumn>
 
 	<!-- 컬럼 수정 추가-->
-	<ddl id="alterModifyColumn"><![CDATA[
-		alter table {{TABLE_NAME}} alter column {{COLUMN_NAME}} {{DATA_TYPE}} {{#equals true ddlOption.isNotNull}} not null {{/equals}} {{DEFAULT_VALUE}};
-	]]></ddl>
+	<alterModifyColumn><![CDATA[
+alter table {{TABLE_NAME}} alter column {{COLUMN_NAME}} {{DATA_TYPE}} {{#equals true ddlOption.isNotNull}} not null {{/equals}} {{DEFAULT_VALUE}};
+	]]></alterModifyColumn>
 
 	<!-- 컬럼명 수정 추가-->
-	<ddl id="alterDropColumn"><![CDATA[
-		alter table {{TABLE_NAME}} DROP {{COLUMN_NAME}}
-	]]></ddl>
+	<alterDropColumn><![CDATA[
+alter table {{TABLE_NAME}} DROP {{COLUMN_NAME}}
+	]]></alterDropColumn>
 
 	<!-- 테이블명 수정 추가-->
-	<ddl id="renameTable"><![CDATA[
-		alter table {{TABLE_NAME}} rename to {{NEW_TABLE_NAME}};
-	]]></ddl>
+	<renameTable><![CDATA[
+alter table {{TABLE_NAME}} rename to {{NEW_TABLE_NAME}};
+	]]></renameTable>
 </var-ddl>

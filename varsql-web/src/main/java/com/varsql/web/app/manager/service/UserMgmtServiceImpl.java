@@ -12,7 +12,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.varsql.core.auth.AuthorityType;
 import com.varsql.core.common.util.SecurityUtil;
-import com.varsql.core.common.util.StringUtil;
 import com.varsql.core.configuration.Configuration;
 import com.varsql.web.common.service.AbstractService;
 import com.varsql.web.constants.ResourceConfigConstants;
@@ -35,6 +34,7 @@ import com.vartech.common.app.beans.SearchParameter;
 import com.vartech.common.constants.ResultConst;
 import com.vartech.common.crypto.EncryptDecryptException;
 import com.vartech.common.crypto.password.PasswordUtil;
+import com.vartech.common.utils.StringUtils;
 
 /**
  *
@@ -108,7 +108,7 @@ public class UserMgmtServiceImpl extends AbstractService{
 	 */
 	@Transactional(value=ResourceConfigConstants.APP_TRANSMANAGER, rollbackFor=Exception.class)
 	public ResponseResult updateAccept(String acceptyn, String selectItem) {
-		String[] viewidArr = StringUtil.split(selectItem,",");
+		String[] viewidArr = StringUtils.split(selectItem,",");
 		AuthorityType role = "Y".equals(acceptyn)?AuthorityType.USER:AuthorityType.GUEST;
 
 		List<UserEntity> users= userMgmtRepository.findByViewidIn(Arrays.asList(viewidArr)).stream().map(item -> {

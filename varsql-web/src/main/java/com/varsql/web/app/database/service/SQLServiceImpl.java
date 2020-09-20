@@ -56,8 +56,8 @@ import com.vartech.common.app.beans.ParamMap;
 import com.vartech.common.app.beans.ResponseResult;
 import com.vartech.common.exception.VartechRuntimeException;
 import com.vartech.common.utils.DateUtils;
-import com.vartech.common.utils.StringUtil;
-import com.vartech.common.utils.StringUtil.EscapeType;
+import com.vartech.common.utils.StringUtils;
+import com.vartech.common.utils.StringUtils.EscapeType;
 import com.vartech.common.utils.VartechUtils;
 
 /**
@@ -172,7 +172,7 @@ public class SQLServiceImpl{
 
 				ssrv.setEndtime(System.currentTimeMillis());
 				ssrv.setDelay((ssrv.getEndtime()- ssrv.getStarttime())/1000);
-				ssrv.setResultMessage((ssrv.getDelay())+" SECOND : "+StringUtil.escape(ssrv.getResultMessage(), EscapeType.html));
+				ssrv.setResultMessage((ssrv.getDelay())+" SECOND : "+StringUtils.escape(ssrv.getResultMessage(), EscapeType.html));
 
 				sqlLogInfo.setStartTime(ssrv.getStarttime());
 				sqlLogInfo.setCommandType(tmpSqlSource.getCommandType());
@@ -205,7 +205,7 @@ public class SQLServiceImpl{
 
 				ssrv.setEndtime(System.currentTimeMillis());
 				String tmpMsg = parseInfo.getMessage();
-				tmpMsg = (tmpMsg  == null || "".equals(tmpMsg) ?"" :StringUtil.escape(parseInfo.getMessage(), EscapeType.html)+"<br/>");
+				tmpMsg = (tmpMsg  == null || "".equals(tmpMsg) ?"" :StringUtils.escape(parseInfo.getMessage(), EscapeType.html)+"<br/>");
 
 				if(e instanceof ConnectionFactoryException) {
 					if(((ConnectionFactoryException)e).getErrorCode() ==VarsqlAppCode.EC_DB_POOL_CLOSE.code()) {
@@ -217,7 +217,7 @@ public class SQLServiceImpl{
 					result.setResultCode(VarsqlAppCode.EC_SQL.code());
 				}
 
-				result.setMessage(tmpMsg+StringUtil.escape(ssrv.getResultMessage(), EscapeType.html));
+				result.setMessage(tmpMsg+StringUtils.escape(ssrv.getResultMessage(), EscapeType.html));
 
 				if(ssrvNullFlag) {
 					result.setMessage(errorMsg);

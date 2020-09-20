@@ -10,7 +10,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.varsql.core.auth.AuthorityType;
-import com.varsql.core.common.util.StringUtil;
 import com.varsql.web.common.service.AbstractService;
 import com.varsql.web.constants.ResourceConfigConstants;
 import com.varsql.web.dto.user.UserResponseDTO;
@@ -23,6 +22,7 @@ import com.varsql.web.repository.user.UserMgmtRepository;
 import com.varsql.web.util.VarsqlUtils;
 import com.vartech.common.app.beans.ResponseResult;
 import com.vartech.common.app.beans.SearchParameter;
+import com.vartech.common.utils.StringUtils;
 
 /**
  * -----------------------------------------------------------------------------
@@ -129,7 +129,7 @@ public class ManagerMgmtServiceImpl  extends AbstractService{
 	public ResponseResult updateDbManager(String selectItem ,String vconnid, String mode) {
 		logger.info("updateManagerRole  mode :{}, vconnid :{} ,viewid : {} ",mode, vconnid, selectItem);
 
-		String[] viewidArr = StringUtil.split(selectItem,",");
+		String[] viewidArr = StringUtils.split(selectItem,",");
 
 		List<DBManagerEntity> addManagerList = new ArrayList<>();
 		for(String id: viewidArr){
