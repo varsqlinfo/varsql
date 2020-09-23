@@ -28,6 +28,8 @@ import com.varsql.core.common.util.SecurityUtil;
 import com.varsql.core.common.util.VarsqlJdbcUtil;
 import com.varsql.core.configuration.prop.ValidationProperty;
 import com.varsql.core.connection.ConnectionFactory;
+import com.varsql.core.crypto.DBPasswordCryptionFactory;
+import com.varsql.core.exception.ConnectionFactoryException;
 import com.varsql.core.sql.util.SqlUtils;
 import com.varsql.web.common.service.AbstractService;
 import com.varsql.web.constants.ResourceConfigConstants;
@@ -46,6 +48,7 @@ import com.varsql.web.util.VarsqlUtils;
 import com.vartech.common.app.beans.ResponseResult;
 import com.vartech.common.app.beans.SearchParameter;
 import com.vartech.common.constants.ResultConst;
+import com.vartech.common.crypto.EncryptDecryptException;
 import com.vartech.common.utils.VartechUtils;
 
 /**
@@ -118,24 +121,19 @@ public class AdminServiceImpl extends AbstractService{
 	 * @변경이력  :
 	 * @param vtConnection
 	 * @return
+	 * @throws EncryptDecryptException 
 	 */
-	public ResponseResult connectionCheck(DBConnectionRequestDTO vtConnection) {
+	public ResponseResult connectionCheck(DBConnectionRequestDTO vtConnection) throws EncryptDecryptException {
 
 		ResponseResult resultObject = new ResponseResult();
 
 		logger.debug("connection check object param :  {}" , VartechUtils.reflectionToString(vtConnection));
 
 		String username = vtConnection.getVid();
-		String pwd = vtConnection.getVpw();
+		
 		String dbtype = vtConnection.getVtype();
 
 		DBConnectionEntity dbInfo = dbConnectionModelRepository.findOne(DBConnectionSpec.detailInfo(vtConnection.getVconnid())).orElseThrow(NullPointerException::new);
-
-		if(pwd ==null || "".equals(pwd)){
-			pwd = dbInfo.getVpw();
-		}
-
-		pwd = pwd==null ? "":pwd;
 
 		DBTypeDriverEntity dbDriverModel = dbTypeDriverModelRepository.findByDriverId(vtConnection.getVdriver());
 
@@ -156,17 +154,27 @@ public class AdminServiceImpl extends AbstractService{
 		String validation_query = !"".equals(conn_query.trim()) ? conn_query:
 			( !"".equals(dbvalidation_query.trim()) ?  dbvalidation_query : ValidationProperty.getInstance().validationQuery(dbtype));
 
-		Properties p =new Properties();
-
-		p.setProperty("user", username);
-		p.setProperty("password", pwd);
-
 		String result = "";
 		String failMessage = "";
 
 		PreparedStatement pstmt = null;
 		Connection connChk = null;
 		try {
+			
+			String pwd = vtConnection.getVpw();
+			if(pwd ==null || "".equals(pwd)){
+				pwd = dbInfo.getVpw();
+			}
+
+			pwd = pwd==null ? "":pwd;
+			
+			pwd = DBPasswordCryptionFactory.getInstance().decrypt(pwd);
+			
+			Properties p =new Properties();
+
+			p.setProperty("user", username);
+			p.setProperty("password", pwd);
+			
 			Class.forName(dbDriverModel.getDbdriver());
 			connChk = DriverManager.getConnection(url, p);
 
@@ -175,6 +183,10 @@ public class AdminServiceImpl extends AbstractService{
 
 			result="success";
 			connChk.close();
+		}catch(EncryptDecryptException e) {
+			result="fail";
+			failMessage = "password decrypt error : " + e.getMessage();
+			logger.error(this.getClass().getName() , e);
 		} catch (ClassNotFoundException e) {
 			result="fail";
 			failMessage = e.getMessage();
@@ -191,7 +203,6 @@ public class AdminServiceImpl extends AbstractService{
 		resultObject.setMessage(failMessage);
 
 		return resultObject;
-
 	}
 
 	/**

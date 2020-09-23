@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<!DOCTYPE preferences-item SYSTEM  "_contextmenu.dtd">
+
 <preferences-item key="main.contextmenu.serviceobject">
 	<item name="mybatis"> 
 		<child name="insert">
@@ -39,7 +41,7 @@ where {{{condition}}}
 				<propItems>
 					<key>updateColumn</key>
 					<code><![CDATA[
-{{~#columns ~}}
+{{~#columns }}
     {{addChar @index ','}}{{name}} = {{ addPreSuffix '#{' '}' (camelCase name)}}  
 {{/columns}}
 						]]></code>
@@ -48,9 +50,9 @@ where {{{condition}}}
 				<propItems>
 					<key>condition</key>
 					<code><![CDATA[
-{{~#columns ~}}
-    {{addChar @index 'and'}} {{name}} = {{ addPreSuffix '#{' '}' (camelCase name)}}  
-{{/columns}}
+{{~#each (pkColumns columns)  ~}}
+	{{addChar @index 'and'}} {{name}} = {{ addPreSuffix '#{' '}' (camelCase name)}}  
+{{/each}}
 						]]></code>
 					<compileValue/>
 				</propItems>

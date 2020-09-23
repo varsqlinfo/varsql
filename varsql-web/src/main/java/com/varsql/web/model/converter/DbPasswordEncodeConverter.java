@@ -27,14 +27,7 @@ public class DbPasswordEncodeConverter implements AttributeConverter<String, Str
 
 	@Override
 	public String convertToEntityAttribute(String s) {
-
 		if(s==null || "".equals(s)) return null;
-
-		try {
-			return DBPasswordCryptionFactory.getInstance().decrypt(s);
-		} catch (EncryptDecryptException e) {
-			logger.error("DbConnPwEncodeConverter : {} " , e.getMessage() , e);
-		}
 		return s;
 	}
 

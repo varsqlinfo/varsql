@@ -165,11 +165,27 @@ Handlebars.registerHelper("addPreSuffix", function(prefix, suffix , text) {
 });
 
 Handlebars.registerHelper("isPk", function(item) {
+	
 	var constraintVal = item[VARSQLCont.tableColKey.CONSTRAINTS];
 	if(constraintVal =='PK' || constraintVal.indexOf('PRIMARY') > -1 ){
 		return true; 
 	}
 	return false;
+});
+
+Handlebars.registerHelper("pkColumns", function(items) {
+	var reval = [];
+	
+	var constraintsKey = VARSQLCont.tableColKey.CONSTRAINTS; 
+	for(var i =0 ; i<items.length;i++){
+		var item = items[i];
+		var constraintVal = item[constraintsKey];
+		if(constraintVal =='PK' || constraintVal.indexOf('PRIMARY') > -1 ){
+			reval.push(item);
+		}
+	}
+	
+	return reval;
 });
 
 Handlebars.registerHelper('xif', function (v1,o1,v2,mainOperator,v3,o2,v4,options) {
@@ -234,6 +250,7 @@ VarsqlAPP.vueServiceBean( {
     }
     ,methods:{
         init : function(){
+        	VARSQLCont.init('other' , {});
         	this.initEditor();
         	this.newItem();
         }

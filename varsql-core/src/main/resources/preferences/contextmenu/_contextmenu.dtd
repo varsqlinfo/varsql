@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!ELEMENT preferences-item (item*)>
+<!ATTLIST preferences-item key CDATA #REQUIRED>
+
+<!ELEMENT item (child*)>
+<!ATTLIST item name CDATA #REQUIRED>
+
+<!ELEMENT child (templateInfo)>
+<!ATTLIST child name CDATA #REQUIRED>
+
+<!ELEMENT templateInfo (main, propItems*)>
+
+<!ELEMENT main (#PCDATA)>
+<!ELEMENT propItems (key,code, compileValue)>
+
+<!ELEMENT key (#PCDATA)>
+<!ELEMENT code (#PCDATA)>
+<!ELEMENT compileValue (#PCDATA)>
