@@ -58,7 +58,28 @@ where {{{condition}}}
 				</propItems>
 			</templateInfo>
 		</child>
+		<child name="delete">
+			<templateInfo>
+				<main>
+				<![CDATA[
+delete from {{table.name}}
+where {{{condition}}};  
+				]]>
+				</main>
+				<propItems>
+					<key>condition</key>
+					<code><![CDATA[
+{{~#each (pkColumns columns)  ~}}
+	{{addChar @index 'and'}} {{name}} = {{ addPreSuffix '#{' '}' (camelCase name)}}  
+{{/each}}
+						]]></code>
+					<compileValue/>
+				</propItems>
+			</templateInfo>
+		</child>
 	</item>
+	
+	<!-- java start -->
 	<item name="java">
 		<child name="java_bean">
 			<templateInfo>
@@ -134,4 +155,3 @@ public class {{table.name}}{
 		</child>
 	</item>
 </preferences-item>
-
