@@ -4,154 +4,144 @@
 
 <preferences-item key="main.contextmenu.serviceobject">
 	<item name="mybatis"> 
-		<child name="insert">
-			<templateInfo>
-				<main>
-				<![CDATA[
+		<templateInfo name="insert">
+			<main>
+			<![CDATA[
 insert into {{table.name}} ({{columnName}} )
 values( {{columnValue}} ); 
 				]]>
-				</main>
-				<propItems>
-					<key>columnName</key>
-					<code><![CDATA[
+			</main>
+			<propItems>
+				<key>columnName</key>
+				<code><![CDATA[
 {{~#columns~}}	{{addChar @index ','}}{{name}} {{/columns}}
 						]]></code>
-					<compileValue/>
-				</propItems>
-				<propItems>
-					<key>columnValue</key>
-					<code><![CDATA[
+				<compileValue/>
+			</propItems>
+			<propItems>
+				<key>columnValue</key>
+				<code><![CDATA[
 {{~#columns ~}} {{addChar @index ','}} {{ addPreSuffix '#{' '}' (camelCase name)}}{{/columns}}
 						]]></code>
-					<compileValue/>
-				</propItems>
-			</templateInfo>
-		</child>
-		<child name="update">
-			<templateInfo>
-				<main>
-				<![CDATA[
+				<compileValue/>
+			</propItems>
+		</templateInfo>
+		<templateInfo name="update">
+			<main>
+			<![CDATA[
 update {{table.name}}
 set 
 	{{{updateColumn}}}
 where {{{condition}}}
 				]]>
-				</main>
-				<propItems>
-					<key>updateColumn</key>
-					<code><![CDATA[
+			</main>
+			<propItems>
+				<key>updateColumn</key>
+				<code><![CDATA[
 {{~#columns }}
     {{addChar @index ','}}{{name}} = {{ addPreSuffix '#{' '}' (camelCase name)}}  
 {{/columns}}
 						]]></code>
-					<compileValue/>
-				</propItems>
-				<propItems>
-					<key>condition</key>
-					<code><![CDATA[
+				<compileValue/>
+			</propItems>
+			<propItems>
+				<key>condition</key>
+				<code><![CDATA[
 {{~#each (pkColumns columns)  ~}}
 	{{addChar @index 'and'}} {{name}} = {{ addPreSuffix '#{' '}' (camelCase name)}}  
 {{/each}}
 						]]></code>
-					<compileValue/>
-				</propItems>
-			</templateInfo>
-		</child>
-		<child name="delete">
-			<templateInfo>
-				<main>
-				<![CDATA[
+				<compileValue/>
+			</propItems>
+		</templateInfo>
+		<templateInfo name="delete">
+			<main>
+			<![CDATA[
 delete from {{table.name}}
 where {{{condition}}};  
 				]]>
-				</main>
-				<propItems>
-					<key>condition</key>
-					<code><![CDATA[
+			</main>
+			<propItems>
+				<key>condition</key>
+				<code><![CDATA[
 {{~#each (pkColumns columns)  ~}}
 	{{addChar @index 'and'}} {{name}} = {{ addPreSuffix '#{' '}' (camelCase name)}}  
 {{/each}}
 						]]></code>
-					<compileValue/>
-				</propItems>
-			</templateInfo>
-		</child>
+				<compileValue/>
+			</propItems>
+		</templateInfo>
 	</item>
 	
 	<!-- java start -->
 	<item name="java">
-		<child name="java_bean">
-			<templateInfo>
-				<main>
-				<![CDATA[
+		<templateInfo name="java_bean">
+			<main>
+			<![CDATA[
 @Entity
 @Table(name = {{table.name}}._TB_NAME)
 public class {{table.name}}{
     public final static String _TB_NAME="{{camelCase table.name}}";
 
-    {{classProperty}}
-    {{get_set}}
+{{classProperty}}
+{{get_set}}
 }
 				]]>
-				</main>
-				<propItems>
-					<key>classPropertyTemplate</key>
-					<code><![CDATA[
+			</main>
+			<propItems>
+				<key>classProperty</key>
+				<code><![CDATA[
 {{#columns}}
     private {{typeName}} {{camelCase name}}; {{comment}}
 {{/columns}}
 						]]></code>
-					<compileValue/>
-				</propItems>
-				<propItems>
-					<key>get_set</key>
-					<code><![CDATA[
+				<compileValue/>
+			</propItems>
+			<propItems>
+				<key>get_set</key>
+				<code><![CDATA[
 {{#columns}}
     public {{typeName}} get{{capitalize (camelCase name)}}(){
         return this.{{camelCase name}};
     }
 {{/columns}}
 						]]></code>
-					<compileValue/>
-				</propItems>
-			</templateInfo>
-		</child>
-		<child name="java_jpa">
-			<templateInfo>
-				<main>
-				<![CDATA[
+				<compileValue/>
+			</propItems>
+		</templateInfo>
+		<templateInfo name="java_jpa">
+			<main>
+			<![CDATA[
 @Entity
 @Table(name = {{table.name}}._TB_NAME)
 public class {{table.name}}{
     public final static String _TB_NAME="{{camelCase table.name}}";
 
-    {{classProperty}}
-    {{get_set}}
+{{classProperty}}
+{{get_set}}
 }
 				]]>
-				</main>
-				<propItems>
-					<key>classPropertyTemplate</key>
-					<code><![CDATA[
+			</main>
+			<propItems>
+				<key>classProperty</key>
+				<code><![CDATA[
 {{#columns}}
     private {{typeName}} {{camelCase name}}; {{comment}}
 {{/columns}}
 						]]></code>
-					<compileValue/>
-				</propItems>
-				<propItems>
-					<key>get_set</key>
-					<code><![CDATA[
+				<compileValue/>
+			</propItems>
+			<propItems>
+				<key>get_set</key>
+				<code><![CDATA[
 {{#columns}}
     public {{typeName}} get{{capitalize (camelCase name)}}(){
         return this.{{camelCase name}};
     }
 {{/columns}}
 						]]></code>
-					<compileValue/>
-				</propItems>
-			</templateInfo>
-		</child>
+				<compileValue/>
+			</propItems>
+		</templateInfo>
 	</item>
 </preferences-item>

@@ -3,13 +3,11 @@
 <!ELEMENT preferences-item (item*)>
 <!ATTLIST preferences-item key CDATA #REQUIRED>
 
-<!ELEMENT item (child*)>
+<!ELEMENT item (templateInfo*)>
 <!ATTLIST item name CDATA #REQUIRED>
 
-<!ELEMENT child (templateInfo)>
-<!ATTLIST child name CDATA #REQUIRED>
-
 <!ELEMENT templateInfo (main, propItems*)>
+<!ATTLIST templateInfo name CDATA #REQUIRED>
 
 <!ELEMENT main (#PCDATA)>
 <!ELEMENT propItems (key,code, compileValue)>

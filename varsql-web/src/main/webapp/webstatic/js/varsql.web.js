@@ -791,6 +791,14 @@ _$base.str = {
 	,allLineTrim : function(str) {
 		return str.replace(/^\s+|\s+$/gm,'');
 	}
+	// 왼쪽 공백 제거 
+	,ltrim : function(str) {
+		 return str.replace(/^\s+/,"");
+	}
+	// 오른쪽 공백 제거 
+	,rtrim : function(str) {
+		 return str.replace(/\s+$/,"");
+	} 
 }
 
 

@@ -15,13 +15,13 @@
 								<button class="btn btn-sm btn-default" @click="removeItem(contextItems,index,item)"><spring:message code="btn.delete"/></button>
 							</span>
 						</a>
-						<template v-if="item.child.length > 0">
+						<template v-if="item.templateInfos.length > 0">
 							<ul class="sub-list">
-								<li v-for="(childItem,index2) in item.child">
+								<li v-for="(childItem,index2) in item.templateInfos">
 									<a>
 										<span @click="viewItem(childItem,'child')">{{childItem.name}}</span>
 										<span class="pull-right">
-											<button class="btn btn-sm btn-default" @click="removeItem(item.child, index2, childItem)"><spring:message code="btn.delete"/></button>
+											<button class="btn btn-sm btn-default" @click="removeItem(item.templateInfos, index2, childItem)"><spring:message code="btn.delete"/></button>
 										</span>
 									</a>
 								</li>
@@ -67,7 +67,7 @@
 					    <div class="h100" style="float:left; width:130px;">
 					      	<div class="sub-cont-title">Template key</div>
 				            <ul>
-				                <template v-for="(item,index) in this.templateInfo.propItems">
+				                <template v-for="(item,index) in templateInfo.propItems">
 				                    <li><a @click="setGenCode(item)">{{item.key}}</a> <a v-if="item.isRemove===true" @click="removeTemplateProp(index);">삭제</a></li>
 				                </template>
 				           </ul>
@@ -103,40 +103,6 @@
 </div>
 
 <varsql:editorResource editorHeight="100%"/>
-
-<script>
-var tableInfo = {"name":"test_table"  ,"remarks":"test table"};
-
-var columns = [
-    {"no":0,"name":"test_id","dataType":"STRING","typeName":"VARCHAR","typeAndLength":"VARCHAR(32)","length":32,"nullable":"N","comment":"","constraints":"PK","autoincrement":null,"defaultVal":""},{"no":0,"name":"link_id","dataType":"STRING","typeName":"VARCHAR","typeAndLength":"VARCHAR(32)","length":32,"nullable":"N","comment":"","constraints":"PK","autoincrement":null,"defaultVal":""},{"no":0,"name":"open_type","dataType":"CHAR","typeName":"CHAR","typeAndLength":"CHAR(1)","length":1,"nullable":"Y","comment":"","constraints":"","autoincrement":null,"defaultVal":""},{"no":0,"name":"open_option","dataType":"STRING","typeName":"VARCHAR","typeAndLength":"VARCHAR(1000)","length":1000,"nullable":"Y","comment":"","constraints":"","autoincrement":null,"defaultVal":""},{"no":0,"name":"img_src","dataType":"STRING","typeName":"VARCHAR","typeAndLength":"VARCHAR(500)","length":500,"nullable":"Y","comment":"","constraints":"","autoincrement":null,"defaultVal":""},{"no":0,"name":"sort_order","dataType":"NUMERIC","typeName":"NUMERIC","typeAndLength":"NUMERIC(6)","length":6,"nullable":"Y","comment":"","constraints":"","autoincrement":null,"defaultVal":""},{"no":0,"name":"reg_id","dataType":"STRING","typeName":"VARCHAR","typeAndLength":"VARCHAR(50)","length":50,"nullable":"N","comment":"","constraints":"","autoincrement":null,"defaultVal":""},{"no":0,"name":"reg_dt","dataType":"TIMESTAMP","typeName":"TIMESTAMP","typeAndLength":"TIMESTAMP","length":19,"nullable":"N","comment":"","constraints":"","autoincrement":null,"defaultVal":"CURRENT_TIMESTAMP"}
-];
-</script>
-
-<script id="template" type="text/varsql-template">
-@Entity
-@Table(name = {{table.name}}._TB_NAME)
-public class {{table.name}}{
-    public final static String _TB_NAME="{{camelCase table.name}}";
-
-    {{classProperty}}
-    {{get_set}}
-}
-</script>
-
-<script id="classPropertyTemplate" type="text/varsql-template">
-{{#columns}}
-    private {{typeName}} {{camelCase name}}; {{comment}}
-{{/columns}}
-</script>
-
-<script id="get_setPropertyTemplate" type="text/varsql-template">
-{{#columns}}
-    public {{typeName}} get{{capitalize (camelCase name)}}(){
-        return this.{{camelCase name}};
-    }
-{{/columns}}
-</script>
-
 
 <script>
 
@@ -207,272 +173,290 @@ Handlebars.registerHelper('xif', function (v1,o1,v2,mainOperator,v3,o2,v4,option
     return isTrue ? options.fn(this) : options.inverse(this);
 });
 
-var allPropArr = [
-    {
-        key : 'classProperty'
-        ,code : VARSQL.str.trim(document.getElementById('classPropertyTemplate').innerHTML)
-        ,compileValue : ''
-    }
-    ,{
-        key : 'get_set'
-        ,code : VARSQL.str.trim(document.getElementById('get_setPropertyTemplate').innerHTML)
-        ,compileValue : ''
-    }
-]
 
-var contextItems = ${settingInfo}
+(function (){
+	var tableInfo = {"name":"test_table"  ,"remarks":"test table"};
 
-VarsqlAPP.vueServiceBean( {
-    el: '#varsqlVueArea'
-    ,validateCheck : true
-    ,data: {
-        viewMode : 'new'
-        ,resultCode : ''
-        ,mainTemplateEditor : {}
-        ,subCodeTemplateEditor : {}
-        ,deteilItem :{}
-        ,contextItems : contextItems.item
-        ,templateInfo : {}
-        ,codeDetailInfo: {}
-        ,detailParentFlag :true
-        ,conuid: '<c:out value="${param.conuid}" escapeXml="true"></c:out>'
-    }
-    ,created : function (){
-    	this.templateInfo = this.createSubItem().templateInfo;
-    }
-    ,watch: {
-        'codeDetailInfo.code': {
-            handler: function (after, before) {
-                this.compilePropCode();
-            },
-            deep: true
-        }
-    }
-    ,methods:{
-        init : function(){
-        	VARSQLCont.init('other' , {});
-        	this.initEditor();
-        	this.newItem();
-        }
-    	,initEditor : function (){
-    		var _this = this; 
-			// main code
-    		this.mainTemplateEditor = CodeMirror.fromTextArea(document.getElementById('mainTemplate'), {
-				mode: 'text/x-handlebars-template',
-				indentWithTabs: true,
-				smartIndent: true,
-				autoCloseBrackets: true,
-				indentUnit : 4,
-				lineNumbers: true,
-				lineWrapping: false,
-				matchBrackets : true,
-				theme: "eclipse"
-			})
-			this.mainTemplateEditor.on('change', function(cm) {
-				_this.templateInfo.main = cm.getValue();
-		    })
-		    
-		    // sub code
-    		this.subCodeTemplateEditor = CodeMirror.fromTextArea(document.getElementById('subCodeTemplate'), {
-				mode: 'text/x-handlebars-template'
-			})
-			this.subCodeTemplateEditor.on('change', function(cm) {
-				_this.codeDetailInfo.code = cm.getValue();
-		    })
-    		
-    	}
-    	// 정보 저장 및 적용.
-    	,contextSave :function (){
-    		if(!confirm(VARSQL.messageFormat('varsql.0020'))){
-    			return ;
-    		}
-    		
-    		VARSQLApi.preferences.save({
-    			conuid : this.conuid
-    			,prefKey : 'main.contextmenu.serviceobject'
-    			,prefVal : JSON.stringify(this.contextItems)
-    		});
-    	}
-    	,restoreDefault :function (){
-    		if(!confirm(VARSQL.messageFormat('varsql.0021'))){
-    			return ;
-    		}
-    		
-    		VARSQLApi.preferences.save({
-    			conuid : this.conuid
-    			,prefKey : 'main.contextmenu.serviceobject'
-    			,prefVal : ''
-    		});
-    	}
-    	// item 보기
-    	,viewItem : function (item){
-    		this.viewMode = 'view';
-    		this.deteilItem = item;
-    		this.resultCode = '';
-    		
-    		var codeDetailInfo = {};
-    		if(!VARSQL.isUndefined(item.templateInfo)){
-    			this.templateInfo = item.templateInfo;
-    			codeDetailInfo = item.templateInfo.propItems[0]||{};
-    		}else{
-    			this.templateInfo = this.createSubItem().templateInfo;
-    		}
-    		this.setSubArea();
-    		this.setGenCode(codeDetailInfo);
-    	}
-    	// 신규
-    	,newItem : function (){
-    		this.viewMode = 'new';
-			this.deteilItem = {
-				name : ''
-				,child :[]
-			}
-			this.setSubArea();
-    	}
-    	,setSubArea : function (){
-    		if(VARSQL.isArray(this.deteilItem.child)){
-    			$('#subCodeSettingArea').hide();
-    		}else{
-    			$('#subCodeSettingArea').show();
-    		}
-    		this.mainTemplateEditor.setValue(VARSQL.str.trim(this.templateInfo.main||''));
-			this.mainTemplateEditor.setHistory({done:[],undone:[]});
-    	}
-    	,createSubItem : function (pItem){
-    		return {
-				name : 'sub-menu'
-				,sortOrder : VARSQL.isUndefined(pItem) ? 0 : pItem.child.length +1
-				,templateInfo :{
-					main : ''
-					,propItems : []
+	var columns = [
+	    {"no":0,"name":"test_id","dataType":"STRING","typeName":"VARCHAR","typeAndLength":"VARCHAR(32)","length":32,"nullable":"N","comment":"","constraints":"PK","autoincrement":null,"defaultVal":""},{"no":0,"name":"link_id","dataType":"STRING","typeName":"VARCHAR","typeAndLength":"VARCHAR(32)","length":32,"nullable":"N","comment":"","constraints":"PK","autoincrement":null,"defaultVal":""},{"no":0,"name":"open_type","dataType":"CHAR","typeName":"CHAR","typeAndLength":"CHAR(1)","length":1,"nullable":"Y","comment":"","constraints":"","autoincrement":null,"defaultVal":""},{"no":0,"name":"open_option","dataType":"STRING","typeName":"VARCHAR","typeAndLength":"VARCHAR(1000)","length":1000,"nullable":"Y","comment":"","constraints":"","autoincrement":null,"defaultVal":""},{"no":0,"name":"img_src","dataType":"STRING","typeName":"VARCHAR","typeAndLength":"VARCHAR(500)","length":500,"nullable":"Y","comment":"","constraints":"","autoincrement":null,"defaultVal":""},{"no":0,"name":"sort_order","dataType":"NUMERIC","typeName":"NUMERIC","typeAndLength":"NUMERIC(6)","length":6,"nullable":"Y","comment":"","constraints":"","autoincrement":null,"defaultVal":""},{"no":0,"name":"reg_id","dataType":"STRING","typeName":"VARCHAR","typeAndLength":"VARCHAR(50)","length":50,"nullable":"N","comment":"","constraints":"","autoincrement":null,"defaultVal":""},{"no":0,"name":"reg_dt","dataType":"TIMESTAMP","typeName":"TIMESTAMP","typeAndLength":"TIMESTAMP","length":19,"nullable":"N","comment":"","constraints":"","autoincrement":null,"defaultVal":"CURRENT_TIMESTAMP"}
+	];
+	var allContextInfo =  ${settingInfo};
+	
+	VarsqlAPP.vueServiceBean( {
+	    el: '#varsqlVueArea'
+	    ,data: {
+	        viewMode : 'new'
+	        ,resultCode : ''
+	        ,mainTemplateEditor : {}
+	        ,subCodeTemplateEditor : {}
+	        ,deteilItem :{}
+	        ,contextItems : []
+	        ,templateInfo : {}
+	        ,codeDetailInfo: {}
+	        ,conuid: '<c:out value="${param.conuid}" escapeXml="true"></c:out>'
+	    }
+	    ,created : function (){
+	    	this.templateInfo = this.createSubItem();
+	    	
+	    	try{
+	    		this.contextItems = VARSQL.isArray(allContextInfo)?allContextInfo : allContextInfo.items
+	    		
+	    		if(!VARSQL.isArray(this.contextItems)){
+	    			if(confirm(VARSQL.messageFormat('varsql.0022'))){
+	    				this.restoreDefault(false);
+	    			}
+	    		}
+	    		
+	    	}catch(e){
+	    		VARSQLUI.toast.open(e);
+	    		this.contextItems = [];
+	    	}
+	    }
+	    ,watch: {
+	        'codeDetailInfo.code': {
+	            handler: function (after, before) {
+	                this.compilePropCode();
+	            },
+	            deep: true
+	        }
+	    }
+	    ,methods:{
+	        init : function(){
+	        	VARSQLCont.init('other' , {});
+	        	this.initEditor();
+	        	this.newItem();
+	        }
+	    	,initEditor : function (){
+	    		var _this = this; 
+				// main code
+	    		this.mainTemplateEditor = CodeMirror.fromTextArea(document.getElementById('mainTemplate'), {
+					mode: 'text/x-handlebars-template',
+					indentWithTabs: true,
+					smartIndent: true,
+					autoCloseBrackets: true,
+					indentUnit : 4,
+					lineNumbers: true,
+					lineWrapping: false,
+					matchBrackets : true,
+					theme: "eclipse"
+				})
+				this.mainTemplateEditor.on('change', function(cm) {
+					_this.templateInfo.main = cm.getValue();
+			    })
+				
+			    this.mainTemplateEditor.on('blur', function(cm) {
+					_this.templateInfo.main = cm.getValue();
+					_this.setProperty();
+			    })
+			    
+			    // sub code
+	    		this.subCodeTemplateEditor = CodeMirror.fromTextArea(document.getElementById('subCodeTemplate'), {
+					mode: 'text/x-handlebars-template'
+				})
+				this.subCodeTemplateEditor.on('change', function(cm) {
+					_this.codeDetailInfo.code = cm.getValue();
+			    })
+	    		
+	    	}
+	    	// 정보 저장 및 적용.
+	    	,contextSave :function (){
+	    		if(!confirm(VARSQL.messageFormat('varsql.0020'))){
+	    			return ;
+	    		}
+	    		
+	    		VARSQLApi.preferences.save({
+	    			conuid : this.conuid
+	    			,prefKey : 'main.contextmenu.serviceobject'
+	    			,prefVal : JSON.stringify(this.contextItems)
+	    		});
+	    	}
+	    	// 초기화
+	    	,restoreDefault :function (messageView){
+	    		
+	    		if(messageView !== false){
+		    		if(!confirm(VARSQL.messageFormat('varsql.0021'))){
+		    			return ;
+		    		}
+	    		}
+	    		
+	    		VARSQLApi.preferences.save({
+	    			conuid : this.conuid
+	    			,prefKey : 'main.contextmenu.serviceobject'
+	    			,prefVal : ''
+	    		}, function (){
+	    			location.href = location.href;
+	    		});
+	    	}
+	    	// item 보기
+	    	,viewItem : function (item, type){
+	    		this.viewMode = 'view';
+	    		this.deteilItem = item;
+	    		this.resultCode = '';
+	    		
+	    		var codeDetailInfo = {};
+	    		if(type =='catg'){
+	    			this.templateInfo = this.createSubItem();
+	    		}else{
+	    			this.templateInfo = item;
+	    			codeDetailInfo = item.propItems[0]||{};
+	    		}
+	    		
+	    		this.setSubArea();
+	    		this.setGenCode(codeDetailInfo);
+	    	}
+	    	// 신규
+	    	,newItem : function (){
+	    		this.viewMode = 'new';
+				this.deteilItem = {
+					name : ''
+					,templateInfos :[]
 				}
-			};
-    	}
-    	,addChildItem : function (pItem) {
-			this.viewMode = 'child';
-    		var item = this.createSubItem(pItem);
+				this.setSubArea();
+	    	}
+	    	,setSubArea : function (){
+	    		if(VARSQL.isArray(this.deteilItem.templateInfo)){
+	    			$('#subCodeSettingArea').hide();
+	    		}else{
+	    			$('#subCodeSettingArea').show();
+	    		}
+	    		this.mainTemplateEditor.setValue(VARSQL.str.trim(this.templateInfo.main||''));
+				this.mainTemplateEditor.setHistory({done:[],undone:[]});
+	    	}
+	    	,createSubItem : function (pItem){
+	    		return {
+					name : 'sub-menu'
+					,main : ''
+					,propItems : []
+				};
+	    	}
+	    	,addChildItem : function (pItem) {
+				this.viewMode = 'child';
+	    		var item = this.createSubItem(pItem);
 
-    		pItem.child.push(item);
+	    		pItem.templateInfos.push(item);
 
-    		this.deteilItem = item;
-    	}
-    	// 신규  item 정보 저장
-    	,save : function (){
-			this.contextItems.push(this.deteilItem);
-			this.newItem();
-    	}
-    	// item 삭제.
-    	,removeItem : function (items,index,item){
-    		if(!confirm(VARSQL.messageFormat('varsql.0016'))){
-				return ;
-			}
+	    		this.deteilItem = item;
+	    	}
+	    	// 신규  item 정보 저장
+	    	,save : function (){
+				this.contextItems.push(this.deteilItem);
+				this.newItem();
+	    	}
+	    	// item 삭제.
+	    	,removeItem : function (items,index,item){
+	    		if(!confirm(VARSQL.messageFormat('varsql.0016'))){
+					return ;
+				}
 
-			items.splice(index,1);
-    	}
-        , generate : function(){
-            var template = Handlebars.compile(this.templateInfo.main);
-            var allPropItems = this.templateInfo.propItems;
+				items.splice(index,1);
+	    	}
+	        , generate : function(){
+	            var template = Handlebars.compile(this.templateInfo.main);
+	            var allPropItems = this.templateInfo.propItems;
 
-            var allParam = {
-                'table' : tableInfo
-                ,'columns' : columns
-            };
+	            var allParam = {
+	                'table' : tableInfo
+	                ,'columns' : columns
+	            };
 
-            for(var i=0; i< allPropItems.length; i++){
-                var item = allPropItems[i];
-                this.compilePropCode(item);
-                allParam[item.key] = item.compileValue;
-            }
-            
-            var html = template(allParam);
-            this.resultCode = html;
-        }
-        , compilePropCode : function (item){
-            var propItem = item || this.codeDetailInfo;
+	            for(var i=0; i< allPropItems.length; i++){
+	                var item = allPropItems[i];
+	                this.compilePropCode(item);
+	                allParam[item.key] = VARSQL.str.rtrim(item.compileValue);
+	            }
+	            
+	            var html = template(allParam);
+	            this.resultCode = html;
+	        }
+	        , compilePropCode : function (item){
+	            var propItem = item || this.codeDetailInfo;
 
-            try{
-            	if(propItem.code){
-            		var template = Handlebars.compile(propItem.code);
-                    propItem.compileValue = template({
-                        'table' : tableInfo
-                        ,'columns' : columns
-                    });
-            	}
-            }catch(e){
-                console.log(e)
-            }
-        }
-        , setGenCode : function(item){
-			this.codeDetailInfo = item;
-			
-			this.subCodeTemplateEditor.setValue(VARSQL.str.trim(this.codeDetailInfo.code||''));
-			this.subCodeTemplateEditor.setHistory({done:[],undone:[]});
-        }
-        ,removeTemplateProp : function (idx){
-        	this.templateInfo.propItems.splice(idx,1);
-        }
-        , setProperty: function(){
-            var source = this.templateInfo.main;
-            var parser = Handlebars.parse(source);
+	            try{
+	            	if(propItem.code){
+	            		var template = Handlebars.compile(propItem.code);
+	                    propItem.compileValue = template({
+	                        'table' : tableInfo
+	                        ,'columns' : columns
+	                    });
+	            	}
+	            }catch(e){
+	                console.log(e)
+	            }
+	        }
+	        , setGenCode : function(item){
+	        	
+				this.codeDetailInfo = item;
+				
+				this.subCodeTemplateEditor.setValue(VARSQL.str.trim(this.codeDetailInfo.code||''));
+				this.subCodeTemplateEditor.setHistory({done:[],undone:[]});
+	        }
+	        ,removeTemplateProp : function (idx){
+	        	this.templateInfo.propItems.splice(idx,1);
+	        }
+	        , setProperty: function(){
+	            var source = this.templateInfo.main;
+	            var parser = Handlebars.parse(source);
 
-            var len = parser.body.length;
-            var currentPropItems = this.templateInfo.propItems;
+	            var len = parser.body.length;
+	            var currentPropItems = this.templateInfo.propItems;
 
-            if(len > 0){
+	            if(len > 0){
 
-                var addPropObj = {};
+	                var addPropObj = {};
 
-                for(var i=0; i< currentPropItems.length; i++){
-                    var bodyItem = currentPropItems[i];
+	                for(var i=0; i< currentPropItems.length; i++){
+	                    var bodyItem = currentPropItems[i];
 
-                    addPropObj[bodyItem.key]  = bodyItem;
-                }
+	                    addPropObj[bodyItem.key]  = bodyItem;
+	                }
 
-                var addPropItems = [];
-                for(var i=0; i< len; i++){
-                    var bodyItem = parser.body[i];
+	                var addPropItems = [];
+	                for(var i=0; i< len; i++){
+	                    var bodyItem = parser.body[i];
 
-                    if(bodyItem.type=='MustacheStatement'){
+	                    if(bodyItem.type=='MustacheStatement'){
 
-                        var propKey = bodyItem.path.original;
+	                        var propKey = bodyItem.path.original;
 
-                        propKey = propKey +'';
+	                        propKey = propKey +'';
 
-                        if(propKey.indexOf('.') > -1 || bodyItem.params.length > 0){
-                            continue;
-                        }
+	                        if(propKey.indexOf('.') > -1 || bodyItem.params.length > 0){
+	                            continue;
+	                        }
 
-                        var templateProp;
+	                        var templateProp;
 
-                        if(addPropObj[propKey]){
-                            templateProp = addPropObj[propKey];
-                            templateProp.isRemove =false;
-                            delete addPropObj[propKey];
-                        }else{
-                            templateProp = {
-                                key : propKey
-                                ,code : ''
-                                ,compileValue : ''
-                            };
-                        }
-                        addPropItems.push(templateProp);
-                    }
-                }
+	                        if(addPropObj[propKey]){
+	                            templateProp = addPropObj[propKey];
+	                            templateProp.isRemove =false;
+	                            delete addPropObj[propKey];
+	                        }else{
+	                            templateProp = {
+	                                key : propKey
+	                                ,code : ''
+	                                ,compileValue : ''
+	                            };
+	                        }
+	                        addPropItems.push(templateProp);
+	                    }
+	                }
 
-                for(var key in addPropObj){
-                    var bodyItem = addPropObj[key];
-                    bodyItem.isRemove = true;
-                    addPropItems.push(bodyItem);
-                }
+	                for(var key in addPropObj){
+	                    var bodyItem = addPropObj[key];
+	                    bodyItem.isRemove = true;
+	                    addPropItems.push(bodyItem);
+	                }
 
-                this.templateInfo.propItems =  addPropItems;
-            }else{
-                for(var i=0; i< currentPropItems.length; i++){
-                    var bodyItem = currentPropItems[i];
-                    bodyItem.isRemove = true;
-                }
-            }
-        }
-    }
-});
+	                this.templateInfo.propItems =  addPropItems;
+	            }else{
+	                for(var i=0; i< currentPropItems.length; i++){
+	                    var bodyItem = currentPropItems[i];
+	                    bodyItem.isRemove = true;
+	                }
+	            }
+	        }
+	    }
+	});
+})();
+
 </script>
