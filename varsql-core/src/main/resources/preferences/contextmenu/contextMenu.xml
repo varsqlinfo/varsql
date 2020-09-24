@@ -21,7 +21,7 @@ values( {{columnValue}} );
 			<propItems>
 				<key>columnValue</key>
 				<code><![CDATA[
-{{~#columns ~}} {{addChar @index ','}} {{ addPreSuffix '#{' '}' (camelCase name)}}{{/columns}}
+{{~#columns ~}} {{addChar @index ','}} {{ addPreSuffix '#{' '}' name}}{{/columns}}
 						]]></code>
 				<compileValue/>
 			</propItems>
@@ -31,7 +31,74 @@ values( {{columnValue}} );
 			<![CDATA[
 update {{table.name}}
 set 
-	{{{updateColumn}}}
+{{{updateColumn}}}
+where {{{condition}}}
+				]]>
+			</main>
+			<propItems>
+				<key>updateColumn</key>
+				<code><![CDATA[
+{{~#columns }}
+    {{addChar @index ','}}{{name}} = {{ addPreSuffix '#{' '}' name}}  
+{{/columns}}
+						]]></code>
+				<compileValue/>
+			</propItems>
+			<propItems>
+				<key>condition</key>
+				<code><![CDATA[
+{{~#each (pkColumns columns)  ~}}
+	{{addChar @index 'and'}} {{name}} = {{ addPreSuffix '#{' '}' name}}  
+{{/each}}
+						]]></code>
+				<compileValue/>
+			</propItems>
+		</templateInfo>
+		<templateInfo name="delete">
+			<main>
+			<![CDATA[
+delete from {{table.name}}
+where {{{condition}}};  
+				]]>
+			</main>
+			<propItems>
+				<key>condition</key>
+				<code><![CDATA[
+{{~#each (pkColumns columns)  ~}}
+	{{addChar @index 'and'}} {{name}} = {{ addPreSuffix '#{' '}' name}}  
+{{/each}}
+						]]></code>
+				<compileValue/>
+			</propItems>
+		</templateInfo>
+		<templateInfo name="insertCamelcase">
+			<main>
+			<![CDATA[
+insert into {{table.name}} ({{columnName}} )
+values( {{columnValue}} ); 
+				]]>
+			</main>
+			<propItems>
+				<key>columnName</key>
+				<code><![CDATA[
+{{~#columns~}}	{{addChar @index ','}}{{name}} {{/columns}}
+						]]></code>
+				<compileValue/>
+			</propItems>
+			<propItems>
+				<key>columnValue</key>
+				<code><![CDATA[
+{{~#columns ~}} {{addChar @index ','}} {{ addPreSuffix '#{' '}' (camelCase name)}}{{/columns}}
+						]]></code>
+				<compileValue/>
+			</propItems>
+		</templateInfo>
+		<templateInfo name="updateCamelcase">
+			<main>
+			<![CDATA[
+update {{table.name}}
+set 
+{{{updateColumn}}}
 where {{{condition}}}
 				]]>
 			</main>
@@ -54,7 +121,7 @@ where {{{condition}}}
 				<compileValue/>
 			</propItems>
 		</templateInfo>
-		<templateInfo name="delete">
+		<templateInfo name="deleteCamelcase">
 			<main>
 			<![CDATA[
 delete from {{table.name}}
