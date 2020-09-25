@@ -304,18 +304,20 @@ public class DataExportUtil {
 		BufferedWriter out = new BufferedWriter(new OutputStreamWriter (output));
 		StringBuffer insQuery = new StringBuffer("insert into "+tmpName+" ( ");
 
-		Map rowInfo =null;
+		
 		JsonFactory factory = new JsonFactory();
-
-		boolean firstFlag = true;
-		int keyLen = -1;
 
     	JsonParser parser = null;
 
     	try {
     		parser = factory.createParser(jsonString);
-	        parser.nextToken();                                     //start reading the file
-	        while (parser.nextToken() != JsonToken.END_ARRAY) {    //loop until "}"
+	        parser.nextToken();
+	        
+	        boolean firstFlag = true;
+			int keyLen = -1;
+	        Map rowInfo =null;
+	        String insertPrefix ="";
+	        while (parser.nextToken() != JsonToken.END_ARRAY) {
 	        	rowInfo = new HashMap();
 	        	while (parser.nextToken() != JsonToken.END_OBJECT) {
 	        		String fieldName = parser.getCurrentName();
@@ -334,13 +336,8 @@ public class DataExportUtil {
 	    			}
 
 	    			insQuery.append(" ) values ( ");
-	    			String insertPrefix = insQuery.toString();
-
-	    			Object [] valueArr = null;
-	    			Object val = null;
+	    			insertPrefix = insQuery.toString();
 	        	}
-
-	        	String insertPrefix = insQuery.toString();
 
 				Object [] valueArr = null;
 				Object val = null;
@@ -422,16 +419,14 @@ public class DataExportUtil {
 			insQuery.append(" ) values ( ");
 			String insertPrefix = insQuery.toString();
 
-			Object [] valueArr = null;
 			Object val = null;
 			for (int i = 0; i < size; i++) {
 				recordMap = (Map) allInfo.get(i);
-				valueArr = recordMap.values().toArray();
 				insQuery.setLength(0);
 				insQuery.append(insertPrefix);
 				firstFlag =true;
 				for(int j=0 ;j<keyLen; j++){
-					val = valueArr[j];
+					val = recordMap.get(keyArr[j]);
 					if(columnInfoList.get(j)){
 						insQuery.append(firstFlag?"":",").append("".equals(val)?0:val);
 					}else{

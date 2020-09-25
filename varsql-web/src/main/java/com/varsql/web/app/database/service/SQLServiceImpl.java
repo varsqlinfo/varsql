@@ -415,7 +415,7 @@ public class SQLServiceImpl{
 			tmpName = sqlParamInfo.getSchema()+"."+tmpName;
 		}
 
-		String reqSql = "select "+ sqlParamInfo.getColumnInfo() + " from "+tmpName;
+		String reqSql = "select * from "+tmpName;
 		SqlSource sqlSource = SqlSourceBuilder.getSqlSource(reqSql);
 
 		Connection conn = null;
