@@ -72,7 +72,7 @@
 				                </template>
 				           </ul>
 						</div>
-					
+
 						<div class="h100" style="float:left;width : calc(100% -  130px)">
 							<div class="sub-cont-title">Template code</div>
 							<div style="width:100%;height: 150px;">
@@ -90,7 +90,7 @@
 				<textarea id="resultCode" class="wh100" style="height:calc(100% - 30px);">{{resultCode}}</textarea>
 			</div>
 		</div>
-		
+
 		<div class="col-xs-12" style="padding-right: 10px;">
 	    	<div class="pull-right">
 	    		<button type="button" class="btn btn-md btn-default" @click="restoreDefault()"><spring:message code="restore.default"/></button>
@@ -131,18 +131,18 @@ Handlebars.registerHelper("addPreSuffix", function(prefix, suffix , text) {
 });
 
 Handlebars.registerHelper("isPk", function(item) {
-	
+
 	var constraintVal = item[VARSQLCont.tableColKey.CONSTRAINTS];
 	if(constraintVal =='PK' || constraintVal.indexOf('PRIMARY') > -1 ){
-		return true; 
+		return true;
 	}
 	return false;
 });
 
 Handlebars.registerHelper("pkColumns", function(items) {
 	var reval = [];
-	
-	var constraintsKey = VARSQLCont.tableColKey.CONSTRAINTS; 
+
+	var constraintsKey = VARSQLCont.tableColKey.CONSTRAINTS;
 	for(var i =0 ; i<items.length;i++){
 		var item = items[i];
 		var constraintVal = item[constraintsKey];
@@ -150,7 +150,7 @@ Handlebars.registerHelper("pkColumns", function(items) {
 			reval.push(item);
 		}
 	}
-	
+
 	return reval;
 });
 
@@ -181,7 +181,7 @@ Handlebars.registerHelper('xif', function (v1,o1,v2,mainOperator,v3,o2,v4,option
 	    {"no":0,"name":"test_id","dataType":"STRING","typeName":"VARCHAR","typeAndLength":"VARCHAR(32)","length":32,"nullable":"N","comment":"","constraints":"PK","autoincrement":null,"defaultVal":""},{"no":0,"name":"link_id","dataType":"STRING","typeName":"VARCHAR","typeAndLength":"VARCHAR(32)","length":32,"nullable":"N","comment":"","constraints":"PK","autoincrement":null,"defaultVal":""},{"no":0,"name":"open_type","dataType":"CHAR","typeName":"CHAR","typeAndLength":"CHAR(1)","length":1,"nullable":"Y","comment":"","constraints":"","autoincrement":null,"defaultVal":""},{"no":0,"name":"open_option","dataType":"STRING","typeName":"VARCHAR","typeAndLength":"VARCHAR(1000)","length":1000,"nullable":"Y","comment":"","constraints":"","autoincrement":null,"defaultVal":""},{"no":0,"name":"img_src","dataType":"STRING","typeName":"VARCHAR","typeAndLength":"VARCHAR(500)","length":500,"nullable":"Y","comment":"","constraints":"","autoincrement":null,"defaultVal":""},{"no":0,"name":"sort_order","dataType":"NUMERIC","typeName":"NUMERIC","typeAndLength":"NUMERIC(6)","length":6,"nullable":"Y","comment":"","constraints":"","autoincrement":null,"defaultVal":""},{"no":0,"name":"reg_id","dataType":"STRING","typeName":"VARCHAR","typeAndLength":"VARCHAR(50)","length":50,"nullable":"N","comment":"","constraints":"","autoincrement":null,"defaultVal":""},{"no":0,"name":"reg_dt","dataType":"TIMESTAMP","typeName":"TIMESTAMP","typeAndLength":"TIMESTAMP","length":19,"nullable":"N","comment":"","constraints":"","autoincrement":null,"defaultVal":"CURRENT_TIMESTAMP"}
 	];
 	var allContextInfo =  ${settingInfo};
-	
+
 	VarsqlAPP.vueServiceBean( {
 	    el: '#varsqlVueArea'
 	    ,data: {
@@ -197,16 +197,16 @@ Handlebars.registerHelper('xif', function (v1,o1,v2,mainOperator,v3,o2,v4,option
 	    }
 	    ,created : function (){
 	    	this.templateInfo = this.createSubItem();
-	    	
+
 	    	try{
 	    		this.contextItems = VARSQL.isArray(allContextInfo)?allContextInfo : allContextInfo.items
-	    		
+
 	    		if(!VARSQL.isArray(this.contextItems)){
 	    			if(confirm(VARSQL.messageFormat('varsql.0022'))){
 	    				this.restoreDefault(false);
 	    			}
 	    		}
-	    		
+
 	    	}catch(e){
 	    		VARSQLUI.toast.open(e);
 	    		this.contextItems = [];
@@ -227,7 +227,7 @@ Handlebars.registerHelper('xif', function (v1,o1,v2,mainOperator,v3,o2,v4,option
 	        	this.newItem();
 	        }
 	    	,initEditor : function (){
-	    		var _this = this; 
+	    		var _this = this;
 				// main code
 	    		this.mainTemplateEditor = CodeMirror.fromTextArea(document.getElementById('mainTemplate'), {
 					mode: 'text/x-handlebars-template',
@@ -243,12 +243,12 @@ Handlebars.registerHelper('xif', function (v1,o1,v2,mainOperator,v3,o2,v4,option
 				this.mainTemplateEditor.on('change', function(cm) {
 					_this.templateInfo.main = cm.getValue();
 			    })
-				
+
 			    this.mainTemplateEditor.on('blur', function(cm) {
 					_this.templateInfo.main = cm.getValue();
 					_this.setProperty();
 			    })
-			    
+
 			    // sub code
 	    		this.subCodeTemplateEditor = CodeMirror.fromTextArea(document.getElementById('subCodeTemplate'), {
 					mode: 'text/x-handlebars-template'
@@ -256,14 +256,14 @@ Handlebars.registerHelper('xif', function (v1,o1,v2,mainOperator,v3,o2,v4,option
 				this.subCodeTemplateEditor.on('change', function(cm) {
 					_this.codeDetailInfo.code = cm.getValue();
 			    })
-	    		
+
 	    	}
 	    	// 정보 저장 및 적용.
 	    	,contextSave :function (){
 	    		if(!confirm(VARSQL.messageFormat('varsql.0020'))){
 	    			return ;
 	    		}
-	    		
+
 	    		VARSQLApi.preferences.save({
 	    			conuid : this.conuid
 	    			,prefKey : 'main.contextmenu.serviceobject'
@@ -272,13 +272,13 @@ Handlebars.registerHelper('xif', function (v1,o1,v2,mainOperator,v3,o2,v4,option
 	    	}
 	    	// 초기화
 	    	,restoreDefault :function (messageView){
-	    		
+
 	    		if(messageView !== false){
 		    		if(!confirm(VARSQL.messageFormat('varsql.0021'))){
 		    			return ;
 		    		}
 	    		}
-	    		
+
 	    		VARSQLApi.preferences.save({
 	    			conuid : this.conuid
 	    			,prefKey : 'main.contextmenu.serviceobject'
@@ -292,7 +292,7 @@ Handlebars.registerHelper('xif', function (v1,o1,v2,mainOperator,v3,o2,v4,option
 	    		this.viewMode = 'view';
 	    		this.deteilItem = item;
 	    		this.resultCode = '';
-	    		
+
 	    		var codeDetailInfo = {};
 	    		if(type =='catg'){
 	    			this.templateInfo = this.createSubItem();
@@ -300,7 +300,7 @@ Handlebars.registerHelper('xif', function (v1,o1,v2,mainOperator,v3,o2,v4,option
 	    			this.templateInfo = item;
 	    			codeDetailInfo = item.propItems[0]||{};
 	    		}
-	    		
+
 	    		this.setSubArea();
 	    		this.setGenCode(codeDetailInfo);
 	    	}
@@ -364,7 +364,7 @@ Handlebars.registerHelper('xif', function (v1,o1,v2,mainOperator,v3,o2,v4,option
 	                this.compilePropCode(item);
 	                allParam[item.key] = VARSQL.str.rtrim(item.compileValue);
 	            }
-	            
+
 	            var html = template(allParam);
 	            this.resultCode = html;
 	        }
@@ -384,9 +384,9 @@ Handlebars.registerHelper('xif', function (v1,o1,v2,mainOperator,v3,o2,v4,option
 	            }
 	        }
 	        , setGenCode : function(item){
-	        	
+
 				this.codeDetailInfo = item;
-				
+
 				this.subCodeTemplateEditor.setValue(VARSQL.str.trim(this.codeDetailInfo.code||''));
 				this.subCodeTemplateEditor.setHistory({done:[],undone:[]});
 	        }
