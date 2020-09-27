@@ -3292,9 +3292,12 @@ _ui.SQL = {
 
 		$.pubAutocomplete('#recv_user_search' , {
 			minLength : 0
-			,itemkey : 'uid'
+			,itemkey : function (item){
+				return item.uname+'('+item.uid+')'
+			}
 			,viewAreaSelector:'#recv_autocomplete_area'
 			,autoClose:false
+			,useFilter :false
 			,searchDelay : 100
 			,autocompleteTemplate : function (baseHtml){
 				return '<div class="">'+baseHtml+'</div>';
@@ -3331,7 +3334,7 @@ _ui.SQL = {
 				return false;
 			}
 			,renderItem : function (matchData,item){
-				return item.uname+'('+matchData+')';
+				return matchData;
 			}
 		});
 	}
