@@ -43,8 +43,8 @@
 		from db_attribute col LEFT JOIN db_class tbl ON col.class_name = tbl.class_name
 		    left join  (
 				select key_attr_name, x.class_name,  CASE WHEN max(x.is_primary_key) =  'YES' THEN 'PK'
-						 WHEN x.is_foreign_key = 'YES' THEN 'FK'
-						 WHEN x.is_unique = 'YES' then 'UQ'
+						 WHEN max(x.is_foreign_key) = 'YES' THEN 'FK'
+						 WHEN max(x.is_unique) = 'YES' then 'UQ'
 						ELSE ' ' END as "COL_CONST" 
 					, max (k.key_order) as key_order , max(k.asc_desc) as asc_desc
 				from db_index x , db_index_key k
@@ -104,8 +104,8 @@
 		from db_attribute col LEFT JOIN db_class tbl ON col.class_name = tbl.class_name
 		    left join  (
 				select key_attr_name, x.class_name,  CASE WHEN max(x.is_primary_key) =  'YES' THEN 'PK'
-						 WHEN x.is_foreign_key = 'YES' THEN 'FK'
-						 WHEN x.is_unique = 'YES' then 'UQ'
+						 WHEN max(x.is_foreign_key) = 'YES' THEN 'FK'
+						 WHEN max(x.is_unique) = 'YES' then 'UQ'
 						ELSE ' ' END as "COL_CONST" 
 					, max (k.key_order) as key_order , max(k.asc_desc) as asc_desc
 				from db_index x , db_index_key k
