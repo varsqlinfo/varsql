@@ -217,6 +217,8 @@ VarsqlAPP.vueServiceBean({
 						_self.objExportInfo[key] = $.isArray(customItem[key])?customItem[key] : [];
 						if(firstFlag){
 							selectKeyInfo =key;
+						}else{
+							_self.selectExportInfo[key] = customItem[key];
 						}
 						
 						firstFlag = false; 
