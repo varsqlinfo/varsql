@@ -16,7 +16,7 @@
 
 <c:if test='${editorHeight != null and editorHeight ne ""}'>
 <style>
-.CodeMirror {
+.CodeMirror-merge, .CodeMirror-merge .CodeMirror {
     border: 1px solid #d4d0d0;
     height: ${editorHeight};
 }

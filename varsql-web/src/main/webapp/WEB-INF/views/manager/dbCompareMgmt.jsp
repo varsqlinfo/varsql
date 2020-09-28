@@ -270,7 +270,7 @@ section#content:after{content:"";display:block;clear:both;}
 										</div>
 									</div>
 								</div>
-								<div data-compare-area="text">
+								<div data-compare-area="text" style="height: 662px;">
 									<div id="compareTextArea" style="height: 100%;"></div>
 								</div>
 							</div>
@@ -289,12 +289,12 @@ section#content:after{content:"";display:block;clear:both;}
 </div>
 <!-- /.row -->
 
-<script src="${pageContextPath}/webstatic/js/plugins/sqlEditor/codemirror.js"></script>
-<script src="${pageContextPath}/webstatic/js/plugins/sqlEditor/sql.js"></script>
+<link href="${pageContextPath}/webstatic/css/editor/merge.css" rel="stylesheet" type="text/css">
+
+<varsql:editorResource editorHeight="100%"/>
 <script src="${pageContextPath}/webstatic/js/plugins/diff/diff_match_patch.js"></script>
 <script src="${pageContextPath}/webstatic/js/plugins/sqlEditor/merge/merge.js"></script>
 <script src="${pageContextPath}/webstatic/js/plugins/fuse/fuse.min.js"></script>
-
 
 <script>
 (function() {
