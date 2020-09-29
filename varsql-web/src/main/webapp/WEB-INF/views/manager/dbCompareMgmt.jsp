@@ -1,73 +1,6 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ include file="/WEB-INF/include/tagLib.jspf"%>
 
-<style>
-
-[data-compare-area="grid"]{
-	display:block;
-}
-
-[data-compare-mode="text"] [data-compare-area="grid"]{
-	display:none;
-}
-
-[data-compare-area="text"]{
-	display:none;
-}
-
-[data-compare-mode="text"] [data-compare-area="text"]{
-	display:block;
-}
-
-.CodeMirror-merge, .CodeMirror-merge .CodeMirror {
-    height: 665px;
-}
-
-.CodeMirror-merge {
-    box-sizing: content-box;
-}
-
-aside#resizable, section#content{
-	box-sizing: border-box;
-    -webkit-box-sizing: border-box;
-    -moz-box-sizing: border-box;
-}
-
-aside#resizable { width: 40%; height: 720px; padding: 0.5em; float:left;}
-aside#resizable h3 { text-align: center; margin: 0; }
-
-section#content{width:calc(100% - 42%);height:720px; margin-left: 5px; vertical-align: top; float:left;}
-section#content:after{content:"";display:block;clear:both;}
-
-/* jquery UI override */
-.ui-resizable-e:hover, .ui-resizable-e:active{background-color:#aaaaab; cursor:col-resize;}
-.resizable-helper { z-index: 1000; width: 1px; height: 100%; position: absolute; top: 0px; left: 610.016px; border: 3px dotted rgb(58, 80, 232); display: none;}
-
-.ui-widget-content a {
-    color: #428bca;
-}
-
-.source-object-meta, .source-target-meta{
-	height:205px;
-}
-
-.source-column,.target-column{
-	height:645px;
-}
-
-.object-count {
-    font-weight: bold;
-}
-
-.result-detail{
-	display: none;
-}
-
-.result-wrapper.open .result-detail{
-	display: block;
-}
-
-</style>
 <!-- Page Heading -->
 <div class="row">
     <div class="col-lg-12">
@@ -134,10 +67,10 @@ section#content:after{content:"";display:block;clear:both;}
 				</button>
 			</div>
 			<div class="panel-body" id="compareArea">
-				<div class="row" style="position: relative;">
+				<div class="row" style="position: relative;padding: 0px 5px 0px 5px;">
 					<div id="resizeHelper" class="resizable-helper"></div>
 					<aside id="resizable" class="ui-widget-content">
-						<div class="panel panel-default" style="height:275px;padding-bottom:10px;margin-bottom:10px;">
+						<div class="panel panel-default" style="height:295px;padding-bottom:10px;margin-bottom:10px;">
 							<div class="panel-body" style="padding: 0px;">
 								<div class="input-group floatright" style="margin:3px;">
 									<input type="text" class="form-control input-sm" v-model="searchValue" @keyup.enter="searchObject()"> 
@@ -195,7 +128,7 @@ section#content:after{content:"";display:block;clear:both;}
 								<span><spring:message code="compare.result" text="비교결과"/></span>
 								<button type="button"  @click="resultDownload()" class="btn btn-sm btn-primary" style="margin-left:10px;margin-bottom: 3px;"><spring:message code="result.download" text="결과 다운로드"/></button>
 							</div>
-							<div id="compareResultArea" class="panel-body" style="height:380px;overflow:auto;padding:0px;">
+							<div id="compareResultArea" class="panel-body" style="height:360px;overflow:auto;padding:0px;">
 <style>
 .result-table{
 }
@@ -236,7 +169,7 @@ section#content:after{content:"";display:block;clear:both;}
 						</div>
 					</aside>
 					<section id="content">
-						<div class="panel panel-default" style="padding-left: 0px; height: 100%;padding-bottom: 10px; margin-bottom: 10px;">
+						<div class="panel panel-default" style="border:none;padding-left: 0px; height: 100%;padding-bottom: 10px; margin-bottom: 10px;">
 							<spring:message code="compare.detail" text="비교상세"/> : <span style="font-weight: bold;padding-left:5px;">{{compareSourceItem.name}}&lt;-&gt;{{compareTargetItem.name}}</span>
 							<div class="panel-body" style="padding: 5px 5px 0px 5px;" :data-compare-mode="currentObjectType != 'table'?'text':''">	
 								<div data-compare-area="grid">
@@ -270,7 +203,7 @@ section#content:after{content:"";display:block;clear:both;}
 										</div>
 									</div>
 								</div>
-								<div data-compare-area="text" style="height: 662px;">
+								<div data-compare-area="text" style="height: 690px;">
 									<div id="compareTextArea" style="height: 100%;"></div>
 								</div>
 							</div>
@@ -289,12 +222,75 @@ section#content:after{content:"";display:block;clear:both;}
 </div>
 <!-- /.row -->
 
-<link href="${pageContextPath}/webstatic/css/editor/merge.css" rel="stylesheet" type="text/css">
 
-<varsql:editorResource editorHeight="100%"/>
-<script src="${pageContextPath}/webstatic/js/plugins/diff/diff_match_patch.js"></script>
-<script src="${pageContextPath}/webstatic/js/plugins/sqlEditor/merge/merge.js"></script>
+<varsql:editorResource editorHeight="100%" diffMode="true"/>
 <script src="${pageContextPath}/webstatic/js/plugins/fuse/fuse.min.js"></script>
+
+<style>
+
+.CodeMirror{
+	border: none;
+    height: 100%;
+}
+
+[data-compare-area="grid"]{
+	display:block;
+}
+
+[data-compare-mode="text"] [data-compare-area="grid"]{
+	display:none;
+}
+
+[data-compare-area="text"]{
+	display:none;
+}
+
+[data-compare-mode="text"] [data-compare-area="text"]{
+	display:block;
+}
+
+aside#resizable, section#content{
+	box-sizing: border-box;
+    -webkit-box-sizing: border-box;
+    -moz-box-sizing: border-box;
+     border: 1px solid #ddd;
+}
+
+aside#resizable { width: 40%; height: 720px; padding: 0.5em; float:left;}
+aside#resizable h3 { text-align: center; margin: 0; }
+
+section#content{width: calc(100% - 40% - 7px);height:720px; margin-left: 5px; vertical-align: top; float:left;}
+section#content:after{content:"";display:block;clear:both;}
+
+/* jquery UI override */
+.ui-resizable-e:hover, .ui-resizable-e:active{background-color:#aaaaab; cursor:col-resize;}
+.resizable-helper { z-index: 1000; width: 1px; height: 100%; position: absolute; top: 0px; left: 610.016px; border: 3px dotted rgb(58, 80, 232); display: none;}
+
+.ui-widget-content a {
+    color: #428bca;
+}
+
+.source-object-meta, .source-target-meta{
+	height:205px;
+}
+
+.source-column,.target-column{
+	height:665px;
+}
+
+.object-count {
+    font-weight: bold;
+}
+
+.result-detail{
+	display: none;
+}
+
+.result-wrapper.open .result-detail{
+	display: block;
+}
+
+</style>
 
 <script>
 (function() {
