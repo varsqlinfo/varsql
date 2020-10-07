@@ -4178,52 +4178,66 @@ _ui.SQL = {
 		var items = data.items;
 
 		var modalEle = $('#data-export-modal');
+		
+		
 		if(modalEle.length > 0){
 			modalEle.dialog( "open" );
 			$('#exportFileName').val(tmpName);
+			$('#exportObjectName').val(tmpName);
 			$.pubGrid('#data-export-column-list').setData(items);
 			$.pubGrid('#data-export-column-list').setCheckItems('all');
+			return ; 
 		}else{
 			$(_g_options.hiddenArea).append($('#dataExportTemplate').html());
-			$('#exportFileName').val(tmpName);
 			modalEle = $('#data-export-modal');
+			$('#exportFileName').val(tmpName);
+			$('#exportObjectName').val(tmpName);
+		}
+		
+		function exportData(){
+			var chkItems =$.pubGrid('#data-export-column-list').getCheckItems();
+			var chkItemLen = chkItems.length;
+			if(chkItemLen < 1){
+				VARSQLUI.alert.open({key:'varsql.0006'});
+				return ;
+			}
+
+			if(!confirm(VARSQL.messageFormat('varsql.0008'))) return ;
+
+			var columnNameArr = [];
+			for(var i =0 ;i < chkItemLen;i++){
+				var item = chkItems[i];
+				columnNameArr.push(item[VARSQLCont.tableColKey.NAME]);
+			}
+
+			var params =VARSQL.util.objectMerge ({}, _g_options.param,{
+				exportType : VARSQL.check.radio('input:radio[name="exportType"]')
+				,columnInfo : columnNameArr.join(',')
+				,objectName : $('#exportObjectName').val()
+				,fileName: $('#exportFileName').val()
+				,limit: $('#exportCount').val()
+			});
+
+			VARSQL.req.download({
+				type: 'post'
+				,url: {type:VARSQL.uri.sql, url:'/base/dataExport'}
+				,params:params
+			});
 		}
 
 		modalEle.dialog({
 			height: 350
 			,width: 640
 			,modal: true
+			,show :false
 			,buttons: {
-				"Export":function (){
-
-					var chkItems =$.pubGrid('#data-export-column-list').getCheckItems();
-					var chkItemLen = chkItems.length;
-					if(chkItemLen < 1){
-						VARSQLUI.alert.open({key:'varsql.0006'});
-						return ;
-					}
-
-					if(!confirm(VARSQL.messageFormat('varsql.0008'))) return ;
-
-					var columnNameArr = [];
-					for(var i =0 ;i < chkItemLen;i++){
-						var item = chkItems[i];
-						columnNameArr.push(item[VARSQLCont.tableColKey.NAME]);
-					}
-
-					var params =VARSQL.util.objectMerge ({}, _g_options.param,{
-						exportType : VARSQL.check.radio('input:radio[name="exportType"]')
-						,columnInfo : columnNameArr.join(',')
-						,objectName : tmpName
-						,fileName: $('#exportFileName').val()
-						,limit: $('#exportCount').val()
-					});
-
-					VARSQL.req.download({
-						type: 'post'
-						,url: {type:VARSQL.uri.sql, url:'/base/dataExport'}
-						,params:params
-					});
+				"Export & Close":function (){
+					exportData();
+					$( this ).dialog( "close" );
+					
+				}
+				,"Export":function (){
+					exportData();
 				}
 				,Cancel: function() {
 					$( this ).dialog( "close" );
