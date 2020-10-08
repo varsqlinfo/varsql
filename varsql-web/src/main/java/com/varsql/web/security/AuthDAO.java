@@ -265,6 +265,29 @@ public final class AuthDAO {
 		}
 
 	}
+	
+	/**
+	 *
+	 * @Method Name  : passwordCheck
+	 * @Method 설명 : 사용자 비밀번호 체크
+	 * @작성일   : 2019. 9. 20.
+	 * @작성자   : ytkim
+	 * @변경이력  :
+	 * @throws Exception
+	 */
+	public boolean passwordCheck(String username, String password) {
+		UserEntity userModel= userRepository.findByUid(username);
+
+		if(userModel==null){
+			return false;
+		}
+
+		if(!passwordEncoder.matches(password, userModel.getUpw())){
+			return false;
+		}
+		
+		return true; 
+	}
 
 
 }

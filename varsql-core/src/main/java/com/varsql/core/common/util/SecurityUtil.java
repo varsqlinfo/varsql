@@ -203,6 +203,19 @@ public final class SecurityUtil {
 	 * @작성일   : 2015. 3. 18.
 	 * @작성자   : ytkim
 	 * @변경이력  :
+	 * @return
+	 */
+	public static String loginName() {
+		return loginName(SecurityContextHolder.getContext().getAuthentication());
+	}
+	
+	/**
+	 *
+	 * @Method Name  : loginName
+	 * @Method 설명 : 로그인 사용자 이름 가져오기
+	 * @작성일   : 2015. 3. 18.
+	 * @작성자   : ytkim
+	 * @변경이력  :
 	 * @param auth
 	 * @return
 	 */

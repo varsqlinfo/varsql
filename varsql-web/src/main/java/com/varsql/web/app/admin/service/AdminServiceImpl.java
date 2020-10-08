@@ -20,7 +20,9 @@ import org.springframework.beans.BeanWrapper;
 import org.springframework.beans.BeanWrapperImpl;
 import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.domain.Page;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -44,6 +46,8 @@ import com.varsql.web.repository.db.DBManagerEntityRepository;
 import com.varsql.web.repository.db.DBTypeDriverEntityRepository;
 import com.varsql.web.repository.db.DBTypeEntityRepository;
 import com.varsql.web.repository.spec.DBConnectionSpec;
+import com.varsql.web.security.UserService;
+import com.varsql.web.security.repository.UserRepository;
 import com.varsql.web.util.VarsqlUtils;
 import com.vartech.common.app.beans.ResponseResult;
 import com.vartech.common.app.beans.SearchParameter;
@@ -77,6 +81,9 @@ public class AdminServiceImpl extends AbstractService{
 
 	@Autowired
 	private DBManagerEntityRepository dbManagerRepository;
+	
+	@Autowired
+	private UserService userService;
 
 	/**
 	 *
@@ -356,7 +363,7 @@ public class AdminServiceImpl extends AbstractService{
 	 * @author   : ytkim
 	 * @date   : 2020. 7. 4.
 	 * @param vconnid
-	 * @return
+	 * @return ResponseResult
 	 */
 	public ResponseResult dbConnectionReset(String vconnid) {
 		ResponseResult resultObject = new ResponseResult();
@@ -366,6 +373,31 @@ public class AdminServiceImpl extends AbstractService{
 		} catch (Exception e) {
 			resultObject.setResultCode(ResultConst.CODE.ERROR.toInt());
 			resultObject.setMessage(e.getMessage());
+		}
+		return resultObject;
+	}
+	
+	/**
+	 * @method  : viewVtConntionPwInfo
+	 * @desc : view db password
+	 * @author   : ytkim
+	 * @date   : 2020. 7. 4.
+	 * @param vconnid
+	 * @return ResponseResult
+	 */
+	public ResponseResult viewVtConntionPwInfo(String vconnid, String userPw)  {
+		ResponseResult resultObject = new ResponseResult();
+		if(!userService.passwordCheck(SecurityUtil.loginName(), userPw)) {
+			resultObject.setResultCode(ResultConst.CODE.ERROR.toInt());
+			resultObject.setMessage("password not valid");
+			return resultObject; 
+		}
+		
+		DBConnectionEntity dbInfo = dbConnectionModelRepository.findOne(DBConnectionSpec.detailInfo(vconnid)).orElseThrow(NullPointerException::new);
+		try {
+			resultObject.setItemOne(DBPasswordCryptionFactory.getInstance().decrypt(dbInfo.getVpw()));
+		}catch(EncryptDecryptException e) {
+			resultObject.setItemOne("password decrypt error");
 		}
 		return resultObject;
 	}

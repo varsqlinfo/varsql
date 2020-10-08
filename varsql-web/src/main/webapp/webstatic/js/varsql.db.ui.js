@@ -4179,7 +4179,6 @@ _ui.SQL = {
 
 		var modalEle = $('#data-export-modal');
 		
-		
 		if(modalEle.length > 0){
 			modalEle.dialog( "open" );
 			$('#exportFileName').val(tmpName);
@@ -4202,7 +4201,7 @@ _ui.SQL = {
 				return ;
 			}
 
-			if(!confirm(VARSQL.messageFormat('varsql.0008'))) return ;
+			if(!confirm(VARSQL.messageFormat('varsql.0008'))) return false;
 
 			var columnNameArr = [];
 			for(var i =0 ;i < chkItemLen;i++){
@@ -4229,12 +4228,12 @@ _ui.SQL = {
 			height: 350
 			,width: 640
 			,modal: true
-			,show :false
+			,show : false
 			,buttons: {
 				"Export & Close":function (){
-					exportData();
-					$( this ).dialog( "close" );
+					if(exportData() ===false) return ;
 					
+					$( this ).dialog( "close" );
 				}
 				,"Export":function (){
 					exportData();
@@ -4250,7 +4249,8 @@ _ui.SQL = {
 
 		if(VARSQL.isUndefined($.pubGrid('#data-export-column-list'))){
 			$.pubGrid('#data-export-column-list',{
-				asideOptions :{
+				autoResize :false
+				,asideOptions :{
 					lineNumber : {enabled : true,width : 30}
 					,rowSelector :{
 						enabled : true

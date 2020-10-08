@@ -127,7 +127,10 @@
 <entry key="label.wrap.search">끝에서 되돌리기</entry>
 <entry key="label.case.sensitive">대소문자</entry>
 
-<entry key="btn.close">닫기</entry>
+<entry key="btn.close">Close</entry>
+<entry key="btn.password.view">Password view</entry>
+<entry key="btn.pool.init">Pool init</entry>
+<entry key="btn.pool.close">Pool close</entry>
 
 <entry key="back.page">이전</entry>
 <entry key="main.page">메인</entry>

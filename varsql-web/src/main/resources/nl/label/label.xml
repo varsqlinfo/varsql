@@ -128,6 +128,9 @@
 <entry key="label.case.sensitive">대소문자</entry>
 
 <entry key="btn.close">닫기</entry>
+<entry key="btn.password.view">비밀번호 보기</entry>
+<entry key="btn.pool.init">풀  초기화</entry>
+<entry key="btn.pool.close">풀 닫기</entry>
 
 <entry key="back.page">이전</entry>
 <entry key="main.page">메인</entry>

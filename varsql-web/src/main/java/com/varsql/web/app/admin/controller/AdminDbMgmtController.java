@@ -181,7 +181,13 @@ public class AdminDbMgmtController extends AbstractController{
 	 * @throws Exception
 	 */
 	@RequestMapping(value = "/dbDelete", method = RequestMethod.POST)
-	public @ResponseBody ResponseResult dbDelete(@RequestParam(value = "vconnid")  String vconnid) throws Exception {
+	public @ResponseBody ResponseResult dbDelete(@RequestParam(value = "vconnid" , required = true)  String vconnid) throws Exception {
 		return VarsqlUtils.getResponseResultItemOne(adminServiceImpl.deleteVtconnectionInfo(vconnid));
+	}
+	
+	@RequestMapping(value = "/dbPwView", method = RequestMethod.POST)
+	public @ResponseBody ResponseResult dbPwView(@RequestParam(value = "vconnid", required = true)  String vconnid
+			,@RequestParam(value = "userPw", required = true)  String userPw) throws Exception {
+		return adminServiceImpl.viewVtConntionPwInfo(vconnid, userPw);
 	}
 }
