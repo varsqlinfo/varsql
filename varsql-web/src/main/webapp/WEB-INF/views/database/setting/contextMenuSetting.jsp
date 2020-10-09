@@ -2,7 +2,7 @@
 <%@ include file="/WEB-INF/include/tagLib.jspf"%>
 
 <div id="varsqlVueArea" class="context-menu-config display-off">
-	<div class="wh100-abs" style="padding: 5px;">
+	<div class="wh100-abs">
 		<div class="col-xs-12"  style="height:140px;">
 			<div class="col-xs-5 wh100" style="overflow:auto;" >
 				<ul>

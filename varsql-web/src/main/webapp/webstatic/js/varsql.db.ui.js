@@ -3154,7 +3154,7 @@ _ui.SQL = {
 
 		// sql 실행
 		$('.sql_toolbar_execute_btn').on('click',function (evt){
-			_self.sqlData(evt);
+			_self.sqlData();
 		});
 
 		// 새파일
@@ -3951,6 +3951,9 @@ _ui.SQL = {
 				,"Shift-Ctrl-R" : function (){
 					// 검색 재정의
 				}
+				,"F11": function(cm) {
+					_self.sqlData();
+		        }
 			},
 			hintOptions: {tables:tableHint}
 		});
@@ -4178,21 +4181,21 @@ _ui.SQL = {
 		var items = data.items;
 
 		var modalEle = $('#data-export-modal');
-		
+
 		if(modalEle.length > 0){
 			modalEle.dialog( "open" );
 			$('#exportFileName').val(tmpName);
 			$('#exportObjectName').val(tmpName);
 			$.pubGrid('#data-export-column-list').setData(items);
 			$.pubGrid('#data-export-column-list').setCheckItems('all');
-			return ; 
+			return ;
 		}else{
 			$(_g_options.hiddenArea).append($('#dataExportTemplate').html());
 			modalEle = $('#data-export-modal');
 			$('#exportFileName').val(tmpName);
 			$('#exportObjectName').val(tmpName);
 		}
-		
+
 		function exportData(){
 			var chkItems =$.pubGrid('#data-export-column-list').getCheckItems();
 			var chkItemLen = chkItems.length;
@@ -4232,7 +4235,7 @@ _ui.SQL = {
 			,buttons: {
 				"Export & Close":function (){
 					if(exportData() ===false) return ;
-					
+
 					$( this ).dialog( "close" );
 				}
 				,"Export":function (){

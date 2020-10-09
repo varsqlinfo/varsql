@@ -670,12 +670,17 @@ _$base.unload =function (){
 	// F5, ctrl + F5, ctrl + r 새로고침 막기
 	$(document).keydown(function (e) {
 		var keychk = false;
-	    if (e.which === 116) {
+
+		var keyCode = e.which;
+
+		if (keyCode === 122) {
+			return false;
+		}else if (keyCode === 116) {
             if (typeof e == "object") {
                 e.keyCode = 0;
             }
             keychk = true;
-        } else if (e.which === 82 && e.ctrlKey) {
+        } else if (keyCode === 82 && e.ctrlKey) {
         	keychk = true;
         }
 

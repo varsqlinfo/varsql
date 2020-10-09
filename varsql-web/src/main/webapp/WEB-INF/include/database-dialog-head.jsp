@@ -12,7 +12,7 @@
 <link href="${pageContextPath}/webstatic/css/jquery.toast.min.css" rel="stylesheet" type="text/css">
 <!-- Custom CSS -->
 <link href="${pageContextPath}/webstatic/css/pub.multiselect.css?version=${static_random_ver}" rel="stylesheet" type="text/css">
-<link href="${pageContextPath}/webstatic/css/pub.tree.css?version=${static_random_ver}" rel="stylesheet" type="text/css">
+<link href="${pageContextPath}/webstatic/css/pub.tree.min.css?version=${static_random_ver}" rel="stylesheet" type="text/css">
 <link href="${pageContextPath}/webstatic/css/varsql.db.common.min.css?version=${css_ver}" rel="stylesheet" type="text/css">
 
 <script src="${pageContextPath}/webstatic/i18n/<varsql:resourceLocaleName name="varsql.lang"/>.js?version=${pubjs_ver}"></script>
