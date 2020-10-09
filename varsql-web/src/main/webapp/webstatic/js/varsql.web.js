@@ -59,10 +59,10 @@ _$base.staticResource  ={
 	}
 	,'fileupload':{
 		'js' : [
-			
+
 		]
 		,'css' : [
-			
+
 		]
 	}
 };
@@ -791,14 +791,14 @@ _$base.str = {
 	,allLineTrim : function(str) {
 		return str.replace(/^\s+|\s+$/gm,'');
 	}
-	// 왼쪽 공백 제거 
+	// 왼쪽 공백 제거
 	,ltrim : function(str) {
 		 return str.replace(/^\s+/,"");
 	}
-	// 오른쪽 공백 제거 
+	// 오른쪽 공백 제거
 	,rtrim : function(str) {
 		 return str.replace(/\s+$/,"");
-	} 
+	}
 }
 
 
@@ -1200,11 +1200,11 @@ function _fnConvertUnderscoreCase(str){
 }
 
 function _fnToLowerCase(str){
-	return (str || '').toLowerCase()
+	return (str || '').toLowerCase();
 }
 
 function _fnToUpperCase(str){
-	return (str || '').toUpperCase()
+	return (str || '').toUpperCase();
 }
 
 window.VARSQL = _$base;
