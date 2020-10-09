@@ -33,18 +33,19 @@
 			</div>
 			<!-- /.panel-heading -->
 			<div class="panel-body">
-				<div class="list-group" id="dbinfolist">
+				<div class="list-group" id="dbinfolist" style="padding:0px 15px;">
 					<template v-for="(item,index) in gridData">
-						<div class="list-group-item">
-							<a href="javascript:;">
-								<span class="clickItem" @click="itemView(item)">{{item.vname}}</span>
-								
+						<div class="list-group-item row">
+							<div class="col-sm-5 padding0">
+								<span class="clickItem" @click="itemView(item)"><a href="javascript:;">{{item.vname}}</a></span>
+							</div>
+							<div class="col-sm-7 padding0">
 								<span class="pull-right">
 									<button class="btn btn-xs btn-primary" @click="viewPasswordDialog(item)"><spring:message code="btn.password.view"/></button>
 									<button class="btn btn-xs btn-primary" @click="connectionReset(item)"><spring:message code="btn.pool.init"/></button>
 									<button class="btn btn-xs btn-default" @click="connectionClose(item)"><spring:message code="btn.pool.close"/></button>
 								</span>
-							</a>
+							</div>
 		    			</div>
 	    			</template>
 	    			<div class="text-center" v-if="gridData.length === 0"><spring:message code="msg.nodata"/></div>
@@ -254,7 +255,7 @@
 		<!-- /.panel -->
 	</div>
 	<!-- /.col-lg-8 -->
-	
+
 	<div id="passwordViewTemplate" title="Password view">
 		<div>
 			<div>Login password : <input v-model="userPw" type="password" class="form-control text"> </div>
@@ -286,7 +287,7 @@ VarsqlAPP.vueServiceBean( {
 	,methods:{
 		init : function(){
 			this.setDetailItem();
-			
+
 			$('#passwordViewTemplate').dialog({
 				height: 200
 				,width: 400
@@ -348,26 +349,26 @@ VarsqlAPP.vueServiceBean( {
 			})
 		}
 		,viewPasswordDialog : function (item){
-			this.dbPwViewItem= item; 
+			this.dbPwViewItem= item;
 			this.userPw = '';
 			this.dbPw = '';
 			$('#passwordViewTemplate').dialog('open');
 		}
 		,passwordView : function (){
 			this.userPw = VARSQL.str.trim(this.userPw);
-			
+
 			if(this.userPw == ''){
 				VARSQLUI.toast.open(VARSQL.messageFormat('varsql.0023'));
-				return ; 
+				return ;
 			}
-			
-			var _this=this; 
-			
+
+			var _this=this;
+
 			var param =  {
 				vconnid : _this.dbPwViewItem.vconnid
-				,userPw : this.userPw 
+				,userPw : this.userPw
 			}
-			
+
 			_this.$ajax({
 				url : {type:VARSQL.uri.admin, url:'/main/dbPwView'}
 				,data : param
