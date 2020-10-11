@@ -3,12 +3,12 @@
 <!DOCTYPE preferences-item SYSTEM  "../../dtd/contextmenu.dtd">
 
 <preferences-item key="main.contextmenu.serviceobject">
-	<item name="mybatis"> 
+	<item name="mybatis">
 		<templateInfo name="insert">
 			<main>
 			<![CDATA[
 insert into {{table.name}} ({{columnName}} )
-values( {{columnValue}} ); 
+values( {{columnValue}} );
 				]]>
 			</main>
 			<propItems>
@@ -30,7 +30,7 @@ values( {{columnValue}} );
 			<main>
 			<![CDATA[
 update {{table.name}}
-set 
+set
 {{{updateColumn}}}
 where {{{condition}}}
 				]]>
@@ -39,7 +39,7 @@ where {{{condition}}}
 				<key>updateColumn</key>
 				<code><![CDATA[
 {{~#columns }}
-    {{addChar @index ','}}{{name}} = {{ addPreSuffix '#{' '}' name}}  
+    {{addChar @index ','}}{{name}} = {{ addPreSuffix '#{' '}' name}}
 {{/columns}}
 						]]></code>
 				<compileValue/>
@@ -48,7 +48,7 @@ where {{{condition}}}
 				<key>condition</key>
 				<code><![CDATA[
 {{~#each (pkColumns columns)  ~}}
-	{{addChar @index 'and'}} {{name}} = {{ addPreSuffix '#{' '}' name}}  
+	{{addChar @index 'and'}} {{name}} = {{ addPreSuffix '#{' '}' name}}
 {{/each}}
 						]]></code>
 				<compileValue/>
@@ -58,14 +58,14 @@ where {{{condition}}}
 			<main>
 			<![CDATA[
 delete from {{table.name}}
-where {{{condition}}};  
+where {{{condition}}};
 				]]>
 			</main>
 			<propItems>
 				<key>condition</key>
 				<code><![CDATA[
 {{~#each (pkColumns columns)  ~}}
-	{{addChar @index 'and'}} {{name}} = {{ addPreSuffix '#{' '}' name}}  
+	{{addChar @index 'and'}} {{name}} = {{ addPreSuffix '#{' '}' name}}
 {{/each}}
 						]]></code>
 				<compileValue/>
@@ -75,7 +75,7 @@ where {{{condition}}};
 			<main>
 			<![CDATA[
 insert into {{table.name}} ({{columnName}} )
-values( {{columnValue}} ); 
+values( {{columnValue}} );
 				]]>
 			</main>
 			<propItems>
@@ -97,7 +97,7 @@ values( {{columnValue}} );
 			<main>
 			<![CDATA[
 update {{table.name}}
-set 
+set
 {{{updateColumn}}}
 where {{{condition}}}
 				]]>
@@ -106,7 +106,7 @@ where {{{condition}}}
 				<key>updateColumn</key>
 				<code><![CDATA[
 {{~#columns }}
-    {{addChar @index ','}}{{name}} = {{ addPreSuffix '#{' '}' (camelCase name)}}  
+    {{addChar @index ','}}{{name}} = {{ addPreSuffix '#{' '}' (camelCase name)}}
 {{/columns}}
 						]]></code>
 				<compileValue/>
@@ -115,7 +115,7 @@ where {{{condition}}}
 				<key>condition</key>
 				<code><![CDATA[
 {{~#each (pkColumns columns)  ~}}
-	{{addChar @index 'and'}} {{name}} = {{ addPreSuffix '#{' '}' (camelCase name)}}  
+	{{addChar @index 'and'}} {{name}} = {{ addPreSuffix '#{' '}' (camelCase name)}}
 {{/each}}
 						]]></code>
 				<compileValue/>
@@ -125,30 +125,27 @@ where {{{condition}}}
 			<main>
 			<![CDATA[
 delete from {{table.name}}
-where {{{condition}}};  
+where {{{condition}}};
 				]]>
 			</main>
 			<propItems>
 				<key>condition</key>
 				<code><![CDATA[
 {{~#each (pkColumns columns)  ~}}
-	{{addChar @index 'and'}} {{name}} = {{ addPreSuffix '#{' '}' (camelCase name)}}  
+	{{addChar @index 'and'}} {{name}} = {{ addPreSuffix '#{' '}' (camelCase name)}}
 {{/each}}
 						]]></code>
 				<compileValue/>
 			</propItems>
 		</templateInfo>
 	</item>
-	
+
 	<!-- java start -->
 	<item name="java">
 		<templateInfo name="java_bean">
 			<main>
 			<![CDATA[
-@Entity
-@Table(name = {{table.name}}._TB_NAME)
-public class {{table.name}}{
-    public final static String _TB_NAME="{{camelCase table.name}}";
+public class {{capitalize (camelCase table.name)}}{
 
 {{classProperty}}
 {{get_set}}
@@ -176,16 +173,40 @@ public class {{table.name}}{
 				<compileValue/>
 			</propItems>
 		</templateInfo>
+
 		<templateInfo name="java_jpa">
 			<main>
 			<![CDATA[
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.Id;
+import javax.persistence.Table;
+
+import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.Parameter;
+
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+
+@Getter
+@Setter
+@DynamicUpdate
+@NoArgsConstructor
 @Entity
 @Table(name = {{table.name}}._TB_NAME)
-public class {{table.name}}{
-    public final static String _TB_NAME="{{camelCase table.name}}";
+public class {{capitalize (camelCase table.name)}}Entity{
+	public final static String _TB_NAME="{{camelCase table.name}}";
 
-{{classProperty}}
-{{get_set}}
+{{{classProperty}}}
+
+	@Builder
+	public {{table.name}} ({{columnName}}) {
+{{{builderVariable}}}
+	}
+
+{{{finalProperty}}}
 }
 				]]>
 			</main>
@@ -193,19 +214,121 @@ public class {{table.name}}{
 				<key>classProperty</key>
 				<code><![CDATA[
 {{#columns}}
-    private {{typeName}} {{camelCase name}}; {{comment}}
+	@Column(name ="{{name}}")
+	private {{typeName}} {{camelCase name}}; {{comment}}
+
 {{/columns}}
 						]]></code>
 				<compileValue/>
 			</propItems>
 			<propItems>
-				<key>get_set</key>
+				<key>columnName</key>
+				<code><![CDATA[
+{{~#columns~}}	{{addChar @index ','}}{{typeName}} {{camelCase name}} {{/columns}}
+						]]></code>
+				<compileValue/>
+			</propItems>
+			<propItems>
+				<key>builderVariable</key>
+				<code><![CDATA[
+{{~#columns}}
+		this.{{camelCase name}} = {{camelCase name}};
+{{/columns}}
+						]]></code>
+				<compileValue/>
+			</propItems>
+			<propItems>
+				<key>finalProperty</key>
+				<code><![CDATA[
+{{~#columns}}
+	public final static {{typeName}} {{upperCase name}}="{{camelCase name}}";
+{{/columns}}
+						]]></code>
+				<compileValue/>
+			</propItems>
+		</templateInfo>
+
+		<templateInfo name="java_req_dto">
+			<main>
+			<![CDATA[
+import java.io.Serializable;
+
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Getter
+@Setter
+@NoArgsConstructor
+public class {{capitalize (camelCase table.name)}}RequestDTO {
+
+{{classProperty}}
+
+	@Builder
+	public {{table.name}} ({{columnName}}) {
+{{{builderVariable}}}
+	}
+}
+				]]>
+			</main>
+			<propItems>
+				<key>classProperty</key>
 				<code><![CDATA[
 {{#columns}}
-    public {{typeName}} get{{capitalize (camelCase name)}}(){
-        return this.{{camelCase name}};
-    }
+	private {{typeName}} {{camelCase name}}; {{comment}}
 {{/columns}}
+						]]></code>
+				<compileValue/>
+			</propItems>
+			<propItems>
+				<key>columnName</key>
+				<code><![CDATA[
+{{~#columns~}}	{{addChar @index ','}}{{typeName}} {{camelCase name}} {{/columns}}
+						]]></code>
+				<compileValue/>
+			</propItems>
+			<propItems>
+				<key>builderVariable</key>
+				<code><![CDATA[
+{{~#columns}}
+		this.{{camelCase name}} = {{camelCase name}};
+{{/columns}}
+						]]></code>
+				<compileValue/>
+			</propItems>
+		</templateInfo>
+
+		<templateInfo name="java_res_dto">
+			<main>
+			<![CDATA[
+import java.io.Serializable;
+
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Getter
+@Setter
+@NoArgsConstructor
+public class {{capitalize (camelCase table.name)}}ResponseDTO implements Serializable{
+{{classProperty}}
+
+}
+				]]>
+			</main>
+			<propItems>
+				<key>classProperty</key>
+				<code><![CDATA[
+{{#columns}}
+	private {{typeName}} {{camelCase name}}; {{comment}}
+{{/columns}}
+						]]></code>
+				<compileValue/>
+			</propItems>
+			<propItems>
+				<key>columnName</key>
+				<code><![CDATA[
+{{~#columns~}}	{{addChar @index ','}}{{typeName}} {{camelCase name}} {{/columns}}
 						]]></code>
 				<compileValue/>
 			</propItems>

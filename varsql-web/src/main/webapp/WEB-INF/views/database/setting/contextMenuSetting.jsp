@@ -7,7 +7,7 @@
 			<div class="col-xs-5 wh100 border" style="overflow:auto;" >
 				<ul>
 					<li v-for="(item,index) in contextItems">
-						<a>
+						<a :class="deteilItem == item?'active':''">
 							<span @click="viewItem(item,'catg')">{{item.name}}</span>
 
 							<span class="pull-right">
@@ -18,7 +18,7 @@
 						<template v-if="item.templateInfos.length > 0">
 							<ul class="sub-list">
 								<li v-for="(childItem,index2) in item.templateInfos">
-									<a>
+									<a :class="deteilItem == childItem ? 'active':''">
 										<span @click="viewItem(childItem,'child')">{{childItem.name}}</span>
 										<span class="pull-right">
 											<button class="btn btn-sm btn-default" @click="removeItem(item.templateInfos, index2, childItem)"><spring:message code="btn.delete"/></button>
@@ -54,7 +54,8 @@
 			</div>
 		</div>
 
-		<div id="subCodeSettingArea" class="col-xs-12 padding0" style="height:calc(100% - 170px);min-height:300px;padding-bottom: 10px;">
+		<div class="col-xs-12 padding0" style="height:calc(100% - 170px);min-height:300px;padding-bottom: 10px;">
+			<div id="subCodeDisabled" class="wh100-abs" style="z-index: 10;position: absolute;background: #efefef;opacity: 0.7;"></div>
 			<div class="col-xs-12" style="height: 220px;">
 				<div class="col-xs-7 padding0 h100">
 					<div class="sub-cont-title">Template</div>
@@ -75,7 +76,7 @@
 				      	<div class="border" style="height: calc(100% - 30px);overflow:auto;">
 				            <ul>
 				                <template v-for="(item,index) in templateInfo.propItems">
-				                    <li><a @click="setGenCode(item)">{{item.key}}</a> <a v-if="item.isRemove===true" @click="removeTemplateProp(index);">삭제</a></li>
+				                    <li><a :class="item == codeDetailInfo ? 'active':''" @click="setGenCode(item)">{{item.key}}</a> <a v-if="item.isRemove===true" @click="removeTemplateProp(index);">삭제</a></li>
 				                </template>
 				           </ul>
 			           </div>
@@ -177,7 +178,6 @@ Handlebars.registerHelper('xif', function (v1,o1,v2,mainOperator,v3,o2,v4,option
     return isTrue ? options.fn(this) : options.inverse(this);
 });
 
-
 (function (){
 	var tableInfo = {"name":"test_table"  ,"remarks":"test table"};
 
@@ -225,6 +225,7 @@ Handlebars.registerHelper('xif', function (v1,o1,v2,mainOperator,v3,o2,v4,option
 	        }
 	    }
 	    ,methods:{
+
 	        init : function(){
 	        	VARSQLCont.init('other' , {});
 	        	this.initEditor();
@@ -237,7 +238,6 @@ Handlebars.registerHelper('xif', function (v1,o1,v2,mainOperator,v3,o2,v4,option
 					mode: 'text/x-handlebars-template',
 					indentWithTabs: true,
 					smartIndent: true,
-					autoCloseBrackets: true,
 					indentUnit : 4,
 					lineNumbers: true,
 					lineWrapping: false,
@@ -293,6 +293,7 @@ Handlebars.registerHelper('xif', function (v1,o1,v2,mainOperator,v3,o2,v4,option
 	    	}
 	    	// item 보기
 	    	,viewItem : function (item, type){
+
 	    		this.viewMode = 'view';
 	    		this.deteilItem = item;
 	    		this.resultCode = '';
@@ -318,10 +319,11 @@ Handlebars.registerHelper('xif', function (v1,o1,v2,mainOperator,v3,o2,v4,option
 				this.setSubArea();
 	    	}
 	    	,setSubArea : function (){
-	    		if(VARSQL.isArray(this.deteilItem.templateInfo)){
-	    			$('#subCodeSettingArea').hide();
+
+	    		if(VARSQL.isArray(this.deteilItem.propItems)){
+	    			$('#subCodeDisabled').hide();
 	    		}else{
-	    			$('#subCodeSettingArea').show();
+	    			$('#subCodeDisabled').show();
 	    		}
 	    		this.mainTemplateEditor.setValue(VARSQL.str.trim(this.templateInfo.main||''));
 				this.mainTemplateEditor.setHistory({done:[],undone:[]});
@@ -355,7 +357,14 @@ Handlebars.registerHelper('xif', function (v1,o1,v2,mainOperator,v3,o2,v4,option
 				items.splice(index,1);
 	    	}
 	        , generate : function(){
-	            var template = Handlebars.compile(this.templateInfo.main);
+
+	        	var template='';
+	            try{
+	            	template = Handlebars.compile(this.templateInfo.main);
+	            }catch(e){
+	            	this.errorHandler('main',e);
+	            	return ;
+	            }
 	            var allPropItems = this.templateInfo.propItems;
 
 	            var allParam = {
@@ -384,7 +393,7 @@ Handlebars.registerHelper('xif', function (v1,o1,v2,mainOperator,v3,o2,v4,option
 	                    });
 	            	}
 	            }catch(e){
-	                console.log(e)
+	            	this.errorHandler('prop',e);
 	            }
 	        }
 	        , setGenCode : function(item){
@@ -399,7 +408,14 @@ Handlebars.registerHelper('xif', function (v1,o1,v2,mainOperator,v3,o2,v4,option
 	        }
 	        , setProperty: function(){
 	            var source = this.templateInfo.main;
-	            var parser = Handlebars.parse(source);
+	            var parser;
+	            try{
+	            	parser = Handlebars.parse(source);
+	            	this.generate();
+	            }catch(e){
+	            	this.errorHandler('main',e);
+	            	return ;
+	            }
 
 	            var len = parser.body.length;
 	            var currentPropItems = this.templateInfo.propItems;
@@ -458,6 +474,14 @@ Handlebars.registerHelper('xif', function (v1,o1,v2,mainOperator,v3,o2,v4,option
 	                    bodyItem.isRemove = true;
 	                }
 	            }
+	        }
+	        ,errorHandler : function (errorType , err){
+	        	var msg = err.message;
+	        	if('main' == errorType){
+					this.resultCode = msg;
+	        	}else {
+					this.codeDetailInfo.compileValue = msg;
+	        	}
 	        }
 	    }
 	});

@@ -449,7 +449,7 @@ _ui.headerMenu ={
 
 							VARSQLUI.popup.open(VARSQL.getContextPathUrl('/database/preferences/main?conuid='+_g_options.param.conuid), {
 								name : 'preferencesMain'
-								,viewOption : 'width=1000,height=600,scrollbars=1,resizable=1,status=0,toolbar=0,menubar=0,location=0'
+								,viewOption : 'width=1000,height=710,scrollbars=1,resizable=1,status=0,toolbar=0,menubar=0,location=0'
 							});
 
 							break;
