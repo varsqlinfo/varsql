@@ -4,7 +4,7 @@
 <div id="varsqlVueArea" class="context-menu-config display-off">
 	<div class="wh100-abs">
 		<div class="col-xs-12"  style="height:140px;">
-			<div class="col-xs-5 wh100" style="overflow:auto;" >
+			<div class="col-xs-5 wh100 border" style="overflow:auto;" >
 				<ul>
 					<li v-for="(item,index) in contextItems">
 						<a>
@@ -31,13 +31,13 @@
 				</ul>
 			</div>
 			<div class="col-xs-7">
-				<div class="col-sm-12">
+				<div class="col-sm-12 padding0">
 					<div class="pull-right">
 						<button type="button" class="btn btn-md btn-default" @click="newItem()"><spring:message code="btn.new"/></button>
 						<button type="button" class="btn btn-md btn-default" @click="save()" v-show="this.viewMode=='new'"><spring:message code="btn.save"/></button>
 					</div>
 				</div>
-				<div class="col-xs-12">
+				<div class="col-xs-12 padding0">
 					<div class="field-group">
 						<label class="col-xs-2 control-label">컨텍스트명</label>
 						<div class="col-xs-10">
@@ -54,40 +54,44 @@
 			</div>
 		</div>
 
-		<div id="subCodeSettingArea" class="col-xs-12" style="height:calc(100% - 170px);min-height:300px;padding-bottom: 10px;">
-			<div class="col-xs-8 h100">
-				<div class="col-xs-5 h100">
+		<div id="subCodeSettingArea" class="col-xs-12 padding0" style="height:calc(100% - 170px);min-height:300px;padding-bottom: 10px;">
+			<div class="col-xs-12" style="height: 220px;">
+				<div class="col-xs-7 padding0 h100">
 					<div class="sub-cont-title">Template</div>
-					<div style="height:calc(100% - 30px);">
+					<div style="height: calc(100% - 30px);">
 						<textarea id="mainTemplate" class="wh100"></textarea>
 					</div>
 				</div>
-				<div class="col-xs-7 h100">
-					<div class="wh100">
-					    <div class="h100" style="float:left; width:130px;">
-					      	<div class="sub-cont-title">Template key</div>
+				<div class="col-xs-5 h100">
+					<div class="sub-cont-title" style="padding-top: 3px;"><button @click="generate()">Check source</button></div>
+					<textarea id="resultCode" class="wh100" style="height:calc(100% - 30px);">{{resultCode}}</textarea>
+				</div>
+			</div>
+			<div class="col-xs-12"  style="height:calc(100% - 220px) ;">
+				<div class="col-xs-2 h100 padding0">
+					<div class="h100">
+				      	<div class="sub-cont-title">Template key</div>
+
+				      	<div class="border" style="height: calc(100% - 30px);overflow:auto;">
 				            <ul>
 				                <template v-for="(item,index) in templateInfo.propItems">
 				                    <li><a @click="setGenCode(item)">{{item.key}}</a> <a v-if="item.isRemove===true" @click="removeTemplateProp(index);">삭제</a></li>
 				                </template>
 				           </ul>
+			           </div>
+					</div>
+				</div>
+				<div class="col-xs-10 h100 padding0">
+					<div class="sub-cont-title">Template code</div>
+					<div style="height: calc(100% - 30px);">
+						<div class="col-xs-8 h100">
+							<textarea id="subCodeTemplate" class="wh100"></textarea>
 						</div>
-
-						<div class="h100" style="float:left;width : calc(100% -  130px)">
-							<div class="sub-cont-title">Template code</div>
-							<div style="width:100%;height: 150px;">
-								<textarea id="subCodeTemplate" class="wh100"></textarea>
-							</div>
-							<div class="w100" style="height:calc(100% - 180px);padding-top: 10px;">
-								<pre class="wh100">{{codeDetailInfo.compileValue}}</pre>
-							</div>
+						<div class="col-xs-4 h100">
+							<pre class="wh100">{{codeDetailInfo.compileValue}}</pre>
 						</div>
 					</div>
 				</div>
-			</div>
-			<div class="col-xs-4 h100">
-				<div class="sub-cont-title" style="padding-top: 3px;"><button @click="generate()">Check source</button></div>
-				<textarea id="resultCode" class="wh100" style="height:calc(100% - 30px);">{{resultCode}}</textarea>
 			</div>
 		</div>
 
