@@ -156,7 +156,7 @@ public class {{capitalize (camelCase table.name)}}{
 				<key>classProperty</key>
 				<code><![CDATA[
 {{#columns}}
-    private {{typeName}} {{camelCase name}}; {{comment}}
+    private {{javaType typeName}} {{camelCase name}}; {{comment}}
 {{/columns}}
 						]]></code>
 				<compileValue/>
@@ -165,7 +165,7 @@ public class {{capitalize (camelCase table.name)}}{
 				<key>get_set</key>
 				<code><![CDATA[
 {{#columns}}
-    public {{typeName}} get{{capitalize (camelCase name)}}(){
+    public {{javaType typeName}} get{{capitalize (camelCase name)}}(){
         return this.{{camelCase name}};
     }
 {{/columns}}
@@ -195,9 +195,9 @@ import lombok.NoArgsConstructor;
 @DynamicUpdate
 @NoArgsConstructor
 @Entity
-@Table(name = {{table.name}}._TB_NAME)
+@Table(name = {{capitalize (camelCase table.name)}}Entity._TB_NAME)
 public class {{capitalize (camelCase table.name)}}Entity{
-	public final static String _TB_NAME="{{camelCase table.name}}";
+	public final static String _TB_NAME="{{table.name}}";
 
 {{{classProperty}}}
 
@@ -215,7 +215,7 @@ public class {{capitalize (camelCase table.name)}}Entity{
 				<code><![CDATA[
 {{#columns}}
 	@Column(name ="{{name}}")
-	private {{typeName}} {{camelCase name}}; {{comment}}
+	private {{javaType typeName}} {{camelCase name}}; {{comment}}
 
 {{/columns}}
 						]]></code>
@@ -224,7 +224,7 @@ public class {{capitalize (camelCase table.name)}}Entity{
 			<propItems>
 				<key>columnName</key>
 				<code><![CDATA[
-{{~#columns~}}	{{addChar @index ','}}{{typeName}} {{camelCase name}} {{/columns}}
+{{~#columns~}}	{{addChar @index ','}}{{javaType typeName}} {{camelCase name}} {{/columns}}
 						]]></code>
 				<compileValue/>
 			</propItems>
@@ -241,7 +241,7 @@ public class {{capitalize (camelCase table.name)}}Entity{
 				<key>finalProperty</key>
 				<code><![CDATA[
 {{~#columns}}
-	public final static {{typeName}} {{upperCase name}}="{{camelCase name}}";
+	public final static {{javaType typeName}} {{upperCase name}}="{{camelCase name}}";
 {{/columns}}
 						]]></code>
 				<compileValue/>
@@ -275,7 +275,7 @@ public class {{capitalize (camelCase table.name)}}RequestDTO {
 				<key>classProperty</key>
 				<code><![CDATA[
 {{#columns}}
-	private {{typeName}} {{camelCase name}}; {{comment}}
+	private {{javaType typeName}} {{camelCase name}}; {{comment}}
 {{/columns}}
 						]]></code>
 				<compileValue/>
@@ -283,7 +283,7 @@ public class {{capitalize (camelCase table.name)}}RequestDTO {
 			<propItems>
 				<key>columnName</key>
 				<code><![CDATA[
-{{~#columns~}}	{{addChar @index ','}}{{typeName}} {{camelCase name}} {{/columns}}
+{{~#columns~}}	{{addChar @index ','}}{{javaType typeName}} {{camelCase name}} {{/columns}}
 						]]></code>
 				<compileValue/>
 			</propItems>
@@ -320,7 +320,7 @@ public class {{capitalize (camelCase table.name)}}ResponseDTO implements Seriali
 				<key>classProperty</key>
 				<code><![CDATA[
 {{#columns}}
-	private {{typeName}} {{camelCase name}}; {{comment}}
+	private {{javaType typeName}} {{camelCase name}}; {{comment}}
 {{/columns}}
 						]]></code>
 				<compileValue/>
@@ -328,7 +328,7 @@ public class {{capitalize (camelCase table.name)}}ResponseDTO implements Seriali
 			<propItems>
 				<key>columnName</key>
 				<code><![CDATA[
-{{~#columns~}}	{{addChar @index ','}}{{typeName}} {{camelCase name}} {{/columns}}
+{{~#columns~}}	{{addChar @index ','}}{{javaType typeName}} {{camelCase name}} {{/columns}}
 						]]></code>
 				<compileValue/>
 			</propItems>

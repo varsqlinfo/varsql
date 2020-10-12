@@ -40,7 +40,7 @@ public class LoginController extends AbstractController {
 
 	private final Logger logger = LoggerFactory.getLogger(LoginController.class);
 
-	@RequestMapping(value = "/login", method = RequestMethod.GET)
+	@RequestMapping(value = "/login", method = {RequestMethod.POST, RequestMethod.GET})
 	public ModelAndView login(HttpServletRequest request, HttpServletResponse response) throws Exception {
 		Authentication auth =  SecurityContextHolder.getContext().getAuthentication();
 

@@ -9,7 +9,9 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -231,5 +233,34 @@ public final class VarsqlUtils {
 	public static String getErrorCodeMessage(BindingResult result) {
 		ObjectError errorInfo = result.getAllErrors().get(0);
 		return String.format("%s", errorInfo.getDefaultMessage());
+	}
+	
+	
+	/**
+	 * @method  : mapToJsonObjectString
+	 * @desc : key  & json vlaue ->  json object string
+	 * @author   : ytkim
+	 * @date   : 2020. 4. 17.
+	 * @param result
+	 * @return
+	 */
+	public static String mapToJsonObjectString(Map<String,String>  info) {
+			
+		StringBuffer returnVal = new StringBuffer();
+		boolean firstFlag = true;
+		returnVal.append("{");
+		
+		for( Map.Entry<String, String> item : info.entrySet() ){
+			String key = item.getKey();
+			String prefVal = item.getValue();
+			
+			returnVal.append(firstFlag?"" : ",").append("\"").append(key).append("\":").append(prefVal);
+			
+			firstFlag = false; 
+        }
+
+		returnVal.append("}");
+		
+		return returnVal.toString();
 	}
 }

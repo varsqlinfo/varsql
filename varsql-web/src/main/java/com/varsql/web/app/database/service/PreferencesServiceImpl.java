@@ -1,11 +1,17 @@
 package com.varsql.web.app.database.service;
+import java.lang.reflect.InvocationTargetException;
+import java.util.HashMap;
 import java.util.List;
 
+import org.apache.commons.beanutils.BeanUtilsBean;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.varsql.core.configuration.PreferencesDataFactory;
+import com.varsql.web.constants.PreferencesConstants;
+import com.varsql.web.constants.VarsqlParamConstants;
 import com.varsql.web.dto.user.PreferencesRequestDTO;
 import com.varsql.web.model.entity.user.UserDBPreferencesEntity;
 import com.varsql.web.repository.spec.UserDBPreferencesSpec;
@@ -93,5 +99,41 @@ public class PreferencesServiceImpl{
 		userDBPreferencesEntityRepository.save(userDBPreferencesEntity);
 
 		return VarsqlUtils.getResponseResultItemOne(1);
+	}
+	
+	/**
+	 *
+	 * @Method Name  : findMainSettingInfo
+	 * @Method 설명 : main 설정 정보
+	 * @작성자   : ytkim
+	 * @작성일   : 2020. 10. 12.
+	 * @변경이력  :
+	 * @param preferencesInfo
+	 * @return
+	 */
+	public HashMap<String ,String> findMainSettingInfo(PreferencesRequestDTO preferencesInfo) throws IllegalAccessException, InvocationTargetException {
+		
+		preferencesInfo.setPrefKey(PreferencesConstants.PREFKEY.MAIN_SETTING.key());
+		
+		PreferencesRequestDTO contextMenuKey = new PreferencesRequestDTO();
+		BeanUtilsBean.getInstance().copyProperties(contextMenuKey, preferencesInfo);
+		contextMenuKey.setPrefKey(PreferencesConstants.PREFKEY.CONTEXTMENU_SERVICEOBJECT.key());
+		
+		HashMap<String ,String> returnVal = new HashMap<String,String>();
+		this.selectPreferencesInfos(preferencesInfo, contextMenuKey).forEach(item ->{
+			String key = item.getPrefKey();
+			String prefVal = item.getPrefVal();
+			
+			if(prefVal == null || "".equals(prefVal) ) {
+				if(PreferencesConstants.PREFKEY.CONTEXTMENU_SERVICEOBJECT.key().equals(key)) {
+					prefVal = PreferencesDataFactory.getInstance().getDefaultValue(PreferencesConstants.PREFKEY.CONTEXTMENU_SERVICEOBJECT.key());
+				}else if(PreferencesConstants.PREFKEY.MAIN_SETTING.key().equals(key)) {
+					prefVal = "{}";
+				}
+			}
+			returnVal.put(key, prefVal);
+		});
+		
+		return returnVal;
 	}
 }

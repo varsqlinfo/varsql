@@ -173,7 +173,11 @@ VARSQL.ui.getTheme = function (){
 VARSQL.ui.create = function (_opts){
 
 	VARSQLCont.init(_opts.dbtype , _ui.base);
-
+	
+	_opts.screenSetting = _opts.userSettingInfo['main.database.setting'];
+	
+	delete _opts.userSettingInfo['main.database.setting'];
+	
 	_g_options = VARSQL.util.objectMerge(_g_options, _opts);
 
 	_ui.initContextMenu();
@@ -481,7 +485,7 @@ _ui.headerMenu ={
 							break;
 						case 'layout':	//레이아웃 초기화
 							if(confirm(VARSQL.messageFormat('varsql.0013'))){
-								_ui.preferences.save({layoutConfig : ''} , function (){
+								_ui.preferences.save('init', function (){
 									location.href = location.href;
 									return ;
 								});
@@ -699,13 +703,20 @@ _ui.headerMenu ={
 	}
 }
 
+
 // 환경 설정 관련
 _ui.preferences= {
 	save : function (prefInfo , callback){
+		if(prefInfo =='init'){
+			prefInfo = {} ;
+		}else{
+			prefInfo = VARSQL.util.objectMerge(_g_options.screenSetting, prefInfo);
+		}
+		
 		VARSQLApi.preferences.save({
 			conuid : _g_options.param.conuid
 			,prefKey : 'main.database.setting'
-			,prefVal : JSON.stringify(VARSQL.util.objectMerge(_g_options.screenSetting, prefInfo))
+			,prefVal : JSON.stringify(prefInfo)
 		}, callback);
 	}
 }

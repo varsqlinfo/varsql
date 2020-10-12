@@ -23,8 +23,10 @@ import com.varsql.web.constants.VIEW_PAGE;
 import com.varsql.web.constants.VarsqlParamConstants;
 import com.varsql.web.dto.db.DBConnTabRequestDTO;
 import com.varsql.web.dto.user.PreferencesRequestDTO;
+import com.varsql.web.util.VarsqlUtils;
 import com.vartech.common.app.beans.ResponseResult;
 import com.vartech.common.utils.HttpUtils;
+import com.vartech.common.utils.VartechUtils;
 
 
 
@@ -61,13 +63,9 @@ public class DatabaseController extends AbstractController {
 		model.addAttribute(VarsqlParamConstants.SCREEN_CONFIG_INFO, databaseServiceImpl.schemas(preferencesInfo));
 		model.addAttribute("vname", SecurityUtil.loginInfo(req).getDatabaseInfo().get(preferencesInfo.getConuid()).getName());
 
-		preferencesInfo.setPrefKey(PreferencesConstants.PREFKEY.MAIN_SETTING.key());
-
 		databaseServiceImpl.insertDbConnectionHistory(preferencesInfo); // 접속 로그.
-
-		BeanUtilsBean.getInstance().copyProperties(new PreferencesRequestDTO(), preferencesInfo);
-
-		model.addAttribute(VarsqlParamConstants.DATABASE_SCREEN_SETTING, preferencesServiceImpl.selectPreferencesInfo(preferencesInfo, true));
+		
+		model.addAttribute(VarsqlParamConstants.DATABASE_SCREEN_SETTING, VarsqlUtils.mapToJsonObjectString(preferencesServiceImpl.findMainSettingInfo(preferencesInfo)));
 
 		return getModelAndView("/main",VIEW_PAGE.DATABASE , model);
 	}
