@@ -1,5 +1,7 @@
 package com.varsql.core.configuration.beans;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonProperty.Access;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlElementWrapper;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlProperty;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlRootElement;
@@ -15,6 +17,7 @@ import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlRootElement;
 @JacksonXmlRootElement(localName = "preferences-item")
 public class PreferencesContextMenu {
 	
+	@JsonProperty(access = Access.WRITE_ONLY)
 	@JacksonXmlProperty(isAttribute = true)
 	private String key;
 	

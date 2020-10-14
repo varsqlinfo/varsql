@@ -114,9 +114,6 @@ _ui.pluginProxy = {
 	createScriptSql :function (scriptObj){
 		_ui.SQL.addCreateScriptSql(scriptObj);
 	}
-	,createJavaProgram: function (scriptObj){
-		_ui.JAVA.createJavaProgram(scriptObj);
-	}
 	,getActiveObjectMenu : function (){
 		return _ui.dbSchemaObject.selectObjectMenu;
 	}
@@ -179,7 +176,7 @@ VARSQL.ui.create = function (_opts){
 	delete _opts.userSettingInfo['main.database.setting'];
 	
 	_g_options = VARSQL.util.objectMerge(_g_options, _opts);
-
+	
 	_ui.initContextMenu();
 	_ui.headerMenu.init();
 	_ui.initEditorOpt();
@@ -1364,7 +1361,65 @@ _ui.addDbServiceObject('table',{
 			VARSQLHints.setTableInfo(tableHint);
 
 			if(resData.refreshFlag===false) return ;
-
+			
+			var contextItems = [
+				{header: "title" , "key": "contextTitle"}
+				,{divider:true}
+				,{key : "dataview" , "name": "데이타 보기"
+					,subMenu: [
+						{ key : "dataview_all","name": "데이터" , mode: "selectStar"}
+						,{ key : "dataview_count","name": "카운트" ,mode:"selectCount"}
+					]
+				}
+				,{key : "copy" , "name": "복사"}
+				,{divider:true}
+				,{key : "sql_create", "name": "sql생성"
+					,subMenu: [
+						{ key : "selectStar","name": "select *" , mode: "selectStar"}
+						,{ key : "select","name": "select column" ,mode:"select"}
+						,{ key : "selectCount","name": "select count" ,mode:"selectCount"}
+						,{ key : "insert","name": "insert" , mode:"insert"}
+						,{ key : "update","name": "update" ,mode:"update"}
+						,{ key : "delete","name": "delete" ,mode:"delete"}
+						,{ key : "drop","name": "drop" , mode:"drop"}
+					]
+				}
+			];
+			
+			var settingItems = (_g_options.userSettingInfo['main.contextmenu.serviceobject'] || {}).items;
+			
+			settingItems = VARSQL.isArray(settingItems) ? settingItems : [];
+			
+			var userContextItems = [];
+			for(var i =0 ;i <settingItems.length;i++){
+				var userItem = settingItems[i];
+				
+				var pItemKey = 'uCustomItem_'+i; 
+				
+				var addItem = {key : pItemKey	,name : userItem.name ,subMenu : []};
+				
+				var templateInfos = userItem.templateInfos;
+				
+				for(var j =0 ;j < templateInfos.length; j++){
+					var templateInfo = templateInfos[j]; 
+					templateInfo.key = pItemKey +'_'+ j; 
+					templateInfo.isTemplate =true; 
+					
+					addItem.subMenu.push(templateInfo);
+				}
+				userContextItems.push(addItem);
+			}
+			contextItems = contextItems.concat(userContextItems);
+			
+			contextItems = contextItems.concat([
+				{divider:true}
+				,{key :'export', "name": "내보내기"
+					,subMenu:[
+						{key : "export_data","name": "데이타 내보내기"}
+					]
+				}
+			]);
+			
 			var tableObj = $.pubGrid(_self.options.objectTypeTabContentEleId+'>#'+$$objectType,{
 				setting : {
 					enabled : true
@@ -1410,15 +1465,14 @@ _ui.addDbServiceObject('table',{
 							if(!_ui.SQL.getSqlEditorObj()){
 								return [
 									{key :'sql_create' , depth :0	}
-									,{key :'mybatis-sql_create' , depth :0}
 								];
 							}
 							return [];
 						}
 						,callback: function(key,sObj) {
-							var ele = this.element, sItem = this.gridItem;
+							var sItem = this.gridItem;
 							var tmpName = sItem.name;
-
+							
 							if(key=='dataview_all'){
 								_ui.SQL._sqlData('select * from '+getTableName(tmpName),false);
 								return ;
@@ -1451,8 +1505,22 @@ _ui.addDbServiceObject('table',{
 								return ;
 							}
 
-							if(key.indexOf('java_') == 0){
-								_ui.pluginProxy.createJavaProgram(params);
+							if(sObj.isTemplate===true){
+								
+								var resultCode =VARSQLTemplate.render.generateSource(sObj,{
+					                'table' : sItem
+					                ,'columns' : cacheData.items
+					            }, function (e){
+					            	console.log(e)
+					            })
+					            
+								_ui.SQL.addSqlEditContent(resultCode, false);
+								
+								
+								
+								// 작업 할것. 
+								
+								//_ui.text.copy(reval , 'java');
 								return ;
 							}
 
@@ -1460,61 +1528,7 @@ _ui.addDbServiceObject('table',{
 							params.param_yn = sObj.param_yn;
 							_ui.pluginProxy.createScriptSql(params);
 						},
-						items: [
-							{header: "title" , "key": "contextTitle"}
-							,{divider:true}
-							,{key : "dataview" , "name": "데이타 보기"
-								,subMenu: [
-									{ key : "dataview_all","name": "데이터" , mode: "selectStar"}
-									,{ key : "dataview_count","name": "카운트" ,mode:"selectCount"}
-								]
-							}
-							,{key : "copy" , "name": "복사"}
-							,{divider:true}
-							,{key : "sql_create", "name": "sql생성"
-								,subMenu: [
-									{ key : "selectStar","name": "select *" , mode: "selectStar"}
-									,{ key : "select","name": "select column" ,mode:"select"}
-									,{ key : "selectCount","name": "select count" ,mode:"selectCount"}
-									,{ key : "insert","name": "insert" , mode:"insert"}
-									,{ key : "update","name": "update" ,mode:"update"}
-									,{ key : "delete","name": "delete" ,mode:"delete"}
-									,{ key : "drop","name": "drop" , mode:"drop"}
-								]
-							}
-							,{key : "mybatis-sql_create","name": "mybatis Sql생성"
-								,subMenu : [
-									{ key : "mybatis_insert","name": "insert" ,mode:"insert" ,param_yn:'Y'}
-									,{ key : "mybatis_update","name": "update" ,mode:"update" ,param_yn:'Y'}
-									,{ key : "mybatis_delete","name": "delete" ,mode:"delete",param_yn:'Y'}
-									,{ key : "mybatis_insert_camel_case","name": "insertCamelCase" ,mode:"insert|camel" ,param_yn:'Y'}
-									,{ key : "mybatis_update_camel_case","name": "updateCamelCase" ,mode:"update|camel" ,param_yn:'Y'}
-									,{ key : "mybatis_delete_camel_case","name": "deleteCamelCase" ,mode:"delete|camel",param_yn:'Y'}
-								]
-							}
-							,{key : "create_java","name": "java 모델생성"
-								,subMenu:[
-									{key : "java_jpa","name": "jpa Model"}
-									,{key : "java_jpa2","name": "jpa Model(length추가)"}
-									,{key : "java_jpares","name": "jpa res dto"}
-									,{key : "java_jpareq","name": "jpa req dto"}
-									,{key : "java_jpa2","name": "jpa Model(length추가)"}
-									,{key : "java_column","name": "컬럼명"}
-									,{key : "java_camel_case_naming","name": "Camel case naming"}
-									,{key : "java_json","name": "json형식"}
-									,{key : "java_valid","name": "우효성 체크 Bean"}
-
-									]
-							}
-							,{divider:true}
-							,{key :'export', "name": "내보내기"
-								,subMenu:[
-									{key : "export_data","name": "데이타 내보내기"}
-								]
-							}
-							,{divider:true}
-							,{key : "settingBtn" , "name": "설정(활성/비활성)"}
-						]
+						items: contextItems
 					}
 				}
 			});
@@ -2048,7 +2062,7 @@ _ui.dbObjectMetadata= {
 					}else {
 						var callMethodStr = '_'+convertCamel(objType+'_'+metaTabKey);
 
-						if(cacheData && $.isArray(cacheData.items)){
+						if(cacheData && VARSQL.isArray(cacheData.items)){
 							_self[callMethodStr](cacheData, tabParam, metaTabKey, false);
 							return ;
 						}else{
@@ -3552,7 +3566,7 @@ _ui.SQL = {
 			var dataLen = Object.keys(data||{}).length;
 			if(dataLen < 1) data = {'' :''};
 
-			var template = Handlebars.compile(_self.getParamTemplate(true));
+			var template = VARSQLTemplate.compile(_self.getParamTemplate(true));
 
 			for(var key in data){
 				paramHtm.push(template({key: key , val : data[key]}));
@@ -4982,173 +4996,6 @@ _ui.text={
 	}
 }
 
-_ui.JAVA = {
-	createJavaProgram : function (scriptInfo){
-		var _self = this;
-		var key = scriptInfo.gubunKey
-			,tmpName = scriptInfo.objName
-			,data = scriptInfo.item
-
-		var dataArr = data.items, tmpval , item;
-
-		var len = dataArr.length;
-
-		var newLine = VARSQLCont.constants.newline
-			,tabStr = VARSQLCont.constants.tab;
-
-		function javaCreate (createType){
-			var codeStr =[];
-
-			if(createType =='valid'){
-				codeStr.push('import javax.validation.constraints.Max;' +newLine);
-				codeStr.push('import javax.validation.constraints.Min;' +newLine);
-				codeStr.push('import javax.validation.constraints.NotNull;' +newLine);
-				codeStr.push('import javax.validation.constraints.Past;' +newLine);
-				codeStr.push('import javax.validation.constraints.Size;' +newLine);
-			}
-
-			codeStr.push(newLine);
-
-			var jpaFlag =createType.indexOf('jpa') == 0;
-
-			var classSuffix = createType =='jpares'?'Response' :(createType =='jpareq' ? 'Request':'');
-			var className = capitalizeFirstLetter(convertCamel(tmpName))+classSuffix;
-
-			if(createType =='jpa' || createType =='jpa2'){
-				codeStr.push('@Entity'+newLine);
-				codeStr.push('@Table(name = '+className+'._TB_NAME)'+newLine);
-			}else {
-				if(createType =='jpares'){
-					codeStr.push('@Getter'+newLine);
-					codeStr.push('@Setter'+newLine);
-				}else if(createType =='jpareq'){
-					codeStr.push('@Getter'+newLine);
-					codeStr.push('@Setter'+newLine);
-					codeStr.push('@NoArgsConstructor'+newLine);
-				}
-			}
-
-			codeStr.push('public class '+className +'{' +newLine);
-
-			var methodStr = [];
-			var constructorStr= [];
-			var argumentStr= [];
-			var memberConstantStr= [];
-
-			if(createType =='jpares'){
-				//constructorStr.push(tabStr+'public '+capitalizeFirstLetter(convertCamel(tmpName))+classSuffix+'('+tmpName+' entity) {' +newLine);
-			}else{
-				codeStr.push(tabStr+'public final static String _TB_NAME="'+tmpName+'";' +newLine +newLine);
-
-				constructorStr.push(tabStr+'@Builder'+newLine);
-				constructorStr.push(tabStr+'public '+className +'(#args#) {' +newLine);
-			}
-
-			for(var i=0; i < len; i++){
-				item = dataArr[i];
-				var tmpDbType = VARSQLCont.dataType.getDataTypeInfo(item[VARSQLCont.tableColKey.TYPE_NAME])
-					,tmpJavaType=tmpDbType.javaType;
-
-				var tmpColumnNm,tmpMethodNm, orginColumnNm;
-				orginColumnNm = item[VARSQLCont.tableColKey.NAME];
-				if(createType =='column'){
-					tmpColumnNm = orginColumnNm;
-					tmpMethodNm = capitalizeFirstLetter(tmpColumnNm);
-				}else{
-					tmpColumnNm = convertCamel(orginColumnNm);
-					tmpMethodNm = capitalizeFirstLetter(tmpColumnNm);
-				}
-
-				if(jpaFlag){
-
-					if(createType =='jpa' || createType =='jpa2'){
-						var columnSize = item[VARSQLCont.tableColKey.SIZE];
-						if($.isFunction (tmpDbType.getLen)){
-							columnSize = tmpDbType.getLen(columnSize);
-						}
-
-						var lowJavaType = (tmpJavaType+'').toLowerCase();
-						var collenInfo = '';
-						if(createType=='jpa2'){
-							if(lowJavaType =='date' || lowJavaType =='timestamp'){
-
-							}else{
-								collenInfo= ', length='+columnSize;
-							}
-						}
-						codeStr.push(tabStr+'@Column(name ="'+orginColumnNm+'"'+collenInfo+')'+newLine);
-					}
-
-					if(createType =='jpares'){
-						//constructorStr.push(tabStr+tabStr+tmpColumnNm + ' = entity.get'+tmpMethodNm+'();'+newLine);
-					}else{
-						constructorStr.push(tabStr+tabStr+'this.'+tmpColumnNm + ' = ' +tmpColumnNm+';'+newLine);
-					}
-				}
-
-				if(createType =='json'){
-					codeStr.push(tabStr+'@JsonProperty("'+tmpColumnNm +'")'+newLine);
-				}
-
-				if(createType =='valid'){
-					if(item.IS_NULLABLE =='NO'){
-						codeStr.push(tabStr+'@NotNull '+newLine);
-					}
-					var columnSize = item[VARSQLCont.tableColKey.SIZE];
-					if($.isFunction (tmpDbType.getLen)){
-						columnSize = tmpDbType.getLen(columnSize);
-					}
-					codeStr.push(tabStr+'@Size(max='+columnSize+')'+newLine);
-				}
-
-				var colComment = item[VARSQLCont.tableColKey.COMMENT];
-				colComment = colComment !='' && colComment != null ?' //'+colComment :'';
-
-				codeStr.push(tabStr+'private '+tmpJavaType+' ' +tmpColumnNm +';'+colComment+newLine+newLine);
-
-				memberConstantStr.push(tabStr+'public final static String '+orginColumnNm+'="' +tmpColumnNm +'";'+colComment+newLine+newLine);
-
-				argumentStr.push((i==0?'':', ')+tmpJavaType+' ' +tmpColumnNm );
-
-				if(jpaFlag) continue;
-
-				methodStr.push(tabStr+'public '+tmpJavaType+' ' + 'get' +tmpMethodNm +'(){'+newLine);
-				methodStr.push(tabStr+tabStr+'return this.'+tmpColumnNm+';'+newLine);
-				methodStr.push(tabStr+'}'+newLine);
-
-				methodStr.push(tabStr+'public void ' + 'set' +tmpMethodNm +'('+tmpJavaType+' '+tmpColumnNm+'){'+newLine);
-				methodStr.push(tabStr+tabStr+'this.'+tmpColumnNm+'='+tmpColumnNm+';'+newLine);
-				methodStr.push(tabStr+'}'+newLine);
-			}
-
-			codeStr.push(methodStr.join('')+newLine);
-			if(jpaFlag){
-				if(createType !='jpares'){
-					codeStr.push(constructorStr.join('').replace('#args#',argumentStr.join(''))+newLine + tabStr +'}'+newLine);
-				}
-
-				if(createType =='jpa' || createType =='jpa2'){
-					codeStr.push(memberConstantStr.join(''));
-				}
-			}
-
-			codeStr.push('}');
-
-			return codeStr.join('');
-		}
-		var reval = '';
-		var creType = key.replace('java_','');
-
-		// java camel case
-		if(creType=='camel_case_naming'){
-			reval = javaCreate('default');
-		}else{
-			reval = javaCreate(creType);
-		}
-		_ui.text.copy(reval , 'java');
-	}
-}
-
 /**
  * getTableName
  * @param tblName {String}
@@ -5231,7 +5078,7 @@ function generateSQL(scriptInfo){
 
 			tmpval = queryParameter(param_yn, item, keyMode);
 
-			var constraintVal = item[VARSQLCont.tableColKey.CONSTRAINTS];
+			var constraintVal = item[VARSQLCont.tableColKey.CONSTRAINTS] ||'';
 			if(constraintVal =='PK' || constraintVal.indexOf('PRIMARY') > -1 ){
 				keyStr.push(item[VARSQLCont.tableColKey.NAME]+ ' = '+ tmpval);
 			}else{
@@ -5255,7 +5102,7 @@ function generateSQL(scriptInfo){
 
 		for(var i=0; i < len; i++){
 			item = dataArr[i];
-			var constraintVal = item[VARSQLCont.tableColKey.CONSTRAINTS];
+			var constraintVal = item[VARSQLCont.tableColKey.CONSTRAINTS] ||'';
 			if(constraintVal =='PK' || constraintVal.indexOf('PRIMARY') > -1 ){
 				tmpval = queryParameter(param_yn, item, keyMode);
 

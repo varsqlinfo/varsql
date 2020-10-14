@@ -288,45 +288,26 @@
 
 				items.splice(index,1);
 	    	}
+	    	//  generate source 
 	        , generate : function(){
-
-	        	var template='';
-	            try{
-	            	template = Handlebars.compile(this.templateInfo.main);
-	            }catch(e){
-	            	this.errorHandler('main',e);
-	            	return ;
-	            }
-	            var allPropItems = this.templateInfo.propItems;
-
-	            var allParam = {
+	        	this.resultCode =VARSQLTemplate.render.generateSource(this.templateInfo,{
 	                'table' : tableInfo
 	                ,'columns' : columns
-	            };
-
-	            for(var i=0; i< allPropItems.length; i++){
-	                var item = allPropItems[i];
-	                this.compilePropCode(item);
-	                allParam[item.key] = VARSQL.str.rtrim(item.compileValue);
-	            }
-
-	            var html = template(allParam);
-	            this.resultCode = html;
+	            }, this.errorHandler)
 	        }
+	    	// property template code render
 	        , compilePropCode : function (item){
 	            var propItem = item || this.codeDetailInfo;
+	            var _this =this; 
 
-	            try{
-	            	if(propItem.code){
-	            		var template = Handlebars.compile(propItem.code);
-	                    propItem.compileValue = template({
-	                        'table' : tableInfo
-	                        ,'columns' : columns
-	                    });
-	            	}
-	            }catch(e){
-	            	this.errorHandler('prop',e);
-	            }
+            	if(propItem.code){
+                    propItem.compileValue = VARSQLTemplate.render.text(propItem.code,{
+                        'table' : tableInfo
+                        ,'columns' : columns
+                    }, function (e){
+                    	_this.errorHandler('prop',e);
+                    });
+            	}
 	        }
 	        , setGenCode : function(item){
 
@@ -340,14 +321,13 @@
 	        }
 	        , setProperty: function(){
 	            var source = this.templateInfo.main;
-	            var parser;
-	            try{
-	            	parser = Handlebars.parse(source);
-	            	this.generate();
-	            }catch(e){
-	            	this.errorHandler('main',e);
-	            	return ;
-	            }
+	            var _this =this; 
+            	var	parser = VARSQLTemplate.parse(source ,function (e){
+					_this.errorHandler('main',e);
+				});
+            	if(parser ===false) return ; 
+            	
+            	this.generate();
 
 	            var len = parser.body.length;
 	            var currentPropItems = this.templateInfo.propItems;

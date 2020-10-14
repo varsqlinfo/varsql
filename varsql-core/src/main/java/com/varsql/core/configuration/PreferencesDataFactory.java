@@ -1,16 +1,14 @@
 package com.varsql.core.configuration;
 
 import java.io.IOException;
-import java.util.Arrays;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.io.Resource;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.varsql.core.common.util.ResourceUtils;
 import com.varsql.core.configuration.beans.PreferencesContextMenu;
 import com.vartech.common.utils.VartechReflectionUtils;
@@ -117,13 +115,15 @@ public class PreferencesDataFactory{
 				defaultPreferencesInfo.put(key, VartechUtils.objectToJsonString(xmlConfigObj));
 			}else {
 				
-				JsonNode node = VartechUtils.xmlToJsonNode(xml);
+				ObjectNode node = (ObjectNode)VartechUtils.xmlToJsonNode(xml);
 				if(node.get(DEFAULT_KEY_NAME) == null) {
 					logger.debug("key empty resource name : {} , path : {} , xml : {}",resource.getFilename() ,resource.getFile().getPath() , xml);
 					continue;
 				}
 				
 				key =node.get(DEFAULT_KEY_NAME).asText();
+				
+				node.remove(DEFAULT_KEY_NAME);
 				
 				defaultPreferencesInfo.put(key, VartechUtils.objectToJsonString(node));
 			}

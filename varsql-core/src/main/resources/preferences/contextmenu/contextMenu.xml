@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<!DOCTYPE preferences-item SYSTEM  "../../dtd/contextmenu.dtd">
+<!DOCTYPE preferences SYSTEM  "../../dtd/contextmenu.dtd">
 
-<preferences-item key="main.contextmenu.serviceobject">
+<preferences key="main.contextmenu.serviceobject">
 	<item name="mybatis">
 		<templateInfo name="insert">
 			<main>
@@ -334,4 +334,4 @@ public class {{capitalize (camelCase table.name)}}ResponseDTO implements Seriali
 			</propItems>
 		</templateInfo>
 	</item>
-</preferences-item>
+</preferences>

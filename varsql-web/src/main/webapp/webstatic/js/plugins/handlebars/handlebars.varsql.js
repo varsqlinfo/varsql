@@ -2,7 +2,18 @@
 handlebars custom function 
  */
 
-;(function(Handlebars, VARSQL, VARSQLCont) {
+if (typeof window != "undefined") {
+    if (typeof window.VARSQLTemplate == "undefined") {
+        window.VARSQLTemplate = {};
+    }
+}else{
+	if(!VARSQLTemplate){
+		VARSQLTemplate = {};
+	}
+}
+
+
+;(function(Handlebars, VARSQL) {
 	"use strict";
 	
 Handlebars.registerHelper("camelCase", function(text, options) {
@@ -77,4 +88,106 @@ Handlebars.registerHelper('xif', function (v1,o1,v2,mainOperator,v3,o2,v4,option
     return isTrue ? options.fn(this) : options.inverse(this);
 });
 
-}(Handlebars, VARSQL, VARSQLCont));
+
+VARSQLTemplate.parse = function (template, errorHandler){
+	try{
+		return Handlebars.parse(template); 
+    }catch(e){
+    	if(errorHandler){
+    		errorHandler(e);
+    		return true; 
+    	}
+    	return false; 
+    }
+}
+
+VARSQLTemplate.compile = function (template ,errorHandler){
+	try{
+		return Handlebars.compile(template); 
+    }catch(e){
+    	if(errorHandler){
+    		errorHandler(e);
+    		return true; 
+    	}
+    	return false; 
+    }
+	
+}
+
+VARSQLTemplate.render ={
+	/**
+	 * @method html
+	 * @description html template render
+	 */
+	html : function (template , item , errorHandler){
+		try{
+			var template = Handlebars.compile(template);
+	        return template(item);
+        }catch(e){
+        	if(errorHandler){
+        		errorHandler(e);
+        	}
+        	return e.message;
+        }
+	}
+	/**
+	 * @method text
+	 * @description text template render
+	 */
+	,text : function (template , item , errorHandler){
+		try{
+			var template = Handlebars.compile(template);
+	        return template(item);
+        }catch(e){
+        	if(errorHandler){
+        		errorHandler(e);
+        	}
+        	return e.message;
+        }
+	}
+	/**
+	 * @method generateSource
+	 * @description template object render
+		templateInfo =   
+		main: "insert into {{table.name}} ({{columnName}} )↵values( {{columnValue}} );"
+		,name: "insert"
+		,propItems: [
+			code: "{{~#columns~}}	{{addChar @index ','}}{{name}} {{/columns}}"
+			,compileValue: null
+			,key: "columnName"
+		]
+	 */
+	,generateSource : function (templateInfo, item, errorHandler){
+		
+		console.log(templateInfo, item, errorHandler)
+		var template='';
+        try{
+        	template = VARSQLTemplate.compile(templateInfo.main);
+        }catch(e){
+        	if(errorHandler){
+        		errorHandler('main',e);
+        	}
+        	return e.message;
+        }
+        var propItems = templateInfo.propItems;
+        
+        var allParam = VARSQL.util.objectMerge({},item);
+        
+        for(var i=0; i< propItems.length; i++){
+            var propItem = propItems[i];
+            try{
+            	allParam[propItem.key] = VARSQL.str.rtrim(this.html(propItem.code,allParam));
+            }catch(e){
+            	if(errorHandler){
+            		errorHandler('prop',e);
+            	}
+            	return e.message;
+            }
+        }
+
+        return template(allParam);
+	}
+}
+
+
+}(Handlebars, VARSQL));
