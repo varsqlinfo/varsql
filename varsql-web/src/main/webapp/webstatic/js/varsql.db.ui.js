@@ -1386,7 +1386,7 @@ _ui.addDbServiceObject('table',{
 				}
 			];
 			
-			var settingItems = (_g_options.userSettingInfo['main.contextmenu.serviceobject'] || {}).items;
+			var settingItems = _g_options.userSettingInfo['main.contextmenu.serviceobject'];
 			
 			settingItems = VARSQL.isArray(settingItems) ? settingItems : [];
 			
@@ -1511,16 +1511,15 @@ _ui.addDbServiceObject('table',{
 					                'table' : sItem
 					                ,'columns' : cacheData.items
 					            }, function (e){
-					            	console.log(e)
+					            	VARSQLUI.toast.open(e.message);
+					            	return ; 
 					            })
 					            
-								_ui.SQL.addSqlEditContent(resultCode, false);
-								
-								
-								
-								// 작업 할것. 
-								
-								//_ui.text.copy(reval , 'java');
+					            if(sObj.viewMode=='editor'){
+					            	_ui.SQL.addSqlEditContent(resultCode, false);
+					            }else{
+					            	_ui.text.copy(resultCode , 'java');
+					            }
 								return ;
 							}
 
@@ -2854,7 +2853,7 @@ _ui.SQL = {
 	// file name 저장.
 	,sqlFileNameSave : function (){
 		var nameTxt = $('#editorSqlFileNameText').val();
-		if($.trim(nameTxt)==''){
+		if(VARSQL.str.trim(nameTxt)==''){
 			$('#editorSqlFileNameText').focus();
 			VARSQLUI.alert.open({key:'varsql.0010'});
 			return ;
@@ -3707,7 +3706,7 @@ _ui.SQL = {
 
 		if(_self.getSqlEditorObj() !==false){
 			sqlVal= _self.getSql();
-			sqlVal=$.trim(sqlVal);
+			sqlVal=VARSQL.str.trim(sqlVal);
 		}
 
 		$('#noteTitle').val(VARSQL.util.dateFormat(new Date(), 'yyyy-mm-dd HH:MM')+'_제목');
@@ -4062,7 +4061,7 @@ _ui.SQL = {
 			var k = $(this).find('.sql-param-key').val()
 				,v=$(this).find('.sql-param-value').val();
 
-			if($.trim(k) != ''){
+			if(VARSQL.str.trim(k) != ''){
 				sqlParam[k] = v;
 			}
 		})
@@ -4130,7 +4129,7 @@ _ui.SQL = {
 	,_sqlData :function (sqlVal, paramFlag){
 		var _self = this;
 
-		sqlVal=$.trim(sqlVal);
+		sqlVal=VARSQL.str.trim(sqlVal);
 		if('' == sqlVal){
 			return ;
 		}
@@ -4164,7 +4163,7 @@ _ui.SQL = {
 		var _self = this;
 		var sqlVal = _self.getSql();
 		var tmpEditor =_self.getSqlEditorObj();
-		sqlVal=$.trim(sqlVal);
+		sqlVal=VARSQL.str.trim(sqlVal);
 
 		var startSelection;
 
@@ -4733,7 +4732,7 @@ _ui.registerPlugin({
 
 							val = val.split(' ').join('_');
 
-							if($.trim(variableText)==''){
+							if(VARSQL.str.trim(variableText)==''){
 								variableText = val;
 							}else{
 								variableText = variableText+'_'+val;
@@ -4773,7 +4772,7 @@ _ui.registerPlugin({
 			var _self = this;
 			var schVal = $(_self.selector+' #glossarySearchTxt').val();
 
-			schVal = $.trim(schVal);
+			schVal = VARSQL.str.trim(schVal);
 
 			if(schVal.length < 1){
 				return ;
@@ -4865,7 +4864,7 @@ _ui.registerPlugin({
 			var _self = this;
 			var schVal = $(_self.selector+' #historySearchTxt').val();
 
-			schVal = $.trim(schVal);
+			schVal = VARSQL.str.trim(schVal);
 
 			if(mode != 'scroll'){
 				_self.pageNo = 1;

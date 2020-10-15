@@ -7,9 +7,13 @@
 <!ATTLIST item name CDATA #REQUIRED>
 
 <!ELEMENT templateInfo (main, propItems*)>
-<!ATTLIST templateInfo name CDATA #REQUIRED>
+<!ATTLIST templateInfo 
+	name CDATA #REQUIRED
+	viewMode (editor|dialog) #REQUIRED
+>
 
 <!ELEMENT main (#PCDATA)>
+
 <!ELEMENT propItems (key,code, compileValue)>
 
 <!ELEMENT key (#PCDATA)>

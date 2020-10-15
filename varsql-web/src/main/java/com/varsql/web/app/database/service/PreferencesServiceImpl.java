@@ -16,6 +16,7 @@ import com.varsql.web.dto.user.PreferencesRequestDTO;
 import com.varsql.web.model.entity.user.UserDBPreferencesEntity;
 import com.varsql.web.repository.spec.UserDBPreferencesSpec;
 import com.varsql.web.repository.user.UserDBPreferencesEntityRepository;
+import com.varsql.web.util.ValidateUtils;
 import com.varsql.web.util.VarsqlUtils;
 import com.vartech.common.app.beans.ResponseResult;
 
@@ -123,16 +124,16 @@ public class PreferencesServiceImpl{
 		this.selectPreferencesInfos(preferencesInfo, contextMenuKey).forEach(item ->{
 			String key = item.getPrefKey();
 			String prefVal = item.getPrefVal();
-			
-			if(prefVal == null || "".equals(prefVal) ) {
-				if(PreferencesConstants.PREFKEY.CONTEXTMENU_SERVICEOBJECT.key().equals(key)) {
-					prefVal = PreferencesDataFactory.getInstance().getDefaultValue(PreferencesConstants.PREFKEY.CONTEXTMENU_SERVICEOBJECT.key());
-				}else if(PreferencesConstants.PREFKEY.MAIN_SETTING.key().equals(key)) {
-					prefVal = "{}";
-				}
-			}
 			returnVal.put(key, prefVal);
 		});
+		
+		if(ValidateUtils.isMapValueBlank(returnVal, PreferencesConstants.PREFKEY.CONTEXTMENU_SERVICEOBJECT.key())) {
+			returnVal.put(PreferencesConstants.PREFKEY.CONTEXTMENU_SERVICEOBJECT.key(), PreferencesDataFactory.getInstance().getDefaultValue(PreferencesConstants.PREFKEY.CONTEXTMENU_SERVICEOBJECT.key()));
+		}
+		
+		if(ValidateUtils.isMapValueBlank(returnVal, PreferencesConstants.PREFKEY.MAIN_SETTING.key())) {
+			returnVal.put(PreferencesConstants.PREFKEY.MAIN_SETTING.key(), "{}");
+		}
 		
 		return returnVal;
 	}

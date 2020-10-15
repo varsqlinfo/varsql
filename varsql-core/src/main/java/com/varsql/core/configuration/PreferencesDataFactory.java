@@ -10,6 +10,7 @@ import org.springframework.core.io.Resource;
 
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.varsql.core.common.util.ResourceUtils;
+import com.varsql.core.configuration.beans.PreferencesAbstract;
 import com.varsql.core.configuration.beans.PreferencesContextMenu;
 import com.vartech.common.utils.VartechReflectionUtils;
 import com.vartech.common.utils.VartechUtils;
@@ -34,18 +35,18 @@ public class PreferencesDataFactory{
 		CONTEXT_MENU("contextMenu.xml", PreferencesContextMenu.class);
 		
 		private String fileName;
-		private Class beanClass;
+		private Class<?> beanClass;
 
-		PREFERENCES_FILE(String fileName, Class<?> clazz) {
+		PREFERENCES_FILE(String fileName, Class<?> class1) {
 			this.fileName = fileName;
-			this.beanClass = clazz;
+			this.beanClass = class1;
 		}
 
 		public String getFileName() {
 			return fileName;
 		}
 
-		public Class getBeanClass() {
+		public Class<?> getBeanClass() {
 			return beanClass;
 		}
 		
@@ -103,7 +104,7 @@ public class PreferencesDataFactory{
 			String key;
 			
 			if(prefInfo != null) {
-				Object xmlConfigObj = VartechUtils.xmlToBean(xml, prefInfo.getBeanClass());
+				PreferencesAbstract xmlConfigObj = (PreferencesAbstract) VartechUtils.xmlToBean(xml, prefInfo.getBeanClass());
 				
 				key=(String) VartechReflectionUtils.getProperty(xmlConfigObj, DEFAULT_KEY_NAME);
 				
@@ -112,7 +113,7 @@ public class PreferencesDataFactory{
 					continue;
 				}
 				
-				defaultPreferencesInfo.put(key, VartechUtils.objectToJsonString(xmlConfigObj));
+				defaultPreferencesInfo.put(key, VartechUtils.objectToJsonString(xmlConfigObj.getRootItem()));
 			}else {
 				
 				ObjectNode node = (ObjectNode)VartechUtils.xmlToJsonNode(xml);

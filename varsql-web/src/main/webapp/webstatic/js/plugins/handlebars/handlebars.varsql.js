@@ -15,6 +15,13 @@ if (typeof window != "undefined") {
 
 ;(function(Handlebars, VARSQL) {
 	"use strict";
+
+function isPk(constraintVal){
+	if(constraintVal =='PK' || constraintVal.indexOf('PRIMARY') > -1 ){
+		return true;
+	}
+	return false; 
+}	
 	
 Handlebars.registerHelper("camelCase", function(text, options) {
     return VARSQL.util.convertCamel(text);
@@ -37,8 +44,8 @@ Handlebars.registerHelper("javaType", function(dbType, options) {
 	return tmpDbType.javaType;
 });
 
-Handlebars.registerHelper("addChar", function(idx,ch) {
-	return idx > 0 ? ch : '';
+Handlebars.registerHelper("addChar", function(idx, firstStr, otherStr, options) {
+	return idx < 1 ? firstStr : otherStr;
 });
 
 Handlebars.registerHelper("addPreSuffix", function(prefix, suffix , text) {
@@ -46,12 +53,8 @@ Handlebars.registerHelper("addPreSuffix", function(prefix, suffix , text) {
 });
 
 Handlebars.registerHelper("isPk", function(item) {
-
 	var constraintVal = item[VARSQLCont.tableColKey.CONSTRAINTS];
-	if(constraintVal =='PK' || constraintVal.indexOf('PRIMARY') > -1 ){
-		return true;
-	}
-	return false;
+	return isPk(constraintVal) ;
 });
 
 Handlebars.registerHelper("pkColumns", function(items) {
@@ -61,7 +64,22 @@ Handlebars.registerHelper("pkColumns", function(items) {
 	for(var i =0 ; i<items.length;i++){
 		var item = items[i];
 		var constraintVal = item[constraintsKey];
-		if(constraintVal =='PK' || constraintVal.indexOf('PRIMARY') > -1 ){
+		if(isPk(constraintVal) ){
+			reval.push(item);
+		}
+	}
+
+	return reval;
+});
+
+Handlebars.registerHelper("pkExcludeColumns", function(items) {
+	var reval = [];
+
+	var constraintsKey = VARSQLCont.tableColKey.CONSTRAINTS;
+	for(var i =0 ; i<items.length;i++){
+		var item = items[i];
+		var constraintVal = item[constraintsKey];
+		if(!isPk(constraintVal)){
 			reval.push(item);
 		}
 	}
@@ -159,7 +177,6 @@ VARSQLTemplate.render ={
 	 */
 	,generateSource : function (templateInfo, item, errorHandler){
 		
-		console.log(templateInfo, item, errorHandler)
 		var template='';
         try{
         	template = VARSQLTemplate.compile(templateInfo.main);
@@ -185,7 +202,7 @@ VARSQLTemplate.render ={
             }
         }
 
-        return template(allParam);
+        return VARSQL.str.trim(template(allParam));
 	}
 }
 

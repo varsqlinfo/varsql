@@ -8,7 +8,7 @@
 				<ul>
 					<li v-for="(item,index) in contextItems">
 						<a :class="deteilItem == item?'active':''">
-							<span @click="viewItem(item,'catg')">{{item.name}}</span>
+							<span @click="viewItem(item,'parent')">{{item.name}}</span>
 
 							<span class="pull-right">
 								<button class="btn btn-sm btn-default" @click="addChildItem(item)"><spring:message code="btn.sub.add"/></button>
@@ -34,7 +34,7 @@
 				<div class="col-sm-12 padding0">
 					<div class="pull-right">
 						<button type="button" class="btn btn-md btn-default" @click="newItem()"><spring:message code="btn.new"/></button>
-						<button type="button" class="btn btn-md btn-default" @click="save()" v-show="this.viewMode=='new'"><spring:message code="btn.save"/></button>
+						<button type="button" class="btn btn-md btn-default" @click="save()" v-show="viewItemType=='new'"><spring:message code="btn.save"/></button>
 					</div>
 				</div>
 				<div class="col-xs-12 padding0">
@@ -44,10 +44,13 @@
 							<input v-model="deteilItem.name" class="form-control text required input-sm">
 						</div>
 					</div>
-					<div class="field-group">
-						<label class="col-xs-2 control-label">정렬순서</label>
+					<div class="field-group" v-show="viewItemType=='child'">
+						<label class="col-xs-2 control-label">보기 방식</label>
 						<div class="col-xs-10">
-							<input v-model="deteilItem.sortOrder" class="form-control text required input-sm">
+							<select v-model="deteilItem.viewMode" class="form-control text required input-sm">
+								<option value="editor">Editor</option>
+								<option value="dialog">Dialog</option>
+							</select>
 						</div>
 					</div>
 				</div>
@@ -121,7 +124,7 @@
 	VarsqlAPP.vueServiceBean( {
 	    el: '#varsqlVueArea'
 	    ,data: {
-	        viewMode : 'new'
+	        viewItemType : 'new'
 	        ,resultCode : ''
 	        ,mainTemplateEditor : {}
 	        ,subCodeTemplateEditor : {}
@@ -135,7 +138,7 @@
 	    	this.templateInfo = this.createSubItem();
 
 	    	try{
-	    		this.contextItems = VARSQL.isArray(allContextInfo)?allContextInfo : allContextInfo.items
+	    		this.contextItems = allContextInfo;
 
 	    		if(!VARSQL.isArray(this.contextItems)){
 	    			if(confirm(VARSQL.messageFormat('varsql.0022'))){
@@ -196,7 +199,7 @@
 	    	}
 	    	// 정보 저장 및 적용.
 	    	,contextSave :function (){
-	    		if(!confirm(VARSQL.messageFormat('varsql.0020'))){
+	    		if(!confirm(VARSQL.messageFormat('varsql.0024'))){
 	    			return ;
 	    		}
 
@@ -226,12 +229,12 @@
 	    	// item 보기
 	    	,viewItem : function (item, type){
 
-	    		this.viewMode = 'view';
+	    		this.viewItemType = type;
 	    		this.deteilItem = item;
 	    		this.resultCode = '';
 
 	    		var codeDetailInfo = {};
-	    		if(type =='catg'){
+	    		if(type == 'parent'){
 	    			this.templateInfo = this.createSubItem();
 	    		}else{
 	    			this.templateInfo = item;
@@ -243,7 +246,7 @@
 	    	}
 	    	// 신규
 	    	,newItem : function (){
-	    		this.viewMode = 'new';
+	    		this.viewItemType = 'new';
 				this.deteilItem = {
 					name : ''
 					,templateInfos :[]
@@ -263,17 +266,16 @@
 	    	,createSubItem : function (pItem){
 	    		return {
 					name : 'sub-menu'
+					,viewMode : 'editor'
 					,main : ''
 					,propItems : []
 				};
 	    	}
+	    	// 하위 메뉴 추가.
 	    	,addChildItem : function (pItem) {
-				this.viewMode = 'child';
 	    		var item = this.createSubItem(pItem);
-
 	    		pItem.templateInfos.push(item);
-
-	    		this.deteilItem = item;
+	    		this.viewItem(item, 'child');
 	    	}
 	    	// 신규  item 정보 저장
 	    	,save : function (){

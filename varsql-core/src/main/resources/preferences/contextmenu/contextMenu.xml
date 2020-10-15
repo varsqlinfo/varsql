@@ -4,7 +4,7 @@
 
 <preferences key="main.contextmenu.serviceobject">
 	<item name="mybatis">
-		<templateInfo name="insert">
+		<templateInfo name="insert" viewMode="editor">
 			<main>
 			<![CDATA[
 insert into {{table.name}} ({{columnName}} )
@@ -14,33 +14,33 @@ values( {{columnValue}} );
 			<propItems>
 				<key>columnName</key>
 				<code><![CDATA[
-{{~#columns~}}	{{addChar @index ','}}{{name}} {{/columns}}
+{{~#columns~}}	{{addChar @index '' ','}}{{name}} {{/columns}}
 						]]></code>
 				<compileValue/>
 			</propItems>
 			<propItems>
 				<key>columnValue</key>
 				<code><![CDATA[
-{{~#columns ~}} {{addChar @index ','}} {{ addPreSuffix '#{' '}' name}}{{/columns}}
+{{~#columns ~}} {{addChar @index '' ','}} {{ addPreSuffix '#{' '}' name}}{{/columns}}
 						]]></code>
 				<compileValue/>
 			</propItems>
 		</templateInfo>
-		<templateInfo name="update">
+		<templateInfo name="update" viewMode="editor">
 			<main>
 			<![CDATA[
 update {{table.name}}
 set
 {{{updateColumn}}}
-where {{{condition}}}
+{{{condition}}}
 				]]>
 			</main>
 			<propItems>
 				<key>updateColumn</key>
 				<code><![CDATA[
-{{~#columns }}
-    {{addChar @index ','}}{{name}} = {{ addPreSuffix '#{' '}' name}}
-{{/columns}}
+{{~#each (pkExcludeColumns columns)}}
+	{{addChar @index '' ','}}{{name}} = {{ addPreSuffix '#{' '}' name}}
+{{/each}}
 						]]></code>
 				<compileValue/>
 			</propItems>
@@ -48,30 +48,30 @@ where {{{condition}}}
 				<key>condition</key>
 				<code><![CDATA[
 {{~#each (pkColumns columns)  ~}}
-	{{addChar @index 'and'}} {{name}} = {{ addPreSuffix '#{' '}' name}}
+	{{addChar @index 'where' 'and'}} {{name}} = {{ addPreSuffix '#{' '}' name}}
 {{/each}}
 						]]></code>
 				<compileValue/>
 			</propItems>
 		</templateInfo>
-		<templateInfo name="delete">
+		<templateInfo name="delete" viewMode="editor">
 			<main>
 			<![CDATA[
 delete from {{table.name}}
-where {{{condition}}};
+{{{condition}}};
 				]]>
 			</main>
 			<propItems>
 				<key>condition</key>
 				<code><![CDATA[
 {{~#each (pkColumns columns)  ~}}
-	{{addChar @index 'and'}} {{name}} = {{ addPreSuffix '#{' '}' name}}
+	{{addChar @index 'where' 'and'}} {{name}} = {{ addPreSuffix '#{' '}' name}}
 {{/each}}
 						]]></code>
 				<compileValue/>
 			</propItems>
 		</templateInfo>
-		<templateInfo name="insertCamelcase">
+		<templateInfo name="insertCamelcase" viewMode="editor">
 			<main>
 			<![CDATA[
 insert into {{table.name}} ({{columnName}} )
@@ -81,33 +81,33 @@ values( {{columnValue}} );
 			<propItems>
 				<key>columnName</key>
 				<code><![CDATA[
-{{~#columns~}}	{{addChar @index ','}}{{name}} {{/columns}}
+{{~#columns~}}	{{addChar @index '' ','}}{{name}} {{/columns}}
 						]]></code>
 				<compileValue/>
 			</propItems>
 			<propItems>
 				<key>columnValue</key>
 				<code><![CDATA[
-{{~#columns ~}} {{addChar @index ','}} {{ addPreSuffix '#{' '}' (camelCase name)}}{{/columns}}
+{{~#columns ~}} {{addChar @index '' ','}} {{ addPreSuffix '#{' '}' (camelCase name)}}{{/columns}}
 						]]></code>
 				<compileValue/>
 			</propItems>
 		</templateInfo>
-		<templateInfo name="updateCamelcase">
+		<templateInfo name="updateCamelcase" viewMode="editor">
 			<main>
 			<![CDATA[
 update {{table.name}}
 set
 {{{updateColumn}}}
-where {{{condition}}}
+{{{condition}}}
 				]]>
 			</main>
 			<propItems>
 				<key>updateColumn</key>
 				<code><![CDATA[
-{{~#columns }}
-    {{addChar @index ','}}{{name}} = {{ addPreSuffix '#{' '}' (camelCase name)}}
-{{/columns}}
+{{~#each (pkExcludeColumns columns)}}
+	{{addChar @index '' ','}}{{name}} = {{ addPreSuffix '#{' '}' (camelCase name)}}
+{{/each}}
 						]]></code>
 				<compileValue/>
 			</propItems>
@@ -115,24 +115,24 @@ where {{{condition}}}
 				<key>condition</key>
 				<code><![CDATA[
 {{~#each (pkColumns columns)  ~}}
-	{{addChar @index 'and'}} {{name}} = {{ addPreSuffix '#{' '}' (camelCase name)}}
+	{{addChar @index 'where' 'and'}} {{name}} = {{ addPreSuffix '#{' '}' (camelCase name)}}
 {{/each}}
 						]]></code>
 				<compileValue/>
 			</propItems>
 		</templateInfo>
-		<templateInfo name="deleteCamelcase">
+		<templateInfo name="deleteCamelcase" viewMode="editor">
 			<main>
 			<![CDATA[
 delete from {{table.name}}
-where {{{condition}}};
+{{{condition}}};
 				]]>
 			</main>
 			<propItems>
 				<key>condition</key>
 				<code><![CDATA[
 {{~#each (pkColumns columns)  ~}}
-	{{addChar @index 'and'}} {{name}} = {{ addPreSuffix '#{' '}' (camelCase name)}}
+	{{addChar @index 'where' 'and'}} {{name}} = {{ addPreSuffix '#{' '}' (camelCase name)}}
 {{/each}}
 						]]></code>
 				<compileValue/>
@@ -142,7 +142,7 @@ where {{{condition}}};
 
 	<!-- java start -->
 	<item name="java">
-		<templateInfo name="java_bean">
+		<templateInfo name="java_bean" viewMode="dialog">
 			<main>
 			<![CDATA[
 public class {{capitalize (camelCase table.name)}}{
@@ -174,7 +174,7 @@ public class {{capitalize (camelCase table.name)}}{
 			</propItems>
 		</templateInfo>
 
-		<templateInfo name="java_jpa">
+		<templateInfo name="java_jpa" viewMode="dialog">
 			<main>
 			<![CDATA[
 import javax.persistence.Column;
@@ -224,7 +224,7 @@ public class {{capitalize (camelCase table.name)}}Entity{
 			<propItems>
 				<key>columnName</key>
 				<code><![CDATA[
-{{~#columns~}}	{{addChar @index ','}}{{javaType typeName}} {{camelCase name}} {{/columns}}
+{{~#columns~}}	{{addChar @index '' ','}}{{javaType typeName}} {{camelCase name}} {{/columns}}
 						]]></code>
 				<compileValue/>
 			</propItems>
@@ -248,7 +248,7 @@ public class {{capitalize (camelCase table.name)}}Entity{
 			</propItems>
 		</templateInfo>
 
-		<templateInfo name="java_req_dto">
+		<templateInfo name="java_req_dto" viewMode="dialog">
 			<main>
 			<![CDATA[
 import java.io.Serializable;
@@ -283,7 +283,7 @@ public class {{capitalize (camelCase table.name)}}RequestDTO {
 			<propItems>
 				<key>columnName</key>
 				<code><![CDATA[
-{{~#columns~}}	{{addChar @index ','}}{{javaType typeName}} {{camelCase name}} {{/columns}}
+{{~#columns~}}	{{addChar @index '' ','}}{{javaType typeName}} {{camelCase name}} {{/columns}}
 						]]></code>
 				<compileValue/>
 			</propItems>
@@ -298,7 +298,7 @@ public class {{capitalize (camelCase table.name)}}RequestDTO {
 			</propItems>
 		</templateInfo>
 
-		<templateInfo name="java_res_dto">
+		<templateInfo name="java_res_dto" viewMode="dialog">
 			<main>
 			<![CDATA[
 import java.io.Serializable;
@@ -328,7 +328,7 @@ public class {{capitalize (camelCase table.name)}}ResponseDTO implements Seriali
 			<propItems>
 				<key>columnName</key>
 				<code><![CDATA[
-{{~#columns~}}	{{addChar @index ','}}{{javaType typeName}} {{camelCase name}} {{/columns}}
+{{~#columns~}}	{{addChar @index '' ','}}{{javaType typeName}} {{camelCase name}} {{/columns}}
 						]]></code>
 				<compileValue/>
 			</propItems>

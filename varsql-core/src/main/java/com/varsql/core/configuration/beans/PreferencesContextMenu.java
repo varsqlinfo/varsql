@@ -15,29 +15,21 @@ import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlRootElement;
  * @변경이력 :
  */
 @JacksonXmlRootElement(localName = "preferences-item")
-public class PreferencesContextMenu {
-	
-	@JsonProperty(access = Access.WRITE_ONLY)
-	@JacksonXmlProperty(isAttribute = true)
-	private String key;
-	
+public class PreferencesContextMenu extends PreferencesAbstract {
 	@JacksonXmlProperty(localName = "item")
     @JacksonXmlElementWrapper(useWrapping = false)
 	private Item[] items;
 	
-	public String getKey() {
-		return key;
-	}
-	public void setKey(String key) {
-		this.key = key;
-	}
 	public Item[] getItems() {
 		return items;
 	}
 	public void setItems(Item[] items) {
 		this.items = items;
 	}
-	
+	@Override
+	public Object getRootItem() {
+		return getItems();
+	}
 }
 
 class Item {
@@ -69,6 +61,9 @@ class TemplateInfo {
 	@JacksonXmlProperty(isAttribute = true)
 	private String name;
 	
+	@JacksonXmlProperty(isAttribute = true)
+	private String viewMode;
+	
 	private String main;
 	
 	@JacksonXmlProperty(localName = "propItems")
@@ -81,6 +76,14 @@ class TemplateInfo {
 	public void setName(String name) {
 		this.name = name;
 	}
+	
+	public String getViewMode() {
+		return viewMode;
+	}
+	public void setViewMode(String viewMode) {
+		this.viewMode = viewMode;
+	}
+	
 	public String getMain() {
 		return main;
 	}
