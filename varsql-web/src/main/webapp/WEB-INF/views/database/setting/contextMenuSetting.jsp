@@ -199,7 +199,18 @@
 	    	}
 	    	// 정보 저장 및 적용.
 	    	,contextSave :function (){
-	    		if(!confirm(VARSQL.messageFormat('varsql.0024'))){
+	    		
+	    		var resultCode =VARSQLTemplate.render.generateSource(this.templateInfo,{
+	                'table' : tableInfo
+	                ,'columns' : columns
+	            });
+	    		
+	    		if(resultCode ===false){
+	    			VARSQLUI.toast.open();
+	    			return ; 
+	    		}
+	            
+	    		if(!confirm(VARSQL.messageFormat('varsql.0026'))){
 	    			return ;
 	    		}
 
@@ -292,10 +303,14 @@
 	    	}
 	    	//  generate source 
 	        , generate : function(){
-	        	this.resultCode =VARSQLTemplate.render.generateSource(this.templateInfo,{
+	        	var resultCode =VARSQLTemplate.render.generateSource(this.templateInfo,{
 	                'table' : tableInfo
 	                ,'columns' : columns
-	            }, this.errorHandler)
+	            }, this.errorHandler);
+	        	
+	        	if(resultCode !== false){
+	        		this.resultCode =resultCode; 
+	        	}
 	        }
 	    	// property template code render
 	        , compilePropCode : function (item){

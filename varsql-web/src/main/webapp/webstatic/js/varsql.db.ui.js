@@ -1506,14 +1506,18 @@ _ui.addDbServiceObject('table',{
 							}
 
 							if(sObj.isTemplate===true){
-								
+								var errorMessage ='';
 								var resultCode =VARSQLTemplate.render.generateSource(sObj,{
 					                'table' : sItem
 					                ,'columns' : cacheData.items
 					            }, function (e){
-					            	VARSQLUI.toast.open(e.message);
-					            	return ; 
-					            })
+					            	errorMessage = e.message;
+					            });
+								
+								if(resultCode ===false){
+									VARSQLUI.toast.open(VARSQL.messageFormat('varsql.0025'));
+					            	return ;
+								}
 					            
 					            if(sObj.viewMode=='editor'){
 					            	_ui.SQL.addSqlEditContent(resultCode, false);

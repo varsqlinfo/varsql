@@ -125,7 +125,6 @@ VARSQLTemplate.compile = function (template ,errorHandler){
     }catch(e){
     	if(errorHandler){
     		errorHandler(e);
-    		return true; 
     	}
     	return false; 
     }
@@ -180,29 +179,30 @@ VARSQLTemplate.render ={
 		var template='';
         try{
         	template = VARSQLTemplate.compile(templateInfo.main);
+       
+	        var propItems = templateInfo.propItems;
+	        
+	        var allParam = VARSQL.util.objectMerge({},item);
+	        
+	        for(var i=0; i< propItems.length; i++){
+	            var propItem = propItems[i];
+	            try{
+	            	allParam[propItem.key] = VARSQL.str.rtrim(this.html(propItem.code,allParam));
+	            }catch(e){
+	            	if(errorHandler){
+	            		errorHandler('prop',e);
+	            	}
+	            	return e.message;
+	            }
+	        }
+	
+	        return VARSQL.str.trim(template(allParam));
         }catch(e){
         	if(errorHandler){
         		errorHandler('main',e);
         	}
-        	return e.message;
+        	return false;
         }
-        var propItems = templateInfo.propItems;
-        
-        var allParam = VARSQL.util.objectMerge({},item);
-        
-        for(var i=0; i< propItems.length; i++){
-            var propItem = propItems[i];
-            try{
-            	allParam[propItem.key] = VARSQL.str.rtrim(this.html(propItem.code,allParam));
-            }catch(e){
-            	if(errorHandler){
-            		errorHandler('prop',e);
-            	}
-            	return e.message;
-            }
-        }
-
-        return VARSQL.str.trim(template(allParam));
 	}
 }
 
