@@ -114,12 +114,14 @@
 
 <script>
 (function (){
-	var tableInfo = {"name":"test_table"  ,"remarks":"test table"};
-
-	var columns = [
-	    {"no":0,"name":"test_id","dataType":"STRING","typeName":"VARCHAR","typeAndLength":"VARCHAR(32)","length":32,"nullable":"N","comment":"","constraints":"PK","autoincrement":null,"defaultVal":""},{"no":0,"name":"link_id","dataType":"STRING","typeName":"VARCHAR","typeAndLength":"VARCHAR(32)","length":32,"nullable":"N","comment":"","constraints":"PK","autoincrement":null,"defaultVal":""},{"no":0,"name":"open_type","dataType":"CHAR","typeName":"CHAR","typeAndLength":"CHAR(1)","length":1,"nullable":"Y","comment":"","constraints":"","autoincrement":null,"defaultVal":""},{"no":0,"name":"open_option","dataType":"STRING","typeName":"VARCHAR","typeAndLength":"VARCHAR(1000)","length":1000,"nullable":"Y","comment":"","constraints":"","autoincrement":null,"defaultVal":""},{"no":0,"name":"img_src","dataType":"STRING","typeName":"VARCHAR","typeAndLength":"VARCHAR(500)","length":500,"nullable":"Y","comment":"","constraints":"","autoincrement":null,"defaultVal":""},{"no":0,"name":"sort_order","dataType":"NUMERIC","typeName":"NUMERIC","typeAndLength":"NUMERIC(6)","length":6,"nullable":"Y","comment":"","constraints":"","autoincrement":null,"defaultVal":""},{"no":0,"name":"reg_id","dataType":"STRING","typeName":"VARCHAR","typeAndLength":"VARCHAR(50)","length":50,"nullable":"N","comment":"","constraints":"","autoincrement":null,"defaultVal":""},{"no":0,"name":"reg_dt","dataType":"TIMESTAMP","typeName":"TIMESTAMP","typeAndLength":"TIMESTAMP","length":19,"nullable":"N","comment":"","constraints":"","autoincrement":null,"defaultVal":"CURRENT_TIMESTAMP"}
-	];
 	var allContextInfo =  ${settingInfo};
+	
+	var defaultTableColumnInfo = {
+        'table' : {"name":"test_table"  ,"remarks":"test table"}
+        ,'columns' : [
+    	    {"no":0,"name":"test_id","dataType":"STRING","typeName":"VARCHAR","typeAndLength":"VARCHAR(32)","length":32,"nullable":"N","comment":"","constraints":"PK","autoincrement":null,"defaultVal":""},{"no":0,"name":"link_id","dataType":"STRING","typeName":"VARCHAR","typeAndLength":"VARCHAR(32)","length":32,"nullable":"N","comment":"","constraints":"PK","autoincrement":null,"defaultVal":""},{"no":0,"name":"open_type","dataType":"CHAR","typeName":"CHAR","typeAndLength":"CHAR(1)","length":1,"nullable":"Y","comment":"","constraints":"","autoincrement":null,"defaultVal":""},{"no":0,"name":"open_option","dataType":"STRING","typeName":"VARCHAR","typeAndLength":"VARCHAR(1000)","length":1000,"nullable":"Y","comment":"","constraints":"","autoincrement":null,"defaultVal":""},{"no":0,"name":"img_src","dataType":"STRING","typeName":"VARCHAR","typeAndLength":"VARCHAR(500)","length":500,"nullable":"Y","comment":"","constraints":"","autoincrement":null,"defaultVal":""},{"no":0,"name":"sort_order","dataType":"NUMERIC","typeName":"NUMERIC","typeAndLength":"NUMERIC(6)","length":6,"nullable":"Y","comment":"","constraints":"","autoincrement":null,"defaultVal":""},{"no":0,"name":"reg_id","dataType":"STRING","typeName":"VARCHAR","typeAndLength":"VARCHAR(50)","length":50,"nullable":"N","comment":"","constraints":"","autoincrement":null,"defaultVal":""},{"no":0,"name":"reg_dt","dataType":"TIMESTAMP","typeName":"TIMESTAMP","typeAndLength":"TIMESTAMP","length":19,"nullable":"N","comment":"","constraints":"","autoincrement":null,"defaultVal":"CURRENT_TIMESTAMP"}
+    	]
+    };
 
 	VarsqlAPP.vueServiceBean( {
 	    el: '#varsqlVueArea'
@@ -200,24 +202,32 @@
 	    	// 정보 저장 및 적용.
 	    	,contextSave :function (){
 	    		
-	    		var resultCode =VARSQLTemplate.render.generateSource(this.templateInfo,{
-	                'table' : tableInfo
-	                ,'columns' : columns
-	            });
+	    		var contextItems = this.contextItems; 
 	    		
-	    		if(resultCode ===false){
-	    			VARSQLUI.toast.open();
-	    			return ; 
+	    		for(var i =0; i < contextItems.length;i++){
+	    			var item =contextItems[i];
+	    			var templateInfos = item.templateInfos; 
+	    			for(var j =0; j < templateInfos.length;j++){
+	    				var templateInfo = templateInfos[j];
+	    				
+	    				var result =VARSQLTemplate.render.generateSource(templateInfo, defaultTableColumnInfo);
+	    				
+	    				if(result.isError){
+	    	    			VARSQLUI.toast.open(VARSQL.messageFormat('varsql.0026'));
+	    	    			this.viewItem(templateInfo, 'child');
+	    	    			return ; 
+	    	    		}
+	    			}
 	    		}
-	            
-	    		if(!confirm(VARSQL.messageFormat('varsql.0026'))){
+	    		
+	    		if(!confirm(VARSQL.messageFormat('varsql.0024'))){
 	    			return ;
 	    		}
 
 	    		VARSQLApi.preferences.save({
 	    			conuid : this.conuid
 	    			,prefKey : 'main.contextmenu.serviceobject'
-	    			,prefVal : JSON.stringify(this.contextItems)
+	    			,prefVal : JSON.stringify(contextItems)
 	    		});
 	    	}
 	    	// 초기화
@@ -254,6 +264,7 @@
 
 	    		this.setSubArea();
 	    		this.setGenCode(codeDetailInfo);
+	    		this.generate();
 	    	}
 	    	// 신규
 	    	,newItem : function (){
@@ -303,14 +314,15 @@
 	    	}
 	    	//  generate source 
 	        , generate : function(){
-	        	var resultCode =VARSQLTemplate.render.generateSource(this.templateInfo,{
-	                'table' : tableInfo
-	                ,'columns' : columns
-	            }, this.errorHandler);
 	        	
-	        	if(resultCode !== false){
-	        		this.resultCode =resultCode; 
-	        	}
+	        	var result =VARSQLTemplate.render.generateSource(this.templateInfo, defaultTableColumnInfo, false);
+				
+				if(result.isError){
+	    			VARSQLUI.toast.open(result.errorInfo.msg);
+	    			return ; 
+	    		}else{
+	    			this.resultCode =result.value;
+	    		}
 	        }
 	    	// property template code render
 	        , compilePropCode : function (item){
@@ -318,10 +330,7 @@
 	            var _this =this; 
 
             	if(propItem.code){
-                    propItem.compileValue = VARSQLTemplate.render.text(propItem.code,{
-                        'table' : tableInfo
-                        ,'columns' : columns
-                    }, function (e){
+                    propItem.compileValue = VARSQLTemplate.render.text(propItem.code, defaultTableColumnInfo, function (e){
                     	_this.errorHandler('prop',e);
                     });
             	}
@@ -342,7 +351,7 @@
             	var	parser = VARSQLTemplate.parse(source ,function (e){
 					_this.errorHandler('main',e);
 				});
-            	if(parser ===false) return ; 
+            	if(parser ===false) return false; 
             	
             	this.generate();
 

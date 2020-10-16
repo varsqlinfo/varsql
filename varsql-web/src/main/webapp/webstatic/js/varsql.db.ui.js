@@ -1365,15 +1365,15 @@ _ui.addDbServiceObject('table',{
 			var contextItems = [
 				{header: "title" , "key": "contextTitle"}
 				,{divider:true}
-				,{key : "dataview" , "name": "데이타 보기"
+				,{key : "dataview" , "name": VARSQL.messageFormat('dataview')
 					,subMenu: [
-						{ key : "dataview_all","name": "데이터" , mode: "selectStar"}
-						,{ key : "dataview_count","name": "카운트" ,mode:"selectCount"}
+						{ key : "dataview_all","name": VARSQL.messageFormat('data') , mode: "selectStar"}
+						,{ key : "dataview_count","name": VARSQL.messageFormat('count') ,mode:"selectCount"}
 					]
 				}
-				,{key : "copy" , "name": "복사"}
+				,{key : "copy" , "name": VARSQL.messageFormat('copy')}
 				,{divider:true}
-				,{key : "sql_create", "name": "sql생성"
+				,{key : "sql_create", "name": "sql"
 					,subMenu: [
 						{ key : "selectStar","name": "select *" , mode: "selectStar"}
 						,{ key : "select","name": "select column" ,mode:"select"}
@@ -1413,9 +1413,9 @@ _ui.addDbServiceObject('table',{
 			
 			contextItems = contextItems.concat([
 				{divider:true}
-				,{key :'export', "name": "내보내기"
+				,{key :'export', "name": VARSQL.messageFormat('export')
 					,subMenu:[
-						{key : "export_data","name": "데이타 내보내기"}
+						{key : "export_data","name": VARSQL.messageFormat('data.export')}
 					]
 				}
 			]);
@@ -1506,23 +1506,22 @@ _ui.addDbServiceObject('table',{
 							}
 
 							if(sObj.isTemplate===true){
-								var errorMessage ='';
-								var resultCode =VARSQLTemplate.render.generateSource(sObj,{
+								
+								var result =VARSQLTemplate.render.generateSource(sObj, {
 					                'table' : sItem
 					                ,'columns' : cacheData.items
-					            }, function (e){
-					            	errorMessage = e.message;
 					            });
 								
-								if(resultCode ===false){
+								if(result.isError){
 									VARSQLUI.toast.open(VARSQL.messageFormat('varsql.0025'));
 					            	return ;
-								}
+					    		}
 					            
+								var resultCode = result.value; 
 					            if(sObj.viewMode=='editor'){
 					            	_ui.SQL.addSqlEditContent(resultCode, false);
 					            }else{
-					            	_ui.text.copy(resultCode , 'java');
+					            	_ui.text.copy(resultCode, 'java');
 					            }
 								return ;
 							}

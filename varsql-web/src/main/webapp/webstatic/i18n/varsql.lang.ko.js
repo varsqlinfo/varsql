@@ -80,9 +80,15 @@ VARSQL_LANG = {
 	,'btn.close' : 'Close'
 	,'btn.copy' : 'Copy'
 	,'btn.save' : 'Save'
+	,'copy' : '복사'
 	,'success' : '성공'
 	,'fail' : '실패'
 	,'remove' : '삭제'
+	,'data' : '데이터'
+	,'dataview' : '데이터 보기'
+	,'count' : '카운트'
+	,'export' : '내보내기'
+	,'data.export' : '데이터 내보내기'
 
 	,'menu.file.import_export' : '가져오기 & 내보내기...'
 

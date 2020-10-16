@@ -32,7 +32,7 @@ values( {{columnValue}} );
 update {{table.name}}
 set
 {{{updateColumn}}}
-{{{condition}}}
+{{{condition}}};
 				]]>
 			</main>
 			<propItems>
@@ -99,7 +99,7 @@ values( {{columnValue}} );
 update {{table.name}}
 set
 {{{updateColumn}}}
-{{{condition}}}
+{{{condition}}};
 				]]>
 			</main>
 			<propItems>

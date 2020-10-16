@@ -113,7 +113,6 @@ VARSQLTemplate.parse = function (template, errorHandler){
     }catch(e){
     	if(errorHandler){
     		errorHandler(e);
-    		return true; 
     	}
     	return false; 
     }
@@ -174,11 +173,11 @@ VARSQLTemplate.render ={
 			,key: "columnName"
 		]
 	 */
-	,generateSource : function (templateInfo, item, errorHandler){
+	,generateSource : function (templateInfo, item, breakFlag){
 		
-		var template='';
+		var reVal = {isError : false, value :'' , errorInfo :{}};
         try{
-        	template = VARSQLTemplate.compile(templateInfo.main);
+        	var template = VARSQLTemplate.compile(templateInfo.main);
        
 	        var propItems = templateInfo.propItems;
 	        
@@ -187,21 +186,32 @@ VARSQLTemplate.render ={
 	        for(var i=0; i< propItems.length; i++){
 	            var propItem = propItems[i];
 	            try{
-	            	allParam[propItem.key] = VARSQL.str.rtrim(this.html(propItem.code,allParam));
+	            	var propTemplate = Handlebars.compile(propItem.code);
+	            	allParam[propItem.key] =VARSQL.str.trim(propTemplate(allParam)); 
 	            }catch(e){
-	            	if(errorHandler){
-	            		errorHandler('prop',e);
+	            	if(breakFlag === false){
+	            		allParam[propItem.key] = e.message;
+	            	}else{
+		            	reVal.isError = true; 
+		            	reVal.errorInfo ={
+		            		mode : 'prop'
+		            		,msg : e.message
+		            		,err : e
+		            	};
+		            	return reVal;
 	            	}
-	            	return e.message;
 	            }
 	        }
-	
-	        return VARSQL.str.trim(template(allParam));
+	        reVal.value = VARSQL.str.trim(template(allParam));
+	        return reVal;
         }catch(e){
-        	if(errorHandler){
-        		errorHandler('main',e);
-        	}
-        	return false;
+        	reVal.isError = true; 
+        	reVal.errorInfo ={
+        		mode : 'main'
+    			,msg : e.message
+        		,err : e
+        	};
+        	return reVal; 
         }
 	}
 }
