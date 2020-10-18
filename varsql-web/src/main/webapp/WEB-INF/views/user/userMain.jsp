@@ -3,7 +3,6 @@
 <script>
 (function() {
 
-
 VARSQL.unload();
 
 var userMain = {

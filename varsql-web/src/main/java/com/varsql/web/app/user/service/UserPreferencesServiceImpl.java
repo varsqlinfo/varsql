@@ -176,7 +176,10 @@ public class UserPreferencesServiceImpl extends AbstractService{
 
 		List<NoteResponseDTO> noteList = new ArrayList<>();
 		result.getContent().forEach(item ->{
+
 			NoteResponseDTO noteResDto = domainMapper.convertToDomain(item, NoteResponseDTO.class);
+
+			noteResDto.setRegUserInfo(item.getRegInfo().getUname()+"("+item.getRegInfo().getUid()+")");
 
 			List<String> recvUsers = new ArrayList<>();
 

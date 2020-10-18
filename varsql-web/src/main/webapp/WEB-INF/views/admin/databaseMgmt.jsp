@@ -258,7 +258,7 @@
 
 	<div id="passwordViewTemplate" title="Password view">
 		<div>
-			<div>Login password : <input v-model="userPw" type="password" class="form-control text"> </div>
+			<div>Login password : <input v-model="userPw" type="password" @keyup.enter="passwordView()" class="form-control text"> </div>
 			<div style="padding: 5px 0px;" class="pull-right"><button type="button" @click="passwordView()" class="db btn btn-default">Password view</button> </div>
 			<div style="clear:both;">password : <input v-model="dbPw" type="text" class="form-control text" disabled="disabled" style="width: calc(100% - 64px);display: inline-block;"></div>
 		</div>
