@@ -59,8 +59,6 @@ import com.varsql.web.security.VarsqlAuthenticationSuccessHandler;
 @EnableWebSecurity
 public class SecurityConfigurer extends WebSecurityConfigurerAdapter {
 	
-	private final Logger logger = LoggerFactory.getLogger(SecurityConfigurer.class);
-
 	final static private String REMEMBERME_KEY = "varsqlRememberKey";
 	final static private String REMEMBERME_PARAMETER = "varsqlRememberMe";
 	final static private String REMEMBERME_COOKIENAME = "varsql-remember-me-ck";
