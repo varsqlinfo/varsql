@@ -7,10 +7,8 @@ import java.sql.SQLException;
 
 import org.apache.ibatis.type.JdbcType;
 import org.apache.ibatis.type.MappedJdbcTypes;
-import org.apache.ibatis.type.MappedTypes;
 import org.apache.ibatis.type.TypeHandler;
 
-@MappedTypes(String.class)
 @MappedJdbcTypes(JdbcType.LONGNVARCHAR)
 public class LONGVARCHARHandler implements TypeHandler{
  
