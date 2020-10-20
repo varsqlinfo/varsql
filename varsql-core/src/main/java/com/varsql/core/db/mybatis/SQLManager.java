@@ -3,15 +3,11 @@ package com.varsql.core.db.mybatis;
 import java.beans.PropertyDescriptor;
 import java.io.Reader;
 import java.io.StringReader;
-import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 import org.apache.commons.beanutils.PropertyUtils;
 import org.apache.commons.io.IOUtils;
-import org.apache.ibatis.cursor.Cursor;
-import org.apache.ibatis.session.ResultHandler;
-import org.apache.ibatis.session.RowBounds;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionFactory;
 import org.apache.ibatis.session.SqlSessionFactoryBuilder;
@@ -130,61 +126,5 @@ public final class SQLManager {
 			logger.error("SQLManager :{} ", e.getMessage() , e);
 			throw new VarsqlRuntimeException("getSqlSession IOException "+e.getMessage(), e);
 		}
-	}
-
-	public <T> T selectOne(String sessionType,String statement) {
-		return sqlSessionTemplate(sessionType).<T>selectOne(statement);
-	}
-
-	public <T> T selectOne(String sessionType, String statement, Object parameter) {
-		return sqlSessionTemplate(sessionType).<T>selectOne(statement, parameter);
-	}
-
-	public <K, V> Map<K, V> selectMap(String sessionType,String statement, String mapKey) {
-		return sqlSessionTemplate(sessionType).<K, V>selectMap(statement, mapKey);
-	}
-
-	public <K, V> Map<K, V> selectMap(String sessionType,String statement, Object parameter, String mapKey) {
-		return sqlSessionTemplate(sessionType).<K, V>selectMap(statement, parameter, mapKey);
-	}
-
-	public <K, V> Map<K, V> selectMap(String sessionType,String statement, Object parameter, String mapKey, RowBounds rowBounds) {
-		return sqlSessionTemplate(sessionType).<K, V>selectMap(statement, parameter, mapKey, rowBounds);
-	}
-
-	public <T> Cursor<T> selectCursor(String sessionType,String statement) {
-		return sqlSessionTemplate(sessionType).selectCursor(statement);
-	}
-
-	public <T> Cursor<T> selectCursor(String sessionType,String statement, Object parameter) {
-		return sqlSessionTemplate(sessionType).selectCursor(statement, parameter);
-	}
-
-	public <T> Cursor<T> selectCursor(String sessionType,String statement, Object parameter, RowBounds rowBounds) {
-		return sqlSessionTemplate(sessionType).selectCursor(statement, parameter, rowBounds);
-	}
-
-	public <E> List<E> selectList(String sessionType,String statement) {
-		return sqlSessionTemplate(sessionType).<E>selectList(statement);
-	}
-
-	public <E> List<E> selectList(String sessionType,String statement, Object parameter) {
-		return sqlSessionTemplate(sessionType).<E>selectList(statement, parameter);
-	}
-
-	public <E> List<E> selectList(String sessionType,String statement, Object parameter, RowBounds rowBounds) {
-		return sqlSessionTemplate(sessionType).<E>selectList(statement, parameter, rowBounds);
-	}
-
-	public void select(String sessionType,String statement, ResultHandler handler) {
-		sqlSessionTemplate(sessionType).select(statement, handler);
-	}
-
-	public void select(String sessionType,String statement, Object parameter, ResultHandler handler) {
-		sqlSessionTemplate(sessionType).select(statement, parameter, handler);
-	}
-
-	public void select(String sessionType,String statement, Object parameter, RowBounds rowBounds, ResultHandler handler) {
-		sqlSessionTemplate(sessionType).select(statement, parameter, rowBounds, handler);
 	}
 }

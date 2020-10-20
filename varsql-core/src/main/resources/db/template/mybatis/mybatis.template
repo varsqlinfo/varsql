@@ -36,6 +36,8 @@
                 <property name="username" value="#{username}"/>
                 <property name="password" value="#{password}"/>
 
+                <property name="defaultAutoCommit" value="false" /> <!-- db auto commit false  -->
+                
                 <property name="initialSize" value="5" />
 				<property name="maxTotal" value="10" />
 				<property name="maxIdle" value="10" />
