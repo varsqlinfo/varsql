@@ -261,10 +261,3 @@ window.userMain = {
 		</tr>
 	</tbody>
 </table>
-
-<div id="noteTemplate_view_dialog" style="display:none;">
-	<div class="note-view-area">
-		<div>보낸사람 : <span id="noteSendInfo"></span></div>
-		<textarea id="note_content" name="note_content" style="height: calc(100% - 20px);"></textarea>
-	</div>
-</div>
