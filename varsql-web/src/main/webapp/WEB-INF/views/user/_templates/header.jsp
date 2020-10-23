@@ -25,9 +25,8 @@
 		<!-- Top Menu Items -->
 		<ul class="user-right-menu">
 			<li class="dropdown">
-		        <a href="javascript:;" @click="ui-note-btn" class="dropdown-toggle ui-note-btn" @click="messageLoad()">
-		            <i class="fa fa-bell-o fa-fw"></i>
-		            <span class="label label-warning alram-count" :class="noteItems.length > 0?'on' :''">on</span>
+		        <a href="javascript:;"  @click="messageLoad()" class="ui-note-btn" :class="alarmFlag ? 'on' :''">
+		            <i class="fa fa-fw" :class="alarmFlag ? 'fa-bell' :'fa-bell-o'"></i>
 		        </a>
 		    </li>
 			<li class="dropdown">
@@ -55,9 +54,9 @@
 	<div id="noteTemplate_view_dialog" style="display:none;">
 		<div class="note-view-area">
 		    <div class="col-xs-5 note-list h100">
-		    	<ul id="userNoteDataList">
+		    	<ul id="userNoteDataList" class="">
 		    		<li v-for="(item,index) in noteItems">
-						<a href="javascript:;" @click="noteDetail(item)" class="note-item" :title="item.noteTitle"><span class="note-text text-ellipsis"><i class="fa fa-envelope fa-fw"></i>{{item.noteTitle}}</span>
+						<a href="javascript:;" @click="noteDetail(item ,index)" class="note-item" :title="item.noteTitle"><span class="note-text text-ellipsis"><i class="fa fa-envelope fa-fw"></i>{{item.noteTitle}}</span>
 						<span class="note-date">{{item.regDt}}</span></a>
 					</li>
 					<li v-if="noteItems.length === 0">
@@ -77,7 +76,7 @@
 			        	<div style="width: calc(50% - 5px);display: inline-block;">답장  : </div>
 			        	<span style="width: 50%;text-align: right;display: inline-block;"><button type="button" @click="sendMsg()">보내기</button></span>
 			        </div>	
-		        	<textarea style="height: calc(100% - 34px);"></textarea>
+		        	<textarea v-model="detailItem.reNoteCont"  :value="detailItem.noteCont"style="height: calc(100% - 34px);"></textarea>
 		        </div>	
 		    </div>
 		</div>
@@ -90,27 +89,38 @@ VarsqlAPP.vueServiceBean( {
 	,data: {
 		noteDialog : false
 		,noteItems :[]
+		,allNoteIds :[]
 		,detailItem : {regInfo:{}}
+		,alarmFlag :false
 	}
 	,methods:{
 		init : function() {
-			this.messageLoad();
+			this.messageLoad(true);
 		}
-		,messageLoad : function() {
+		,messageLoad : function(initFlag) {
 			var _self = this;
+			_self.allNoteIds = [];
 			this.$ajax({
 				url : {type : VARSQL.uri.user, url : '/message'},
 				data : {},
 				success : function(res) {
 					var items = res.items;
-					var strHtm = [], len = items.length;
+					var len = items.length;
 					
 					_self.noteItems = items;
 					
-					if (len > 0) {
-						_self.noteOpen();
-					} else {
-						$('#note_alert_area').show();
+					_self.alarmFlag = len > 0?true :false;
+					
+					if (_self.alarmFlag) {
+						
+						for(var i =0; i<len; i++){
+							_self.allNoteIds.push(items[i].noteId)
+						}
+						if(initFlag){
+							
+						}else{
+							_self.noteOpen();
+						}
 					}
 				},
 				error : function(data, status, err) {
@@ -144,13 +154,20 @@ VarsqlAPP.vueServiceBean( {
 				}
 			});
 		}
-		,noteDetail : function(item) {
+		// note view
+		,noteDetail : function(item, idx) {
 			var _self = this;
 			
-			_self.detailItem = item; 
+			if(VARSQL.isUndefined(item.reNoteCont)){
+				item.reNoteCont ='';
+			}
 			
-			return ; 
-
+			_self.detailItem = item;
+			
+			_self.allNoteIds.splice(VARSQL.inArray(_self.allNoteIds,item.noteId),1);
+			
+			_self.alarmFlag = _self.allNoteIds.length > 0?true :false;
+			
 			if (item.updDt == null) {
 				item.updDt = new Date();
 				VARSQL.req.ajax({
@@ -183,8 +200,19 @@ VarsqlAPP.vueServiceBean( {
 			_self.noteDialog.dialog("option", "title", "Note");
 			_self.noteDialog.dialog("open");
 		}
-		,sendMsg : function(){
-			
+		,resendNote  : function (){
+			var _this =this;
+
+			var params = VARSQL.util.copyObject(this.detailItem);
+			params.recvId = 'resend';
+
+			this.$ajax({
+			    url:{type:VARSQL.uri.user, url:'/resendNote'}
+			    ,data:params
+			    ,success:function (resData){
+			    	VARSQLUI.toast.open(VARSQL.messageFormat('varsql.0002'));
+				}
+			});
 		}
 	}
 });

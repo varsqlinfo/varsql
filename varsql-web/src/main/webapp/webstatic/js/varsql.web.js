@@ -159,9 +159,9 @@ _$base.isUndefined = function(obj){
  */
 _$base.inArray =function(array,val){
     for(var i = 0,l = array.length; i<l; i++){
-        if(array[i] == val){return true;}
+        if(array[i] == val){return i;}
     }
-    return false;
+    return -1;
 }
 
 /**
