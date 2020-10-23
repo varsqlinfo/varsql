@@ -65,7 +65,7 @@
 		    	<div class="note-list">
 			    	<ul id="userNoteDataList" class="">
 			    		<li v-for="(item,index) in noteItems">
-							<a href="javascript:;" @click="noteDetail(item ,index)" class="note-item" :title="item.noteTitle"><span class="note-text text-ellipsis"><i class="fa fa-envelope fa-fw"></i>{{item.noteTitle}}</span>
+							<a href="javascript:;" @click="noteDetail(item ,index)" class="note-item" :class="item.noteId == detailItem.noteId ? 'active' :''" :title="item.noteTitle"><span class="note-text text-ellipsis"><i class="fa fa-envelope fa-fw"></i>{{item.noteTitle}}</span>
 							<span class="note-date">{{item.regDt}}</span></a>
 						</li>
 						<li v-if="noteItems.length === 0">
