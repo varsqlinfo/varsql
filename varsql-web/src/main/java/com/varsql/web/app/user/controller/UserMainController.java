@@ -113,7 +113,7 @@ public class UserMainController extends AbstractController{
 	 * @throws Exception
 	 */
 	@RequestMapping(value={"/sendNote", "/resendNote"}, method = RequestMethod.POST)
-	public @ResponseBody ResponseResult sendNote(@Valid NoteRequestDTO noteInfo, BindingResult result,HttpServletRequest req) throws Exception {
+	public @ResponseBody ResponseResult sendNote(@Valid NoteRequestDTO noteInfo, BindingResult result, HttpServletRequest req) throws Exception {
 		ResponseResult resultObject = new ResponseResult();
 		if(result.hasErrors()){
 			for(ObjectError errorVal :result.getAllErrors()){
@@ -144,8 +144,10 @@ public class UserMainController extends AbstractController{
 	 * @throws Exception
 	 */
 	@RequestMapping(value={"/message"}, method = RequestMethod.POST)
-	public @ResponseBody ResponseResult message(HttpServletRequest req, HttpServletResponse response) throws Exception {
-		return userMainServiceImpl.selectMessageInfo();
+	public @ResponseBody ResponseResult message(@RequestParam(value = "messageType" , required = true)  String messageType, HttpServletRequest req) throws Exception {
+		SearchParameter searchParameter = HttpUtils.getSearchParameter(req);
+		
+		return userMainServiceImpl.selectMessageInfo(messageType, searchParameter);
 	}
 
 	/**

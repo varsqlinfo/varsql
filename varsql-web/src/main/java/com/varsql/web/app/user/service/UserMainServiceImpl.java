@@ -105,6 +105,8 @@ public class UserMainServiceImpl extends AbstractService{
 
 	/**
 	 *
+	 * @param messageType 
+	 * @param searchParameter 
 	 * @Method Name  : selectMessageInfo
 	 * @Method 설명 : 쪽지 목록.
 	 * @작성자   : ytkim
@@ -113,8 +115,12 @@ public class UserMainServiceImpl extends AbstractService{
 	 * @param paramMap
 	 * @return
 	 */
-	public ResponseResult selectMessageInfo() {
-		return VarsqlUtils.getResponseResultItemList(noteEntityRepository.findAll(NoteSpec.userNoteList(SecurityUtil.userViewId())));
+	public ResponseResult selectMessageInfo(String messageType, SearchParameter searchParameter) {
+		if("recv".equals(messageType)) {
+			return VarsqlUtils.getResponseResultItemList(noteEntityRepository.findAll(NoteSpec.recvMsg(SecurityUtil.userViewId() ,"" ), VarsqlUtils.convertSearchInfoToPage(searchParameter)).getContent());
+		}else {
+			return VarsqlUtils.getResponseResultItemList(noteEntityRepository.findAll(NoteSpec.userNoteList(SecurityUtil.userViewId())));
+		}
 	}
 
 	/**

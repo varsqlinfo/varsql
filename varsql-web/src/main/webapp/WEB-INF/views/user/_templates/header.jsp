@@ -53,30 +53,40 @@
 	
 	<div id="noteTemplate_view_dialog" style="display:none;">
 		<div class="note-view-area">
-		    <div class="col-xs-5 note-list h100">
-		    	<ul id="userNoteDataList" class="">
-		    		<li v-for="(item,index) in noteItems">
-						<a href="javascript:;" @click="noteDetail(item ,index)" class="note-item" :title="item.noteTitle"><span class="note-text text-ellipsis"><i class="fa fa-envelope fa-fw"></i>{{item.noteTitle}}</span>
-						<span class="note-date">{{item.regDt}}</span></a>
-					</li>
-					<li v-if="noteItems.length === 0">
-						<div class="text-center"><spring:message code="msg.nodata"/></div>
-					</li>
-		    	</ul>
+		    <div class="col-xs-5 note-list-area">
+		    	<div class="note-list-tab">
+		    		<ul class="nav nav-tabs">
+					  <li :class="tabInfo =='new' ?'active' :''"><a href="javascript:;" @click="tabView('new')"><spring:message code="new.note" text="신규 쪽지"/></a></li>
+					  <li :class="tabInfo =='old' ?'active' :''"><a href="javascript:;" @click="tabView('old')"><spring:message code="note.box" text="쪽지함"/></a></li>
+					</ul>
+					<div class="pull-right"><a href="javascript:;" @click="moreNote()"><i class="fa fa-plus"></i>더보기</a></div>
+		    	</div>
+		    	<div style="clear:both;"></div>
+		    	<div class="note-list">
+			    	<ul id="userNoteDataList" class="">
+			    		<li v-for="(item,index) in noteItems">
+							<a href="javascript:;" @click="noteDetail(item ,index)" class="note-item" :title="item.noteTitle"><span class="note-text text-ellipsis"><i class="fa fa-envelope fa-fw"></i>{{item.noteTitle}}</span>
+							<span class="note-date">{{item.regDt}}</span></a>
+						</li>
+						<li v-if="noteItems.length === 0">
+							<div class="text-center"><spring:message code="msg.nodata"/></div>
+						</li>
+			    	</ul>
+		    	</div>
 		    </div>
 		    <div class="col-xs-7 h100">
 		        <div style="height: 50%;">
 		        	<div style="padding: 0px 0px 5px;">
-			        	<div style="width: calc(50% - 5px);display: inline-block;">보낸사람 : {{detailItem.regInfo.uname}} </div>
+			        	<div style="width: calc(50% - 5px);display: inline-block;"><spring:message code="label.send.user" text="보낸사람"/> : {{detailItem.regInfo.uname}} </div>
 			        </div>	
 		        	<textarea style="height: calc(100% - 21px);" :value="detailItem.noteCont" disabled="disabled"></textarea>
 		        </div>
 		        <div style="height:50%;">
 		        	<div style="padding: 5px 0px;">
-			        	<div style="width: calc(50% - 5px);display: inline-block;">답장  : </div>
-			        	<span style="width: 50%;text-align: right;display: inline-block;"><button type="button" @click="sendMsg()">보내기</button></span>
+			        	<div style="width: calc(50% - 5px);display: inline-block;"><spring:message code="content" text="내용"/> </div>
+			        	<span style="width: 50%;text-align: right;display: inline-block;"><button type="button" :disabled="tabInfo=='old'?true:false" @click="resendNote()"><spring:message code="reply" text="답장"/></button></span>
 			        </div>	
-		        	<textarea v-model="detailItem.reNoteCont"  :value="detailItem.noteCont"style="height: calc(100% - 34px);"></textarea>
+		        	<textarea v-model="detailItem.reNoteCont"  :value="detailItem.noteCont" :disabled="tabInfo=='old'?true:false" style="height: calc(100% - 34px);"></textarea>
 		        </div>	
 		    </div>
 		</div>
@@ -89,9 +99,12 @@ VarsqlAPP.vueServiceBean( {
 	,data: {
 		noteDialog : false
 		,noteItems :[]
+		,newNoteItems : []
+		,pastNoteItems : false
 		,allNoteIds :[]
 		,detailItem : {regInfo:{}}
 		,alarmFlag :false
+		,tabInfo :'new'
 	}
 	,methods:{
 		init : function() {
@@ -99,34 +112,57 @@ VarsqlAPP.vueServiceBean( {
 		}
 		,messageLoad : function(initFlag) {
 			var _self = this;
+			this.tabInfo = 'new';
 			_self.allNoteIds = [];
 			this.$ajax({
 				url : {type : VARSQL.uri.user, url : '/message'},
-				data : {},
+				data :{
+					messageType : 'new'
+				},
 				success : function(res) {
 					var items = res.items;
 					var len = items.length;
 					
 					_self.noteItems = items;
+					_self.newNoteItems = items;
 					
 					_self.alarmFlag = len > 0?true :false;
 					
 					if (_self.alarmFlag) {
-						
 						for(var i =0; i<len; i++){
 							_self.allNoteIds.push(items[i].noteId)
 						}
-						if(initFlag){
-							
-						}else{
-							_self.noteOpen();
-						}
+					}
+					
+					if(!initFlag){
+						_self.noteOpen();
 					}
 				},
 				error : function(data, status, err) {
 					VARSQL.log.error(data, status, err);
 				}
 			});
+		}
+		// more 더보기
+		,moreNote : function(){
+			VARSQLUI.popup.open(VARSQL.getContextPathUrl('/user/preferences/message'));
+		}
+		// note tab click
+		,tabView : function (tabInfo){
+			
+			if(this.tabInfo == tabInfo) return ; 
+			
+			this.tabInfo = tabInfo;
+			
+			if(tabInfo =='old'){
+				if(this.pastNoteItems == false){
+					this.searchNoteList();
+				}else{
+					this.noteItems = this.pastNoteItems;
+				}
+			}else{
+				this.noteItems = this.newNoteItems;
+			}
 		}
 		,getConnectionInfo : function (){
 
@@ -158,11 +194,15 @@ VarsqlAPP.vueServiceBean( {
 		,noteDetail : function(item, idx) {
 			var _self = this;
 			
+			_self.detailItem = item;
+			
+			if(_self.tabInfo =='old'){
+				return ; 
+			}
+			
 			if(VARSQL.isUndefined(item.reNoteCont)){
 				item.reNoteCont ='';
 			}
-			
-			_self.detailItem = item;
 			
 			_self.allNoteIds.splice(VARSQL.inArray(_self.allNoteIds,item.noteId),1);
 			
@@ -189,7 +229,7 @@ VarsqlAPP.vueServiceBean( {
 			if (_self.noteDialog === false) {
 				_self.noteDialog = $('#noteTemplate_view_dialog').dialog({
 					height : 450
-					,width : 700
+					,width : 730
 					,modal: true
 					,close : function() {
 						_self.noteDialog.dialog("close");
@@ -213,6 +253,25 @@ VarsqlAPP.vueServiceBean( {
 			    	VARSQLUI.toast.open(VARSQL.messageFormat('varsql.0002'));
 				}
 			});
+		}
+		,searchNoteList : function (){
+			var _self = this;
+
+			var param = {
+				pageNo : 1
+				,messageType : 'recv'
+				,rows: 20
+				,'searchVal':''
+			};
+
+			this.$ajax({
+				url : {type:VARSQL.uri.user, url:'/message'}
+				,data : param
+				,success: function(resData) {
+					_self.noteItems = resData.items;
+					_self.pastNoteItems = resData.items;
+				}
+			})
 		}
 	}
 });

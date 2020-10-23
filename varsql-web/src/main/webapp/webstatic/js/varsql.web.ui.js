@@ -153,6 +153,7 @@ _$base.toast = {
 
 _$base.popup = {
 	open : function (url, opt){
+		opt = opt ||{};
 		var targetId = VARSQL.generateUUID().replace(/-/g,'')
 			, tmpParam = opt.param?opt.param:{}
 			, tmpMethod = opt.method ? opt.method : 'get'
