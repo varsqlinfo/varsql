@@ -1,4 +1,8 @@
-<%@ page language="java" pageEncoding="UTF-8" %>
+<%@ page language="java" pageEncoding="UTF-8" %><%@ taglib prefix="sec" uri="http://www.springframework.org/security/tags" %>
 <script>
 var global_page_context_path ="${pageContextPath}";
+
+var $varsqlConfig ={
+	viewId : '<sec:authentication property="principal.viewid"/>'
+}
 </script>

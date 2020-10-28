@@ -275,4 +275,12 @@ VarsqlAPP.vueServiceBean( {
 		}
 	}
 });
+
+VARSQL.socket.open('user', {
+	subscribeId : $varsqlConfig.viewId
+	,callback : function (data){
+		console.log(data);
+	}
+});
+
 </script>

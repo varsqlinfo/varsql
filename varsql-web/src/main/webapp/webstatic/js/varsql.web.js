@@ -324,6 +324,7 @@ _$base.req ={
 
 		ajaxOpt.beforeSend = function (xhr){
 			xhr.setRequestHeader($$csrf_header, $$csrf_token);
+			xhr.setRequestHeader('WWW-Authenticate', 'Basic realm=varsql');
 
 			if($(loadSelector).length > 0){
 				$(loadSelector).centerLoading({
@@ -521,6 +522,91 @@ _$base.req ={
 
 	}
 };
+
+
+$(window).on("beforeunload",function(){
+	_$base.noty.close();
+})
+
+_$base.socket ={
+	stompClient : null
+	,connRetryCount : 0
+	,maxRetry :10
+	,subScripeActive :{}
+	//알림 수신
+	,_addSubscribe : function (endpoint, opts){
+		
+		var subscribeId = opts.subscribeId;
+		
+		if(this.subScripeActive[subscribeId]===true){
+			return ; 
+		}
+		
+		this.subScripeActive[subscribeId] =true; 
+		
+		this.stompClient.subscribe('/sub/'+endpoint+'/'+subscribeId, function (data) {
+    		if($.isFunction (opts.callbackFn)){
+    			opts.callbackFn.call(null , data.body);
+    		}
+    	});
+	}
+	,connect : function(endpoint, opts){
+		var _this = this;
+		opts = opts ||{};
+		
+		if(_$base.isUndefined(endpoint))  return ;
+
+		if(_this.stompClient==null){
+			_this.createConnection(endpoint, opts);
+			return ; 
+		}
+		
+		if(_this.stompClient.connected===true){
+			_this._addSubscribe(opts);
+		}else{
+			var timer = setInterval(function (){
+				if(_this.stompClient.connected){
+					clearInterval(timer);
+					
+					_this._addSubscribe(endpoint, opts);
+				}
+			},1000)
+		}
+		return ; 
+	}
+	, createConnection : function (endpoint, opts){
+		var _this = this;
+		
+		this.subScripeActive = {};
+		
+		var stompClient = Stomp.over(new SockJS(_$base.getContextPathUrl("/ws/"+ endpoint) , null, {transports : ['websocket'] }));
+		stompClient.heartbeat.outgoing = 20000;
+		stompClient.heartbeat.incoming = 20000;
+		stompClient.debug = null; // debug 보고 싶을대 처리.
+		
+		stompClient.connect({}, function (frame) {
+			
+			_this._addSubscribe(endpoint, opts);
+			
+		}, function(err){
+			 // 오류 발생 시 
+			 if(_this.connRetryCount < _this.maxRetry){
+				 setTimeout(function(){_this.close();_this.createConnection()}, 1000); // 재접속
+			 }
+			 _this.connRetryCount++;
+	    });
+		
+		_this.stompClient = stompClient;
+	}
+	,
+	// 알림 연결 끊기
+	close : function(){
+		if(this.stompClient != null){
+			this.stompClient.disconnect();
+		}
+	}
+}
+
 
 jQuery.fn.centerLoading = function(options) {
 	this.config = {
