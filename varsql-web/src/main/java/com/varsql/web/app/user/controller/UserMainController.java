@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -38,10 +37,7 @@ import com.vartech.common.utils.HttpUtils;
 import com.vartech.common.utils.VartechUtils;
 
 
-
 /**
- *
- *
 *-----------------------------------------------------------------------------
 * @PROJECT	: varsql
 * @NAME		: UserMainController.java
@@ -186,9 +182,9 @@ public class UserMainController extends AbstractController{
 
 		Collection<DatabaseInfo> dataBaseInfo = SecurityUtil.loginInfo(req).getDatabaseInfo().values();
 
-		List databaseList =new ArrayList();
+		List<HashMap<String,String>> databaseList =new ArrayList<>();
 		dataBaseInfo.forEach(item -> {
-			Map addMap = new HashMap();
+			HashMap<String,String> addMap = new HashMap<>();
 
 			addMap.put("uuid", item.getConnUUID());
 			addMap.put("type", item.getType());

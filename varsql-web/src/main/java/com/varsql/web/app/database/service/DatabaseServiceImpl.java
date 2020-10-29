@@ -275,13 +275,11 @@ public class DatabaseServiceImpl{
 
 			List<DBConnTabEntity> tabList = dbConnTabEntityRepository.findAllByViewid(viewid);
 
-			User user = SecurityUtil.loginUser();
+			User user = SecurityUtil.loginInfo();
 			Map<String, DatabaseInfo> databaseInfo= user.getDatabaseInfo();
 			Map<String,String> vconnidNconuid = user.getVconnidNconuid();
 
 			List<String> notExistsVconnid = new ArrayList<>();
-
-
 
 			tabList.forEach(item ->{
 				String vconnid = item.getVconnid();

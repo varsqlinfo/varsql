@@ -61,7 +61,7 @@ public class VarsqlAuthenticationSuccessHandler extends SimpleUrlAuthenticationS
 			final HttpServletResponse response,
 			final Authentication authentication) throws IOException, ServletException {
 
-		User userInfo = SecurityUtil.loginUser();
+		User userInfo = SecurityUtil.loginInfo();
 		String targetUrl = userRedirectTargetUrl(request ,response, userInfo, authentication);
 
 		if (response.isCommitted()) {

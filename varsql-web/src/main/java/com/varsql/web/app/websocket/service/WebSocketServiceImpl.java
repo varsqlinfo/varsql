@@ -2,9 +2,11 @@ package com.varsql.web.app.websocket.service;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.messaging.simp.SimpMessageSendingOperations;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
+import com.varsql.web.constants.ResourceConfigConstants;
 import com.varsql.web.constants.WebSocketConstants;
 import com.varsql.web.dto.websocket.MessageDTO;
 import com.vartech.common.utils.StringUtils;
@@ -29,10 +31,11 @@ public class WebSocketServiceImpl{
 	private final Logger logger = LoggerFactory.getLogger(WebSocketServiceImpl.class);
 	
 	@Autowired
-    private SimpMessageSendingOperations messagingTemplate;
+    private SimpMessagingTemplate simpMessagingTemplate;
 	
 	final private static String USER_PREFIX = WebSocketConstants.Type.USER.getPrefix();
 	
+	@Async(ResourceConfigConstants.APP_WEB_SOCKET_TASK_EXECUTOR)
 	public void sendUserMessage(MessageDTO msg , String... usrIds) {
 		
 		if(logger.isDebugEnabled()) {
@@ -42,7 +45,7 @@ public class WebSocketServiceImpl{
 		String jsonMsg = VartechUtils.objectToJsonString(msg); 
 		
 		for(String usrId : usrIds){
-			this.messagingTemplate.convertAndSendToUser(usrId, USER_PREFIX, jsonMsg);
+			this.simpMessagingTemplate.convertAndSend(USER_PREFIX+"/" +usrId, jsonMsg);
 		}
 	}
 }

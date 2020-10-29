@@ -32,7 +32,7 @@ public class VarsqlAuthenticationLogoutHandler implements LogoutHandler {
 
     	if (authentication != null && authentication.getDetails() != null) {
 			try {
-				authDao.addLog(SecurityUtil.loginUser() , "logout", CommUtil.getClientPcInfo(request));
+				authDao.addLog(SecurityUtil.loginInfo() , "logout", CommUtil.getClientPcInfo(request));
 			} catch (Exception e) {
 				logger.error("VarsqlAuthenticationLogoutSuccessHandler  onLogoutSuccess " , e.getMessage() , e);
 			}

@@ -117,7 +117,7 @@ public class DbDiffServiceImpl{
 
 	private DatabaseParamInfo getDatabaseParamInfo(DBConnectionEntity vtConnRVO) {
 		DatabaseParamInfo dpi = new DatabaseParamInfo();
-		dpi.setConuid(null, SecurityUtil.loginUser().getViewid(), new DatabaseInfo(vtConnRVO.getVconnid()
+		dpi.setConuid(null, SecurityUtil.loginInfo().getViewid(), new DatabaseInfo(vtConnRVO.getVconnid()
 				, null
 				, vtConnRVO.getVtype()
 				, vtConnRVO.getVname()

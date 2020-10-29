@@ -525,7 +525,7 @@ _$base.req ={
 
 
 $(window).on("beforeunload",function(){
-	_$base.noty.close();
+	_$base.socket.close();
 })
 
 _$base.socket ={
@@ -536,7 +536,7 @@ _$base.socket ={
 	//알림 수신
 	,_addSubscribe : function (endpoint, opts){
 		
-		var subscribeId = opts.subscribeId;
+		var subscribeId = '/sub/'+endpoint+'/'+opts.uid; 
 		
 		if(this.subScripeActive[subscribeId]===true){
 			return ; 
@@ -544,9 +544,9 @@ _$base.socket ={
 		
 		this.subScripeActive[subscribeId] =true; 
 		
-		this.stompClient.subscribe('/sub/'+endpoint+'/'+subscribeId, function (data) {
-    		if($.isFunction (opts.callbackFn)){
-    			opts.callbackFn.call(null , data.body);
+		this.stompClient.subscribe(subscribeId, function (data) {
+    		if($.isFunction (opts.callback)){
+    			opts.callback.call(null, JSON.parse( data.body));
     		}
     	});
 	}
@@ -606,7 +606,6 @@ _$base.socket ={
 		}
 	}
 }
-
 
 jQuery.fn.centerLoading = function(options) {
 	this.config = {

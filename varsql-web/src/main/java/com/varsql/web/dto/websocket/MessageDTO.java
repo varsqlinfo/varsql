@@ -1,5 +1,7 @@
 package com.varsql.web.dto.websocket;
 
+import com.varsql.web.constants.MessageType;
+
 import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
@@ -22,11 +24,11 @@ import lombok.Setter;
 @Setter
 public class MessageDTO{
 	
-	private String type; 
+	private MessageType type; 
 	private String message; 
 	
 	@Builder
-	public MessageDTO(String type, String message) {
+	public MessageDTO(MessageType type, String message) {
 		this.type = type;
 		this.message = message;
 	}

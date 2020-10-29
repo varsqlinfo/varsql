@@ -18,6 +18,10 @@
 <script src="${pageContextPath}/webstatic/js/plugins/handlebars/handlebars-v4.7.6.js"></script>
 <script src="${pageContextPath}/webstatic/js/vue.min.js"></script>
 
+<%-- web socket js --%>
+<script src="${pageContextPath}/webstatic/js/plugins/websocket/sockjs/sockjs.min.js"></script>
+<script src="${pageContextPath}/webstatic/js/plugins/websocket/stomp/stomp.min.js"></script>
+
 <script src="${pageContextPath}/webstatic/js/varsql.web.custom.plugin.js?version=${pubjs_ver}"></script>
 <script src="${pageContextPath}/webstatic/js/varsql.web.js?version=${pubjs_ver}"></script>
 <script src="${pageContextPath}/webstatic/js/varsql.web.ui.js?version=${pubjs_ver}"></script>

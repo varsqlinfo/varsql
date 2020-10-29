@@ -15,8 +15,9 @@ package com.varsql.web.constants;
  */
 public interface WebSocketConstants {
 	final String APP_DESTINATION_PREFIX = "/app";
-	final String CLIENT_DESTINATION_PREFIX = "/sub/";
-	final String ENDPOINT_PREFIX = "/ws/";
+	final String CLIENT_DESTINATION_PREFIX = "/sub";
+	final String ENDPOINT_PREFIX = "/ws";
+	
 	//final String DESTINATION_PREFIX = 
 	enum Type{
 		USER("user")
@@ -36,16 +37,16 @@ public interface WebSocketConstants {
 		}
 		
 		Type(String dest, String endPoint, String destMatcher){
-			this.prefix = CLIENT_DESTINATION_PREFIX+dest;
+			this.prefix =  String.format("%s/%s", CLIENT_DESTINATION_PREFIX, dest);
 			
 			if(endPoint != null) {
-				this.endPoint = ENDPOINT_PREFIX+dest;
+				this.endPoint = String.format("%s/%s", ENDPOINT_PREFIX, dest);
 			}
 			
 			if(dest.equals(destMatcher)) {
-				this.destMatcher = CLIENT_DESTINATION_PREFIX + destMatcher +"/**";
+				this.destMatcher = String.format("%s/%s%s", CLIENT_DESTINATION_PREFIX, destMatcher, "/**");
 			}else {
-				this.destMatcher = CLIENT_DESTINATION_PREFIX + destMatcher;
+				this.destMatcher = String.format("%s/%s", CLIENT_DESTINATION_PREFIX, destMatcher);
 			}
 		}
 

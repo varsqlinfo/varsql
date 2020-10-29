@@ -231,7 +231,7 @@ public class UserMgmtServiceImpl extends AbstractService{
 		if(chkFlag){
 			UserEntity userInfo =userMgmtRepository.findByViewid(viewid);
 
-			if(SecurityUtil.loginUser().getTopAuthority().getPriority() > AuthorityType.valueOf(userInfo.getUserRole()).getPriority()){
+			if(SecurityUtil.loginInfo().getTopAuthority().getPriority() > AuthorityType.valueOf(userInfo.getUserRole()).getPriority()){
 				if("Y".equals(blockYn)) {
 					userInfo.setBlockYn(true);
 				}else {

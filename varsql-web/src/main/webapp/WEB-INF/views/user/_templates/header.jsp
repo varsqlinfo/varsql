@@ -93,8 +93,9 @@
 	</div>
 </div>
 <script>
+(function() {
 
-VarsqlAPP.vueServiceBean( {
+var userTopObj = VarsqlAPP.vueServiceBean( {
 	el: '#userTopArea'
 	,data: {
 		noteDialog : false
@@ -276,11 +277,15 @@ VarsqlAPP.vueServiceBean( {
 	}
 });
 
-VARSQL.socket.open('user', {
-	subscribeId : $varsqlConfig.viewId
+VARSQL.socket.connect('user', {
+	uid : $varsqlConfig.viewId
 	,callback : function (data){
-		console.log(data);
+		if(data.type=='NOTE'){
+			userTopObj.alarmFlag =true;
+		}
 	}
 });
+
+}());
 
 </script>

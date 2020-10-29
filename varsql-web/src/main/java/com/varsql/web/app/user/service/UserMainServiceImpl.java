@@ -10,10 +10,14 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.varsql.core.common.util.SecurityUtil;
+import com.varsql.web.app.websocket.service.WebSocketServiceImpl;
 import com.varsql.web.common.service.AbstractService;
+import com.varsql.web.constants.MessageType;
 import com.varsql.web.constants.ResourceConfigConstants;
+import com.varsql.web.constants.WebSocketConstants;
 import com.varsql.web.dto.user.NoteRequestDTO;
 import com.varsql.web.dto.user.UserResponseDTO;
+import com.varsql.web.dto.websocket.MessageDTO;
 import com.varsql.web.model.entity.app.NoteEntity;
 import com.varsql.web.model.entity.app.NoteMappingUserEntity;
 import com.varsql.web.model.entity.user.UserEntity;
@@ -36,6 +40,9 @@ public class UserMainServiceImpl extends AbstractService{
 
 	@Autowired
 	private NoteEntityRepository noteEntityRepository;
+	
+	@Autowired
+	private WebSocketServiceImpl webSocketServiceImpl;
 
 	@Autowired
 	private NoteMappingUserEntityRepository noteMappingUserEntityRepository;
@@ -99,6 +106,9 @@ public class UserMainServiceImpl extends AbstractService{
 		}
 
 		noteMappingUserEntityRepository.saveAll(recvList);
+		
+		webSocketServiceImpl.sendUserMessage(MessageDTO.builder()
+				.type(MessageType.NOTE).message("recv").build(), recvArr);
 
 		return VarsqlUtils.getResponseResultItemOne(1);
 	}
