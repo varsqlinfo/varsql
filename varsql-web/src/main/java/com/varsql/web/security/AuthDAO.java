@@ -30,6 +30,7 @@ import com.varsql.core.configuration.Configuration;
 import com.varsql.core.connection.ConnectionFactory;
 import com.varsql.core.db.valueobject.DatabaseInfo;
 import com.varsql.core.sql.util.SqlUtils;
+import com.varsql.web.constants.ResourceConfigConstants;
 import com.varsql.web.exception.VarsqlAppException;
 import com.varsql.web.model.entity.user.UserEntity;
 import com.varsql.web.model.entity.user.UserLogHistEntity;
@@ -58,7 +59,7 @@ public final class AuthDAO {
 	private UserLogHistRepository userLogHistRepository;// = (UserLogHistRepository)BeanUtils.getBean("userLogHistRepository");
 
 	@Autowired
-	@Qualifier("varsqlPasswordEncoder")
+	@Qualifier(ResourceConfigConstants.APP_PASSWORD_ENCODER)
 	private PasswordEncoder passwordEncoder;
 
 	/**

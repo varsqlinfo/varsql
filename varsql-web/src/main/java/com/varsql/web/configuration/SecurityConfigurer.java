@@ -1,16 +1,7 @@
 package com.varsql.web.configuration;
 
-import java.io.IOException;
-
-import javax.servlet.ServletException;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -18,11 +9,9 @@ import org.springframework.security.config.annotation.web.builders.WebSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.firewall.StrictHttpFirewall;
 import org.springframework.security.web.savedrequest.HttpSessionRequestCache;
@@ -32,7 +21,7 @@ import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 
 import com.varsql.core.auth.AuthorityType;
 import com.varsql.core.configuration.VarsqlWebConfig;
-import com.varsql.web.app.admin.controller.AdminController;
+import com.varsql.web.constants.ResourceConfigConstants;
 import com.varsql.web.security.RememberMeTokenRepository;
 import com.varsql.web.security.RememberMeUserService;
 import com.varsql.web.security.UserService;
@@ -158,7 +147,7 @@ public class SecurityConfigurer extends WebSecurityConfigurerAdapter {
 	        .addLogoutHandler(varsqlAuthenticationLogoutHandler)
 	        .logoutSuccessHandler(varsqlAuthenticationLogoutSuccessHandler)
 	        .invalidateHttpSession(true)
-	        .deleteCookies("JSESSIONID" ).permitAll()
+	        .deleteCookies("JSESSIONID" ,  REMEMBERME_COOKIENAME).permitAll()
 	        .logoutRequestMatcher(new AntPathRequestMatcher("/logout"))
 
 		.and()
@@ -176,7 +165,7 @@ public class SecurityConfigurer extends WebSecurityConfigurerAdapter {
 	    return new HttpSessionEventPublisher();
 	}
 
-	@Bean("varsqlPasswordEncoder")
+	@Bean(ResourceConfigConstants.APP_PASSWORD_ENCODER)
     public PasswordEncoder varsqlPasswordEncoder(){
         return new BCryptPasswordEncoder();
     }

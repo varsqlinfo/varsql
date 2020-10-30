@@ -13,9 +13,12 @@ import org.springframework.transaction.annotation.Transactional;
 import com.varsql.core.auth.AuthorityType;
 import com.varsql.core.common.util.SecurityUtil;
 import com.varsql.core.configuration.Configuration;
+import com.varsql.web.app.websocket.service.WebSocketServiceImpl;
 import com.varsql.web.common.service.AbstractService;
+import com.varsql.web.constants.MessageType;
 import com.varsql.web.constants.ResourceConfigConstants;
 import com.varsql.web.dto.user.UserResponseDTO;
+import com.varsql.web.dto.websocket.MessageDTO;
 import com.varsql.web.model.entity.db.DBBlockUserEntity;
 import com.varsql.web.model.entity.user.UserEntity;
 import com.varsql.web.repository.db.DBBlockUserEntityRepository;
@@ -71,9 +74,12 @@ public class UserMgmtServiceImpl extends AbstractService{
 
 	@Autowired
 	private UserDBConnectionEntityRepository userDBConnectionEntityRepository;
+	
+	@Autowired
+	private WebSocketServiceImpl webSocketServiceImpl;
 
 	@Autowired
-	@Qualifier("varsqlPasswordEncoder")
+	@Qualifier(ResourceConfigConstants.APP_PASSWORD_ENCODER)
 	private PasswordEncoder passwordEncoder;
 
 	/**
@@ -232,15 +238,22 @@ public class UserMgmtServiceImpl extends AbstractService{
 			UserEntity userInfo =userMgmtRepository.findByViewid(viewid);
 
 			if(SecurityUtil.loginInfo().getTopAuthority().getPriority() > AuthorityType.valueOf(userInfo.getUserRole()).getPriority()){
-				if("Y".equals(blockYn)) {
+				boolean blockYFlag = "Y".equals(blockYn); 
+				if(blockYFlag) {
 					userInfo.setBlockYn(true);
 				}else {
 					userInfo.setBlockYn(false);
 				}
 
 				userInfo = userMgmtRepository.save(userInfo);
+				
+				if(blockYFlag) {
+					webSocketServiceImpl.sendUserMessage(MessageDTO.builder()
+							.type(MessageType.USER_BLOCK).message("block").build(), userInfo.getViewid());
+				}
+				
 			}
-
+			
 			result.setItemOne(1);
 		}else {
 			result.setResultCode(ResultConst.CODE.FORBIDDEN.toInt());

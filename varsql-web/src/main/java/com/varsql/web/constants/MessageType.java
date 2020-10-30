@@ -1,14 +1,16 @@
 package com.varsql.web.constants;
 
 public enum MessageType{
-	NOTE("note");
+	USER_BLOCK("userBlock")
+	,USER_DB_BLOCK("dbBlock")
+	,NOTE("note");
 	
 	private String messageType;
 	
 	MessageType(String msgType) {
 		this.messageType = msgType;
 	}
-
+	
 	public String getMessageType() {
 		return messageType;
 	}

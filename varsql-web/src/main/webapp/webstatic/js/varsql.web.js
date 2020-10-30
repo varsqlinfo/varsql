@@ -59,6 +59,7 @@ var _$base = {
 		,'database':'/database'
 		,'sql':'/sql'
 		,'plugin':'/plugin'
+		,'ignore' :''
 	}
 }
 ,_defaultAjaxOption ={
@@ -313,7 +314,16 @@ _$base.req ={
 	,ajax:function (option){
 		var _this =this;
 		var urlObj = option.url;
-		option.url = (typeof urlObj) ==='string' ? _$base.url(urlObj) :_$base.url(urlObj.type, urlObj.url);
+
+		if(typeof urlObj ==='string'){
+			option.url =  _$base.url(urlObj)
+		}else{
+			if(urlObj.type=='ignore'){
+				option.url = urlObj.url;
+			}else{
+				option.url = _$base.url(urlObj.type, urlObj.url);
+			}
+		}
 
 		var loadSelector = option.loadSelector ?option.loadSelector :false;
 
@@ -332,7 +342,7 @@ _$base.req ={
 				});
 			}
 
-			if($.isFunction(option.beforeSend)){
+			if(_$base.isFunction(option.beforeSend)){
 				option.beforeSend(xhr);
 			}
 		}
@@ -528,13 +538,26 @@ $(window).on("beforeunload",function(){
 	_$base.socket.close();
 })
 
+_$base.logout = function (callback){
+	if(_$base.isFunction(callback)){
+		_$base.req.ajax({
+			url :{type : 'ignore', url : $varsqlConfig.logoutUrl } 
+			,success: callback
+		})
+		return ; 
+	}
+	
+	locatiion.href=$varsqlConfig.logoutUrl;
+	
+}
+
 _$base.socket ={
 	stompClient : null
 	,connRetryCount : 0
 	,maxRetry :10
 	,subScripeActive :{}
 	//알림 수신
-	,_addSubscribe : function (endpoint, opts){
+	,addSubscribe : function (endpoint, opts){
 		
 		var subscribeId = '/sub/'+endpoint+'/'+opts.uid; 
 		
@@ -545,7 +568,7 @@ _$base.socket ={
 		this.subScripeActive[subscribeId] =true; 
 		
 		this.stompClient.subscribe(subscribeId, function (data) {
-    		if($.isFunction (opts.callback)){
+    		if(_$base.isFunction(opts.callback)){
     			opts.callback.call(null, JSON.parse( data.body));
     		}
     	});
@@ -558,21 +581,7 @@ _$base.socket ={
 
 		if(_this.stompClient==null){
 			_this.createConnection(endpoint, opts);
-			return ; 
 		}
-		
-		if(_this.stompClient.connected===true){
-			_this._addSubscribe(opts);
-		}else{
-			var timer = setInterval(function (){
-				if(_this.stompClient.connected){
-					clearInterval(timer);
-					
-					_this._addSubscribe(endpoint, opts);
-				}
-			},1000)
-		}
-		return ; 
 	}
 	, createConnection : function (endpoint, opts){
 		var _this = this;
@@ -582,21 +591,20 @@ _$base.socket ={
 		var stompClient = Stomp.over(new SockJS(_$base.getContextPathUrl("/ws/"+ endpoint) , null, {transports : ['websocket'] }));
 		stompClient.heartbeat.outgoing = 20000;
 		stompClient.heartbeat.incoming = 20000;
-		stompClient.debug = null; // debug 보고 싶을대 처리.
+		stompClient.reconnect_delay = 5000;
+		stompClient.debug = function (str) {
+	       //console.log('STOMP: ' + str);
+		}
 		
 		stompClient.connect({}, function (frame) {
-			
-			_this._addSubscribe(endpoint, opts);
-			
+			_this.addSubscribe(endpoint, opts);
 		}, function(err){
-			 // 오류 발생 시 
-			 if(_this.connRetryCount < _this.maxRetry){
-				 setTimeout(function(){_this.close();_this.createConnection()}, 1000); // 재접속
-			 }
-			 _this.connRetryCount++;
+			console.log(err);
 	    });
 		
 		_this.stompClient = stompClient;
+		
+		return stompClient; 
 	}
 	,
 	// 알림 연결 끊기

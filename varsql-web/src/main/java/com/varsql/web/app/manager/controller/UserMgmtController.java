@@ -12,11 +12,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 import com.varsql.web.app.manager.service.UserMgmtServiceImpl;
-import com.varsql.web.common.beans.DataCommonVO;
 import com.varsql.web.common.controller.AbstractController;
-import com.varsql.web.dto.user.PasswordRequestDTO;
 import com.varsql.web.util.VarsqlUtils;
-import com.vartech.common.app.beans.ParamMap;
 import com.vartech.common.app.beans.ResponseResult;
 import com.vartech.common.app.beans.SearchParameter;
 import com.vartech.common.utils.HttpUtils;
@@ -139,9 +136,7 @@ public class UserMgmtController extends AbstractController {
 			,@RequestParam(value = "vconnid", required = true )  String vconnid
 			,@RequestParam(value = "mode", required = true )  String mode
 			, HttpServletRequest req) throws Exception {
-		ParamMap param = VarsqlUtils.getIncludeDefaultParam(req);
-
-		return userMgmtServiceImpl.removeAuth(viewid, vconnid, param);
+		return userMgmtServiceImpl.removeAuth(viewid, vconnid, VarsqlUtils.getIncludeDefaultParam(req));
 	}
 
 	/**

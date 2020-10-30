@@ -61,7 +61,7 @@ public class UserPreferencesServiceImpl extends AbstractService{
 	private NoteMappingUserEntityRepository noteMappingUserEntityRepository;
 
 	@Autowired
-	@Qualifier("varsqlPasswordEncoder")
+	@Qualifier(ResourceConfigConstants.APP_PASSWORD_ENCODER)
 	private PasswordEncoder passwordEncoder;
 
 	/**

@@ -8,5 +8,8 @@ public interface ResourceConfigConstants {
 	
 	final String APP_BATCH_TRANSMANAGER ="varBatchTransManager";
 	
+	//web socket task executor
 	final String APP_WEB_SOCKET_TASK_EXECUTOR ="varsqlWebSocketTaskExecutor";
+	
+	final String APP_PASSWORD_ENCODER ="varsqlPasswordEncoder";
 }

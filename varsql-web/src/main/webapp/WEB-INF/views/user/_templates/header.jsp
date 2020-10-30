@@ -44,7 +44,7 @@
 					</li>
 					<li class="divider"></li>
 					<li>
-						<a href="<c:url value="/logout" />"><i class="fa fa-fw fa-power-off"></i> <spring:message code="btn.logout"/></a>
+						<a href="${varsqlfn:logoutUrl(pageContext.request)}"><i class="fa fa-fw fa-power-off"></i> <spring:message code="btn.logout"/></a>
 					</li>
 				</ul>
 			</li>
@@ -280,8 +280,14 @@ var userTopObj = VarsqlAPP.vueServiceBean( {
 VARSQL.socket.connect('user', {
 	uid : $varsqlConfig.viewId
 	,callback : function (data){
-		if(data.type=='NOTE'){
+		var msgType = data.type; 
+		
+		if(msgType== 'NOTE'){
 			userTopObj.alarmFlag =true;
+		}else if(msgType == 'USER_BLOCK'){
+			location.href=VARSQL.getContextPathUrl("/logout?viewPage=/error/blockUser");
+		}else if(msgType == 'USER_DB_BLOCK'){
+			
 		}
 	}
 });

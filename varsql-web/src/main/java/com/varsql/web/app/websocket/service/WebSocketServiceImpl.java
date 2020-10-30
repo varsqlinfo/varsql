@@ -47,5 +47,6 @@ public class WebSocketServiceImpl{
 		for(String usrId : usrIds){
 			this.simpMessagingTemplate.convertAndSend(USER_PREFIX+"/" +usrId, jsonMsg);
 		}
+		
 	}
 }
