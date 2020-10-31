@@ -203,17 +203,13 @@ public final class AuthDAO {
 				Map<String, String> vconnidNconuid = new HashMap<>();
 
 				List<String> newVconnidList = new ArrayList<String>();
-				boolean flag = Configuration.getInstance().useConnUID();
+
 				while(rs.next()){
 
 					vconnid = rs.getString(VarsqlKeyConstants.CONN_ID);
 					newVconnidList.add(vconnid);
 
-					if(flag){
-						uuid = UUIDUtil.nameUUIDFromBytes(viewid+vconnid);
-					}else{
-						uuid = vconnid;
-					}
+					uuid = UUIDUtil.vconnidUUID(viewid, vconnid);
 
 					vconnidNconuid.put(vconnid, uuid);
 
@@ -266,7 +262,7 @@ public final class AuthDAO {
 		}
 
 	}
-	
+
 	/**
 	 *
 	 * @Method Name  : passwordCheck
@@ -286,8 +282,8 @@ public final class AuthDAO {
 		if(!passwordEncoder.matches(password, userModel.getUpw())){
 			return false;
 		}
-		
-		return true; 
+
+		return true;
 	}
 
 

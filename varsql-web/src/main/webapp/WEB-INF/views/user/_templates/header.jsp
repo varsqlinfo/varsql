@@ -7,7 +7,7 @@
 		    <img src="${pageContextPath}/webstatic/vt/vt32.png" class="user-main-logo">
 		    <span>Connect : </span>
 		</label>
-	
+
 		<select id="user_connection_info">
 			<option value="">----connection info---</option>
 			<c:forEach items="${dblist}" var="tmpInfo" varStatus="status">
@@ -15,12 +15,12 @@
 			</c:forEach>
 		</select>
 	</div>
-	
+
 	<div class="connection-tab-area">
 		<div id="connection_tab">
 		</div>
 	</div>
-	
+
 	<div class="user-right-menu-area">
 		<!-- Top Menu Items -->
 		<ul class="user-right-menu">
@@ -34,11 +34,11 @@
 					<sec:authentication	property="principal.fullname" /> <b class="caret"></b>
 				</a>
 				<ul class="dropdown-menu">
-	
+
 			        <jsp:include page="/WEB-INF/include/screen.jsp" flush="false">
 						<jsp:param name="popup_yn" value="y" />
 					</jsp:include>
-	
+
 					<li>
 						<a href="<c:url value="/user/preferences" />" target="_blank" class="preferences"><i class="fa fa-fw fa-user"></i> <spring:message code="label.user.preferences"/></a>
 					</li>
@@ -50,7 +50,7 @@
 			</li>
 		</ul>
 	</div>
-	
+
 	<div id="noteTemplate_view_dialog" style="display:none;">
 		<div class="note-view-area">
 		    <div class="col-xs-5 note-list-area">
@@ -78,16 +78,16 @@
 		        <div style="height: 50%;">
 		        	<div style="padding: 0px 0px 5px;">
 			        	<div style="width: calc(50% - 5px);display: inline-block;"><spring:message code="label.send.user" text="보낸사람"/> : {{detailItem.regInfo.uname}} </div>
-			        </div>	
+			        </div>
 		        	<textarea style="height: calc(100% - 21px);" :value="detailItem.noteCont" disabled="disabled"></textarea>
 		        </div>
 		        <div style="height:50%;">
 		        	<div style="padding: 5px 0px;">
 			        	<div style="width: calc(50% - 5px);display: inline-block;"><spring:message code="content" text="내용"/> </div>
 			        	<span style="width: 50%;text-align: right;display: inline-block;"><button type="button" :disabled="tabInfo=='old'?true:false" @click="resendNote()"><spring:message code="reply" text="답장"/></button></span>
-			        </div>	
+			        </div>
 		        	<textarea v-model="detailItem.reNoteCont"  :value="detailItem.noteCont" :disabled="tabInfo=='old'?true:false" style="height: calc(100% - 34px);"></textarea>
-		        </div>	
+		        </div>
 		    </div>
 		</div>
 	</div>
@@ -123,18 +123,18 @@ var userTopObj = VarsqlAPP.vueServiceBean( {
 				success : function(res) {
 					var items = res.items;
 					var len = items.length;
-					
+
 					_self.noteItems = items;
 					_self.newNoteItems = items;
-					
+
 					_self.alarmFlag = len > 0?true :false;
-					
+
 					if (_self.alarmFlag) {
 						for(var i =0; i<len; i++){
 							_self.allNoteIds.push(items[i].noteId)
 						}
 					}
-					
+
 					if(!initFlag){
 						_self.noteOpen();
 					}
@@ -150,11 +150,11 @@ var userTopObj = VarsqlAPP.vueServiceBean( {
 		}
 		// note tab click
 		,tabView : function (tabInfo){
-			
-			if(this.tabInfo == tabInfo) return ; 
-			
+
+			if(this.tabInfo == tabInfo) return ;
+
 			this.tabInfo = tabInfo;
-			
+
 			if(tabInfo =='old'){
 				if(this.pastNoteItems == false){
 					this.searchNoteList();
@@ -165,11 +165,14 @@ var userTopObj = VarsqlAPP.vueServiceBean( {
 				this.noteItems = this.newNoteItems;
 			}
 		}
-		,getConnectionInfo : function (){
+		,getConnectionInfo : function (msgFlag){
 
-			if(!confirm('커넥션 정보를 새로고침 하시겠습니까?')){
-				return ;
+			if(msgFlag !== false){
+				if(!confirm('커넥션 정보를 새로고침 하시겠습니까?')){
+					return ;
+				}
 			}
+
 			VARSQL.req.ajax({
 				url : {type : VARSQL.uri.user, url : '/connectionInfo'},
 				data : {},
@@ -194,21 +197,21 @@ var userTopObj = VarsqlAPP.vueServiceBean( {
 		// note view
 		,noteDetail : function(item, idx) {
 			var _self = this;
-			
+
 			_self.detailItem = item;
-			
+
 			if(_self.tabInfo =='old'){
-				return ; 
+				return ;
 			}
-			
+
 			if(VARSQL.isUndefined(item.reNoteCont)){
 				item.reNoteCont ='';
 			}
-			
+
 			_self.allNoteIds.splice(VARSQL.inArray(_self.allNoteIds,item.noteId),1);
-			
+
 			_self.alarmFlag = _self.allNoteIds.length > 0?true :false;
-			
+
 			if (item.updDt == null) {
 				item.updDt = new Date();
 				VARSQL.req.ajax({
@@ -226,7 +229,7 @@ var userTopObj = VarsqlAPP.vueServiceBean( {
 		// dialog open
 		,noteOpen : function (){
 			var _self = this;
-			
+
 			if (_self.noteDialog === false) {
 				_self.noteDialog = $('#noteTemplate_view_dialog').dialog({
 					height : 450
@@ -280,14 +283,15 @@ var userTopObj = VarsqlAPP.vueServiceBean( {
 VARSQL.socket.connect('user', {
 	uid : $varsqlConfig.viewId
 	,callback : function (data){
-		var msgType = data.type; 
-		
+		var msgType = data.type;
+
 		if(msgType== 'NOTE'){
 			userTopObj.alarmFlag =true;
 		}else if(msgType == 'USER_BLOCK'){
 			location.href=VARSQL.getContextPathUrl("/logout?viewPage=/error/blockUser");
 		}else if(msgType == 'USER_DB_BLOCK'){
-			
+			userMain.blockTab(data.item);
+			userTopObj.getConnectionInfo(false);
 		}
 	}
 });

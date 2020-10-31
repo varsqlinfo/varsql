@@ -5,18 +5,19 @@
 
 VARSQL.unload();
 
-var userMain = {
+var $userMain = {
 	_userConnectionInfo :'#user_connection_info'
 	,_connectionTab :'#user_connection_info_tab'
 	,_connectionIframe :'#user_connection_info_iframe'
 	,iframeLoadTemplate : ''
+	,userDbBlockTemplate : ''
 	,tabItemTemplate : ''
 	,tabObj : ''
-	,preferencesUrl : '<c:url value="/user/preferences?header=N" />'
 	,tabInfo :( ${conTabInfo} ||[])
 	,init : function (){
 		var _self = this;
 		_self.iframeLoadTemplate = $('#iframeLoadTemplate').html();
+		_self.userDbBlockTemplate = $('#userDbBlockTemplate').html();
 		_self.initTab();
 		_self.evtInit();
 	}
@@ -192,24 +193,27 @@ var userMain = {
 		});
 	}
 	,getDbClientUrl : function (sconid){
-		if(sconid =='preferences'){
-			return this.preferencesUrl;
-		}else{
-			return VARSQL.url(VARSQL.uri.database)+'/?conuid='+sconid;
-		}
+		return VARSQL.url(VARSQL.uri.database)+'/?conuid='+sconid;
 	}
 	,activeClose : function (){
 		this.tabObj.rightIconClick(this.tabObj.getSelectItem());
 	}
+	,blockTab : function (tabInfo){
+		var sconid = tabInfo.vconuid;
+		$('#wrapper_'+sconid).empty().html(this.userDbBlockTemplate);
+	}
 }
 
 $(function (){
-	userMain.init();
+	$userMain.init();
 })
 
 window.userMain = {
 	activeClose : function (){
-		userMain.activeClose();
+		$userMain.activeClose();
+	}
+	,blockTab : function (tabInfo){
+		$userMain.blockTab(tabInfo);
 	}
 }
 
@@ -251,13 +255,16 @@ window.userMain = {
 	</div>
 </div>
 
-<table id="varsql_page_load_msg_wrapper" class="wh100-absolute page-reload-msg">
+
+<script id="userDbBlockTemplate" type="text/varsql">
+<table class="wh100-absolute">
 	<tbody>
 		<tr>
 			<td style="text-align: center; font-size: 3em;">
-				<img src="${pageContext.request.contextPath}/webstatic/css/images/loading.gif">
-				<div>페이지를 로드중입니다.</div>
+				<div>DB가 차단되었습니다.</div>
+				<div>관리자에게 문의하세요.</div>
 			</td>
 		</tr>
 	</tbody>
 </table>
+</script>

@@ -121,7 +121,7 @@ public class UserMgmtController extends AbstractController {
 	/**
 	 *
 	 * @Method Name  : removeAuth
-	 * @Method 설명 : db 권한 삭제.
+	 * @Method 설명 : 사용자 db 권한 차단.
 	 * @작성자   : ytkim
 	 * @작성일   : 2018. 11. 30.
 	 * @변경이력  :
@@ -132,11 +132,11 @@ public class UserMgmtController extends AbstractController {
 	 * @throws Exception
 	 */
 	@RequestMapping(value = "/dbBlockInfo", method=RequestMethod.POST)
-	public @ResponseBody ResponseResult removeAuth(@RequestParam(value = "viewid", required = true )  String viewid
+	public @ResponseBody ResponseResult userDbBlock(@RequestParam(value = "viewid", required = true )  String viewid
 			,@RequestParam(value = "vconnid", required = true )  String vconnid
 			,@RequestParam(value = "mode", required = true )  String mode
 			, HttpServletRequest req) throws Exception {
-		return userMgmtServiceImpl.removeAuth(viewid, vconnid, VarsqlUtils.getIncludeDefaultParam(req));
+		return userMgmtServiceImpl.userDbBlock(viewid, vconnid, VarsqlUtils.getIncludeDefaultParam(req));
 	}
 
 	/**
