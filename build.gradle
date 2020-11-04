@@ -212,7 +212,7 @@ subprojects {
 		implementation group: 'commons-fileupload' , name: 'commons-fileupload' , version: '1.4'
 		implementation group: 'commons-codec' , name: 'commons-codec' , version: '1.11'
 
-		implementation group: 'com.alibaba' , name: 'druid' , version: '1.1.12'
+		implementation group: 'com.alibaba' , name: 'druid' , version: '1.2.2'
 
 		// sql formatter
 		implementation group: 'com.github.vertical-blank', name: 'sql-formatter', version: '1.0'

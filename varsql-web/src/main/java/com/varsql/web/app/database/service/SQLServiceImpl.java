@@ -10,6 +10,7 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -20,6 +21,7 @@ import org.apache.commons.io.IOUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -41,6 +43,7 @@ import com.varsql.core.sql.format.VarsqlFormatterUtil;
 import com.varsql.core.sql.mapping.ParameterMapping;
 import com.varsql.core.sql.util.SqlParamUtils;
 import com.varsql.core.sql.util.SqlUtils;
+import com.varsql.web.constants.ResourceConfigConstants;
 import com.varsql.web.constants.SqlDataConstants;
 import com.varsql.web.dto.sql.SqlExecuteDTO;
 import com.varsql.web.dto.sql.SqlGridDownloadInfo;
@@ -160,6 +163,8 @@ public class SQLServiceImpl{
 		try {
 			conn = ConnectionFactory.getInstance().getConnection(sqlExecuteInfo.getVconnid());
 			conn.setAutoCommit(false);
+			
+			List<SqlStatisticsEntity> allSqlStatistics = new LinkedList<SqlStatisticsEntity>();
 			for (sqldx =0;sqldx <sqlSize; sqldx++) {
 				tmpSqlSource = sqlList.get(sqldx);
 
@@ -177,13 +182,26 @@ public class SQLServiceImpl{
 				sqlLogInfo.setStartTime(ssrv.getStarttime());
 				sqlLogInfo.setCommandType(tmpSqlSource.getCommandType());
 				sqlLogInfo.setEndTime(ssrv.getEndtime());
-
-				sqlLogInsert(sqlLogInfo);
+				
+				allSqlStatistics.add(SqlStatisticsEntity.builder()
+					.vconnid(sqlLogInfo.getVconnid())
+					.viewid(sqlLogInfo.getViewid())
+					.startTime(VarsqlUtils.getLocalDateTime(sqlLogInfo.getStartTime()))
+					.endTime(VarsqlUtils.getLocalDateTime(sqlLogInfo.getEndTime()))
+					.delayTime(sqlLogInfo.getDelayTime())
+					.sMm(sqlLogInfo.getSMm())
+					.sDd(sqlLogInfo.getSDd())
+					.sHh(sqlLogInfo.getSHh())
+					.resultCount(sqlLogInfo.getResultCount())
+					.commandType(sqlLogInfo.getCommandType())
+					.build());
 
 				if(SqlDataConstants.VIEWTYPE.GRID.val().equals(ssrv.getViewType())) {
 					break;
 				}
 			}
+			
+			sqlLogInsert(allSqlStatistics);
 
 			result.setItemList(reLst);
 			conn.commit();
@@ -228,7 +246,7 @@ public class SQLServiceImpl{
 			result.setItemOne(tmpSqlSource);
 
 			if(VarsqlUtils.isRuntimelocal()) {
-				logger.error(getClass().getName()+" sqlData : ", e);
+				logger.error("sqlData : {} ", e.getMessage(), e);
 			}
 		}finally{
 			if(conn !=null){
@@ -238,9 +256,8 @@ public class SQLServiceImpl{
 		}
 
 		long enddt = System.currentTimeMillis();
-
-		try {
-			sqlHistoryEntityRepository.save(SqlHistoryEntity.builder()
+		
+		saveSqlHistory(SqlHistoryEntity.builder()
 				.vconnid(sqlLogInfo.getVconnid())
 				.viewid(sqlLogInfo.getViewid())
 				.startTime(VarsqlUtils.getTimestamp(stddt))
@@ -249,13 +266,29 @@ public class SQLServiceImpl{
 				.logSql(sqlExecuteInfo.getSql())
 				.usrIp(sqlLogInfo.getUsrIp())
 				.errorLog(errorMsg)
-				.build()
-			);
+				.build());
+		
+		return  result;
+	}
+	
+	/**
+	 *
+	 * @Method Name  : saveSqlHistory
+	 * @Method 설명 : sql history 저장. 
+	 * @작성일   : 2020. 11. 04.
+	 * @작성자   : ytkim
+	 * @변경이력  :
+	 * @param stmt
+	 * @param maxRow
+	 * @throws SQLException
+	 */
+	@Async(ResourceConfigConstants.APP_LOG_TASK_EXECUTOR)
+	private void saveSqlHistory(SqlHistoryEntity sqlHistoryEntity) {
+		try {
+			sqlHistoryEntityRepository.save(sqlHistoryEntity);
 		}catch(Throwable e) {
 			logger.error(" sqlData sqlHistoryEntity : ", e);
 		}
-
-		return  result;
 	}
 
 	/**
@@ -316,7 +349,7 @@ public class SQLServiceImpl{
 				stmt= pstmt;
 			}
 
-			if(hasResults==true) {
+			if(hasResults) {
 				rs = stmt.getResultSet();
 				SqlResultUtils.resultSetHandler(rs, ssrv, sqlExecuteInfo, maxRow , gridKeyAlias);
 				ssrv.setViewType(SqlDataConstants.VIEWTYPE.GRID.val());
@@ -381,21 +414,14 @@ public class SQLServiceImpl{
 	 * @param tmpSqlSource
 	 * @param ssrv
 	 */
-	private void sqlLogInsert(SqlLogInfoDTO logInfo) {
+	@Async(ResourceConfigConstants.APP_LOG_TASK_EXECUTOR)
+	private void sqlLogInsert(List<SqlStatisticsEntity> allSqlStatistics) {
 		try{
-			sqlStatisticsEntityRepository.save(SqlStatisticsEntity.builder()
-				.vconnid(logInfo.getVconnid())
-				.viewid(logInfo.getViewid())
-				.startTime(VarsqlUtils.getLocalDateTime(logInfo.getStartTime()))
-				.endTime(VarsqlUtils.getLocalDateTime(logInfo.getEndTime()))
-				.delayTime(logInfo.getDelayTime())
-				.sMm(logInfo.getSMm())
-				.sDd(logInfo.getSDd())
-				.sHh(logInfo.getSHh())
-				.resultCount(logInfo.getResultCount())
-				.commandType(logInfo.getCommandType())
-				.build()
-			);
+			if(allSqlStatistics.size() == 1) {
+				sqlStatisticsEntityRepository.save(allSqlStatistics.get(0));
+			}else if(allSqlStatistics.size() > 1) {
+				sqlStatisticsEntityRepository.saveAll(allSqlStatistics);
+			}
 	    }catch(Exception e){
 	    	logger.error(" sqlLogInsert {}", e.getMessage() , e);
 	    }

@@ -11,5 +11,7 @@ public interface ResourceConfigConstants {
 	//web socket task executor
 	final String APP_WEB_SOCKET_TASK_EXECUTOR ="varsqlWebSocketTaskExecutor";
 	
+	final String APP_LOG_TASK_EXECUTOR ="varsqlLogTaskExecutor";
+	
 	final String APP_PASSWORD_ENCODER ="varsqlPasswordEncoder";
 }
