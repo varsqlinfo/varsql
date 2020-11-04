@@ -36,10 +36,7 @@ public class VarsqlBasicAuthenticationEntryPoint extends BasicAuthenticationEntr
 		
 		logger.warn("varsqlBasicAuthenticationEntryPoint commence : {}", authEx.getMessage(), authEx);
 		response.addHeader("WWW-Authenticate", "Basic realm=" + getRealmName());
-		response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-		PrintWriter writer = response.getWriter();
-		writer.println("HTTP Status 401 - " + authEx.getMessage());
-		
+		response.setStatus(HttpServletResponse.SC_FORBIDDEN);
 		
 		//response.sendError(HttpStatus.UNAUTHORIZED.value(), HttpStatus.UNAUTHORIZED.getReasonPhrase());
 	}
