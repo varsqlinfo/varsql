@@ -61,14 +61,10 @@ public class VarsqlAccessDeniedHandler implements AccessDeniedHandler {
 				result.setResultCode(ResultConst.CODE.LOGIN_INVALID.toInt());
 			}
 
-			Writer writer=null;
-			try {
-				writer = response.getWriter();
+			try (Writer writer = response.getWriter()){
 				writer.write(VartechUtils.objectToJsonString(result));
 			} catch (IOException e) {
 				logger.error("VarsqlAccessDeniedHandler " ,e);
-			}finally{
-				if(writer!=null){ try {writer.close();} catch (IOException e) {}};
 			}
 		}else{
 			if (accessDeniedException instanceof CsrfException && !response.isCommitted()) {

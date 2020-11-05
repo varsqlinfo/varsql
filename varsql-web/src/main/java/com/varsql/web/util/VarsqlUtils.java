@@ -81,10 +81,11 @@ public final class VarsqlUtils {
 	 * @throws IOException
 	 */
 	public static void textDownload(OutputStream output, String cont) throws IOException{
-		BufferedWriter out = new BufferedWriter(new OutputStreamWriter (output));
-		out.write(cont);
-		out.newLine();
-		out.close();
+		try (BufferedWriter out = new BufferedWriter(new OutputStreamWriter (output))){
+			out.write(cont);
+			out.newLine();
+			out.close();
+		}
 	}
 
 	public static Timestamp getTimestamp(long time){

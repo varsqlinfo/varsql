@@ -54,19 +54,14 @@ public class DownloadController extends AbstractController {
 
 		downloadName = ValidateUtils.getValidFileName(downloadName);
 
-		OutputStream os = res.getOutputStream();
-
-		try {
+		try(OutputStream os = res.getOutputStream()) {
 			if("text".equals(exportType)){
 				VarsqlUtils.setResponseDownAttr(res, java.net.URLEncoder.encode(downloadName,VarsqlConstants.CHAR_SET));
 				DataExportUtil.toTextWrite(downloadInfo.getContent(), os);
 			}
 			if(os !=null) os.close();
 		}catch(Exception e) {
-			logger.error("grid download error : {}", e.getMessage());
-			logger.error("grid download error ", e);
-		}finally {
-			if(os !=null) try {os.close();}catch(Exception e) {}
+			logger.error("grid download error : {}", e.getMessage() ,e);
 		}
 
 	}

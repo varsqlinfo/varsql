@@ -1,7 +1,9 @@
 package com.varsql.core.configuration;
 
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.Properties;
 
 import org.apache.commons.beanutils.BeanUtils;
@@ -104,8 +106,12 @@ public class Configuration extends AbstractConfiguration{
 		if (configResource ==null ){
 			throw new ConfigurationException("Can't open configuration file : " + String.format("default path : %s/%s , config path : %s", VARSQL_INSTALL_PATH, CONFIG_FILE ,configPropFile));
 		}
-
-		props.load(configResource.getInputStream());
+		
+		try(InputStream is = configResource.getInputStream()){
+			props.load(is);
+		}catch(IOException e) {
+			throw new ConfigurationException(e);
+		}
 
 		setConfigProperty();
 	}

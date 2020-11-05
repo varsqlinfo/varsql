@@ -331,14 +331,10 @@ public class GlobalExceptionHandler{
 				result.setMessage(result.getResultCode() + " :: " + ex.getClass());
 			}
 
-			Writer writer=null;
-			try {
-				writer = response.getWriter();
+			try (Writer writer= response.getWriter()){
 				writer.write(VartechUtils.objectToJsonString(result));
 			} catch (IOException e) {
 				logger.error("exceptionRequestHandle Cause :" + e.getMessage() ,e);
-			}finally{
-				if(writer!=null){ try {writer.close();} catch (IOException e) {}};
 			}
 		}else{
 			try {

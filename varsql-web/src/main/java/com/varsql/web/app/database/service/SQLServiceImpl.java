@@ -363,7 +363,6 @@ public class SQLServiceImpl{
 				}else {
 					ssrv.setResultMessage(String.format("%s success" , tmpSqlSource.getCommandType()));
 				}
-
 			}
 
 			ssrv.setResultType(SqlDataConstants.RESULT_TYPE.SUCCESS.val());
@@ -466,9 +465,7 @@ public class SQLServiceImpl{
 
 		String exportFileName = paramMap.getString("fileName", tmpName);
 
-		OutputStream os = res.getOutputStream();
-
-		try {
+		try (OutputStream os = res.getOutputStream()){
 			if("csv".equals(exportType)){
 				VarsqlUtils.setResponseDownAttr(res, java.net.URLEncoder.encode(exportFileName + ".csv",VarsqlConstants.CHAR_SET));
 				DataExportUtil.toCSVWrite(result.getData(), result.getColumn(), os);
@@ -490,8 +487,6 @@ public class SQLServiceImpl{
 		}catch(Exception e) {
 			logger.error(getClass().getName()+" dataExport {}", e.getMessage());
 	    	logger.error(getClass().getName()+" dataExport ", e);
-		}finally {
-			IOUtils.closeQuietly(os);
 		}
 	}
 	/**
@@ -517,9 +512,7 @@ public class SQLServiceImpl{
 
 		String downloadName = "grid-data-download";
 
-		OutputStream os = res.getOutputStream();
-
-		try {
+		try (OutputStream os = res.getOutputStream()){
 			String jsonString = sqlGridDownloadInfo.getGridData();
 			if("csv".equals(exportType)){
 				VarsqlUtils.setResponseDownAttr(res, java.net.URLEncoder.encode(downloadName + ".csv",VarsqlConstants.CHAR_SET));
@@ -538,10 +531,7 @@ public class SQLServiceImpl{
 			if(os !=null) os.close();
 		}catch(Exception e) {
 			logger.error(" param {} ", sqlGridDownloadInfo);
-			logger.error(" gridDownload {}", e.getMessage());
-	    	logger.error(" gridDownload ", e);
-		}finally {
-			IOUtils.closeQuietly(os);
+			logger.error(" gridDownload {}", e.getMessage(), e);
 		}
 	}
 }
