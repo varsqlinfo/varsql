@@ -275,6 +275,9 @@ table > tbody > tr.error-row > td, table > tbody > tr.error-row > th {
           animation: toast-fade-out 2s;
   -webkit-animation-fill-mode: forwards;
           animation-fill-mode: forwards;
+  display: -webkit-box !important;
+  display: -ms-flexbox !important;
+  display: flex !important;
 }
 
 @-webkit-keyframes toast-fade-in {

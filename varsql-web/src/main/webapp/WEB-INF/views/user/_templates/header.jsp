@@ -120,7 +120,7 @@ var userTopObj = VarsqlAPP.vueServiceBean( {
 				clearTimeout(this.alarmTimer);
 				this.alarmTimer = setTimeout(function() {
 					_this.alarmArrivedMsgFlag =false;
-				}, 2000);
+				}, 3000);
 				
 			}else{
 				_this.alarmArrivedMsgFlag =false;
