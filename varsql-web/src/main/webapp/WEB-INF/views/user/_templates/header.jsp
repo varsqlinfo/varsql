@@ -28,6 +28,9 @@
 		        <a href="javascript:;"  @click="messageLoad()" class="ui-note-btn" :class="alarmFlag ? 'on' :''">
 		            <i class="fa fa-fw" :class="alarmFlag ? 'fa-bell' :'fa-bell-o'"></i>
 		        </a>
+		        <ul class="dropdown-menu" :class="alarmArrivedMsgFlag ? 'ani-fade-in' :'ani-fade-out'">
+		        	<li class="text-center"><spring:message code="msg.note.arrived"/></li>
+	       		</ul>
 		    </li>
 			<li class="dropdown">
 				<a href="#" class="dropdown-toggle user-profile text-ellipsis"	data-toggle="dropdown">
@@ -106,6 +109,23 @@ var userTopObj = VarsqlAPP.vueServiceBean( {
 		,detailItem : {regInfo:{}}
 		,alarmFlag :false
 		,tabInfo :'new'
+		,alarmTimer :''
+		,alarmArrivedMsgFlag :false
+	}
+	,watch : {
+		alarmFlag : function (){
+			var _this  = this; 
+			if(this.alarmFlag == true){
+				this.alarmArrivedMsgFlag = true; 
+				clearTimeout(this.alarmTimer);
+				this.alarmTimer = setTimeout(function() {
+					_this.alarmArrivedMsgFlag =false;
+				}, 2000);
+				
+			}else{
+				_this.alarmArrivedMsgFlag =false;
+			}
+		}
 	}
 	,methods:{
 		init : function() {
