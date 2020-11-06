@@ -28,7 +28,7 @@
 		        <a href="javascript:;"  @click="messageLoad()" class="ui-note-btn" :class="alarmFlag ? 'on' :''">
 		            <i class="fa fa-fw" :class="alarmFlag ? 'fa-bell' :'fa-bell-o'"></i>
 		        </a>
-		        <ul class="dropdown-menu" :class="alarmArrivedMsgFlag ? 'ani-fade-in' :'ani-fade-out'">
+		        <ul class="alarm-msg-area" @click="messageLoad()" :class="alarmMsgAeraCls">
 		        	<li class="text-center"><spring:message code="msg.note.arrived"/></li>
 	       		</ul>
 		    </li>
@@ -110,20 +110,20 @@ var userTopObj = VarsqlAPP.vueServiceBean( {
 		,alarmFlag :false
 		,tabInfo :'new'
 		,alarmTimer :''
-		,alarmArrivedMsgFlag :false
+		,alarmMsgAeraCls : ''
 	}
 	,watch : {
 		alarmFlag : function (){
 			var _this  = this; 
 			if(this.alarmFlag == true){
-				this.alarmArrivedMsgFlag = true; 
+				this.alarmMsgAeraCls = 'ani-fade-in'; 
 				clearTimeout(this.alarmTimer);
 				this.alarmTimer = setTimeout(function() {
-					_this.alarmArrivedMsgFlag =false;
+					_this.alarmMsgAeraCls = 'ani-fade-out';
 				}, 3000);
 				
 			}else{
-				_this.alarmArrivedMsgFlag =false;
+				_this.alarmMsgAeraCls = '';
 			}
 		}
 	}
@@ -132,9 +132,11 @@ var userTopObj = VarsqlAPP.vueServiceBean( {
 			this.messageLoad(true);
 		}
 		,messageLoad : function(initFlag) {
-			var _self = this;
+			var _this = this;
+			
+			_this.alarmMsgAeraCls = '';
 			this.tabInfo = 'new';
-			_self.allNoteIds = [];
+			_this.allNoteIds = [];
 			this.$ajax({
 				url : {type : VARSQL.uri.user, url : '/message'},
 				data :{
@@ -144,19 +146,19 @@ var userTopObj = VarsqlAPP.vueServiceBean( {
 					var items = res.items;
 					var len = items.length;
 
-					_self.noteItems = items;
-					_self.newNoteItems = items;
+					_this.noteItems = items;
+					_this.newNoteItems = items;
 
-					_self.alarmFlag = len > 0?true :false;
+					_this.alarmFlag = len > 0?true :false;
 
-					if (_self.alarmFlag) {
+					if (_this.alarmFlag) {
 						for(var i =0; i<len; i++){
-							_self.allNoteIds.push(items[i].noteId)
+							_this.allNoteIds.push(items[i].noteId)
 						}
 					}
 
 					if(!initFlag){
-						_self.noteOpen();
+						_this.noteOpen();
 					}
 				},
 				error : function(data, status, err) {
@@ -216,11 +218,11 @@ var userTopObj = VarsqlAPP.vueServiceBean( {
 		}
 		// note view
 		,noteDetail : function(item, idx) {
-			var _self = this;
+			var _this = this;
 
-			_self.detailItem = item;
+			_this.detailItem = item;
 
-			if(_self.tabInfo =='old'){
+			if(_this.tabInfo =='old'){
 				return ;
 			}
 
@@ -228,9 +230,9 @@ var userTopObj = VarsqlAPP.vueServiceBean( {
 				item.reNoteCont ='';
 			}
 
-			_self.allNoteIds.splice(VARSQL.inArray(_self.allNoteIds,item.noteId),1);
+			_this.allNoteIds.splice(VARSQL.inArray(_this.allNoteIds,item.noteId),1);
 
-			_self.alarmFlag = _self.allNoteIds.length > 0?true :false;
+			_this.alarmFlag = _this.allNoteIds.length > 0?true :false;
 
 			if (item.updDt == null) {
 				item.updDt = new Date();
@@ -248,21 +250,21 @@ var userTopObj = VarsqlAPP.vueServiceBean( {
 		}
 		// dialog open
 		,noteOpen : function (){
-			var _self = this;
+			var _this = this;
 
-			if (_self.noteDialog === false) {
-				_self.noteDialog = $('#noteTemplate_view_dialog').dialog({
+			if (_this.noteDialog === false) {
+				_this.noteDialog = $('#noteTemplate_view_dialog').dialog({
 					height : 450
 					,width : 730
 					,modal: true
 					,close : function() {
-						_self.noteDialog.dialog("close");
+						_this.noteDialog.dialog("close");
 					}
 				});
 			}
 
-			_self.noteDialog.dialog("option", "title", "Note");
-			_self.noteDialog.dialog("open");
+			_this.noteDialog.dialog("option", "title", "Note");
+			_this.noteDialog.dialog("open");
 		}
 		,resendNote  : function (){
 			var _this =this;
@@ -279,7 +281,7 @@ var userTopObj = VarsqlAPP.vueServiceBean( {
 			});
 		}
 		,searchNoteList : function (){
-			var _self = this;
+			var _this = this;
 
 			var param = {
 				pageNo : 1
@@ -292,8 +294,8 @@ var userTopObj = VarsqlAPP.vueServiceBean( {
 				url : {type:VARSQL.uri.user, url:'/message'}
 				,data : param
 				,success: function(resData) {
-					_self.noteItems = resData.items;
-					_self.pastNoteItems = resData.items;
+					_this.noteItems = resData.items;
+					_this.pastNoteItems = resData.items;
 				}
 			})
 		}
