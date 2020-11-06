@@ -14,7 +14,7 @@ class VarsqlFormatterUtilTest extends BaseTest {
 		String ugly_sql_code = getResourceContent("/query/formatTestQuery.txt");
 		String str = new SQLCommentRemoveConverter().convert(ugly_sql_code, DBType.ORACLE);
 
-		String result =VarsqlFormatterUtil.formatResponseResult(str ,DBType.OTHER.toString() , FORMAT_TYPE.VARSQL).getItem();
+		String result =VarsqlFormatterUtil.formatResponseResult(str ,DBType.OTHER, FORMAT_TYPE.VARSQL).getItem();
 
 		System.out.println(result);
 	}
@@ -23,7 +23,7 @@ class VarsqlFormatterUtilTest extends BaseTest {
 	void mybatisTest() {
 		String ugly_sql_code = getResourceContent("/query/mybatisFormatTestQuery.txt");
 		
-		String result =VarsqlFormatterUtil.formatResponseResult(ugly_sql_code ,DBType.MYSQL.toString() , FORMAT_TYPE.DRUID).getItem();
+		String result =VarsqlFormatterUtil.formatResponseResult(ugly_sql_code ,DBType.MYSQL , FORMAT_TYPE.DRUID).getItem();
 		
 		
 		System.out.println(result);

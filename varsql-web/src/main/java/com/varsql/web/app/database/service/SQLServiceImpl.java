@@ -95,12 +95,12 @@ public class SQLServiceImpl{
 	public ResponseResult sqlFormat(SqlExecuteDTO sqlParamInfo) throws Exception {
 		ResponseResult result =new ResponseResult();
 
-		String dbParserPrefix = DBType.getDbParser(sqlParamInfo.getDbType());
+		DBType dbType = DBType.getDBType(sqlParamInfo.getDbType());
 
 		if("varsql".equals(sqlParamInfo.getCustom().get("formatType"))){
-			result.setItemOne(VarsqlFormatterUtil.format(sqlParamInfo.getSql(),dbParserPrefix , VarsqlFormatterUtil.FORMAT_TYPE.VARSQL)+"\n");
+			result.setItemOne(VarsqlFormatterUtil.format(sqlParamInfo.getSql(),dbType , VarsqlFormatterUtil.FORMAT_TYPE.VARSQL)+"\n");
 		}else{
-			result.setItemOne(VarsqlFormatterUtil.format(sqlParamInfo.getSql(),dbParserPrefix )+"\n");
+			result.setItemOne(VarsqlFormatterUtil.format(sqlParamInfo.getSql(),dbType )+"\n");
 		}
 
 		return result;
@@ -125,7 +125,7 @@ public class SQLServiceImpl{
 
 		DatabaseInfo dbinfo = SecurityUtil.userDBInfo(sqlExecuteInfo.getConuid());
 
-		ResponseResult parseInfo=SqlSourceBuilder.parseResponseResult(sqlExecuteInfo.getSql(),sqlParamMap, DBType.getDbParser(sqlExecuteInfo.getDbType()));
+		ResponseResult parseInfo=SqlSourceBuilder.parseResponseResult(sqlExecuteInfo.getSql(),sqlParamMap, DBType.getDBType(sqlExecuteInfo.getDbType()));
 
 		List<SqlSource> sqlList = parseInfo.getItems();
 
