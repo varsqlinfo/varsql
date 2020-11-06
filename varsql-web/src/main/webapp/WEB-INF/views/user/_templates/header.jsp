@@ -119,7 +119,9 @@ var userTopObj = VarsqlAPP.vueServiceBean( {
 				this.alarmMsgAeraCls = 'ani-fade-in'; 
 				clearTimeout(this.alarmTimer);
 				this.alarmTimer = setTimeout(function() {
-					_this.alarmMsgAeraCls = 'ani-fade-out';
+					if(_this.alarmMsgAeraCls != ''){
+						_this.alarmMsgAeraCls = 'ani-fade-out';
+					}
 				}, 3000);
 				
 			}else{
