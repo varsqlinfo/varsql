@@ -57,7 +57,7 @@ public class SqlSourceBuilder {
 	}
 
 	public static List<SqlSource> parse(String query, Map<String,String> param) {
-		return getSqlSourceList(query, param, null);
+		return getSqlSourceList(query, param, DBType.OTHER);
 	}
 
 	public static List<SqlSource> parse(String query, Map<String,String> param, DBType dbType) {
@@ -95,7 +95,7 @@ public class SqlSourceBuilder {
 		return getSqlSource(sql , new HashMap());
 	}
 	public static SqlSource getSqlSource(String sql, Map<String, String> param) {
-		return getSqlSource(sql , param , null);
+		return getSqlSource(sql , param , DBType.OTHER);
 	}
 	public static SqlSource getSqlSource(String sql, Map<String, String> param, DBType dbType) {
 		return getSqlSourceList(sql , param , dbType).get(0);
