@@ -199,6 +199,18 @@ table > tbody > tr.error-row > td, table > tbody > tr.error-row > th {
   text-align: center;
 }
 
+.vertical-top {
+  vertical-align: top;
+}
+
+.vertical-mid {
+  vertical-align: middle;
+}
+
+.vertical-bot {
+  vertical-align: bottom;
+}
+
 .varsql-table {
   width: 100%;
   border-collapse: collapse;

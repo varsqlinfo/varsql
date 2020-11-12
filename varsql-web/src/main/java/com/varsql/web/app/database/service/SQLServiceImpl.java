@@ -48,6 +48,7 @@ import com.varsql.web.constants.SqlDataConstants;
 import com.varsql.web.dto.sql.SqlExecuteDTO;
 import com.varsql.web.dto.sql.SqlGridDownloadInfo;
 import com.varsql.web.dto.sql.SqlLogInfoDTO;
+import com.varsql.web.exception.DataDownloadException;
 import com.varsql.web.exception.VarsqlResultConvertException;
 import com.varsql.web.model.entity.sql.SqlHistoryEntity;
 import com.varsql.web.model.entity.sql.SqlStatisticsEntity;
@@ -439,28 +440,50 @@ public class SQLServiceImpl{
 		if(!sqlParamInfo.getBaseSchema().equals(sqlParamInfo.getSchema())) {
 			tmpName = sqlParamInfo.getSchema()+"."+tmpName;
 		}
+		
+		StringBuilder reqQuerySb= new StringBuilder().append("select * from ").append(tmpName).append(" where 1=1 ");
+		
+		String conditionQuery = paramMap.getString("conditionQuery"); 
+		if(!StringUtils.isBlank(conditionQuery)) {
+			if(StringUtils.lTrim(conditionQuery).startsWith("where")) {
+				conditionQuery = conditionQuery.replaceFirst("where", "");
+			}
+			
+			if(StringUtils.lTrim(conditionQuery).startsWith("and")) {
+				conditionQuery = conditionQuery.replaceFirst("and", "");
+			}
+			
+			conditionQuery =  " and " +conditionQuery;
+			
+			reqQuerySb.append(conditionQuery);
+		}
 
-		String reqSql = "select * from "+tmpName;
-		SqlSource sqlSource = SqlSourceBuilder.getSqlSource(reqSql);
-
+		String reqSql = reqQuerySb.toString();
+		
+		logger.debug("data export query : {}", reqSql);
+		
 		Connection conn = null;
 		SqlSourceResultVO result = null;
-		sqlSource.setResult(new SqlSourceResultVO());
-
+		
 		DatabaseInfo dbinfo = SecurityUtil.userDBInfo(sqlParamInfo.getConuid());
-
+		SqlSource sqlSource = null; 
 		try {
+			
+			sqlSource = SqlSourceBuilder.getSqlSource(reqSql);
+			sqlSource.setResult(new SqlSourceResultVO());
+			
 			conn = ConnectionFactory.getInstance().getConnection(sqlParamInfo.getVconnid());
 			getRequestSqlData(sqlParamInfo,conn,sqlSource, dbinfo, false);
 			result = sqlSource.getResult();
 		} catch (SQLException e) {
-			logger.error(getClass().getName()+" dataExport ", e);
+			logger.error(" dataExport ", e);
+			throw new DataDownloadException(e.getMessage());
 		}finally{
 			SqlUtils.close(conn);
 		}
 
-		if(result == null) {
-			throw new VartechRuntimeException("sql data empty");
+		if(result == null || sqlSource ==null) {
+			throw new DataDownloadException("sql data empty");
 		}
 
 		String exportFileName = paramMap.getString("fileName", tmpName);
@@ -485,8 +508,8 @@ public class SQLServiceImpl{
 
 			if(os !=null) os.close();
 		}catch(Exception e) {
-			logger.error(getClass().getName()+" dataExport {}", e.getMessage());
-	    	logger.error(getClass().getName()+" dataExport ", e);
+			logger.error(" dataExport {}", e.getMessage());
+	    	logger.error(" dataExport ", e);
 		}
 	}
 	/**

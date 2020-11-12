@@ -21,11 +21,15 @@ import org.springframework.web.multipart.MultipartException;
 import org.springframework.web.servlet.NoHandlerFoundException;
 import org.springframework.web.util.NestedServletException;
 
+import com.varsql.core.common.code.VarsqlAppCode;
+import com.varsql.core.common.constants.VarsqlConstants;
 import com.varsql.core.common.util.SecurityUtil;
 import com.varsql.core.exception.ConnectionException;
 import com.varsql.core.exception.ConnectionFactoryException;
 import com.varsql.core.exception.VarsqlRuntimeException;
 import com.varsql.web.common.service.CommonServiceImpl;
+import com.varsql.web.constants.ResourceConfigConstants;
+import com.varsql.web.exception.DataDownloadException;
 import com.varsql.web.exception.DatabaseInvalidException;
 import com.varsql.web.exception.VarsqlAppException;
 import com.varsql.web.util.VarsqlUtils;
@@ -315,6 +319,35 @@ public class GlobalExceptionHandler{
 
 		ResponseResult result = new ResponseResult();
 		exceptionRequestHandle(ex,request, response ,result, "error403");
+	}
+	
+	@ExceptionHandler(value=DataDownloadException.class)
+	public void dataDownloadExceptionHandler(Exception ex,HttpServletRequest request ,  HttpServletResponse response){
+		
+		if(VarsqlUtils.isAjaxRequest(request)){
+			ResponseResult result = new ResponseResult();
+			
+			response.setContentType("application/json;charset=UTF-8");
+			response.setStatus(HttpStatus.OK.value());
+			result.setResultCode(ResultConst.CODE.ERROR.toInt());
+
+			if(!SecurityUtil.isAdmin()) {
+				result.setMessage(result.getResultCode() + " :: " + ex.getClass());
+			}
+
+			try (Writer writer= response.getWriter()){
+				writer.write(VartechUtils.objectToJsonString(result));
+			} catch (IOException e) {
+				logger.error("exceptionRequestHandle Cause :" + e.getMessage() ,e);
+			}
+		}else{
+			response.setContentType("text/html; charset="+ VarsqlConstants.CHAR_SET);
+			try (Writer writer= response.getWriter()){
+				writer.write("<script>alert("+VartechUtils.objectToJsonString(ex.getMessage())+")</script>");
+			} catch (IOException e) {
+				logger.error("exceptionRequestHandle Cause :" + e.getMessage() ,e);
+			}
+		}
 	}
 
 	private void exceptionRequestHandle(Exception ex, HttpServletRequest request, HttpServletResponse response ,ResponseResult result) {

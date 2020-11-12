@@ -4221,6 +4221,16 @@ _ui.SQL = {
 			modalEle = $('#data-export-modal');
 			$('#exportFileName').val(tmpName);
 			$('#exportObjectName').val(tmpName);
+			
+			var exportConditionArea = $('#exportConditionQueryArea');
+			$('#exportAdvancedBtn').on('click',function (e){
+				
+				if(exportConditionArea.hasClass('display-off')){
+					exportConditionArea.removeClass('display-off');
+				}else{
+					exportConditionArea.addClass('display-off');
+				}
+			})
 		}
 
 		function exportData(){
@@ -4245,6 +4255,7 @@ _ui.SQL = {
 				,objectName : $('#exportObjectName').val()
 				,fileName: $('#exportFileName').val()
 				,limit: $('#exportCount').val()
+				,conditionQuery: (!$('#exportConditionQueryArea').hasClass('display-off') ? $('#exportConditionQuery').val():'')
 			});
 
 			VARSQL.req.download({
@@ -4255,8 +4266,8 @@ _ui.SQL = {
 		}
 
 		modalEle.dialog({
-			height: 350
-			,width: 640
+			height: 430
+			,width: 730
 			,modal: true
 			,show : false
 			,buttons: {
@@ -4290,8 +4301,8 @@ _ui.SQL = {
 					}
 				}
 				,tColItem : [
-					{key:VARSQLCont.tableColKey.NAME ,label :'Column',width : 150}
-					,{key:VARSQLCont.tableColKey.COMMENT ,label :'Desc',width : 200}
+					{key:VARSQLCont.tableColKey.NAME ,label :'Column'}
+					,{key:VARSQLCont.tableColKey.COMMENT ,label :'Desc'}
 				]
 				,tbodyItem :items
 			});
