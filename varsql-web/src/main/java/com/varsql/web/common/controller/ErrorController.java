@@ -151,4 +151,21 @@ public class ErrorController extends AbstractController {
 	public ModelAndView invalidDatabasePage(HttpServletRequest request, HttpServletResponse response) throws Exception {
 		return getModelAndView("/error/invalidDatabasePage", VIEW_PAGE.COMMONPAGE);
 	}
+	
+	/**
+	 *
+	 * @Method Name  : dataDownloadError
+	 * @Method 설명 : data download exception
+	 * @작성자   : ytkim
+	 * @작성일   : 2019. 11. 1.
+	 * @변경이력  :
+	 * @param request
+	 * @param response
+	 * @return
+	 * @throws Exception
+	 */
+	@RequestMapping(value = "/dataDownloadError", method ={RequestMethod.GET,RequestMethod.POST})
+	public ModelAndView dataDownloadError(HttpServletRequest request, HttpServletResponse response) throws Exception {
+		return getModelAndView("/error/dataDownloadError", VIEW_PAGE.COMMONPAGE);
+	}
 }

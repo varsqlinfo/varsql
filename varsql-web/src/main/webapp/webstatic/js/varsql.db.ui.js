@@ -4213,8 +4213,11 @@ _ui.SQL = {
 			modalEle.dialog( "open" );
 			$('#exportFileName').val(tmpName);
 			$('#exportObjectName').val(tmpName);
+			$('#exportConditionQueryArea').addClass('display-off');
+			$('#exportConditionQuery').val('');
 			$.pubGrid('#data-export-column-list').setData(items);
 			$.pubGrid('#data-export-column-list').setCheckItems('all');
+			
 			return ;
 		}else{
 			$(_g_options.hiddenArea).append($('#dataExportTemplate').html());
