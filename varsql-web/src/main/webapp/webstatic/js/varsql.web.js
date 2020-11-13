@@ -415,9 +415,11 @@ _$base.req ={
 		if(_$base.isUndefined(urlObj)){
 			urlObj = '/file/upload';
 		}
-
-		if(!_$base.isUndefined(opts.param)){
-			formData.set('param',JSON.stringify(opts.param));
+		var param = opts.param; 
+		if(!_$base.isUndefined(param)){
+			for(var key in param){
+				formData.set(key,param[key]);
+			}
 		}
 
 		opts.url = (typeof urlObj) ==='string' ? _$base.url(urlObj) :_$base.url(urlObj.type, urlObj.url);

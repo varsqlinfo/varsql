@@ -61,7 +61,7 @@ VarsqlAPP.vueServiceBean({
 		,upload : function (){
 			
 			
-			VARSQL.req.uploadFile("#<varsql:namespace/>fileImportForm",{param :{read:true},success: function (resData){
+			VARSQL.req.uploadFile("#<varsql:namespace/>fileImportForm",{param :{div :'fileImport',read:true},success: function (resData){
 				console.log(resData)
 			}})
 		}
