@@ -413,11 +413,7 @@ _$base.req ={
 		var urlObj = opts.url;
 
 		if(_$base.isUndefined(urlObj)){
-			if(opts.multiple===true){
-				urlObj = '/upload/multiFile';
-			}else{
-				urlObj = '/upload/file';
-			}
+			urlObj = '/file/upload';
 		}
 
 		if(!_$base.isUndefined(opts.param)){
@@ -434,6 +430,7 @@ _$base.req ={
 			contentType : false,
 			beforeSend : function (xhr){
 				xhr.setRequestHeader($$csrf_header, $$csrf_token);
+				$('body').centerLoading();
 			}
 			,success : function (data, status, jqXHR) {
 				_this.isConnectError = false;
@@ -467,6 +464,10 @@ _$base.req ={
 					//Other errors
 				}
 			}
+		}).done(function (xhr){
+			$('body').centerLoadingClose();
+		}).fail(function (xhr){
+			$('body').centerLoadingClose();
 		});
 	}
 	,ajaxSubmit:function (formid , opts){
