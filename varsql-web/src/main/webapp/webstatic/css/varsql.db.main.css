@@ -21,8 +21,16 @@ li {
   margin: 0px;
 }
 
+.w50 {
+  width: 50%;
+}
+
 .w100 {
   width: 100%;
+}
+
+.h50 {
+  height: 50%;
 }
 
 .h100 {
@@ -34,16 +42,20 @@ li {
   height: 100%;
 }
 
-.wh100-absolute {
+.wh100-absolute, .wh100-abs {
   position: absolute;
   width: 100%;
   height: 100%;
 }
 
-.wh100-relative {
+.wh100-relative, .wh100-rel {
   position: relative;
   width: 100%;
   height: 100%;
+}
+
+.border {
+  border: 1px solid #d5d5d8;
 }
 
 .frame-wh100 {
@@ -61,7 +73,7 @@ li {
 }
 
 .pull-right .btn {
-  margin: 3px 0px;
+  margin: 0px 0px 3px 0px;
 }
 
 .margin-top5 {
@@ -480,71 +492,6 @@ button.on {
 button.on:hover, button.on:focus {
   color: #000000;
   background-color: #a0a0a0;
-}
-
-.w50 {
-  width: 50%;
-}
-
-.w100 {
-  width: 100%;
-}
-
-.h50 {
-  height: 50%;
-}
-
-.h100 {
-  height: 100%;
-}
-
-.wh100 {
-  width: 100%;
-  height: 100%;
-}
-
-.wh100-absolute, .wh100-abs {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-}
-
-.wh100-relative, .wh100-rel {
-  position: relative;
-  width: 100%;
-  height: 100%;
-}
-
-.border {
-  border: 1px solid #d5d5d8;
-}
-
-.scroll-x {
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-}
-
-.scroll-y {
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-}
-
-.scroll-hidden {
-  overflow: hidden;
-}
-
-.frame-wh100 {
-  width: 100%;
-  height: 100%;
-  border: 0px;
-}
-
-.float-right {
-  float: right;
-}
-
-.float-left {
-  float: left;
 }
 
 .text-ellipsis {
