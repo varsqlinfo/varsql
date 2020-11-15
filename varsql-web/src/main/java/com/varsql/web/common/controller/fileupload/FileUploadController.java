@@ -44,7 +44,6 @@ import com.vartech.common.utils.FileUtils;
 @RequestMapping("/file")
 public class FileUploadController extends AbstractController {
 
-	/** The Constant logger. */
 	private final Logger logger = LoggerFactory.getLogger(FileUploadController.class);
 
 	String fileUploadPath = Configuration.getInstance().getFileUploadPath();
@@ -73,39 +72,7 @@ public class FileUploadController extends AbstractController {
 
 		ResponseResult result = new ResponseResult();
 
-		String fileContId;
-		if(paramFileContId != null && !"".equals(paramFileContId)) {
-			fileContId = paramFileContId;
-			result.setItemOne(fileContId);
-		}else {
-			fileContId = VarsqlUtils.generateUUID();
-		}
-
-		Iterator<String> fileNameIter = mtfRequest.getFileNames();
-
-		List<FileInfo> uploadFiles = new ArrayList<FileInfo>();
-
-		// 파일 날짜별(yyyyMMdd) 로 생성 하기
-        // 업무 구분 + 날짜별 디렉토리 위치
-        String filePath = FileUtils.getSaveDayPath(div);
-
-		while(fileNameIter.hasNext()) {
-    		String fileFieldName  = fileNameIter.next();
-
-    		List<MultipartFile> files = mtfRequest.getFiles(fileFieldName);
-
-    		if(files.size() > 0) {
-    			files.forEach(file ->{
-    				if(!file.isEmpty()) {
-    					try {
-							uploadFiles.add(fileUploadService.saveFile(div, fileContId, file, filePath));
-						} catch (IllegalStateException | IOException e) {
-							logger.error("file upload exception : {}", e.getMessage(), e);
-						}
-    				}
-    			});
-    		}
-    	}
+		List<FileInfo> uploadFiles = fileUploadService.uploadFiles(div, paramFileContId , mtfRequest);
 
         if(uploadFiles.size() > 0) {
         	result.setItemList(uploadFiles);
