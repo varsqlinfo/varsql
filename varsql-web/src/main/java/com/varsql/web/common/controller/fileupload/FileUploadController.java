@@ -1,6 +1,5 @@
 package com.varsql.web.common.controller.fileupload;
 
-import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -24,7 +23,7 @@ import com.varsql.web.common.service.FileUploadService;
 import com.varsql.web.dto.file.FileInfo;
 import com.varsql.web.util.VarsqlUtils;
 import com.vartech.common.app.beans.ResponseResult;
-import com.vartech.common.utils.DateUtils;
+import com.vartech.common.utils.FileUtils;
 
 
 
@@ -49,9 +48,9 @@ public class FileUploadController extends AbstractController {
 	private final Logger logger = LoggerFactory.getLogger(FileUploadController.class);
 
 	String fileUploadPath = Configuration.getInstance().getFileUploadPath();
-	
+
 	@Autowired
-	private FileUploadService fileUploadService; 
+	private FileUploadService fileUploadService;
 
 	/**
 	 *
@@ -67,13 +66,13 @@ public class FileUploadController extends AbstractController {
 	@RequestMapping(value="/upload", method=RequestMethod.POST)
 	public @ResponseBody ResponseResult fileUpload(
 			@RequestParam(name = "div", required = true) String div
-    		, @RequestParam(name="fileContId" , defaultValue = "") String paramFileContId 
+    		, @RequestParam(name="fileContId" , defaultValue = "") String paramFileContId
     		, MultipartHttpServletRequest mtfRequest
 			) throws IOException {
 		logger.debug("file upload!");
 
 		ResponseResult result = new ResponseResult();
-		
+
 		String fileContId;
 		if(paramFileContId != null && !"".equals(paramFileContId)) {
 			fileContId = paramFileContId;
@@ -81,35 +80,33 @@ public class FileUploadController extends AbstractController {
 		}else {
 			fileContId = VarsqlUtils.generateUUID();
 		}
-		
-		Iterator<String> fileNameIter = mtfRequest.getFileNames(); 
-		
+
+		Iterator<String> fileNameIter = mtfRequest.getFileNames();
+
 		List<FileInfo> uploadFiles = new ArrayList<FileInfo>();
-		
-		
-		  // 파일 날짜별(yyyyMMdd) 로 생성 하기
+
+		// 파일 날짜별(yyyyMMdd) 로 생성 하기
         // 업무 구분 + 날짜별 디렉토리 위치
-        String filePath = File.separator + div + File.separator + DateUtils.getCurrentDate("yyyyMMdd");
+        String filePath = FileUtils.getSaveDayPath(div);
 
 		while(fileNameIter.hasNext()) {
     		String fileFieldName  = fileNameIter.next();
-    		
+
     		List<MultipartFile> files = mtfRequest.getFiles(fileFieldName);
-    		
+
     		if(files.size() > 0) {
     			files.forEach(file ->{
     				if(!file.isEmpty()) {
     					try {
-							uploadFiles.add(uploadFile(file, div, fileContId, filePath));
+							uploadFiles.add(fileUploadService.saveFile(div, fileContId, file, filePath));
 						} catch (IllegalStateException | IOException e) {
-							// TODO Auto-generated catch block
-							e.printStackTrace();
+							logger.error("file upload exception : {}", e.getMessage(), e);
 						}
     				}
     			});
     		}
     	}
-    	
+
         if(uploadFiles.size() > 0) {
         	result.setItemList(uploadFiles);
     	}else {
@@ -118,9 +115,5 @@ public class FileUploadController extends AbstractController {
     	}
 
         return result;
-	}
-
-	private FileInfo uploadFile(MultipartFile file, String div, String fileContId, String filePath) throws IllegalStateException, IOException {
-        return  fileUploadService.saveFile(div, fileContId, file, filePath);
 	}
 }
