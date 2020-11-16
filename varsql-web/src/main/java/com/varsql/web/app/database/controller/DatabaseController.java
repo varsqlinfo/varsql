@@ -2,7 +2,6 @@ package com.varsql.web.app.database.controller;
 
 import javax.servlet.http.HttpServletRequest;
 
-import org.apache.commons.beanutils.BeanUtilsBean;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,7 +17,6 @@ import com.varsql.core.db.valueobject.DatabaseParamInfo;
 import com.varsql.web.app.database.service.DatabaseServiceImpl;
 import com.varsql.web.app.database.service.PreferencesServiceImpl;
 import com.varsql.web.common.controller.AbstractController;
-import com.varsql.web.constants.PreferencesConstants;
 import com.varsql.web.constants.VIEW_PAGE;
 import com.varsql.web.constants.VarsqlParamConstants;
 import com.varsql.web.dto.db.DBConnTabRequestDTO;
@@ -26,7 +24,6 @@ import com.varsql.web.dto.user.PreferencesRequestDTO;
 import com.varsql.web.util.VarsqlUtils;
 import com.vartech.common.app.beans.ResponseResult;
 import com.vartech.common.utils.HttpUtils;
-import com.vartech.common.utils.VartechUtils;
 
 
 
@@ -72,7 +69,7 @@ public class DatabaseController extends AbstractController {
 
 	/**
 	 *
-	 * @Method Name  : schemas
+	 * @Method Name  : serviceMenu
 	 * @Method 설명 : servicemenu
 	 * @작성자   : ytkim
 	 * @작성일   : 2017. 11. 6.

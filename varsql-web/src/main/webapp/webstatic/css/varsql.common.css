@@ -172,6 +172,7 @@ table > tbody > tr.error-row > td, table > tbody > tr.error-row > th {
   position: relative;
   padding-left: 25px;
   cursor: pointer;
+  -webkit-touch-callout: none;
   -webkit-user-select: none;
   -moz-user-select: none;
   -ms-user-select: none;
@@ -184,27 +185,32 @@ table > tbody > tr.error-row > td, table > tbody > tr.error-row > th {
 
 .checkbox-container span {
   position: absolute;
-  top: 0;
-  left: 0;
+  top: calc(50% - 7.5px);
+  left: 0px;
   height: 15px;
   width: 15px;
-  background-color: #eee;
+  background-color: #827e7e;
 }
 
-.checkmark {
+.checkbox-container .checkmark {
   border-radius: 0%;
 }
 
-.radiomark {
+.checkbox-container .radiomark {
   border-radius: 50%;
 }
 
 .checkbox-container:hover input ~ .checkmark, .checkbox-container:hover input ~ .radiomark {
-  background-color: #ccc;
+  background-color: #a9eafd;
 }
 
 .checkbox-container input:checked ~ .checkmark, .checkbox-container input:checked ~ .radiomark {
-  background-color: #2196F3;
+  background-color: #8fd2e6;
+}
+
+.checkbox-container-desc {
+  border: 1px solid #d5d5d8;
+  height: 50px;
 }
 
 .text-center {
@@ -299,6 +305,33 @@ table > tbody > tr.error-row > td, table > tbody > tr.error-row > th {
           animation: toast-fade-out 1s;
   -webkit-animation-fill-mode: forwards;
           animation-fill-mode: forwards;
+}
+
+.process-body .process-header {
+  padding: 0px;
+  margin: 5px 0px 10px;
+}
+
+.process-body .process-header-desc {
+  padding-bottom: 10px;
+}
+
+.process-body .process-step {
+  display: none;
+}
+
+.process-body .process-step.active {
+  display: block;
+}
+
+.process-body .process-type-select {
+  width: 100%;
+}
+
+.process-body .process-type-select > li {
+  width: calc(50% - 4px);
+  margin: 2px;
+  float: left;
 }
 
 @-webkit-keyframes toast-fade-in {

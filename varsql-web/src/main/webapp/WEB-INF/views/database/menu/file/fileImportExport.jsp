@@ -2,19 +2,41 @@
 <%@ include file="/WEB-INF/include/tagLib.jspf"%>
 
 <div id="<varsql:namespace/>" class="menu-popup-layer" style="width:450px;height:400px;">
-	<div class="preferences-nav col-xs-3">
-		<ul>
-			<li :class="selectMenu==1?'active':''" @click="selectMenu(1)">
-				<a href="javascript:;"><spring:message code="import" /></a>
-			</li>
-			<li :class="selectMenu==2?'active':''" @click="selectMenu(2)">
-				<a href="javascript:;"><spring:message code="export" /></a>
-			</li>
-		</ul>
-	</div>
 	
-	<div class="preferences-body col-xs-9 scroll-y">
+	<div class="process-body col-xs-9 scroll-y">
 		<div class="process-step" :class="selectMenu==1?'active':''">
+			<div class="col-xs-12">
+				<div class="field-group">
+					<h2 class="process-header">가져오기 유형 선택</h2>
+					<div class="process-header-desc">가져오기할 작업의 유형을 아래에서 선택해주세요.</div>
+					<ul class="process-type-select">
+						<li>
+							<label class="checkbox-container">SQL
+							  <input type="radio" v-model="<varsql:namespace/>importType" value="sql" checked="checked">
+							  <span class="radiomark"></span>
+							</label>
+							<div class="checkbox-container-desc"> SQL 파일을 실행해서 입력합니다</div>
+						</li>
+						<li>
+							<label class="checkbox-container">XML,JSON
+							  <input type="radio" v-model="<varsql:namespace/>importType" value="xml-json">
+							  <span class="radiomark"></span>
+							</label>
+							<div class="checkbox-container-desc"> XML , JSON 파일을 이용하여 데이터를  입력합니다</div>
+						</li>
+						<li>
+							<label class="checkbox-container">CSV,XLS
+							  <input type="radio" v-model="<varsql:namespace/>importType" value="csv-xls">
+							  <span class="radiomark"></span>
+							</label>
+							<div class="checkbox-container-desc"> XML , JSON 파일을 이용하여 데이터를  입력합니다</div>
+						</li>
+					</ul>
+				</div>
+			</div>
+		</div>
+		
+		<div class="process-step" :class="selectMenu==2?'active':''">
 			<div class="col-xs-12">
 				<form id="<varsql:namespace/>fileImportForm" name="<varsql:namespace/>fileImportForm" class="form-horizontal bv-form">
 					<div class="field-group">
@@ -44,6 +66,7 @@ VarsqlAPP.vueServiceBean({
 	el: '#<varsql:namespace/>'
 	,data: {
 		selectMenu : 1
+		,<varsql:namespace/>importType : ''
 	}
 	,mounted : function (){
 		
@@ -61,9 +84,13 @@ VarsqlAPP.vueServiceBean({
 		,upload : function (){
 			
 			
-			VARSQL.req.uploadFile("#<varsql:namespace/>fileImportForm",{param :{div :'fileImport',read:true},success: function (resData){
-				console.log(resData)
-			}})
+			VARSQL.req.uploadFile("#<varsql:namespace/>fileImportForm",{
+				url : {type:VARSQL.uri.database, url:'/file/import'}
+				,param :{div :'fileImport',read:true}
+				,success: function (resData){
+					console.log(resData)
+				}
+			})
 		}
 	}
 });

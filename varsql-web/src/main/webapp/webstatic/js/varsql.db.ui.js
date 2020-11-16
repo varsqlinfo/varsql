@@ -381,11 +381,17 @@ _ui.headerMenu ={
 						case 'allsave': // 모두 저장
 							$('.sql_toolbar_allsave_btn').trigger('click');
 							break;
-						case 'import-export': // 가져오기 및 내보내기
+						case 'import': // 가져오기 및 내보내기
 
 							//openMenuDialog : function (title,type ,loadUrl, dialogOpt){
 
-							_self.openMenuDialog(VARSQL.messageFormat('menu.file.import_export'),'fileImportExport',{type:VARSQL.uri.database, url:'/menu/fileImportExport'}, {'width':450,'height' : 400});
+							_self.openMenuDialog(VARSQL.messageFormat('menu.file.import'),'fileImportExport',{type:VARSQL.uri.database, url:'/menu/fileImportExport'}, {'width':450,'height' : 400});
+							break;
+						case 'export': // 가져오기 및 내보내기
+							
+							//openMenuDialog : function (title,type ,loadUrl, dialogOpt){
+							
+							_self.openMenuDialog(VARSQL.messageFormat('menu.file.export'),'fileImportExport',{type:VARSQL.uri.database, url:'/menu/fileImportExport'}, {'width':450,'height' : 400});
 							break;
 						case 'newwin': // 새창 보기.
 							var dimension = VARSQL.util.browserSize();

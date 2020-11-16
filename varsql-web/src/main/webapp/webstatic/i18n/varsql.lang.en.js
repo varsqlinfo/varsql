@@ -90,6 +90,8 @@ VARSQL_LANG = {
 	,'export' : 'Export'
 	,'data.export' : 'Export Data'
 
+	,'menu.file.import' : '가져오기'
+	,'menu.file.export' : '내보내기'
 	,'menu.file.import_export' : '가져오기 & 내보내기...'
 
 	,'msg.add.manager.confirm' : '"{name}" 님에게  매니저 권한을 추가 하시겠습니까?'

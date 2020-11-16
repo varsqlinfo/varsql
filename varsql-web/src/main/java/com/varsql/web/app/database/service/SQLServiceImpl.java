@@ -17,7 +17,6 @@ import java.util.Map;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
-import org.apache.commons.io.IOUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -58,7 +57,6 @@ import com.varsql.web.util.SqlResultUtils;
 import com.varsql.web.util.VarsqlUtils;
 import com.vartech.common.app.beans.ParamMap;
 import com.vartech.common.app.beans.ResponseResult;
-import com.vartech.common.exception.VartechRuntimeException;
 import com.vartech.common.utils.DateUtils;
 import com.vartech.common.utils.StringUtils;
 import com.vartech.common.utils.StringUtils.EscapeType;
@@ -354,15 +352,15 @@ public class SQLServiceImpl{
 				rs = stmt.getResultSet();
 				SqlResultUtils.resultSetHandler(rs, ssrv, sqlExecuteInfo, maxRow , gridKeyAlias);
 				ssrv.setViewType(SqlDataConstants.VIEWTYPE.GRID.val());
-				ssrv.setResultMessage(String.format("select count : %s ",ssrv.getResultCnt()));
+				ssrv.setResultMessage(String.format("select count : %s ", ssrv.getResultCnt()));
 			}else{
 				ssrv.setViewType(SqlDataConstants.VIEWTYPE.MSG.val());
 				ssrv.setResultCnt(stmt.getUpdateCount());
 
 				if(VarsqlCommandType.isUpdateCountCommand(tmpSqlSource.getCommandType())) {
-					ssrv.setResultMessage(String.format("%s count : %s" , tmpSqlSource.getCommandType(), ssrv.getResultCnt()));
+					ssrv.setResultMessage(String.format("%s count : %s", tmpSqlSource.getCommandType(), ssrv.getResultCnt()));
 				}else {
-					ssrv.setResultMessage(String.format("%s success" , tmpSqlSource.getCommandType()));
+					ssrv.setResultMessage(String.format("%s success", tmpSqlSource.getCommandType()));
 				}
 			}
 

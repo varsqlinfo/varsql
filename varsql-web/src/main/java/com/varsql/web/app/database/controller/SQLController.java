@@ -45,6 +45,7 @@ public class SQLController extends AbstractController  {
 	 */
 	@RequestMapping(value = "/sqlData", method = RequestMethod.POST)
 	public @ResponseBody ResponseResult sqlData(SqlExecuteDTO sqlExecuteInfo, HttpServletRequest req) throws Exception {
+		logger.debug("sqlData , :{}" , sqlExecuteInfo);
 		return sQLServiceImpl.sqlData(sqlExecuteInfo, req);
 	}
 
