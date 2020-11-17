@@ -762,7 +762,7 @@ _$base.check = {
  * @method _$base.unload
  * @description 페이지 빠져나가기
  */
-_$base.unload =function (){
+_$base.unload =function (mode){
 	// F5, ctrl + F5, ctrl + r 새로고침 막기
 	$(document).keydown(function (e) {
 		var keychk = false;
@@ -784,8 +784,19 @@ _$base.unload =function (){
 			if(!confirm(_$base.messageFormat('varsql.0001'))){
 				return false;
 			}else{
+				e.preventDefault()
+                e.stopPropagation()
+				
 				$('#varsql_page_load_msg_wrapper').show();
-				//location.reload();
+				
+				if(mode=='top'){
+					if(window.userMain) {
+						window.userMain.pageRefresh();
+						return false; 
+					}
+				}
+				
+				location.reload();
 	        }
 	    }
 	});

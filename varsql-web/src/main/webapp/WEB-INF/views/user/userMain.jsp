@@ -3,7 +3,7 @@
 <script>
 (function() {
 
-VARSQL.unload();
+VARSQL.unload('top');
 
 var $userMain = {
 	_userConnectionInfo :'#user_connection_info'
@@ -60,14 +60,7 @@ var $userMain = {
 					,click : function (item, idx){
 						var sconid = item.conuid;
 
-						if($('#wrapper_'+sconid+'> .connection_select_msg_wrapper').length) {
-							alert('로드중입니다.');
-							return ;
-						}
-
-						if(!confirm('새로고침 하시겠습니까?')) return ;
-
-						$('.iframe_'+sconid).attr('src', _self.getDbClientUrl(sconid));
+						_self.viewDb(item , true);
 					}
 				}
 				,right :{
@@ -119,6 +112,20 @@ var $userMain = {
 			_self.tabObj.setActive(viewItem);
 			_self.loadDbPage(viewItem);
 		}
+	}
+	,viewDb : function (item , refreshFlag){
+		var sconid = item.conuid;
+		
+		if($('#wrapper_'+sconid+'> .connection_select_msg_wrapper').length > 0) {
+			alert('로드중입니다.');
+			return ;
+		}
+		
+		if(refreshFlag){
+			if(!confirm('새로고침 하시겠습니까?')) return ;
+		}
+		
+		$('.iframe_'+sconid).attr('src', this.getDbClientUrl(sconid));
 	}
 	// add tab
 	,addTabInfo : function (sItem){
@@ -214,6 +221,15 @@ window.userMain = {
 	}
 	,blockTab : function (tabInfo){
 		$userMain.blockTab(tabInfo);
+	}
+	,pageRefresh : function (){
+		
+		var activeItem = $userMain.tabObj.getActive();
+		if(activeItem.idx > -1){
+			$userMain.viewDb(activeItem.item);
+		}else{
+			location.reload();
+		}
 	}
 }
 
