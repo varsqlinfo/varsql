@@ -59,6 +59,7 @@ li {
 }
 
 .frame-wh100 {
+  display: block;
   width: 100%;
   height: 100%;
   border: 0px;
@@ -305,6 +306,33 @@ table > tbody > tr.error-row > td, table > tbody > tr.error-row > th {
           animation: toast-fade-out 1s;
   -webkit-animation-fill-mode: forwards;
           animation-fill-mode: forwards;
+}
+
+.process-body .process-header {
+  padding: 0px;
+  margin: 5px 0px 10px;
+}
+
+.process-body .process-header-desc {
+  padding-bottom: 10px;
+}
+
+.process-body .process-step {
+  display: none;
+}
+
+.process-body .process-step.active {
+  display: block;
+}
+
+.process-body .process-type-select {
+  width: 100%;
+}
+
+.process-body .process-type-select > li {
+  width: calc(50% - 4px);
+  margin: 2px;
+  float: left;
 }
 
 @-webkit-keyframes toast-fade-in {

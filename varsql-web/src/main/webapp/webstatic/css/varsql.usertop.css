@@ -352,7 +352,9 @@ a {
 }
 
 .ui-dialog .ui-dialog-content {
+  position: relative;
   padding: 5px 5px;
+  overflow: auto;
 }
 
 .ui-dialog .ui-dialog-buttonpane {

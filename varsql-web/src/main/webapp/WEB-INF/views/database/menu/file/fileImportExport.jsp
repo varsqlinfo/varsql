@@ -1,9 +1,9 @@
 <%@ page contentType="text/html; charset=utf-8" pageEncoding="utf-8"%>
 <%@ include file="/WEB-INF/include/tagLib.jspf"%>
 
-<div id="<varsql:namespace/>" class="menu-popup-layer" style="width:450px;height:400px;">
+<div id="<varsql:namespace/>" class="menu-popup-layer wh100">
 	
-	<div class="process-body col-xs-9 scroll-y">
+	<div class="process-body col-xs-12 scroll-y" style="position:relative;">
 		<div class="process-step" :class="selectMenu==1?'active':''">
 			<div class="col-xs-12">
 				<div class="field-group">

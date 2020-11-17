@@ -307,7 +307,6 @@ _ui.initEvt = function(){
 _ui.headerMenu ={
 	preferencesDialog : ''
 	,dialogObj : {}
-	,menuTypeInfo : {}
 	,init : function(){
 		var _self = this;
 		// theme 설정.
@@ -385,13 +384,13 @@ _ui.headerMenu ={
 
 							//openMenuDialog : function (title,type ,loadUrl, dialogOpt){
 
-							_self.openMenuDialog(VARSQL.messageFormat('menu.file.import'),'fileImportExport',{type:VARSQL.uri.database, url:'/menu/fileImportExport'}, {'width':450,'height' : 400});
+							_self.openMenuDialog(VARSQL.messageFormat('menu.file.import'),'fileImport',{type:VARSQL.uri.database, url:'/menu/fileImportExport'}, {'width':600,'height' : 400});
 							break;
 						case 'export': // 가져오기 및 내보내기
 							
 							//openMenuDialog : function (title,type ,loadUrl, dialogOpt){
 							
-							_self.openMenuDialog(VARSQL.messageFormat('menu.file.export'),'fileImportExport',{type:VARSQL.uri.database, url:'/menu/fileImportExport'}, {'width':450,'height' : 400});
+							_self.openMenuDialog(VARSQL.messageFormat('menu.file.export'),'fileExport',{type:VARSQL.uri.database, url:'/menu/fileImportExport'}, {'width':600,'height' : 400});
 							break;
 						case 'newwin': // 새창 보기.
 							var dimension = VARSQL.util.browserSize();
@@ -604,21 +603,11 @@ _ui.headerMenu ={
 	}
 	,openMenuDialog : function (title,type ,loadUrl, dialogOpt){
 		var _self = this;
-		var dialogEleObj = _self.dialogObj[_self.menuTypeInfo[type]];
+		var dialogEleObj = _self.dialogObj[type];
 		if(!VARSQL.isUndefined(dialogEleObj)){
 			dialogEleObj.dialog( "open" );
 			return ;
 		}
-
-		var eleId =VARSQL.generateUUID();
-
-		_self.menuTypeInfo[type] = eleId;
-
-		$('#varsqlExtensionsElementArea').append('<div id="'+eleId+'" class="database-menu-dialog" style="display:none;"></div>');
-
-		var ele = $('#'+eleId);
-
-		ele.attr('title',title);
 
 		var param = {
 			conuid : _g_options.param.conuid
@@ -630,12 +619,20 @@ _ui.headerMenu ={
 			,data: param
 			,dataType : 'text'
 			,success:function (resData){
+				var eleId = 'openMenuDialog_'+type; 
+				
+				$('#varsqlExtensionsElementArea').append('<div id="'+eleId+'"></div>');
+				eleId = '#'+eleId;
+				
+				var ele =$(eleId);
 				ele.html(resData);
-
-				var menuDialog =ele.dialog({
-					width:450
-					,height:400
+				ele.attr('title',title);
+				
+				var menuDialog =VARSQLUI.dialog.open(eleId, VARSQL.util.objectMerge({
+					width :  450
+					,height : 400
 					,modal: true
+					,resizable: false
 					,buttons: {
 						Close:function (){
 							menuDialog.dialog( "close" );
@@ -644,11 +641,11 @@ _ui.headerMenu ={
 					,close: function() {
 						menuDialog.dialog( "close" );
 					}
-				});
+				},dialogOpt));
 
 				menuDialog.dialog("open");
 
-				_self.dialogObj[eleId] = menuDialog;
+				_self.dialogObj[type] = menuDialog;
 			}
 		});
 	}

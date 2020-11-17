@@ -785,7 +785,7 @@ _$base.unload =function (){
 				return false;
 			}else{
 				$('#varsql_page_load_msg_wrapper').show();
-				location.reload();
+				//location.reload();
 	        }
 	    }
 	});
