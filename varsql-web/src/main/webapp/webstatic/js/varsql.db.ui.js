@@ -384,13 +384,13 @@ _ui.headerMenu ={
 
 							//openMenuDialog : function (title,type ,loadUrl, dialogOpt){
 
-							_self.openMenuDialog(VARSQL.messageFormat('menu.file.import'),'fileImport',{type:VARSQL.uri.database, url:'/menu/fileImportExport'}, {'width':600,'height' : 400});
+							_self.openMenuDialog(VARSQL.messageFormat('menu.file.import'),'fileImport',{type:VARSQL.uri.database, url:'/menu/fileImport'}, {'width':600,'height' : 400});
 							break;
 						case 'export': // 가져오기 및 내보내기
 							
 							//openMenuDialog : function (title,type ,loadUrl, dialogOpt){
 							
-							_self.openMenuDialog(VARSQL.messageFormat('menu.file.export'),'fileExport',{type:VARSQL.uri.database, url:'/menu/fileImportExport'}, {'width':600,'height' : 400});
+							_self.openMenuDialog(VARSQL.messageFormat('menu.file.export'),'fileExport',{type:VARSQL.uri.database, url:'/menu/fileExport'}, {'width':600,'height' : 400});
 							break;
 						case 'newwin': // 새창 보기.
 							var dimension = VARSQL.util.browserSize();
