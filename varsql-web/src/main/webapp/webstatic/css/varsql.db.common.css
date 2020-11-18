@@ -325,10 +325,14 @@ table > tbody > tr.error-row > td, table > tbody > tr.error-row > th {
   display: block;
 }
 
-.process-body .process-step-btn-area {
+.process-body .process-step-area {
   position: absolute;
-  right: 0px;
   bottom: 0px;
+  width: 100%;
+}
+
+.process-body .process-step-area .process-step-btn-area {
+  text-align: right;
   margin: 10px;
 }
 

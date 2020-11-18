@@ -3,7 +3,7 @@
 
 <div id="<varsql:namespace/>" class="menu-popup-layer wh100">
 	
-	<div class="process-body col-xs-12 scroll-y" style="position:relative;">
+	<div class="process-body col-xs-12 wh100" style="position:relative;">
 		<div class="process-step" :class="selectMenu==1?'active':''">
 			<div class="col-xs-12">
 				<div class="field-group">
@@ -52,7 +52,7 @@
 			</div>
 		</div>
 		
-		<div class="col-xs-12 process-step-area">
+		<div class="process-step-area">
 			<div class="process-step-btn-area">
 				<button type="button" class="btn-md"><spring:message code="import" /></button>
 			</div>
