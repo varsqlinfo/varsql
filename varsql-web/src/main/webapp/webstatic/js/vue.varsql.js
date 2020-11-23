@@ -40,11 +40,11 @@ var  portalDefaultTemplate = {
 		+'</li>'
 	+'</ul></div>'
 
-	,stepTemplate : '<div class="process-step-btn-area">'
+	,stepTemplate : '<div class="process-step-area"><div class="process-step-btn-area">'
 	+ '<button type="button" class="" :class="[cssClass, (currentStep == 1 ? \'disabled\' :\'\') ]" @click="move(\'prev\')">{{buttons.prev}}</button>'
 	+ '<button type="button" :class="cssClass" v-show="(currentStep != endStep)" @click="move(\'next\')">{{buttons.next}}</button>'
 	+ '<button type="button" :class="cssClass" v-show="(currentStep == endStep)" @click="move(\'complete\')">{{buttons.complete}}</button>'
-	+ '</div>'
+	+ '</div></div>'
 };
 
 
@@ -152,11 +152,11 @@ Vue.component('page-navigation', {
 // step button component add
 Vue.component('step-button', {
 	/*
-	template : '<div class="process-step-btn-area">'
+	template : '<div class="process-step-area"><div class="process-step-btn-area">'
 	+ '<button type="button" class="" :class="[cssClass, (currentStep == 1 ? \'disabled\' :\'\') ]" @click="move(\'prev\')">{{buttons.prev}}</button>'
 	+ '<button type="button" :class="cssClass" v-show="(currentStep != endStep)" @click="move(\'next\')">{{buttons.next}}</button>'
 	+ '<button type="button" :class="cssClass" v-show="(currentStep == endStep)" @click="move(\'complete\')">{{buttons.complete}}</button>'
-	+ '</div>'
+	+ '</div></div>
 	*/
 	template: portalDefaultTemplate.stepTemplate
 	, props: {
