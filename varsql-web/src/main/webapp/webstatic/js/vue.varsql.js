@@ -39,6 +39,12 @@ var  portalDefaultTemplate = {
 		+'	<a @click="goPage(pageInfo.currPage + 1)">»</a>'
 		+'</li>'
 	+'</ul></div>'
+
+	,stepTemplate : '<div class="process-step-btn-area">'
+	+ '<button type="button" class="" :class="[cssClass, (currentStep == 1 ? \'disabled\' :\'\') ]" @click="move(\'prev\')">{{buttons.prev}}</button>'
+	+ '<button type="button" :class="cssClass" v-show="(currentStep != endStep)" @click="move(\'next\')">{{buttons.next}}</button>'
+	+ '<button type="button" :class="cssClass" v-show="(currentStep == endStep)" @click="move(\'complete\')">{{buttons.complete}}</button>'
+	+ '</div>'
 };
 
 
@@ -139,6 +145,76 @@ Vue.component('page-navigation', {
 			}
 
 			callback.call(null,pageNo);
+		}
+	}
+})
+
+// step button component add
+Vue.component('step-button', {
+	/*
+	template : '<div class="process-step-btn-area">'
+	+ '<button type="button" class="" :class="[cssClass, (currentStep == 1 ? \'disabled\' :\'\') ]" @click="move(\'prev\')">{{buttons.prev}}</button>'
+	+ '<button type="button" :class="cssClass" v-show="(currentStep != endStep)" @click="move(\'next\')">{{buttons.next}}</button>'
+	+ '<button type="button" :class="cssClass" v-show="(currentStep == endStep)" @click="move(\'complete\')">{{buttons.complete}}</button>'
+	+ '</div>'
+	*/
+	template: portalDefaultTemplate.stepTemplate
+	, props: {
+		currentStep : {type: Number,	default: 1 }
+		,endStep : Number
+		,buttons : {type: Object,	default: {
+			prev : 'Prev'
+			,next :'Next'
+			,complete :'complete'
+		}}
+		,cssClass : {type: String,	default: 'btn-md' }
+		,moveStep : {type: String,	default: 'moveStep' } 
+		,complete :  {type: String,	default: 'complete' } 
+	}
+	
+	,methods: {
+		move : function (mode){
+			var step = -9999;
+
+			if(mode=='complete'){
+				var callback = this.$parent[this.complete];
+
+				if(typeof callback === 'undefined'){
+					throw 'complete function empty  setting function name : [' + this.complete +']'
+				}
+				callback.call(this.$parent);
+				return ; 
+			}
+
+			if(mode == 'prev'){
+				if(this.currentStep > 1){
+					step = this.currentStep-1;
+				}
+			}else if(mode == 'next'){
+				if(this.currentStep < this.endStep){
+					step = this.currentStep+1;
+				}
+			}
+
+			if(step == -9999){
+				return ; 
+			}else{
+				if(step < 0){
+					step = 0; 	
+				}else if(step >= this.endStep){
+					step = this.endStep;
+				}
+			}
+
+			this.currentStep = step;
+
+			var callback = this.$parent[this.moveStep];
+
+			if(typeof callback === 'undefined'){
+				throw 'moveStep function empty  setting function name : [' + this.moveStep +']'
+			}
+
+			callback.call(this.$parent,step);
 		}
 	}
 })
