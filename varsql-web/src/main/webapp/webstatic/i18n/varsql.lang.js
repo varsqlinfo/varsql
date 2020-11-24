@@ -89,6 +89,10 @@ VARSQL_LANG = {
 	,'count' : '카운트'
 	,'export' : '내보내기'
 	,'data.export' : '데이터 내보내기'
+		
+	,'step.prev' : '이전'
+	,'step.next' : '다음'
+	,'step.complete' : '완료'
 
 	,'menu.file.import' : '가져오기'
 	,'menu.file.export' : '내보내기'

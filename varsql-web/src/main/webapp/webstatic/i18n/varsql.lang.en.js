@@ -89,6 +89,10 @@ VARSQL_LANG = {
 	,'count' : 'Data Count'
 	,'export' : 'Export'
 	,'data.export' : 'Export Data'
+		
+	,'step.prev' : 'Prev'
+	,'step.next' : 'Next'
+	,'step.complete' : 'Complete'
 
 	,'menu.file.import' : '가져오기'
 	,'menu.file.export' : '내보내기'

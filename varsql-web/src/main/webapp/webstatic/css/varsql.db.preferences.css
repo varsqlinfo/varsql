@@ -325,11 +325,19 @@ table > tbody > tr.error-row > td, table > tbody > tr.error-row > th {
   display: block;
 }
 
-.process-body .process-step-btn-area {
+.process-body .process-step-area {
   position: absolute;
-  right: 0px;
   bottom: 0px;
+  width: 100%;
+}
+
+.process-body .process-step-area .process-step-btn-area {
+  text-align: right;
   margin: 10px;
+}
+
+.process-body .process-step-area .process-step-btn-area button {
+  margin-left: 5px;
 }
 
 .process-body .process-type-select {
@@ -1210,15 +1218,15 @@ button.on:hover, button.on:focus {
   text-align: center;
 }
 
-.menu-tools .process-step-area {
-  height: 100%;
-}
-
 .menu-tools .process-step-area .process-step-btn-area {
   position: absolute;
   right: 0px;
   bottom: 0px;
   margin: 10px;
+}
+
+.menu-tools .process-step-area .process-step-btn-area button {
+  margin-left: 5px;
 }
 
 .menu-tools .process-step {

@@ -90,6 +90,10 @@ VARSQL_LANG = {
 	,'export' : '내보내기'
 	,'data.export' : '데이터 내보내기'
 		
+	,'step.prev' : '이전'
+	,'step.next' : '다음'
+	,'step.complete' : '완료'
+		
 	,'menu.file.import' : '가져오기'
 	,'menu.file.export' : '내보내기'
 	,'menu.file.import_export' : '가져오기 & 내보내기...'

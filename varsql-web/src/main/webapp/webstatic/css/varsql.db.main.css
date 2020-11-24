@@ -336,6 +336,10 @@ table > tbody > tr.error-row > td, table > tbody > tr.error-row > th {
   margin: 10px;
 }
 
+.process-body .process-step-area .process-step-btn-area button {
+  margin-left: 5px;
+}
+
 .process-body .process-type-select {
   width: 100%;
 }

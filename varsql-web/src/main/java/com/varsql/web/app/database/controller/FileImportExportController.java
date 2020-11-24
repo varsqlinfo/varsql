@@ -72,6 +72,7 @@ public class FileImportExportController extends AbstractController {
 	public @ResponseBody ResponseResult fileImport(
 			@RequestParam(name = "div", required = true) String div
     		, @RequestParam(name="fileContId" , defaultValue = "") String paramFileContId
+    		, @RequestParam(name="importType" , required = true) String importType
     		, MultipartHttpServletRequest mtfRequest
 			) throws IOException {
 		logger.debug("file upload!");

@@ -4,7 +4,7 @@
 <div id="<varsql:namespace/>" class="menu-popup-layer wh100">
 	
 	<div class="process-body col-xs-12 wh100" style="position:relative;">
-		<div class="process-step" :class="selectMenu==1?'active':''">
+		<div class="process-step" :class="step==1?'active':''">
 			<div class="col-xs-12">
 				<div class="field-group">
 					<h2 class="process-header">가져오기 유형 선택</h2>
@@ -12,21 +12,21 @@
 					<ul class="process-type-select">
 						<li>
 							<label class="checkbox-container">SQL
-							  <input type="radio" v-model="<varsql:namespace/>importType" value="sql" checked="checked">
+							  <input type="radio" v-model="importType" value="sql" checked="checked">
 							  <span class="radiomark"></span>
 							</label>
 							<div class="checkbox-container-desc"> SQL 파일을 실행해서 입력합니다</div>
 						</li>
 						<li>
 							<label class="checkbox-container">XML,JSON
-							  <input type="radio" v-model="<varsql:namespace/>importType" value="xml-json">
+							  <input type="radio" v-model="importType" value="xml-json">
 							  <span class="radiomark"></span>
 							</label>
 							<div class="checkbox-container-desc"> XML , JSON 파일을 이용하여 데이터를  입력합니다</div>
 						</li>
 						<li>
 							<label class="checkbox-container">CSV,XLS
-							  <input type="radio" v-model="<varsql:namespace/>importType" value="csv-xls">
+							  <input type="radio" v-model="importType" value="csv-xls">
 							  <span class="radiomark"></span>
 							</label>
 							<div class="checkbox-container-desc"> XML , JSON 파일을 이용하여 데이터를  입력합니다</div>
@@ -36,7 +36,7 @@
 			</div>
 		</div>
 		
-		<div class="process-step" :class="selectMenu==2?'active':''">
+		<div class="process-step" :class="step==2?'active':''">
 			<div class="col-xs-12">
 				<form id="<varsql:namespace/>fileImportForm" name="<varsql:namespace/>fileImportForm" class="form-horizontal bv-form">
 					<div class="field-group">
@@ -52,11 +52,7 @@
 			</div>
 		</div>
 		
-		<div class="process-step-area">
-			<div class="process-step-btn-area">
-				<button type="button" class="btn-md"><spring:message code="import" /></button>
-			</div>
-		</div>
+		<step-button :step.sync="step" :end-step="endStep" ref="stepButton"></step-button>
 	</div>
 </div>
 
@@ -65,8 +61,9 @@
 VarsqlAPP.vueServiceBean({
 	el: '#<varsql:namespace/>'
 	,data: {
-		selectMenu : 1
-		,<varsql:namespace/>importType : ''
+		step : 1
+		,importType : ''
+		,endStep : 3
 	}
 	,mounted : function (){
 		
@@ -76,21 +73,32 @@ VarsqlAPP.vueServiceBean({
 			
 		}
 		// menu 선택
-		,selectMenu : function (selectMenu){
+		,moveStep : function (step){
 			var _self = this; 
 			
-			_self.selectMenu = selectMenu;
+			if(this.step < 2){
+				if(this.importType ==''){
+					VARSQLUI.toast.open(VARSQL.messageFormat('varsql.0006'));
+					return false;
+				}
+			}
+			
 		}
 		,upload : function (){
-			
-			
+			var param = {
+				div :'fileImport',
+				importType : this.importType,
+			}
 			VARSQL.req.uploadFile("#<varsql:namespace/>fileImportForm",{
 				url : {type:VARSQL.uri.database, url:'/file/import'}
-				,param :{div :'fileImport',read:true}
+				,param : param
 				,success: function (resData){
 					console.log(resData)
 				}
 			})
+		}
+		,complete : function (){
+			
 		}
 	}
 });

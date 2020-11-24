@@ -126,21 +126,33 @@ _$base.url = function (type , url){
 /**
  * function check
  */
-_$base.isFunction = function(obj){
+function isFunction(obj){
 	return typeof obj==='function';
 };
+
+_$base.isFunction =isFunction;
 
 /**
  * object check
  */
-_$base.isObject = function(obj){
+function isObject(obj){
 	return typeof obj==='object';
 };
+_$base.isObject =isObject;
+
+/**
+ * String check
+ */
+function isString(val) {
+   return typeof val === 'string' || ((!!val && typeof val === 'object') && Object.prototype.toString.call(val) === '[object String]');
+}
+
+_$base.isString = isString;
 
 /**
  * array check
  */
-_$base.isArray = function (obj){
+function isArray(obj){
 	if(Array.isArray){
 		return Array.isArray(obj)
 	}else{
@@ -148,12 +160,16 @@ _$base.isArray = function (obj){
 	}
 }
 
+_$base.isArray = isArray;
+
 /**
  * undefined check
  */
-_$base.isUndefined = function(obj){
+function isUndefined(obj){
 	return typeof obj==='undefined';
 };
+_$base.isUndefined = isUndefined;
+
 
 /**
  * array contain
@@ -163,6 +179,21 @@ _$base.inArray =function(array,val){
         if(array[i] == val){return i;}
     }
     return -1;
+}
+
+/**
+ * object , array , string length
+ */
+_$base.getLength = function (val){
+	if(isObject(val)){
+		return Object.keys(val).length; 
+	}else if(isArray(val)){
+		return val.length; 
+	}else if(isString(val)){
+		return val.length; 
+	}else {
+		return val; 
+	}
 }
 
 /**
@@ -453,7 +484,7 @@ _$base.req ={
 					if(_this.isConnectError===true){
 						return ;
 					}
-					$(loadSelector).centerLoadingClose();
+					$('body').centerLoadingClose();
 					alert(_$base.messageFormat('error.0004'));
 					_this.isConnectError = true;
 
@@ -1114,7 +1145,6 @@ _$base.util = {
 			width : (window.innerWidth || document.documentElement.clientWidth || document.body.clientWidth)
 			,height : (window.innerHeight || document.documentElement.clientHeight ||document.body.clientHeight)
 		}
-
 	}
 }
 
