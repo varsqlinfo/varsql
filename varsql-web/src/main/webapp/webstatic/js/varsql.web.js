@@ -90,10 +90,10 @@ _$base.staticResource  ={
 	}
 	,'fileupload':{
 		'js' : [
-
+			'/webstatic/js/plugins/file/dropzone.js',
 		]
 		,'css' : [
-
+			'/webstatic/js/plugins/file/dropzone.css',
 		]
 	}
 };
@@ -215,7 +215,6 @@ _$base.messageFormat =function (fmt,msgParam){
 	msgParam = msgParam||{};
 
 	var strFlag = false
-		,objFlag = false
 		,arrFlag = false;
 
 	var arrLen = -1;
@@ -223,16 +222,9 @@ _$base.messageFormat =function (fmt,msgParam){
 	if(typeof msgParam ==='string'){
 		strFlag = true;
 	}else{
-		objFlag = typeof msgParam ==='object';
-
-		if (objFlag) {
-			if(Array.isArray){
-				arrFlag =Array.isArray(msgParam);
-				arrLen = msgParam.length;
-			}else {
-				arrFlag = Object.prototype.toString.call(msgParam) === '[object Array]';
-			}
-			objFlag = arrFlag?false:true;
+		arrFlag = isArray(msgParam);
+		if(arrFlag){
+			arrLen = msgParam.length;
 		}
 	}
 
@@ -833,44 +825,56 @@ _$base.unload =function (mode){
 	});
 }
 
+
+
 /**
  * js, css 동적 로드
  */
-_$base.loadResource = function (resource, type){
-	var _self = _$base;
-	function _load(_url , type){
-		_url = _self.getContextPathUrl(_url);
-		try{
-			if(type == 'js'){
-				$('head').append($('<script src="'+_url+'"><\/script>'));
-			}else{
-				$('head').append('<link rel="stylesheet" href="'+_url+'">');
-			}
-		}catch(e){
-			_$base.log.info(e)
-			_$base.log.error(e);
-		};
-	}
 
-	if(Object.prototype.toString.call(resource) == '[object Array]'){
-		var len = resource.length;
+function _load(_url , type ,resourceName){
+	_url = _$base.getContextPathUrl(_url);
+	try{
+		if(type == 'js'){
+			$('head').append($('<script resource-name="'+resourceName+'" src="'+_url+'"><\/script>'));
+		}else{
+			$('head').append('<link resource-name="'+resourceName+'" rel="stylesheet" href="'+_url+'">');
+		}
+	}catch(e){
+		_$base.log.info(e)
+		_$base.log.error(e);
+	};
+}
+
+function _loadProxy (resourceName){
+	var resourceObj = _$base.staticResource.get(resourceName);
+	
+	if(isUndefined(resourceObj)){
+		throw 'empty resource name : ['+ resourceName+']'; 
+	}
+	
+	if($('[resource-name="'+resourceName+'"]').length > 0){
+		throw 'duplicate resource load : ['+ resourceName+']';
+	}
+	
+	for(var key in resourceObj){
+		var items = resourceObj[key];
+		
+		for(var j =0; j< items.length;j++){
+			var resourcePath = items[j]; 
+			_load(resourcePath,key, resourceName);
+		}
+	}
+}
+_$base.loadResource = function (resources){
+	var _self = _$base;
+	
+	if(isArray(resources)){
+		var len = resources.length;
 		for(var i =0; i <len ; i++){
-			if(typeof resource === 'object'){
-				_self.loadResource(resource[i]);
-			}else{
-				if(type){
-					_load(resource[i],type);
-				}else{
-					_load(resource[i],_$base.endsWith(resource,'.js')?'js':'css');
-				}
-			}
+			_loadProxy(resources[i]);
 		}
-	}else if(typeof resource === 'object'){
-		for (var key in resource) {
-			_self.loadResource(resource[key], key);
-		}
-	}else if(typeof resource === 'string'){
-		_load(resource,_self.endsWith(resource,'.js')?'js':'css');
+	}else{
+		_loadProxy(resources);
 	}
 }
 

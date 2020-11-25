@@ -57,7 +57,7 @@
 </div>
 
 <script>
-
+VARSQL.loadResource(['fileupload']);
 VarsqlAPP.vueServiceBean({
 	el: '#<varsql:namespace/>'
 	,data: {

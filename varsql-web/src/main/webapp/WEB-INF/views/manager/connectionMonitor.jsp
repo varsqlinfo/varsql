@@ -7,7 +7,7 @@ $(document).ready(function (){
 
 var sqlLogStat ={
 	init:function (){
-		VARSQL.loadResource([VARSQL.staticResource.get('juiChart'),VARSQL.staticResource.get('datepicker') ]);
+		VARSQL.loadResource(['juiChart','datepicker']);
 		var _self = this;
 		_self.dblist();
 		_self.initEvt();
