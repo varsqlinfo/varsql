@@ -38,23 +38,20 @@
 		
 		<div class="process-step" :class="step==2?'active':''">
 			<div class="col-xs-12">
-				<form id="<varsql:namespace/>fileImportForm" name="<varsql:namespace/>fileImportForm" class="form-horizontal bv-form">
-					<div class="field-group">
-						<label class="col-xs-3"><spring:message code="file_name" /></label>
-						<div class="col-xs-9 padding0">
-							<input type="file" class="form-control text required input-sm" name="file">
-						</div>
-					</div>
-				</form>
-			</div>
-			<div class="col-xs-12">
-				<button type="button" class="btn-md" @click="upload()"><spring:message code="upload" /></button>
+				<file-upload id="testFileUpload" :options="fileUploadOpt" :params.sync="uploadParam" :callback="callback"></file-upload>
 			</div>
 		</div>
 		
 		<step-button :step.sync="step" :end-step="endStep" ref="stepButton"></step-button>
 	</div>
 </div>
+
+<style>
+.file-upload-area .file-row.dz-success .start,
+.file-upload-area .file-row.dz-success .cancel {
+	display: none;
+}
+</style>
 
 <script>
 VARSQL.loadResource(['fileupload']);
@@ -64,9 +61,31 @@ VarsqlAPP.vueServiceBean({
 		step : 1
 		,importType : ''
 		,endStep : 3
+		,fileUploadOpt :{
+			url :VARSQL.url(VARSQL.uri.database, '/file/import')
+		}
+		,uploadParam : {}
+		,callback : {}
 	}
 	,mounted : function (){
+		this.uploadParam = {
+			div :'import'
+			,importType : this.importType
+		};
 		
+		this.callback = {
+			success : function (file, resp){
+				console.log(file, resp);
+			}
+			,successmultiple : function (file, resp){
+				console.log(file, resp);
+			}
+		}
+	}
+	,watch :{
+		importType : function (){
+			this.uploadParam['importType'] = this.importType;
+		}
 	}
 	,methods:{
 		init : function (){

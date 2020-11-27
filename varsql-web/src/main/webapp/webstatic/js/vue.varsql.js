@@ -214,14 +214,137 @@ Vue.component('step-button', {
 			}
 			
 			var result = callback.call(this.$parent,step); 
-			
 			if(result===false){
 				return ; 
 			};
-			
 			this.step = step; 
-			
 			this.$emit('update:step', step);
+		}
+	}
+})
+
+// file upload component
+Vue.component('file-upload', {
+	
+	template :
+	'<div :id="id">'
+	+' <div>'
+	+'  <span class="btn btn-success select-file-button">'
+	+'		<i class="glyphicon glyphicon-plus"></i>'
+	+'		<span>Add files...</span>'
+	+'	</span>'
+	+'  <span @click="uploadFile()" class="btn btn-success upload-file-button">'
+	+'		<i class="glyphicon glyphicon-plus"></i>'
+	+'		<span>Upload file</span>'
+	+'	</span>'
+	+'  <span @click="removeFile()" class="btn btn-success cancel-file-button">'
+	+'		<i class="glyphicon glyphicon-plus"></i>'
+	+'		<span>Cancel upload</span>'
+	+'	</span>'
+	+' </div>'
+	+'<div :id="id+\'_previews\'" class="file-upload-area">'
+	+'</div>'
+	
+	//template: portalDefaultTemplate.stepTemplate
+	, props: {
+		id: {
+			type: String,
+			required: true,
+			default: "fileUploadEle"
+		}
+		,options : {
+			type: Object
+			, default :{}
+		}
+		,callback : {
+			type: Object
+			, default :{
+				success : function (){}
+				,successmultiple : function (){}
+			}
+		}
+		,params : {
+			type: Object
+			, default :{}
+		}
+	}
+	,data : function (){
+
+		var strHtm = [];
+		strHtm.push('<div class="file-row">');
+		strHtm.push('				<div>');
+		strHtm.push('					<div>');
+		strHtm.push('						<span class="file-name" data-dz-name></span> <span class="file-size" data-dz-size></span>');
+		strHtm.push('						');
+		strHtm.push('						<button data-dz-remove class="btn btn-warning cancel">');
+		strHtm.push('							<i class="glyphicon glyphicon-ban-circle"></i>');
+		strHtm.push('							<span>Cancel</span>');
+		strHtm.push('						</button>');
+		strHtm.push('					</div>');
+		strHtm.push('					<div><strong class="error text-danger" data-dz-errormessage></strong></div>');
+		strHtm.push('					<div>');
+		strHtm.push('						<div class="progress progress-striped active" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">');
+		strHtm.push('							<div class="progress-bar progress-bar-success" style="width:0%;" data-dz-uploadprogress></div>');
+		strHtm.push('						</div>');
+		strHtm.push('					</div>');
+		strHtm.push('				</div>	');
+		strHtm.push('			</div>');
+							
+
+		return {
+			previewTemplate : strHtm.join('')
+		}
+	}
+	,mounted : function() {
+		var $$csrf_token = $("meta[name='_csrf']").attr("content") ||'';
+		var $$csrf_header = $("meta[name='_csrf_header']").attr("content") ||'';
+
+		var headers = {};
+		headers[$$csrf_header] = $$csrf_token;
+
+		var _this = this; 
+		var dropzone = new Dropzone(
+			this.$el,
+			VARSQL.util.objectMerge({ 
+				url: "http://www.varsql.com", // upload url
+				thumbnailWidth: 50,
+				thumbnailHeight: 50,
+				parallelUploads: 20,
+				maxFilesize: 10,
+				autoQueue: false,
+				previewTemplate :  this.previewTemplate,
+				previewsContainer: "#"+this.id+"_previews", 
+				headers : headers,
+				clickable: ".select-file-button" // select file selector
+			}, _this.options)
+		);
+
+		dropzone.on('success', function(file, resp){
+			if(VARSQL.reqCheck(resp)){
+				_this.callback.success (file,resp);
+			}
+		});
+
+		dropzone.on('successmultiple', function(file, resp){
+			if(VARSQL.reqCheck(resp)){
+				_this.callback.successmultiple (file,resp);
+			}
+		});
+
+		_this.dropzone = dropzone;
+	}
+	,methods: {
+		uploadFile : function (){
+			var _this = this; 
+
+			this.dropzone.options.params = function (){
+				return _this.params;
+			};
+			
+			this.dropzone.enqueueFiles(this.dropzone.getFilesWithStatus(Dropzone.ADDED));
+		}
+		,removeFile : function (){
+			this.dropzone.removeAllFiles(true);
 		}
 	}
 })

@@ -295,6 +295,7 @@ var $$csrf_param = $("meta[name='_csrf_parameter']").attr("content") ||'';
 
 
 function fnReqCheck(data ,opts){
+	opts = opts ||{};
 	var resultCode = data.resultCode;
 
 	if(opts.disableResultCheck !== true){
@@ -329,6 +330,8 @@ function fnReqCheck(data ,opts){
 
 	return true;
 }
+_$base.reqCheck = fnReqCheck; 
+
 /**
  * ajax 요청
  */
