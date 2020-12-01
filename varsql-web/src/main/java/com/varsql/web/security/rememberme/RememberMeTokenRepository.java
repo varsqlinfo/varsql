@@ -1,4 +1,4 @@
-package com.varsql.web.security;
+package com.varsql.web.security.rememberme;
 
 import java.util.Date;
 

@@ -18,6 +18,7 @@ import org.springframework.security.web.DefaultRedirectStrategy;
 import org.springframework.security.web.RedirectStrategy;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
 import org.springframework.security.web.authentication.SimpleUrlAuthenticationSuccessHandler;
+import org.springframework.security.web.authentication.rememberme.PersistentRememberMeToken;
 import org.springframework.security.web.savedrequest.RequestCache;
 import org.springframework.security.web.savedrequest.SavedRequest;
 import org.springframework.stereotype.Component;
@@ -27,8 +28,10 @@ import com.varsql.core.auth.User;
 import com.varsql.core.common.constants.LocaleConstants;
 import com.varsql.core.common.util.CommUtil;
 import com.varsql.core.common.util.SecurityUtil;
+import com.varsql.web.security.rememberme.RememberMeHttpServletRequestWapper;
 import com.varsql.web.util.DatabaseUtils;
 import com.varsql.web.util.VarsqlUtils;
+import com.vartech.common.utils.HttpUtils;
 
 /**
  *
@@ -69,7 +72,7 @@ public class VarsqlAuthenticationSuccessHandler extends SimpleUrlAuthenticationS
 			return;
 		}
 
-		authDao.addLog(userInfo , "login", CommUtil.getClientPcInfo(request));
+		authDao.addLog(userInfo , userInfo.isLoginRememberMe()?"auto" :"login", CommUtil.getClientPcInfo(request));
 
 		if(userInfo.isLoginRememberMe()) {
 			try {
@@ -82,8 +85,20 @@ public class VarsqlAuthenticationSuccessHandler extends SimpleUrlAuthenticationS
 			String queryStr = request.getQueryString();
 			//String reqUrl = request.getRequestURI().replaceFirst(request.getContextPath(), "") +(StringUtil.isBlank(queryStr)?"":"?"+queryStr);
 			String reqUrl = request.getRequestURI().replaceFirst(request.getContextPath(), "");
-			logger.debug("remember me request uri : {}, query string :{}" , reqUrl , queryStr);
-		    request.getRequestDispatcher(reqUrl).forward(request, response);
+			
+			logger.debug("remember me forward request uri : {}, query string :{}" , reqUrl , queryStr);
+			request.getRequestDispatcher(reqUrl).forward(new RememberMeHttpServletRequestWapper(request, response), response);
+			
+			/*
+			if(VarsqlUtils.isAjaxRequest(request)) {
+				logger.debug("remember me forward request uri : {}, query string :{}" , reqUrl , queryStr);
+				request.getRequestDispatcher(reqUrl).forward(request, response);
+			}else {
+				logger.debug("remember me sendRedirect request uri : {}, query string :{}" , reqUrl , queryStr);
+				redirectStrategy.sendRedirect(request, response, reqUrl);
+			}
+			*/
+			
 		    return ;
 		}else {
 

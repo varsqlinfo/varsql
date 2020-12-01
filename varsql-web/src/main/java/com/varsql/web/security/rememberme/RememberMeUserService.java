@@ -1,10 +1,12 @@
-package com.varsql.web.security;
+package com.varsql.web.security.rememberme;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
 import com.varsql.core.auth.User;
+import com.varsql.web.security.AuthDAO;
+import com.varsql.web.security.UserService;
 
 
 /**

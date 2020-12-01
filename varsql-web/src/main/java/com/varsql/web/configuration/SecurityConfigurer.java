@@ -22,8 +22,7 @@ import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 import com.varsql.core.auth.AuthorityType;
 import com.varsql.core.configuration.VarsqlWebConfig;
 import com.varsql.web.constants.ResourceConfigConstants;
-import com.varsql.web.security.RememberMeTokenRepository;
-import com.varsql.web.security.RememberMeUserService;
+import com.varsql.web.constants.SecurityConstants;
 import com.varsql.web.security.UserService;
 import com.varsql.web.security.VarsqlAccessDeniedHandler;
 import com.varsql.web.security.VarsqlAuthenticationFailHandler;
@@ -31,6 +30,8 @@ import com.varsql.web.security.VarsqlAuthenticationLogoutHandler;
 import com.varsql.web.security.VarsqlAuthenticationLogoutSuccessHandler;
 import com.varsql.web.security.VarsqlAuthenticationProvider;
 import com.varsql.web.security.VarsqlAuthenticationSuccessHandler;
+import com.varsql.web.security.rememberme.RememberMeTokenRepository;
+import com.varsql.web.security.rememberme.RememberMeUserService;
 
 /**
  * -----------------------------------------------------------------------------
@@ -48,9 +49,6 @@ import com.varsql.web.security.VarsqlAuthenticationSuccessHandler;
 @EnableWebSecurity
 public class SecurityConfigurer extends WebSecurityConfigurerAdapter {
 	
-	final static private String REMEMBERME_KEY = "varsqlRememberKey";
-	final static private String REMEMBERME_PARAMETER = "varsqlRememberMe";
-	final static private String REMEMBERME_COOKIENAME = "varsql-remember-me-ck";
 
 	@Autowired
 	private RestAuthenticationEntryPoint restAuthenticationEntryPoint;
@@ -147,7 +145,7 @@ public class SecurityConfigurer extends WebSecurityConfigurerAdapter {
 	        .addLogoutHandler(varsqlAuthenticationLogoutHandler)
 	        .logoutSuccessHandler(varsqlAuthenticationLogoutSuccessHandler)
 	        .invalidateHttpSession(true)
-	        .deleteCookies("JSESSIONID" ,  REMEMBERME_COOKIENAME).permitAll()
+	        .deleteCookies("JSESSIONID",  SecurityConstants.REMEMBERME_COOKIENAME).permitAll()
 	        .logoutRequestMatcher(new AntPathRequestMatcher("/logout"))
 
 		.and()
@@ -190,9 +188,9 @@ public class SecurityConfigurer extends WebSecurityConfigurerAdapter {
 
     private void configureRememberMe(HttpSecurity http) throws Exception {
         http.rememberMe()
-               .key(REMEMBERME_KEY)
-               .rememberMeParameter(REMEMBERME_PARAMETER)
-               .rememberMeCookieName(REMEMBERME_COOKIENAME)
+               .key(SecurityConstants.REMEMBERME_KEY)
+               .rememberMeParameter(SecurityConstants.REMEMBERME_PARAMETER)
+               .rememberMeCookieName(SecurityConstants.REMEMBERME_COOKIENAME)
                .tokenValiditySeconds(60 * 60 * 24 * 7)
                .authenticationSuccessHandler(varsqlAuthenticationSuccessHandler)
                .alwaysRemember(false)
