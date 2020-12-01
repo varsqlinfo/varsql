@@ -37,7 +37,9 @@ public class VarsqlBasicAuthenticationEntryPoint extends BasicAuthenticationEntr
 			throws IOException {
 		
 		logger.warn("VarsqlBasicAuthenticationEntryPoint url : {}, parameter : {} ",request.getRequestURL(), HttpUtils.getServletRequestParam(request));
-		logger.warn("VarsqlBasicAuthenticationEntryPoint cookie values : {} " , HttpUtils.getAllCookieString(request));
+		logger.warn("cookie values : {} " , HttpUtils.getAllCookieString(request));
+		logger.warn("request header : {} " , HttpUtils.getAllReqHeaderString(request));
+		logger.warn("response header : {} " , HttpUtils.getAllResHeaderString(response));
 		logger.warn("varsqlBasicAuthenticationEntryPoint commence : {}", authEx.getMessage(), authEx);
 		response.addHeader("WWW-Authenticate", "Basic realm=" + getRealmName());
 		response.setStatus(HttpServletResponse.SC_FORBIDDEN);
