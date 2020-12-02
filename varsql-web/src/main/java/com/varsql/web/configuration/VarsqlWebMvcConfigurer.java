@@ -90,7 +90,7 @@ public class VarsqlWebMvcConfigurer extends VarsqlWebConfigurer {
     public ReloadableResourceBundleMessageSource reloadableResourceBundleMessageSource() {
     	ReloadableResourceBundleMessageSource messageSource = new ReloadableResourceBundleMessageSource();
         messageSource.setBasenames("classpath:nl/messages", "classpath:nl/label/label");
-        messageSource.setDefaultEncoding("UTF-8");
+        messageSource.setDefaultEncoding(VarsqlConstants.CHAR_SET);
 
         messageSource.setCacheMillis(180);
         messageSource.setFallbackToSystemLocale(false);

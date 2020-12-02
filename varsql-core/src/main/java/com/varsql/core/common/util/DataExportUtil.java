@@ -98,7 +98,7 @@ public class DataExportUtil {
 		Map<String,String> columnKeyLabel = getKeyMap(columnInfos);
 		JsonParser parser = null;
 		try (BufferedWriter out = new BufferedWriter(new OutputStreamWriter (output, VarsqlConstants.CHAR_SET));) {
-			XStream magicApi = new XStream(new DomDriver("UTF-8", new XmlFriendlyNameCoder("-_", "_")));
+			XStream magicApi = new XStream(new DomDriver(VarsqlConstants.CHAR_SET, new XmlFriendlyNameCoder("-_", "_")));
 			magicApi.alias(rowName, Map.class);
 			magicApi.registerConverter(new MapEntryConverter());
 

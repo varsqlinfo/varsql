@@ -16,6 +16,7 @@ import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.security.web.csrf.CsrfException;
 import org.springframework.stereotype.Component;
 
+import com.varsql.core.common.constants.VarsqlConstants;
 import com.varsql.core.common.util.RequestUtil;
 import com.varsql.core.common.util.SecurityUtil;
 import com.vartech.common.app.beans.ResponseResult;
@@ -46,7 +47,7 @@ public class VarsqlAccessDeniedHandler implements AccessDeniedHandler {
 
 		if(RequestUtil.isAjaxRequest(request)){
 
-			response.setContentType("application/json;charset=UTF-8");
+			response.setContentType(VarsqlConstants.JSON_CONTENT_TYPE);
 			response.setStatus(HttpStatus.OK.value());
 
 			ResponseResult result = new ResponseResult();

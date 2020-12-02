@@ -3,6 +3,7 @@ package com.varsql.core.common.util;
 import java.io.UnsupportedEncodingException;
 import java.util.UUID;
 
+import com.varsql.core.common.constants.VarsqlConstants;
 import com.varsql.core.configuration.Configuration;
 import com.varsql.core.exception.VarsqlRuntimeException;
 import com.vartech.common.constants.ResultConst;
@@ -46,7 +47,7 @@ public final class UUIDUtil {
 	public static String nameUUIDFromBytes(String source){
 
 		try {
-			byte[] bytes = source.getBytes("UTF-8");
+			byte[] bytes = source.getBytes(VarsqlConstants.CHAR_SET);
 			return UUID.nameUUIDFromBytes(bytes).toString().replaceAll("-", "");
 		}catch(UnsupportedEncodingException e) {
 			throw new VarsqlRuntimeException(ResultConst.CODE.ERROR.toInt() ,"error.msg"," UUIDUtil error : "+ e.getMessage(), e);
@@ -68,7 +69,7 @@ public final class UUIDUtil {
 			return vconnid;
 		}
 		try {
-			return UUID.nameUUIDFromBytes((viewid+vconnid).getBytes("UTF-8")).toString().replaceAll("-", "");
+			return UUID.nameUUIDFromBytes((viewid+vconnid).getBytes(VarsqlConstants.CHAR_SET)).toString().replaceAll("-", "");
 		}catch(UnsupportedEncodingException e) {
 			throw new VarsqlRuntimeException(ResultConst.CODE.ERROR.toInt() ,"error.msg"," UUIDUtil vconnidUUID error : "+ e.getMessage(), e);
 		}

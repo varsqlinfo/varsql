@@ -15,6 +15,7 @@ import com.github.jknack.handlebars.Handlebars;
 import com.github.jknack.handlebars.Helper;
 import com.github.jknack.handlebars.Options;
 import com.github.jknack.handlebars.Template;
+import com.varsql.core.common.constants.VarsqlConstants;
 import com.varsql.core.common.util.ResourceUtils;
 import com.varsql.core.exception.VarsqlRuntimeException;
 import com.vartech.common.utils.StringUtils;
@@ -72,7 +73,7 @@ public class DDLTemplateFactory {
 
 
 			String xml = ResourceUtils.getResourceString(resource);
-			JsonNode rootNode = VartechUtils.xmlToJsonNode(xml);
+			JsonNode rootNode = VartechUtils.xmlToJsonNode(xml, VarsqlConstants.CHAR_SET);
 
 			Iterator<String> elements= rootNode.fieldNames();
 
