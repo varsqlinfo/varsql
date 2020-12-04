@@ -311,7 +311,7 @@ function fnReqCheck(data ,opts){
 			return false;
 		}else if(resultCode == 412){ // 유효하지않은 요청입니다.
 			if(confirm(_$base.messageFormat('error.0002'))){
-				(top || window).location.href=VARSQL.contextPath;
+				(top || window).location.href=(top || window).location.href;
 			}
 			return false;
 		}else if(resultCode == 500){	// error
