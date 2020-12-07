@@ -115,9 +115,7 @@ public class AdminDbMgmtController extends AbstractController{
 	public @ResponseBody ResponseResult dbConnectionCheck(@Valid DBConnectionRequestDTO vtConnection, BindingResult result,HttpServletRequest req) throws Exception {
 		ResponseResult resultObject = new ResponseResult();
 		if(result.hasErrors()){
-			resultObject.setResultCode(ResultConst.CODE.ERROR.toInt());
-			resultObject.setMessageCode(ResultConst.ERROR_MESSAGE.VALID.toString());
-			resultObject.setMessage(VarsqlUtils.getErrorCodeMessage(result));
+			resultObject = VarsqlUtils.getResponseResultValidItem(resultObject, result);
 		}else{
 			resultObject = adminServiceImpl.connectionCheck(vtConnection);
 		}
@@ -133,6 +131,11 @@ public class AdminDbMgmtController extends AbstractController{
 	@RequestMapping(value = "/dbConnectionReset", method = RequestMethod.POST)
 	public @ResponseBody ResponseResult dbConnectionReset(@RequestParam(value = "vconnid" , required = true)  String vconnid) throws Exception {
 		return adminServiceImpl.dbConnectionReset(vconnid);
+	}
+	
+	@RequestMapping(value = "/dbConnectionCopy", method = RequestMethod.POST)
+	public @ResponseBody ResponseResult dbConnectionCopy(@RequestParam(value = "vconnid" , required = true)  String vconnid) throws Exception {
+		return adminServiceImpl.dbConnectionCopy(vconnid);
 	}
 
 	/**
@@ -159,9 +162,7 @@ public class AdminDbMgmtController extends AbstractController{
 	public @ResponseBody ResponseResult dbSave(@Valid DBConnectionRequestDTO vtConnection, BindingResult result,HttpServletRequest req) throws Exception {
 		ResponseResult resultObject = new ResponseResult();
 		if(result.hasErrors()){
-			resultObject.setResultCode(ResultConst.CODE.DATA_NOT_VALID.toInt());
-			resultObject.setMessageCode(ResultConst.ERROR_MESSAGE.VALID.toString());
-			resultObject.setMessage(VarsqlUtils.getErrorCodeMessage(result));
+			resultObject = VarsqlUtils.getResponseResultValidItem(resultObject, result);
 		}else{
 			resultObject = adminServiceImpl.saveVtconnectionInfo(vtConnection);
 		}

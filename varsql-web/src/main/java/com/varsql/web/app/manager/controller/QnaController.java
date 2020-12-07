@@ -18,9 +18,9 @@ import com.varsql.web.app.manager.service.QnaServiceImpl;
 import com.varsql.web.common.controller.AbstractController;
 import com.varsql.web.constants.VarsqlParamConstants;
 import com.varsql.web.dto.user.QnARequesetDTO;
+import com.varsql.web.util.VarsqlUtils;
 import com.vartech.common.app.beans.ResponseResult;
 import com.vartech.common.app.beans.SearchParameter;
-import com.vartech.common.constants.ResultConst;
 import com.vartech.common.utils.HttpUtils;
 
 
@@ -84,9 +84,7 @@ public class QnaController extends AbstractController {
 			for(ObjectError errorVal : result.getAllErrors()){
 				logger.info("###  QnaController qna qnaUpdate {}",errorVal.toString());
 			}
-			resultObject.setResultCode(ResultConst.CODE.DATA_NOT_VALID.toInt());
-			resultObject.setMessageCode(ResultConst.ERROR_MESSAGE.VALID.toString());
-			resultObject.setItemList(result.getAllErrors());
+			resultObject = VarsqlUtils.getResponseResultValidItem(resultObject, result);
 		}else{
 			resultObject = qnaServiceImpl.updateQnaAnswerContent(qnaInfo);
 		}

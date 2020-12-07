@@ -20,6 +20,7 @@ import com.varsql.web.app.user.service.JoinServiceImpl;
 import com.varsql.web.common.controller.AbstractController;
 import com.varsql.web.constants.VIEW_PAGE;
 import com.varsql.web.dto.user.UserReqeustDTO;
+import com.varsql.web.util.VarsqlUtils;
 import com.vartech.common.app.beans.ResponseResult;
 import com.vartech.common.constants.ResultConst;
 import com.vartech.common.crypto.EncryptDecryptException;
@@ -62,9 +63,7 @@ public class JoinController extends AbstractController {
 			for(ObjectError errorVal :result.getAllErrors()){
 				logger.warn("###  saveVirtualPortal validation check {}",errorVal.toString());
 			}
-			resultObject.setResultCode(ResultConst.CODE.DATA_NOT_VALID.toInt());
-			resultObject.setMessageCode(ResultConst.ERROR_MESSAGE.VALID.toString());
-			resultObject.setItemList(result.getAllErrors());
+			return VarsqlUtils.getResponseResultValidItem(resultObject, result);
 		}
 
 		Long idCheck = joinServiceImpl.idCheck(joinForm.getUid()).getItem();

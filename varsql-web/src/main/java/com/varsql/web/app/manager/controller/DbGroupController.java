@@ -17,9 +17,9 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import com.varsql.web.app.manager.service.DbGroupServiceImpl;
 import com.varsql.web.common.controller.AbstractController;
 import com.varsql.web.dto.db.DBGroupRequestDTO;
+import com.varsql.web.util.VarsqlUtils;
 import com.vartech.common.app.beans.ResponseResult;
 import com.vartech.common.app.beans.SearchParameter;
-import com.vartech.common.constants.ResultConst;
 import com.vartech.common.utils.HttpUtils;
 
 /**
@@ -81,9 +81,7 @@ public class DbGroupController extends AbstractController {
 			for(ObjectError errorVal :result.getAllErrors()){
 				logger.warn("###  DbGroupController save check {}",errorVal.toString());
 			}
-			resultObject.setResultCode(ResultConst.CODE.DATA_NOT_VALID.toInt());
-			resultObject.setMessageCode(ResultConst.ERROR_MESSAGE.VALID.toString());
-			resultObject.setItemList(result.getAllErrors());
+			resultObject = VarsqlUtils.getResponseResultValidItem(resultObject, result);
 		}else{
 			resultObject = dbGroupServiceImpl.saveDbGroupInfo(dbGroupInfo);
 		}

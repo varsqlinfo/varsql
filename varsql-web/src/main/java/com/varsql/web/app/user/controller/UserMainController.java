@@ -30,9 +30,9 @@ import com.varsql.web.common.controller.AbstractController;
 import com.varsql.web.constants.VIEW_PAGE;
 import com.varsql.web.dto.user.NoteRequestDTO;
 import com.varsql.web.util.DatabaseUtils;
+import com.varsql.web.util.VarsqlUtils;
 import com.vartech.common.app.beans.ResponseResult;
 import com.vartech.common.app.beans.SearchParameter;
-import com.vartech.common.constants.ResultConst;
 import com.vartech.common.utils.HttpUtils;
 import com.vartech.common.utils.VartechUtils;
 
@@ -115,9 +115,7 @@ public class UserMainController extends AbstractController{
 			for(ObjectError errorVal :result.getAllErrors()){
 				logger.warn("###  UserMainController sendNote check {}",errorVal.toString());
 			}
-			resultObject.setResultCode(ResultConst.CODE.DATA_NOT_VALID.toInt());
-			resultObject.setMessageCode(ResultConst.ERROR_MESSAGE.VALID.toString());
-			resultObject.setItemList(result.getAllErrors());
+			resultObject = VarsqlUtils.getResponseResultValidItem(resultObject, result);
 		}else{
 
 			String requestURI = req.getRequestURI();

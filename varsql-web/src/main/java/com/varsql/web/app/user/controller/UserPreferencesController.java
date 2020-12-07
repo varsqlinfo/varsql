@@ -28,9 +28,9 @@ import com.varsql.web.dto.user.QnARequesetDTO;
 import com.varsql.web.dto.user.UserModReqeustDTO;
 import com.varsql.web.util.DatabaseUtils;
 import com.varsql.web.util.ValidateUtils;
+import com.varsql.web.util.VarsqlUtils;
 import com.vartech.common.app.beans.ResponseResult;
 import com.vartech.common.app.beans.SearchParameter;
-import com.vartech.common.constants.ResultConst;
 import com.vartech.common.utils.HttpUtils;
 
 /**
@@ -106,9 +106,7 @@ public class UserPreferencesController extends AbstractController{
 			for(ObjectError errorVal :result.getAllErrors()){
 				logger.warn("###  UserMainController userInfoSave check {}",errorVal.toString());
 			}
-			resultObject.setResultCode(ResultConst.CODE.DATA_NOT_VALID.toInt());
-			resultObject.setMessageCode(ResultConst.ERROR_MESSAGE.VALID.toString());
-			resultObject.setItemList(result.getAllErrors());
+			resultObject = VarsqlUtils.getResponseResultValidItem(resultObject, result);
 		}else{
 			resultObject.setItemOne(userPreferencesServiceImpl.updateUserInfo(userForm,req,res));
 		}
@@ -157,9 +155,7 @@ public class UserPreferencesController extends AbstractController{
 			for(ObjectError errorVal :result.getAllErrors()){
 				logger.warn("###  UserMainController passwordSave check {}",errorVal.toString());
 			}
-			resultObject.setResultCode(ResultConst.CODE.DATA_NOT_VALID.toInt());
-			resultObject.setMessageCode(ResultConst.ERROR_MESSAGE.VALID.toString());
-			resultObject.setItemList(result.getAllErrors());
+			resultObject = VarsqlUtils.getResponseResultValidItem(resultObject, result);
 		}else{
 			passwordForm.setViewid(SecurityUtil.userViewId(req));
 			resultObject = userPreferencesServiceImpl.updatePasswordInfo(passwordForm);
@@ -289,9 +285,7 @@ public class UserPreferencesController extends AbstractController{
 			for(ObjectError errorVal : result.getAllErrors()){
 				logger.warn("###  GuestController qna check {}",errorVal.toString());
 			}
-			resultObject.setResultCode(ResultConst.CODE.DATA_NOT_VALID.toInt());
-			resultObject.setMessageCode(ResultConst.ERROR_MESSAGE.VALID.toString());
-			resultObject.setItemList(result.getAllErrors());
+			resultObject = VarsqlUtils.getResponseResultValidItem(resultObject, result);
 		}else{
 
 			if(ValidateUtils.isEmpty(qnaInfo.getQnaid())) {
@@ -342,9 +336,7 @@ public class UserPreferencesController extends AbstractController{
 			for(ObjectError errorVal : result.getAllErrors()){
 				logger.warn("###  GuestController qna check {}",errorVal.toString());
 			}
-			resultObject.setResultCode(ResultConst.CODE.DATA_NOT_VALID.toInt());
-			resultObject.setMessageCode(ResultConst.ERROR_MESSAGE.VALID.toString());
-			resultObject.setItemList(result.getAllErrors());
+			resultObject = VarsqlUtils.getResponseResultValidItem(resultObject, result);
 		}else{
 			resultObject = userPreferencesServiceImpl.saveQnaInfo(qnaInfo, false);
 		}

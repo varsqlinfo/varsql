@@ -422,12 +422,19 @@ _$base.req ={
 	,validationCheck : function (resData){
 		if(resData.messageCode=='valid'){
 			var items = resData.items;
-			var objLen = items.length;
-			if(objLen >0){
-				var item = items[0];
-				alert(item.field + "\n"+ item.defaultMessage)
+			
+			if(isArray(items)){
+				var objLen = items.length;
+				if(objLen >0){
+					var item = items[0];
+					alert(item.field + "\n"+ item.defaultMessage)
+					return false;
+				}
+			}else{
+				alert(resData.message);
 				return false;
 			}
+			
 		}
 		return true;
 	}

@@ -53,10 +53,10 @@ public final class AuthDAO {
 	private final Logger logger = LoggerFactory.getLogger(AuthDAO.class);
 
 	@Autowired
-	private UserRepository userRepository;// = (UserRepository)BeanUtils.getBean("userRepository");
+	private UserRepository userRepository;
 
 	@Autowired
-	private UserLogHistRepository userLogHistRepository;// = (UserLogHistRepository)BeanUtils.getBean("userLogHistRepository");
+	private UserLogHistRepository userLogHistRepository;
 
 	@Autowired
 	@Qualifier(ResourceConfigConstants.APP_PASSWORD_ENCODER)

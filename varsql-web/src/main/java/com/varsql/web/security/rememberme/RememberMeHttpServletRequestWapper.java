@@ -10,6 +10,7 @@ import javax.servlet.http.HttpServletRequestWrapper;
 import javax.servlet.http.HttpServletResponse;
 
 import com.varsql.web.constants.SecurityConstants;
+import com.vartech.common.utils.StringUtils;
 
 public class RememberMeHttpServletRequestWapper extends HttpServletRequestWrapper {
 	
@@ -25,7 +26,11 @@ public class RememberMeHttpServletRequestWapper extends HttpServletRequestWrappe
 		
 		for (String cookie : cookies) {
 			if(cookie.startsWith(SecurityConstants.REMEMBERME_COOKIENAME)) {
-				rememberMeCookieValue = getRememberCookieValue(cookie);
+				String val = getRememberCookieValue(cookie); 
+				
+				if(!StringUtils.isBlank(val)) {
+					rememberMeCookieValue = val;
+				}
 			}
 		}
 	}

@@ -20,9 +20,7 @@ import org.springframework.beans.BeanWrapper;
 import org.springframework.beans.BeanWrapperImpl;
 import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.domain.Page;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,7 +29,6 @@ import com.varsql.core.common.util.VarsqlJdbcUtil;
 import com.varsql.core.configuration.prop.ValidationProperty;
 import com.varsql.core.connection.ConnectionFactory;
 import com.varsql.core.crypto.DBPasswordCryptionFactory;
-import com.varsql.core.exception.ConnectionFactoryException;
 import com.varsql.core.sql.util.SqlUtils;
 import com.varsql.web.common.service.AbstractService;
 import com.varsql.web.constants.ResourceConfigConstants;
@@ -47,7 +44,7 @@ import com.varsql.web.repository.db.DBTypeDriverEntityRepository;
 import com.varsql.web.repository.db.DBTypeEntityRepository;
 import com.varsql.web.repository.spec.DBConnectionSpec;
 import com.varsql.web.security.UserService;
-import com.varsql.web.security.repository.UserRepository;
+import com.varsql.web.util.VarsqlBeanUtils;
 import com.varsql.web.util.VarsqlUtils;
 import com.vartech.common.app.beans.ResponseResult;
 import com.vartech.common.app.beans.SearchParameter;
@@ -344,7 +341,7 @@ public class AdminServiceImpl extends AbstractService{
 	 * @param vconnid
 	 * @return
 	 */
-	public ResponseResult connectionClose(@Valid String vconnid) {
+	public ResponseResult connectionClose(String vconnid) {
 		ResponseResult resultObject = new ResponseResult();
 		try {
 			ConnectionFactory.getInstance().poolShutdown(vconnid);
@@ -400,6 +397,27 @@ public class AdminServiceImpl extends AbstractService{
 			resultObject.setItemOne("password decrypt error");
 		}
 		return resultObject;
+	}
+	
+	/**
+	 * @method  : dbConnectionCopy
+	 * @desc : view connection info copy
+	 * @author   : ytkim
+	 * @date   : 2020. 7. 4.
+	 * @param vconnid
+	 * @return ResponseResult
+	 */
+	public ResponseResult dbConnectionCopy(String vconnid) {
+		DBConnectionEntity dbInfo = dbConnectionModelRepository.findOne(DBConnectionSpec.detailInfo(vconnid)).orElseThrow(NullPointerException::new);
+		
+		DBConnectionEntity copyEntity = VarsqlBeanUtils.copyEntity(dbInfo);
+		
+		copyEntity.setVconnid(null);
+		copyEntity.setVname(copyEntity.getVname()+"-copy");
+		
+		dbConnectionModelRepository.save(copyEntity);
+		
+		return VarsqlUtils.getResponseResultItemOne(copyEntity.getVconnid());
 	}
 
 }

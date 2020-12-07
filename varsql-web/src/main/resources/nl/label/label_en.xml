@@ -141,6 +141,7 @@
 <!-- button message -->
 <entry key="btn.search">Search</entry>
 <entry key="btn.compare">Compare</entry>
+<entry key="btn.copy">Copy</entry>
 <entry key="btn.save">Save</entry>
 <entry key="btn.delete">Delete</entry>
 <entry key="btn.add">Add</entry>
