@@ -166,6 +166,7 @@ var $userMain = {
 
 		$('.iframe_'+sconid).on('load',function(){
 			$('#wrapper_'+sconid+'> .connection_select_msg_wrapper').remove();
+			$('#varsql_page_load_msg_wrapper').hide();
 		});
 
 		_self.dbShowHide(sconid);
@@ -284,3 +285,14 @@ window.userMain = {
 	</tbody>
 </table>
 </script>
+
+<table id="varsql_page_load_msg_wrapper" class="wh100-absolute page-reload-msg">
+	<tbody>
+		<tr>
+			<td style="text-align: center; font-size: 3em;">
+				<img src="${pageContext.request.contextPath}/webstatic/css/images/loading.gif">
+				<div>페이지를 로드중입니다.</div>
+			</td>
+		</tr>
+	</tbody>
+</table>

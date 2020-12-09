@@ -170,6 +170,21 @@ function isUndefined(obj){
 };
 _$base.isUndefined = isUndefined;
 
+/**
+ * empty  check
+ */
+function isEmpty( obj ) {
+    return (isUndefined(obj) || obj == null);
+}
+_$base.isEmpty = isEmpty;
+
+/**
+ * blank  check undefined  ||  null || ''
+ */
+function isBlank(obj){
+	return  isEmpty( obj ) || (isString(obj)  && _$base.str.trim(obj) == '')  ;
+};
+_$base.isBlank = isBlank;
 
 /**
  * array contain
@@ -820,15 +835,19 @@ _$base.unload =function (mode){
 				e.preventDefault()
                 e.stopPropagation()
 				
-				$('#varsql_page_load_msg_wrapper').show();
+				
 				
 				if(mode=='top'){
 					if(window.userMain) {
+						$('#varsql_page_load_msg_wrapper').show();
 						window.userMain.pageRefresh();
 						return false; 
 					}
 				}
 				
+				if(top != window) {
+					top.$('#varsql_page_load_msg_wrapper').show();
+				}
 				location.reload();
 	        }
 	    }

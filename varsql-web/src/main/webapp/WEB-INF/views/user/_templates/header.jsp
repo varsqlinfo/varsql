@@ -78,18 +78,18 @@
 		    	</div>
 		    </div>
 		    <div class="col-xs-7 h100">
-		        <div style="height: 50%;">
+		        <div style="height: 50%;" :style="tabInfo=='old'?'height:100%':'height:50%'">
 		        	<div style="padding: 0px 0px 5px;">
 			        	<div style="width: calc(50% - 5px);display: inline-block;"><spring:message code="label.send.user" text="보낸사람"/> : {{detailItem.regInfo.uname}} </div>
 			        </div>
 		        	<textarea style="height: calc(100% - 21px);" :value="detailItem.noteCont" disabled="disabled"></textarea>
 		        </div>
-		        <div style="height:50%;">
+		        <div style="height:50%;" v-if="tabInfo != 'old'">
 		        	<div style="padding: 5px 0px;">
 			        	<div style="width: calc(50% - 5px);display: inline-block;"><spring:message code="content" text="내용"/> </div>
 			        	<span style="width: 50%;text-align: right;display: inline-block;"><button type="button" :disabled="tabInfo=='old'?true:false" @click="resendNote()"><spring:message code="reply" text="답장"/></button></span>
 			        </div>
-		        	<textarea v-model="detailItem.reNoteCont"  :value="detailItem.noteCont" :disabled="tabInfo=='old'?true:false" style="height: calc(100% - 34px);"></textarea>
+		        	<textarea v-model="detailItem.reNoteCont" style="height: calc(100% - 34px);"></textarea>
 		        </div>
 		    </div>
 		</div>
@@ -106,11 +106,14 @@ var userTopObj = VarsqlAPP.vueServiceBean( {
 		,newNoteItems : []
 		,pastNoteItems : false
 		,allNoteIds :[]
-		,detailItem : {regInfo:{}}
+		,detailItem : {}
 		,alarmFlag :false
 		,tabInfo :'new'
 		,alarmTimer :''
 		,alarmMsgAeraCls : ''
+	}
+	,created : function (){
+		this.setDetailItem();
 	}
 	,watch : {
 		alarmFlag : function (){
@@ -176,6 +179,8 @@ var userTopObj = VarsqlAPP.vueServiceBean( {
 		,tabView : function (tabInfo){
 
 			if(this.tabInfo == tabInfo) return ;
+			
+			this.setDetailItem();
 
 			this.tabInfo = tabInfo;
 
@@ -218,11 +223,19 @@ var userTopObj = VarsqlAPP.vueServiceBean( {
 				}
 			});
 		}
+		//set detail item
+		,setDetailItem : function (item){
+			if(VARSQL.isUndefined(item)){
+				this.detailItem = {regInfo:{}};
+			}else{
+				this.detailItem = item;
+			}
+		}
 		// note view
 		,noteDetail : function(item, idx) {
 			var _this = this;
 
-			_this.detailItem = item;
+			_this.setDetailItem(item);
 
 			if(_this.tabInfo =='old'){
 				return ;
@@ -264,14 +277,29 @@ var userTopObj = VarsqlAPP.vueServiceBean( {
 					}
 				});
 			}
-
+			
+			this.setDetailItem();
+			
 			_this.noteDialog.dialog("option", "title", "Note");
 			_this.noteDialog.dialog("open");
 		}
 		,resendNote  : function (){
 			var _this =this;
+			
+			if(VARSQL.isBlank(this.detailItem.noteId)){
+				VARSQLUI.toast.open(VARSQL.messageFormat('varsql.0006'));
+				return ; 
+			}else if(VARSQL.isBlank(this.detailItem.reNoteCont)){
+				VARSQLUI.toast.open(VARSQL.messageFormat('varsql.0028'));	
+				return ; 
+			}
+			
+			if(!confirm(VARSQL.messageFormat('varsql.0014'))){
+				return ; 
+			}
 
 			var params = VARSQL.util.copyObject(this.detailItem);
+			
 			params.recvId = 'resend';
 
 			this.$ajax({
