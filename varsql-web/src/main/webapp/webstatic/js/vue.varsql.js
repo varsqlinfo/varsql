@@ -227,22 +227,31 @@ Vue.component('step-button', {
 Vue.component('file-upload', {
 	
 	template :
-	'<div :id="id">'
-	+' <div>'
-	+'  <span class="btn btn-success select-file-button">'
+	'<div :id="id" class="file-upload-area">'
+	+' <div class="file-upload-btn-area">'
+	+'  <button class="btn btn-success select-file-button">'
 	+'		<i class="glyphicon glyphicon-plus"></i>'
-	+'		<span>Add files...</span>'
-	+'	</span>'
-	+'  <span @click="uploadFile()" class="btn btn-success upload-file-button">'
+	+'		<span>{{buttons.add}}</span>'
+	+'	</button>'
+	+'  <button @click="uploadFile()" class="btn btn-success upload-file-button">'
 	+'		<i class="glyphicon glyphicon-plus"></i>'
-	+'		<span>Upload file</span>'
-	+'	</span>'
-	+'  <span @click="removeFile()" class="btn btn-success cancel-file-button">'
+	+'		<span>{{buttons.send}}</span>'
+	+'	</button>'
+	+'  <button @click="removeFile()" class="btn btn-success cancel-file-button">'
 	+'		<i class="glyphicon glyphicon-plus"></i>'
-	+'		<span>Cancel upload</span>'
-	+'	</span>'
+	+'		<span>{{buttons.remove}}</span>'
+	+'	</button>'
 	+' </div>'
-	+'<div :id="id+\'_previews\'" class="file-upload-area">'
+	+'<div :id="id+\'_previews\'" class="file-upload-preview">'
+	+'	<div v-if="fileAddMsgViewFlag" class="file-upload-preview-msg">Drop files here or click to upload.</div>'
+	+'</div>'
+	+'<div>업로드된 파일</div>'
+	+'<div class="file-upload-list">'
+	+'<template v-for="(item,index) in fileList">'
+	+'	<div class="file-upload-file-item">'
+	+'		<span class="clickItem">{{item.orginFileName}}</span>'
+	+'	</div>'
+	+'</template>'
 	+'</div>'
 	
 	//template: portalDefaultTemplate.stepTemplate
@@ -266,6 +275,14 @@ Vue.component('file-upload', {
 		,params : {
 			type: Object
 			, default :{}
+		}
+		,buttons :{
+			type: Object
+			, default :{
+				add : VARSQL.messageFormat('file.add','Add file...')
+				,send : VARSQL.messageFormat('file.send', 'Send')
+				,remove : VARSQL.messageFormat('file.remove' ,'Remove all')
+			}
 		}
 	}
 	,data : function (){
@@ -291,6 +308,8 @@ Vue.component('file-upload', {
 
 		return {
 			previewTemplate : strHtm.join('')
+			,fileList :[]
+			,fileAddMsgViewFlag : true
 		}
 	}
 	,mounted : function() {
@@ -299,39 +318,70 @@ Vue.component('file-upload', {
 
 		var headers = {};
 		headers[$$csrf_header] = $$csrf_token;
-
+		
 		var _this = this; 
-		var dropzone = new Dropzone(
-			this.$el,
-			VARSQL.util.objectMerge({ 
-				url: "http://www.varsql.com", // upload url
-				thumbnailWidth: 50,
-				thumbnailHeight: 50,
-				parallelUploads: 20,
-				maxFilesize: 10,
-				autoQueue: false,
-				previewTemplate :  this.previewTemplate,
-				previewsContainer: "#"+this.id+"_previews", 
-				headers : headers,
-				clickable: ".select-file-button" // select file selector
-			}, _this.options)
-		);
+		
+		var dropzoneOpt = VARSQL.util.objectMerge({ 
+			url: "http://www.varsql.com", // upload url
+			thumbnailWidth: 50,
+			thumbnailHeight: 50,
+			parallelUploads: 20,
+			uploadMultiple : true,
+			maxFilesize: 10,
+			autoQueue: false,
+			previewTemplate :  this.previewTemplate,
+			previewsContainer: "#"+this.id+"_previews", 
+			headers : headers,
+			clickable: [".select-file-button" ,".file-upload-preview" ]// select file selector
+		}, this.options); 
+		
+		
+		var dropzone = new Dropzone(this.$el,dropzoneOpt);
 
-		dropzone.on('success', function(file, resp){
-			if(VARSQL.reqCheck(resp)){
-				_this.callback.success (file,resp);
+		dropzone.on("addedfile", function(file) {
+			_this.fileAddMsgViewFlag = false; 
+			file.previewElement.querySelector('.file-name').title = file.name;
+		});
+		
+		dropzone.on("removedfile", function(file) {
+			if(dropzone.files.length < 1){
+				_this.fileAddMsgViewFlag = true;
+			}else{
+				_this.fileAddMsgViewFlag = false;
 			}
 		});
 		
-		dropzone.on("addedfile", function(file) {
-			file.previewElement.querySelector('.file-name').title = file.name;
-		});
-
-		dropzone.on('successmultiple', function(file, resp){
-			if(VARSQL.reqCheck(resp)){
-				_this.callback.successmultiple (file,resp);
-			}
-		});
+		if(dropzoneOpt.uploadMultiple ===true){
+			
+			dropzone.on('successmultiple', function(files, resp){
+				for(var i =0 ;i <files.length;i++){
+					this.removeFile(files[i]);
+				}
+				
+				if(VARSQL.reqCheck(resp)){
+					_this.fileList = _this.fileList.concat(resp.items);
+					_this.callback.successmultiple (files,resp);
+				}
+			});
+			
+			dropzone.on('completemultiple', function (file) {
+				//var resData = JSON.parse(file.xhr.responseText);
+				//_this.fileList = _this.fileList.concat(resData.items);
+	        });
+		}else{
+			dropzone.on('success', function(file, resp){
+				this.removeFile(file);
+				if(VARSQL.reqCheck(resp)){
+					_this.fileList = _this.fileList.concat(resp.items);
+					_this.callback.success (file,resp);
+				}
+			});
+			
+			dropzone.on('complete', function (file) {
+				//var resData = JSON.parse(file.xhr.responseText);
+				//_this.fileList = _this.fileList.concat(resData.items);
+			});
+		}
 
 		_this.dropzone = dropzone;
 	}

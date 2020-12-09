@@ -95,7 +95,11 @@ VARSQL_LANG = {
 	,'step.prev' : '이전'
 	,'step.next' : '다음'
 	,'step.complete' : '완료'
-
+		
+	,'file.add' : '파일 선택'	
+	,'file.send' : '전송'	
+	,'file.remove' : '모두삭제'	
+	
 	,'menu.file.import' : '가져오기'
 	,'menu.file.export' : '내보내기'
 	,'menu.file.import_export' : '가져오기 & 내보내기...'

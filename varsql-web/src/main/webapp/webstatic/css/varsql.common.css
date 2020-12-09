@@ -487,6 +487,14 @@ table > tbody > tr.error-row > td, table > tbody > tr.error-row > th {
   background-image: linear-gradient(45deg, rgba(255, 255, 255, 0.15) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, 0.15) 50%, rgba(255, 255, 255, 0.15) 75%, transparent 75%, transparent);
 }
 
+.file-upload-area .file-upload-preview {
+  height: 150px;
+}
+
+.file-upload-area .file-upload-list {
+  height: 150px;
+}
+
 .file-upload-area .file-row {
   display: block;
   width: 100%;

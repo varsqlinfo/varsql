@@ -186,6 +186,11 @@ function isBlank(obj){
 };
 _$base.isBlank = isBlank;
 
+function parseJSON(resText){
+	return JSON.parse(resText);
+};
+_$base.parseJSON = parseJSON;
+
 /**
  * array contain
  */
@@ -620,7 +625,7 @@ _$base.socket ={
 		
 		this.stompClient.subscribe(subscribeId, function (data) {
     		if(_$base.isFunction(opts.callback)){
-    			opts.callback.call(null, JSON.parse( data.body));
+    			opts.callback.call(null, parseJSON( data.body));
     		}
     	});
 	}
