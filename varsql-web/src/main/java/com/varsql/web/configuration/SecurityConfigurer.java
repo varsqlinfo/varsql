@@ -23,6 +23,7 @@ import com.varsql.core.auth.AuthorityType;
 import com.varsql.core.configuration.VarsqlWebConfig;
 import com.varsql.web.constants.ResourceConfigConstants;
 import com.varsql.web.constants.SecurityConstants;
+import com.varsql.web.security.RestAuthenticationEntryPoint;
 import com.varsql.web.security.UserService;
 import com.varsql.web.security.VarsqlAccessDeniedHandler;
 import com.varsql.web.security.VarsqlAuthenticationFailHandler;
@@ -30,6 +31,7 @@ import com.varsql.web.security.VarsqlAuthenticationLogoutHandler;
 import com.varsql.web.security.VarsqlAuthenticationLogoutSuccessHandler;
 import com.varsql.web.security.VarsqlAuthenticationProvider;
 import com.varsql.web.security.VarsqlAuthenticationSuccessHandler;
+import com.varsql.web.security.VarsqlBasicAuthenticationEntryPoint;
 import com.varsql.web.security.rememberme.RememberMeTokenRepository;
 import com.varsql.web.security.rememberme.RememberMeUserService;
 

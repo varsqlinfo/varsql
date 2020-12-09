@@ -271,25 +271,23 @@ Vue.component('file-upload', {
 	,data : function (){
 
 		var strHtm = [];
-		strHtm.push('<div class="file-row">');
-		strHtm.push('				<div>');
-		strHtm.push('					<div>');
-		strHtm.push('						<span class="file-name" data-dz-name></span> <span class="file-size" data-dz-size></span>');
-		strHtm.push('						');
-		strHtm.push('						<button data-dz-remove class="btn btn-warning cancel">');
-		strHtm.push('							<i class="glyphicon glyphicon-ban-circle"></i>');
-		strHtm.push('							<span>Cancel</span>');
-		strHtm.push('						</button>');
-		strHtm.push('					</div>');
-		strHtm.push('					<div><strong class="error text-danger" data-dz-errormessage></strong></div>');
-		strHtm.push('					<div>');
-		strHtm.push('						<div class="progress progress-striped active" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">');
-		strHtm.push('							<div class="progress-bar progress-bar-success" style="width:0%;" data-dz-uploadprogress></div>');
-		strHtm.push('						</div>');
-		strHtm.push('					</div>');
-		strHtm.push('				</div>	');
-		strHtm.push('			</div>');
-							
+		strHtm.push('	<ul class="file-row">');
+		strHtm.push('	  <li class="file-action-btn">');
+		strHtm.push('		<button data-dz-remove class="btn btn-warning cancel">');
+		strHtm.push('			<i class="glyphicon glyphicon-ban-circle"></i>');
+		strHtm.push('			<span>Cancel</span>');
+		strHtm.push('		</button>');
+		strHtm.push('	  </li>');
+		strHtm.push('	  <li class="file-info">');
+		strHtm.push('		<span class="file-name text-ellipsis" data-dz-name></span> <span class="file-size" data-dz-size></span>');
+		strHtm.push('	  </li>');
+		strHtm.push('	  <li class="file-progress">');
+		strHtm.push('		<div class="error-view-area"><strong class="error text-danger" data-dz-errormessage></strong></div>');
+		strHtm.push('		<div class="progress progress-striped active" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">');
+		strHtm.push('			<div class="progress-bar progress-bar-success" style="width:0%;" data-dz-uploadprogress></div>');
+		strHtm.push('		</div>');
+		strHtm.push('	  </li>');
+		strHtm.push('	</ul>');
 
 		return {
 			previewTemplate : strHtm.join('')
@@ -323,6 +321,10 @@ Vue.component('file-upload', {
 			if(VARSQL.reqCheck(resp)){
 				_this.callback.success (file,resp);
 			}
+		});
+		
+		dropzone.on("addedfile", function(file) {
+			file.previewElement.querySelector('.file-name').title = file.name;
 		});
 
 		dropzone.on('successmultiple', function(file, resp){

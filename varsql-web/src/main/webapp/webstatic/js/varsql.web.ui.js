@@ -281,18 +281,21 @@ _$base.popup = {
 				inputStr.push('<input type="hidden" name="'+key+'" value=\''+((typeof tmpVal==='string')?tmpVal:JSON.stringify(tmpVal))+'\'/>');
 			}
 			inputStr.push('</form>');
-			inputStr.push('<script type="text/javascript">try{document.charset="utf-8";}catch(e){}document.'+targetId+'.submit();</'+'script>');
+			inputStr.push('<script async type="text/javascript">try{document.charset="utf-8";}catch(e){}document.'+targetId+'.submit();</'+'script>');
 
 			var tmpPopupObj=window.open('about:blank', tmpName, tmpPopOption);
 
 			try{
 				tmpPopupObj.document.write(inputStr.join(''));
 				tmpPopupObj.focus();
+				tmpPopupObj.document.close();
 			}catch(e){
 				tmpPopupObj=window.open('about:blank', tmpName+targetId, tmpPopOption);
 				try{
 					tmpPopupObj.document.write(inputStr.join(''));
 					tmpPopupObj.focus();
+					
+					tmpPopupObj.document.close();
 				}catch(e1){
 					console.log(e1);
 				}

@@ -1,4 +1,4 @@
-package com.varsql.web.configuration;
+package com.varsql.web.security;
 
 import java.io.IOException;
 

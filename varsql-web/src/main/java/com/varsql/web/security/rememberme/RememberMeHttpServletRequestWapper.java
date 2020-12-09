@@ -9,10 +9,16 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletRequestWrapper;
 import javax.servlet.http.HttpServletResponse;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import com.varsql.web.app.admin.controller.AdminController;
 import com.varsql.web.constants.SecurityConstants;
 import com.vartech.common.utils.StringUtils;
 
 public class RememberMeHttpServletRequestWapper extends HttpServletRequestWrapper {
+	
+	private final Logger logger = LoggerFactory.getLogger(RememberMeHttpServletRequestWapper.class);
 	
 	private String rememberMeCookieValue = null; 
 	public RememberMeHttpServletRequestWapper(HttpServletRequest request) {
@@ -52,6 +58,8 @@ public class RememberMeHttpServletRequestWapper extends HttpServletRequestWrappe
 	@Override
 	public Cookie[] getCookies() {
 		Cookie[] cookies = super.getCookies();
+		
+		logger.debug("RememberMeHttpServletRequestWapper getCookies rememberMeCookieValue : {}", rememberMeCookieValue);
 		
 		if(rememberMeCookieValue==null) return cookies;
 		

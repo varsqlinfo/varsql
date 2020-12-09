@@ -46,20 +46,13 @@
 	</div>
 </div>
 
-<style>
-.file-upload-area .file-row.dz-success .start,
-.file-upload-area .file-row.dz-success .cancel {
-	display: none;
-}
-</style>
-
 <script>
 VARSQL.loadResource(['fileupload']);
 VarsqlAPP.vueServiceBean({
 	el: '#<varsql:namespace/>'
 	,data: {
 		step : 1
-		,importType : ''
+		,importType : 'sql'
 		,endStep : 3
 		,fileUploadOpt :{
 			url :VARSQL.url(VARSQL.uri.database, '/file/import')
