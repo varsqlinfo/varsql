@@ -117,12 +117,16 @@ var $userMain = {
 		var sconid = item.conuid;
 		
 		if($('#wrapper_'+sconid+'> .connection_select_msg_wrapper').length > 0) {
-			alert('로드중입니다.');
+			alert('loading...');
 			return ;
 		}
 		
 		if(refreshFlag){
-			if(!confirm('새로고침 하시겠습니까?')) return ;
+			if(!confirm('새로고침 하시겠습니까?')){
+				return ;
+			}
+			
+			this.viewLoadMessage();
 		}
 		
 		$('.iframe_'+sconid).attr('src', this.getDbClientUrl(sconid));
@@ -166,7 +170,7 @@ var $userMain = {
 
 		$('.iframe_'+sconid).on('load',function(){
 			$('#wrapper_'+sconid+'> .connection_select_msg_wrapper').remove();
-			$('#varsql_page_load_msg_wrapper').hide();
+			_self.viewLoadMessage(true);
 		});
 
 		_self.dbShowHide(sconid);
@@ -210,6 +214,13 @@ var $userMain = {
 		var sconid = tabInfo.vconuid;
 		$('#wrapper_'+sconid).empty().html(this.userDbBlockTemplate);
 	}
+	,viewLoadMessage : function (hideFlag){
+		if(hideFlag ===true){
+			$('#varsql_page_load_msg_wrapper').hide();
+		}else{
+			$('#varsql_page_load_msg_wrapper').show();
+		}
+	}
 }
 
 $(function (){
@@ -224,13 +235,16 @@ window.userMain = {
 		$userMain.blockTab(tabInfo);
 	}
 	,pageRefresh : function (){
-		
 		var activeItem = $userMain.tabObj.getActive();
 		if(activeItem.idx > -1){
+			this.viewLoadMessage();
 			$userMain.viewDb(activeItem.item);
 		}else{
 			location.reload();
 		}
+	}
+	,viewLoadMessage : function (hideFlag){
+		$userMain.viewLoadMessage(hideFlag);
 	}
 }
 

@@ -844,14 +844,15 @@ _$base.unload =function (mode){
 				
 				if(mode=='top'){
 					if(window.userMain) {
-						$('#varsql_page_load_msg_wrapper').show();
 						window.userMain.pageRefresh();
 						return false; 
 					}
 				}
 				
-				if(top != window) {
-					top.$('#varsql_page_load_msg_wrapper').show();
+				if(top != window){
+					if(top.userMain){
+						top.userMain.viewLoadMessage();
+					}
 				}
 				location.reload();
 	        }

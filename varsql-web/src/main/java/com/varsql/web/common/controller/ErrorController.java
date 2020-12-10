@@ -149,7 +149,7 @@ public class ErrorController extends AbstractController {
 	 */
 	@RequestMapping(value = "/invalidDatabasePage", method ={RequestMethod.GET,RequestMethod.POST})
 	public ModelAndView invalidDatabasePage(HttpServletRequest request, HttpServletResponse response) throws Exception {
-		return getModelAndView("/error/invalidDatabasePage", VIEW_PAGE.COMMONPAGE);
+		return getModelAndView("/error/invalidDatabase", VIEW_PAGE.COMMONPAGE);
 	}
 	
 	/**

@@ -286,16 +286,18 @@ _$base.popup = {
 			var tmpPopupObj=window.open('about:blank', tmpName, tmpPopOption);
 
 			try{
+				try{tmpPopupObj.document.open();}catch(e){console.log(e)}
 				tmpPopupObj.document.write(inputStr.join(''));
 				tmpPopupObj.focus();
-				tmpPopupObj.document.close();
+				try{tmpPopupObj.document.close();}catch(e){console.log(e)}
 			}catch(e){
 				tmpPopupObj=window.open('about:blank', tmpName+targetId, tmpPopOption);
 				try{
+					try{tmpPopupObj.document.open();}catch(e){console.log(e)}
 					tmpPopupObj.document.write(inputStr.join(''));
 					tmpPopupObj.focus();
 					
-					tmpPopupObj.document.close();
+					try{tmpPopupObj.document.close();}catch(e){console.log(e)}
 				}catch(e1){
 					console.log(e1);
 				}
