@@ -12,21 +12,21 @@
 					<ul class="process-type-select">
 						<li>
 							<label class="checkbox-container">SQL
-							  <input type="radio" v-model="importType" value="sql" checked="checked">
+							  <input type="radio" v-model="importType" value="1" checked="checked">
 							  <span class="radiomark"></span>
 							</label>
 							<div class="checkbox-container-desc"> SQL 파일을 실행해서 입력합니다</div>
 						</li>
 						<li>
 							<label class="checkbox-container">XML,JSON
-							  <input type="radio" v-model="importType" value="xml-json">
+							  <input type="radio" v-model="importType" value="2">
 							  <span class="radiomark"></span>
 							</label>
 							<div class="checkbox-container-desc"> XML , JSON 파일을 이용하여 데이터를  입력합니다</div>
 						</li>
 						<li>
 							<label class="checkbox-container">CSV,XLS
-							  <input type="radio" v-model="importType" value="csv-xls">
+							  <input type="radio" v-model="importType" value="3">
 							  <span class="radiomark"></span>
 							</label>
 							<div class="checkbox-container-desc"> XML , JSON 파일을 이용하여 데이터를  입력합니다</div>
@@ -38,7 +38,21 @@
 		
 		<div class="process-step" :class="step==2?'active':''">
 			<div class="col-xs-12">
-				<file-upload id="testFileUpload" :options="fileUploadOpt" :params.sync="uploadParam" :callback="callback"></file-upload>
+				<file-upload id="fileUploadCp" :options="fileUploadOpt" :file-list.sync="fileList" :accept.sync="fileExtensions" :callback="callback"></file-upload>
+			</div>
+		</div>
+		
+		<div class="process-step" :class="step==3?'active':''">
+			<div class="col-xs-12">
+				<template v-if="importType=='1'">
+				111
+				</template>
+				<template v-else-if="importType=='2'">
+					222
+				</template>
+				<template v-else-if="importType=='3'">
+					2333
+				</template>
 			</div>
 		</div>
 		
@@ -52,19 +66,20 @@ VarsqlAPP.vueServiceBean({
 	el: '#<varsql:namespace/>'
 	,data: {
 		step : 1
-		,importType : 'sql'
+		,importType : '1'
+		,fileExtensions : 'sql'
 		,endStep : 3
 		,fileUploadOpt :{
 			url :VARSQL.url(VARSQL.uri.database, '/file/import')
+			,params :  {
+				div :'import'
+				,importType : 'sql'
+			}
 		}
-		,uploadParam : {}
+		,fileList : []
 		,callback : {}
 	}
 	,mounted : function (){
-		this.uploadParam = {
-			div :'import'
-			,importType : this.importType
-		};
 		
 		this.callback = {
 			success : function (file, resp){
@@ -76,16 +91,20 @@ VarsqlAPP.vueServiceBean({
 		}
 	}
 	,watch :{
-		importType : function (){
-			this.uploadParam['importType'] = this.importType;
+		importType : function (newVal){
+			if(newVal=='1'){
+				this.fileExtensions ='sql';
+			}else if(newVal=='2'){
+				this.fileExtensions ='xml,json';
+			}else if(newVal=='3'){
+				this.fileExtensions ='csv,xls';
+			}
+			this.fileUploadOpt.params['importType'] =this.fileExtensions;
 		}
 	}
 	,methods:{
-		init : function (){
-			
-		}
 		// menu 선택
-		,moveStep : function (step){
+		moveStep : function (step){
 			var _self = this; 
 			
 			if(this.step < 2){
@@ -94,7 +113,6 @@ VarsqlAPP.vueServiceBean({
 					return false;
 				}
 			}
-			
 		}
 		,upload : function (){
 			var param = {

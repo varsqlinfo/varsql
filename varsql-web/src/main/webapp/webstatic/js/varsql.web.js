@@ -1000,6 +1000,9 @@ _$base.str = {
 	trim : function(str) {
 		return str.replace(/(^\s*)|(\s*$)/gi,'');
 	}
+	,allTrim : function(str) {
+		return str.replace(/\s/g, '');
+	}
 	,allLineTrim : function(str) {
 		return str.replace(/^\s+|\s+$/gm,'');
 	}
