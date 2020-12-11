@@ -29,7 +29,7 @@ import com.varsql.core.common.util.VarsqlJdbcUtil;
 import com.varsql.core.configuration.prop.ValidationProperty;
 import com.varsql.core.connection.ConnectionFactory;
 import com.varsql.core.crypto.DBPasswordCryptionFactory;
-import com.varsql.core.sql.util.SqlUtils;
+import com.varsql.core.sql.util.JdbcUtils;
 import com.varsql.web.common.service.AbstractService;
 import com.varsql.web.constants.ResourceConfigConstants;
 import com.varsql.web.dto.db.DBConnectionRequestDTO;
@@ -200,7 +200,7 @@ public class AdminServiceImpl extends AbstractService{
 			failMessage = e.getMessage();
 			logger.error(this.getClass().getName() , e);
 		}finally{
-			SqlUtils.close(connChk , pstmt, null);
+			JdbcUtils.close(connChk , pstmt, null);
 		}
 
 		resultObject.setMessageCode(result);

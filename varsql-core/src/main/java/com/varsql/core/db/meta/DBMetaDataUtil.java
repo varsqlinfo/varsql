@@ -22,7 +22,7 @@ import com.varsql.core.db.valueobject.DatabaseParamInfo;
 import com.varsql.core.db.valueobject.ObjectColumnInfo;
 import com.varsql.core.db.valueobject.ObjectInfo;
 import com.varsql.core.db.valueobject.TableInfo;
-import com.varsql.core.sql.util.SqlUtils;
+import com.varsql.core.sql.util.JdbcUtils;
 import com.vartech.common.utils.StringUtils;
 
 
@@ -56,7 +56,7 @@ public final class DBMetaDataUtil {
 				reLst.add(tableInfo);
 			}
 		}finally{
-			SqlUtils.close(rs);
+			JdbcUtils.close(rs);
 		}
 
 		return reLst;
@@ -113,7 +113,7 @@ public final class DBMetaDataUtil {
 			}
 			colRs.close();
 		}finally{
-			SqlUtils.close(colRs);
+			JdbcUtils.close(colRs);
 		}
 		return reLst;
 	}
@@ -137,7 +137,7 @@ public final class DBMetaDataUtil {
 				reLst.add(oi);
 			}
 		}finally{
-			SqlUtils.close(rs);
+			JdbcUtils.close(rs);
 		}
 		return reLst;
 	}
@@ -180,7 +180,7 @@ public final class DBMetaDataUtil {
 				colRs.close();
 			}
 		}finally{
-			SqlUtils.close(colRs);
+			JdbcUtils.close(colRs);
 		}
 		return reLst;
 	}
@@ -223,7 +223,7 @@ public final class DBMetaDataUtil {
 				colRs.close();
 			}
 		}finally{
-			SqlUtils.close(colRs);
+			JdbcUtils.close(colRs);
 		}
 		return reLst;
 	}
@@ -246,7 +246,7 @@ public final class DBMetaDataUtil {
 				reLst.add(oi);
 			}
 		}finally{
-			SqlUtils.close(rs);
+			JdbcUtils.close(rs);
 		}
 		return reLst;
 	}

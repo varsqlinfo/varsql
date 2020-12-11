@@ -20,7 +20,7 @@ import com.varsql.core.connection.pool.PoolType;
 import com.varsql.core.crypto.DBPasswordCryptionFactory;
 import com.varsql.core.db.mybatis.SQLManager;
 import com.varsql.core.exception.ConnectionFactoryException;
-import com.varsql.core.sql.util.SqlUtils;
+import com.varsql.core.sql.util.JdbcUtils;
 import com.vartech.common.crypto.EncryptDecryptException;
 
 /**
@@ -201,7 +201,7 @@ public final class ConnectionFactory implements ConnectionContext{
 			logger.error("empty connection info" , e);
 			throw new ConnectionFactoryException("empty connection info : [" +connid+"]" , e);
 		}finally{
-			SqlUtils.close(conn , pstmt, rs);
+			JdbcUtils.close(conn , pstmt, rs);
 		}
 	}
 

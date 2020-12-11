@@ -40,10 +40,10 @@ import com.varsql.core.sql.builder.VarsqlCommandType;
 import com.varsql.core.sql.builder.VarsqlStatementType;
 import com.varsql.core.sql.format.VarsqlFormatterUtil;
 import com.varsql.core.sql.mapping.ParameterMapping;
-import com.varsql.core.sql.util.SqlParamUtils;
-import com.varsql.core.sql.util.SqlUtils;
+import com.varsql.core.sql.util.SQLParamUtils;
+import com.varsql.core.sql.util.JdbcUtils;
 import com.varsql.web.constants.ResourceConfigConstants;
-import com.varsql.web.constants.SqlDataConstants;
+import com.varsql.core.common.constants.SqlDataConstants;
 import com.varsql.web.dto.sql.SqlExecuteDTO;
 import com.varsql.web.dto.sql.SqlGridDownloadInfo;
 import com.varsql.web.dto.sql.SqlLogInfoDTO;
@@ -97,9 +97,9 @@ public class SQLServiceImpl{
 		DBType dbType = DBType.getDBType(sqlParamInfo.getDbType());
 
 		if("varsql".equals(sqlParamInfo.getCustom().get("formatType"))){
-			result.setItemOne(VarsqlFormatterUtil.format(sqlParamInfo.getSql(),dbType , VarsqlFormatterUtil.FORMAT_TYPE.VARSQL)+"\n");
+			result.setItemOne(VarsqlFormatterUtil.format(sqlParamInfo.getSql(),dbType , VarsqlFormatterUtil.FORMAT_TYPE.VARSQL));
 		}else{
-			result.setItemOne(VarsqlFormatterUtil.format(sqlParamInfo.getSql(),dbType )+"\n");
+			result.setItemOne(VarsqlFormatterUtil.format(sqlParamInfo.getSql(),dbType ));
 		}
 
 		return result;
@@ -124,7 +124,7 @@ public class SQLServiceImpl{
 
 		DatabaseInfo dbinfo = SecurityUtil.userDBInfo(sqlExecuteInfo.getConuid());
 
-		ResponseResult parseInfo=SqlSourceBuilder.parseResponseResult(sqlExecuteInfo.getSql(),sqlParamMap, DBType.getDBType(sqlExecuteInfo.getDbType()));
+		ResponseResult parseInfo=SqlSourceBuilder.parseResponseResult(sqlExecuteInfo.getSql(), sqlParamMap, DBType.getDBType(sqlExecuteInfo.getDbType()));
 
 		List<SqlSource> sqlList = parseInfo.getItems();
 
@@ -250,7 +250,7 @@ public class SQLServiceImpl{
 		}finally{
 			if(conn !=null){
 				conn.setAutoCommit(true);
-				SqlUtils.close(conn);
+				JdbcUtils.close(conn);
 			}
 		}
 
@@ -373,7 +373,7 @@ public class SQLServiceImpl{
 	    	logger.error(" sqlData : {}", tmpSqlSource.getQuery() ,e);
 	    	throw new SQLException(ssrv.getResultMessage() , e);
 		} finally {
-	    	SqlUtils.close(stmt, rs);
+	    	JdbcUtils.close(stmt, rs);
 	    }
 	}
 
@@ -387,7 +387,7 @@ public class SQLServiceImpl{
 				ParameterMapping param = paramList.get(i-1);
 				Object objVal;
 				if(param.isFunction()) {
-					objVal = SqlParamUtils.functionValue(param, orginParamMap);
+					objVal = SQLParamUtils.functionValue(param, orginParamMap);
 				}else {
 					objVal = orginParamMap.get(param.getProperty());
 				}
@@ -477,7 +477,7 @@ public class SQLServiceImpl{
 			logger.error(" dataExport ", e);
 			throw new DataDownloadException(e.getMessage());
 		}finally{
-			SqlUtils.close(conn);
+			JdbcUtils.close(conn);
 		}
 
 		if(result == null || sqlSource ==null) {

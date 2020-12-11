@@ -4,8 +4,8 @@ import java.util.Map;
 
 import com.varsql.core.sql.mapping.ParameterMapping;
 
-public final class SqlParamUtils {
-	private SqlParamUtils() {}
+public final class SQLParamUtils {
+	private SQLParamUtils() {}
 
 	public static String functionValue (ParameterMapping param , Map reqParam) {
 		return "";

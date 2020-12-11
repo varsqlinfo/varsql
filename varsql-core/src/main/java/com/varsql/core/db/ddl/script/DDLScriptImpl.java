@@ -24,7 +24,7 @@ import com.varsql.core.db.valueobject.DatabaseParamInfo;
 import com.varsql.core.db.valueobject.TableInfo;
 import com.varsql.core.db.valueobject.ddl.DDLCreateOption;
 import com.varsql.core.db.valueobject.ddl.DDLInfo;
-import com.varsql.core.sql.util.SqlUtils;
+import com.varsql.core.sql.util.JdbcUtils;
 
 /**
  *
@@ -436,7 +436,7 @@ public abstract class DDLScriptImpl extends DDLScriptAbstract{
 			throw e;
 		}finally{
 			SQLManager.getInstance().closeSession(dbAlias, session);
-			SqlUtils.close(conn, null ,rs);
+			JdbcUtils.close(conn, null ,rs);
 		}
 		return keyColumn;
 	}

@@ -11,14 +11,14 @@ import java.util.regex.Pattern;
  * @프로그램설명: sql formatter을 하기 위한 것
  * @변경이력	:
  */
-public final class SqlReplaceUtils {
+public final class SQLReplaceUtils {
 
 	final public static String PARAM_DOLLAR = "$";
 	final public static String PARAM_SHARP = "#";
 	final public static String PARAM_REG ="([\\#|\\$]\\{(.+?)\\})|(/\\*)|(\\*/)|-{2}|([\r\n|\r|\n])";
 	final public static String PARAM_REG_SINGLEQUOTE ="(['][\\#|\\$]\\{(.+?)\\}')|(/\\*)|(\\*/)|-{2}|([\r\n|\r|\n])";
 
-	private SqlReplaceUtils(){};
+	private SQLReplaceUtils(){};
 
 	public static String paramReplace(String sql, boolean addSingleQuote){
 		String regular =PARAM_REG;

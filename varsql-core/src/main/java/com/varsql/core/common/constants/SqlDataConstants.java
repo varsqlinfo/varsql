@@ -1,4 +1,4 @@
-package com.varsql.web.constants;
+package com.varsql.core.common.constants;
 
 /**
  *

@@ -32,37 +32,44 @@ public abstract class ResultSetHandlerImpl implements ResultSetHandler{
 	@SuppressWarnings("unchecked")
 	@Override
 	public Map getDataValue(Map dataMap, String keyName, String columnName, ResultSet rs, int colIdx, String varsqlType ,String columnTypeName) throws SQLException {
-		if("number".equals(varsqlType)){
-			dataMap.put(keyName,getNumber(rs, colIdx));
-		}else if("string".equals(varsqlType)){
-			dataMap.put(keyName,getString(rs, colIdx));
-		}else if( "clob".equals(varsqlType)){
-			dataMap.put(keyName , getClob(rs, colIdx));
-		}else if( "blob".equals(varsqlType)){
-			dataMap.put(keyName , getBlob(rs, colIdx));
-		}else if("timestamp".equals(varsqlType)){
-			dataMap.put(keyName, getTimeStamp(rs, colIdx));
-		}else if("date".equals(varsqlType)){
-			dataMap.put(keyName, getDate(rs, colIdx));
-		}else if("time".equals(varsqlType)){
-			dataMap.put(keyName,getTime(rs, colIdx));
-		}else if("sqlxml".equals(varsqlType)){
-			dataMap.put(keyName,getSQLXML(rs, colIdx));
-		}else if("binary".equals(varsqlType)){
-			/*
-			if("RAW".equals(columnTypeName)) {
-				dataMap.put(keyName,getRAW(rs, colIdx));
-			}else {
-				dataMap.put(keyName,getBinary(rs, colIdx));
-			}
-			*/
-			dataMap.put(keyName,"[Binary]"+columnTypeName);
-		}else if("nclob".equals(varsqlType)){
-			dataMap.put(keyName,getNCLOB(rs, colIdx));
-		}else if("raw".equals(varsqlType)){
-			dataMap.put(keyName,getNCLOB(rs, colIdx));
-		}else{
-			dataMap.put(keyName,getObject(rs, colIdx));
+		
+		switch (varsqlType) {
+			case "number":
+				dataMap.put(keyName, getNumber(rs, colIdx));
+				break;
+			case "string":
+				dataMap.put(keyName, getString(rs, colIdx));
+				break;
+			case "clob":
+				dataMap.put(keyName, getClob(rs, colIdx));
+				break;
+			case "blob":
+				dataMap.put(keyName, getBlob(rs, colIdx));
+				break;
+			case "timestamp":
+				dataMap.put(keyName, getTimeStamp(rs, colIdx));
+				break;
+			case "date":
+				dataMap.put(keyName, getDate(rs, colIdx));
+				break;
+			case "time":
+				dataMap.put(keyName, getTime(rs, colIdx));
+				break;
+			case "sqlxml":
+				dataMap.put(keyName, getSQLXML(rs, colIdx));
+				break;
+			case "binary":
+				dataMap.put(keyName, "[Binary]"+columnTypeName);
+				break;
+			case "nclob":
+				dataMap.put(keyName, getNCLOB(rs, colIdx));
+				break;
+			case "raw":
+				dataMap.put(keyName, "[raw]"+ columnTypeName);
+				break;
+			default:
+				dataMap.put(keyName, getObject(rs, colIdx));
+				break;
 		}
 		
 		return dataMap; 
