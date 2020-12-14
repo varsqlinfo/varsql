@@ -1,6 +1,5 @@
 package com.varsql.core.sql.format;
 
-import com.alibaba.druid.sql.SQLUtils;
 import com.github.vertical_blank.sqlformatter.SqlFormatter;
 import com.github.vertical_blank.sqlformatter.core.FormatConfig;
 import com.varsql.core.common.constants.BlankConstants;
@@ -33,10 +32,6 @@ public final class VarsqlFormatterUtil {
 	}
 
 	private VarsqlFormatterUtil(){};
-
-	public static String format(String sql){
-		return SQLUtils.format(sql, DBType.OTHER.getDbParser());
-	}
 
 	public static String format(String sql, DBType dbType){
 		return format(sql , dbType , FORMAT_TYPE.DRUID);

@@ -10,6 +10,9 @@ package com.varsql.core.sql.beans;
  */
 public class GridColumnInfo {
 	
+	// grid idx
+	private int no;
+		
 	// grid label
 	private String label;
 	
@@ -30,6 +33,13 @@ public class GridColumnInfo {
 	
 	// 숫자 여부. 
 	private boolean number;
+	
+	public int getNo() {
+		return no;
+	}
+	public void setNo(int no) {
+		this.no = no;
+	}
 	
 	public String getLabel() {
 		return label;

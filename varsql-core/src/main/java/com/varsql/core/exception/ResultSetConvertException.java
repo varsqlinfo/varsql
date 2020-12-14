@@ -1,4 +1,4 @@
-package com.varsql.web.exception;
+package com.varsql.core.exception;
 
 import java.sql.SQLException;
 
@@ -12,7 +12,7 @@ import com.varsql.core.sql.builder.SqlSourceResultVO;
 * @변경이력 :
 * @프로그램 설명 : varsql result convert exception
 */
-public class VarsqlResultConvertException extends RuntimeException {
+public class ResultSetConvertException extends RuntimeException {
 
 	/**
 	 * 
@@ -25,11 +25,16 @@ public class VarsqlResultConvertException extends RuntimeException {
 	/**
 	 * 
 	 */
-	public VarsqlResultConvertException() {
+	public ResultSetConvertException() {
 		super();
 	}
 	
-	public VarsqlResultConvertException(int errorCode, SqlSourceResultVO ssrv, SQLException exeception) {
+	public ResultSetConvertException(int errorCode, SQLException exeception) {
+		super(exeception);
+		this.errorCode=errorCode ;
+	}
+	
+	public ResultSetConvertException(int errorCode, SqlSourceResultVO ssrv, SQLException exeception) {
 		super(exeception);
 		this.errorCode=errorCode ;
 		this.ssrv = ssrv;

@@ -1,8 +1,7 @@
 package com.varsql.core.db.executor;
 
-import java.util.List;
-
-import com.varsql.core.db.valueobject.SqlStatementInfo;
+import lombok.Getter;
+import lombok.Setter;
 
 /**
 *
@@ -18,11 +17,13 @@ import com.varsql.core.db.valueobject.SqlStatementInfo;
 
 *-----------------------------------------------------------------------------
 */
-public interface Executor {
-	
-	public int update(SqlStatementInfo statementInfo);
-	public void update(SqlStatementInfo statementInfo, ExecutorHandler resultHandler);
+@Getter
+@Setter
+public class SQLExecuteResult {
+	private long startTime;
+	private long endTime;
+	private String message;
+	private int executeCount;
 
-	public <E> List<E> select(SqlStatementInfo statementInfo);
-	public void select(SqlStatementInfo statementInfo , ExecutorHandler resultHandler);
+	
 }

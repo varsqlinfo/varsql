@@ -25,6 +25,7 @@ import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.varsql.core.common.code.VarsqlAppCode;
+import com.varsql.core.common.constants.SqlDataConstants;
 import com.varsql.core.common.constants.VarsqlConstants;
 import com.varsql.core.common.util.DataExportUtil;
 import com.varsql.core.common.util.SecurityUtil;
@@ -32,6 +33,7 @@ import com.varsql.core.connection.ConnectionFactory;
 import com.varsql.core.db.DBType;
 import com.varsql.core.db.valueobject.DatabaseInfo;
 import com.varsql.core.exception.ConnectionFactoryException;
+import com.varsql.core.exception.ResultSetConvertException;
 import com.varsql.core.sql.beans.GridColumnInfo;
 import com.varsql.core.sql.builder.SqlSource;
 import com.varsql.core.sql.builder.SqlSourceBuilder;
@@ -39,21 +41,18 @@ import com.varsql.core.sql.builder.SqlSourceResultVO;
 import com.varsql.core.sql.builder.VarsqlCommandType;
 import com.varsql.core.sql.builder.VarsqlStatementType;
 import com.varsql.core.sql.format.VarsqlFormatterUtil;
-import com.varsql.core.sql.mapping.ParameterMapping;
-import com.varsql.core.sql.util.SQLParamUtils;
 import com.varsql.core.sql.util.JdbcUtils;
+import com.varsql.core.sql.util.SQLParamUtils;
+import com.varsql.core.sql.util.SQLResultUtils;
 import com.varsql.web.constants.ResourceConfigConstants;
-import com.varsql.core.common.constants.SqlDataConstants;
 import com.varsql.web.dto.sql.SqlExecuteDTO;
 import com.varsql.web.dto.sql.SqlGridDownloadInfo;
 import com.varsql.web.dto.sql.SqlLogInfoDTO;
 import com.varsql.web.exception.DataDownloadException;
-import com.varsql.web.exception.VarsqlResultConvertException;
 import com.varsql.web.model.entity.sql.SqlHistoryEntity;
 import com.varsql.web.model.entity.sql.SqlStatisticsEntity;
 import com.varsql.web.repository.sql.SqlHistoryEntityRepository;
 import com.varsql.web.repository.sql.SqlStatisticsEntityRepository;
-import com.varsql.web.util.SqlResultUtils;
 import com.varsql.web.util.VarsqlUtils;
 import com.vartech.common.app.beans.ParamMap;
 import com.vartech.common.app.beans.ResponseResult;
@@ -209,9 +208,13 @@ public class SQLServiceImpl{
 
 			errorMsg = e.getMessage();
 
-			if(e instanceof VarsqlResultConvertException){
+			if(e instanceof ResultSetConvertException){
 				result.setResultCode(VarsqlAppCode.EC_SQL_RESULT_CONVERT.code());
-				ssrv= ((VarsqlResultConvertException)e).getSsrv();
+				ssrv= ((ResultSetConvertException)e).getSsrv();
+				
+				if(ssrv != null) {
+					ssrv= new SqlSourceResultVO();
+				}
 				ssrv.setViewType(SqlDataConstants.VIEWTYPE.GRID.val());
 			}else {
 				boolean ssrvNullFlag = false;
@@ -341,7 +344,7 @@ public class SQLServiceImpl{
 				stmt= callStatement;
 			}else{
 				PreparedStatement pstmt = conn.prepareStatement(tmpSqlSource.getQuery());
-				setSqlParameter(pstmt , maxRow, tmpSqlSource);
+				SQLParamUtils.setSqlParameter(pstmt, tmpSqlSource);
 				setMaxRow(pstmt, maxRow);
 				hasResults = pstmt.execute();
 
@@ -350,7 +353,7 @@ public class SQLServiceImpl{
 
 			if(hasResults) {
 				rs = stmt.getResultSet();
-				SqlResultUtils.resultSetHandler(rs, ssrv, sqlExecuteInfo, maxRow , gridKeyAlias);
+				SQLResultUtils.resultSetHandler(rs, ssrv, sqlExecuteInfo, maxRow , gridKeyAlias);
 				ssrv.setViewType(SqlDataConstants.VIEWTYPE.GRID.val());
 				ssrv.setResultMessage(String.format("select count : %s ", ssrv.getResultCnt()));
 			}else{
@@ -375,30 +378,6 @@ public class SQLServiceImpl{
 		} finally {
 	    	JdbcUtils.close(stmt, rs);
 	    }
-	}
-
-	private void setSqlParameter(PreparedStatement pstmt, int maxRow, SqlSource tmpSqlSource) throws SQLException {
-		List<ParameterMapping> paramList= tmpSqlSource.getParamList();
-
-		if(paramList != null){
-			Map orginParamMap = tmpSqlSource.getOrginSqlParam();
-
-			for(int i =1 ;i <= paramList.size() ;i++){
-				ParameterMapping param = paramList.get(i-1);
-				Object objVal;
-				if(param.isFunction()) {
-					objVal = SQLParamUtils.functionValue(param, orginParamMap);
-				}else {
-					objVal = orginParamMap.get(param.getProperty());
-				}
-
-				if(param.getJdbcType()==null) {
-					pstmt.setObject(i, objVal);
-				}else {
-					param.getJdbcType().setParameter(pstmt, i, objVal);
-				}
-			}
-		}
 	}
 
 	/**
@@ -487,21 +466,22 @@ public class SQLServiceImpl{
 		String exportFileName = paramMap.getString("fileName", tmpName);
 
 		try (OutputStream os = res.getOutputStream()){
+			exportFileName = java.net.URLEncoder.encode(exportFileName, VarsqlConstants.CHAR_SET); 
 			if("csv".equals(exportType)){
-				VarsqlUtils.setResponseDownAttr(res, java.net.URLEncoder.encode(exportFileName + ".csv",VarsqlConstants.CHAR_SET));
+				VarsqlUtils.setResponseDownAttr(res, exportFileName + ".csv");
 				DataExportUtil.toCSVWrite(result.getData(), result.getColumn(), os);
 			}else if("json".equals(exportType)){
-				VarsqlUtils.setResponseDownAttr(res, java.net.URLEncoder.encode(exportFileName + ".json",VarsqlConstants.CHAR_SET));
+				VarsqlUtils.setResponseDownAttr(res, exportFileName + ".json");
 				new ObjectMapper().writeValue(os, result.getData());
 			}else if("insert".equals(exportType)){
-				VarsqlUtils.setResponseDownAttr(res, java.net.URLEncoder.encode(exportFileName + ".sql",VarsqlConstants.CHAR_SET));
-				DataExportUtil.toInsertQueryWrite(result.getData(), sqlSource.getResult().getNumberTypeFlag(), tmpName, os);
+				VarsqlUtils.setResponseDownAttr(res, exportFileName + ".sql");
+				DataExportUtil.toInsertQueryWrite(result.getData(), result.getColumn(), tmpName, os);
 			}else if("xml".equals(exportType)){
-				VarsqlUtils.setResponseDownAttr(res, java.net.URLEncoder.encode(exportFileName + ".xml",VarsqlConstants.CHAR_SET));
+				VarsqlUtils.setResponseDownAttr(res, exportFileName + ".xml");
 				DataExportUtil.toXmlWrite(result.getData(), result.getColumn() , os);
 			}else if("excel".equals(exportType)){
-				VarsqlUtils.setResponseDownAttr(res, java.net.URLEncoder.encode(exportFileName + ".xlsx",VarsqlConstants.CHAR_SET));
-				DataExportUtil.toExcelWrite(result.getData(),result.getColumn() , os);
+				VarsqlUtils.setResponseDownAttr(res, exportFileName + ".xlsx");
+				DataExportUtil.toExcelWrite(result.getData(), result.getColumn() , os);
 			}
 
 			if(os !=null) os.close();

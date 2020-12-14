@@ -1,133 +1,153 @@
 package com.varsql.core.db.executor;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import com.varsql.core.connection.ConnectionFactory;
+import com.varsql.core.db.DBType;
 import com.varsql.core.db.valueobject.SqlStatementInfo;
+import com.varsql.core.sql.builder.SqlSource;
+import com.varsql.core.sql.builder.SqlSourceBuilder;
+import com.varsql.core.sql.util.JdbcUtils;
+import com.varsql.core.sql.util.SQLParamUtils;
+import com.varsql.core.sql.util.SQLResultUtils;
+import com.vartech.common.app.beans.ResponseResult;
+import com.vartech.common.utils.VartechUtils;
 
-public abstract class BaseExecutor implements Executor{
+/**
+ * -----------------------------------------------------------------------------
+* @fileName		: BaseExecutor.java
+* @desc		: base sql executor
+* @author	: ytkim
+*-----------------------------------------------------------------------------
+  DATE			AUTHOR			DESCRIPTION
+*-----------------------------------------------------------------------------
+*2020. 4. 24. 			ytkim			최초작성
 
+*-----------------------------------------------------------------------------
+ */
+public class BaseExecutor implements SQLExecutor{
+
+	private final Logger logger = LoggerFactory.getLogger(BaseExecutor.class);
+	
+	private int BATCH_COUNT = 1000; 
+	
 	@Override
-	public int update(SqlStatementInfo statementInfo) {
-		// TODO Auto-generated method stub
-		return 0;
-	}
-
-	@Override
-	public void update(SqlStatementInfo statementInfo, ExecutorHandler resultHandler) {
-//		Connection conn = null;
-//
-//		long stddt = System.currentTimeMillis();
-//
-//		SqlSource tmpSqlSource =null;
-//		int sqldx =0,sqlSize = sqlList.size();
-//
-//		String errorMsg = "";
-//		try {
-//			conn = ConnectionFactory.getInstance().getConnection(statementInfo.getVconnid());
-//			conn.setAutoCommit(false);
-//			
-//			for (sqldx =0;sqldx <sqlSize; sqldx++) {
-//				tmpSqlSource = sqlList.get(sqldx);
-//
-//				ssrv = new SqlSourceResultVO();
-//				reLst.add(ssrv);
-//				tmpSqlSource.setResult(ssrv);
-//				ssrv.setStarttime(System.currentTimeMillis());
-//
-//				getRequestSqlData(sqlExecuteInfo, conn, tmpSqlSource, dbinfo, true);
-//
-//				ssrv.setEndtime(System.currentTimeMillis());
-//				ssrv.setDelay((ssrv.getEndtime()- ssrv.getStarttime())/1000);
-//				ssrv.setResultMessage((ssrv.getDelay())+" SECOND : "+StringUtils.escape(ssrv.getResultMessage(), EscapeType.html));
-//
-//				sqlLogInfo.setStartTime(ssrv.getStarttime());
-//				sqlLogInfo.setCommandType(tmpSqlSource.getCommandType());
-//				sqlLogInfo.setEndTime(ssrv.getEndtime());
-//				
-//				allSqlStatistics.add(SqlStatisticsEntity.builder()
-//					.vconnid(sqlLogInfo.getVconnid())
-//					.viewid(sqlLogInfo.getViewid())
-//					.startTime(VarsqlUtils.getLocalDateTime(sqlLogInfo.getStartTime()))
-//					.endTime(VarsqlUtils.getLocalDateTime(sqlLogInfo.getEndTime()))
-//					.delayTime(sqlLogInfo.getDelayTime())
-//					.sMm(sqlLogInfo.getSMm())
-//					.sDd(sqlLogInfo.getSDd())
-//					.sHh(sqlLogInfo.getSHh())
-//					.resultCount(sqlLogInfo.getResultCount())
-//					.commandType(sqlLogInfo.getCommandType())
-//					.build());
-//
-//				if(SqlDataConstants.VIEWTYPE.GRID.val().equals(ssrv.getViewType())) {
-//					break;
-//				}
-//			}
-//			
-//			sqlLogInsert(allSqlStatistics);
-//
-//			result.setItemList(reLst);
-//			conn.commit();
-//		} catch (Throwable e ) {
-//			if(conn != null) conn.rollback();
-//
-//			errorMsg = e.getMessage();
-//
-//			if(e instanceof VarsqlResultConvertException){
-//				result.setResultCode(VarsqlAppCode.EC_SQL_RESULT_CONVERT.code());
-//				ssrv= ((VarsqlResultConvertException)e).getSsrv();
-//				ssrv.setViewType(SqlDataConstants.VIEWTYPE.GRID.val());
-//			}else {
-//				boolean ssrvNullFlag = false;
-//				if(ssrv==null) {
-//					ssrvNullFlag = true;
-//					ssrv = new SqlSourceResultVO();
-//				}
-//
-//				ssrv.setEndtime(System.currentTimeMillis());
-//				String tmpMsg = parseInfo.getMessage();
-//				tmpMsg = (tmpMsg  == null || "".equals(tmpMsg) ?"" :StringUtils.escape(parseInfo.getMessage(), EscapeType.html)+"<br/>");
-//
-//				if(e instanceof ConnectionFactoryException) {
-//					if(((ConnectionFactoryException)e).getErrorCode() ==VarsqlAppCode.EC_DB_POOL_CLOSE.code()) {
-//						result.setResultCode(VarsqlAppCode.EC_DB_POOL_CLOSE.code());
-//					}else {
-//						result.setResultCode(VarsqlAppCode.EC_DB_POOL_ERROR.code());
-//					}
-//				}else {
-//					result.setResultCode(VarsqlAppCode.EC_SQL.code());
-//				}
-//
-//				result.setMessage(tmpMsg+StringUtils.escape(ssrv.getResultMessage(), EscapeType.html));
-//
-//				if(ssrvNullFlag) {
-//					result.setMessage(errorMsg);
-//				}
-//			}
-//
-//			result.addCustoms("errorLine", sqldx);
-//			result.setItemOne(tmpSqlSource);
-//
-//			if(VarsqlUtils.isRuntimelocal()) {
-//				logger.error("sqlData : {} ", e.getMessage(), e);
-//			}
-//		}finally{
-//			if(conn !=null){
-//				conn.setAutoCommit(true);
-//				JdbcUtils.close(conn);
-//			}
-//		}
+	public SQLExecuteResult update(SqlStatementInfo statementInfo, BaseExecutorHandler resultHandler) throws SQLException {
 		
-	}
-
-	@Override
-	public <E> List<E> select(SqlStatementInfo statementInfo) {
-		// TODO Auto-generated method stub
-		return null;
-	}
-
-	@Override
-	public void select(SqlStatementInfo statementInfo, ExecutorHandler resultHandler) {
-		// TODO Auto-generated method stub
+		SQLExecuteResult result = new SQLExecuteResult();
 		
+		Map sqlParamMap = VartechUtils.jsonStringToObject(statementInfo.getSqlParam(), HashMap.class);
+
+		ResponseResult parseInfo=SqlSourceBuilder.parseResponseResult(statementInfo.getSql(), sqlParamMap, DBType.getDBType(statementInfo.getDbType()));
+
+		List<SqlSource> sqlList = parseInfo.getItems();
+		
+		result.setStartTime(System.currentTimeMillis());
+
+		SqlSource tmpSqlSource =null;
+		int sqlIdx =0, sqlSize = sqlList.size();
+
+		Connection conn = null;
+		
+		try {
+			conn = ConnectionFactory.getInstance().getConnection(statementInfo.getVconnid());
+			conn.setAutoCommit(false);
+			
+			Statement statement = conn.createStatement();
+			int addCount = 0; 
+			for (sqlIdx =0; sqlIdx <sqlSize; sqlIdx++){
+				
+				tmpSqlSource = sqlList.get(sqlIdx);
+				
+				if(!resultHandler.updateHandle(tmpSqlSource.getQuery(), sqlParamMap)) {
+					continue ; 
+				};
+				
+				statement.addBatch(tmpSqlSource.getQuery());
+				
+				if(addCount != 0  && (addCount % BATCH_COUNT)==0) {
+					statement.executeBatch();
+					statement.clearBatch();
+				}
+				addCount++;
+			}
+			
+			if(addCount % BATCH_COUNT != 0) {
+				statement.executeBatch();
+				statement.clearBatch();
+			}
+			
+			conn.commit();
+		} catch (Throwable e ) {
+			if(conn != null) conn.rollback();
+			
+			result.setMessage("errorLine : "+sqlIdx +", error message :  "+  e.getMessage());
+
+			logger.error("update : {} ", e.getMessage(), e);
+		}finally{
+			if(conn !=null){
+				conn.setAutoCommit(true);
+				JdbcUtils.close(conn);
+			}
+		}
+		
+		result.setEndTime(System.currentTimeMillis());
+		
+		resultHandler.setResult(result);
+		
+		return result; 
+	}
+
+	@Override
+	public SQLExecuteResult select(SqlStatementInfo statementInfo, BaseExecutorHandler resultHandler) throws SQLException {
+		SQLExecuteResult result = new SQLExecuteResult();
+		
+		Map sqlParamMap = VartechUtils.jsonStringToObject(statementInfo.getSqlParam(), HashMap.class);
+		
+		ResponseResult parseInfo=SqlSourceBuilder.parseResponseResult(statementInfo.getSql(), sqlParamMap, DBType.getDBType(statementInfo.getDbType()));
+
+		List<SqlSource> sqlList = parseInfo.getItems();
+		
+		result.setStartTime(System.currentTimeMillis());
+
+		SqlSource tmpSqlSource =sqlList.get(0);
+
+		Connection conn = null;
+		PreparedStatement pstmt = null;
+		ResultSet rs = null;
+		try {
+			conn = ConnectionFactory.getInstance().getConnection(statementInfo.getVconnid());
+			
+			pstmt = conn.prepareStatement(tmpSqlSource.getQuery());
+			
+			SQLParamUtils.setSqlParameter(pstmt, tmpSqlSource);
+			
+			rs = pstmt.getResultSet();
+			
+			SQLResultUtils.resultSetHandler(rs, statementInfo, resultHandler);
+		} catch (Throwable e ) {
+			result.setMessage(" error message :  "+  e.getMessage());
+
+			logger.error("select : {} ", e.getMessage(), e);
+		}finally{
+			JdbcUtils.close(conn, pstmt, rs);
+		}
+		
+		result.setEndTime(System.currentTimeMillis());
+		
+		resultHandler.setResult(result);
+		
+		return result; 
 	}
 
 }

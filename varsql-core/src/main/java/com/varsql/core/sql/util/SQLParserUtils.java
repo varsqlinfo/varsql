@@ -41,15 +41,17 @@ public final class SQLParserUtils {
 
 	public static List<SqlSource> getSqlSourceList(String sql, Map<String, String> param , DBType dbType) {
 		List<SqlSource> queries =new LinkedList<SqlSource>();
+		
+		com.alibaba.druid.DbType parser = getDbParser(dbType); 
 
-		List<SQLStatement> statements = SQLUtils.toStatementList(sql, dbType.getDbParser());
+		List<SQLStatement> statements = SQLUtils.toStatementList(sql, parser);
 
 		if(statements.size() ==1) {
 			queries.add(getSqlSourceBean(statements.get(0), sql, param));
 		}else {
 			String tmpQuery = "";
 			for(SQLStatement statement : statements){
-				tmpQuery = SQLUtils.toSQLString(statement, dbType.getDbParser() , null);
+				tmpQuery = SQLUtils.toSQLString(statement, parser, null);
 				queries.add(getSqlSourceBean(statement, tmpQuery, param));
 			}
 		}
@@ -136,7 +138,8 @@ public final class SQLParserUtils {
 	}
 	
 	public static com.alibaba.druid.DbType getDbParser(DBType dbType) {
-		return com.alibaba.druid.DbType.of(dbType.getDbVenderName());
+		com.alibaba.druid.DbType val = com.alibaba.druid.DbType.of(dbType.getDbVenderName()); 
+		return val==null ? com.alibaba.druid.DbType.other :val;
 	}
 	
 	public static String getParserString(String sql ,DBType dbType) {
@@ -146,7 +149,7 @@ public final class SQLParserUtils {
 		parser.setKeepComments(true);
 		List<SQLStatement> statementList = parser.parseStatementList();
 
-		return SQLUtils.toSQLString(statementList, dbType.getDbParser(), null, formatOpt);
+		return SQLUtils.toSQLString(statementList, getDbParser(dbType), null, formatOpt);
 		
 	}
 }

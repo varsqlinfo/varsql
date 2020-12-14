@@ -9,6 +9,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.stream.Collectors;
 
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVPrinter;
@@ -400,8 +401,12 @@ public class DataExportUtil {
     	}
 	}
 
-	public static void toInsertQueryWrite(List allInfo, List<Boolean> columnInfoList,String tmpName, OutputStream output) throws IOException{
+	public static void toInsertQueryWrite(List allInfo,List<GridColumnInfo> columnInfos,String tmpName, OutputStream output) throws IOException{
 		int size =allInfo.size();
+		
+		 List<Boolean> columnInfoList = columnInfos.stream().map(columnInfo->{
+			 return columnInfo.isNumber();
+		 }).collect(Collectors.toList());
 
 		if(size > 0){
 			try(BufferedWriter out = new BufferedWriter(new OutputStreamWriter (output,  VarsqlConstants.CHAR_SET));){

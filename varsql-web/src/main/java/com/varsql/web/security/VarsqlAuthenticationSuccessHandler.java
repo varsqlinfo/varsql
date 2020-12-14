@@ -87,6 +87,10 @@ public class VarsqlAuthenticationSuccessHandler extends SimpleUrlAuthenticationS
 			String reqUrl = request.getRequestURI().replaceFirst(request.getContextPath(), "");
 			
 			logger.debug("remember me forward request uri : {}, query string :{}" , reqUrl , queryStr);
+			logger.debug("cookie values : {} " , HttpUtils.getAllCookieString(request));
+			logger.debug("request header : {} " , HttpUtils.getAllReqHeaderString(request));
+			logger.debug("response header : {} " , HttpUtils.getAllResHeaderString(response));
+			logger.debug("----------------------------------------------------------------------");
 			request.getRequestDispatcher(reqUrl).forward(new RememberMeHttpServletRequestWapper(request, response), response);
 			
 			/*
