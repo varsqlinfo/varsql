@@ -9,7 +9,7 @@ import org.hibernate.annotations.DynamicUpdate;
 import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.Parameter;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.varsql.web.model.base.AbstractRegAuditorModel;
 import com.varsql.web.model.id.generator.AppUUIDGenerator;
 
 import lombok.Builder;
@@ -23,7 +23,9 @@ import lombok.Setter;
 @NoArgsConstructor
 @Entity
 @Table(name = FileInfoEntity._TB_NAME)
-public class FileInfoEntity{
+public class FileInfoEntity extends AbstractRegAuditorModel{
+	private static final long serialVersionUID = 1L;
+
 	public final static String _TB_NAME="VTFILE";
 
 	@Id
@@ -56,14 +58,6 @@ public class FileInfoEntity{
 	@Column(name ="FILE_EXT")
 	private String fileExt; 
 	
-	@JsonIgnore
-	@Column(name ="REG_ID")
-	private String regId; 
-	
-	@JsonIgnore
-	@Column(name ="REG_DT")
-	private String regDt; 
-
 	@Column(name ="FILE_SIZE")
 	private long fileSize;
 
@@ -76,8 +70,6 @@ public class FileInfoEntity{
 		this.fileName = fileName;
 		this.filePath = filePath;
 		this.fileExt = fileExt;
-		this.regId = regId;
-		this.regDt = regDt;
 		this.fileSize = fileSize;
 	}
 
