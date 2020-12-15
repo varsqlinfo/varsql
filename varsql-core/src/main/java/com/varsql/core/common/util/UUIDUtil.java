@@ -21,18 +21,6 @@ public final class UUIDUtil {
 	final static boolean USE_CONN_UID = Configuration.getInstance().useConnUID();
 
 	private UUIDUtil() {}
-	/**
-	 *
-	 * @Method Name  : generateUUID
-	 * @Method 설명 : random gen
-	 * @작성일   : 2019. 3. 20.
-	 * @작성자   : ytkim
-	 * @변경이력  :
-	 * @return
-	 */
-	public static String generateUUID(){
-		return UUID.randomUUID().toString().replaceAll("-", "");
-	}
 
 	/**
 	 *

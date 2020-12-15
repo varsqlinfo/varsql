@@ -250,7 +250,7 @@ Vue.component('file-upload', {
 	+'  <div class="file-upload-list">'
 	+'   <template v-for="(item,index) in fileList">'
 	+'	  <div class="file-upload-file-item">'
-	+'		<span class="clickItem">{{item.orginFileName}}</span>'
+	+'		<span class="clickItem">{{item.fileName}}</span>'
 	+'	  </div>'
 	+'   </template>'
 	+'  </div>'

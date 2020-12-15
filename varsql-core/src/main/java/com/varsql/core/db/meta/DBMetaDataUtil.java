@@ -16,7 +16,7 @@ import org.slf4j.LoggerFactory;
 import com.varsql.core.db.MetaControlBean;
 import com.varsql.core.db.meta.column.MetaColumnConstants;
 import com.varsql.core.db.meta.datatype.DataTypeImpl;
-import com.varsql.core.db.resultset.meta.handler.ResultSetMetaHandlerImpl;
+import com.varsql.core.db.meta.handler.DBMetaHandlerImpl;
 import com.varsql.core.db.valueobject.ColumnInfo;
 import com.varsql.core.db.valueobject.DatabaseParamInfo;
 import com.varsql.core.db.valueobject.ObjectColumnInfo;
@@ -72,7 +72,7 @@ public final class DBMetaDataUtil {
 			DatabaseMetaData dbmd = conn.getMetaData();
 
 			DataTypeImpl dataTypeImpl = dbInstanceFactory.getDataTypeImpl();
-			ResultSetMetaHandlerImpl resultSetMetaHandlerImpl =dbInstanceFactory.getResultSetMetaHandlerImpl();
+			DBMetaHandlerImpl dbMetaHandlerImpl =dbInstanceFactory.getDBMetaHandlerImpl();
 
 			List<ColumnInfo> columnList = null;
 			String tableNm = "";
@@ -108,7 +108,7 @@ public final class DBMetaDataUtil {
 				tableNm = colRs.getString(MetaColumnConstants.TABLE_NAME);
 
 				if(tableInfoMap.containsKey(tableNm)) {
-					tableInfoMap.get(tableNm).getColList().add(resultSetMetaHandlerImpl.getColumnInfo(colRs, dataTypeImpl, pkMap.get(tableNm)));
+					tableInfoMap.get(tableNm).getColList().add(dbMetaHandlerImpl.getColumnInfo(colRs, dataTypeImpl, pkMap.get(tableNm)));
 				}
 			}
 			colRs.close();

@@ -16,12 +16,13 @@ import java.util.Set;
 
 import com.varsql.core.common.code.VarsqlAppCode;
 import com.varsql.core.common.util.GridUtils;
+import com.varsql.core.db.DBType;
 import com.varsql.core.db.MetaControlFactory;
-import com.varsql.core.db.executor.BaseExecutorHandler;
 import com.varsql.core.db.valueobject.SqlStatementInfo;
 import com.varsql.core.exception.ResultSetConvertException;
 import com.varsql.core.sql.beans.GridColumnInfo;
 import com.varsql.core.sql.builder.SqlSourceResultVO;
+import com.varsql.core.sql.executor.BaseExecutorHandler;
 import com.varsql.core.sql.resultset.handler.ResultSetHandler;
 
 /**
@@ -131,7 +132,7 @@ public final class SQLResultUtils {
 		ArrayList rows = new ArrayList();
 		int totalCnt = 0;
 		try {
-			ResultSetHandler resultsetHandler = MetaControlFactory.getConnidToDbInstanceFactory(sqlExecuteInfo.getConuid()).getResultsetHandler();
+			ResultSetHandler resultsetHandler = MetaControlFactory.getDbInstanceFactory(DBType.getDBType(sqlExecuteInfo.getDbType())).getResultsetHandler();
 			
 			while (rs.next()) {
 				row = new LinkedHashMap(count);
@@ -159,7 +160,7 @@ public final class SQLResultUtils {
 		return ssrv;
 	}
 	
-	public static void resultSetHandler(ResultSet rs, SqlStatementInfo sqlExecuteInfo, BaseExecutorHandler resultHandler) throws SQLException{
+	public static void resultSetHandler(ResultSet rs, SqlStatementInfo sqlExecuteInfo, BaseExecutorHandler baseExecutorHandler) throws SQLException{
 		if (rs == null) {
 			return ;
 		}
@@ -224,7 +225,7 @@ public final class SQLResultUtils {
 		Map row = null;
 		int totalCnt = 0;
 		try {
-			ResultSetHandler resultsetHandler = MetaControlFactory.getConnidToDbInstanceFactory(sqlExecuteInfo.getConuid()).getResultsetHandler();
+			ResultSetHandler resultsetHandler = MetaControlFactory.getDbInstanceFactory(DBType.getDBType(sqlExecuteInfo.getDbType())).getResultsetHandler();
 			
 			while (rs.next()) {
 				row = new LinkedHashMap(count);
@@ -233,7 +234,7 @@ public final class SQLResultUtils {
 						row = resultsetHandler.getDataValue(rs, row, columnInfoList.get(colIdx));
 					}
 				}
-				resultHandler.selectHandle(row, columnInfoList);
+				baseExecutorHandler.selectHandle(row, columnInfoList);
 				totalCnt++;
 			}
 		}catch(SQLException e) {

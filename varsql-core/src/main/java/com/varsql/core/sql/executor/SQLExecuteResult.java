@@ -1,4 +1,4 @@
-package com.varsql.core.db.executor;
+package com.varsql.core.sql.executor;
 
 import lombok.Getter;
 import lombok.Setter;
@@ -24,6 +24,14 @@ public class SQLExecuteResult {
 	private long endTime;
 	private String message;
 	private int executeCount;
-
+	private Object result;
 	
+	@SuppressWarnings("unchecked")
+	public <T>T getResult() {
+		return (T)result;
+	}
+
+	public void setResult(Object result) {
+		this.result = result;
+	}
 }

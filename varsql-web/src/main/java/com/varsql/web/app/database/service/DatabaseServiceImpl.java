@@ -89,7 +89,7 @@ public class DatabaseServiceImpl{
 	 */
 	public ResponseResult serviceMenu(DatabaseParamInfo databaseParamInfo) {
 		ResponseResult result = new ResponseResult();
-		MetaControlBean dbMetaEnum= MetaControlFactory.getConnidToDbInstanceFactory(databaseParamInfo.getConuid());
+		MetaControlBean dbMetaEnum= MetaControlFactory.getDbInstanceFactory(databaseParamInfo.getDbType());
 		result.setItemList(dbMetaEnum.getServiceMenu());
 		return result;
 	}
@@ -106,7 +106,7 @@ public class DatabaseServiceImpl{
 	 * @throws Exception
 	 */
 	public ResponseResult dbObjectList(DatabaseParamInfo databaseParamInfo) {
-		MetaControlBean dbMetaEnum= MetaControlFactory.getConnidToDbInstanceFactory(databaseParamInfo.getConuid());
+		MetaControlBean dbMetaEnum= MetaControlFactory.getDbInstanceFactory(databaseParamInfo.getDbType());
 
 		ResponseResult result = new ResponseResult();
 		String objectType = databaseParamInfo.getObjectType();
@@ -148,7 +148,7 @@ public class DatabaseServiceImpl{
 	 * @return
 	 */
 	public ResponseResult dbObjectMetadataList(DatabaseParamInfo databaseParamInfo) {
-		MetaControlBean dbMetaEnum= MetaControlFactory.getConnidToDbInstanceFactory(databaseParamInfo.getConuid());
+		MetaControlBean dbMetaEnum= MetaControlFactory.getDbInstanceFactory(databaseParamInfo.getDbType());
 
 		ResponseResult result = new ResponseResult();
 
@@ -171,7 +171,7 @@ public class DatabaseServiceImpl{
 	 * @return
 	 */
 	public ResponseResult createDDL(DatabaseParamInfo databaseParamInfo) {
-		MetaControlBean dbMetaEnum= MetaControlFactory.getConnidToDbInstanceFactory(databaseParamInfo.getConuid());
+		MetaControlBean dbMetaEnum= MetaControlFactory.getDbInstanceFactory(databaseParamInfo.getDbType());
 
 		ResponseResult result = new ResponseResult();
 
@@ -194,7 +194,7 @@ public class DatabaseServiceImpl{
 	 * @return
 	 */
 	public ResponseResult dbInfo(DatabaseParamInfo databaseParamInfo) {
-		MetaControlBean dbMetaEnum= MetaControlFactory.getConnidToDbInstanceFactory(databaseParamInfo.getConuid());
+		MetaControlBean dbMetaEnum= MetaControlFactory.getDbInstanceFactory(databaseParamInfo.getDbType());
 
 		ResponseResult result = new ResponseResult();
 

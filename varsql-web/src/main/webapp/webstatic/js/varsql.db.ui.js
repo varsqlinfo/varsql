@@ -100,6 +100,7 @@ var _g_cache = {
 VARSQL.ui = VARSQL.ui||{};
 
 var _ui = {};
+var _$userMain= top != window ? top.userMain : {isDbActive:function (){return true; }}; // 부모 userMain;
 
 _ui.utils = {
 	copy : function( target, source ) {
@@ -707,6 +708,11 @@ _ui.headerMenu ={
 // 환경 설정 관련
 _ui.preferences= {
 	save : function (prefInfo , callback){
+		
+		if(!_$userMain.isDbActive(_g_options.param.conuid)){
+			return ; 
+		}
+		
 		if(prefInfo =='init'){
 			prefInfo = {} ;
 		}else{

@@ -3,35 +3,21 @@ package com.varsql.web.app.database.controller;
 import java.io.IOException;
 import java.util.List;
 
-import javax.servlet.http.HttpServletRequest;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
-import org.springframework.ui.ModelMap;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartHttpServletRequest;
-import org.springframework.web.servlet.ModelAndView;
 
 import com.varsql.core.common.code.VarsqlAppCode;
-import com.varsql.core.common.util.SecurityUtil;
-import com.varsql.core.db.valueobject.DatabaseParamInfo;
-import com.varsql.web.app.database.service.DatabaseServiceImpl;
-import com.varsql.web.app.database.service.PreferencesServiceImpl;
 import com.varsql.web.common.controller.AbstractController;
 import com.varsql.web.common.service.FileUploadService;
-import com.varsql.web.constants.VIEW_PAGE;
-import com.varsql.web.constants.VarsqlParamConstants;
-import com.varsql.web.dto.db.DBConnTabRequestDTO;
-import com.varsql.web.dto.file.FileInfo;
-import com.varsql.web.dto.user.PreferencesRequestDTO;
-import com.varsql.web.util.VarsqlUtils;
+import com.varsql.web.model.entity.app.FileInfoEntity;
 import com.vartech.common.app.beans.ResponseResult;
-import com.vartech.common.utils.HttpUtils;
 
 
 
@@ -79,7 +65,7 @@ public class FileImportExportController extends AbstractController {
 
 		ResponseResult result = new ResponseResult();
 
-		List<FileInfo> uploadFiles = fileUploadService.uploadFiles(div, paramFileContId , mtfRequest);
+		List<FileInfoEntity> uploadFiles = fileUploadService.uploadFiles(div, paramFileContId , mtfRequest);
 
         if(uploadFiles.size() > 0) {
         	result.setItemList(uploadFiles);

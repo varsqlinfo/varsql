@@ -1,10 +1,11 @@
-package com.varsql.core.db.executor;
+package com.varsql.core.sql.executor;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -15,6 +16,7 @@ import org.slf4j.LoggerFactory;
 import com.varsql.core.connection.ConnectionFactory;
 import com.varsql.core.db.DBType;
 import com.varsql.core.db.valueobject.SqlStatementInfo;
+import com.varsql.core.sql.beans.GridColumnInfo;
 import com.varsql.core.sql.builder.SqlSource;
 import com.varsql.core.sql.builder.SqlSourceBuilder;
 import com.varsql.core.sql.util.JdbcUtils;
@@ -42,6 +44,12 @@ public class BaseExecutor implements SQLExecutor{
 	private int BATCH_COUNT = 1000; 
 	
 	@Override
+	public SQLExecuteResult update(SqlStatementInfo statementInfo) throws SQLException {
+		return update(statementInfo , null);
+	}
+	
+	
+	@Override
 	public SQLExecuteResult update(SqlStatementInfo statementInfo, BaseExecutorHandler resultHandler) throws SQLException {
 		
 		SQLExecuteResult result = new SQLExecuteResult();
@@ -64,22 +72,25 @@ public class BaseExecutor implements SQLExecutor{
 			conn.setAutoCommit(false);
 			
 			Statement statement = conn.createStatement();
-			int addCount = 0; 
+			int addCount = 0;
+			boolean handleFlag = (resultHandler != null); 
 			for (sqlIdx =0; sqlIdx <sqlSize; sqlIdx++){
 				
 				tmpSqlSource = sqlList.get(sqlIdx);
 				
-				if(!resultHandler.updateHandle(tmpSqlSource.getQuery(), sqlParamMap)) {
-					continue ; 
+				if(handleFlag){
+					if(!resultHandler.updateHandle(tmpSqlSource.getQuery(), sqlParamMap)) {
+						continue ;
+					}
 				};
 				
 				statement.addBatch(tmpSqlSource.getQuery());
+				addCount++;
 				
-				if(addCount != 0  && (addCount % BATCH_COUNT)==0) {
+				if(addCount % BATCH_COUNT==0) {
 					statement.executeBatch();
 					statement.clearBatch();
 				}
-				addCount++;
 			}
 			
 			if(addCount % BATCH_COUNT != 0) {
@@ -102,10 +113,14 @@ public class BaseExecutor implements SQLExecutor{
 		}
 		
 		result.setEndTime(System.currentTimeMillis());
-		
-		resultHandler.setResult(result);
+		result.setResult(sqlIdx);
 		
 		return result; 
+	}
+	
+	@Override
+	public SQLExecuteResult select(SqlStatementInfo statementInfo) throws SQLException {
+		return select(statementInfo, null);
 	}
 
 	@Override
@@ -121,6 +136,10 @@ public class BaseExecutor implements SQLExecutor{
 		result.setStartTime(System.currentTimeMillis());
 
 		SqlSource tmpSqlSource =sqlList.get(0);
+		
+		if(resultHandler==null) {
+			resultHandler = getDefaultSelectHandler();
+		}
 
 		Connection conn = null;
 		PreparedStatement pstmt = null;
@@ -132,7 +151,7 @@ public class BaseExecutor implements SQLExecutor{
 			
 			SQLParamUtils.setSqlParameter(pstmt, tmpSqlSource);
 			
-			rs = pstmt.getResultSet();
+			rs = pstmt.executeQuery();
 			
 			SQLResultUtils.resultSetHandler(rs, statementInfo, resultHandler);
 		} catch (Throwable e ) {
@@ -144,10 +163,29 @@ public class BaseExecutor implements SQLExecutor{
 		}
 		
 		result.setEndTime(System.currentTimeMillis());
-		
-		resultHandler.setResult(result);
+		result.setResult(resultHandler.getResult());
 		
 		return result; 
 	}
 
+	private BaseExecutorHandler getDefaultSelectHandler() {
+		return new BaseExecutorHandler() {
+			List selectList = new ArrayList();
+			@Override
+			public boolean updateHandle(String sql, Map parameter) {
+				// TODO Auto-generated method stub
+				return false;
+			}
+			
+			@Override
+			public void selectHandle(Map rowObject, List<GridColumnInfo> columnInfoList) {
+				selectList.add(rowObject);
+			}
+			
+			@Override
+			public Object getResult() {
+				return selectList;
+			}
+		};
+	}
 }

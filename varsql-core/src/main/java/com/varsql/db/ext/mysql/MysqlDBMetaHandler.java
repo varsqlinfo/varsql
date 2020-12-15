@@ -1,4 +1,4 @@
-package com.varsql.core.db.resultset.meta.handler;
+package com.varsql.db.ext.mysql;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -7,6 +7,7 @@ import java.util.Set;
 
 import com.varsql.core.db.meta.column.MetaColumnConstants;
 import com.varsql.core.db.meta.datatype.DataTypeImpl;
+import com.varsql.core.db.meta.handler.DBMetaHandlerImpl;
 import com.varsql.core.db.util.DbMetaUtils;
 import com.varsql.core.db.valueobject.ColumnInfo;
 import com.varsql.core.db.valueobject.DataTypeInfo;
@@ -14,18 +15,17 @@ import com.vartech.common.utils.StringUtils;
 
 /**
  *
- * @FileName  : ResultSetMetaHandlerImpl.java
+ * @FileName  : MysqlDBMetaHandler.java
  * @프로그램 설명 :  result meta 얻기.
- * @Date      : 2016. 11. 20.
+ * @Date      : 2019. 10. 27.
  * @작성자      : ytkim
  * @변경이력 :
  */
-public abstract class ResultSetMetaHandlerImpl implements ResultSetMetaHandler{
+public class MysqlDBMetaHandler extends DBMetaHandlerImpl{
 	/**
 	 *
 	 * @Method Name  : getColumnInfo
 	 * @Method 설명 : 컬럼 정보 얻기.
-	 * @Method override : @see com.varsql.db.resultset.meta.handler.ResultSetMetaHandler#getColumnInfo(java.sql.ResultSet, com.varsql.db.meta.datatype.DataTypeImpl, java.util.Set)
 	 * @작성자   : ytkim
 	 * @작성일   : 2017. 11. 20.
 	 * @변경이력  :
@@ -35,14 +35,6 @@ public abstract class ResultSetMetaHandlerImpl implements ResultSetMetaHandler{
 	 * @return
 	 * @throws SQLException
 	 */
-	@Override
-	public ColumnInfo getColumnInfo(ResultSet rs, DataTypeImpl dataTypeImpl) throws SQLException{
-		return getColumnInfo(rs, dataTypeImpl, null);
-	}
-	@Override
-	public ColumnInfo getColumnInfo(ResultSet rs, DataTypeImpl dataTypeImpl,Set keyColumn) throws SQLException{
-		return getColumnInfo(rs, dataTypeImpl,keyColumn , null);
-	}
 	@Override
 	public ColumnInfo getColumnInfo(ResultSet rs, DataTypeImpl dataTypeImpl,Set keyColumn , Map colComment) throws SQLException{
 		ColumnInfo column = new ColumnInfo();
@@ -56,7 +48,7 @@ public abstract class ResultSetMetaHandlerImpl implements ResultSetMetaHandler{
 
 		column.setName(cName);
 		column.setDataType(dataType);
-		column.setLength(rs.getInt(MetaColumnConstants.COLUMN_SIZE));
+		column.setLength(rs.getBigDecimal(MetaColumnConstants.COLUMN_SIZE));
 		column.setDefaultVal(StringUtils.nullToString(rs.getString(MetaColumnConstants.COLUMN_DEF)));
 		column.setNullable(StringUtils.nullToString(rs.getString(MetaColumnConstants.IS_NULLABLE)));
 		column.setAutoincrement("");
@@ -72,4 +64,5 @@ public abstract class ResultSetMetaHandlerImpl implements ResultSetMetaHandler{
 		}
 		return column;
 	}
+
 }

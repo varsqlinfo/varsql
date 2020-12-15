@@ -7,7 +7,7 @@ import java.util.Set;
 
 import com.varsql.core.db.meta.column.MetaColumnConstants;
 import com.varsql.core.db.meta.datatype.DataTypeImpl;
-import com.varsql.core.db.resultset.meta.handler.ResultSetMetaHandlerImpl;
+import com.varsql.core.db.meta.handler.DBMetaHandlerImpl;
 import com.varsql.core.db.util.DbMetaUtils;
 import com.varsql.core.db.valueobject.ColumnInfo;
 import com.varsql.core.db.valueobject.DataTypeInfo;
@@ -15,13 +15,13 @@ import com.vartech.common.utils.StringUtils;
 
 /**
  *
- * @FileName  : TiberoResultSetMetaHandler.java
+ * @FileName  : TiberoDBMetaHandler.java
  * @프로그램 설명 : result set handler
  * @Date      : 2019. 3. 13.
  * @작성자      : ytkim
  * @변경이력 :
  */
-public class TiberoResultSetMetaHandler extends ResultSetMetaHandlerImpl{
+public class TiberoDBMetaHandler extends DBMetaHandlerImpl{
 	@Override
 	public ColumnInfo getColumnInfo(ResultSet rs, DataTypeImpl dataTypeImpl,Set keyColumn , Map colComment) throws SQLException{
 		ColumnInfo column = new ColumnInfo();

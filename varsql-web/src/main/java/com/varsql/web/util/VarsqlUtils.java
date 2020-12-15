@@ -38,10 +38,6 @@ public final class VarsqlUtils {
 
 	private VarsqlUtils() {}
 
-	public static String generateUUID (){
-		return UUID.randomUUID().toString().replaceAll("-", "");
-	}
-
 	public static boolean isAjaxRequest(HttpServletRequest request){
 		String headerInfo = request.getHeader("X-Requested-With");
 

@@ -246,6 +246,9 @@ window.userMain = {
 	,viewLoadMessage : function (hideFlag){
 		$userMain.viewLoadMessage(hideFlag);
 	}
+	,isDbActive: function (conuid){
+		return $userMain.tabObj.isActive(conuid);
+	}
 }
 
 }());

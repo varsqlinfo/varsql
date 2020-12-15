@@ -1,4 +1,4 @@
-package com.varsql.core.db.executor;
+package com.varsql.core.sql.executor;
 
 /**
  * -----------------------------------------------------------------------------
@@ -14,13 +14,4 @@ package com.varsql.core.db.executor;
  */
 public abstract class BaseExecutorHandler implements SQLExecutorHandler{
 
-	private SQLExecuteResult result;
-	
-	public SQLExecuteResult getResult() {
-		return this.result;
-	}
-
-	public void setResult(SQLExecuteResult result) {
-		this.result = result; 
-	}
 }

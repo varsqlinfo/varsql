@@ -840,8 +840,6 @@ _$base.unload =function (mode){
 				e.preventDefault()
                 e.stopPropagation()
 				
-				
-				
 				if(mode=='top'){
 					if(window.userMain) {
 						window.userMain.pageRefresh();

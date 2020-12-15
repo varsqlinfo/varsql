@@ -11,6 +11,7 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.stereotype.Service;
@@ -19,12 +20,13 @@ import org.springframework.web.multipart.MultipartHttpServletRequest;
 
 import com.varsql.core.configuration.Configuration;
 import com.varsql.web.common.controller.fileupload.FileUploadController;
-import com.varsql.web.dto.file.FileInfo;
 import com.varsql.web.exception.FileNotFoundException;
 import com.varsql.web.exception.FileUploadException;
-import com.varsql.web.util.VarsqlUtils;
+import com.varsql.web.model.entity.app.FileInfoEntity;
+import com.varsql.web.repository.user.FileInfoEntityRepository;
 import com.vartech.common.utils.FileUtils;
 import com.vartech.common.utils.StringUtils;
+import com.vartech.common.utils.VartechUtils;
 
 /**
 *-----------------------------------------------------------------------------
@@ -47,7 +49,10 @@ public class FileUploadService {
 	// upload root path
 	private final String uploadRootPath = Configuration.getInstance().getFileUploadPath();
 
-	private final Path fileUploadPath = Paths.get(uploadRootPath).toAbsolutePath().normalize();;
+	private final Path fileUploadPath = Paths.get(uploadRootPath).toAbsolutePath().normalize();
+	
+	@Autowired
+	private FileInfoEntityRepository fileInfoEntityRepository; 
 
 	/**
 	 *
@@ -79,7 +84,7 @@ public class FileUploadService {
 	 * @param url
 	 * @return
 	 */
-	public File getUploadFile(FileInfo fileinfo) throws MalformedURLException {
+	public File getUploadFile(FileInfoEntity fileinfo) throws MalformedURLException {
 		Path filePath = this.fileUploadPath.resolve(fileinfo.getFilePath()).normalize();
 		return filePath.toFile();
 	}
@@ -109,8 +114,8 @@ public class FileUploadService {
 	 * @return
 	 */
 
-	public FileInfo uploadFile(String div, String paramFileContId, MultipartHttpServletRequest mtfRequest) {
-		List<FileInfo> uploadFiles = uploadFiles(div, paramFileContId, mtfRequest);
+	public FileInfoEntity uploadFile(String div, String paramFileContId, MultipartHttpServletRequest mtfRequest) {
+		List<FileInfoEntity> uploadFiles = uploadFiles(div, paramFileContId, mtfRequest);
 
 		if(uploadFiles.size() > 0) {
 			return uploadFiles.get(0);
@@ -129,13 +134,13 @@ public class FileUploadService {
 	 * @param url
 	 * @return
 	 */
-	public List<FileInfo> uploadFiles(String div, String paramFileContId, MultipartHttpServletRequest mtfRequest) {
+	public List<FileInfoEntity> uploadFiles(String div, String paramFileContId, MultipartHttpServletRequest mtfRequest) {
 
-		final String fileContId =StringUtils.isBlank(paramFileContId) ? VarsqlUtils.generateUUID() :paramFileContId;
+		final String fileContId =StringUtils.isBlank(paramFileContId) ? VartechUtils.generateUUID() :paramFileContId;
 
 		Iterator<String> fileNameIter = mtfRequest.getFileNames();
 
-		List<FileInfo> uploadFiles = new ArrayList<FileInfo>();
+		List<FileInfoEntity> uploadFiles = new ArrayList<FileInfoEntity>();
 
 		// 파일 날짜별(yyyyMMdd) 로 생성 하기
         // 업무 구분 + 날짜별 디렉토리 위치
@@ -150,7 +155,7 @@ public class FileUploadService {
     			files.forEach(file ->{
     				if(!file.isEmpty()) {
     					try {
-    						FileInfo fileInfo = saveFile(div, file, filePath);
+    						FileInfoEntity fileInfo = saveFile(div, file, filePath);
     						fileInfo.setFileContId(fileContId);
         					fileInfo.setFileFieldName(fileFieldName);
 							uploadFiles.add(fileInfo);
@@ -159,6 +164,8 @@ public class FileUploadService {
 						}
     				}
     			});
+    			
+    			fileInfoEntityRepository.saveAll(uploadFiles);
     		}
     	}
 		return uploadFiles;
@@ -174,7 +181,7 @@ public class FileUploadService {
 	 * @param url
 	 * @return
 	 */
-	private FileInfo saveFile(String div, MultipartFile mfileInfo, String filePath) throws IllegalStateException, IOException {
+	private FileInfoEntity saveFile(String div, MultipartFile mfileInfo, String filePath) throws IllegalStateException, IOException {
 		// 파일 원본명
 		String fileName = FileUtils.normalize(mfileInfo.getOriginalFilename());
 		// 파일 존재 확인
@@ -184,18 +191,19 @@ public class FileUploadService {
 
 		// 파일 확장자 구하기
 		String extension = FileUtils.extension(fileName);
-
+		
+		String fileId = VartechUtils.generateUUID();
 		// 파일명을 UUID 로 생성
-		String saveFileName = FileUtils.getSaveFileName(fileName, extension);
+		String saveFileName = String.format("%s.%s", fileId, extension);
 
 		filePath = FileUtils.pathConcat(filePath, saveFileName);
 
 		mfileInfo.transferTo(new File(FileUtils.pathConcat(getRootPath(),filePath)));
 
-		return FileInfo.builder()
+		return FileInfoEntity.builder()
 				.fileDiv(div)
-				.fileName(saveFileName)
-				.orginFileName(fileName)
+				.fileId(fileId)
+				.fileName(fileName)
 				.fileSize(mfileInfo.getSize())
 				.fileExt(extension)
 				.filePath(filePath).build();

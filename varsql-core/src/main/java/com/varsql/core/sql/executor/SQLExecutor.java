@@ -1,4 +1,4 @@
-package com.varsql.core.db.executor;
+package com.varsql.core.sql.executor;
 
 import java.sql.SQLException;
 
@@ -20,7 +20,11 @@ import com.varsql.core.db.valueobject.SqlStatementInfo;
 */
 public interface SQLExecutor {
 	
+	public SQLExecuteResult update(SqlStatementInfo statementInfo) throws SQLException ;
+	
 	public SQLExecuteResult update(SqlStatementInfo statementInfo, BaseExecutorHandler resultHandler) throws SQLException ;
 
+	public SQLExecuteResult select(SqlStatementInfo statementInfo) throws SQLException ;
+	
 	public SQLExecuteResult select(SqlStatementInfo statementInfo, BaseExecutorHandler resultHandler) throws SQLException ;
 }

@@ -7,13 +7,13 @@ import java.util.Set;
 
 import com.varsql.core.db.meta.column.MetaColumnConstants;
 import com.varsql.core.db.meta.datatype.DataTypeImpl;
-import com.varsql.core.db.resultset.meta.handler.ResultSetMetaHandlerImpl;
+import com.varsql.core.db.meta.handler.DBMetaHandlerImpl;
 import com.varsql.core.db.util.DbMetaUtils;
 import com.varsql.core.db.valueobject.ColumnInfo;
 import com.varsql.core.db.valueobject.DataTypeInfo;
 import com.vartech.common.utils.StringUtils;
 
-public class OracleResultSetMetaHandler extends ResultSetMetaHandlerImpl{
+public class OracleDBMetaHandler extends DBMetaHandlerImpl{
 	@Override
 	public ColumnInfo getColumnInfo(ResultSet rs, DataTypeImpl dataTypeImpl,Set keyColumn , Map colComment) throws SQLException{
 		ColumnInfo column = new ColumnInfo();
