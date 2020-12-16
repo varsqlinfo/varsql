@@ -65,7 +65,7 @@ public class FileImportExportController extends AbstractController {
 
 		ResponseResult result = new ResponseResult();
 
-		List<FileInfoEntity> uploadFiles = fileUploadService.uploadFiles(div, paramFileContId , mtfRequest);
+		List<FileInfoEntity> uploadFiles = fileUploadService.uploadFiles(mtfRequest, div, paramFileContId);
 
         if(uploadFiles.size() > 0) {
         	result.setItemList(uploadFiles);

@@ -1,16 +1,12 @@
 package com.varsql.web.model.entity.app;
 import javax.persistence.Column;
 import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
 import javax.persistence.Id;
 import javax.persistence.Table;
 
 import org.hibernate.annotations.DynamicUpdate;
-import org.hibernate.annotations.GenericGenerator;
-import org.hibernate.annotations.Parameter;
 
 import com.varsql.web.model.base.AbstractRegAuditorModel;
-import com.varsql.web.model.id.generator.AppUUIDGenerator;
 
 import lombok.Builder;
 import lombok.Getter;
@@ -29,14 +25,6 @@ public class FileInfoEntity extends AbstractRegAuditorModel{
 	public final static String _TB_NAME="VTFILE";
 
 	@Id
-	@GenericGenerator(name = "fileIdGenerator"
-		, strategy = "com.varsql.web.model.id.generator.AppUUIDGenerator"
-		, parameters = @Parameter(
-            name = AppUUIDGenerator.PREFIX_PARAMETER,
-            value = ""
-		)
-	)
-    @GeneratedValue(generator = "fileIdGenerator")
 	@Column(name ="FILE_ID")
 	private String fileId; 
 

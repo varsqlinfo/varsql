@@ -114,8 +114,8 @@ public class FileUploadService {
 	 * @return
 	 */
 
-	public FileInfoEntity uploadFile(String div, String paramFileContId, MultipartHttpServletRequest mtfRequest) {
-		List<FileInfoEntity> uploadFiles = uploadFiles(div, paramFileContId, mtfRequest);
+	public FileInfoEntity uploadFile(MultipartHttpServletRequest mtfRequest, String div, String paramFileContId) {
+		List<FileInfoEntity> uploadFiles = uploadFiles(mtfRequest, div, paramFileContId);
 
 		if(uploadFiles.size() > 0) {
 			return uploadFiles.get(0);
@@ -134,7 +134,7 @@ public class FileUploadService {
 	 * @param url
 	 * @return
 	 */
-	public List<FileInfoEntity> uploadFiles(String div, String paramFileContId, MultipartHttpServletRequest mtfRequest) {
+	public List<FileInfoEntity> uploadFiles(MultipartHttpServletRequest mtfRequest, String div, String paramFileContId) {
 
 		final String fileContId =StringUtils.isBlank(paramFileContId) ? VartechUtils.generateUUID() :paramFileContId;
 
@@ -164,10 +164,13 @@ public class FileUploadService {
 						}
     				}
     			});
-    			
-    			fileInfoEntityRepository.saveAll(uploadFiles);
     		}
     	}
+		
+		if(uploadFiles.size() > 0 ) {
+			fileInfoEntityRepository.saveAll(uploadFiles);
+		}
+		
 		return uploadFiles;
 	}
 

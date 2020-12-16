@@ -249,8 +249,13 @@ Vue.component('file-upload', {
 	+'  <div>업로드된 파일</div>'
 	+'  <div class="file-upload-list">'
 	+'   <template v-for="(item,index) in fileList">'
-	+'	  <div class="file-upload-file-item">'
-	+'		<span class="clickItem">{{item.fileName}}</span>'
+	+'	  <div class="file-upload-list-item">'
+	+'	   <span v-if="options.enableCheckbox">'
+	+'		<input type="checkbox" :id="item.fileId" v-model="item.isCheck"> <label :for="item.fileId">{{item.fileName}}</label>'
+	+'	   </span>'
+	+'	   <span v-else>'
+	+'		{{item.fileName}}'
+	+'	   </span>'
 	+'	  </div>'
 	+'   </template>'
 	+'  </div>'
@@ -373,6 +378,14 @@ Vue.component('file-upload', {
 			}
 		});
 		
+		function addFileList(contextThis, items){
+			for(var i =0; i < items.length; i++){
+				var item = items[i];
+				item.isCheck = true; 
+				contextThis.fileList.push(item);
+			}
+		}
+		
 		if(dropzoneOpt.uploadMultiple ===true){
 			
 			dropzone.on('successmultiple', function(files, resp){
@@ -381,7 +394,8 @@ Vue.component('file-upload', {
 				}
 				
 				if(VARSQL.reqCheck(resp)){
-					_this.fileList = _this.fileList.concat(resp.items);
+					addFileList(_this, resp.items);
+					
 					_this.callback.successmultiple (files,resp);
 				}
 			});
@@ -394,7 +408,7 @@ Vue.component('file-upload', {
 			dropzone.on('success', function(file, resp){
 				this.removeFile(file);
 				if(VARSQL.reqCheck(resp)){
-					_this.fileList = _this.fileList.concat(resp.items);
+					addFileList(_this, resp.items);
 					_this.callback.success (file,resp);
 				}
 			});

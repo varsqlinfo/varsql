@@ -45,7 +45,7 @@
 		<div class="process-step" :class="step==3?'active':''">
 			<div class="col-xs-12">
 				<template v-if="importType=='1'">
-				111
+					111
 				</template>
 				<template v-else-if="importType=='2'">
 					222
@@ -75,6 +75,7 @@ VarsqlAPP.vueServiceBean({
 				div :'import'
 				,importType : 'sql'
 			}
+			,enableCheckbox :true
 		}
 		,fileList : []
 		,callback : {}
@@ -83,10 +84,10 @@ VarsqlAPP.vueServiceBean({
 		
 		this.callback = {
 			success : function (file, resp){
-				console.log(file, resp);
+				//console.log(file, resp);
 			}
 			,successmultiple : function (file, resp){
-				console.log(file, resp);
+				//console.log(file, resp);
 			}
 		}
 	}

@@ -383,9 +383,14 @@ _ui.headerMenu ={
 							break;
 						case 'import': // 가져오기 및 내보내기
 
-							//openMenuDialog : function (title,type ,loadUrl, dialogOpt){
+							var dimension = VARSQL.util.browserSize();
+							var popt = 'width=600px,height=400px,scrollbars=1,resizable=1,status=0,toolbar=0,menubar=0,location=0';
 
-							_self.openMenuDialog(VARSQL.messageFormat('menu.file.import'),'fileImport',{type:VARSQL.uri.database, url:'/menu/fileImport'}, {'width':600,'height' : 400});
+							VARSQLUI.popup.open(VARSQL.getContextPathUrl('/menu/fileImport?conuid='+_g_options.param.conuid), {
+								name : _g_options.conuid
+								,viewOption : popt
+							});
+
 							break;
 						case 'export': // 가져오기 및 내보내기
 							
