@@ -149,25 +149,38 @@ Vue.component('page-navigation', {
 Vue.component('step-button', {
 	
 	template : '<div class="process-step-area"><div class="process-step-btn-area">'
-	+ '<button type="button" class="" :class="[cssClass, (step == 1 ? \'disabled\' :\'\') ]" @click="moveHandle(\'prev\')">{{buttons.prev}}</button>'
-	+ '<button type="button" :class="cssClass" v-show="(step != endStep)" @click="moveHandle(\'next\')">{{buttons.next}}</button>'
-	+ '<button type="button" :class="cssClass" v-show="(step == endStep)" @click="moveHandle(\'complete\')">{{buttons.complete}}</button>'
+	+ '<button type="button" class="" :class="[cssClass, (step == 1 ? \'disabled\' :\'\') ]" @click="moveHandle(\'prev\')">{{btnName.prev}}</button>'
+	+ '<button type="button" :class="cssClass" v-show="(step != endStep)" @click="moveHandle(\'next\')">{{(btnName[step]||btnName.next)}}</button>'
+	+ '<button type="button" :class="cssClass" v-show="(step == endStep)" @click="moveHandle(\'complete\')">{{btnName.complete}}</button>'
 	+ '</div></div>'
 	
 	//template: portalDefaultTemplate.stepTemplate
 	, props: {
 		step : {type: Number, default: 1 }
 		,endStep : Number
-		,buttons : {type: Object,	default: {
-			prev : VARSQL.messageFormat('step.prev')
-			,next : VARSQL.messageFormat('step.next')
-			,complete :VARSQL.messageFormat('step.complete')
-		}}
+		,buttons : {type: Object, default: {} }
 		,cssClass : {type: String,	default: 'btn-md' }
 		,moveStep : {type: String,	default: 'moveStep' } 
-		,complete :  {type: String,	default: 'complete' } 
+		,complete : {type: String,	default: 'complete' } 
 	}
-	
+	,data : function (){
+		return {
+			btnName : VARSQL.util.objectMerge({
+				prev : VARSQL.messageFormat('step.prev')
+				,next : VARSQL.messageFormat('step.next')
+				,complete :VARSQL.messageFormat('step.complete')
+			}, this.buttons)
+		};
+	}
+	,watch :{
+		buttons : function (newval){
+			this.btnName = VARSQL.util.objectMerge({
+				prev : VARSQL.messageFormat('step.prev')
+				,next : VARSQL.messageFormat('step.next')
+				,complete :VARSQL.messageFormat('step.complete')
+			}, this.buttons)
+		}
+	}
 	,methods: {
 		moveHandle : function (mode){
 			var step = -9999;
@@ -207,6 +220,10 @@ Vue.component('step-button', {
 			this.move(step);
 		}
 		,move : function(step){
+			
+			console.log(this.buttons[2]||this.buttons.next)
+			
+			
 			var callback = this.$parent[this.moveStep];
 
 			if(typeof callback === 'undefined'){
@@ -235,7 +252,7 @@ Vue.component('file-upload', {
 	+'	</button>'
 	+'  <button @click="uploadFile()" class="btn btn-success upload-file-button">'
 	+'		<i class="glyphicon glyphicon-plus"></i>'
-	+'		<span>{{buttons.send}}</span>'
+	+'		<span>{{buttons.upload}}</span>'
 	+'	</button>'
 	+'  <button @click="removeFile()" class="btn btn-success cancel-file-button">'
 	+'		<i class="glyphicon glyphicon-plus"></i>'
@@ -291,7 +308,7 @@ Vue.component('file-upload', {
 			type: Object
 			, default :{
 				add : VARSQL.messageFormat('file.add')
-				,send : VARSQL.messageFormat('file.send')
+				,upload : VARSQL.messageFormat('file.upload')
 				,remove : VARSQL.messageFormat('file.remove')
 			}
 		}

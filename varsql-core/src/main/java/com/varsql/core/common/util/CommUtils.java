@@ -13,9 +13,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.varsql.core.common.beans.ClientPcInfo;
+import com.varsql.core.common.constants.VarsqlConstants;
 
-public final class CommUtil {
-	private static final Logger logger = LoggerFactory.getLogger(CommUtil.class);
+public final class CommUtils {
+	private static final Logger logger = LoggerFactory.getLogger(CommUtils.class);
 
 	final static String HOSTNAME;
 	static {
@@ -38,7 +39,7 @@ public final class CommUtil {
 	    HOSTNAME = hostName;
 	}
 
-	private CommUtil() {}
+	private CommUtils() {}
 	/**
 	 *
 	 * @param str
@@ -252,5 +253,19 @@ public final class CommUtil {
 		}
 
 		return req.getRemoteAddr();
+	}
+	
+	/**
+	 *
+	 * @Method Name  : getFileIds
+	 * @Method 설명 : file id 배열로 자르기
+	 * @작성일   : 2020. 9. 21.
+	 * @작성자   : ytkim
+	 * @변경이력  :
+	 * @param req
+	 * @return
+	 */
+	public static String [] getFileIds (String fileIds) {
+		return fileIds.split(VarsqlConstants.FILE_ID_DELIMITER);
 	}
 }

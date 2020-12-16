@@ -48,9 +48,12 @@ public class FileInfoEntity extends AbstractRegAuditorModel{
 	
 	@Column(name ="FILE_SIZE")
 	private long fileSize;
+	
+	@Column(name ="VCONNID")
+	private String vconnid;
 
 	@Builder
-	public FileInfoEntity (String fileId ,String fileDiv ,String fileContId ,String fileFieldName ,String fileName ,String filePath ,String fileExt ,String regId ,String regDt ,long fileSize) {
+	public FileInfoEntity (String fileId ,String fileDiv ,String fileContId ,String fileFieldName ,String fileName ,String filePath ,String fileExt ,String regId ,String regDt ,long fileSize, String vconnid) {
 		this.fileId = fileId;
 		this.fileDiv = fileDiv;
 		this.fileContId = fileContId;
@@ -59,6 +62,7 @@ public class FileInfoEntity extends AbstractRegAuditorModel{
 		this.filePath = filePath;
 		this.fileExt = fileExt;
 		this.fileSize = fileSize;
+		this.vconnid = vconnid;
 	}
 
 	public final static String FILE_ID="fileId";

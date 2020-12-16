@@ -384,9 +384,9 @@ _ui.headerMenu ={
 						case 'import': // 가져오기 및 내보내기
 
 							var dimension = VARSQL.util.browserSize();
-							var popt = 'width=600px,height=400px,scrollbars=1,resizable=1,status=0,toolbar=0,menubar=0,location=0';
+							var popt = 'width=800px,height=500px,scrollbars=1,resizable=1,status=0,toolbar=0,menubar=0,location=0';
 
-							VARSQLUI.popup.open(VARSQL.getContextPathUrl('/menu/fileImport?conuid='+_g_options.param.conuid), {
+							VARSQLUI.popup.open(VARSQL.url(VARSQL.uri.database, '/menu/fileImport?conuid='+_g_options.param.conuid), {
 								name : _g_options.conuid
 								,viewOption : popt
 							});

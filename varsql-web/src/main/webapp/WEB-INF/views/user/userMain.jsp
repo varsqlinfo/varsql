@@ -192,7 +192,7 @@ var $userMain = {
 		params.mode = mode;
 
 		if(mode=='add'){
-			params.prevVconnid = (_self.tabObj.getLastItem().conuid ||'');
+			params.prevConuid = (_self.tabObj.getLastItem().conuid ||'');
 		}
 
 		VARSQL.req.ajax({

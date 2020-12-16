@@ -3,7 +3,7 @@
 
 <div id="<varsql:namespace/>" class="menu-popup-layer wh100">
 	
-	<div class="process-body col-xs-12 wh100" style="position:relative;">
+	<div class="process-body wh100" style="position:relative;">
 		<div class="process-step" :class="step==1?'active':''">
 			<div class="col-xs-12">
 				<div class="field-group">
@@ -44,8 +44,15 @@
 		
 		<div class="process-step" :class="step==3?'active':''">
 			<div class="col-xs-12">
+				Import Result
 				<template v-if="importType=='1'">
-					111
+					<template v-for="(item,index) in importResult">
+						<div class="list-group-item row">
+							<span>{{item.resultCode == 200 ? 'success' :'fail'}}</span> <span> {{item.fileName}}</span> <span> import count : {{item.resultCount}}</span>
+		    			</div>
+		    			<div v-if="item.resultCode == 500" class="error">{{item.message}}</div>
+	    			</template>
+	    			<div class="text-center" v-if="importResult.length === 0"><spring:message code="msg.nodata"/></div>
 				</template>
 				<template v-else-if="importType=='2'">
 					222
@@ -56,7 +63,7 @@
 			</div>
 		</div>
 		
-		<step-button :step.sync="step" :end-step="endStep" ref="stepButton"></step-button>
+		<step-button :step.sync="step" :end-step.sync="endStep" :buttons.sync="buttons" ref="stepButton"></step-button>
 	</div>
 </div>
 
@@ -69,19 +76,25 @@ VarsqlAPP.vueServiceBean({
 		,importType : '1'
 		,fileExtensions : 'sql'
 		,endStep : 3
+		,conuid : '${conuid}'
 		,fileUploadOpt :{
-			url :VARSQL.url(VARSQL.uri.database, '/file/import')
+			url :VARSQL.url(VARSQL.uri.database, '/file/upload')
 			,params :  {
 				div :'import'
-				,importType : 'sql'
+				,fileExtensions : 'sql'
+				,conuid : '${conuid}'
 			}
 			,enableCheckbox :true
 		}
+		,buttons:{
+			2:'Import'
+		}
 		,fileList : []
 		,callback : {}
+		,importResult :[]
 	}
 	,mounted : function (){
-		
+		this.fileUploadOpt.params['conuid'] =this.conuid;
 		this.callback = {
 			success : function (file, resp){
 				//console.log(file, resp);
@@ -95,12 +108,20 @@ VarsqlAPP.vueServiceBean({
 		importType : function (newVal){
 			if(newVal=='1'){
 				this.fileExtensions ='sql';
+				
+				this.buttons={
+					2:'Import'
+				};
 			}else if(newVal=='2'){
 				this.fileExtensions ='xml,json';
+				
+				this.buttons = {
+					2:'Import'
+				};
 			}else if(newVal=='3'){
 				this.fileExtensions ='csv,xls';
 			}
-			this.fileUploadOpt.params['importType'] =this.fileExtensions;
+			this.fileUploadOpt.params['fileExtensions'] =this.fileExtensions;
 		}
 	}
 	,methods:{
@@ -108,23 +129,35 @@ VarsqlAPP.vueServiceBean({
 		moveStep : function (step){
 			var _self = this; 
 			
-			if(this.step < 2){
-				if(this.importType ==''){
-					VARSQLUI.toast.open(VARSQL.messageFormat('varsql.0006'));
+			if(this.step == 2){
+				var importFileIds=[];
+				for(var i = 0;i < this.fileList.length; i++){
+					var fileInfo = this.fileList[i];
+					if(fileInfo.isCheck===true){
+						importFileIds.push(fileInfo.fileId);
+					}
+				}
+				if(importFileIds.length < 1){
+					VARSQLUI.toast.open(VARSQL.messageFormat('varsql.0029'));
 					return false;
 				}
+				
+				this.sqlFileImport(importFileIds);
 			}
 		}
-		,upload : function (){
+		,sqlFileImport : function (importFileIds){
 			var param = {
-				div :'fileImport',
 				importType : this.importType,
+				conuid : this.conuid,
+				fileIds : importFileIds.join(',')
 			}
-			VARSQL.req.uploadFile("#<varsql:namespace/>fileImportForm",{
+			var _this =this; 
+			
+			this.$ajax({
 				url : {type:VARSQL.uri.database, url:'/file/import'}
-				,param : param
-				,success: function (resData){
-					console.log(resData)
+				,data : param
+				,success: function(resData) {
+					_this.importResult = resData.items; //console.log(resData);
 				}
 			})
 		}

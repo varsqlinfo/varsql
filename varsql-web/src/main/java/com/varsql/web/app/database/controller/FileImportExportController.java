@@ -3,6 +3,8 @@ package com.varsql.web.app.database.controller;
 import java.io.IOException;
 import java.util.List;
 
+import javax.servlet.http.HttpServletRequest;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,10 +16,13 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartHttpServletRequest;
 
 import com.varsql.core.common.code.VarsqlAppCode;
+import com.varsql.core.common.util.SecurityUtil;
+import com.varsql.web.app.database.service.FileImportExportServiceImpl;
 import com.varsql.web.common.controller.AbstractController;
 import com.varsql.web.common.service.FileUploadService;
 import com.varsql.web.model.entity.app.FileInfoEntity;
 import com.vartech.common.app.beans.ResponseResult;
+import com.vartech.common.utils.StringUtils;
 
 
 
@@ -42,6 +47,9 @@ public class FileImportExportController extends AbstractController {
 
 	@Autowired
 	private FileUploadService fileUploadService;
+	
+	@Autowired
+	private FileImportExportServiceImpl fileImportExportServiceImpl;
 
 	/**
 	 *
@@ -54,18 +62,21 @@ public class FileImportExportController extends AbstractController {
 	 * @return
 	 * @throws IOException
 	 */
-	@RequestMapping(value="/import", method=RequestMethod.POST)
-	public @ResponseBody ResponseResult fileImport(
+	@RequestMapping(value="/upload", method=RequestMethod.POST)
+	public @ResponseBody ResponseResult upload(
 			@RequestParam(name = "div", required = true) String div
+			, @RequestParam(name="fileExtensions" , required = true) String fileExtensions
     		, @RequestParam(name="fileContId" , defaultValue = "") String paramFileContId
-    		, @RequestParam(name="importType" , required = true) String importType
+    		, @RequestParam(name="conuid" , defaultValue = "") String conuid
     		, MultipartHttpServletRequest mtfRequest
 			) throws IOException {
 		logger.debug("file upload!");
 
 		ResponseResult result = new ResponseResult();
+		
+		String vconnid= SecurityUtil.getVconnid(conuid);
 
-		List<FileInfoEntity> uploadFiles = fileUploadService.uploadFiles(mtfRequest, div, paramFileContId);
+		List<FileInfoEntity> uploadFiles = fileUploadService.uploadFiles(mtfRequest, div, paramFileContId, vconnid);
 
         if(uploadFiles.size() > 0) {
         	result.setItemList(uploadFiles);
@@ -75,6 +86,26 @@ public class FileImportExportController extends AbstractController {
     	}
 
         return result;
+	}
+	
+	@RequestMapping(value="/import", method=RequestMethod.POST)
+	public @ResponseBody ResponseResult fileImport(
+			@RequestParam(name="importType",required = true) String importType
+			, @RequestParam(name="fileIds", required = true) String fileIds
+			, @RequestParam(name="conuid", required = true) String conuid
+			, HttpServletRequest request
+			) throws IOException {
+		logger.debug("file fileImport! importType : {}, conuid : {} , fileIds : {}" , importType , conuid, fileIds);
+		
+		if(StringUtils.isBlank(fileIds)) {
+			ResponseResult result = new ResponseResult();
+			result.setResultCode(VarsqlAppCode.COMM_FILE_EMPTY.code());
+			result.setMessage("select file");
+			return result;
+		}
+		
+		return fileImportExportServiceImpl.importFile(conuid, importType, fileIds);
+		
 	}
 
 	

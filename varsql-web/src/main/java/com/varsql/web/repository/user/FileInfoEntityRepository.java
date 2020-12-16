@@ -7,6 +7,6 @@ import com.varsql.web.model.entity.app.FileInfoEntity;
 import com.varsql.web.repository.DefaultJpaRepository;
 
 @Repository
-public interface FileInfoEntityRepository extends DefaultJpaRepository, JpaRepository<FileInfoEntity, Long> {
+public interface FileInfoEntityRepository extends DefaultJpaRepository, JpaRepository<FileInfoEntity, String> {
 
 }

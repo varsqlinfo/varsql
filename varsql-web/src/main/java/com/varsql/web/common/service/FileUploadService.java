@@ -18,7 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.multipart.MultipartHttpServletRequest;
 
-import com.varsql.core.configuration.Configuration;
+import com.varsql.core.common.constants.VarsqlConstants;
 import com.varsql.web.common.controller.fileupload.FileUploadController;
 import com.varsql.web.exception.FileNotFoundException;
 import com.varsql.web.exception.FileUploadException;
@@ -46,10 +46,7 @@ public class FileUploadService {
 
 	private final Logger logger = LoggerFactory.getLogger(FileUploadController.class);
 
-	// upload root path
-	private final String uploadRootPath = Configuration.getInstance().getFileUploadPath();
-
-	private final Path fileUploadPath = Paths.get(uploadRootPath).toAbsolutePath().normalize();
+	private final Path fileUploadPath = Paths.get(VarsqlConstants.UPLOAD_PATH).toAbsolutePath().normalize();
 	
 	@Autowired
 	private FileInfoEntityRepository fileInfoEntityRepository; 
@@ -84,23 +81,9 @@ public class FileUploadService {
 	 * @param url
 	 * @return
 	 */
-	public File getUploadFile(FileInfoEntity fileinfo) throws MalformedURLException {
+	public File getUploadFile(FileInfoEntity fileinfo){
 		Path filePath = this.fileUploadPath.resolve(fileinfo.getFilePath()).normalize();
 		return filePath.toFile();
-	}
-
-	/**
-	 *
-	 * @Method Name  : getRootPath
-	 * @Method 설명 : get root path 얻기
-	 * @작성자   : ytkim
-	 * @작성일   : 2019. 10. 31.
-	 * @변경이력  :
-	 * @param url
-	 * @return
-	 */
-	public String getRootPath () {
-		return uploadRootPath;
 	}
 
 	/**
@@ -135,7 +118,10 @@ public class FileUploadService {
 	 * @return
 	 */
 	public List<FileInfoEntity> uploadFiles(MultipartHttpServletRequest mtfRequest, String div, String paramFileContId) {
-
+		return uploadFiles(mtfRequest, div, paramFileContId, null); 
+	}
+	
+	public List<FileInfoEntity> uploadFiles(MultipartHttpServletRequest mtfRequest, String div, String paramFileContId,	String vconnid) {
 		final String fileContId =StringUtils.isBlank(paramFileContId) ? VartechUtils.generateUUID() :paramFileContId;
 
 		Iterator<String> fileNameIter = mtfRequest.getFileNames();
@@ -158,6 +144,7 @@ public class FileUploadService {
     						FileInfoEntity fileInfo = saveFile(div, file, filePath);
     						fileInfo.setFileContId(fileContId);
         					fileInfo.setFileFieldName(fileFieldName);
+        					fileInfo.setVconnid(vconnid);
 							uploadFiles.add(fileInfo);
 						} catch (IllegalStateException | IOException e) {
 							logger.error("file upload exception : {}", e.getMessage(), e);
@@ -201,7 +188,7 @@ public class FileUploadService {
 
 		filePath = FileUtils.pathConcat(filePath, saveFileName);
 
-		mfileInfo.transferTo(new File(FileUtils.pathConcat(getRootPath(),filePath)));
+		mfileInfo.transferTo(this.fileUploadPath.resolve(filePath));
 
 		return FileInfoEntity.builder()
 				.fileDiv(div)

@@ -41,8 +41,6 @@ public class FileUploadController extends AbstractController {
 
 	private final Logger logger = LoggerFactory.getLogger(FileUploadController.class);
 
-	String fileUploadPath = Configuration.getInstance().getFileUploadPath();
-
 	@Autowired
 	private FileUploadService fileUploadService;
 

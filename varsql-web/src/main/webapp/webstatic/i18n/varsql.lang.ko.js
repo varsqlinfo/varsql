@@ -49,6 +49,7 @@ VARSQL_LANG = {
 	,'varsql.0026' : '유효 하지 않은 설정입니다.'
 	,'varsql.0027' : '복사 되었습니다'
 	,'varsql.0028' : '내용을 입력해주세요.'
+	,'varsql.0029' : '파일 업로드후 처리 실행해주세요.'
 			
 	,'varsql.m.0001' : '변경되었습니다.\n변경된 패스워드는 5초후에 사라집니다.'
 	,'varsql.m.0002' : ' 매니저 권한을 삭제 하시겠습니까?'
@@ -97,7 +98,7 @@ VARSQL_LANG = {
 	,'step.complete' : '완료'
 		
 	,'file.add' : '파일 선택'	
-	,'file.send' : '전송'	
+	,'file.upload' : '업로드'	
 	,'file.remove' : '모두삭제'	
 		
 		

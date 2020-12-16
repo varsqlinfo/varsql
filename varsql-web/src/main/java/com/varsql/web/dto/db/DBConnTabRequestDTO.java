@@ -28,7 +28,7 @@ import lombok.Setter;
 @Setter
 public class DBConnTabRequestDTO extends DatabaseParamInfo{
 
-	private String prevVconnid;
+	private String prevConuid;
 
 	public DBConnTabRequestDTO(){
 		super();
@@ -38,7 +38,7 @@ public class DBConnTabRequestDTO extends DatabaseParamInfo{
 		return DBConnTabEntity.builder()
 			.vconnid(getVconnid())
 			.viewid(getViewid())
-			.prevVconnid(getVconnid(prevVconnid))
+			.prevVconnid(getVconnid(prevConuid))
 			.viewYn(true)
 			.build();
 	}
