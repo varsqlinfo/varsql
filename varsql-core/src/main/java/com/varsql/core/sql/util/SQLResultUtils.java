@@ -228,6 +228,7 @@ public final class SQLResultUtils {
 			ResultSetHandler resultsetHandler = MetaControlFactory.getDbInstanceFactory(DBType.getDBType(sqlExecuteInfo.getDbType())).getResultsetHandler();
 			
 			while (rs.next()) {
+				baseExecutorHandler.addTotalCount();
 				row = new LinkedHashMap(count);
 				for (int colIdx = 0; colIdx < count; colIdx++) {
 					if(columnNameArr[colIdx] != null) {

@@ -38,7 +38,7 @@ public final class UUIDUtil {
 			byte[] bytes = source.getBytes(VarsqlConstants.CHAR_SET);
 			return UUID.nameUUIDFromBytes(bytes).toString().replaceAll("-", "");
 		}catch(UnsupportedEncodingException e) {
-			throw new VarsqlRuntimeException(ResultConst.CODE.ERROR.toInt() ,"error.msg"," UUIDUtil error : "+ e.getMessage(), e);
+			throw new VarsqlRuntimeException(ResultConst.CODE.ERROR.toInt(), e, " UUIDUtil error : "+ e.getMessage());
 		}
 	}
 
@@ -59,7 +59,7 @@ public final class UUIDUtil {
 		try {
 			return UUID.nameUUIDFromBytes((viewid+vconnid).getBytes(VarsqlConstants.CHAR_SET)).toString().replaceAll("-", "");
 		}catch(UnsupportedEncodingException e) {
-			throw new VarsqlRuntimeException(ResultConst.CODE.ERROR.toInt() ,"error.msg"," UUIDUtil vconnidUUID error : "+ e.getMessage(), e);
+			throw new VarsqlRuntimeException(ResultConst.CODE.ERROR.toInt() ,e, " UUIDUtil vconnidUUID error : "+ e.getMessage());
 		}
 	}
 }

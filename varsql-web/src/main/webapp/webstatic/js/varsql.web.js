@@ -345,6 +345,9 @@ function fnReqCheck(data ,opts){
 		}else if(resultCode >= 80000 && resultCode < 90000){ // connection error
 			alert(_$base.messageFormat('error.'+resultCode));
 			return false;
+		}else if(resultCode != 200){
+			alert(data.messageCode);
+			return false;
 		}
 	}
 

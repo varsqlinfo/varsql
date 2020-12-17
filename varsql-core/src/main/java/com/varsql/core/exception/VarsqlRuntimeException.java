@@ -1,5 +1,7 @@
 package com.varsql.core.exception;
 
+import com.varsql.core.common.code.VarsqlAppCode;
+
 /**
  *
  * @FileName  : VarsqlRuntimeException.java
@@ -25,32 +27,33 @@ public class VarsqlRuntimeException extends RuntimeException {
 	public VarsqlRuntimeException() {
 		super();
 	}
-
-	public VarsqlRuntimeException(int errorCode,Exception exeception) {
-		this(errorCode,null, exeception);
-	}
-
-	public VarsqlRuntimeException(int errorCode, String messageCode ,Exception exeception) {
-		this(errorCode, messageCode , null, exeception);
-	}
-	public VarsqlRuntimeException(int errorCode,String messageCode,	String errorMessage, Exception exeception) {
-		super(errorMessage, exeception);
-		this.errorCode=errorCode ;
-		this.messageCode=messageCode;
-		this.errorMessage = errorMessage;
-	}
-
+	
 	/**
 	 * @param s java.lang.String
 	 */
 	public VarsqlRuntimeException(String s) {
-		super(s);
+		this(s, null);
 	}
 	/**
 	 * @param s java.lang.String
 	 */
-	public VarsqlRuntimeException(String s , Exception exeception) {
-		super(s,exeception);
+	public VarsqlRuntimeException(String s, Exception exeception) {
+		this(VarsqlAppCode.COMM_RUNTIME_ERROR.code(), exeception, s);
+	}
+
+	public VarsqlRuntimeException(int errorCode,Exception exeception) {
+		this(errorCode, exeception, null);
+	}
+
+	public VarsqlRuntimeException(int errorCode, Exception exeception, String errorMessage) {
+		this(errorCode, exeception, errorMessage , null);
+	}
+	public VarsqlRuntimeException(int errorCode, Exception exeception, String errorMessage, String messageCode) {
+		
+		super(String.format("error code : %s %s %s", errorCode+"", (messageCode==null?"": "message code : " +  messageCode) , (errorMessage==null?"": "message :" +  errorMessage)), exeception);
+		this.errorCode=errorCode ;
+		this.messageCode=messageCode;
+		this.errorMessage = errorMessage;
 	}
 
 	public int getErrorCode() {

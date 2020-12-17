@@ -314,7 +314,7 @@ Vue.component('file-upload', {
 		}
 		,isViewUploadFile : {
 			type: Boolean
-			, default : true
+			, default : false
 		}
 	}
 	,data : function (){
@@ -406,14 +406,19 @@ Vue.component('file-upload', {
 		if(dropzoneOpt.uploadMultiple ===true){
 			
 			dropzone.on('successmultiple', function(files, resp){
-				for(var i =0 ;i <files.length;i++){
-					this.removeFile(files[i]);
-				}
 				
 				if(VARSQL.reqCheck(resp)){
-					addFileList(_this, resp.items);
+					for(var i =0 ;i <files.length;i++){
+						this.removeFile(files[i]);
+					}
 					
-					_this.callback.successmultiple (files,resp);
+					addFileList(_this, resp.items);
+					_this.callback.successmultiple (files, resp);
+				}else{
+					for(var i =0 ;i <files.length;i++){
+						this.emit('error', files[i], resp.message);
+					}
+					return false; 
 				}
 			});
 			
@@ -423,10 +428,14 @@ Vue.component('file-upload', {
 	        });
 		}else{
 			dropzone.on('success', function(file, resp){
-				this.removeFile(file);
+				
 				if(VARSQL.reqCheck(resp)){
+					this.removeFile(file);
 					addFileList(_this, resp.items);
 					_this.callback.success (file,resp);
+				}else{
+					this.emit('error', file, resp.message);
+					return false; 
 				}
 			});
 			

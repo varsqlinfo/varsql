@@ -47,6 +47,7 @@ class BaseExecutorTest extends BaseTest {
 				}
 			});
 			
+			System.out.println("testUpdate ser.getTotalCount(): "+ ser.getTotalCount());
 			System.out.println("testUpdate ser.getResult(): "+ ser.getResult());
 
 		} catch (Exception e) {
@@ -73,6 +74,7 @@ class BaseExecutorTest extends BaseTest {
 			
 			SQLExecuteResult ser = baseExecutor.select(sqi);
 			
+			System.out.println("testUpdate ser.getTotalCount(): "+ ser.getTotalCount());
 			System.out.println("testSelect ser.getResult(): "+ ser.getResult());
 			
 		} catch (Exception e) {

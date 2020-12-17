@@ -64,7 +64,7 @@ public class BaseExecutor implements SQLExecutor{
 
 		SqlSource tmpSqlSource =null;
 		int sqlIdx =0, sqlSize = sqlList.size();
-
+		int addCount = 0;
 		Connection conn = null;
 		
 		try {
@@ -72,12 +72,12 @@ public class BaseExecutor implements SQLExecutor{
 			conn.setAutoCommit(false);
 			
 			Statement statement = conn.createStatement();
-			int addCount = 0;
+			
 			boolean handleFlag = (resultHandler != null); 
 			for (sqlIdx =0; sqlIdx <sqlSize; sqlIdx++){
 				
 				tmpSqlSource = sqlList.get(sqlIdx);
-				
+				resultHandler.addTotalCount();
 				if(handleFlag){
 					if(!resultHandler.updateHandle(tmpSqlSource.getQuery(), sqlParamMap)) {
 						continue ;
@@ -111,9 +111,9 @@ public class BaseExecutor implements SQLExecutor{
 				JdbcUtils.close(conn);
 			}
 		}
-		
+		result.setTotalCount(resultHandler.getTotalCount());
 		result.setEndTime(System.currentTimeMillis());
-		result.setResult(sqlIdx);
+		result.setResult(addCount);
 		
 		return result; 
 	}
@@ -161,7 +161,7 @@ public class BaseExecutor implements SQLExecutor{
 		}finally{
 			JdbcUtils.close(conn, pstmt, rs);
 		}
-		
+		result.setTotalCount(resultHandler.getTotalCount());
 		result.setEndTime(System.currentTimeMillis());
 		result.setResult(resultHandler.getResult());
 		
@@ -173,7 +173,6 @@ public class BaseExecutor implements SQLExecutor{
 			List selectList = new ArrayList();
 			@Override
 			public boolean updateHandle(String sql, Map parameter) {
-				// TODO Auto-generated method stub
 				return false;
 			}
 			

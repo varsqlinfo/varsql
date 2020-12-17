@@ -39,6 +39,42 @@
 		<div class="process-step" :class="step==2?'active':''">
 			<div class="col-xs-12">
 				<file-upload id="fileUploadCp" :options="fileUploadOpt" :file-list.sync="fileList" :accept.sync="fileExtensions" :callback="callback"></file-upload>
+				
+				<div style="padding-top:10px;">
+					<div>
+						<div>
+							업로드된 파일
+							<button @click="selectImport()">Import</button>
+						</div>
+					</div>
+					<div class="row import-file-area">
+						<div class="col-xs-6 import-file-list">
+							<template v-for="(item,index) in fileList">
+								<ul class="import-file-item">
+									<li class="col-xs-8 text-ellipsis" :title="item.fileName">
+										<input type="checkbox"	:id="item.fileId" v-model="item.isCheck"> <label :for="item.fileId">{{item.fileName}}</label>
+									</li>
+									<li class="col-xs-2">
+										{{item.fileSize}}
+									</li>
+									<li class="col-xs-2">
+										<button class="btn btn-default" @click="fileImport(item)">Import</button>
+									</li>
+								</ul>
+							</template>
+						</div>
+						<div class="col-xs-6 import-file-result">
+							<template v-for="(item,index) in importResult">
+								<div class="file-import-result-msg">
+									<div :class="(item.resultCode == 200 ? 'success' :'error')">
+										<span> {{item.fileName}}</span> <span>count : {{item.resultCount}}</span>
+									</div>
+					    			<div v-if="item.resultCode == 500" class="error">{{item.message}}</div>
+				    			</div>
+			    			</template>
+						</div>
+					</div>
+				</div>
 			</div>
 		</div>
 		
@@ -48,7 +84,7 @@
 				<template v-if="importType=='1'">
 					<template v-for="(item,index) in importResult">
 						<div class="list-group-item row">
-							<span>{{item.resultCode == 200 ? 'success' :'fail'}}</span> <span> {{item.fileName}}</span> <span> import count : {{item.resultCount}}</span>
+							<span>{{item.resultCode == 200 ? 'success' :'fail'}}</span> <span> {{item.fileName}}</span> <span>count : {{item.resultCount}}</span>
 		    			</div>
 		    			<div v-if="item.resultCode == 500" class="error">{{item.message}}</div>
 	    			</template>
@@ -66,7 +102,31 @@
 		<step-button :step.sync="step" :end-step.sync="endStep" :buttons.sync="buttons" ref="stepButton"></step-button>
 	</div>
 </div>
-
+<style>
+.import-file-area{
+	border:1px solid #ddd;
+	height: 250px;
+}
+.import-file-item{
+	margin: 7px 0px;
+    height: 20px;
+}
+.import-file-list{
+	height: 100%;
+	overflow-x : hidden;
+	overflow-y : auto;
+}
+.file-import-result-msg{
+	border-bottom:1px solid #ddd;
+	padding: 3px;
+}
+.import-file-result{
+	border-left : 1px solid #ddd;
+	height: 100%;
+	overflow-x : hidden;
+	overflow-y : auto;
+}
+</style>
 <script>
 VARSQL.loadResource(['fileupload']);
 VarsqlAPP.vueServiceBean({
@@ -75,7 +135,7 @@ VarsqlAPP.vueServiceBean({
 		step : 1
 		,importType : '1'
 		,fileExtensions : 'sql'
-		,endStep : 3
+		,endStep : 2
 		,conuid : '${conuid}'
 		,fileUploadOpt :{
 			url :VARSQL.url(VARSQL.uri.database, '/file/upload')
@@ -84,10 +144,8 @@ VarsqlAPP.vueServiceBean({
 				,fileExtensions : 'sql'
 				,conuid : '${conuid}'
 			}
-			,enableCheckbox :true
 		}
 		,buttons:{
-			2:'Import'
 		}
 		,fileList : []
 		,callback : {}
@@ -130,7 +188,13 @@ VarsqlAPP.vueServiceBean({
 			var _self = this; 
 			
 			if(this.step == 2){
-				var importFileIds=[];
+				this.sqlFileImport();
+			}
+		}
+		,sqlFileImport : function (mode, selectFile){
+			
+			var importFileIds=[];
+			if(mode=='all'){
 				for(var i = 0;i < this.fileList.length; i++){
 					var fileInfo = this.fileList[i];
 					if(fileInfo.isCheck===true){
@@ -142,10 +206,14 @@ VarsqlAPP.vueServiceBean({
 					return false;
 				}
 				
-				this.sqlFileImport(importFileIds);
+				if(!confirm('선택한 파일을 import 하시겠습니까?')){
+					return ; 
+				}
+				
+			}else{
+				importFileIds.push(selectFile.fileId);
 			}
-		}
-		,sqlFileImport : function (importFileIds){
+			
 			var param = {
 				importType : this.importType,
 				conuid : this.conuid,
@@ -155,11 +223,20 @@ VarsqlAPP.vueServiceBean({
 			
 			this.$ajax({
 				url : {type:VARSQL.uri.database, url:'/file/import'}
+				,loadSelector : 'body'
 				,data : param
 				,success: function(resData) {
-					_this.importResult = resData.items; //console.log(resData);
+					_this.importResult = _this.importResult.concat(resData.items); //console.log(resData);
 				}
 			})
+		}
+		// 선택된 파일 import
+		,selectImport : function (){
+			this.sqlFileImport('all');
+		}
+		// file 단위 import
+		,fileImport : function (item){
+			this.sqlFileImport('file', item);
 		}
 		,complete : function (){
 			

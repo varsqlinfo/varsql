@@ -106,7 +106,6 @@ public class FileImportExportServiceImpl{
 		SQLExecuteResult ser =baseExecutor.update(ssi, new BaseExecutorHandler() {
 			@Override
 			public boolean updateHandle(String sql, Map parameter) {
-				System.out.println(sql);
 				return true;
 			}
 			

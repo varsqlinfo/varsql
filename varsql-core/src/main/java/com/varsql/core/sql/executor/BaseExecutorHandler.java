@@ -13,5 +13,13 @@ package com.varsql.core.sql.executor;
 *-----------------------------------------------------------------------------
  */
 public abstract class BaseExecutorHandler implements SQLExecutorHandler{
-
+	long totalCount = 0;
+	
+	public long getTotalCount() {
+		return totalCount;
+	}
+	
+	public void addTotalCount() {
+		++totalCount;
+	}
 }

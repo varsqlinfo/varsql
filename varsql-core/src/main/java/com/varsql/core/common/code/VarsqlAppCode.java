@@ -29,6 +29,9 @@ public enum VarsqlAppCode {
 	// 공통 코드 50000 ~60000
 	,COMM_FILE_EMPTY(50000) // file upload empty
 	,COMM_PASSWORD_NOT_VALID(50001) // 유효 하지 않은 비밀번호
+	,COMM_FILE_UPLOAD_ERROR(50002) // file upload error
+	
+	,COMM_RUNTIME_ERROR(50005) // file upload error
 
 
 	//db error 80000 ~90000

@@ -23,7 +23,7 @@ public class SQLExecuteResult {
 	private long startTime;
 	private long endTime;
 	private String message;
-	private int executeCount;
+	private long totalCount;
 	private Object result;
 	
 	@SuppressWarnings("unchecked")

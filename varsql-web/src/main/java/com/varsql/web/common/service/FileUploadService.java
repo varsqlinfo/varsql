@@ -3,6 +3,7 @@ package com.varsql.web.common.service;
 import java.io.File;
 import java.io.IOException;
 import java.net.MalformedURLException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
@@ -18,12 +19,15 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.multipart.MultipartHttpServletRequest;
 
+import com.varsql.core.common.code.VarsqlAppCode;
 import com.varsql.core.common.constants.VarsqlConstants;
+import com.varsql.core.exception.VarsqlRuntimeException;
 import com.varsql.web.common.controller.fileupload.FileUploadController;
 import com.varsql.web.exception.FileNotFoundException;
 import com.varsql.web.exception.FileUploadException;
 import com.varsql.web.model.entity.app.FileInfoEntity;
 import com.varsql.web.repository.user.FileInfoEntityRepository;
+import com.vartech.common.exception.VartechRuntimeException;
 import com.vartech.common.utils.FileUtils;
 import com.vartech.common.utils.StringUtils;
 import com.vartech.common.utils.VartechUtils;
@@ -148,6 +152,7 @@ public class FileUploadService {
 							uploadFiles.add(fileInfo);
 						} catch (IllegalStateException | IOException e) {
 							logger.error("file upload exception : {}", e.getMessage(), e);
+							throw new VarsqlRuntimeException(VarsqlAppCode.COMM_FILE_UPLOAD_ERROR.code() , e, "file upload error");
 						}
     				}
     			});
@@ -172,23 +177,31 @@ public class FileUploadService {
 	 * @return
 	 */
 	private FileInfoEntity saveFile(String div, MultipartFile mfileInfo, String filePath) throws IllegalStateException, IOException {
-		// 파일 원본명
-		String fileName = FileUtils.normalize(mfileInfo.getOriginalFilename());
 		// 파일 존재 확인
 		if (mfileInfo.isEmpty()) {
-			throw new FileUploadException("File empty" + fileName);
+			throw new FileUploadException("File empty : " + mfileInfo.getOriginalFilename());
 		}
+		
+		// 파일 원본명
+		String fileName = FileUtils.normalize(mfileInfo.getOriginalFilename());
 
 		// 파일 확장자 구하기
 		String extension = FileUtils.extension(fileName);
 		
 		String fileId = VartechUtils.generateUUID();
+		
 		// 파일명을 UUID 로 생성
 		String saveFileName = String.format("%s.%s", fileId, extension);
 
 		filePath = FileUtils.pathConcat(filePath, saveFileName);
-
-		mfileInfo.transferTo(this.fileUploadPath.resolve(filePath));
+		
+		Path createFilePath = this.fileUploadPath.resolve(filePath);
+		
+		if (Files.notExists(createFilePath.getParent())) { 
+			Files.createDirectories(createFilePath.getParent());
+		}
+		
+		mfileInfo.transferTo(createFilePath);
 
 		return FileInfoEntity.builder()
 				.fileDiv(div)
