@@ -6,6 +6,7 @@ import java.io.OutputStream;
 import java.io.OutputStreamWriter;
 import java.util.AbstractMap;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -41,16 +42,17 @@ public class DataExportUtil {
 	 * @return
 	 */
 	public static String toXml(Object object){
-		return toXml(object,"item", null);
+		return toXml(object,"items", null);
 	}
 
 	public static String toXml(Object object, List<GridColumnInfo> columnInfos){
-		return toXml(object, "item" , columnInfos);
+		return toXml(object, "items" , columnInfos);
 	}
 	public static String toXml(Object object, String rowName, List<GridColumnInfo> columnInfos){
 		XStream magicApi = new XStream();
 
 		magicApi.alias(rowName, Map.class);
+		magicApi.alias(rowName, LinkedHashMap.class);
 		magicApi.registerConverter(new MapEntryConverter());
 		return magicApi.toXML(object);
 	}
@@ -61,7 +63,7 @@ public class DataExportUtil {
 	 * @param output
 	 */
 	public static void toXmlWrite(Object object, OutputStream output){
-		toXmlWrite(object, "item", output);
+		toXmlWrite(object, "items", output);
 	}
 
 	public static void toXmlWrite(Object object,String rowName, OutputStream output){
@@ -69,13 +71,15 @@ public class DataExportUtil {
 	}
 
 	public static void toXmlWrite(Object object, List<GridColumnInfo> columnInfos, OutputStream output){
-		toXmlWrite(object, "item", columnInfos, output);
+		toXmlWrite(object, "items", columnInfos, output);
 	}
 
 	public static void toXmlWrite(Object object, String rowName, List<GridColumnInfo> columnInfos,OutputStream output){
 		XStream magicApi = new XStream();
 		magicApi.alias(rowName, Map.class);
+		magicApi.alias(rowName, LinkedHashMap.class);
 		magicApi.registerConverter(new MapEntryConverter());
+		
 		magicApi.toXML(object, output);
 	}
 

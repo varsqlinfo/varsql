@@ -26,7 +26,8 @@ public class SqlStatementInfo extends DatabaseParamInfo{
 
 	// sql parameer
 	private String sqlParam;
-
+	
+	// export type (sql, csv, json, xml ...)
 	private String exportType;
 
 	private String columnInfo;
