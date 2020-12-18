@@ -218,6 +218,14 @@ table > tbody > tr.error-row > td, table > tbody > tr.error-row > th {
   text-align: center;
 }
 
+.text-right {
+  text-align: right;
+}
+
+.text-left {
+  text-align: left;
+}
+
 .vertical-top {
   vertical-align: top;
 }
@@ -514,6 +522,11 @@ table > tbody > tr.error-row > td, table > tbody > tr.error-row > th {
   overflow-y: auto;
   border: 1px solid #d5d5d8;
   height: 100px;
+  padding: 5px;
+}
+
+.file-upload-area .file-upload-list .file-upload-list-item {
+  padding-bottom: 3px;
 }
 
 .file-upload-area .file-row {
