@@ -51,13 +51,13 @@
 						<div class="col-xs-6 import-file-list">
 							<template v-for="(item,index) in fileList">
 								<ul class="import-file-item">
-									<li class="col-xs-8 text-ellipsis" :title="item.fileName">
+									<li class="text-ellipsis float-left" style="width:calc(100% - 148px);" :title="item.fileName">
 										<input type="checkbox"	:id="item.fileId" v-model="item.isCheck"> <label :for="item.fileId">{{item.fileName}}</label>
 									</li>
-									<li class="col-xs-2">
-										{{item.fileSize}}
+									<li class="float-left text-right" style="width:75px;">
+										{{item.displaySize}}
 									</li>
-									<li class="col-xs-2">
+									<li class="float-left text-right" style="width:70px;">
 										<button class="btn btn-default" @click="fileImport(item)">Import</button>
 									</li>
 								</ul>

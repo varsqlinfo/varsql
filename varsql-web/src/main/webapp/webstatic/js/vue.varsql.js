@@ -217,23 +217,21 @@ Vue.component('step-button', {
 
 			if(this.step == step) return ; 
 
-			this.move(step);
+			this.move(step, mode);
 		}
-		,move : function(step){
-			
-			console.log(this.buttons[2]||this.buttons.next)
-			
-			
-			var callback = this.$parent[this.moveStep];
+		,move : function(step, mode){
+			if(mode != 'prev'){
+				var callback = this.$parent[this.moveStep];
 
-			if(typeof callback === 'undefined'){
-				throw 'moveStep function empty  setting function name : [' + this.moveStep +']'
+				if(typeof callback === 'undefined'){
+					throw 'moveStep function empty  setting function name : [' + this.moveStep +']'
+				}
+				
+				var result = callback.call(this.$parent,step); 
+				if(result===false){
+					return ; 
+				};
 			}
-			
-			var result = callback.call(this.$parent,step); 
-			if(result===false){
-				return ; 
-			};
 			this.step = step; 
 			this.$emit('update:step', step);
 		}

@@ -7,6 +7,7 @@ import javax.persistence.Table;
 import org.hibernate.annotations.DynamicUpdate;
 
 import com.varsql.web.model.base.AbstractRegAuditorModel;
+import com.vartech.common.utils.FileUtils;
 
 import lombok.Builder;
 import lombok.Getter;
@@ -75,4 +76,8 @@ public class FileInfoEntity extends AbstractRegAuditorModel{
 	public final static String REG_ID="regId";
 	public final static String REG_DT="regDt";
 	public final static String FILE_SIZE="fileSize";
+	
+	public String getDisplaySize() {
+		return FileUtils.displaySize(fileSize);
+	}
 }
