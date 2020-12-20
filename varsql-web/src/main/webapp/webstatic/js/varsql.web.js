@@ -206,13 +206,13 @@ _$base.inArray =function(array,val){
  */
 _$base.getLength = function (val){
 	if(isObject(val)){
-		return Object.keys(val).length; 
+		return Object.keys(val).length;
 	}else if(isArray(val)){
-		return val.length; 
+		return val.length;
 	}else if(isString(val)){
-		return val.length; 
+		return val.length;
 	}else {
-		return val; 
+		return val;
 	}
 }
 
@@ -346,14 +346,15 @@ function fnReqCheck(data ,opts){
 			alert(_$base.messageFormat('error.'+resultCode));
 			return false;
 		}else if(resultCode != 200){
-			alert(data.messageCode);
+
+			alert('req check : '+data.messageCode);
 			return false;
 		}
 	}
 
 	return true;
 }
-_$base.reqCheck = fnReqCheck; 
+_$base.reqCheck = fnReqCheck;
 
 /**
  * ajax 요청
@@ -420,9 +421,10 @@ _$base.req ={
 
 		ajaxOpt.success =  function (data, status, jqXHR) {
 			_this.isConnectError = false;
-			var resultCode = data.resultCode;
 
-			if(!fnReqCheck(data,option)) return ;
+			if(ajaxOpt.dataType == 'json'){
+				if(!fnReqCheck(data,option)) return ;
+			}
 
 			try{
 				option.success.call(this, data, status, jqXHR);
@@ -445,7 +447,7 @@ _$base.req ={
 	,validationCheck : function (resData){
 		if(resData.messageCode=='valid'){
 			var items = resData.items;
-			
+
 			if(isArray(items)){
 				var objLen = items.length;
 				if(objLen >0){
@@ -457,7 +459,7 @@ _$base.req ={
 				alert(resData.message);
 				return false;
 			}
-			
+
 		}
 		return true;
 	}
@@ -471,7 +473,7 @@ _$base.req ={
 		if(_$base.isUndefined(urlObj)){
 			urlObj = '/file/upload';
 		}
-		var param = opts.param; 
+		var param = opts.param;
 		if(!_$base.isUndefined(param)){
 			for(var key in param){
 				formData.set(key,param[key]);
@@ -600,14 +602,14 @@ $(window).on("beforeunload",function(){
 _$base.logout = function (callback){
 	if(_$base.isFunction(callback)){
 		_$base.req.ajax({
-			url :{type : 'ignore', url : $varsqlConfig.logoutUrl } 
+			url :{type : 'ignore', url : $varsqlConfig.logoutUrl }
 			,success: callback
 		})
-		return ; 
+		return ;
 	}
-	
+
 	locatiion.href=$varsqlConfig.logoutUrl;
-	
+
 }
 
 _$base.socket ={
@@ -617,15 +619,15 @@ _$base.socket ={
 	,subScripeActive :{}
 	//알림 수신
 	,addSubscribe : function (endpoint, opts){
-		
-		var subscribeId = '/sub/'+endpoint+'/'+opts.uid; 
-		
+
+		var subscribeId = '/sub/'+endpoint+'/'+opts.uid;
+
 		if(this.subScripeActive[subscribeId]===true){
-			return ; 
+			return ;
 		}
-		
-		this.subScripeActive[subscribeId] =true; 
-		
+
+		this.subScripeActive[subscribeId] =true;
+
 		this.stompClient.subscribe(subscribeId, function (data) {
     		if(_$base.isFunction(opts.callback)){
     			opts.callback.call(null, parseJSON( data.body));
@@ -635,7 +637,7 @@ _$base.socket ={
 	,connect : function(endpoint, opts){
 		var _this = this;
 		opts = opts ||{};
-		
+
 		if(_$base.isUndefined(endpoint))  return ;
 
 		if(_this.stompClient==null){
@@ -644,9 +646,9 @@ _$base.socket ={
 	}
 	, createConnection : function (endpoint, opts){
 		var _this = this;
-		
+
 		this.subScripeActive = {};
-		
+
 		var stompClient = Stomp.over(new SockJS(_$base.getContextPathUrl("/ws/"+ endpoint) , null, {transports : ['websocket'] }));
 		stompClient.heartbeat.outgoing = 20000;
 		stompClient.heartbeat.incoming = 20000;
@@ -654,16 +656,16 @@ _$base.socket ={
 		stompClient.debug = function (str) {
 	       //console.log('STOMP: ' + str);
 		}
-		
+
 		stompClient.connect({}, function (frame) {
 			_this.addSubscribe(endpoint, opts);
 		}, function(err){
 			console.log(err);
 	    });
-		
+
 		_this.stompClient = stompClient;
-		
-		return stompClient; 
+
+		return stompClient;
 	}
 	,
 	// 알림 연결 끊기
@@ -842,14 +844,14 @@ _$base.unload =function (mode){
 			}else{
 				e.preventDefault()
                 e.stopPropagation()
-				
+
 				if(mode=='top'){
 					if(window.userMain) {
 						window.userMain.pageRefresh();
-						return false; 
+						return false;
 					}
 				}
-				
+
 				if(top != window){
 					if(top.userMain){
 						top.userMain.viewLoadMessage();
@@ -883,27 +885,27 @@ function _load(_url , type ,resourceName){
 
 function _loadProxy (resourceName){
 	var resourceObj = _$base.staticResource.get(resourceName);
-	
+
 	if(isUndefined(resourceObj)){
-		throw 'empty resource name : ['+ resourceName+']'; 
+		throw 'empty resource name : ['+ resourceName+']';
 	}
-	
+
 	if($('[resource-name="'+resourceName+'"]').length > 0){
 		throw 'duplicate resource load : ['+ resourceName+']';
 	}
-	
+
 	for(var key in resourceObj){
 		var items = resourceObj[key];
-		
+
 		for(var j =0; j< items.length;j++){
-			var resourcePath = items[j]; 
+			var resourcePath = items[j];
 			_load(resourcePath,key, resourceName);
 		}
 	}
 }
 _$base.loadResource = function (resources){
 	var _self = _$base;
-	
+
 	if(isArray(resources)){
 		var len = resources.length;
 		for(var i =0; i <len ; i++){
@@ -924,7 +926,7 @@ _$base.generateUUID = function() {
 		d = Math.floor(d/16);
 		return (c=='x' ? r : (r&0x7|0x8)).toString(16);
 	});
-	return uuid;
+	return uuid.replace(/-/g,'');
 };
 
 /**
@@ -990,6 +992,25 @@ function getParameter(url, param){
 	}
 
 	return rtnval;
+}
+// location.href parameter;
+function getLocationParameter(key){
+
+	var paramSplit  = location.href.split('?');
+	var paramLen = paramSplit.length;
+
+	if(paramLen < 2) return param;
+
+	var parameters = paramSplit[1].split('&');
+
+	for(var i = 0 ; i < parameters.length ; i++){
+		var tmpPara = parameters[i].split('=');
+		if(tmpPara[0] == key){
+			return tmpPara[1];
+		}
+	}
+
+	return null;
 }
 
 /**
@@ -1183,6 +1204,7 @@ _$base.util = {
 	}
 	,paramToArray : paramToArray
 	,getParameter : getParameter
+	,getLocationParameter : getLocationParameter
 	,browserSize : function(){
 		return {
 			width : (window.innerWidth || document.documentElement.clientWidth || document.body.clientWidth)
