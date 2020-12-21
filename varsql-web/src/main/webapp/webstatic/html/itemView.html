@@ -41,30 +41,51 @@
 </head>
 <body>
 	<div id="epViewArea" class="main-wrap">
-	 	<h3 style="margin: 5px;">상세보기</h3>
- 		<div id="itemList" style="height:130px;"></div>
-
-		<div class="text-center" style="padding: 7px;">
-			<button type="button" class="btn btn-sm btn-default" @click="itemView('p')">이전</button>
-			<button type="button" class="btn btn-sm btn-default" @click="itemView('n')">다음</button>
-		</div>
-		<div style="height:calc(100% - 210px);overflow: auto;">
-	 		<table class="item-detail-area">
-	 			<tbody>
-		 			<tr v-for="(colItem,index) in colInfo">
-		 				<td class="item-col-label">{{colItem.label}}</td>
-		 				<td class="item-col-content">
-		 					<template v-if="colItem.dbType=='CLOB'">
-		 						<pre class="content-view huge" >{{viewItem[colItem.key]}}</pre>
-		 					</template>
-							<template v-else>
-								<pre class="content-view" :class="colItem.dbType=='VARCHAR' && (viewItem[colItem.key]||'').length > 70 ?'huge' :''">{{viewItem[colItem.key]}}</pre>
-							</template>
-		 				</td>
-		 			</tr>
-		 		</tbody>
-	 		</table>
-	 	</div>
+		<template v-if="viewMode===false">
+			<table class="wh100">
+				<tr>
+					<td class="text-center" style="text-align: center; font-size: 3em;">
+						정상적인 접근이 아닙니다.</br>
+						다시 시도 해주세요.
+					</td>
+				</tr>
+			</table>
+		</template>
+		<template v-else>
+		 	<h3 style="margin: 5px;">상세보기</h3>
+	 		<div id="itemList" style="height:130px;"></div>
+	
+			<div class="text-center" style="padding: 7px;">
+				<button type="button" class="btn btn-sm btn-default" @click="itemView('p')">이전</button>
+				<button type="button" class="btn btn-sm btn-default" @click="itemView('n')">다음</button>
+			</div>
+			<div style="height:calc(100% - 210px);overflow: auto;">
+		 		<table class="item-detail-area">
+		 			<thead style="display:none;">
+		 				<tr>
+		 					<td class="item-col-label">
+		 					</td>
+		 					<td class="item-col-content">
+		 						<pre id="calcHeight" class="content-view"></pre>
+		 					</td>
+		 				</tr>
+		 			</thead>
+		 			<tbody>
+			 			<tr v-for="(colItem,index) in colInfo">
+			 				<td class="item-col-label">{{colItem.label}}</td>
+			 				<td class="item-col-content">
+			 					<template v-if="colItem.dbType=='CLOB'">
+			 						<pre class="content-view huge">{{viewItem[colItem.key]}}</pre>
+			 					</template>
+								<template v-else>
+									<pre class="content-view" :class="colItem.dbType=='VARCHAR' && (viewItem[colItem.key]||'').length > 70 ?'huge' :''">{{viewItem[colItem.key]}}</pre>
+								</template>
+			 				</td>
+			 			</tr>
+			 		</tbody>
+		 		</table>
+		 	</div>
+		 </template>
  	</div>
 </body>
 </html>
@@ -106,10 +127,12 @@
 	overflow:auto;
 	word-break:break-all;
 	margin: 0px 0px;
+	min-height: 25px;
     height: 25px;
     border: 0px solid;
     background: transparent;
-    white-space: pre-wrap
+    white-space: pre-wrap;
+    resize: vertical;
 }
 
 .content-view.huge{
@@ -122,6 +145,8 @@
 <script>
 
 (function() {
+	
+//VARSQL.unload('security');
 
 var viewObj = VarsqlAPP.vueServiceBean( {
 	el: '#epViewArea'
@@ -130,9 +155,14 @@ var viewObj = VarsqlAPP.vueServiceBean( {
 		, itemList :[]
 		, viewItem:{}
 		, viewIdx : 0
+		, viewMode : true
 	}
 	,methods:{
-		itemView : function (mode){
+		setViewMode : function (mode){
+			this.viewMode = mode; 
+		}
+		,itemView : function (mode){
+			
 			var viewIdx =0;
 			if(mode=='p'){
 				viewIdx = --this.viewIdx;
@@ -146,8 +176,11 @@ var viewObj = VarsqlAPP.vueServiceBean( {
 			this.viewItem = this.itemList[viewIdx];
 		}
 		,setItem : function (colInfo, itemList){
-
-			console.log(colInfo);
+			
+			var contentViewEleArr = document.querySelectorAll('.content-view');
+			for(var i =0; i <contentViewEleArr.length; i++){
+				contentViewEleArr[i].style = '';
+			}
 
 			this.colInfo = colInfo;
 			this.itemList = itemList;
@@ -191,10 +224,15 @@ window.viewItem = function(colInfo, itemList){
 
 var popid = VARSQL.util.getLocationParameter('popid');
 
-if(VARSQL.isFunction(opener[popid])){
-	opener[popid]();
+var openerCheckFlag = false; 
+if(opener){
+	if(VARSQL.isFunction(opener[popid])){
+		opener[popid]();
+		openerCheckFlag = true; 
+	}
 }
 
+viewObj.setViewMode(openerCheckFlag);
 
 
 }());

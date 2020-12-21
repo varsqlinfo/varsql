@@ -152,6 +152,11 @@ public class ErrorController extends AbstractController {
 		return getModelAndView("/error/invalidDatabase", VIEW_PAGE.COMMONPAGE);
 	}
 	
+	@RequestMapping(value = "/invalidToken", method ={RequestMethod.GET})
+	public ModelAndView invalidToken(HttpServletRequest request, HttpServletResponse response) throws Exception {
+		return getModelAndView("/error/invalidToken", VIEW_PAGE.COMMONPAGE);
+	}
+	
 	/**
 	 *
 	 * @Method Name  : dataDownloadError

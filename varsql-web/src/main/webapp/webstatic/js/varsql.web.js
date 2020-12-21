@@ -820,7 +820,14 @@ _$base.check = {
  * @method _$base.unload
  * @description 페이지 빠져나가기
  */
+var $$initFlag = false; 
 _$base.unload =function (mode){
+	if($$initFlag){
+		return ; 
+	}
+	$$initFlag = true; 
+	
+	
 	// F5, ctrl + F5, ctrl + r 새로고침 막기
 	$(document).keydown(function (e) {
 		var keychk = false;
@@ -837,8 +844,23 @@ _$base.unload =function (mode){
         } else if (keyCode === 82 && e.ctrlKey) {
         	keychk = true;
         }
+		
+		if(mode =='security'){
+			if (keyCode == 123) {
+	        	keychk = true;
+	        }
+		}
 
 	    if(keychk){
+	    	
+			if(mode =='security'){
+				e.keyCode = 0;
+				e.returnValue =false; 
+				e.preventDefault()
+	            e.stopPropagation()
+				return false; 
+			}
+	    	
 			if(!confirm(_$base.messageFormat('varsql.0001'))){
 				return false;
 			}else{
