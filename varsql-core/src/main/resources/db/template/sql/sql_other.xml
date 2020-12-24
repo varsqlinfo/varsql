@@ -1,82 +1,107 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE var-ddl SYSTEM  "ddlTemplate.dtd">
+<!DOCTYPE var-sql SYSTEM  "sqlTemplate.dtd">
 
-<var-ddl>
+<var-sql>
 	<!-- 테이블 생성-->
-	<tableScript><![CDATA[
+	<tableCreate><![CDATA[
 /* DROP TABLE {{objectName}} CASCADE CONSTRAINT; */
 CREATE TABLE {{objectName}}(
 	{{scriptSource}}
 );
 
 {{commnetSource}}
-	]]></tableScript>
+	]]></tableCreate>
 
 	<!-- view 생성-->
-	<viewScript><![CDATA[
+	<viewCreate><![CDATA[
 /* DROP VIEW {{objectName}}; */
 CREATE view {{objectName}}
 {{scriptSource}}
-	]]></viewScript>
+	]]></viewCreate>
 
 	<!-- function 생성-->
-	<functionScript><![CDATA[
+	<functionCreate><![CDATA[
 /* DROP FUNCTION {{objectName}}; */
 CREATE OR REPLACE {{objectName}}
 {{scriptSource}}
-	]]></functionScript>
+	]]></functionCreate>
 
 	<!-- procedure 생성-->
-	<procedureScript><![CDATA[
+	<procedureCreate><![CDATA[
 /* DROP PROCEDURE {{objectName}}; */
 CREATE OR REPLACE {{objectName}}
 {{scriptSource}}
-	]]></procedureScript>
+	]]></procedureCreate>
 
 	<!-- trigger 생성-->
-	<triggerScript><![CDATA[
+	<triggerCreate><![CDATA[
 /* DROP TRIGGER {{objectName}}; */
 CREATE OR REPLACE {{objectName}}
 {{scriptSource}}
-	]]></triggerScript>
+	]]></triggerCreate>
 
 	<!-- index 생성-->
-	<indexScript><![CDATA[
+	<indexCreate><![CDATA[
 /* DROP TRIGGER {{objectName}}; */
 CREATE OR REPLACE {{objectName}}
 {{scriptSource}}
-	]]></indexScript>
+	]]></indexCreate>
 
 	<!-- sequence 생성-->
-	<sequenceScript><![CDATA[
+	<sequenceCreate><![CDATA[
 CREATE SEQUENCE {{OBJECT_NAME}}
 MINVALUE {{MIN_VALUE}}
 MAXVALUE {{MAX_VALUE}}
 INCREMENT BY {{INCREMENT_BY}} START WITH 0
-CACHE {{CACHE}} NOORDER  NOCYCLE	]]></sequenceScript>
+CACHE {{CACHE}} NOORDER  NOCYCLE	]]></sequenceCreate>
 
 	<!-- 컬럼 추가-->
-	<alterAddColumn><![CDATA[
+	<tableAlterAddColumn><![CDATA[
 
-	]]></alterAddColumn>
+	]]></tableAlterAddColumn>
 
 	<!-- 컬럼명 수정 추가-->
-	<alterRenameColumn><![CDATA[
+	<tableAlterRenameColumn><![CDATA[
 
-	]]></alterRenameColumn>
+	]]></tableAlterRenameColumn>
 
 	<!-- 컬럼 수정 추가-->
-	<alterModifyColumn><![CDATA[
+	<tableAlterModifyColumn><![CDATA[
 
-	]]></alterModifyColumn>
+	]]></tableAlterModifyColumn>
 
 	<!-- 컬럼명 수정 추가-->
-	<alterDropColumn><![CDATA[
+	<tableAlterDropColumn><![CDATA[
 
-	]]></alterDropColumn>
+	]]></tableAlterDropColumn>
 
 	<!-- 테이블명 수정 추가-->
 	<renameTable><![CDATA[
 		alter table {{TABLE_NAME}} rename to {{NEW_TABLE_NAME}};
 	]]></renameTable>
-</var-ddl>
+	
+	<!-- select query -->
+	<select>
+	</select>
+	
+	<!-- insert query -->
+	<insert>
+	</insert>
+	
+	<!-- update query -->
+	<update>
+	</update>
+	
+	<!-- delete query -->
+	<delete>
+	</delete>
+	
+	<!-- selectInsert query -->
+	<selectInsert>
+	
+	</selectInsert>
+	
+	<!-- insertUpdate query -->
+	<insertUpdate>
+	</insertUpdate>
+</var-sql>

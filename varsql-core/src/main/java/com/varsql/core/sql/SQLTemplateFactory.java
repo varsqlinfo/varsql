@@ -1,4 +1,4 @@
-package com.varsql.core.db.ddl;
+package com.varsql.core.sql;
 
 import java.io.IOException;
 import java.util.HashMap;
@@ -23,8 +23,8 @@ import com.vartech.common.utils.VartechUtils;
 
 /**
  * -----------------------------------------------------------------------------
-* @fileName		: DDLTemplateFactory.java
-* @desc		: ddl template load factory
+* @fileName		: SQLTemplateFactory.java
+* @desc		: sql template load factory
 * @author	: ytkim
 *-----------------------------------------------------------------------------
   DATE			AUTHOR			DESCRIPTION
@@ -33,17 +33,18 @@ import com.vartech.common.utils.VartechUtils;
 
 *-----------------------------------------------------------------------------
  */
-public class DDLTemplateFactory {
-	private final Logger logger = LoggerFactory.getLogger(DDLTemplateFactory.class);
+public class SQLTemplateFactory {
+	private final Logger logger = LoggerFactory.getLogger(SQLTemplateFactory.class);
+	private final String SQL_TEMPLATE_PREFIX = "sql_";
 
-	private final String TEMPLATE_PACKAGE= "classpath:db/template/ddl/ddl_*.xml";
+	private final String TEMPLATE_PACKAGE= String.format("classpath:db/template/sql/%s*.xml", SQL_TEMPLATE_PREFIX);
 	private final String DEFAULT_FILE= "other";
 
-	private Map<String ,HashMap<String,Template>> ddlTemplateInfo = new HashMap<String,HashMap<String,Template>>();
+	private Map<String ,HashMap<String,Template>> sqlTemplateInfo = new HashMap<String,HashMap<String,Template>>();
 
 	private Handlebars handlebars;
 
-	private DDLTemplateFactory(){
+	private SQLTemplateFactory(){
 		handlebars = new Handlebars();
 		handlebars.registerHelper("equals", euqalsHelper());
 
@@ -61,14 +62,14 @@ public class DDLTemplateFactory {
 
 	private void initConfig() throws IOException {
 
-		logger.debug("default ddl template file path : {} ", TEMPLATE_PACKAGE);
+		logger.debug("default sql template file path : {} ", TEMPLATE_PACKAGE);
 		Resource[] resources = ResourceUtils.getPackageResources(TEMPLATE_PACKAGE);
 
 		for (Resource resource: resources){
 
 			String fileName = resource.getFilename();
 
-			fileName = fileName.replaceFirst("ddl_", "");
+			fileName = fileName.replaceFirst(SQL_TEMPLATE_PREFIX, "");
 			String dbVender = fileName.replace(".xml", "");
 
 
@@ -84,13 +85,13 @@ public class DDLTemplateFactory {
 				templateInfo.put(node, handlebars.compileInline(StringUtils.trim(rootNode.get(node).asText())));
 			}
 
-			ddlTemplateInfo.put(dbVender, templateInfo);
+			sqlTemplateInfo.put(dbVender, templateInfo);
 		}
 	}
 
 	/**
 	 *
-	 * @Method Name  : ddlRender
+	 * @Method Name  : sqlRender
 	 * @Method 설명 : query render
 	 * @작성일   : 2018. 6. 12.
 	 * @작성자   : ytkim
@@ -100,17 +101,17 @@ public class DDLTemplateFactory {
 	 * @param param
 	 * @return
 	 */
-	public String ddlRender(String dbVender ,String templateId , Map param){
+	public String sqlRender(String dbVender ,String templateId , Map param){
 		Template template = getDDLTemplate( dbVender, templateId);
 
 		if(template ==null){
-			throw new VarsqlRuntimeException(new StringBuilder().append("ddlRender template ").append("dbVender : [").append(dbVender).append("] templateId : [").append(templateId).append("] template : [").append(template).append("]").toString());
+			throw new VarsqlRuntimeException(new StringBuilder().append("sqlRender template ").append("dbVender : [").append(dbVender).append("] templateId : [").append(templateId).append("] template : [").append(template).append("]").toString());
 		}
 
 		try {
 			return template.apply(param);
 		} catch (IOException e) {
-			logger.error("ddlRender IOException : {} ",e.getMessage() , e);
+			logger.error("sqlRender IOException : {} ",e.getMessage() , e);
 
 		}
 		return "";
@@ -119,7 +120,7 @@ public class DDLTemplateFactory {
 	/**
 	 *
 	 * @Method Name  : getDDLTemplate
-	 * @Method 설명 : get ddl template
+	 * @Method 설명 : get sql template
 	 * @작성일   : 2018. 6. 12.
 	 * @작성자   : ytkim
 	 * @변경이력  :
@@ -128,15 +129,15 @@ public class DDLTemplateFactory {
 	 * @return
 	 */
 	private Template getDDLTemplate(String dbVender ,String templateId){
-		if(!ddlTemplateInfo.containsKey(dbVender)){
-			return ddlTemplateInfo.get(DEFAULT_FILE).get(templateId);
+		if(!sqlTemplateInfo.containsKey(dbVender)){
+			return sqlTemplateInfo.get(DEFAULT_FILE).get(templateId);
 		}else{
-			if(!ddlTemplateInfo.get(dbVender).containsKey(templateId)){
-				return ddlTemplateInfo.get(DEFAULT_FILE).get(templateId);
+			if(!sqlTemplateInfo.get(dbVender).containsKey(templateId)){
+				return sqlTemplateInfo.get(DEFAULT_FILE).get(templateId);
 			}
 		}
 
-		return ddlTemplateInfo.get(dbVender).get(templateId);
+		return sqlTemplateInfo.get(dbVender).get(templateId);
 	}
 
 	private static Helper<Object> euqalsHelper() {
@@ -150,10 +151,10 @@ public class DDLTemplateFactory {
 	}
 
 	private static class FactoryHolder{
-        private static final DDLTemplateFactory instance = new DDLTemplateFactory();
+        private static final SQLTemplateFactory instance = new SQLTemplateFactory();
     }
 
-	public static DDLTemplateFactory getInstance() {
+	public static SQLTemplateFactory getInstance() {
 		return FactoryHolder.instance;
     }
 }

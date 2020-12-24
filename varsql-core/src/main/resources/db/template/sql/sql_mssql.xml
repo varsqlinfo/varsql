@@ -1,40 +1,40 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE var-ddl SYSTEM  "ddlTemplate.dtd">
+<!DOCTYPE var-sql SYSTEM  "sqlTemplate.dtd">
 
-<var-ddl>
+<var-sql>
 	<!-- 테이블 생성-->
-	<tableScript><![CDATA[
+	<tableCreate><![CDATA[
 
-	]]></tableScript>
+	]]></tableCreate>
 
 	<!-- view 생성-->
-	<viewScript><![CDATA[
+	<viewCreate><![CDATA[
 
-	]]></viewScript>
+	]]></viewCreate>
 
 	<!-- function 생성-->
-	<functionScript><![CDATA[
+	<functionCreate><![CDATA[
 
-	]]></functionScript>
+	]]></functionCreate>
 
 	<!-- procedure 생성-->
-	<procedureScript><![CDATA[
+	<procedureCreate><![CDATA[
 
-	]]></procedureScript>
+	]]></procedureCreate>
 
 	<!-- trigger 생성-->
-	<triggerScript><![CDATA[
+	<triggerCreate><![CDATA[
 		/* DROP TRIGGER ; */
 		CREATE OR REPLACE
-	]]></triggerScript>
+	]]></triggerCreate>
 
 	<!-- index 생성-->
-	<indexScript><![CDATA[
+	<indexCreate><![CDATA[
 
-	]]></indexScript>
+	]]></indexCreate>
 
 	<!-- sequence 생성-->
-	<sequenceScript><![CDATA[
+	<sequenceCreate><![CDATA[
 {{#equals true ddlOption.addDropClause}}/* DROP SEQUENCE {{OBJECT_NAME}}; */
 {{/equals}}
 
@@ -45,30 +45,56 @@ INCREMENT BY {{INCREMENT_BY}}
 MINVALUE {{MIN_VALUE}}
 MAXVALUE {{MAX_VALUE}}
 CACHE
-	]]></sequenceScript>
+	]]></sequenceCreate>
 
 	<!-- 컬럼 추가-->
-	<alterAddColumn><![CDATA[
+	<tableAlterAddColumn><![CDATA[
 		alter table {{TABLE_NAME}} add {{COLUMN_NAME}} {{DATA_TYPE}} {{DEFAULT_VALUE}}
-	]]></alterAddColumn>
+	]]></tableAlterAddColumn>
 
 	<!-- 컬럼명 수정 추가-->
-	<alterRenameColumn><![CDATA[
+	<tableAlterRenameColumn><![CDATA[
 		sp_rename '{{TABLE_NAME}}.[{{COLUMN_NAME}}]', '{{NEW_COLUMN_NAME}}'
-	]]></alterRenameColumn>
+	]]></tableAlterRenameColumn>
 
 	<!-- 컬럼 수정 추가-->
-	<alterModifyColumn><![CDATA[
+	<tableAlterModifyColumn><![CDATA[
 		alter table {{TABLE_NAME}} ALTER COLUMN {{COLUMN_NAME}} {{DATA_TYPE}} {{#equals true ddlOption.isNotNull}} not null {{/equals}} {{DEFAULT_VALUE}}
-	]]></alterModifyColumn>
+	]]></tableAlterModifyColumn>
 
 	<!-- 컬럼명 수정 추가-->
-	<alterDropColumn><![CDATA[
+	<tableAlterDropColumn><![CDATA[
 		alter table {{TABLE_NAME}} DROP COLUMN {{COLUMN_NAME}}
-	]]></alterDropColumn>
+	]]></tableAlterDropColumn>
 
 	<!-- 테이블명 수정 추가-->
 	<renameTable><![CDATA[
 		sp_rename '{{TABLE_NAME}}', '{{NEW_TABLE_NAME}}'
 	]]></renameTable>
-</var-ddl>
+	
+	
+	<!-- select query -->
+	<select>
+	</select>
+	
+	<!-- insert query -->
+	<insert>
+	</insert>
+	
+	<!-- update query -->
+	<update>
+	</update>
+	
+	<!-- delete query -->
+	<delete>
+	</delete>
+	
+	<!-- selectInsert query -->
+	<selectInsert>
+	
+	</selectInsert>
+	
+	<!-- insertUpdate query -->
+	<insertUpdate>
+	</insertUpdate>
+</var-sql>
