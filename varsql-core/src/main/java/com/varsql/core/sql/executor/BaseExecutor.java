@@ -21,7 +21,7 @@ import com.varsql.core.sql.builder.SqlSource;
 import com.varsql.core.sql.builder.SqlSourceBuilder;
 import com.varsql.core.sql.util.JdbcUtils;
 import com.varsql.core.sql.util.SQLParamUtils;
-import com.varsql.core.sql.util.SQLResultUtils;
+import com.varsql.core.sql.util.SQLResultSetUtils;
 import com.vartech.common.app.beans.ResponseResult;
 import com.vartech.common.utils.VartechUtils;
 
@@ -153,7 +153,7 @@ public class BaseExecutor implements SQLExecutor{
 			
 			rs = pstmt.executeQuery();
 			
-			SQLResultUtils.resultSetHandler(rs, statementInfo, resultHandler);
+			SQLResultSetUtils.resultSetHandler(rs, statementInfo, resultHandler);
 		} catch (Throwable e ) {
 			result.setMessage(" error message :  "+  e.getMessage());
 

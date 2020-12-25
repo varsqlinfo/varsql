@@ -29,8 +29,8 @@ import com.varsql.core.sql.resultset.handler.ResultSetHandler;
  *
 *-----------------------------------------------------------------------------
 * @PROJECT	: varsql
-* @NAME		: SQLResultUtils.java
-* @DESC		: sql result utils
+* @NAME		: SQLResultSetUtils.java
+* @DESC		: sql resultset utils
 * @AUTHOR	: ytkim
 *-----------------------------------------------------------------------------
   DATE			AUTHOR			DESCRIPTION
@@ -39,9 +39,9 @@ import com.varsql.core.sql.resultset.handler.ResultSetHandler;
 
 *-----------------------------------------------------------------------------
  */
-public final class SQLResultUtils {
+public final class SQLResultSetUtils {
 
-	private SQLResultUtils(){}
+	private SQLResultSetUtils(){}
 	/**
 	 * resultSet을  리스트로 만드는 방법
 	 * 리스트 형식 List<Map> rows = new ArrayList<Map>();
@@ -69,34 +69,34 @@ public final class SQLResultUtils {
 
 		List<GridColumnInfo> columnInfoList = new ArrayList<GridColumnInfo>();
 		String columnName = "";
-		
-		String viewColumnInfo = sqlExecuteInfo.getColumnInfo(); 
-		
+
+		String viewColumnInfo = sqlExecuteInfo.getColumnInfo();
+
 		Set<String> viewColumnCheck = Collections.emptySet();
-		boolean columnChkFlag = false; 
+		boolean columnChkFlag = false;
 		if(viewColumnInfo !=null  && !"".equals(viewColumnInfo)) {
-			columnChkFlag = true; 
+			columnChkFlag = true;
 			viewColumnCheck =  new HashSet<String>(Arrays.asList(viewColumnInfo.toUpperCase().split(",")));
 		}
-		
+
 		Map<String,Integer> columnKeyCheck = new HashMap<String,Integer>();
 
 		int idx = 0;
 		int columnType=-1;
 		String columnTypeName = "";
 		GridColumnInfo columnInfo=null;
-		int columnWidth = count > 10 ? 70 : 0; 
-		
+		int columnWidth = count > 10 ? 70 : 0;
+
 		for (int i = 0; i < count; i++) {
 			idx = i+1;
 			columnName= rsmd.getColumnName(idx);
 			if(columnChkFlag  && !viewColumnCheck.contains(columnName.toUpperCase())) {
-				continue ; 
+				continue ;
 			}
 
 			columnType = rsmd.getColumnType(idx);
 			columnTypeName = rsmd.getColumnTypeName(idx);
-			
+
 			if(columnKeyCheck.containsKey(columnName)){
 				int idxVal =columnKeyCheck.get(columnName)+1;
 				columnKeyCheck.put(columnName, idxVal);
@@ -119,7 +119,7 @@ public final class SQLResultUtils {
 
 			columnInfo.setDbType(columnTypeName);
 			columnInfo.setWidth(columnWidth);
-			
+
 			columnInfoList.add(columnInfo);
 		}
 
@@ -133,7 +133,7 @@ public final class SQLResultUtils {
 		int totalCnt = 0;
 		try {
 			ResultSetHandler resultsetHandler = MetaControlFactory.getDbInstanceFactory(DBType.getDBType(sqlExecuteInfo.getDbType())).getResultsetHandler();
-			
+
 			while (rs.next()) {
 				row = new LinkedHashMap(count);
 				for (int colIdx = 0; colIdx < count; colIdx++) {
@@ -159,12 +159,12 @@ public final class SQLResultUtils {
 
 		return ssrv;
 	}
-	
+
 	public static void resultSetHandler(ResultSet rs, SqlStatementInfo sqlExecuteInfo, BaseExecutorHandler baseExecutorHandler) throws SQLException{
 		if (rs == null) {
 			return ;
 		}
-		
+
 		ResultSetMetaData rsmd = rs.getMetaData();
 
 		int count = rsmd.getColumnCount();
@@ -175,30 +175,30 @@ public final class SQLResultUtils {
 		GridColumnInfo columnInfo=null;
 		List<GridColumnInfo> columnInfoList = new ArrayList<GridColumnInfo>();
 		String columnName = "";
-		
-		String viewColumnInfo = sqlExecuteInfo.getColumnInfo(); 
-		
+
+		String viewColumnInfo = sqlExecuteInfo.getColumnInfo();
+
 		Set<String> viewColumnCheck = Collections.emptySet();
-		boolean columnChkFlag = false; 
+		boolean columnChkFlag = false;
 		if(viewColumnInfo !=null  && !"".equals(viewColumnInfo)) {
-			columnChkFlag = true; 
+			columnChkFlag = true;
 			viewColumnCheck =  new HashSet<String>(Arrays.asList(viewColumnInfo.toUpperCase().split(",")));
 		}
-		
+
 		Map<String,Integer> columnKeyCheck = new HashMap<String,Integer>();
 
 		int idx = 0;
-		int columnWidth = count > 10 ? 70 : 0; 
+		int columnWidth = count > 10 ? 70 : 0;
 		for (int i = 0; i < count; i++) {
 			idx = i+1;
 			columnName= rsmd.getColumnName(idx);
 			if(columnChkFlag  && !viewColumnCheck.contains(columnName.toUpperCase())) {
-				continue ; 
+				continue ;
 			}
 
 			columnType = rsmd.getColumnType(idx);
 			columnTypeName = rsmd.getColumnTypeName(idx);
-			
+
 			if(columnKeyCheck.containsKey(columnName)){
 				int idxVal =columnKeyCheck.get(columnName)+1;
 				columnKeyCheck.put(columnName, idxVal);
@@ -210,13 +210,13 @@ public final class SQLResultUtils {
 
 			columnInfo = new GridColumnInfo();
 			setColumnTypeInfo(columnType, columnInfo);
-			
+
 			columnInfo.setNo(idx);
 			columnInfo.setLabel(columnName);
 			columnInfo.setKey(columnName);
 			columnInfo.setDbType(columnTypeName);
 			columnInfo.setWidth(columnWidth);
-			
+
 			columnInfoList.add(columnInfo);
 		}
 
@@ -226,7 +226,7 @@ public final class SQLResultUtils {
 		int totalCnt = 0;
 		try {
 			ResultSetHandler resultsetHandler = MetaControlFactory.getDbInstanceFactory(DBType.getDBType(sqlExecuteInfo.getDbType())).getResultsetHandler();
-			
+
 			while (rs.next()) {
 				baseExecutorHandler.addTotalCount();
 				row = new LinkedHashMap(count);
@@ -242,14 +242,14 @@ public final class SQLResultUtils {
 			throw new ResultSetConvertException(VarsqlAppCode.EC_SQL_RESULT_CONVERT.code(), e);
 		}
 	}
-	
+
 	private static void setColumnTypeInfo(int columnType, GridColumnInfo columnInfo) {
 		String varsqlColumnType = "";
 		columnInfo.setAlign("left");
-		
+		boolean isLob =  false;
 		if(columnType == Types.INTEGER||columnType ==Types.NUMERIC||columnType ==Types.BIGINT||columnType ==Types.DECIMAL
 				||columnType ==Types.DOUBLE||columnType ==Types.FLOAT||columnType ==Types.SMALLINT||columnType ==Types.TINYINT){
-			
+
 			varsqlColumnType = "number";
 			columnInfo.setAlign("right");
 			columnInfo.setNumber(true);
@@ -261,20 +261,25 @@ public final class SQLResultUtils {
 			varsqlColumnType = "timestamp";
 		}else if(columnType == Types.BLOB ){
 			varsqlColumnType = "blob";
+			isLob =  true;
 		}else if(columnType == Types.CLOB ){
 			varsqlColumnType = "clob";
+			isLob =  true;
 		}else if(columnType == Types.REF ){
 			varsqlColumnType = "ref";
 		}else if(columnType == Types.NCLOB ){
 			varsqlColumnType = "nclob";
+			isLob =  true;
 		}else if(columnType == Types.VARBINARY ||columnType == Types.BINARY || columnType == Types.LONGVARBINARY){
 			varsqlColumnType = "binary";
+			isLob =  true;
 		}else if(columnType == Types.SQLXML ){
 			varsqlColumnType = "sqlxml";
+			isLob =  true;
 		}else{
 			varsqlColumnType = "string";
 		}
-		
+		columnInfo.setLob(isLob);
 		columnInfo.setType(varsqlColumnType);
 	}
 }
