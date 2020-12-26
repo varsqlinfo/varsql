@@ -22,7 +22,8 @@ import com.varsql.core.db.valueobject.SqlStatementInfo;
 import com.varsql.core.exception.ResultSetConvertException;
 import com.varsql.core.sql.beans.GridColumnInfo;
 import com.varsql.core.sql.builder.SqlSourceResultVO;
-import com.varsql.core.sql.executor.BaseExecutorHandler;
+import com.varsql.core.sql.executor.handler.AbstractSQLExecutorHandler;
+import com.varsql.core.sql.executor.handler.SQLHandlerParameter;
 import com.varsql.core.sql.resultset.handler.ResultSetHandler;
 
 /**
@@ -160,7 +161,7 @@ public final class SQLResultSetUtils {
 		return ssrv;
 	}
 
-	public static void resultSetHandler(ResultSet rs, SqlStatementInfo sqlExecuteInfo, BaseExecutorHandler baseExecutorHandler) throws SQLException{
+	public static void resultSetHandler(ResultSet rs, SqlStatementInfo sqlExecuteInfo, AbstractSQLExecutorHandler baseExecutorHandler) throws SQLException{
 		if (rs == null) {
 			return ;
 		}
@@ -222,11 +223,9 @@ public final class SQLResultSetUtils {
 
 		columnKeyCheck = null;
 
-		Map row = null;
-		int totalCnt = 0;
 		try {
 			ResultSetHandler resultsetHandler = MetaControlFactory.getDbInstanceFactory(DBType.getDBType(sqlExecuteInfo.getDbType())).getResultsetHandler();
-
+			Map row = null;
 			while (rs.next()) {
 				baseExecutorHandler.addTotalCount();
 				row = new LinkedHashMap(count);
@@ -235,8 +234,7 @@ public final class SQLResultSetUtils {
 						row = resultsetHandler.getDataValue(rs, row, columnInfoList.get(colIdx));
 					}
 				}
-				baseExecutorHandler.selectHandle(row, columnInfoList);
-				totalCnt++;
+				baseExecutorHandler.handle(SQLHandlerParameter.builder().rowObject(row).columnInfoList(columnInfoList).build());
 			}
 		}catch(SQLException e) {
 			throw new ResultSetConvertException(VarsqlAppCode.EC_SQL_RESULT_CONVERT.code(), e);

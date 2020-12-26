@@ -124,4 +124,14 @@ public class SQLWriter extends AbstractWriter{
 	public void close() throws IOException {
 		writer.close();
 	}
+
+	public List<GridColumnInfo> getColumnInfos() {
+		return columnInfos;
+	}
+
+	public void setColumnInfos(List<GridColumnInfo> columnInfos) {
+		this.columnInfos = columnInfos;
+	}
+
+
 }

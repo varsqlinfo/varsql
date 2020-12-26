@@ -1,9 +1,9 @@
-package com.varsql.core.sql.executor;
+package com.varsql.core.sql.executor.handler;
 
 /**
  * -----------------------------------------------------------------------------
-* @fileName		: BaseExecutorHandler.java
-* @desc		: base sql executor
+* @fileName		: AbstractSQLExecutorHandler.java
+* @desc		: abstract sql executor
 * @author	: ytkim
 *-----------------------------------------------------------------------------
   DATE			AUTHOR			DESCRIPTION
@@ -12,13 +12,13 @@ package com.varsql.core.sql.executor;
 
 *-----------------------------------------------------------------------------
  */
-public abstract class BaseExecutorHandler implements SQLExecutorHandler{
+public abstract class AbstractSQLExecutorHandler implements SQLExecutorHandler{
 	long totalCount = 0;
-	
+
 	public long getTotalCount() {
 		return totalCount;
 	}
-	
+
 	public void addTotalCount() {
 		++totalCount;
 	}

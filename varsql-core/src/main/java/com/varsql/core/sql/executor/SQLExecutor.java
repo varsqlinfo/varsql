@@ -3,12 +3,13 @@ package com.varsql.core.sql.executor;
 import java.sql.SQLException;
 
 import com.varsql.core.db.valueobject.SqlStatementInfo;
+import com.varsql.core.sql.executor.handler.AbstractSQLExecutorHandler;
 
 /**
 *
 *-----------------------------------------------------------------------------
 * @PROJECT	: varsql
-* @NAME		: Executor.java
+* @NAME		: SQLExecutor.java
 * @DESC		: query executor
 * @AUTHOR	: ytkim
 *-----------------------------------------------------------------------------
@@ -19,12 +20,8 @@ import com.varsql.core.db.valueobject.SqlStatementInfo;
 *-----------------------------------------------------------------------------
 */
 public interface SQLExecutor {
-	
-	public SQLExecuteResult update(SqlStatementInfo statementInfo) throws SQLException ;
-	
-	public SQLExecuteResult update(SqlStatementInfo statementInfo, BaseExecutorHandler resultHandler) throws SQLException ;
 
-	public SQLExecuteResult select(SqlStatementInfo statementInfo) throws SQLException ;
-	
-	public SQLExecuteResult select(SqlStatementInfo statementInfo, BaseExecutorHandler resultHandler) throws SQLException ;
+	public SQLExecuteResult execute(SqlStatementInfo statementInfo) throws SQLException ;
+
+	public SQLExecuteResult execute(SqlStatementInfo statementInfo, AbstractSQLExecutorHandler resultHandler) throws SQLException ;
 }

@@ -1,21 +1,24 @@
 package com.varsql.core.sql.executor;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
 
 import org.junit.Ignore;
 import org.junit.jupiter.api.Test;
 
 import com.varsql.core.connection.beans.ConnectionInfo;
+import com.varsql.core.data.writer.SQLWriter;
+import com.varsql.core.db.DBType;
 import com.varsql.core.db.valueobject.DatabaseInfo;
 import com.varsql.core.db.valueobject.SqlStatementInfo;
-import com.varsql.core.sql.beans.GridColumnInfo;
+import com.varsql.core.sql.executor.handler.AbstractSQLExecutorHandler;
+import com.varsql.core.sql.executor.handler.SQLHandlerParameter;
 import com.varsql.core.test.BaseTest;
 
 class BaseExecutorTest extends BaseTest {
 
-	@Test
+	//@Test
 	//@Ignore
 	void testUpdate() {
 		ConnectionInfo connInfo  = getBaseConnection();
@@ -27,23 +30,18 @@ class BaseExecutorTest extends BaseTest {
 
 			sqi.setConuid(connInfo.getConnid(), TEST_CON_UID, di);
 
-			BaseExecutor baseExecutor = new BaseExecutor();
+			SQLExecutor baseExecutor = new UpdateExecutor();
 
 			sqi.setSqlParam("{}");
 
 			String insertQuery = getResourceContent("/db/importdata/insertdata.sql");
 			sqi.setSql(insertQuery);
 
-			SQLExecuteResult ser =baseExecutor.update(sqi, new BaseExecutorHandler() {
-				@Override
-				public boolean updateHandle(String sql, Map parameter) {
-					System.out.println(sql);
-					return true;
-				}
+			SQLExecuteResult ser =baseExecutor.execute(sqi, new AbstractSQLExecutorHandler() {
 
 				@Override
-				public void selectHandle(Map rowObject, List<GridColumnInfo> columnInfoList) {
-					// TODO Auto-generated method stub
+				public boolean handle(SQLHandlerParameter handleParam) {
+					return true;
 				}
 			});
 
@@ -56,7 +54,7 @@ class BaseExecutorTest extends BaseTest {
 	}
 
 	@Test
-	@Ignore
+	//@Ignore
 	void testSelect() {
 		ConnectionInfo connInfo  = getBaseConnection();
 
@@ -67,12 +65,38 @@ class BaseExecutorTest extends BaseTest {
 
 			sqi.setConuid(connInfo.getConnid(), TEST_CON_UID, di);
 
-			BaseExecutor baseExecutor = new BaseExecutor();
+			SQLExecutor baseExecutor = new SelectExecutor();
 
 			sqi.setSqlParam("{}");
-			sqi.setSql("select count(1) from zz_test_log");
+			sqi.setSql("select * from test2222");
 
-			SQLExecuteResult ser = baseExecutor.select(sqi);
+			SQLWriter writer = new SQLWriter(new FileOutputStream(new File("c:/zzz/exportInsertQuery.sql")), DBType.getDBType(sqi.getDbType()), "test2222");
+
+			AbstractSQLExecutorHandler handler = new AbstractSQLExecutorHandler() {
+				private boolean firstFlag = true;
+
+				@Override
+				public boolean handle(SQLHandlerParameter handleParam) {
+					if(firstFlag) {
+						writer.setColumnInfos(handleParam.getColumnInfoList());
+						firstFlag =false;
+					}
+
+					try {
+						writer.addRow(handleParam.getRowObject());
+					} catch (IOException e) {
+						// TODO Auto-generated catch block
+						e.printStackTrace();
+					}
+
+					return true;
+				}
+
+			};
+
+			SQLExecuteResult ser = baseExecutor.execute(sqi, handler);
+
+			writer.write();
 
 			System.out.println("testUpdate ser.getTotalCount(): "+ ser.getTotalCount());
 			System.out.println("testSelect ser.getResult(): "+ ser.getResult());

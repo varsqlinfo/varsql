@@ -14,8 +14,9 @@ import org.springframework.stereotype.Service;
 import com.varsql.core.common.util.CommUtils;
 import com.varsql.core.db.valueobject.SqlStatementInfo;
 import com.varsql.core.sql.beans.GridColumnInfo;
-import com.varsql.core.sql.executor.BaseExecutor;
-import com.varsql.core.sql.executor.BaseExecutorHandler;
+import com.varsql.core.sql.executor.UpdateExecutor;
+import com.varsql.core.sql.executor.handler.AbstractSQLExecutorHandler;
+import com.varsql.core.sql.executor.handler.SQLHandlerParameter;
 import com.varsql.core.sql.executor.SQLExecuteResult;
 import com.varsql.web.common.service.FileUploadService;
 import com.varsql.web.dto.file.FileImportResult;
@@ -44,9 +45,9 @@ public class FileImportExportServiceImpl{
 
 	@Autowired
 	private FileInfoEntityRepository fileInfoEntityRepository;
-	
+
 	@Autowired
-	private FileUploadService fileUploadService; 
+	private FileUploadService fileUploadService;
 	/**
 	 *
 	 * @Method Name  : importFile
@@ -56,17 +57,17 @@ public class FileImportExportServiceImpl{
 	 * @변경이력  :
 	 */
 	public ResponseResult importFile(String conuid, String importType, String fileIds) {
-		
+
 		List<FileInfoEntity> importFileList = fileInfoEntityRepository.findAllById(Arrays.asList(CommUtils.getFileIds(fileIds)));
-		
+
 		ResponseResult result = new ResponseResult();
 		List<FileImportResult> resultInfo = new ArrayList<>();
-		
+
 		importFileList.forEach(fileInfo ->{
 			FileImportResult fileImportResult = new FileImportResult();
 			try {
 				fileImportResult.setFileName(fileInfo.getFileName());
-				SQLExecuteResult ser =null; 
+				SQLExecuteResult ser =null;
 				if("1".equals(importType)) {
 					ser = sqlImport(fileInfo, conuid);
 				}else if("2".equals(importType)) {
@@ -82,56 +83,52 @@ public class FileImportExportServiceImpl{
 				logger.error("file import error importType : {} , conuid : {} , fileInfo :{} " ,importType, fileInfo);
 				logger.error("error message : {}" ,e.getMessage(), e);
 			}
-			
+
 			resultInfo.add(fileImportResult);
 		});
-		
+
 		result.setItemList(resultInfo);
-		
+
 		return result;
 	}
 
-	
+
 	private SQLExecuteResult sqlImport(FileInfoEntity fileInfo, String conuid) throws IOException, SQLException {
 		SqlStatementInfo ssi = new SqlStatementInfo();
 		ssi.setConuid(conuid);
-		
-		BaseExecutor baseExecutor = new BaseExecutor();
-		
+
+		UpdateExecutor baseExecutor = new UpdateExecutor();
+
 		ssi.setSqlParam("{}");
-		
+
 		String insertQuery = FileUtils.readFileToString(fileUploadService.getUploadFile(fileInfo));
 		ssi.setSql(insertQuery);
-		
-		SQLExecuteResult ser =baseExecutor.update(ssi, new BaseExecutorHandler() {
+
+		SQLExecuteResult ser =baseExecutor.execute(ssi, new AbstractSQLExecutorHandler() {
 			@Override
-			public boolean updateHandle(String sql, Map parameter) {
+			public boolean handle(SQLHandlerParameter handleParam) {
 				return true;
 			}
-			
-			@Override
-			public void selectHandle(Map rowObject, List<GridColumnInfo> columnInfoList) {
-				// TODO Auto-generated method stub
-			}
+
 		});
-		
-		return ser; 
+
+		return ser;
 	}
-	
+
 
 	private SQLExecuteResult csvXlsImport(FileInfoEntity fileInfo, String conuid) {
 		// TODO Auto-generated method stub
-		return null; 
+		return null;
 	}
 
 
 	private SQLExecuteResult jsonXmlImport(FileInfoEntity fileInfo, String conuid) {
 		// TODO Auto-generated method stub
-		return null; 
+		return null;
 	}
 
 
-	
 
-	
+
+
 }

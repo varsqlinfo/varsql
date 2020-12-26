@@ -15,7 +15,7 @@ class SQLWriterTest {
 	private int loopCount = 1000;
 	private long totalTime =0;
 
-	@Test
+
 	void loopTest() throws XMLStreamException {
 		for (int i = 0; i < loopCount; i++) {
 			test(i);
@@ -26,10 +26,22 @@ class SQLWriterTest {
 		System.out.println("totalTime : "+ (totalTime/loopCount/1000.0));
 	}
 
+	@Test
+	void test1() {
+		test(-1);
+	}
+
 	void test(int i2) {
 
+		String fileName = "c:/zzz/insert/insertHuge"+i2+".sql";
+		if(i2 < 0) {
+			fileName = "c:/zzz/insertHuge.sql";
+		}
+
+		fileName = "c:/zzz/insert/insertHuge"+i2+".sql";
+
 		long start = System.currentTimeMillis();
-		try(FileOutputStream fos = new FileOutputStream("c:/zzz/insert/insertHuge"+i2+".sql");
+		try(FileOutputStream fos = new FileOutputStream(fileName);
 				SQLWriter writer = new SQLWriter(fos, DBType.H2,"test2222")){
 
 			HashMap tmp;
