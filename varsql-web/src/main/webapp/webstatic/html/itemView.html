@@ -54,7 +54,7 @@
 		<template v-else>
 		 	<h3 style="margin: 5px;">상세보기</h3>
 	 		<div id="itemList" style="height:130px;"></div>
-	
+
 			<div class="text-center" style="padding: 7px;">
 				<button type="button" class="btn btn-sm btn-default" @click="itemView('p')">이전</button>
 				<button type="button" class="btn btn-sm btn-default" @click="itemView('n')">다음</button>
@@ -71,14 +71,14 @@
 		 				</tr>
 		 			</thead>
 		 			<tbody>
-			 			<tr v-for="(colItem,index) in colInfo">
+			 			<tr v-for="(colItem,index) in colInfos">
 			 				<td class="item-col-label">{{colItem.label}}</td>
 			 				<td class="item-col-content">
 			 					<template v-if="colItem.dbType=='CLOB'">
 			 						<pre class="content-view huge">{{viewItem[colItem.key]}}</pre>
 			 					</template>
 								<template v-else>
-									<pre class="content-view" :class="colItem.dbType=='VARCHAR' && (viewItem[colItem.key]||'').length > 70 ?'huge' :''">{{viewItem[colItem.key]}}</pre>
+									<pre class="content-view" :class="(viewItem[colItem.key+'_cls']||'')">{{viewItem[colItem.key]}}</pre>
 								</template>
 			 				</td>
 			 			</tr>
@@ -135,6 +135,19 @@
     resize: vertical;
 }
 
+.content-view.huge2{
+	height: 50px;
+	overflow:auto;
+}
+.content-view.huge3{
+	height: 80px;
+	overflow:auto;
+}
+.content-view.huge4{
+	height: 110px;
+	overflow:auto;
+}
+
 .content-view.huge{
 	height: 150px;
 	overflow:auto;
@@ -145,13 +158,13 @@
 <script>
 
 (function() {
-	
+
 //VARSQL.unload('security');
 
 var viewObj = VarsqlAPP.vueServiceBean( {
 	el: '#epViewArea'
 	,data: {
-		colInfo :[]
+		colInfos :[]
 		, itemList :[]
 		, viewItem:{}
 		, viewIdx : 0
@@ -159,10 +172,10 @@ var viewObj = VarsqlAPP.vueServiceBean( {
 	}
 	,methods:{
 		setViewMode : function (mode){
-			this.viewMode = mode; 
+			this.viewMode = mode;
 		}
 		,itemView : function (mode){
-			
+
 			var viewIdx =0;
 			if(mode=='p'){
 				viewIdx = --this.viewIdx;
@@ -173,20 +186,53 @@ var viewObj = VarsqlAPP.vueServiceBean( {
 			viewIdx = viewIdx < 0? 0: (viewIdx > this.itemList.length-1 ? this.itemList.length-1 : viewIdx );
 
 			this.viewIdx = viewIdx;
-			this.viewItem = this.itemList[viewIdx];
+			this.setItemDetail(this.itemList[viewIdx]);
 		}
-		,setItem : function (colInfo, itemList){
-			
+		,setItemDetail : function (item){
+
+			if(item['_$itemCheck'] !==true){
+				for(var i=0; i <this.colInfos.length;i++){
+					var colItem = this.colInfos[i];
+
+					if(colItem.number){
+						;
+					}else if(VARSQLCont.isDateType(colItem.type)){
+						;
+					}else{
+						var val = item[colItem.key];
+						if(val){
+
+							var line = val.split('\n').length;
+
+							if(line  > 1){
+								item[colItem.key+'_cls'] = 'huge'+(line > 4 ? '' : line);
+							}else{
+								if(val.length > 70){
+									item[colItem.key+'_cls'] = 'huge3';
+								}
+							}
+						}
+					}
+				}
+				item['_$itemCheck']  = true;
+			}
+
+			this.viewItem = item;
+		}
+		,setItem : function (colInfos, itemList){
+			colInfos = JSON.parse(JSON.stringify(colInfos));
+			itemList = JSON.parse(JSON.stringify(itemList));
+
 			var contentViewEleArr = document.querySelectorAll('.content-view');
 			for(var i =0; i <contentViewEleArr.length; i++){
 				contentViewEleArr[i].style = '';
 			}
 
-			this.colInfo = colInfo;
+			this.colInfos = colInfos;
 			this.itemList = itemList;
 
 			if(itemList.length > 0){
-				this.viewItem = itemList[0];
+				this.setItemDetail(itemList[0]);
 			}
 
 			var _this =this;
@@ -207,10 +253,10 @@ var viewObj = VarsqlAPP.vueServiceBean( {
 				,rowOptions :{
 					click : function (rowInfo){
 						_this.viewIdx = rowInfo.r;
-						_this.viewItem = rowInfo.item;
+						_this.setItemDetail(rowInfo.item);
 					}
 				}
-				,tColItem : colInfo
+				,tColItem : colInfos
 				,tbodyItem :itemList
 			});
 
@@ -218,17 +264,17 @@ var viewObj = VarsqlAPP.vueServiceBean( {
 	}
 });
 
-window.viewItem = function(colInfo, itemList){
-	viewObj.setItem(colInfo, itemList);
+window.viewItem = function(colInfos, itemList){
+	viewObj.setItem(colInfos, itemList);
 }
 
 var popid = VARSQL.util.getLocationParameter('popid');
 
-var openerCheckFlag = false; 
+var openerCheckFlag = false;
 if(opener){
 	if(VARSQL.isFunction(opener[popid])){
 		opener[popid]();
-		openerCheckFlag = true; 
+		openerCheckFlag = true;
 	}
 }
 
