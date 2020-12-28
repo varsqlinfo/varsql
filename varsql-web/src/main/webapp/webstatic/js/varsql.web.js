@@ -136,6 +136,12 @@ _$base.isFunction =isFunction;
  * object check
  */
 function isObject(obj){
+	if(isArray(obj)){
+		return false; 
+	}else if(isFunction(obj)){
+		return false; 
+	}
+	
 	return typeof obj==='object';
 };
 _$base.isObject =isObject;
@@ -185,6 +191,19 @@ function isBlank(obj){
 	return  isEmpty( obj ) || (isString(obj)  && _$base.str.trim(obj) == '')  ;
 };
 _$base.isBlank = isBlank;
+
+function isDate(obj) {
+	if (obj instanceof Date) return true;
+	
+	if(isObject(obj)){
+		return typeof obj.toDateString === 'function'
+		    && typeof obj.getDate === 'function'
+		    && typeof obj.setDate === 'function';
+	}
+	
+	return  false; 
+}
+_$base.isDate = isDate;
 
 function parseJSON(resText){
 	return JSON.parse(resText);
@@ -1035,6 +1054,67 @@ function getLocationParameter(key){
 	return null;
 }
 
+// object deep copy
+function cloneDeep(dst, src) {
+	if(VARSQL.isObject(src)){
+		return cloneObjectDeep(dst, src); 
+	}else if(VARSQL.isArray(src)){
+		return cloneArrayDeep(dst, src); 
+	}else{
+		if (VARSQL.isDate(src)){
+			return new src.constructor(src);
+		}else{
+			return src;
+		}
+	}
+}
+
+function cloneObjectDeep(dst, src) {
+	if (typeof src === 'function') {
+		return src;
+	}
+
+	for (let key in src) {
+
+		if(!src.hasOwnProperty(key)) {continue;}
+
+		var val = src[key]; 
+
+		if (val=== undefined) {continue;}
+
+		if ( typeof val !== 'object' || val=== null) {
+			dst[key]  = val;
+		} else if (typeof dst[key] !== 'object' || dst[key] === null) {
+			dst[key] = cloneDeep(VARSQL.isArray(val) ? [] : {}, val);
+		} else {
+			cloneDeep(dst[key] , val);
+		}		
+	}
+	return dst;
+}
+
+function cloneArrayDeep(dst, src) {
+	var isObj = VARSQL.isObject(dst);
+
+	for (var i = 0; i < src.length; i++) {
+		var val = src[i]; 
+		var newVal;
+
+		if(val == null){
+			newVal = val; 
+		}else{
+			newVal= cloneDeep(VARSQL.isArray(val) ? [] : {}, val);
+		}
+
+		if(isObj){
+			dst[i] = newVal;
+		}else{
+			dst.push(newVal);
+		}
+	}
+	return dst;
+}
+
 /**
  * @method VARSQL.str
  * @param str
@@ -1150,10 +1230,27 @@ _$base.util = {
 	 * @description object merge
 	 */
 	,objectMerge : function () {
+		var reval = arguments[0];
+		if (typeof reval !== 'object' || reval === null) {	return reval;}
+		var i = 1;
+		if(Object.keys(reval).length > 0){
+			i = 0;
+			reval = VARSQL.isArray(reval) ? [] :{};	
+		}
+		var argLen = arguments.length; 
+		for (; i < argLen; i++) {
+			cloneDeep(reval, arguments[i]);
+		}
+		return reval;
+	}
+	,objectMerge1 : function () {
 		var objMergeRecursive = function (dst, src) {
-
+			var srcIsArray = isArray(src);
 			for (var p in src) {
-				if (!src.hasOwnProperty(p)) {continue;}
+				if(srcIsArray){
+					
+				}else if (!src.hasOwnProperty(p)) {continue;}
+				
 
 				var srcItem = src[p] ;
 				if (srcItem=== undefined) {continue;}

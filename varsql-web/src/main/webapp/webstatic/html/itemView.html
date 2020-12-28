@@ -219,10 +219,16 @@ var viewObj = VarsqlAPP.vueServiceBean( {
 
 			this.viewItem = item;
 		}
-		,setItem : function (colInfos, itemList){
-			colInfos = JSON.parse(JSON.stringify(colInfos));
-			itemList = JSON.parse(JSON.stringify(itemList));
-
+		,setItem : function (pColInfos, pItemList){
+			
+			var itemObjInfo = VARSQL.util.objectMerge({},{"colInfos": pColInfos , "itemList":pItemList});
+			
+			var colInfos = itemObjInfo.colInfos;
+			var itemList = itemObjInfo.itemList;
+			
+			console.log('colInfos',colInfos)
+			console.log('itemList',itemList)
+			
 			var contentViewEleArr = document.querySelectorAll('.content-view');
 			for(var i =0; i <contentViewEleArr.length; i++){
 				contentViewEleArr[i].style = '';
