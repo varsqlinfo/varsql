@@ -221,13 +221,10 @@ var viewObj = VarsqlAPP.vueServiceBean( {
 		}
 		,setItem : function (pColInfos, pItemList){
 			
-			var itemObjInfo = VARSQL.util.objectMerge({},{"colInfos": pColInfos , "itemList":pItemList});
+			//var itemObjInfo = VARSQL.util.objectMerge({},{"colInfos": pColInfos , "itemList":pItemList});
 			
-			var colInfos = itemObjInfo.colInfos;
-			var itemList = itemObjInfo.itemList;
-			
-			console.log('colInfos',colInfos)
-			console.log('itemList',itemList)
+			var colInfos = VARSQL.util.objectMerge([],pColInfos);
+			var itemList = VARSQL.util.objectMerge([],pItemList);;
 			
 			var contentViewEleArr = document.querySelectorAll('.content-view');
 			for(var i =0; i <contentViewEleArr.length; i++){

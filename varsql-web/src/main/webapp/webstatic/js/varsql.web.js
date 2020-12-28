@@ -1243,36 +1243,6 @@ _$base.util = {
 		}
 		return reval;
 	}
-	,objectMerge1 : function () {
-		var objMergeRecursive = function (dst, src) {
-			var srcIsArray = isArray(src);
-			for (var p in src) {
-				if(srcIsArray){
-					
-				}else if (!src.hasOwnProperty(p)) {continue;}
-				
-
-				var srcItem = src[p] ;
-				if (srcItem=== undefined) {continue;}
-
-				if ( typeof srcItem!== 'object' || srcItem=== null) {
-					dst[p] = srcItem;
-				} else if (typeof dst[p]!=='object' || dst[p] === null) {
-					dst[p] = objMergeRecursive(srcItem.constructor===Array ? [] : {}, srcItem);
-				} else {
-					objMergeRecursive(dst[p], srcItem);
-				}
-			}
-			return dst;
-		}
-
-		var reval = arguments[0];
-		if (typeof reval !== 'object' || reval === null) {	return reval;}
-		for (var i = 1, il = arguments.length; i < il; i++) {
-			objMergeRecursive(reval, arguments[i]);
-		}
-		return reval;
-	}
 	,escapeHTML : function(html) {
 	    var fn=function(tag) {
 	        var charsToReplace = {
