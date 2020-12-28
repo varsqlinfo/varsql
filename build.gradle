@@ -198,6 +198,9 @@ subprojects {
 			,[ group: 'ch.qos.logback' , name: 'logback-classic' , version: '1.2.3']
 			,[ group: 'org.codehaus.janino' , name: 'janino' , version: '3.0.12']
 		)
+		
+		// cache module
+		//implementation group: 'com.github.ben-manes.caffeine', name: 'caffeine', version: '2.8.8'
 
 		// xml to json
 		implementation group: 'com.fasterxml.jackson.dataformat', name: 'jackson-dataformat-xml', version: '2.11.2'
