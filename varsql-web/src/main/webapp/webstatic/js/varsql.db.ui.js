@@ -1279,6 +1279,8 @@ _ui.dbSchemaObject ={
 		}
 
 		var param =_getParam({'objectType':$contentId});
+		
+		param.refresh = refresh; 
 
 		VARSQL.req.ajax({
 			loadSelector : _getSelector('schemaObject',_selectorType.PLUGIN)
