@@ -127,9 +127,10 @@ subprojects {
 
 
 		implementation(
-			[group: 'com.querydsl' , name: 'querydsl-apt']
+			[group: 'com.querydsl' , name: 'querydsl-core']
+			,[group: 'com.querydsl' , name: 'querydsl-apt']
 			,[group: 'com.querydsl' , name: 'querydsl-jpa']
-			,[group: 'com.querydsl' , name: 'querydsl-sql' ,version: def_version.querydslSql]
+			,[group: 'com.querydsl' , name: 'querydsl-sql', version: def_version.querydslSql]
 			,[group: 'com.querydsl' , name: 'querydsl-sql-spring', version: def_version.querydslSql]
 		)
 
