@@ -74,6 +74,7 @@ public class SelectExecutor implements SQLExecutor{
 			conn = ConnectionFactory.getInstance().getConnection(statementInfo.getVconnid());
 
 			pstmt = conn.prepareStatement(tmpSqlSource.getQuery());
+			pstmt.setMaxRows(statementInfo.getLimit());
 
 			SQLParamUtils.setSqlParameter(pstmt, tmpSqlSource);
 

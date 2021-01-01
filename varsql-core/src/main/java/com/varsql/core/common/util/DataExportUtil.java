@@ -79,7 +79,7 @@ public class DataExportUtil {
 		magicApi.alias(rowName, Map.class);
 		magicApi.alias(rowName, LinkedHashMap.class);
 		magicApi.registerConverter(new MapEntryConverter());
-		
+
 		magicApi.toXML(object, output);
 	}
 
@@ -109,7 +109,7 @@ public class DataExportUtil {
 
 			Map rowInfo =null;
 			JsonFactory factory = new JsonFactory();
-			
+
 			out.write("<?xml version=\"1.0\" encoding=\"UTF-8\"?>");
 			out.newLine();
 			out.write("<items>");
@@ -118,11 +118,11 @@ public class DataExportUtil {
 	        parser.nextToken();                                     //start reading the file
 	        while (parser.nextToken() != JsonToken.END_ARRAY) {    //loop until "}"
 	        	rowInfo = new HashMap();
-	        	boolean addFlag= false; 
+	        	boolean addFlag= false;
 	        	while (parser.nextToken() != JsonToken.END_OBJECT) {
-	        		String key = getColumnKeyLabelInfo(parser.getCurrentName(), columnKeyLabel); 
+	        		String key = getColumnKeyLabelInfo(parser.getCurrentName(), columnKeyLabel);
 	        		if(key != null) {
-	        			addFlag= true; 
+	        			addFlag= true;
 	        			rowInfo.put(key, parser.getText());
 	        		}
 	        	}
@@ -205,29 +205,29 @@ public class DataExportUtil {
 	public static void jsonStringToCsv(String jsonString,char delimiter, List<GridColumnInfo> columnInfos,  OutputStream output) throws IOException{
 		JsonParser parser =null;
     	try (CSVPrinter printer = new CSVPrinter(new OutputStreamWriter( output ,VarsqlConstants.CHAR_SET),csvFormat.withDelimiter(delimiter));) {
-    		
+
     		Map rowInfo =null;
     		boolean firstFlag = true;
     		Map<String,String> columnKeyLabel = getKeyMap(columnInfos);
-    		
+
     		parser =  new JsonFactory().createParser(jsonString);
 	        parser.nextToken();                                     //start reading the file
 	        while (parser.nextToken() != JsonToken.END_ARRAY) {    //loop until "}"
 	        	rowInfo = new HashMap();
-	        	boolean addFlag= false; 
+	        	boolean addFlag= false;
 	        	while (parser.nextToken() != JsonToken.END_OBJECT) {
-	        		String key = getColumnKeyLabelInfo(parser.getCurrentName(), columnKeyLabel); 
+	        		String key = getColumnKeyLabelInfo(parser.getCurrentName(), columnKeyLabel);
 	        		if(key != null) {
-	        			addFlag= true; 
+	        			addFlag= true;
 	        			rowInfo.put(key, parser.getText());
 	        		}
 	        	}
-	        	
+
 	        	if(firstFlag) {
 	        		firstFlag = false;
 	        		printer.printRecord(rowInfo.keySet());
 	        	}
-	        	
+
 	        	if(addFlag) {
 	        		printer.printRecord(rowInfo.values());
 	        	}
@@ -311,10 +311,10 @@ public class DataExportUtil {
     	try (BufferedWriter out = new BufferedWriter(new OutputStreamWriter (output, VarsqlConstants.CHAR_SET));){
     		StringBuffer insQuery = new StringBuffer("insert into "+tmpName+" ( ");
     		JsonFactory factory = new JsonFactory();
-        	
+
     		parser = factory.createParser(jsonString);
 	        parser.nextToken();
-	        
+
 	        boolean firstFlag = true;
 			int keyLen = -1;
 	        Map rowInfo =null;
@@ -371,10 +371,10 @@ public class DataExportUtil {
 	public static void jsonStringToJson(String jsonString, List<GridColumnInfo> columnInfos, OutputStream os) throws IOException{
 
 		JsonParser parser = null;
-		
+
 		try (BufferedWriter out = new BufferedWriter(new OutputStreamWriter (os, VarsqlConstants.CHAR_SET));) {
 			Map<String,String> columnKeyLabel = getKeyMap(columnInfos);
-			
+
 			Map rowInfo =null;
 			JsonFactory factory = new JsonFactory();
 			out.write("[");
@@ -383,12 +383,12 @@ public class DataExportUtil {
 	        boolean firstFlag = true;
 	        while (parser.nextToken() != JsonToken.END_ARRAY) {    //loop until "}"
 	        	rowInfo = new HashMap();
-	        	
-	        	boolean addFlag= false; 
+
+	        	boolean addFlag= false;
 	        	while (parser.nextToken() != JsonToken.END_OBJECT) {
-	        		String key = getColumnKeyLabelInfo(parser.getCurrentName(), columnKeyLabel); 
+	        		String key = getColumnKeyLabelInfo(parser.getCurrentName(), columnKeyLabel);
 	        		if(key != null) {
-	        			addFlag= true; 
+	        			addFlag= true;
 	        			rowInfo.put(key, parser.getText());
 	        		}
 	        	}
@@ -407,7 +407,7 @@ public class DataExportUtil {
 
 	public static void toInsertQueryWrite(List allInfo,List<GridColumnInfo> columnInfos,String tmpName, OutputStream output) throws IOException{
 		int size =allInfo.size();
-		
+
 		 List<Boolean> columnInfoList = columnInfos.stream().map(columnInfo->{
 			 return columnInfo.isNumber();
 		 }).collect(Collectors.toList());
@@ -415,9 +415,9 @@ public class DataExportUtil {
 		if(size > 0){
 			try(BufferedWriter out = new BufferedWriter(new OutputStreamWriter (output,  VarsqlConstants.CHAR_SET));){
 				StringBuffer insQuery = new StringBuffer("insert into "+tmpName+" ( ");
-	
+
 				Map recordMap = (Map)allInfo.get(0);
-	
+
 				Object[] keyArr = recordMap.keySet().toArray();
 				int keyLen = keyArr.length;
 				boolean firstFlag =true;
@@ -425,10 +425,10 @@ public class DataExportUtil {
 					insQuery.append(firstFlag?"":",").append(keyArr[i]);
 					firstFlag = false;
 				}
-	
+
 				insQuery.append(" ) values ( ");
 				String insertPrefix = insQuery.toString();
-	
+
 				Object val = null;
 				for (int i = 0; i < size; i++) {
 					recordMap = (Map) allInfo.get(i);
@@ -445,7 +445,7 @@ public class DataExportUtil {
 							}else {
 								insQuery.append(firstFlag?"":",").append("'").append(escape(val)).append("'");
 							}
-	
+
 						}
 						firstFlag =false;
 					}
@@ -471,7 +471,7 @@ public class DataExportUtil {
 	 * @throws IOException
 	 */
 	public static void toTextWrite(String downText ,OutputStream output) throws IOException{
-		
+
 		try (BufferedWriter out = new BufferedWriter(new OutputStreamWriter (output, VarsqlConstants.CHAR_SET));) {
 			out.write(downText);
 			out.close();

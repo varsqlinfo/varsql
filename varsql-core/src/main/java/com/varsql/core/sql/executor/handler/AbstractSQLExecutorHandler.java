@@ -1,5 +1,7 @@
 package com.varsql.core.sql.executor.handler;
 
+import com.vartech.common.io.writer.AbstractWriter;
+
 /**
  * -----------------------------------------------------------------------------
 * @fileName		: AbstractSQLExecutorHandler.java
@@ -15,6 +17,16 @@ package com.varsql.core.sql.executor.handler;
 public abstract class AbstractSQLExecutorHandler implements SQLExecutorHandler{
 	long totalCount = 0;
 
+	private AbstractWriter writer;
+
+	public AbstractSQLExecutorHandler() {
+
+	}
+
+	public AbstractSQLExecutorHandler(AbstractWriter writer) {
+		this.setWriter(writer);
+	}
+
 	public long getTotalCount() {
 		return totalCount;
 	}
@@ -22,4 +34,14 @@ public abstract class AbstractSQLExecutorHandler implements SQLExecutorHandler{
 	public void addTotalCount() {
 		++totalCount;
 	}
+
+	public AbstractWriter getWriter() {
+		return writer;
+	}
+
+	public void setWriter(AbstractWriter writer) {
+		this.writer = writer;
+	}
+
+
 }

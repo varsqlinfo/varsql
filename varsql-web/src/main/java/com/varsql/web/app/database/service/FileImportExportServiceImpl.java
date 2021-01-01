@@ -109,7 +109,6 @@ public class FileImportExportServiceImpl{
 			public boolean handle(SQLHandlerParameter handleParam) {
 				return true;
 			}
-
 		});
 
 		return ser;

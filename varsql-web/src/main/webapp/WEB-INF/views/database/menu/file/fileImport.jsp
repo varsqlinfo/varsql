@@ -2,7 +2,7 @@
 <%@ include file="/WEB-INF/include/tagLib.jspf"%>
 
 <div id="<varsql:namespace/>" class="menu-popup-layer wh100">
-	
+
 	<div class="process-body wh100" style="position:relative;">
 		<div class="process-step" :class="step==1?'active':''">
 			<div class="col-xs-12">
@@ -35,11 +35,11 @@
 				</div>
 			</div>
 		</div>
-		
+
 		<div class="process-step" :class="step==2?'active':''">
 			<div class="col-xs-12">
 				<file-upload id="fileUploadCp" :options="fileUploadOpt" :file-list.sync="fileList" :accept.sync="fileExtensions" :callback="callback"></file-upload>
-				
+
 				<div style="padding-top:10px;">
 					<div>
 						<div>
@@ -77,7 +77,7 @@
 				</div>
 			</div>
 		</div>
-		
+
 		<div class="process-step" :class="step==3?'active':''">
 			<div class="col-xs-12">
 				Import Result
@@ -98,7 +98,7 @@
 				</template>
 			</div>
 		</div>
-		
+
 		<step-button :step.sync="step" :end-step.sync="endStep" :buttons.sync="buttons" ref="stepButton"></step-button>
 	</div>
 </div>
@@ -166,13 +166,13 @@ VarsqlAPP.vueServiceBean({
 		importType : function (newVal){
 			if(newVal=='1'){
 				this.fileExtensions ='sql';
-				
+
 				this.buttons={
 					2:'Import'
 				};
 			}else if(newVal=='2'){
 				this.fileExtensions ='xml,json';
-				
+
 				this.buttons = {
 					2:'Import'
 				};
@@ -185,14 +185,16 @@ VarsqlAPP.vueServiceBean({
 	,methods:{
 		// menu 선택
 		moveStep : function (step){
-			var _self = this; 
-			
+			var _self = this;
+
 			if(this.step == 2){
 				this.sqlFileImport();
 			}
+
+			console.log(step)
 		}
 		,sqlFileImport : function (mode, selectFile){
-			
+
 			var importFileIds=[];
 			if(mode=='all'){
 				for(var i = 0;i < this.fileList.length; i++){
@@ -205,22 +207,22 @@ VarsqlAPP.vueServiceBean({
 					VARSQLUI.toast.open(VARSQL.messageFormat('varsql.0029'));
 					return false;
 				}
-				
+
 				if(!confirm('선택한 파일을 import 하시겠습니까?')){
-					return ; 
+					return ;
 				}
-				
+
 			}else{
 				importFileIds.push(selectFile.fileId);
 			}
-			
+
 			var param = {
 				importType : this.importType,
 				conuid : this.conuid,
 				fileIds : importFileIds.join(',')
 			}
-			var _this =this; 
-			
+			var _this =this;
+
 			this.$ajax({
 				url : {type:VARSQL.uri.database, url:'/file/import'}
 				,loadSelector : 'body'
@@ -239,7 +241,7 @@ VarsqlAPP.vueServiceBean({
 			this.sqlFileImport('file', item);
 		}
 		,complete : function (){
-			
+			window.close();
 		}
 	}
 });

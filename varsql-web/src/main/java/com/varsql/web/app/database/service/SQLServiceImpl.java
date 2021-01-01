@@ -1,4 +1,7 @@
 package com.varsql.web.app.database.service;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.sql.CallableStatement;
@@ -23,13 +26,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.varsql.core.common.code.VarsqlAppCode;
 import com.varsql.core.common.constants.SqlDataConstants;
 import com.varsql.core.common.constants.VarsqlConstants;
 import com.varsql.core.common.util.DataExportUtil;
 import com.varsql.core.common.util.SecurityUtil;
 import com.varsql.core.connection.ConnectionFactory;
+import com.varsql.core.data.writer.SQLWriter;
 import com.varsql.core.db.DBType;
 import com.varsql.core.db.valueobject.DatabaseInfo;
 import com.varsql.core.exception.ConnectionFactoryException;
@@ -40,6 +43,11 @@ import com.varsql.core.sql.builder.SqlSourceBuilder;
 import com.varsql.core.sql.builder.SqlSourceResultVO;
 import com.varsql.core.sql.builder.VarsqlCommandType;
 import com.varsql.core.sql.builder.VarsqlStatementType;
+import com.varsql.core.sql.executor.SQLExecuteResult;
+import com.varsql.core.sql.executor.SQLExecutor;
+import com.varsql.core.sql.executor.SelectExecutor;
+import com.varsql.core.sql.executor.handler.AbstractSQLExecutorHandler;
+import com.varsql.core.sql.executor.handler.SQLHandlerParameter;
 import com.varsql.core.sql.format.VarsqlFormatterUtil;
 import com.varsql.core.sql.util.JdbcUtils;
 import com.varsql.core.sql.util.SQLParamUtils;
@@ -56,7 +64,14 @@ import com.varsql.web.repository.sql.SqlStatisticsEntityRepository;
 import com.varsql.web.util.VarsqlUtils;
 import com.vartech.common.app.beans.ParamMap;
 import com.vartech.common.app.beans.ResponseResult;
+import com.vartech.common.io.writer.AbstractWriter;
+import com.vartech.common.io.writer.CSVWriter;
+import com.vartech.common.io.writer.ExcelWriter;
+import com.vartech.common.io.writer.JSONWriter;
+import com.vartech.common.io.writer.XMLWriter;
 import com.vartech.common.utils.DateUtils;
+import com.vartech.common.utils.FileUtils;
+import com.vartech.common.utils.IOUtils;
 import com.vartech.common.utils.StringUtils;
 import com.vartech.common.utils.StringUtils.EscapeType;
 import com.vartech.common.utils.VartechUtils;
@@ -86,19 +101,19 @@ public class SQLServiceImpl{
 	 * @작성자   : ytkim
 	 * @작성일   : 2015. 4. 6.
 	 * @변경이력  :
-	 * @param sqlParamInfo
+	 * @param sqlExecuteInfo
 	 * @return
 	 * @throws Exception
 	 */
-	public ResponseResult sqlFormat(SqlExecuteDTO sqlParamInfo) throws Exception {
+	public ResponseResult sqlFormat(SqlExecuteDTO sqlExecuteInfo) throws Exception {
 		ResponseResult result =new ResponseResult();
 
-		DBType dbType = DBType.getDBType(sqlParamInfo.getDbType());
+		DBType dbType = DBType.getDBType(sqlExecuteInfo.getDbType());
 
-		if("varsql".equals(sqlParamInfo.getCustom().get("formatType"))){
-			result.setItemOne(VarsqlFormatterUtil.format(sqlParamInfo.getSql(),dbType , VarsqlFormatterUtil.FORMAT_TYPE.VARSQL));
+		if("varsql".equals(sqlExecuteInfo.getCustom().get("formatType"))){
+			result.setItemOne(VarsqlFormatterUtil.format(sqlExecuteInfo.getSql(),dbType , VarsqlFormatterUtil.FORMAT_TYPE.VARSQL));
 		}else{
-			result.setItemOne(VarsqlFormatterUtil.format(sqlParamInfo.getSql(),dbType ));
+			result.setItemOne(VarsqlFormatterUtil.format(sqlExecuteInfo.getSql(),dbType ));
 		}
 
 		return result;
@@ -161,7 +176,7 @@ public class SQLServiceImpl{
 		try {
 			conn = ConnectionFactory.getInstance().getConnection(sqlExecuteInfo.getVconnid());
 			conn.setAutoCommit(false);
-			
+
 			List<SqlStatisticsEntity> allSqlStatistics = new LinkedList<SqlStatisticsEntity>();
 			for (sqldx =0;sqldx <sqlSize; sqldx++) {
 				tmpSqlSource = sqlList.get(sqldx);
@@ -180,7 +195,7 @@ public class SQLServiceImpl{
 				sqlLogInfo.setStartTime(ssrv.getStarttime());
 				sqlLogInfo.setCommandType(tmpSqlSource.getCommandType());
 				sqlLogInfo.setEndTime(ssrv.getEndtime());
-				
+
 				allSqlStatistics.add(SqlStatisticsEntity.builder()
 					.vconnid(sqlLogInfo.getVconnid())
 					.viewid(sqlLogInfo.getViewid())
@@ -198,7 +213,7 @@ public class SQLServiceImpl{
 					break;
 				}
 			}
-			
+
 			sqlLogInsert(allSqlStatistics);
 
 			result.setItemList(reLst);
@@ -211,7 +226,7 @@ public class SQLServiceImpl{
 			if(e instanceof ResultSetConvertException){
 				result.setResultCode(VarsqlAppCode.EC_SQL_RESULT_CONVERT.code());
 				ssrv= ((ResultSetConvertException)e).getSsrv();
-				
+
 				if(ssrv != null) {
 					ssrv= new SqlSourceResultVO();
 				}
@@ -258,7 +273,7 @@ public class SQLServiceImpl{
 		}
 
 		long enddt = System.currentTimeMillis();
-		
+
 		saveSqlHistory(SqlHistoryEntity.builder()
 				.vconnid(sqlLogInfo.getVconnid())
 				.viewid(sqlLogInfo.getViewid())
@@ -269,14 +284,14 @@ public class SQLServiceImpl{
 				.usrIp(sqlLogInfo.getUsrIp())
 				.errorLog(errorMsg)
 				.build());
-		
+
 		return  result;
 	}
-	
+
 	/**
 	 *
 	 * @Method Name  : saveSqlHistory
-	 * @Method 설명 : sql history 저장. 
+	 * @Method 설명 : sql history 저장.
 	 * @작성일   : 2020. 11. 04.
 	 * @작성자   : ytkim
 	 * @변경이력  :
@@ -387,7 +402,6 @@ public class SQLServiceImpl{
 	 * @작성일   : 2015. 5. 6.
 	 * @작성자   : ytkim
 	 * @변경이력  :
-	 * @param sqlParamInfo
 	 * @param tmpSqlSource
 	 * @param ssrv
 	 */
@@ -408,86 +422,122 @@ public class SQLServiceImpl{
 	 * 데이타 내보내기.
 	 * @param paramMap
 	 */
-	public void dataExport(ParamMap paramMap, SqlExecuteDTO sqlParamInfo, HttpServletResponse res) throws Exception {
+	public void dataExport(ParamMap paramMap, SqlExecuteDTO sqlExecuteInfo, HttpServletResponse res) throws Exception {
 
-		String exportType = sqlParamInfo.getExportType();
+		String exportType = sqlExecuteInfo.getExportType();
 
-		String tmpName = sqlParamInfo.getObjectName();
+		String tmpName = sqlExecuteInfo.getObjectName();
 
-		if(!sqlParamInfo.getBaseSchema().equals(sqlParamInfo.getSchema())) {
-			tmpName = sqlParamInfo.getSchema()+"."+tmpName;
+		if(!sqlExecuteInfo.getBaseSchema().equals(sqlExecuteInfo.getSchema())) {
+			tmpName = sqlExecuteInfo.getSchema()+"."+tmpName;
 		}
-		
+
 		StringBuilder reqQuerySb= new StringBuilder().append("select * from ").append(tmpName).append(" where 1=1 ");
-		
-		String conditionQuery = paramMap.getString("conditionQuery"); 
+
+		String conditionQuery = paramMap.getString("conditionQuery");
 		if(!StringUtils.isBlank(conditionQuery)) {
 			if(StringUtils.lTrim(conditionQuery).startsWith("where")) {
 				conditionQuery = conditionQuery.replaceFirst("where", "");
 			}
-			
+
 			if(StringUtils.lTrim(conditionQuery).startsWith("and")) {
 				conditionQuery = conditionQuery.replaceFirst("and", "");
 			}
-			
+
 			conditionQuery =  " and " +conditionQuery;
-			
+
 			reqQuerySb.append(conditionQuery);
 		}
 
-		String reqSql = reqQuerySb.toString();
-		
-		logger.debug("data export query : {}", reqSql);
-		
-		Connection conn = null;
-		SqlSourceResultVO result = null;
-		
-		DatabaseInfo dbinfo = SecurityUtil.userDBInfo(sqlParamInfo.getConuid());
-		SqlSource sqlSource = null; 
-		try {
-			
-			sqlSource = SqlSourceBuilder.getSqlSource(reqSql);
-			sqlSource.setResult(new SqlSourceResultVO());
-			
-			conn = ConnectionFactory.getInstance().getConnection(sqlParamInfo.getVconnid());
-			getRequestSqlData(sqlParamInfo,conn,sqlSource, dbinfo, false);
-			result = sqlSource.getResult();
-		} catch (SQLException e) {
-			logger.error(" dataExport ", e);
-			throw new DataDownloadException(e.getMessage());
-		}finally{
-			JdbcUtils.close(conn);
-		}
-
-		if(result == null || sqlSource ==null) {
-			throw new DataDownloadException("sql data empty");
-		}
+		sqlExecuteInfo.setSqlParam("{}");
+		sqlExecuteInfo.setSql(reqQuerySb.toString());
 
 		String exportFileName = paramMap.getString("fileName", tmpName);
 
-		try (OutputStream os = res.getOutputStream()){
-			exportFileName = java.net.URLEncoder.encode(exportFileName, VarsqlConstants.CHAR_SET); 
+		String savePath = "c:/zzz/savePath";
+		String downloadFilePath;
+		OutputStream outstream = null;
+
+		OutputStream downloadStream = res.getOutputStream();
+		AbstractWriter writer = null;
+
+		try {
+
 			if("csv".equals(exportType)){
-				VarsqlUtils.setResponseDownAttr(res, exportFileName + ".csv");
-				DataExportUtil.toCSVWrite(result.getData(), result.getColumn(), os);
+				exportFileName = exportFileName + ".csv";
+				downloadFilePath =FileUtils.pathConcat(savePath,exportFileName);
+				outstream = new FileOutputStream(downloadFilePath);
+				writer = new  CSVWriter( outstream , ',' , VarsqlConstants.CHAR_SET);
 			}else if("json".equals(exportType)){
-				VarsqlUtils.setResponseDownAttr(res, exportFileName + ".json");
-				new ObjectMapper().writeValue(os, result.getData());
-			}else if("insert".equals(exportType)){
-				VarsqlUtils.setResponseDownAttr(res, exportFileName + ".sql");
-				DataExportUtil.toInsertQueryWrite(result.getData(), result.getColumn(), tmpName, os);
+				exportFileName = exportFileName + ".json";
+				downloadFilePath =FileUtils.pathConcat(savePath,exportFileName);
+				outstream = new FileOutputStream(downloadFilePath);
+
+				writer = new JSONWriter(outstream ,"row" , VarsqlConstants.CHAR_SET);
 			}else if("xml".equals(exportType)){
-				VarsqlUtils.setResponseDownAttr(res, exportFileName + ".xml");
-				DataExportUtil.toXmlWrite(result.getData(), result.getColumn() , os);
+				exportFileName = exportFileName + ".xml";
+				downloadFilePath =FileUtils.pathConcat(savePath,exportFileName);
+				outstream = new FileOutputStream(downloadFilePath);
+				writer = new XMLWriter(outstream,"row" , VarsqlConstants.CHAR_SET);
 			}else if("excel".equals(exportType)){
-				VarsqlUtils.setResponseDownAttr(res, exportFileName + ".xlsx");
-				DataExportUtil.toExcelWrite(result.getData(), result.getColumn() , os);
+				exportFileName = exportFileName + ".xlsx";
+				downloadFilePath =FileUtils.pathConcat(savePath,exportFileName);
+				outstream = new FileOutputStream(downloadFilePath);
+				writer = new ExcelWriter(outstream);
+			}else {
+				exportFileName = exportFileName + ".sql";
+				downloadFilePath =FileUtils.pathConcat(savePath,exportFileName);
+				outstream = new FileOutputStream(downloadFilePath);
+				writer = new SQLWriter(outstream, DBType.getDBType(sqlExecuteInfo.getDbType()), tmpName);
 			}
 
-			if(os !=null) os.close();
+			logger.debug("data export fileName :{} , query : {}", exportFileName, sqlExecuteInfo.getSql());
+
+			AbstractSQLExecutorHandler handler = new AbstractSQLExecutorHandler(writer) {
+				private boolean firstFlag = true;
+
+				@Override
+				public boolean handle(SQLHandlerParameter handleParam) {
+					if(firstFlag) {
+						if("insert".equals(exportType)) {
+							((SQLWriter)getWriter()).setColumnInfos(handleParam.getColumnInfoList());
+						}
+						firstFlag =false;
+					}
+
+					try {
+						getWriter().addRow(handleParam.getRowObject());
+					} catch (IOException e) {
+						logger.error(e.getMessage() , e);
+					}
+					return true;
+				}
+
+			};
+
+			SQLExecuteResult ser = new SelectExecutor().execute(sqlExecuteInfo, handler);
+
+			writer.write();
+
+			VarsqlUtils.setResponseDownAttr(res, exportFileName);
+
+			FileInputStream fileInputStream  = new FileInputStream(new File(downloadFilePath));
+
+			byte[] buf = new byte[8192];
+
+			int read = 0;
+	        while ((read = fileInputStream.read(buf)) != -1){
+	        	downloadStream.write(buf , 0, read);
+	        }
+	        downloadStream.flush();
+
+
 		}catch(Exception e) {
-			logger.error(" dataExport {}", e.getMessage());
-	    	logger.error(" dataExport ", e);
+			throw new DataDownloadException("sql data empty" , e);
+		}finally {
+			IOUtils.close(writer);
+			IOUtils.close(outstream);
+			IOUtils.close(downloadStream);
 		}
 	}
 	/**
