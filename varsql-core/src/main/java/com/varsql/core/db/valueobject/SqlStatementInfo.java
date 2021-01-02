@@ -1,5 +1,6 @@
 package com.varsql.core.db.valueobject;
 
+import com.varsql.core.common.code.VarsqlFileType;
 import com.varsql.core.common.constants.SqlDataConstants;
 
 /**
@@ -26,9 +27,9 @@ public class SqlStatementInfo extends DatabaseParamInfo{
 
 	// sql parameer
 	private String sqlParam;
-	
+
 	// export type (sql, csv, json, xml ...)
-	private String exportType;
+	private VarsqlFileType exportType;
 
 	private String columnInfo;
 
@@ -64,12 +65,12 @@ public class SqlStatementInfo extends DatabaseParamInfo{
 		this.sqlParam = sqlParam;
 	}
 
-	public String getExportType() {
+	public VarsqlFileType getExportType() {
 		return exportType;
 	}
 
 	public void setExportType(String exportType) {
-		this.exportType = exportType;
+		this.exportType = VarsqlFileType.getFileType(exportType);
 	}
 
 	public String getColumnInfo() {
@@ -79,10 +80,10 @@ public class SqlStatementInfo extends DatabaseParamInfo{
 	public void setColumnInfo(String columnInfo) {
 		this.columnInfo = columnInfo;
 	}
-	
+
 	@Override
 	public String toString() {
-		
+
 		return new StringBuilder()
 				.append("sql : ").append(sql)
 				.append(" , sqlParam : ").append(sqlParam)

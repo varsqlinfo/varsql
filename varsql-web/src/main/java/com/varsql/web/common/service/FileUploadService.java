@@ -51,9 +51,9 @@ public class FileUploadService {
 	private final Logger logger = LoggerFactory.getLogger(FileUploadController.class);
 
 	private final Path fileUploadPath = Paths.get(VarsqlConstants.UPLOAD_PATH).toAbsolutePath().normalize();
-	
+
 	@Autowired
-	private FileInfoEntityRepository fileInfoEntityRepository; 
+	private FileInfoEntityRepository fileInfoEntityRepository;
 
 	/**
 	 *
@@ -122,9 +122,9 @@ public class FileUploadService {
 	 * @return
 	 */
 	public List<FileInfoEntity> uploadFiles(MultipartHttpServletRequest mtfRequest, String div, String paramFileContId) {
-		return uploadFiles(mtfRequest, div, paramFileContId, null); 
+		return uploadFiles(mtfRequest, div, paramFileContId, null);
 	}
-	
+
 	public List<FileInfoEntity> uploadFiles(MultipartHttpServletRequest mtfRequest, String div, String paramFileContId,	String vconnid) {
 		final String fileContId =StringUtils.isBlank(paramFileContId) ? VartechUtils.generateUUID() :paramFileContId;
 
@@ -158,11 +158,11 @@ public class FileUploadService {
     			});
     		}
     	}
-		
+
 		if(uploadFiles.size() > 0 ) {
 			fileInfoEntityRepository.saveAll(uploadFiles);
 		}
-		
+
 		return uploadFiles;
 	}
 
@@ -181,26 +181,26 @@ public class FileUploadService {
 		if (mfileInfo.isEmpty()) {
 			throw new FileUploadException("File empty : " + mfileInfo.getOriginalFilename());
 		}
-		
+
 		// 파일 원본명
 		String fileName = FileUtils.normalize(mfileInfo.getOriginalFilename());
 
 		// 파일 확장자 구하기
 		String extension = FileUtils.extension(fileName);
-		
+
 		String fileId = VartechUtils.generateUUID();
-		
+
 		// 파일명을 UUID 로 생성
 		String saveFileName = String.format("%s.%s", fileId, extension);
 
 		filePath = FileUtils.pathConcat(filePath, saveFileName);
-		
+
 		Path createFilePath = this.fileUploadPath.resolve(filePath);
-		
-		if (Files.notExists(createFilePath.getParent())) { 
+
+		if (Files.notExists(createFilePath.getParent())) {
 			Files.createDirectories(createFilePath.getParent());
 		}
-		
+
 		mfileInfo.transferTo(createFilePath);
 
 		return FileInfoEntity.builder()

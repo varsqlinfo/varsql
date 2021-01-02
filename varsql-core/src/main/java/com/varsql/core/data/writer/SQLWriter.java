@@ -34,10 +34,13 @@ public class SQLWriter extends AbstractWriter{
 	private List<GridColumnInfo> columnInfos;
 
 	public SQLWriter(OutputStream output, DBType dbytpe ,String tableName) throws IOException {
-		this(output, dbytpe, tableName , null);
+		this(output, dbytpe, tableName, VarsqlConstants.CHAR_SET);
 	}
 
-	public SQLWriter(OutputStream output, DBType dbytpe, String tableName ,List<GridColumnInfo> columnInfos) throws IOException {
+	public SQLWriter(OutputStream output, DBType dbytpe, String tableName, String charset) throws IOException {
+		this(output, dbytpe, tableName , charset, null);
+	}
+	public SQLWriter(OutputStream output, DBType dbytpe, String tableName, String charset, List<GridColumnInfo> columnInfos) throws IOException {
 		this.dbytpe = dbytpe;
 		this.tableName = tableName;
 		this.columnInfos = columnInfos;

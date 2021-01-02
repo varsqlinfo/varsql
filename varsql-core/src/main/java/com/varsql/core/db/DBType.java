@@ -46,7 +46,7 @@ public enum DBType {
 		}
 		return DBType.OTHER;
 	}
-	
+
 	public boolean equalsName(String type) {
 		type = type.toUpperCase();
 		for (DBType dbType : values()) {

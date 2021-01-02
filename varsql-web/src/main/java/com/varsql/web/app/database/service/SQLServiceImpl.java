@@ -4,6 +4,9 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.sql.CallableStatement;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -27,6 +30,7 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import com.varsql.core.common.code.VarsqlAppCode;
+import com.varsql.core.common.code.VarsqlFileType;
 import com.varsql.core.common.constants.SqlDataConstants;
 import com.varsql.core.common.constants.VarsqlConstants;
 import com.varsql.core.common.util.DataExportUtil;
@@ -93,6 +97,8 @@ public class SQLServiceImpl{
 
 	@Autowired
 	private SqlStatisticsEntityRepository sqlStatisticsEntityRepository;
+
+	private final Path exportPath = Paths.get(VarsqlConstants.UPLOAD_PATH).toAbsolutePath().normalize();
 
 	/**
 	 *
@@ -424,8 +430,6 @@ public class SQLServiceImpl{
 	 */
 	public void dataExport(ParamMap paramMap, SqlExecuteDTO sqlExecuteInfo, HttpServletResponse res) throws Exception {
 
-		String exportType = sqlExecuteInfo.getExportType();
-
 		String tmpName = sqlExecuteInfo.getObjectName();
 
 		if(!sqlExecuteInfo.getBaseSchema().equals(sqlExecuteInfo.getSchema())) {
@@ -436,11 +440,12 @@ public class SQLServiceImpl{
 
 		String conditionQuery = paramMap.getString("conditionQuery");
 		if(!StringUtils.isBlank(conditionQuery)) {
-			if(StringUtils.lTrim(conditionQuery).startsWith("where")) {
+			conditionQuery = StringUtils.lTrim(conditionQuery);
+			if(conditionQuery.startsWith("where")) {
 				conditionQuery = conditionQuery.replaceFirst("where", "");
 			}
 
-			if(StringUtils.lTrim(conditionQuery).startsWith("and")) {
+			if(conditionQuery.startsWith("and")) {
 				conditionQuery = conditionQuery.replaceFirst("and", "");
 			}
 
@@ -453,47 +458,43 @@ public class SQLServiceImpl{
 		sqlExecuteInfo.setSql(reqQuerySb.toString());
 
 		String exportFileName = paramMap.getString("fileName", tmpName);
+		String exportCharset = paramMap.getString("charset", VarsqlConstants.CHAR_SET);
 
-		String savePath = "c:/zzz/savePath";
 		String downloadFilePath;
 		OutputStream outstream = null;
 
-		OutputStream downloadStream = res.getOutputStream();
 		AbstractWriter writer = null;
 
 		try {
 
-			if("csv".equals(exportType)){
-				exportFileName = exportFileName + ".csv";
-				downloadFilePath =FileUtils.pathConcat(savePath,exportFileName);
-				outstream = new FileOutputStream(downloadFilePath);
-				writer = new  CSVWriter( outstream , ',' , VarsqlConstants.CHAR_SET);
-			}else if("json".equals(exportType)){
-				exportFileName = exportFileName + ".json";
-				downloadFilePath =FileUtils.pathConcat(savePath,exportFileName);
-				outstream = new FileOutputStream(downloadFilePath);
+			VarsqlFileType exportType = sqlExecuteInfo.getExportType();
 
-				writer = new JSONWriter(outstream ,"row" , VarsqlConstants.CHAR_SET);
-			}else if("xml".equals(exportType)){
-				exportFileName = exportFileName + ".xml";
-				downloadFilePath =FileUtils.pathConcat(savePath,exportFileName);
-				outstream = new FileOutputStream(downloadFilePath);
-				writer = new XMLWriter(outstream,"row" , VarsqlConstants.CHAR_SET);
-			}else if("excel".equals(exportType)){
-				exportFileName = exportFileName + ".xlsx";
-				downloadFilePath =FileUtils.pathConcat(savePath,exportFileName);
-				outstream = new FileOutputStream(downloadFilePath);
-				writer = new ExcelWriter(outstream);
-			}else {
-				exportFileName = exportFileName + ".sql";
-				downloadFilePath =FileUtils.pathConcat(savePath,exportFileName);
-				outstream = new FileOutputStream(downloadFilePath);
-				writer = new SQLWriter(outstream, DBType.getDBType(sqlExecuteInfo.getDbType()), tmpName);
+			Path fileExportPath = exportPath.resolve(FileUtils.getSaveDayPath("exportFile"));
+
+			Path createFilePath = this.exportPath.resolve(fileExportPath);
+
+			if (Files.notExists(createFilePath)) {
+				Files.createDirectories(createFilePath);
 			}
 
-			logger.debug("data export fileName :{} , query : {}", exportFileName, sqlExecuteInfo.getSql());
+			downloadFilePath =FileUtils.pathConcat(fileExportPath.toAbsolutePath().toString(), VartechUtils.generateUUID()+ exportType.getExtension());
+			outstream = new FileOutputStream(downloadFilePath);
 
-			AbstractSQLExecutorHandler handler = new AbstractSQLExecutorHandler(writer) {
+			if(VarsqlFileType.CSV.equals(exportType)){
+				writer = new  CSVWriter(outstream, ',' , exportCharset);
+			}else if(VarsqlFileType.JSON.equals(exportType)){
+				writer = new JSONWriter(outstream, "row", exportCharset);
+			}else if(VarsqlFileType.XML.equals(exportType)){
+				writer = new XMLWriter(outstream, "row" , exportCharset);
+			}else if(VarsqlFileType.EXCEL.equals(exportType)){
+				writer = new ExcelWriter(outstream);
+			}else {
+				writer = new SQLWriter(outstream, DBType.getDBType(sqlExecuteInfo.getDbType()), tmpName, exportCharset);
+			}
+
+			logger.debug("data export downloadFilePath :{} , query : {}", downloadFilePath, sqlExecuteInfo.getSql());
+
+			SQLExecuteResult ser = new SelectExecutor().execute(sqlExecuteInfo, new AbstractSQLExecutorHandler(writer) {
 				private boolean firstFlag = true;
 
 				@Override
@@ -512,32 +513,32 @@ public class SQLServiceImpl{
 					}
 					return true;
 				}
-
-			};
-
-			SQLExecuteResult ser = new SelectExecutor().execute(sqlExecuteInfo, handler);
+			});
 
 			writer.write();
 
-			VarsqlUtils.setResponseDownAttr(res, exportFileName);
+			VarsqlUtils.setResponseDownAttr(res, exportFileName + exportType.getExtension());
 
-			FileInputStream fileInputStream  = new FileInputStream(new File(downloadFilePath));
+			try(FileInputStream fileInputStream  = new FileInputStream(new File(downloadFilePath));
+				OutputStream downloadStream = res.getOutputStream();)
+			{
+				byte[] buf = new byte[8192];
 
-			byte[] buf = new byte[8192];
+				int read = 0;
+		        while ((read = fileInputStream.read(buf)) != -1){
+		        	downloadStream.write(buf, 0, read);
+		        }
+		        downloadStream.flush();
 
-			int read = 0;
-	        while ((read = fileInputStream.read(buf)) != -1){
-	        	downloadStream.write(buf , 0, read);
-	        }
-	        downloadStream.flush();
-
+		        downloadStream.close();
+		        fileInputStream.close();
+			}
 
 		}catch(Exception e) {
 			throw new DataDownloadException("sql data empty" , e);
 		}finally {
 			IOUtils.close(writer);
 			IOUtils.close(outstream);
-			IOUtils.close(downloadStream);
 		}
 	}
 	/**
