@@ -19,6 +19,7 @@ public enum VarsqlFileType {
 	,CSV(-1)
 	,JSON(-1)
 	,XML(-1)
+	,TEXT(-1)
 	,EXCEL(1048576 ,"xlsx");
 
 	private long limitCount;
@@ -55,7 +56,7 @@ public enum VarsqlFileType {
 			}
 		}
 
-		return VarsqlFileType.SQL;
+		return SQL;
 	}
 
 }

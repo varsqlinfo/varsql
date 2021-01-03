@@ -4,7 +4,6 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -13,15 +12,14 @@ import org.springframework.stereotype.Service;
 
 import com.varsql.core.common.util.CommUtils;
 import com.varsql.core.db.valueobject.SqlStatementInfo;
-import com.varsql.core.sql.beans.GridColumnInfo;
+import com.varsql.core.sql.executor.SQLExecuteResult;
 import com.varsql.core.sql.executor.UpdateExecutor;
 import com.varsql.core.sql.executor.handler.AbstractSQLExecutorHandler;
 import com.varsql.core.sql.executor.handler.SQLHandlerParameter;
-import com.varsql.core.sql.executor.SQLExecuteResult;
-import com.varsql.web.common.service.FileUploadService;
 import com.varsql.web.dto.file.FileImportResult;
 import com.varsql.web.model.entity.app.FileInfoEntity;
 import com.varsql.web.repository.user.FileInfoEntityRepository;
+import com.varsql.web.util.FileServiceUtils;
 import com.vartech.common.app.beans.ResponseResult;
 import com.vartech.common.constants.ResultConst;
 import com.vartech.common.utils.FileUtils;
@@ -46,8 +44,6 @@ public class FileImportExportServiceImpl{
 	@Autowired
 	private FileInfoEntityRepository fileInfoEntityRepository;
 
-	@Autowired
-	private FileUploadService fileUploadService;
 	/**
 	 *
 	 * @Method Name  : importFile
@@ -101,7 +97,7 @@ public class FileImportExportServiceImpl{
 
 		ssi.setSqlParam("{}");
 
-		String insertQuery = FileUtils.readFileToString(fileUploadService.getUploadFile(fileInfo));
+		String insertQuery = FileUtils.readFileToString(FileServiceUtils.getUploadFile(fileInfo));
 		ssi.setSql(insertQuery);
 
 		SQLExecuteResult ser =baseExecutor.execute(ssi, new AbstractSQLExecutorHandler() {

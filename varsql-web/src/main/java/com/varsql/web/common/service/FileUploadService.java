@@ -1,11 +1,7 @@
 package com.varsql.web.common.service;
 
-import java.io.File;
 import java.io.IOException;
-import java.net.MalformedURLException;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -13,21 +9,18 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.io.Resource;
-import org.springframework.core.io.UrlResource;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.multipart.MultipartHttpServletRequest;
 
 import com.varsql.core.common.code.VarsqlAppCode;
-import com.varsql.core.common.constants.VarsqlConstants;
+import com.varsql.core.common.code.VarsqlFilePathCode;
 import com.varsql.core.exception.VarsqlRuntimeException;
 import com.varsql.web.common.controller.fileupload.FileUploadController;
-import com.varsql.web.exception.FileNotFoundException;
 import com.varsql.web.exception.FileUploadException;
 import com.varsql.web.model.entity.app.FileInfoEntity;
 import com.varsql.web.repository.user.FileInfoEntityRepository;
-import com.vartech.common.exception.VartechRuntimeException;
+import com.varsql.web.util.FileServiceUtils;
 import com.vartech.common.utils.FileUtils;
 import com.vartech.common.utils.StringUtils;
 import com.vartech.common.utils.VartechUtils;
@@ -50,45 +43,8 @@ public class FileUploadService {
 
 	private final Logger logger = LoggerFactory.getLogger(FileUploadController.class);
 
-	private final Path fileUploadPath = Paths.get(VarsqlConstants.UPLOAD_PATH).toAbsolutePath().normalize();
-
 	@Autowired
 	private FileInfoEntityRepository fileInfoEntityRepository;
-
-	/**
-	 *
-	 * @Method Name  : loadFileAsResource
-	 * @Method 설명 : 파일 resource
-	 * @작성자   : ytkim
-	 * @작성일   : 2019. 10. 31.
-	 * @변경이력  :
-	 * @param url
-	 * @return
-	 */
-	public Resource loadFileAsResource(String fileName) throws MalformedURLException {
-		Path filePath = this.fileUploadPath.resolve(fileName).normalize();
-		Resource resource = new UrlResource(filePath.toUri());
-		if (resource.exists()) {
-			return resource;
-		} else {
-			throw new FileNotFoundException("File not found " + fileName);
-		}
-	}
-
-	/**
-	 *
-	 * @Method Name  : getUploadFile
-	 * @Method 설명 : upload file 얻기
-	 * @작성자   : ytkim
-	 * @작성일   : 2019. 10. 31.
-	 * @변경이력  :
-	 * @param url
-	 * @return
-	 */
-	public File getUploadFile(FileInfoEntity fileinfo){
-		Path filePath = this.fileUploadPath.resolve(fileinfo.getFilePath()).normalize();
-		return filePath.toFile();
-	}
 
 	/**
 	 *
@@ -134,7 +90,7 @@ public class FileUploadService {
 
 		// 파일 날짜별(yyyyMMdd) 로 생성 하기
         // 업무 구분 + 날짜별 디렉토리 위치
-        String filePath = FileUtils.getSaveDayPath(div);
+        String filePath = FileServiceUtils.getSaveRelativePath(VarsqlFilePathCode.getFileType(div).getDiv());
 
 		while(fileNameIter.hasNext()) {
     		String fileFieldName  = fileNameIter.next();
@@ -195,11 +151,7 @@ public class FileUploadService {
 
 		filePath = FileUtils.pathConcat(filePath, saveFileName);
 
-		Path createFilePath = this.fileUploadPath.resolve(filePath);
-
-		if (Files.notExists(createFilePath.getParent())) {
-			Files.createDirectories(createFilePath.getParent());
-		}
+		Path createFilePath = FileServiceUtils.getPath(filePath);
 
 		mfileInfo.transferTo(createFilePath);
 

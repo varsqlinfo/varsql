@@ -42,8 +42,6 @@ public class SqlFileRequestDTO extends DatabaseParamInfo{
 	// sql parameer
 	private String sqlParam;
 
-	private String exportType;
-
 	private String columnInfo;
 
 	public SqlFileRequestDTO(){

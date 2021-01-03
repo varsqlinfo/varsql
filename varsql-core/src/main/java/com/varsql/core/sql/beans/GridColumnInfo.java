@@ -92,5 +92,15 @@ public class GridColumnInfo {
 	public void setLob(boolean lob) {
 		this.lob = lob;
 	}
+
+	@Override
+	public String toString() {
+
+		return new StringBuffer()
+				.append("no : ").append(no)
+				.append(", label : ").append(label)
+				.append(" key : ").append(key)
+				.toString();
+	}
 }
 

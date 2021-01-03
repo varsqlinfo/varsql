@@ -365,7 +365,7 @@ Vue.component('file-upload', {
 			thumbnailHeight: 50,
 			parallelUploads: 20,
 			uploadMultiple : true,
-			maxFilesize: 10,
+			maxFilesize: VARSQL.getFileMaxUploadSize(),
 			autoQueue: false,
 			previewTemplate :  this.previewTemplate,
 			previewsContainer: "#"+this.id+"_previews",

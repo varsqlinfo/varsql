@@ -14,8 +14,8 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
@@ -29,11 +29,16 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
+import com.fasterxml.jackson.core.JsonFactory;
+import com.fasterxml.jackson.core.JsonParser;
+import com.fasterxml.jackson.core.JsonToken;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.varsql.core.common.code.VarsqlAppCode;
+import com.varsql.core.common.code.VarsqlFilePathCode;
 import com.varsql.core.common.code.VarsqlFileType;
 import com.varsql.core.common.constants.SqlDataConstants;
 import com.varsql.core.common.constants.VarsqlConstants;
-import com.varsql.core.common.util.DataExportUtil;
+import com.varsql.core.common.util.GridUtils;
 import com.varsql.core.common.util.SecurityUtil;
 import com.varsql.core.connection.ConnectionFactory;
 import com.varsql.core.data.writer.SQLWriter;
@@ -47,8 +52,6 @@ import com.varsql.core.sql.builder.SqlSourceBuilder;
 import com.varsql.core.sql.builder.SqlSourceResultVO;
 import com.varsql.core.sql.builder.VarsqlCommandType;
 import com.varsql.core.sql.builder.VarsqlStatementType;
-import com.varsql.core.sql.executor.SQLExecuteResult;
-import com.varsql.core.sql.executor.SQLExecutor;
 import com.varsql.core.sql.executor.SelectExecutor;
 import com.varsql.core.sql.executor.handler.AbstractSQLExecutorHandler;
 import com.varsql.core.sql.executor.handler.SQLHandlerParameter;
@@ -65,6 +68,8 @@ import com.varsql.web.model.entity.sql.SqlHistoryEntity;
 import com.varsql.web.model.entity.sql.SqlStatisticsEntity;
 import com.varsql.web.repository.sql.SqlHistoryEntityRepository;
 import com.varsql.web.repository.sql.SqlStatisticsEntityRepository;
+import com.varsql.web.util.FileServiceUtils;
+import com.varsql.web.util.ValidateUtils;
 import com.varsql.web.util.VarsqlUtils;
 import com.vartech.common.app.beans.ParamMap;
 import com.vartech.common.app.beans.ResponseResult;
@@ -138,6 +143,7 @@ public class SQLServiceImpl{
 	 * @return
 	 * @throws Exception
 	 */
+	@SuppressWarnings({ "unchecked", "rawtypes" })
 	public ResponseResult sqlData(SqlExecuteDTO sqlExecuteInfo, HttpServletRequest req) throws Exception {
 
 		Map sqlParamMap = VartechUtils.jsonStringToObject(sqlExecuteInfo.getSqlParam(), HashMap.class);
@@ -428,6 +434,7 @@ public class SQLServiceImpl{
 	 * 데이타 내보내기.
 	 * @param paramMap
 	 */
+	@SuppressWarnings("rawtypes")
 	public void dataExport(ParamMap paramMap, SqlExecuteDTO sqlExecuteInfo, HttpServletResponse res) throws Exception {
 
 		String tmpName = sqlExecuteInfo.getObjectName();
@@ -457,27 +464,18 @@ public class SQLServiceImpl{
 		sqlExecuteInfo.setSqlParam("{}");
 		sqlExecuteInfo.setSql(reqQuerySb.toString());
 
-		String exportFileName = paramMap.getString("fileName", tmpName);
 		String exportCharset = paramMap.getString("charset", VarsqlConstants.CHAR_SET);
 
-		String downloadFilePath;
 		OutputStream outstream = null;
-
 		AbstractWriter writer = null;
 
 		try {
 
 			VarsqlFileType exportType = sqlExecuteInfo.getExportType();
 
-			Path fileExportPath = exportPath.resolve(FileUtils.getSaveDayPath("exportFile"));
+			Path fileExportPath = FileServiceUtils.getSavePath(VarsqlFilePathCode.EXPORT_PATH.getDiv());
 
-			Path createFilePath = this.exportPath.resolve(fileExportPath);
-
-			if (Files.notExists(createFilePath)) {
-				Files.createDirectories(createFilePath);
-			}
-
-			downloadFilePath =FileUtils.pathConcat(fileExportPath.toAbsolutePath().toString(), VartechUtils.generateUUID()+ exportType.getExtension());
+			String downloadFilePath = FileUtils.pathConcat(fileExportPath.toAbsolutePath().toString(), VartechUtils.generateUUID()+ exportType.getExtension());
 			outstream = new FileOutputStream(downloadFilePath);
 
 			if(VarsqlFileType.CSV.equals(exportType)){
@@ -494,13 +492,13 @@ public class SQLServiceImpl{
 
 			logger.debug("data export downloadFilePath :{} , query : {}", downloadFilePath, sqlExecuteInfo.getSql());
 
-			SQLExecuteResult ser = new SelectExecutor().execute(sqlExecuteInfo, new AbstractSQLExecutorHandler(writer) {
+			new SelectExecutor().execute(sqlExecuteInfo, new AbstractSQLExecutorHandler(writer) {
 				private boolean firstFlag = true;
 
 				@Override
 				public boolean handle(SQLHandlerParameter handleParam) {
 					if(firstFlag) {
-						if("insert".equals(exportType)) {
+						if(VarsqlFileType.SQL.equals(exportType)) {
 							((SQLWriter)getWriter()).setColumnInfos(handleParam.getColumnInfoList());
 						}
 						firstFlag =false;
@@ -515,7 +513,9 @@ public class SQLServiceImpl{
 				}
 			});
 
-			writer.write();
+			writer.writeAndClose();
+
+			String exportFileName = ValidateUtils.getValidFileName(paramMap.getString("fileName", tmpName));
 
 			VarsqlUtils.setResponseDownAttr(res, exportFileName + exportType.getExtension());
 
@@ -553,37 +553,67 @@ public class SQLServiceImpl{
 	 * @throws IOException
 	 */
 	public void gridDownload(SqlGridDownloadInfo sqlGridDownloadInfo, HttpServletResponse res) throws IOException {
-		String exportType = sqlGridDownloadInfo.getExportType();
+		VarsqlFileType exportType = sqlGridDownloadInfo.getExportType();
 
-		List<GridColumnInfo> columnInfo = Arrays.asList(VartechUtils.jsonStringToObject(sqlGridDownloadInfo.getHeaderInfo(), GridColumnInfo[].class , true));
+		String exportCharset = VarsqlConstants.CHAR_SET;
+		String downloadName = "varsql-select-data";
 
-		//List<Map> downloadData = VartechUtils.jsonStringToObject(sqlGridDownloadInfo.getGridData(), ArrayList.class);
+		AbstractWriter writer = null;
+		JsonParser parser =null;
 
-		logger.info("grid download : {} " , sqlGridDownloadInfo);
+		try (OutputStream outstream = res.getOutputStream()){
 
-
-		String downloadName = "grid-data-download";
-
-		try (OutputStream os = res.getOutputStream()){
-			String jsonString = sqlGridDownloadInfo.getGridData();
-			if("csv".equals(exportType)){
-				VarsqlUtils.setResponseDownAttr(res, java.net.URLEncoder.encode(downloadName + ".csv",VarsqlConstants.CHAR_SET));
-				DataExportUtil.jsonStringToCsv(jsonString, columnInfo, os);
-			}else if("json".equals(exportType)){
-				VarsqlUtils.setResponseDownAttr(res, java.net.URLEncoder.encode(downloadName + ".json",VarsqlConstants.CHAR_SET));
-				DataExportUtil.jsonStringToJson(jsonString, columnInfo, os);
-			}else if("xml".equals(exportType)){
-				VarsqlUtils.setResponseDownAttr(res, java.net.URLEncoder.encode(downloadName + ".xml",VarsqlConstants.CHAR_SET));
-				DataExportUtil.jsonStringToXml(jsonString, columnInfo , os);
-			}else if("excel".equals(exportType)){
-				VarsqlUtils.setResponseDownAttr(res, java.net.URLEncoder.encode(downloadName + ".xlsx",VarsqlConstants.CHAR_SET));
-				DataExportUtil.jsonStringToExcel(jsonString, columnInfo , os);
+			if(VarsqlFileType.CSV.equals(exportType)){
+				writer = new  CSVWriter(outstream, ',' , exportCharset);
+			}else if(VarsqlFileType.JSON.equals(exportType)){
+				writer = new JSONWriter(outstream, "row", exportCharset);
+			}else if(VarsqlFileType.XML.equals(exportType)){
+				writer = new XMLWriter(outstream, "row" , exportCharset);
+			}else if(VarsqlFileType.EXCEL.equals(exportType)){
+				writer = new ExcelWriter(outstream);
 			}
 
-			if(os !=null) os.close();
+			VarsqlUtils.setResponseDownAttr(res, java.net.URLEncoder.encode(downloadName + exportType.getExtension(), VarsqlConstants.CHAR_SET));
+
+			List<GridColumnInfo> columnInfos = VartechUtils.jsonStringToObject(sqlGridDownloadInfo.getHeaderInfo(), new TypeReference<LinkedList<GridColumnInfo>>() {} , true);
+			logger.debug("grid download : {} " , columnInfos);
+
+			Map<String,GridColumnInfo> gridColumnInfoMap = GridUtils.getKeyMap(columnInfos);
+
+			parser =  new JsonFactory().createParser(sqlGridDownloadInfo.getGridData());
+	        parser.nextToken();                          //start reading the file
+	        Map<String,Object> rowInfo;
+	        GridColumnInfo columnInfo;
+	        while (parser.nextToken() != JsonToken.END_ARRAY) {    //loop until "}"
+	        	rowInfo = new LinkedHashMap<>();
+	        	while (parser.nextToken() != JsonToken.END_OBJECT) {
+
+	        		columnInfo = GridUtils.getGridInfoForKey(parser.getCurrentName(), gridColumnInfoMap);
+
+	        		if(columnInfo != null) {
+	        			parser.nextToken();
+
+	        			if(columnInfo.isNumber()) {
+	        				rowInfo.put(columnInfo.getLabel(), parser.getNumberValue());
+	        			}else{
+	        				rowInfo.put(columnInfo.getLabel(), parser.getText());
+	        			}
+
+	        		}
+	        	}
+	        	writer.addRow(rowInfo);
+	        }
+	        writer.writeAndClose();
+	        parser.close();
+
+			if(outstream !=null) outstream.close();
 		}catch(Exception e) {
 			logger.error(" param {} ", sqlGridDownloadInfo);
 			logger.error(" gridDownload {}", e.getMessage(), e);
+		}finally {
+			IOUtils.close(writer);
+			if(parser!=null)parser.close();
 		}
+
 	}
 }

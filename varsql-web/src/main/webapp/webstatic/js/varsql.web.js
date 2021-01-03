@@ -137,11 +137,11 @@ _$base.isFunction =isFunction;
  */
 function isObject(obj){
 	if(isArray(obj)){
-		return false; 
+		return false;
 	}else if(isFunction(obj)){
-		return false; 
+		return false;
 	}
-	
+
 	return typeof obj==='object';
 };
 _$base.isObject =isObject;
@@ -194,14 +194,14 @@ _$base.isBlank = isBlank;
 
 function isDate(obj) {
 	if (obj instanceof Date) return true;
-	
+
 	if(isObject(obj)){
 		return typeof obj.toDateString === 'function'
 		    && typeof obj.getDate === 'function'
 		    && typeof obj.setDate === 'function';
 	}
-	
-	return  false; 
+
+	return  false;
 }
 _$base.isDate = isDate;
 
@@ -628,7 +628,16 @@ _$base.logout = function (callback){
 	}
 
 	locatiion.href=$varsqlConfig.logoutUrl;
+}
 
+// file upload size
+_$base.getFileMaxUploadSize = function (){
+	return $varsqlConfig.file.maxUploadSize || 1000;
+}
+
+// file unit max size
+_$base.getFileSizePerFile= function (){
+	return $varsqlConfig.file.sizePerFile || 1000;
 }
 
 _$base.socket ={
@@ -707,7 +716,7 @@ jQuery.fn.centerLoading = function(options) {
 		top :'0',
 		left :'0',
 		centerYn:'Y',
-		bgColor : '#ffffff',
+		bgColor : '#e8e8e8',
 		loadingImg : _$base.url('/webstatic/css/images/loading.gif'),
 		cursor:	'wait',
 		contentClear : false
@@ -723,15 +732,17 @@ jQuery.fn.centerLoading = function(options) {
 
 	if($(this).parent().attr('prevspan') =='Y')	config.contentClear = false;
 
-	var loadStr = '<div class="centerLoading" style="z-index:100;position:absolute;width:100%; height:100%;">'
+	var loadStr = '<div class="centerLoading" style="cursor:'+config.cursor+';top:0px;left:0px;z-index:100;position:absolute;width:100%; height:100%;">';
+
+	loadStr +='<div style="position:absolute;background: '+config.bgColor+';opacity: 0.5; width:100%; height:100%;z-index:1;"></div>';
 	if(config.content){
 		if(config.centerYn=='Y'){
-			loadStr +='<div style="margin: 0;position: absolute;top: 50%;left: 50%;transform: translate(-50%, -50%);">'+ config.content+'</div>';
+			loadStr +='<div style="z-index:10;margin: 0;position: absolute; top: 40%;left: 50%;transform: translate(-50%, -50%);">'+ config.content+'</div>';
 		}else{
 			loadStr += config.content;
 		}
 	}else{
-		loadStr +='<div style="height:100%;background-repeat:no-repeat;cursor:'+config.cursor+';background-image:url('+config.loadingImg+');background-position:'+(config.centerYn=='Y'?'center center':'')+'"></div>';
+		loadStr +='<div style="z-index:10;position: absolute;top: 40%;left: 50%;transform: translate(-50%, -50%);"><img src="'+config.loadingImg+'"/></div>';
 	}
 	loadStr +='</div>';
 
@@ -839,14 +850,14 @@ _$base.check = {
  * @method _$base.unload
  * @description 페이지 빠져나가기
  */
-var $$initFlag = false; 
+var $$initFlag = false;
 _$base.unload =function (mode){
 	if($$initFlag){
-		return ; 
+		return ;
 	}
-	$$initFlag = true; 
-	
-	
+	$$initFlag = true;
+
+
 	// F5, ctrl + F5, ctrl + r 새로고침 막기
 	$(document).keydown(function (e) {
 		var keychk = false;
@@ -863,7 +874,7 @@ _$base.unload =function (mode){
         } else if (keyCode === 82 && e.ctrlKey) {
         	keychk = true;
         }
-		
+
 		if(mode =='security'){
 			if (keyCode == 123) {
 	        	keychk = true;
@@ -871,15 +882,15 @@ _$base.unload =function (mode){
 		}
 
 	    if(keychk){
-	    	
+
 			if(mode =='security'){
 				e.keyCode = 0;
-				e.returnValue =false; 
+				e.returnValue =false;
 				e.preventDefault()
 	            e.stopPropagation()
-				return false; 
+				return false;
 			}
-	    	
+
 			if(!confirm(_$base.messageFormat('varsql.0001'))){
 				return false;
 			}else{
@@ -1057,9 +1068,9 @@ function getLocationParameter(key){
 // object deep copy
 function cloneDeep(dst, src) {
 	if(VARSQL.isObject(src)){
-		return cloneObjectDeep(dst, src); 
+		return cloneObjectDeep(dst, src);
 	}else if(VARSQL.isArray(src)){
-		return cloneArrayDeep(dst, src); 
+		return cloneArrayDeep(dst, src);
 	}else{
 		if (VARSQL.isDate(src)){
 			return new src.constructor(src);
@@ -1078,7 +1089,7 @@ function cloneObjectDeep(dst, src) {
 
 		if(!src.hasOwnProperty(key)) {continue;}
 
-		var val = src[key]; 
+		var val = src[key];
 
 		if (val=== undefined) {continue;}
 
@@ -1088,7 +1099,7 @@ function cloneObjectDeep(dst, src) {
 			dst[key] = cloneDeep(VARSQL.isArray(val) ? [] : {}, val);
 		} else {
 			cloneDeep(dst[key] , val);
-		}		
+		}
 	}
 	return dst;
 }
@@ -1097,11 +1108,11 @@ function cloneArrayDeep(dst, src) {
 	var isObj = VARSQL.isObject(dst);
 
 	for (var i = 0; i < src.length; i++) {
-		var val = src[i]; 
+		var val = src[i];
 		var newVal;
 
 		if(val == null){
-			newVal = val; 
+			newVal = val;
 		}else{
 			newVal= cloneDeep(VARSQL.isArray(val) ? [] : {}, val);
 		}
@@ -1235,9 +1246,9 @@ _$base.util = {
 		var i = 1;
 		if(Object.keys(reval).length > 0){
 			i = 0;
-			reval = VARSQL.isArray(reval) ? [] :{};	
+			reval = VARSQL.isArray(reval) ? [] :{};
 		}
-		var argLen = arguments.length; 
+		var argLen = arguments.length;
 		for (; i < argLen; i++) {
 			cloneDeep(reval, arguments[i]);
 		}
