@@ -366,7 +366,13 @@ function fnReqCheck(data ,opts){
 			return false;
 		}else if(resultCode != 200){
 
-			alert('req check : '+data.messageCode);
+			if(data.messageCode){
+				alert('request check : '+data.messageCode);
+			}else{
+				alert('request check : '+data.message);
+			}
+
+
 			return false;
 		}
 	}

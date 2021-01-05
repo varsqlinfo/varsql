@@ -1279,8 +1279,8 @@ _ui.dbSchemaObject ={
 		}
 
 		var param =_getParam({'objectType':$contentId});
-		
-		param.refresh = refresh; 
+
+		param.refresh = refresh;
 
 		VARSQL.req.ajax({
 			loadSelector : _getSelector('schemaObject',_selectorType.PLUGIN)
@@ -4170,6 +4170,7 @@ _ui.SQL = {
 
 		VARSQL.req.ajax({
 		    loadSelector : '#sql_editor_wrapper'
+		    ,disableResultCheck : true
 		    ,url:{type:VARSQL.uri.sql, url:'/base/sqlData'}
 		    ,data:params
 		    ,success:function (resData){
