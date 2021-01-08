@@ -1,8 +1,8 @@
 package com.varsql.core.db.mybatis;
 
-import java.sql.SQLException;
 import java.util.List;
 
+import org.junit.Ignore;
 import org.junit.jupiter.api.Test;
 
 import com.varsql.core.connection.beans.ConnectionInfo;
@@ -11,11 +11,11 @@ import com.varsql.core.db.MetaControlFactory;
 import com.varsql.core.db.valueobject.DatabaseInfo;
 import com.varsql.core.db.valueobject.DatabaseParamInfo;
 import com.varsql.core.db.valueobject.TableInfo;
-import com.varsql.core.exception.ConnectionFactoryException;
 import com.varsql.core.test.BaseTest;
 
 class SQLManagerTest extends BaseTest {
-
+	
+	@Ignore
 	@Test
 	void test() {
 
@@ -28,7 +28,7 @@ class SQLManagerTest extends BaseTest {
 
 			dpi.setConuid(connInfo.getConnid(), TEST_CON_UID, di);
 
-			for (int i = 0; i < 10000; i++) {
+			for (int i = 0; i < 10; i++) {
 				//System.out.println(MetaControlFactory.getDbInstanceFactory(DBType.H2).getSchemas(dpi) + "  :: " +MetaControlFactory.getDbInstanceFactory(DBType.OTHER).getSchemas(dpi));
 				
 				List<TableInfo> tblList=MetaControlFactory.getDbInstanceFactory(DBType.OTHER).getDBObjectMeta("table", dpi);
