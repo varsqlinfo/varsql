@@ -190,8 +190,6 @@ VarsqlAPP.vueServiceBean({
 			if(this.step == 2){
 				this.sqlFileImport();
 			}
-
-			console.log(step)
 		}
 		,sqlFileImport : function (mode, selectFile){
 

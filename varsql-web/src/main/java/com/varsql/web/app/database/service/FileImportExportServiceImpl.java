@@ -71,8 +71,15 @@ public class FileImportExportServiceImpl{
 				}else if("3".equals(importType)) {
 					ser = csvXlsImport(fileInfo, conuid);
 				}
-				fileImportResult.setResultCount(ser.getResult());
-				fileImportResult.setResultCode(ResultConst.CODE.SUCCESS.toInt());
+
+				if(ResultConst.CODE.ERROR.equals(ser.getResultCode())) {
+					fileImportResult.setResultCount(ser.getResult());
+					fileImportResult.setResultCode(ResultConst.CODE.ERROR.toInt());
+					fileImportResult.setMessage(ser.getMessage());
+				}else {
+					fileImportResult.setResultCount(ser.getResult());
+					fileImportResult.setResultCode(ResultConst.CODE.SUCCESS.toInt());
+				}
 			} catch (IOException | SQLException e) {
 				fileImportResult.setResultCode(ResultConst.CODE.ERROR.toInt());
 				fileImportResult.setMessage(e.getMessage());

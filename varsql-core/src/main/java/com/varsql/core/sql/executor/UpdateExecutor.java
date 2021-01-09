@@ -19,6 +19,7 @@ import com.varsql.core.sql.executor.handler.AbstractSQLExecutorHandler;
 import com.varsql.core.sql.executor.handler.SQLHandlerParameter;
 import com.varsql.core.sql.util.JdbcUtils;
 import com.vartech.common.app.beans.ResponseResult;
+import com.vartech.common.constants.ResultConst;
 import com.vartech.common.utils.VartechUtils;
 
 /**
@@ -97,7 +98,7 @@ public class UpdateExecutor implements SQLExecutor{
 			conn.commit();
 		} catch (Throwable e ) {
 			if(conn != null) conn.rollback();
-
+			result.setResultCode(ResultConst.CODE.ERROR);
 			result.setMessage("errorLine : "+sqlIdx +", error message :  "+  e.getMessage());
 
 			logger.error("update : {} ", e.getMessage(), e);
