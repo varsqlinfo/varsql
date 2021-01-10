@@ -47,7 +47,7 @@ public class FileImportExportController extends AbstractController {
 
 	@Autowired
 	private FileUploadService fileUploadService;
-	
+
 	@Autowired
 	private FileImportExportServiceImpl fileImportExportServiceImpl;
 
@@ -73,7 +73,7 @@ public class FileImportExportController extends AbstractController {
 		logger.debug("file upload!");
 
 		ResponseResult result = new ResponseResult();
-		
+
 		String vconnid= SecurityUtil.getVconnid(conuid);
 
 		List<FileInfoEntity> uploadFiles = fileUploadService.uploadFiles(mtfRequest, div, paramFileContId, vconnid);
@@ -81,13 +81,13 @@ public class FileImportExportController extends AbstractController {
         if(uploadFiles.size() > 0) {
         	result.setItemList(uploadFiles);
     	}else {
-    		result.setResultCode(VarsqlAppCode.COMM_FILE_EMPTY.code());
+    		result.setResultCode(VarsqlAppCode.COMM_FILE_EMPTY);
     		result.setMessage("select file");
     	}
 
         return result;
 	}
-	
+
 	@RequestMapping(value="/import", method=RequestMethod.POST)
 	public @ResponseBody ResponseResult fileImport(
 			@RequestParam(name="importType",required = true) String importType
@@ -96,17 +96,17 @@ public class FileImportExportController extends AbstractController {
 			, HttpServletRequest request
 			) throws IOException {
 		logger.debug("file fileImport! importType : {}, conuid : {} , fileIds : {}" , importType , conuid, fileIds);
-		
+
 		if(StringUtils.isBlank(fileIds)) {
 			ResponseResult result = new ResponseResult();
-			result.setResultCode(VarsqlAppCode.COMM_FILE_EMPTY.code());
+			result.setResultCode(VarsqlAppCode.COMM_FILE_EMPTY);
 			result.setMessage("select file");
 			return result;
 		}
-		
+
 		return fileImportExportServiceImpl.importFile(conuid, importType, fileIds);
-		
+
 	}
 
-	
+
 }

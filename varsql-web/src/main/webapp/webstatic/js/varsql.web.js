@@ -356,6 +356,14 @@ function fnReqCheck(data ,opts){
 		}else if(resultCode == 500){	// error
 			alert(data.message);
 			return false;
+		}else if(resultCode == 1000){	// error
+			if(data.message){
+				alert(data.message);
+			}else{
+				alert('app error');
+			}
+
+			return false;
 		}else if(resultCode == 2000){ // 유효하지않은 데이터 베이스
 			if(confirm(_$base.messageFormat('error.0003'))){
 				(top || window).location.href=VARSQL.contextPath;

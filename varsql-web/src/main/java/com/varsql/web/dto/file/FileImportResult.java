@@ -1,5 +1,8 @@
 package com.varsql.web.dto.file;
 
+import com.varsql.core.common.code.VarsqlAppCode;
+import com.vartech.common.constants.RequestResultCode;
+
 import lombok.Getter;
 import lombok.Setter;
 
@@ -7,7 +10,7 @@ import lombok.Setter;
 *-----------------------------------------------------------------------------
 * @PROJECT	: varsql
 * @NAME		: FileImportResult.java
-* @DESC		: 
+* @DESC		:
 * @AUTHOR	: ytkim
 *-----------------------------------------------------------------------------
   DATE			AUTHOR			DESCRIPTION
@@ -20,11 +23,11 @@ import lombok.Setter;
 @Setter
 public class FileImportResult {
 	private String fileName;
-	
+
 	private String message;
-	
+
 	private int resultCount;
-	
-	private int resultCode;
-	
+
+	private VarsqlAppCode resultCode = VarsqlAppCode.SUCCESS;
+
 }

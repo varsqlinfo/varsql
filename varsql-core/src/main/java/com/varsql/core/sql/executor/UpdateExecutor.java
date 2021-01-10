@@ -10,6 +10,7 @@ import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.varsql.core.common.code.VarsqlAppCode;
 import com.varsql.core.connection.ConnectionFactory;
 import com.varsql.core.db.DBType;
 import com.varsql.core.db.valueobject.SqlStatementInfo;
@@ -19,7 +20,6 @@ import com.varsql.core.sql.executor.handler.AbstractSQLExecutorHandler;
 import com.varsql.core.sql.executor.handler.SQLHandlerParameter;
 import com.varsql.core.sql.util.JdbcUtils;
 import com.vartech.common.app.beans.ResponseResult;
-import com.vartech.common.constants.ResultConst;
 import com.vartech.common.utils.VartechUtils;
 
 /**
@@ -98,7 +98,7 @@ public class UpdateExecutor implements SQLExecutor{
 			conn.commit();
 		} catch (Throwable e ) {
 			if(conn != null) conn.rollback();
-			result.setResultCode(ResultConst.CODE.ERROR);
+			result.setResultCode(VarsqlAppCode.EC_SQL_EXECUTOR);
 			result.setMessage("errorLine : "+sqlIdx +", error message :  "+  e.getMessage());
 
 			logger.error("update : {} ", e.getMessage(), e);

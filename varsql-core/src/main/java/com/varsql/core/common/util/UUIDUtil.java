@@ -3,10 +3,10 @@ package com.varsql.core.common.util;
 import java.io.UnsupportedEncodingException;
 import java.util.UUID;
 
+import com.varsql.core.common.code.VarsqlAppCode;
 import com.varsql.core.common.constants.VarsqlConstants;
 import com.varsql.core.configuration.Configuration;
 import com.varsql.core.exception.VarsqlRuntimeException;
-import com.vartech.common.constants.ResultConst;
 
 /**
  *
@@ -38,7 +38,7 @@ public final class UUIDUtil {
 			byte[] bytes = source.getBytes(VarsqlConstants.CHAR_SET);
 			return UUID.nameUUIDFromBytes(bytes).toString().replaceAll("-", "");
 		}catch(UnsupportedEncodingException e) {
-			throw new VarsqlRuntimeException(ResultConst.CODE.ERROR.toInt(), e, " UUIDUtil error : "+ e.getMessage());
+			throw new VarsqlRuntimeException(VarsqlAppCode.ERROR, e, " UUIDUtil error : "+ e.getMessage());
 		}
 	}
 
@@ -59,7 +59,7 @@ public final class UUIDUtil {
 		try {
 			return UUID.nameUUIDFromBytes((viewid+vconnid).getBytes(VarsqlConstants.CHAR_SET)).toString().replaceAll("-", "");
 		}catch(UnsupportedEncodingException e) {
-			throw new VarsqlRuntimeException(ResultConst.CODE.ERROR.toInt() ,e, " UUIDUtil vconnidUUID error : "+ e.getMessage());
+			throw new VarsqlRuntimeException(VarsqlAppCode.ERROR ,e, " UUIDUtil vconnidUUID error : "+ e.getMessage());
 		}
 	}
 }

@@ -1,6 +1,6 @@
 package com.varsql.core.sql.executor;
 
-import com.vartech.common.constants.ResultConst;
+import com.varsql.core.common.code.VarsqlAppCode;
 
 import lombok.Getter;
 import lombok.Setter;
@@ -25,7 +25,7 @@ public class SQLExecuteResult {
 	private long startTime;
 	private long endTime;
 	private String message;
-	private ResultConst.CODE resultCode;
+	private VarsqlAppCode resultCode;
 	private long totalCount;
 	private Object result;
 

@@ -1,6 +1,7 @@
 package com.varsql.core.exception;
 
 import com.varsql.core.common.code.VarsqlAppCode;
+import com.vartech.common.constants.CodeEnumValue;
 
 /**
  *
@@ -21,13 +22,9 @@ public class VarsqlRuntimeException extends RuntimeException {
 	private String errorMessage;
 	private String messageCode;
 
-	/**
-	 *
-	 */
-	public VarsqlRuntimeException() {
-		super();
-	}
-	
+	@SuppressWarnings("unused")
+	private VarsqlRuntimeException() {}
+
 	/**
 	 * @param s java.lang.String
 	 */
@@ -38,20 +35,20 @@ public class VarsqlRuntimeException extends RuntimeException {
 	 * @param s java.lang.String
 	 */
 	public VarsqlRuntimeException(String s, Exception exeception) {
-		this(VarsqlAppCode.COMM_RUNTIME_ERROR.code(), exeception, s);
+		this(VarsqlAppCode.COMM_RUNTIME_ERROR, exeception, s);
 	}
 
-	public VarsqlRuntimeException(int errorCode,Exception exeception) {
+	public VarsqlRuntimeException(CodeEnumValue errorCode,Exception exeception) {
 		this(errorCode, exeception, null);
 	}
 
-	public VarsqlRuntimeException(int errorCode, Exception exeception, String errorMessage) {
+	public VarsqlRuntimeException(CodeEnumValue errorCode, Exception exeception, String errorMessage) {
 		this(errorCode, exeception, errorMessage , null);
 	}
-	public VarsqlRuntimeException(int errorCode, Exception exeception, String errorMessage, String messageCode) {
-		
+	public VarsqlRuntimeException(CodeEnumValue errorCode, Exception exeception, String errorMessage, String messageCode) {
+
 		super(String.format("error code : %s %s %s", errorCode+"", (messageCode==null?"": "message code : " +  messageCode) , (errorMessage==null?"": "message :" +  errorMessage)), exeception);
-		this.errorCode=errorCode ;
+		setErrorCode(errorCode);
 		this.messageCode=messageCode;
 		this.errorMessage = errorMessage;
 	}
@@ -60,8 +57,12 @@ public class VarsqlRuntimeException extends RuntimeException {
 		return errorCode;
 	}
 
-	public void setErrorCode(int errorCode) {
-		this.errorCode = errorCode;
+	public void setErrorCode(CodeEnumValue errorCode) {
+		if(errorCode != null) {
+			this.errorCode = errorCode.getCode();
+		}
+
+		this.errorCode = VarsqlAppCode.ERROR.getCode();
 	}
 
 	public String getMessageCode() {

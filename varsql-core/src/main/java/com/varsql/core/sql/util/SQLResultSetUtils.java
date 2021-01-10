@@ -153,7 +153,7 @@ public final class SQLResultSetUtils {
 			ssrv.setData(rows);
 			ssrv.setResultCnt(totalCnt);
 			ssrv.setResultMessage(e.getMessage());
-			throw new ResultSetConvertException(VarsqlAppCode.EC_SQL_RESULT_CONVERT.code(), ssrv, e);
+			throw new ResultSetConvertException(VarsqlAppCode.EC_SQL_RESULT_CONVERT, e, ssrv);
 		}
 		ssrv.setData(rows);
 		ssrv.setResultCnt(totalCnt);
@@ -237,7 +237,7 @@ public final class SQLResultSetUtils {
 				baseExecutorHandler.handle(SQLHandlerParameter.builder().rowObject(row).columnInfoList(columnInfoList).build());
 			}
 		}catch(SQLException e) {
-			throw new ResultSetConvertException(VarsqlAppCode.EC_SQL_RESULT_CONVERT.code(), e);
+			throw new ResultSetConvertException(VarsqlAppCode.EC_SQL_RESULT_CONVERT, e);
 		}
 	}
 

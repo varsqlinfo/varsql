@@ -30,7 +30,7 @@ import com.varsql.web.model.converter.DomainMapper;
 import com.vartech.common.app.beans.ParamMap;
 import com.vartech.common.app.beans.ResponseResult;
 import com.vartech.common.app.beans.SearchParameter;
-import com.vartech.common.constants.ResultConst;
+import com.vartech.common.constants.RequestResultCode;
 import com.vartech.common.utils.HttpUtils;
 import com.vartech.common.utils.PagingUtil;
 
@@ -250,9 +250,7 @@ public final class VarsqlUtils {
 	}
 
 	public static ResponseResult getResponseResultValidItem(ResponseResult resultObject, BindingResult result) {
-		resultObject.setResultCode(ResultConst.CODE.DATA_NOT_VALID.toInt());
-		resultObject.setMessageCode(ResultConst.ERROR_MESSAGE.VALID.toString());
-
+		resultObject.setResultCode(RequestResultCode.DATA_NOT_VALID);
 
 		List<FieldError> fieldErrors = result.getFieldErrors();
 

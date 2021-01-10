@@ -70,7 +70,7 @@ public class FileUploadController extends AbstractController {
         if(uploadFiles.size() > 0) {
         	result.setItemList(uploadFiles);
     	}else {
-    		result.setResultCode(VarsqlAppCode.COMM_FILE_EMPTY.code());
+    		result.setResultCode(VarsqlAppCode.COMM_FILE_EMPTY);
     		result.setMessage("select file");
     	}
 

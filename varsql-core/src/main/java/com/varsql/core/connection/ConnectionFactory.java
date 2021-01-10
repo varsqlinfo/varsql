@@ -58,7 +58,7 @@ public final class ConnectionFactory implements ConnectionContext{
 
 		if(connInfo != null){
 			if(connectionShutdownInfo.containsKey(connid)) {
-				throw new ConnectionFactoryException(VarsqlAppCode.EC_DB_POOL_CLOSE.code(), "");
+				throw new ConnectionFactoryException(VarsqlAppCode.EC_DB_POOL_CLOSE, "db connection shutdown");
 			}
 			return connectionPoolType.getPoolBean().getConnection(connInfo);
 		}
@@ -219,7 +219,7 @@ public final class ConnectionFactory implements ConnectionContext{
 	 */
 	public synchronized void resetConnectionPool(String connid) throws SQLException, ConnectionFactoryException  {
 		if(connectionShutdownInfo.containsKey(connid)) connectionShutdownInfo.remove(connid);
-		
+
 		createConnectionInfo(connid);
 	}
 

@@ -10,6 +10,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.varsql.core.common.code.VarsqlAppCode;
 import com.varsql.core.common.util.CommUtils;
 import com.varsql.core.db.valueobject.SqlStatementInfo;
 import com.varsql.core.sql.executor.SQLExecuteResult;
@@ -21,7 +22,7 @@ import com.varsql.web.model.entity.app.FileInfoEntity;
 import com.varsql.web.repository.user.FileInfoEntityRepository;
 import com.varsql.web.util.FileServiceUtils;
 import com.vartech.common.app.beans.ResponseResult;
-import com.vartech.common.constants.ResultConst;
+import com.vartech.common.constants.RequestResultCode;
 import com.vartech.common.utils.FileUtils;
 
 /**
@@ -72,16 +73,14 @@ public class FileImportExportServiceImpl{
 					ser = csvXlsImport(fileInfo, conuid);
 				}
 
-				if(ResultConst.CODE.ERROR.equals(ser.getResultCode())) {
-					fileImportResult.setResultCount(ser.getResult());
-					fileImportResult.setResultCode(ResultConst.CODE.ERROR.toInt());
-					fileImportResult.setMessage(ser.getMessage());
-				}else {
-					fileImportResult.setResultCount(ser.getResult());
-					fileImportResult.setResultCode(ResultConst.CODE.SUCCESS.toInt());
+				if(ser.getResultCode() != null) {
+					fileImportResult.setResultCode(ser.getResultCode());
 				}
+				fileImportResult.setResultCount(ser.getResult());
+				fileImportResult.setMessage(ser.getMessage());
+
 			} catch (IOException | SQLException e) {
-				fileImportResult.setResultCode(ResultConst.CODE.ERROR.toInt());
+				fileImportResult.setResultCode(VarsqlAppCode.ERROR);
 				fileImportResult.setMessage(e.getMessage());
 				logger.error("file import error importType : {} , conuid : {} , fileInfo :{} " ,importType, fileInfo);
 				logger.error("error message : {}" ,e.getMessage(), e);

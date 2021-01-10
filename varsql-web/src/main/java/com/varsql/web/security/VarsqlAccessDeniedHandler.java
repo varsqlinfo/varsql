@@ -20,7 +20,7 @@ import com.varsql.core.common.constants.VarsqlConstants;
 import com.varsql.core.common.util.SecurityUtil;
 import com.varsql.web.util.VarsqlUtils;
 import com.vartech.common.app.beans.ResponseResult;
-import com.vartech.common.constants.ResultConst;
+import com.vartech.common.constants.RequestResultCode;
 import com.vartech.common.utils.VartechUtils;
 
 @Component
@@ -54,12 +54,12 @@ public class VarsqlAccessDeniedHandler implements AccessDeniedHandler {
 
 			if(SecurityUtil.isAuthenticated()){
 				if (accessDeniedException instanceof CsrfException && !response.isCommitted()) {
-					result.setResultCode(ResultConst.CODE.PRECONDITION_FAILED.toInt());
+					result.setResultCode(RequestResultCode.PRECONDITION_FAILED);
 				}else{
-					result.setResultCode(ResultConst.CODE.FORBIDDEN.toInt());
+					result.setResultCode(RequestResultCode.FORBIDDEN);
 				}
 			}else{
-				result.setResultCode(ResultConst.CODE.LOGIN_INVALID.toInt());
+				result.setResultCode(RequestResultCode.LOGIN_INVALID);
 			}
 
 			try (Writer writer = response.getWriter()){

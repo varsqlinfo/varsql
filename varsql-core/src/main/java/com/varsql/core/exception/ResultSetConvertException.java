@@ -2,7 +2,9 @@ package com.varsql.core.exception;
 
 import java.sql.SQLException;
 
+import com.varsql.core.common.code.VarsqlAppCode;
 import com.varsql.core.sql.builder.SqlSourceResultVO;
+import com.vartech.common.constants.CodeEnumValue;
 
 /**
 *
@@ -15,28 +17,27 @@ import com.varsql.core.sql.builder.SqlSourceResultVO;
 public class ResultSetConvertException extends RuntimeException {
 
 	/**
-	 * 
+	 *
 	 */
 	private static final long serialVersionUID = 1L;
-	
+
 	private int errorCode;
 	private SqlSourceResultVO  ssrv;
-	
+
 	/**
-	 * 
+	 *
 	 */
 	public ResultSetConvertException() {
 		super();
 	}
-	
-	public ResultSetConvertException(int errorCode, SQLException exeception) {
-		super(exeception);
-		this.errorCode=errorCode ;
+
+	public ResultSetConvertException(CodeEnumValue errorCode, SQLException exeception) {
+		this(errorCode, exeception , null);
 	}
-	
-	public ResultSetConvertException(int errorCode, SqlSourceResultVO ssrv, SQLException exeception) {
+
+	public ResultSetConvertException(CodeEnumValue errorCode, SQLException exeception , SqlSourceResultVO ssrv) {
 		super(exeception);
-		this.errorCode=errorCode ;
+		setErrorCode(errorCode);
 		this.ssrv = ssrv;
 	}
 
@@ -44,8 +45,12 @@ public class ResultSetConvertException extends RuntimeException {
 		return errorCode;
 	}
 
-	public void setErrorCode(int errorCode) {
-		this.errorCode = errorCode;
+	public void setErrorCode(CodeEnumValue errorCode) {
+		if(errorCode != null) {
+			this.errorCode = errorCode.getCode();
+		}
+
+		this.errorCode = VarsqlAppCode.ERROR.getCode();
 	}
 
 	public SqlSourceResultVO getSsrv() {
@@ -55,7 +60,7 @@ public class ResultSetConvertException extends RuntimeException {
 	public void setSsrv(SqlSourceResultVO ssrv) {
 		this.ssrv = ssrv;
 	}
-	
-	
+
+
 
 }

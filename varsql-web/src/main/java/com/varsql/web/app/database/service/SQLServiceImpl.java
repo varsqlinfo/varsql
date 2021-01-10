@@ -4,7 +4,6 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.sql.CallableStatement;
@@ -102,8 +101,6 @@ public class SQLServiceImpl{
 
 	@Autowired
 	private SqlStatisticsEntityRepository sqlStatisticsEntityRepository;
-
-	private final Path exportPath = Paths.get(VarsqlConstants.UPLOAD_PATH).toAbsolutePath().normalize();
 
 	/**
 	 *
@@ -236,7 +233,7 @@ public class SQLServiceImpl{
 			errorMsg = e.getMessage();
 
 			if(e instanceof ResultSetConvertException){
-				result.setResultCode(VarsqlAppCode.EC_SQL_RESULT_CONVERT.code());
+				result.setResultCode(VarsqlAppCode.EC_SQL_RESULT_CONVERT);
 				ssrv= ((ResultSetConvertException)e).getSsrv();
 
 				if(ssrv != null) {
@@ -255,13 +252,13 @@ public class SQLServiceImpl{
 				tmpMsg = (tmpMsg  == null || "".equals(tmpMsg) ?"" :StringUtils.escape(parseInfo.getMessage(), EscapeType.html)+"<br/>");
 
 				if(e instanceof ConnectionFactoryException) {
-					if(((ConnectionFactoryException)e).getErrorCode() ==VarsqlAppCode.EC_DB_POOL_CLOSE.code()) {
-						result.setResultCode(VarsqlAppCode.EC_DB_POOL_CLOSE.code());
+					if(((ConnectionFactoryException)e).getErrorCode() == VarsqlAppCode.EC_DB_POOL_CLOSE.getCode()) {
+						result.setResultCode(VarsqlAppCode.EC_DB_POOL_CLOSE);
 					}else {
-						result.setResultCode(VarsqlAppCode.EC_DB_POOL_ERROR.code());
+						result.setResultCode(VarsqlAppCode.EC_DB_POOL_ERROR);
 					}
 				}else {
-					result.setResultCode(VarsqlAppCode.EC_SQL.code());
+					result.setResultCode(VarsqlAppCode.EC_SQL);
 				}
 
 				result.setMessage(tmpMsg+StringUtils.escape(ssrv.getResultMessage(), EscapeType.html));

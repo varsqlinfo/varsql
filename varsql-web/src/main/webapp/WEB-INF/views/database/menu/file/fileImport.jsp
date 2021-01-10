@@ -69,7 +69,7 @@
 									<div :class="(item.resultCode == 200 ? 'success' :'error')">
 										<span> {{item.fileName}}</span> <span>count : {{item.resultCount}}</span>
 									</div>
-					    			<div v-if="item.resultCode == 500" class="error">{{item.message}}</div>
+					    			<div v-if="item.resultCode > 200" class="error">{{item.message}}</div>
 				    			</div>
 			    			</template>
 						</div>
@@ -86,7 +86,7 @@
 						<div class="list-group-item row">
 							<span>{{item.resultCode == 200 ? 'success' :'fail'}}</span> <span> {{item.fileName}}</span> <span>count : {{item.resultCount}}</span>
 		    			</div>
-		    			<div v-if="item.resultCode == 500" class="error">{{item.message}}</div>
+		    			<div v-if="item.resultCode > 200" class="error">{{item.message}}</div>
 	    			</template>
 	    			<div class="text-center" v-if="importResult.length === 0"><spring:message code="msg.nodata"/></div>
 				</template>
