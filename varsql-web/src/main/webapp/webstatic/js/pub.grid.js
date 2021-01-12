@@ -483,8 +483,8 @@ Plugin.prototype ={
 			if(_cb){
 				_this.options.rowOptions.contextMenu.callback = function(key,sObj) {
 					var rowInfo = _this.getRowItemToElement(this.element);
-					this.gridItem = rowInfo.item; 
-					this.rowIdx = rowInfo.rowIdx;  
+					this.gridItem = rowInfo.item;
+					this.rowIdx = rowInfo.rowIdx;
 					_cb.call(this,key,sObj);
 				}
 			}
@@ -941,18 +941,19 @@ Plugin.prototype ={
 	 * @param rowItem {Object} - update item
 	 * @description 데이타 그리기
 	 */
-	,updateRow : function (idx ,rowItem){
+	,updateRow : function (idx ,rowItem, clickFlag){
 
 		var updItem = this.options.tbodyItem[idx];
 
 		if(updItem){
 			this.options.tbodyItem[idx] = objectMerge(this.options.tbodyItem[idx] , rowItem);
-			this.setData(this.options.tbodyItem,'reDraw');
+			this.setData(this.options.tbodyItem,'reDraw_update');
 
-			var rowClickFn = this.options.rowOptions.click;
-			if(isFunction(rowClickFn)){
-				console.log(this.getCurrentClickInfo()))
-				rowClickFn.call(null , this.getCurrentClickInfo());
+			if(clickFlag===true){
+				var rowClickFn = this.options.rowOptions.click;
+				if(isFunction(rowClickFn)){
+					rowClickFn.call(null ,  {r : idx, item : rowItem});
+				}
 			}
 		}
 
@@ -1166,7 +1167,7 @@ Plugin.prototype ={
 		if(gridMode=='reDraw' || gridMode == 'addData'){
 			_this._setHeaderInitInfo();
 
-			if(subMode !='paste'){
+			if(subMode !='paste' && subMode != 'update'){
 				_this._setSelectionRangeInfo({}, true);
 			}
 
@@ -2778,7 +2779,7 @@ Plugin.prototype ={
 		if(this.gridElement.is(':visible') ===false){
 			return ;
 		}
-		
+
 		this.calcDimension('resize',opt);
 		return ;
 	}
@@ -3522,7 +3523,8 @@ Plugin.prototype ={
 				if(sEle.closest('.pubGrid-body-aside-cont').length > 0){
 					return true;
 				}
-				rowClickFn.call(null , _this.getCurrentClickInfo());
+				var clickInfo = _this.getCurrentClickInfo(); 
+				rowClickFn.call(null , {r : clickInfo.r, item : clickInfo.item });
 			}
 
 			return true;
@@ -4950,7 +4952,7 @@ Plugin.prototype ={
 	 */
 	,getRowItemToElement : function (rowEle){
 		var rowinfo = rowEle.attr('rowinfo');
-		var rowIdx = this.config.scroll.viewIdx+intValue(rowinfo); 
+		var rowIdx = this.config.scroll.viewIdx+intValue(rowinfo);
 		return {rowIdx : rowIdx, item : this.getItems(rowIdx)};
 		;
 	}

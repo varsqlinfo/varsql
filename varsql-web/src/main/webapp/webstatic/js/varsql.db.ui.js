@@ -1286,9 +1286,9 @@ _ui.dbSchemaObject ={
 		}
 
 		var param =_getParam({'objectType':$contentId, 'objectNames' : selObj.objectName , 'objectIdx' : selObj.objectIdx});
-		
+
 		param.refresh = refresh;
-		
+
 		VARSQL.req.ajax({
 			loadSelector : _getSelector('schemaObject',_selectorType.PLUGIN)
 			,url:{type:VARSQL.uri.database, url:'/dbObjectList'}
@@ -1297,7 +1297,10 @@ _ui.dbSchemaObject ={
 				_g_cache.setSOMetaInitFlag($contentId, true);
 				_g_cache.setCacheSchemaObject($contentId, resData); // object cache
 				callMethod.call(_self, resData, param);
-				_self.getObjectMetadata({'objectType':$contentId, 'initFlag' :true});
+
+				if(VARSQL.isBlank(selObj.objectName)){
+					_self.getObjectMetadata({'objectType':$contentId, 'initFlag' :true});
+				}
 			}
 		});
 
@@ -1383,10 +1386,10 @@ _ui.addDbServiceObject('table',{
 
 			// 테이블 hint;
 			VARSQLHints.setTableInfo(tableHint);
-			
+
 			if(reqParam.refresh ==true  && !VARSQL.isBlank(reqParam.objectNames)){
-				_self.objectGridObj.updateRow(reqParam.objectIdx, itemArr[0]);
-				return ; 
+				_self.objectGridObj.updateRow(reqParam.objectIdx, itemArr[0], true);
+				return ;
 			}
 
 			if(resData.refreshFlag===false) return ;
@@ -1488,8 +1491,8 @@ _ui.addDbServiceObject('table',{
 					}
 					,contextMenu :{
 						beforeSelect :function (){
-							var item = tableObj.getRowItemToElement($(this));
-							tableObj.config.rowContext.changeHeader('contextTitle',0,item.name);
+							var itemInfo = tableObj.getRowItemToElement($(this));
+							tableObj.config.rowContext.changeHeader('contextTitle',0,itemInfo.item.name);
 						}
 						//editor 없을대 처리, 경고창으로 대체 함.
 						,disableItemKey : function (items){
@@ -1503,7 +1506,7 @@ _ui.addDbServiceObject('table',{
 						,callback: function(key,sObj) {
 							var sItem = this.gridItem;
 							var tmpName = sItem.name;
-							
+
 							if(key=='dataview_all'){
 								_ui.SQL._sqlData('select * from '+getTableName(tmpName),false);
 								return ;
@@ -1511,7 +1514,7 @@ _ui.addDbServiceObject('table',{
 								_ui.SQL._sqlData('select count(1) CNT from '+getTableName(tmpName),false);
 								return ;
 							}
-							
+
 							if(key=='settingBtn'){
 								tableObj.toggleSettingArea();
 								return ;
@@ -1521,12 +1524,12 @@ _ui.addDbServiceObject('table',{
 								tableObj.copyData();
 								return ;
 							}
-							
+
 							if(key == 'refresh'){
 								_ui.pluginProxy.refreshObjectInfo({type : $$objectType , objectName : tmpName, objectIdx : this.rowIdx});
-								return ; 
+								return ;
 							}
-							
+
 
 							var cacheData = _g_cache.getSOMetaCache($$objectType,tmpName, 'column');
 
@@ -1571,7 +1574,7 @@ _ui.addDbServiceObject('table',{
 					}
 				}
 			});
-			
+
 			_self.objectGridObj = tableObj;
 		}catch(e){
 			VARSQL.log.info(e);
@@ -1642,8 +1645,8 @@ _ui.addDbServiceObject('view',{
 					}
 					,contextMenu :{
 						beforeSelect :function (){
-							var item = viewObj.getRowItemToElement($(this));
-							viewObj.config.rowContext.changeHeader('contextTitle',0,item.name);
+							var itemObj = viewObj.getRowItemToElement($(this));
+							viewObj.config.rowContext.changeHeader('contextTitle',0,itemObj.item.name);
 						}
 						,callback: function(key,sObj) {
 							var ele = this.element, sItem = this.gridItem;
@@ -4644,8 +4647,8 @@ _ui.sqlDataArea =  {
 					var trEle = $(contextInfo.evt.target).closest('.pub-body-tr', dataSelectorEle);
 					if(trEle.length > 0){
 						gridContextObj.enableItem('detail',0);
-						var item = $.pubGrid(_self.currnetDataGridSelector).getRowItemToElement(trEle);
-						gridContextObj.setTargetInfo(item);
+						var itemObj = $.pubGrid(_self.currnetDataGridSelector).getRowItemToElement(trEle);
+						gridContextObj.setTargetInfo(itemObj.item);
 					}else{
 						gridContextObj.disableItem('detail',0);
 					}
