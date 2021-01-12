@@ -112,15 +112,16 @@ public class DatabaseServiceImpl{
 		String objectType = databaseParamInfo.getObjectType();
 
 		try{
+			String [] objectNames = databaseParamInfo.getObjectNames();
 			//System.out.println("databaseParamInfo.getCustom() : "+ databaseParamInfo.getCustom());
 			if(ObjectType.TABLE.getObjectTypeId().equals(objectType) && databaseParamInfo.isLazyLoad()){
 				if(databaseParamInfo.getCustom()!=null && "Y".equals(databaseParamInfo.getCustom().get("allMetadata"))){
-					result.setItemList(dbMetaEnum.getDBObjectMeta(ObjectType.getDBObjectType(objectType).getObjectTypeId(),databaseParamInfo));
+					result.setItemList(dbMetaEnum.getDBObjectMeta(ObjectType.getDBObjectType(objectType).getObjectTypeId(), databaseParamInfo, objectNames));
 				} else {
 					result.setItemList(dbMetaEnum.getDBObjectList(ObjectType.getDBObjectType(objectType).getObjectTypeId(),databaseParamInfo));
 				}
 			}else{
-				result.setItemList(dbMetaEnum.getDBObjectMeta(ObjectType.getDBObjectType(objectType).getObjectTypeId(),databaseParamInfo));
+				result.setItemList(dbMetaEnum.getDBObjectMeta(ObjectType.getDBObjectType(objectType).getObjectTypeId(), databaseParamInfo, objectNames));
 			}
 		}catch(Exception e){
 			logger.error("dbObjectList objectType : [{}]",objectType);

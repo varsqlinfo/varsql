@@ -37,6 +37,9 @@ public class DatabaseParamInfo{
 
 	// db object name
 	private String objectName;
+	
+	// db object names
+	private String[] objectNames;
 
 	// objet type
 	private String objectType;
@@ -130,6 +133,14 @@ public class DatabaseParamInfo{
 
 	public void setObjectName(String objectName) {
 		this.objectName = objectName;
+	}
+	
+	public String[] getObjectNames() {
+		return objectNames;
+	}
+
+	public void setObjectNames(String objectNames) {
+		this.objectNames = objectNames.split(";");
 	}
 
 	public String getDbType() {

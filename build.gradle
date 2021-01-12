@@ -225,7 +225,7 @@ subprojects {
 		//implementation group: 'javax.servlet' , name: 'jstl' , version: '1.2'  //2020-07-26
 
     	// 내장 톰켓.
-    	implementation 'org.apache.tomcat.embed:tomcat-embed-jasper'
+    	providedCompile 'org.apache.tomcat.embed:tomcat-embed-jasper'
 
     	providedCompile(
 			[ group: 'javax.servlet' , name: 'javax.servlet-api' , version: '4.0.0' ]

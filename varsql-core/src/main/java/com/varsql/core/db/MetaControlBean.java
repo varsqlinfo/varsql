@@ -182,7 +182,11 @@ public class MetaControlBean {
 		String callMethodName =String.format("get%sMetadata", StringUtils.capitalize(metaType));
 
 		try{
-			if(VartechReflectionUtils.hasMethod(this.dbMetaImpl.getClass(), callMethodName, DatabaseParamInfo.class ,objNm.getClass())){
+			if(VartechReflectionUtils.hasMethod(this.dbMetaImpl.getClass(), callMethodName, DatabaseParamInfo.class, new String[0].getClass())){
+				if(objNm == null) {
+					objNm = new String[0];
+				}
+				
 				Object [] paramArr  = {paramInfo, objNm};
 				return (T)VartechReflectionUtils.invokeMethod(this.dbMetaImpl, callMethodName, paramArr);
 			}else{

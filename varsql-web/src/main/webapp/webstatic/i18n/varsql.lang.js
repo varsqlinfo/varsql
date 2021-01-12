@@ -91,6 +91,7 @@ VARSQL_LANG = {
 	,'dataview' : '데이터 보기'
 	,'count' : '카운트'
 	,'export' : '내보내기'
+	,'refresh' : '새로고침'
 	,'data.export' : '데이터 내보내기'
 		
 	,'step.prev' : '이전'

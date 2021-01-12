@@ -144,6 +144,13 @@ _ui.pluginProxy = {
 			_g_cache.setSOMetaCache(objType,cacheItem.name, 'column', {items:cacheItem.colList});
 		}
 	}
+	,refreshObjectInfo : function (objInfo){
+		_ui.dbSchemaObject.getObjectTypeData({
+			contentid : objInfo.type
+			,objectName : objInfo.objectName
+			,objectIdx : objInfo.objectIdx
+		} ,true)
+	}
 }
 
 //컨텍스트 메뉴 sql 생성 부분 처리 .
@@ -1240,7 +1247,7 @@ _ui.dbSchemaObject ={
 		$(_self.options.objectTypeTabContentEleId).empty().html(strHtm.join(''));
 	}
 	// 클릭시 텝메뉴에 해당하는 메뉴 그리기
-	,getObjectTypeData:function(selObj,refresh){
+	,getObjectTypeData : function(selObj,refresh){
 		var _self = this;
 		var $contentId = selObj.contentid;
 
@@ -1278,10 +1285,10 @@ _ui.dbSchemaObject ={
 			}
 		}
 
-		var param =_getParam({'objectType':$contentId});
-
+		var param =_getParam({'objectType':$contentId, 'objectNames' : selObj.objectName , 'objectIdx' : selObj.objectIdx});
+		
 		param.refresh = refresh;
-
+		
 		VARSQL.req.ajax({
 			loadSelector : _getSelector('schemaObject',_selectorType.PLUGIN)
 			,url:{type:VARSQL.uri.database, url:'/dbObjectList'}
@@ -1289,7 +1296,7 @@ _ui.dbSchemaObject ={
 			,success:function (resData){
 				_g_cache.setSOMetaInitFlag($contentId, true);
 				_g_cache.setCacheSchemaObject($contentId, resData); // object cache
-				callMethod.call(_self,resData);
+				callMethod.call(_self, resData, param);
 				_self.getObjectMetadata({'objectType':$contentId, 'initFlag' :true});
 			}
 		});
@@ -1346,6 +1353,7 @@ _ui.dbSchemaObject ={
 
 //table
 _ui.addDbServiceObject('table',{
+	objectGridObj : {},
 	_table : function (resData, reqParam){
 
 		var _self = this;
@@ -1375,6 +1383,11 @@ _ui.addDbServiceObject('table',{
 
 			// 테이블 hint;
 			VARSQLHints.setTableInfo(tableHint);
+			
+			if(reqParam.refresh ==true  && !VARSQL.isBlank(reqParam.objectNames)){
+				_self.objectGridObj.updateRow(reqParam.objectIdx, itemArr[0]);
+				return ; 
+			}
 
 			if(resData.refreshFlag===false) return ;
 
@@ -1434,6 +1447,8 @@ _ui.addDbServiceObject('table',{
 						{key : "export_data","name": VARSQL.messageFormat('data.export')}
 					]
 				}
+				,{divider:true}
+				,{key : "refresh" , "name": VARSQL.messageFormat('refresh')}
 			]);
 
 			var tableObj = $.pubGrid(_self.options.objectTypeTabContentEleId+'>#'+$$objectType,{
@@ -1488,7 +1503,7 @@ _ui.addDbServiceObject('table',{
 						,callback: function(key,sObj) {
 							var sItem = this.gridItem;
 							var tmpName = sItem.name;
-
+							
 							if(key=='dataview_all'){
 								_ui.SQL._sqlData('select * from '+getTableName(tmpName),false);
 								return ;
@@ -1496,7 +1511,7 @@ _ui.addDbServiceObject('table',{
 								_ui.SQL._sqlData('select count(1) CNT from '+getTableName(tmpName),false);
 								return ;
 							}
-
+							
 							if(key=='settingBtn'){
 								tableObj.toggleSettingArea();
 								return ;
@@ -1506,6 +1521,12 @@ _ui.addDbServiceObject('table',{
 								tableObj.copyData();
 								return ;
 							}
+							
+							if(key == 'refresh'){
+								_ui.pluginProxy.refreshObjectInfo({type : $$objectType , objectName : tmpName, objectIdx : this.rowIdx});
+								return ; 
+							}
+							
 
 							var cacheData = _g_cache.getSOMetaCache($$objectType,tmpName, 'column');
 
@@ -1550,6 +1571,8 @@ _ui.addDbServiceObject('table',{
 					}
 				}
 			});
+			
+			_self.objectGridObj = tableObj;
 		}catch(e){
 			VARSQL.log.info(e);
 		}

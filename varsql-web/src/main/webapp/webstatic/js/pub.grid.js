@@ -482,7 +482,9 @@ Plugin.prototype ={
 
 			if(_cb){
 				_this.options.rowOptions.contextMenu.callback = function(key,sObj) {
-					this.gridItem = _this.getRowItemToElement(this.element);
+					var rowInfo = _this.getRowItemToElement(this.element);
+					this.gridItem = rowInfo.item; 
+					this.rowIdx = rowInfo.rowIdx;  
 					_cb.call(this,key,sObj);
 				}
 			}
@@ -946,6 +948,12 @@ Plugin.prototype ={
 		if(updItem){
 			this.options.tbodyItem[idx] = objectMerge(this.options.tbodyItem[idx] , rowItem);
 			this.setData(this.options.tbodyItem,'reDraw');
+
+			var rowClickFn = this.options.rowOptions.click;
+			if(isFunction(rowClickFn)){
+				console.log(this.getCurrentClickInfo()))
+				rowClickFn.call(null , this.getCurrentClickInfo());
+			}
 		}
 
 		return updItem;
@@ -4937,12 +4945,14 @@ Plugin.prototype ={
 	}
 	/**
 	 * @method getRowItemToElement
-	 * @param  rowEle {Object} row elemnt
+	 * @param  rowEle {Object} row element
 	 * @description get row item
 	 */
 	,getRowItemToElement : function (rowEle){
-		var row_idx = rowEle.attr('rowinfo');
-		return this.getItems(this.config.scroll.viewIdx+intValue(row_idx));
+		var rowinfo = rowEle.attr('rowinfo');
+		var rowIdx = this.config.scroll.viewIdx+intValue(rowinfo); 
+		return {rowIdx : rowIdx, item : this.getItems(rowIdx)};
+		;
 	}
 	/**
 	 * @method destroy
