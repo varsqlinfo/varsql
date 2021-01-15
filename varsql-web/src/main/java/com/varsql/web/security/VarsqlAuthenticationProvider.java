@@ -22,6 +22,8 @@ public class VarsqlAuthenticationProvider implements AuthenticationProvider {
 
 	@Override
 	public Authentication authenticate(Authentication authentication) throws AuthenticationException {
+		
+		
 		String username = authentication.getName();
 		String password = (String) authentication.getCredentials();
 		
@@ -31,6 +33,13 @@ public class VarsqlAuthenticationProvider implements AuthenticationProvider {
 		userInfo.put("password", password);
 		
 		User user = userService.loadUserByUsername(username , password);
+		
+		if(authentication instanceof SsoAuthToken) {
+			user = userService.loadUserByUsername(username , password, false);
+		}else {
+			user = userService.loadUserByUsername(username , password);
+		}
+		
 		
 		if (user == null) {
 			throw new BadCredentialsException("Username not match.");

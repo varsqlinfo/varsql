@@ -12,6 +12,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.firewall.StrictHttpFirewall;
 import org.springframework.security.web.savedrequest.HttpSessionRequestCache;
@@ -20,7 +21,9 @@ import org.springframework.security.web.session.HttpSessionEventPublisher;
 import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 
 import com.varsql.core.auth.AuthorityType;
+import com.varsql.core.common.code.VarsqlSsoType;
 import com.varsql.core.configuration.VarsqlWebConfig;
+import com.varsql.web.common.filter.VarsqlSsoFilter;
 import com.varsql.web.constants.ResourceConfigConstants;
 import com.varsql.web.constants.SecurityConstants;
 import com.varsql.web.security.RestAuthenticationEntryPoint;
@@ -102,6 +105,11 @@ public class SecurityConfigurer extends WebSecurityConfigurerAdapter {
     }
 
 	private void configureHttpSecurity(HttpSecurity http) throws Exception {
+		
+		// sso 처리.
+		if(VarsqlSsoType.ALWAYS.equals(VarsqlWebConfig.getInstance().getSsoConfig().getMode())) { // sso interceptor 등록.
+			http.addFilterBefore(varsqlSsoFilter(), BasicAuthenticationFilter.class);
+		}
 
 		http.headers()
 			.frameOptions().sameOrigin().httpStrictTransportSecurity()
@@ -164,6 +172,11 @@ public class SecurityConfigurer extends WebSecurityConfigurerAdapter {
 	public HttpSessionEventPublisher httpSessionEventPublisher() {
 	    return new HttpSessionEventPublisher();
 	}
+	
+	@Bean(ResourceConfigConstants.APP_SSO_FILTER)
+	public VarsqlSsoFilter varsqlSsoFilter() {
+		return new VarsqlSsoFilter();
+	}
 
 	@Bean(ResourceConfigConstants.APP_PASSWORD_ENCODER)
     public PasswordEncoder varsqlPasswordEncoder(){
@@ -180,7 +193,7 @@ public class SecurityConfigurer extends WebSecurityConfigurerAdapter {
 
     @Bean
     public VarsqlAccessDeniedHandler accessDeniedHandler() {
-    	return new VarsqlAccessDeniedHandler(VarsqlWebConfig.newIntance().getPage403());
+    	return new VarsqlAccessDeniedHandler(VarsqlWebConfig.getInstance().getPageConfig().getPage403());
     }
 
     @Override

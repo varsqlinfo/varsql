@@ -14,4 +14,6 @@ public interface ResourceConfigConstants {
 	final String APP_LOG_TASK_EXECUTOR ="varsqlLogTaskExecutor";
 	
 	final String APP_PASSWORD_ENCODER ="varsqlPasswordEncoder";
+	
+	final String APP_SSO_FILTER ="varsqlSsoFilter";
 }

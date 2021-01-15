@@ -1,4 +1,4 @@
-package com.varsql.core.configuration.beans;
+package com.varsql.core.configuration.beans.pref;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonProperty.Access;
