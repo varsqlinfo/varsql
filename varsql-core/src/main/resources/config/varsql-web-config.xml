@@ -2,11 +2,11 @@
 <web-config>
 	<!-- sso 설정.  -->
 	<sso>
-		<mode>always</mode> <!-- url, always, never-->
+		<mode>url</mode> <!-- url, always, never-->
 		<token>ssoToken</token>
-		<componentName>ssoToken</componentName>
+		<componentName>simpleSsoComponent</componentName>
 	</sso>
-	
+
 	<!-- page 관련 사항 설정.  -->
 	<page>
 		<help>/common/helpPage</help> <!--help page 디폴트 호출 url-->
@@ -15,5 +15,5 @@
 		<page500>/error/error405</page500> <!--500 err 디폴트 호출 url-->
 		<pageCsrf>/error/error405</pageCsrf> <!--pageCsrf err 디폴트 호출 url-->
 	</page>
-	
+
 </web-config>

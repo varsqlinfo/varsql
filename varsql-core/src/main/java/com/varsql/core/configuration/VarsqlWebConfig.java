@@ -52,31 +52,37 @@ public class VarsqlWebConfig{
 	/**
 	 * initialize config file
 	 * @throws IOException
-	 * @throws ConfigurationException 
+	 * @throws ConfigurationException
 	 * @Method Name  : initConfig
 	 * @Author : ytkim
 	 * @Method desc :
 	 * @History :
 	 */
 	private void initConfig() throws IOException {
-		
+
 		logger.debug("default preferences template file path : {} ", Constants.WEB_CONFIG_FILE);
 
 		Resource resources = ResourceUtils.getInstallPathResource(Constants.WEB_CONFIG_FILE);
-		
+
 		if(resources== null || !resources.exists()) {
 			throw new ConfigurationLoadException(String.format("web config file not found : %s" ,Constants.WEB_CONFIG_FILE));
 		}
-		
+
 		String xml = ResourceUtils.getResourceString(resources);
-		
+
 		webConfigBean = VartechUtils.xmlToBean(xml, VarsqlWebConfigBean.class);
+
+		logger.debug("web config info");
+		logger.debug("sso config : {}" , webConfigBean.getSso());
+		logger.debug("web page config : {}" , webConfigBean.getPage());
+		logger.debug("web config info");
+
 	}
 
 	public SsoBean getSsoConfig() {
 		return webConfigBean.getSso();
 	}
-	
+
 	public PageBean getPageConfig() {
 		return webConfigBean.getPage();
 	}

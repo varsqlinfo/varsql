@@ -6,24 +6,24 @@ import com.vartech.common.utils.StringUtils;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 public final class PageBean{
-	
+
 	@JacksonXmlProperty(localName = "pageCsrf")
 	private String pageCsrf="/error/error403csrf";
-	
+
 	@JacksonXmlProperty(localName = "page403")
 	private String page403 ="/error/error403";
-	
+
 	@JacksonXmlProperty(localName = "page404")
 	private String page404 = "/error/error403";
-	
+
 	@JacksonXmlProperty(localName = "page500")
 	private String page500 = "/error/error500";
-	
+
 	@JacksonXmlProperty(localName = "help")
 	private String pageHelp = "/error/helpPage";
-	
+
 	private PageBean(){}
-	
+
 	public String getPageCsrf() {
 		return pageCsrf;
 	}
@@ -54,6 +54,15 @@ public final class PageBean{
 	public void setPageHelp(String pageHelp) {
 		this.pageHelp =  StringUtils.defaultString(pageCsrf, this.pageHelp);;
 	}
-	
-	
+
+	@Override
+	public String toString() {
+		return new StringBuilder()
+				.append("pageCsrf : ").append(pageCsrf)
+				.append(" , page403 : ").append(page403)
+				.append(" , page404 : ").append(page404)
+				.append(" , page500 : ").append(page500)
+				.append(" , pageHelp : ").append(pageHelp)
+				.toString();
+	}
 }

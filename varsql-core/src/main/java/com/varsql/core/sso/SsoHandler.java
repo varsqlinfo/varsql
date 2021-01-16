@@ -17,16 +17,16 @@ import javax.servlet.http.HttpServletResponse;
 public interface SsoHandler {
 	// sso 파라미터 확인
 	public boolean beforeSsoHandler(HttpServletRequest request,HttpServletResponse response);
-	
-	// user id 추출 
+
+	// user id 추출
 	public String handler(HttpServletRequest request,HttpServletResponse response);
-	
-	// custom 사용자 정보 처리. 
+
+	// custom 사용자 정보 처리.
 	public Map<String,Object> customUserInfo(HttpServletRequest request,HttpServletResponse response, Map userInfo);
-	
+
 	// sso 끝나고 난뒤 처리.
 	public boolean afterSsoHandler(HttpServletRequest request,HttpServletResponse response, String ssoId);
-	
-	// 시용자 권한 
+
+	// 시용자 권한
 	public List<String> userAuthorities(String userId, HttpServletRequest request, HttpServletResponse response);
 }

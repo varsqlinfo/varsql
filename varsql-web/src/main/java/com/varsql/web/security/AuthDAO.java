@@ -82,8 +82,7 @@ public final class AuthDAO {
 	}
 
 	public User loadUserByUsername(String username, boolean remembermeFlag) {
-
-		return loadUserByUsername(username, null, true);
+		return loadUserByUsername(username, null, remembermeFlag);
 	}
 
 	public User loadUserByUsername(String username, String password, boolean remembermeFlag) {

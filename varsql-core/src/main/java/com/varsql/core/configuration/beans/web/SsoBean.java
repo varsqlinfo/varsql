@@ -8,13 +8,13 @@ import com.varsql.core.common.code.VarsqlSsoType;
 public final class SsoBean {
 	@JacksonXmlProperty(localName = "token")
 	private String token;
-	
+
 	@JacksonXmlProperty(localName = "mode")
 	private VarsqlSsoType mode = VarsqlSsoType.NEVER;
-	
+
 	@JacksonXmlProperty(localName = "componentName")
 	private String componentName;
-	
+
 	private SsoBean(){}
 
 	public String getToken() {
@@ -24,7 +24,7 @@ public final class SsoBean {
 	public void setToken(String token) {
 		this.token = token;
 	}
-	
+
 	public VarsqlSsoType getMode() {
 		return mode;
 	}
@@ -39,5 +39,14 @@ public final class SsoBean {
 
 	public void setComponentName(String componentName) {
 		this.componentName = componentName;
+	}
+
+	@Override
+	public String toString() {
+		return new StringBuilder()
+				.append("token : ").append(token)
+				.append(" , mode : ").append(mode)
+				.append(" , componentName : ").append(componentName)
+				.toString();
 	}
 }

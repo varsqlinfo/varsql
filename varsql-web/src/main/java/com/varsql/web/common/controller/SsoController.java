@@ -1,28 +1,27 @@
 package com.varsql.web.common.controller;
 
+import javax.annotation.Resource;
 import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
-import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.ModelAndView;
 
 import com.varsql.core.auth.AuthorityType;
+import com.varsql.core.common.code.VarsqlSsoType;
 import com.varsql.core.configuration.VarsqlWebConfig;
-import com.varsql.core.exception.ConfigurationLoadException;
-import com.varsql.core.sso.SsoBeanFactory;
 import com.varsql.core.sso.SsoHandler;
-import com.varsql.web.security.SsoAuthToken;
-import com.varsql.web.security.UserService;
-import com.varsql.web.security.VarsqlAuthenticationProvider;
+import com.varsql.web.common.sso.SsoBeanFactory;
+import com.varsql.web.common.sso.SsoComponent;
+import com.varsql.web.constants.ResourceConfigConstants;
 
 /**
 *
@@ -42,41 +41,46 @@ import com.varsql.web.security.VarsqlAuthenticationProvider;
 @Controller
 @RequestMapping("/sso")
 public class SsoController implements InitializingBean  {
-	
+
 	/** The Constant logger. */
 	private final static Logger logger = LoggerFactory.getLogger(SsoController.class);
-	
+
 	@Autowired
+	@Qualifier(ResourceConfigConstants.APP_SSO_BEAN_FACTORY)
     private SsoBeanFactory ssoBeanFactory;
-	
+
 	@Autowired
-	private VarsqlAuthenticationProvider varsqlAuthenticationProvider; 
-	
+	@Qualifier(ResourceConfigConstants.APP_SSO_COMPONENT)
+	private SsoComponent ssoComponent;
+
 	private SsoHandler ssoHandler;
-	
+
 	@RequestMapping(value="/proc" )
 	public ModelAndView proc(HttpServletRequest request,HttpServletResponse response, ModelAndView mav)  {
+
+		if(!VarsqlSsoType.URL.equals(VarsqlWebConfig.getInstance().getSsoConfig().getMode())) {
+			return new ModelAndView("redirect:/");
+		}
+
 		if(!ssoHandler.beforeSsoHandler(request, response)) {
 			return new ModelAndView("redirect:/");
 		}
 		logger.debug("SsoController req uri : {} " , request.getRequestURI());
-    	
+
     	String usrid = ssoHandler.handler(request, response);
-    	
-    	if(!StringUtils.isBlank(usrid)) {
-    		SecurityContextHolder.getContext().setAuthentication(varsqlAuthenticationProvider.authenticate(new SsoAuthToken(usrid)));
+
+    	Authentication auth = ssoComponent.ssoLogin(usrid);
+
+    	if(auth == null ) {
+    		return new ModelAndView("redirect:/");
     	}
-    	
+
 		return new ModelAndView("redirect:" + AuthorityType.USER.getMainPage());
 	}
-		
-    
+
+
     @Override
     public void afterPropertiesSet() throws ServletException {
     	this.ssoHandler = ssoBeanFactory.getSsoBean();
-    	
-    	if(this.ssoHandler == null) {
-    		throw new ConfigurationLoadException(String.format("custom sso component '%s' null ", VarsqlWebConfig.getInstance().getSsoConfig().getComponentName()));
-    	}
     }
 }
