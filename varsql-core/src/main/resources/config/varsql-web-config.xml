@@ -2,7 +2,7 @@
 <web-config>
 	<!-- sso 설정.  -->
 	<sso>
-		<mode>url</mode> <!-- url, always, never-->
+		<mode>never</mode> <!-- url, always, never-->
 		<token>ssoToken</token>
 		<componentName>simpleSsoComponent</componentName>
 	</sso>
