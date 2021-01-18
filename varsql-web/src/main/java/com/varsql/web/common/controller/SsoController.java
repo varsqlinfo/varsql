@@ -1,6 +1,5 @@
 package com.varsql.web.common.controller;
 
-import javax.annotation.Resource;
 import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -10,6 +9,10 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.annotation.Condition;
+import org.springframework.context.annotation.ConditionContext;
+import org.springframework.context.annotation.Conditional;
+import org.springframework.core.type.AnnotatedTypeMetadata;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -39,6 +42,7 @@ import com.varsql.web.constants.ResourceConfigConstants;
 *-----------------------------------------------------------------------------
 */
 @Controller
+@Conditional(SsoController.SsoUrlCondition.class)
 @RequestMapping("/sso")
 public class SsoController implements InitializingBean  {
 
@@ -54,13 +58,14 @@ public class SsoController implements InitializingBean  {
 	private SsoComponent ssoComponent;
 
 	private SsoHandler ssoHandler;
-
+	
 	@RequestMapping(value="/proc" )
 	public ModelAndView proc(HttpServletRequest request,HttpServletResponse response, ModelAndView mav)  {
-
+		/*
 		if(!VarsqlSsoType.URL.equals(VarsqlWebConfig.getInstance().getSsoConfig().getMode())) {
 			return new ModelAndView("redirect:/");
 		}
+		*/
 
 		if(!ssoHandler.beforeSsoHandler(request, response)) {
 			return new ModelAndView("redirect:/");
@@ -83,4 +88,14 @@ public class SsoController implements InitializingBean  {
     public void afterPropertiesSet() throws ServletException {
     	this.ssoHandler = ssoBeanFactory.getSsoBean();
     }
+    
+    public static class SsoUrlCondition implements Condition {
+    	@Override
+    	public boolean matches(ConditionContext context, AnnotatedTypeMetadata metadata) {
+    		return VarsqlSsoType.URL.equals(VarsqlWebConfig.getInstance().getSsoConfig().getMode());
+    	}
+    }
+
 }
+
+
