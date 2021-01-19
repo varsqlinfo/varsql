@@ -153,6 +153,7 @@ subprojects {
 			,[ group: 'org.springframework.boot' , name: 'spring-boot-starter-security']
 			,[ group: 'org.springframework.boot' , name: 'spring-boot-starter-web' ]
 			,[ group: 'org.springframework.boot' , name: 'spring-boot-starter-websocket']
+			,[ group: 'org.springframework.boot' , name: 'spring-boot-starter-cache']
 			// ,[ group: 'org.springframework.security' , name: 'spring-security-config' , version: def_version.springSecurity ]
 			,[ group: 'org.springframework.security' , name: 'spring-security-messaging' , version: def_version.springSecurity ] // websocket message 추가. 
 			,[ group: 'org.springframework.security' , name: 'spring-security-taglibs' , version: def_version.springSecurity ]
@@ -189,7 +190,7 @@ subprojects {
 		)
 		
 		// cache module
-		//implementation group: 'com.github.ben-manes.caffeine', name: 'caffeine', version: '2.8.8'
+		implementation group: 'com.github.ben-manes.caffeine', name: 'caffeine', version: '2.8.8'
 
 		// guava
 		implementation group: 'com.google.guava', name: 'guava', version: '18.0'

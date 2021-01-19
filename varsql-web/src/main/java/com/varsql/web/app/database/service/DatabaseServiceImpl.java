@@ -7,6 +7,9 @@ import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,6 +21,7 @@ import com.varsql.core.db.MetaControlFactory;
 import com.varsql.core.db.servicemenu.ObjectType;
 import com.varsql.core.db.valueobject.DatabaseInfo;
 import com.varsql.core.db.valueobject.DatabaseParamInfo;
+import com.varsql.web.common.cache.CacheInfo;
 import com.varsql.web.constants.ResourceConfigConstants;
 import com.varsql.web.dto.db.DBConnTabRequestDTO;
 import com.varsql.web.dto.db.DBConnTabResponseDTO;
@@ -105,7 +109,26 @@ public class DatabaseServiceImpl{
 	 * @return
 	 * @throws Exception
 	 */
+	public ResponseResult dbObjectListCache(DatabaseParamInfo databaseParamInfo) {
+		if(databaseParamInfo.isRefresh()) {
+			dbObjectListCacheEvict(databaseParamInfo);
+			return dbObjectList(databaseParamInfo);
+		}else {
+			return dbObjectList(databaseParamInfo);
+		}
+		
+	}
+	
+	@CacheEvict(cacheNames =CacheInfo.CACHE_KEY_TABLE_METADATA, key="#databaseParamInfo.vconnid")
+	public void dbObjectListCacheEvict(DatabaseParamInfo databaseParamInfo) {
+		
+		
+	}
+	
+	@Cacheable(cacheNames =CacheInfo.CACHE_KEY_TABLE_METADATA, key="#databaseParamInfo.vconnid"
+			, condition = "@"+ResourceConfigConstants.CACHE_CONDITION_COMPONENT+".dbObjectListCondition(#databaseParamInfo)")
 	public ResponseResult dbObjectList(DatabaseParamInfo databaseParamInfo) {
+		
 		MetaControlBean dbMetaEnum= MetaControlFactory.getDbInstanceFactory(databaseParamInfo.getDbType());
 
 		ResponseResult result = new ResponseResult();
@@ -150,7 +173,7 @@ public class DatabaseServiceImpl{
 	 */
 	public ResponseResult dbObjectMetadataList(DatabaseParamInfo databaseParamInfo) {
 		MetaControlBean dbMetaEnum= MetaControlFactory.getDbInstanceFactory(databaseParamInfo.getDbType());
-
+		
 		ResponseResult result = new ResponseResult();
 
 		try{

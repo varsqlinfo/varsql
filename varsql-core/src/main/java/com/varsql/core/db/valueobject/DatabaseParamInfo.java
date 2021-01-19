@@ -49,6 +49,8 @@ public class DatabaseParamInfo{
 
 	// userid
 	private String viewid;
+	
+	private boolean refresh; 
 
 	private boolean basetableYn;
 
@@ -187,5 +189,13 @@ public class DatabaseParamInfo{
 
 	public void setSchemaViewYn(boolean schemaViewYn) {
 		this.schemaViewYn = schemaViewYn;
+	}
+
+	public boolean isRefresh() {
+		return refresh;
+	}
+
+	public void setRefresh(String refresh) {
+		this.refresh = Boolean.parseBoolean(refresh);
 	}
 }
