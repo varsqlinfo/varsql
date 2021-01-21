@@ -14,12 +14,13 @@ import org.springframework.context.annotation.Configuration;
 
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.varsql.web.common.cache.CacheInfo;
+import com.varsql.web.constants.ResourceConfigConstants;
 
 @EnableCaching
 @Configuration
 public class CacheConfigurer {
 
-	@Bean
+	@Bean(ResourceConfigConstants.CACHE_MANAGER)
 	public CacheManager cacheManager() {
 		SimpleCacheManager cacheManager = new SimpleCacheManager();
 
