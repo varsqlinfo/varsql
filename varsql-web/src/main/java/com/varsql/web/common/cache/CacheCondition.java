@@ -15,7 +15,7 @@ public class CacheCondition {
 		System.out.println("1111111111111111");
 		
 		if(databaseParamInfo.isRefresh()) {
-			return true; 
+			return false; 
 		}
 		
 		return false; 

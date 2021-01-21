@@ -109,24 +109,12 @@ public class DatabaseServiceImpl{
 	 * @return
 	 * @throws Exception
 	 */
-	public ResponseResult dbObjectListCache(DatabaseParamInfo databaseParamInfo) {
-		if(databaseParamInfo.isRefresh()) {
-			dbObjectListCacheEvict(databaseParamInfo);
-			return dbObjectList(databaseParamInfo);
-		}else {
-			return dbObjectList(databaseParamInfo);
-		}
-		
-	}
-	
 	@CacheEvict(cacheNames =CacheInfo.CACHE_KEY_TABLE_METADATA, key="#databaseParamInfo.vconnid")
 	public void dbObjectListCacheEvict(DatabaseParamInfo databaseParamInfo) {
-		
-		
 	}
 	
-	@Cacheable(cacheNames =CacheInfo.CACHE_KEY_TABLE_METADATA, key="#databaseParamInfo.vconnid"
-			, condition = "@"+ResourceConfigConstants.CACHE_CONDITION_COMPONENT+".dbObjectListCondition(#databaseParamInfo)")
+	//, condition = "@"+ResourceConfigConstants.CACHE_CONDITION_COMPONENT+".dbObjectListCondition(#databaseParamInfo)"
+	@Cacheable(cacheNames =CacheInfo.CACHE_KEY_TABLE_METADATA, key="#databaseParamInfo.vconnid")
 	public ResponseResult dbObjectList(DatabaseParamInfo databaseParamInfo) {
 		
 		MetaControlBean dbMetaEnum= MetaControlFactory.getDbInstanceFactory(databaseParamInfo.getDbType());
@@ -136,7 +124,7 @@ public class DatabaseServiceImpl{
 
 		try{
 			String [] objectNames = databaseParamInfo.getObjectNames();
-			//System.out.println("databaseParamInfo.getCustom() : "+ databaseParamInfo.getCustom());
+			
 			if(ObjectType.TABLE.getObjectTypeId().equals(objectType) && databaseParamInfo.isLazyLoad()){
 				if(databaseParamInfo.getCustom()!=null && "Y".equals(databaseParamInfo.getCustom().get("allMetadata"))){
 					result.setItemList(dbMetaEnum.getDBObjectMeta(ObjectType.getDBObjectType(objectType).getObjectTypeId(), databaseParamInfo, objectNames));

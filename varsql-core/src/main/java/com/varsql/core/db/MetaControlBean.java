@@ -116,7 +116,7 @@ public class MetaControlBean {
 		if(flag){
 			return Class.forName(cls).getDeclaredConstructor(MetaControlBean.class).newInstance(this);
 		}else{
-			return Class.forName(cls).newInstance();
+			return Class.forName(cls).getDeclaredConstructor().newInstance();
 		}
 	}
 

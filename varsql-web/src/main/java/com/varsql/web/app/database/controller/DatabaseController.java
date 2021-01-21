@@ -98,7 +98,12 @@ public class DatabaseController extends AbstractController {
 	 */
 	@RequestMapping(value = "/dbObjectList", method = RequestMethod.POST)
 	public @ResponseBody ResponseResult dbObjectList(DatabaseParamInfo databaseParamInfo, HttpServletRequest req) throws Exception {
-		return databaseServiceImpl.dbObjectListCache(databaseParamInfo);
+		
+		if(databaseParamInfo.isRefresh()) {
+			databaseServiceImpl.dbObjectListCacheEvict(databaseParamInfo);
+		}
+		
+		return databaseServiceImpl.dbObjectList(databaseParamInfo);
 	}
 
 	/**
