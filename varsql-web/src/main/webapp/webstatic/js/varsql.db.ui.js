@@ -967,6 +967,13 @@ _ui.layout = {
 			}
 		});
 
+		// title click
+		varsqlLayout.on('tabCreated', function( tab ){
+			tab.titleElement.on('dblclick', function (e){
+				tab.contentItem.parent.toggleMaximise();
+			})
+		});
+
 		// item destroy
 		varsqlLayout.on('itemDestroyed', function( component ){
 			if(component.componentName =='pluginComponent'){
