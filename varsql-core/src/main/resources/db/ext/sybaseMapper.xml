@@ -7,109 +7,110 @@
 
 	<!-- db 정보보기. -->
 	<select id="dbSystemView" parameterType="databaseParamInfo" resultType="hashmap">
-		SELECT banner as INFO_VAL FROM v$version
-		where (
-			banner like 'Oracle%'
-			or banner like 'PL/SQL%'
-			or banner like 'CORE%'
-			or banner like 'TNS%'
-			or banner like 'PL/SQL%'
-		)
+		select 'VERSION_NUMBER' as "NAME",  convert(varchar, @@version_number) as "VAL"
+	    union all
+	    select'VERSION' as "NAME",   @@version as "VAL"
+	    union all
+	    select'LANG' as "NAME",   @@language as "val"
+	</select>
+
+	<select id="getUsers" parameterType="databaseParamInfo" resultType="string">
+		select name
+		from sysusers o
+		order by o.name
 	</select>
 
 	<!-- ================= table start ================= -->
 	<!--  tableList 목록 보기. -->
 	<select id="tableList" parameterType="databaseParamInfo" resultType="tableInfo">
-		SELECT
-			ATS.TABLE_NAME  AS "NAME"
-			, nvl(ATC.COMMENTS,'')  AS "REMARKS"
-
-<choose>
-	<when test="baseSchemaFlag">
-		FROM USER_TABLES ATS LEFT JOIN USER_TAB_COMMENTS ATC
-		ON ATS.TABLE_NAME = ATC.TABLE_NAME
-		where 1 = 1
-	</when>
-	<otherwise>
-		FROM ALL_TABLES ATS 	LEFT  JOIN ALL_TAB_COMMENTS ATC
-		ON ATS.TABLE_NAME = ATC.TABLE_NAME
-		and	ATS.OWNER =ATC.OWNER
-		where	ATS.OWNER = #{schema}
-	</otherwise>
-</choose>
-		<if test="custom != null and custom.tableInfoList != null">
+		<!-- object type 설명
+			C – computed column
+			D – default
+			F – SQLJ function
+			L – log
+			N – partition condition
+			P – Transact-SQL or SQLJ procedure
+			PR – prepare objects (created by Dynamic SQL)
+			R – rule
+			RI – referential constraint
+			S – system table
+			TR – trigger
+			U – user table
+			V – view
+			XP – extended stored procedure
+		-->
+		select
+		        su.name as "SCHEMA"
+		        ,so.name as "NAME"
+		        ,text as "REMARKS"
+		        ,so.type as "TABLE_TYPE"
+		from sysusers su inner join  sysobjects so on su.uid = so.uid
+		left outer join syscomments sc on so.id = sc.id
+		where so.type = 'U'
+		and	su.name= #{schema}
+		<if test="custom != null and custom.objectNameList != null">
 			and
-			<foreach item="item" index="index" collection="custom.tableInfoList" open="(" close=")" separator="or">
-				ATS.TABLE_NAME in (${item})
+			<foreach item="item" index="index" collection="custom.objectNameList" open="(" close=")" separator="or">
+				so.name in (${item})
 			</foreach>
 		</if>
-		ORDER  BY ATS.TABLE_NAME
+		order  by su.name, so.name
 	</select>
 
 	<!-- table adn column info -->
 	<select id="tableMetadata" parameterType="databaseParamInfo" resultType="paramMap">
-		select atc.COLUMN_ID, ATC.TABLE_NAME, atc.COLUMN_NAME, atc.DATA_TYPE, atc.CHAR_LENGTH
-			, DECODE(atc.DATA_TYPE, 'CHAR', atc.CHAR_LENGTH, 'VARCHAR', atc.CHAR_LENGTH, 'VARCHAR2', atc.CHAR_LENGTH, 'NCHAR', atc.CHAR_LENGTH, 'NVARCHAR', atc.CHAR_LENGTH, 'NVARCHAR2', atc.CHAR_LENGTH, atc.DATA_PRECISION) as COLUMN_SIZE
-			, atc.DATA_SCALE as DECIMAL_DIGITS, atc.NULLABLE as IS_NULLABLE, atc.DATA_DEFAULT as COLUMN_DEF
-			, nvl(ACC.COMMENTS, null) as "COMMENT"
-			, f.CONSTRAINTS
-	<choose>
-		<when test="baseSchemaFlag">
-		from USER_TAB_COLUMNS ATC 	left  join USER_COL_COMMENTS acc
-		on atc.TABLE_NAME = acc.TABLE_NAME and	atc.COLUMN_NAME = acc.COLUMN_NAME
-		</when>
-		<otherwise>
-		from ALL_TAB_COLUMNS atc 	left  join ALL_COL_COMMENTS acc on atc.TABLE_NAME = acc.TABLE_NAME
-		and	atc.COLUMN_NAME = acc.COLUMN_NAME and	atc.OWNER = acc.OWNER
-		</otherwise>
-	</choose>
+		select
+		     so.name as "TABLE_NAME"
+		    , sc.name as "COLUMN_NAME"
+		    , st.name as "DATA_TYPE"
+		    , sc.length as "CHAR_LENGTH"
+			, sc.length as "COLUMN_SIZE"
+		    , sc.scale as "DECIMAL_DIGITS"
+			, CASE WHEN sc.status = 8 THEN 'YES'	ELSE 'NO' END IS_NULLABLE
+		    , scc.text AS "COLUMN_DEF"
+			, sc.colid as  "ORDINAL_POSITION"
+		    , scc2.text as "COMMENT"
+		   , sk.KEYCONST as "CONSTRAINTS"
+		from sysobjects so  INNER JOIN syscolumns sc ON	sc.id = so.id
+		inner join systypes st on st.usertype = sc.usertype
+		left outer join syscomments scc on scc.id = sc.cdefault
+		left outer join syscomments scc2 on scc2.id = sc.id
 		left outer join (
-			SELECT
-				 D.TABLE_NAME , D.COLUMN_NAME , CASE WHEN MAX(P.CONSTRAINT_TYPE) != MIN(P.CONSTRAINT_TYPE) THEN 'MUL'
-					WHEN MAX(P.CONSTRAINT_TYPE) = 'P' THEN 'PK'
-					WHEN MIN(P.CONSTRAINT_TYPE) = 'R' THEN 'FK'
-					WHEN MIN(P.CONSTRAINT_TYPE) = 'U' THEN 'UNI'
-				ELSE '' END as CONSTRAINTS
-		<choose>
-			<when test="baseSchemaFlag">
-				FROM USER_CONS_COLUMNS D JOIN USER_CONSTRAINTS P
-				ON D.TABLE_NAME = P.TABLE_NAME
-				AND D.CONSTRAINT_NAME = P.CONSTRAINT_NAME
-				AND  P.CONSTRAINT_TYPE IN ('P', 'R', 'U')
-				where 1=1
-			</when>
-			<otherwise>
-				FROM ALL_CONS_COLUMNS D JOIN ALL_CONSTRAINTS P ON D.owner = P.owner
-				and D.TABLE_NAME = P.TABLE_NAME
-				AND D.CONSTRAINT_NAME = P.CONSTRAINT_NAME
-				AND  P.CONSTRAINT_TYPE IN ('P', 'R', 'U')
-				where D.owner =  #{schema}
-			</otherwise>
-		</choose>
-			<if test="custom != null and custom.tableInfoList != null">
-				and
-				<foreach item="item" index="index" collection="custom.tableInfoList" open="(" close=")" separator="or">
-					d.TABLE_NAME in (${item})
-				</foreach>
-			</if>
-				group by  D.TABLE_NAME , D.COLUMN_NAME
-		) f on f.TABLE_NAME = atc.TABLE_NAME
-		and	f.COLUMN_NAME = atc.COLUMN_NAME
-<choose>
-	<when test="baseSchemaFlag">
-		where 1=1
-	</when>
-	<otherwise>
-		where	atc.OWNER = #{schema}
-	</otherwise>
-</choose>
-		<if test="custom != null and custom.tableInfoList != null">
+			select tid , cname ,  (case WHEN min(KEYCONST) =1  THEN 'PK'
+				    when min(KEYCONST) =2 then 'UNIQUE'
+				    else ''
+				    end) as  KEYCONST
+			from
+			(
+				SELECT
+				    o.name as  "tname" , o.id as "tid", index_col(o.name, i.indid, c.colid, o.uid) as "cname",
+				    (case WHEN i.status > 2045  THEN 1
+				    when i.status =2 then 2
+				    else 9
+				    end) as  KEYCONST
+				FROM
+				    sysobjects o
+				    INNER JOIN sysindexes i on i.id = o.id
+				    INNER JOIN syscolumns c on c.id = o.id
+				WHERE o.type = 'U'
+				and o.uid = user_id (#{schema})
+				<![CDATA[
+				and i.indid > 0
+				and i.status & 2 = 2
+				and index_col(o.name, i.indid, c.colid, o.uid) <> null
+				]]>
+			) a
+			group by tid , cname
+		) sk on (sk.tid = so.id and sc.name = sk.cname)
+		where  so.type = 'U'
+		and so.uid = user_id (#{schema})
+		<if test="custom != null and custom.objectNameList != null">
 			and
-			<foreach item="item" index="index" collection="custom.tableInfoList" open="(" close=")" separator="or">
-				atc.TABLE_NAME in (${item})
+			<foreach item="item" index="index" collection="custom.objectNameList" open="(" close=")" separator="or">
+				so.name in (${item})
 			</foreach>
 		</if>
-		order by ATC.TABLE_NAME, ATC.COLUMN_ID
+		order by so.name , sc.colid
 	</select>
 
 	<!-- ================= table end ================= -->
@@ -118,87 +119,78 @@
 
 	<!-- view 목록 보기 -->
 	<select id="viewList" parameterType="databaseParamInfo" resultType="tableInfo">
-		SELECT
-		    ao.OBJECT_NAME  AS "name"
-		    , nvl(atc.COMMENTS,'')  AS "remarks"
-
-<choose>
-	<when test="baseSchemaFlag">
-		FROM USER_OBJECTS ao 	LEFT  JOIN USER_TAB_COMMENTS atc
-		ON ao.OBJECT_NAME = atc.TABLE_NAME
-		where 1=1
-	</when>
-	<otherwise>
-		FROM ALL_OBJECTS ao 	LEFT  JOIN ALL_TAB_COMMENTS atc
-		ON ao.OBJECT_NAME = atc.TABLE_NAME
-		and	ao.OWNER =atc.OWNER
-		where	ao.OWNER = #{schema}
-	</otherwise>
-</choose>
-		and OBJECT_TYPE='VIEW'
-		ORDER  BY ao.OBJECT_NAME
+		select
+		        su.name as "SCHEMA"
+		        ,so.name as "NAME"
+		        ,text as "REMARKS"
+		        ,so.type as "TABLE_TYPE"
+		from sysusers su inner join  sysobjects so on su.uid = so.uid
+		left outer join syscomments sc on so.id = sc.id
+		where  so.type = 'V'
+		and	su.name= #{schema}
+		<if test="custom != null and custom.objectNameList != null">
+			and
+			<foreach item="item" index="index" collection="custom.objectNameList" open="(" close=")" separator="or">
+				so.name in (${item})
+			</foreach>
+		</if>
+		order  by su.name, so.name
 	</select>
 
 	<!-- view and column info -->
 	<select id="viewMetadata" parameterType="databaseParamInfo" resultType="paramMap">
-		select TBL.* ,  col.*
-		from
-		(
-			SELECT
-			    ao.OBJECT_NAME  AS "TABLE_NAME"
-			    , nvl(ATC.COMMENTS,'')  AS "REMARKS"
-
-	<choose>
-		<when test="baseSchemaFlag">
-			FROM USER_OBJECTS ao 	LEFT  JOIN USER_TAB_COMMENTS atc
-			ON ao.OBJECT_NAME = atc.TABLE_NAME
-			where 1 =1
-		</when>
-		<otherwise>
-			FROM ALL_OBJECTS ao 	LEFT  JOIN ALL_TAB_COMMENTS atc
-			ON ao.OBJECT_NAME = atc.TABLE_NAME
-			and	ao.OWNER =atc.OWNER
-			where	ao.OWNER = #{schema}
-		</otherwise>
-	</choose>
-			and OBJECT_TYPE='VIEW'
-			<if test="custom != null and custom.tableInfoList != null">
-				and
-				<foreach item="item" index="index" collection="custom.tableInfoList" open="(" close=")" separator="or">
-					ao.OBJECT_NAME in (${item})
-				</foreach>
-			</if>
-			ORDER  BY ao.OBJECT_NAME
-		) tbl ,
-		(
-			select
-				atc.COLUMN_ID
-				,ATC.TABLE_NAME
-				,atc.COLUMN_NAME
-				, atc.DATA_TYPE
-				, atc.CHAR_LENGTH as DECIMAL_DIGITS
-				, atc.DATA_LENGTH as COLUMN_SIZE
-				, atc.NULLABLE  as IS_NULLABLE
-				, atc.DATA_DEFAULT as COLUMN_DEF
-				, nvl(ACC.COMMENTS,'')  AS "COMMENT"
-	<choose>
-		<when test="baseSchemaFlag">
-			from USER_TAB_COLUMNS atc 	left  join USER_COL_COMMENTS acc
-			on atc.TABLE_NAME = acc.TABLE_NAME
-			and	atc.COLUMN_NAME = acc.COLUMN_NAME
-			where	1=1
-		</when>
-		<otherwise>
-			from ALL_TAB_COLUMNS atc 	left  join ALL_COL_COMMENTS acc
-			on atc.TABLE_NAME = acc.TABLE_NAME
-			and	atc.COLUMN_NAME = acc.COLUMN_NAME
-			and	atc.OWNER = acc.OWNER
-			where	atc.OWNER = #{schema}
-		</otherwise>
-	</choose>
-			order  by atc.TABLE_NAME , atc.COLUMN_ID
-		)col
-		where tbl.TABLE_NAME = col.TABLE_NAME
+		select
+		     so.name as "TABLE_NAME"
+		    , sc.name as "COLUMN_NAME"
+		    , st.name as "DATA_TYPE"
+		    , sc.length as "CHAR_LENGTH"
+			, sc.length as "COLUMN_SIZE"
+		    , sc.scale as "DECIMAL_DIGITS"
+			, CASE WHEN sc.status = 8 THEN 'YES'	ELSE 'NO' END IS_NULLABLE
+		    , scc.text AS "COLUMN_DEF"
+			, sc.colid as  "ORDINAL_POSITION"
+		    , scc2.text as "COMMENT"
+		   , sk.KEYCONST as "CONSTRAINTS"
+		from sysobjects so  INNER JOIN syscolumns sc ON	sc.id = so.id
+		inner join systypes st on st.usertype = sc.usertype
+		left outer join syscomments scc on scc.id = sc.cdefault
+		left outer join syscomments scc2 on scc2.id = sc.id
+		left outer join (
+			select tid , cname ,  (case WHEN min(KEYCONST) =1  THEN 'PK'
+				    when min(KEYCONST) =2 then 'UNIQUE'
+				    else ''
+				    end) as  KEYCONST
+			from
+			(
+				SELECT
+				    o.name as  "tname" , o.id as "tid", index_col(o.name, i.indid, c.colid, o.uid) as "cname",
+				    (case WHEN i.status > 2045  THEN 1
+				    when i.status =2 then 2
+				    else 9
+				    end) as  KEYCONST
+				FROM
+				    sysobjects o
+				    INNER JOIN sysindexes i on i.id = o.id
+				    INNER JOIN syscolumns c on c.id = o.id
+				WHERE o.type = 'U'
+				and o.uid = user_id (#{schema})
+				<![CDATA[
+				and i.indid > 0
+				and i.status & 2 = 2
+				and index_col(o.name, i.indid, c.colid, o.uid) <> null
+				]]>
+			) a
+			group by tid , cname
+		) sk on (sk.tid = so.id and sc.name = sk.cname)
+		where so.type = 'V'
+		and so.uid = user_id (#{schema})
+		<if test="custom != null and custom.objectNameList != null">
+			and
+			<foreach item="item" index="index" collection="custom.objectNameList" open="(" close=")" separator="or">
+				so.name in (${item})
+			</foreach>
+		</if>
+		order by so.name , sc.colid
 	</select>
 
 	<!-- ================= view end ================= -->
