@@ -37,9 +37,8 @@ public class SybaseDBMeta extends DBMetaImpl{
 	public SybaseDBMeta(MetaControlBean dbInstanceFactory){
 		super(dbInstanceFactory
 				, new ServiceObject(ObjectType.FUNCTION, false, ObjectTypeTabInfo.MetadataTab.INFO ,ObjectTypeTabInfo.MetadataTab.DDL)
-				, new ServiceObject(ObjectType.PROCEDURE, false, ObjectTypeTabInfo.MetadataTab.INFO ,ObjectTypeTabInfo.MetadataTab.DDL)
+				, new ServiceObject(ObjectType.PROCEDURE, false, ObjectTypeTabInfo.MetadataTab.COLUMN ,ObjectTypeTabInfo.MetadataTab.DDL)
 				, new ServiceObject(ObjectType.INDEX, false, ObjectTypeTabInfo.MetadataTab.COLUMN ,ObjectTypeTabInfo.MetadataTab.DDL)
-				, new ServiceObject(ObjectType.SEQUENCE, false,ObjectTypeTabInfo.MetadataTab.INFO ,ObjectTypeTabInfo.MetadataTab.DDL)
 				, new ServiceObject(ObjectType.TRIGGER,false,ObjectTypeTabInfo.MetadataTab.INFO ,ObjectTypeTabInfo.MetadataTab.DDL)
 		);
 	}
@@ -114,5 +113,78 @@ public class SybaseDBMeta extends DBMetaImpl{
 		sqlSession.select(queryId ,dataParamInfo,tableInfoHandler);
 
 		return tableInfoHandler.getTableInfoList();
+	}
+
+	@Override
+	public List<ObjectInfo> getProcedures(DatabaseParamInfo dataParamInfo) throws Exception {
+		return SQLManager.getInstance().sqlSessionTemplate(dataParamInfo.getVconnid()).selectList("procedureList" ,dataParamInfo);
+	}
+
+	@Override
+	public List<ObjectInfo> getProcedureMetadata(DatabaseParamInfo dataParamInfo, String... prodecureName) throws Exception {
+
+		return SQLManager.getInstance().sqlSessionTemplate(dataParamInfo.getVconnid()).selectList("objectMetadataList" ,dataParamInfo);
+	}
+
+
+	@Override
+	public List<ObjectInfo> getFunctions(DatabaseParamInfo dataParamInfo) throws Exception {
+		return SQLManager.getInstance().sqlSessionTemplate(dataParamInfo.getVconnid()).selectList("functionList" ,dataParamInfo);
+	}
+	@Override
+	public List<ObjectInfo> getFunctionMetadata(DatabaseParamInfo dataParamInfo, String... objNames) throws Exception {
+		dataParamInfo.addCustom("objectNameList", objNames);
+		return SQLManager.getInstance().sqlSessionTemplate(dataParamInfo.getVconnid()).selectList("objectMetadataList" ,dataParamInfo);
+	}
+
+
+	@Override
+	public List getIndexs(DatabaseParamInfo dataParamInfo) throws Exception {
+		return SQLManager.getInstance().sqlSessionTemplate(dataParamInfo.getVconnid()).selectList("indexList" ,dataParamInfo);
+	}
+	@Override
+	public List<IndexInfo> getIndexMetadata(DatabaseParamInfo dataParamInfo, String... indexName) throws Exception {
+
+		IndexInfoHandler handler = new IndexInfoHandler(dbInstanceFactory.getDataTypeImpl());
+
+		if(indexName!=null && indexName.length > 0){
+			StringBuilder sb =new StringBuilder();
+
+			List<String> indexNameList = new ArrayList<String>();
+
+			boolean  addFlag = false;
+			for (int i = 0; i < indexName.length; i++) {
+				sb.append(addFlag ? ",":"" ).append("'").append(indexName[i]).append("'");
+
+				addFlag = true;
+				if(i!=0 && (i+1)%1000==0){
+					indexNameList.add(sb.toString());
+					sb =new StringBuilder();
+					addFlag = false;
+				}
+			}
+
+			if(sb.length() > 0){
+				indexNameList.add(sb.toString());
+			}
+
+			dataParamInfo.addCustom("objectNameList", indexNameList);
+		}
+
+		SQLManager.getInstance().sqlSessionTemplate(dataParamInfo.getVconnid()).select("indexMetadata" ,dataParamInfo , handler);
+
+		return handler.getIndexInfoList();
+	}
+
+
+
+	@Override
+	public List getTriggers(DatabaseParamInfo dataParamInfo){
+		return SQLManager.getInstance().sqlSessionTemplate(dataParamInfo.getVconnid()).selectList("triggerList" ,dataParamInfo);
+	}
+
+	@Override
+	public List getTriggerMetadata(DatabaseParamInfo dataParamInfo, String... triggerArr) throws Exception {
+		return SQLManager.getInstance().sqlSessionTemplate(dataParamInfo.getVconnid()).selectList("triggerMetadata" ,dataParamInfo);
 	}
 }
