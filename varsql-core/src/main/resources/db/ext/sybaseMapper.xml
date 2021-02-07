@@ -154,7 +154,7 @@
 		from sysobjects so  INNER JOIN syscolumns sc ON	sc.id = so.id
 		inner join systypes st on st.usertype = sc.usertype
 		left outer join syscomments scc on scc.id = sc.cdefault
-		left outer join syscomments scc2 on scc2.id = sc.id
+		left outer join syscomments scc2 on (scc2.id = sc.id and scc2.texttype = 1)
 		left outer join (
 			select tid , cname ,  (case WHEN min(KEYCONST) =1  THEN 'PK'
 				    when min(KEYCONST) =2 then 'UNIQUE'
