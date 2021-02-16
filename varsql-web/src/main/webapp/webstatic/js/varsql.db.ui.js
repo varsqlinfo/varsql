@@ -1181,6 +1181,11 @@ _ui.dbSchemaObject ={
 			}
 		})
 
+		// db default schema click
+		$(schemaObjEleId+' .default_db_view_btn').on('click', function (){
+			$(schemaObjEleId+' .db-schema-item.db-schema-default').trigger('click');
+		})
+
 		// 스키마 클릭.
 		$(schemaObjEleId+' .db-schema-item').on('click', function (){
 
