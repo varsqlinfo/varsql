@@ -1018,8 +1018,12 @@ _ui.layout = {
 			}
 		}
 
+		var windowResizeTimer;
 		$(window).resize(function() {
-			varsqlLayout.updateSize();
+			clearTimeout(windowResizeTimer);
+			windowResizeTimer = setTimeout(function() {
+				varsqlLayout.updateSize();
+			}, 20);
 		})
 
 		var layoutSaveTimer;
