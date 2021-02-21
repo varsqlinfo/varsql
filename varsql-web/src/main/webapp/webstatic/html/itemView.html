@@ -18,8 +18,7 @@
 <link rel="stylesheet" type="text/css"  href="/vsql/webstatic/css/plugins/layout/goldenlayout-light-theme.css"></link>
 
 <link rel="stylesheet" type="text/css"  href="/vsql/webstatic/css/pub.all.min.css"></link>
-<link rel="stylesheet" type="text/css"  href="/vsql/webstatic/css/varsql.common.min.css"></link>
-<link rel="stylesheet" type="text/css"  href="/vsql/webstatic/css/varsql.db.main.min.css"></link>
+<link rel="stylesheet" type="text/css"  href="/vsql/webstatic/css/varsql.db.sub.min.css"></link>
 
 
 <script src="/vsql/webstatic/js/jquery-3.3.1.min.js"></script>
@@ -39,13 +38,13 @@
 
 </head>
 <body class="user-select-on">
-	<div id="epViewArea" class="main-wrap">
+	<div id="epViewArea" class="item-detail-page">
 		<template v-if="viewMode===false">
 			<table class="wh100">
 				<tr>
 					<td class="text-center" style="text-align: center; font-size: 3em;">
-						정상적인 접근이 아닙니다.</br>
-						다시 시도 해주세요.
+						다시 시도 해주세요.</br>
+						정상적인 접근이 아닙니다.
 					</td>
 				</tr>
 			</table>
@@ -102,142 +101,6 @@
 </body>
 </html>
 
-
-<style>
-html , body{
-	overflow: hidden;
-}
-.main-wrap{
-	top: 0px;
-	right: 0px;
-	left: 0px;
-	bottom: 0px;
-	width: 100%;
-	margin: 0px;
-	height: 100%;
-	padding: 10px 10px;
-	position: absolute;
-}
-.main-wrap *{
-	border-spacing: 0;
-    border-collapse: separate;
-    -webkit-box-sizing: border-box !important;
-    box-sizing: border-box !important;
-}
-
-.header-area{
-	height: 50px;
-	width: 100%;
-	position: relative;
-}
-
-.header-area h3{
-	margin: 0px;
-	padding: 10px;
-}
-
-.view-btn {
-	float: right;
-    position: absolute;
-    right: 0px;
-    top: 21px;
-}
-
-.view-btn ul{
-	padding: 0px;
-	margin: 0px;
-}
-
-.view-btn ul li{
-	list-style: none;
-    float: left;
-    padding: 6px;
-}
-
-.view-btn ul li > a{
-	display: inline-block;
-    width: 20px;
-    height: 20px;
-}
-
-.layout-icon{
-	width: 20px;
-    height: 20px;
-    display: inline-block;
-}
-.layout-icon.top{
-	background: url(/vsql/webstatic/imgs/layout_icon_top_bottom3-7.png);
-	background-size: 20px 20px;
-}
-
-.layout-icon.left{
-	background: url(/vsql/webstatic/imgs/layout_column_left_right3-7.png);
-	background-size: 20px 20px;
-}
-
-.layout-icon.right{
-	background: url(/vsql/webstatic/imgs/layout_column_right_left7-3.png);
-	background-size: 20px 20px;
-}
-
-.main-content{
-	width: 100%;
-	height: calc(100% - 50px);
-}
-
-.item-detail-area{
-	width:100%;
-	table-layout:fixed;
-}
-
-.item-col-label{
-	width: 150px;
-	vertical-align: top;
-	border: 1px solid #ddd;
-	padding : 5px 5px;
-	font-weight: bold;
-
-}
-
-.item-col-content{
-	width : calc(100% - 150px);
-	border: 1px solid #ddd;
-}
-
-.content-view{
-	width:100%;
-	padding: 3px 5px;
-	overflow:auto;
-	word-break:break-all;
-	margin: 0px 0px;
-	min-height: 25px;
-	height: 25px;
-	border: 0px solid;
-	background: transparent;
-	white-space: pre-wrap;
-	resize: vertical;
-}
-
-.content-view.huge2{
-	height: 50px;
-	overflow:auto;
-}
-.content-view.huge3{
-	height: 80px;
-	overflow:auto;
-}
-.content-view.huge4{
-	height: 110px;
-	overflow:auto;
-}
-
-.content-view.huge{
-	height: 150px;
-	overflow:auto;
-}
-
-
-</style>
 <script>
 
 (function() {
@@ -258,7 +121,9 @@ var viewObj = VarsqlAPP.vueServiceBean( {
 	,methods:{
 		setViewMode : function (mode){
 			this.viewMode = mode;
-			setLayout('top', false);
+			if(mode != false){
+				setLayout('top', false);
+			}
 		}
 		,setLayoutMode : function (mode){
 			setLayout(mode, true)
@@ -390,7 +255,7 @@ function setLayout(mode, changeFlag){
 			showCloseIcon: false
 		},
 		dimensions: {
-			borderWidth: 5,
+			borderWidth: 10,
 			minItemHeight: 10,
 			minItemWidth: 10,
 			headerHeight: 20,
