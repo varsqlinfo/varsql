@@ -1,5 +1,5 @@
 /**
-handlebars custom function 
+handlebars custom function
  */
 
 if (typeof window != "undefined") {
@@ -20,9 +20,9 @@ function isPk(constraintVal){
 	if(constraintVal =='PK' || constraintVal.indexOf('PRIMARY') > -1 ){
 		return true;
 	}
-	return false; 
-}	
-	
+	return false;
+}
+
 Handlebars.registerHelper("camelCase", function(text, options) {
     return VARSQL.util.convertCamel(text);
 });
@@ -48,7 +48,16 @@ Handlebars.registerHelper("addChar", function(idx, firstStr, otherStr, options) 
 	return idx < 1 ? firstStr : otherStr;
 });
 
-Handlebars.registerHelper("addPreSuffix", function(prefix, suffix , text) {
+/**
+ * {{ addPreSuffix '#{' '}' name}}	return #{name}
+ * {{ addPreSuffix '#{' '}' name true}} -> name null or '' return ''
+ */
+Handlebars.registerHelper("addPreSuffix", function(prefix, suffix, text, blankChkFlag) {
+	if(blankChkFlag===true){
+		if(VARSQL.isBlank(text)){
+			return '';
+		}
+	}
 	return prefix + text + suffix;
 });
 
@@ -109,25 +118,25 @@ Handlebars.registerHelper('xif', function (v1,o1,v2,mainOperator,v3,o2,v4,option
 
 VARSQLTemplate.parse = function (template, errorHandler){
 	try{
-		return Handlebars.parse(template); 
+		return Handlebars.parse(template);
     }catch(e){
     	if(errorHandler){
     		errorHandler(e);
     	}
-    	return false; 
+    	return false;
     }
 }
 
 VARSQLTemplate.compile = function (template ,errorHandler){
 	try{
-		return Handlebars.compile(template); 
+		return Handlebars.compile(template);
     }catch(e){
     	if(errorHandler){
     		errorHandler(e);
     	}
-    	return false; 
+    	return false;
     }
-	
+
 }
 
 VARSQLTemplate.render ={
@@ -164,7 +173,7 @@ VARSQLTemplate.render ={
 	/**
 	 * @method generateSource
 	 * @description template object render
-		templateInfo =   
+		templateInfo =
 		main: "insert into {{table.name}} ({{columnName}} )↵values( {{columnValue}} );"
 		,name: "insert"
 		,propItems: [
@@ -174,25 +183,25 @@ VARSQLTemplate.render ={
 		]
 	 */
 	,generateSource : function (templateInfo, item, breakFlag){
-		
+
 		var reVal = {isError : false, value :'' , errorInfo :{}};
         try{
         	var template = VARSQLTemplate.compile(templateInfo.main);
-       
+
 	        var propItems = templateInfo.propItems;
-	        
+
 	        var allParam = VARSQL.util.objectMerge({},item);
-	        
+
 	        for(var i=0; i< propItems.length; i++){
 	            var propItem = propItems[i];
 	            try{
 	            	var propTemplate = Handlebars.compile(propItem.code);
-	            	allParam[propItem.key] =VARSQL.str.trim(propTemplate(allParam)); 
+	            	allParam[propItem.key] =VARSQL.str.trim(propTemplate(allParam));
 	            }catch(e){
 	            	if(breakFlag === false){
 	            		allParam[propItem.key] = e.message;
 	            	}else{
-		            	reVal.isError = true; 
+		            	reVal.isError = true;
 		            	reVal.errorInfo ={
 		            		mode : 'prop'
 		            		,msg : e.message
@@ -205,13 +214,13 @@ VARSQLTemplate.render ={
 	        reVal.value = VARSQL.str.trim(template(allParam));
 	        return reVal;
         }catch(e){
-        	reVal.isError = true; 
+        	reVal.isError = true;
         	reVal.errorInfo ={
         		mode : 'main'
     			,msg : e.message
         		,err : e
         	};
-        	return reVal; 
+        	return reVal;
         }
 	}
 }

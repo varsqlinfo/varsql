@@ -188,7 +188,7 @@ _$base.isEmpty = isEmpty;
  * blank  check undefined  ||  null || ''
  */
 function isBlank(obj){
-	return  isEmpty( obj ) || (isString(obj)  && _$base.str.trim(obj) == '')  ;
+	return isEmpty( obj ) || (isString(obj) && _$base.str.trim(obj) == '')  ;
 };
 _$base.isBlank = isBlank;
 
