@@ -2830,12 +2830,13 @@ _ui.addODbServiceObjectMetadata('sequence', {
  */
 _ui.SQL = {
 	currentSqlEditorInfo : null
+	,sqlEditorBuffer : {}
+	,sqlMainEditor:{}
 	,sqlFileTabObj : null	// sql file tab list
 	,sqlFileNameDialogEle : null // sql file name dialog
 	,allTabSqlEditorObj : {}	 // sql editor  object
-	,sqlEditorSelector : '#sql_editor_area'
+	,sqlEditorSelector : '#varsql_main_editor'
 	,sqlParameterSelector : '#sql_parameter_area'
-	,sqlEditorEle : null
 	,noteDialog : null
 	,findTextDialog : null
 	,currentSqlData :''
@@ -2927,24 +2928,20 @@ _ui.SQL = {
 	,redo :function (){
 		this.getSqlEditorObj().redo();
 	}
-
 	// editor tab & editor element 삭제.
 	,deleteEditorInfo : function (item){
 		this.sqlFileTabObj.removeItem(item);
-
-		if(this.allTabSqlEditorObj[item.sqlId]){
-			if(this.allTabSqlEditorObj[item.sqlId].editor){
-				this.allTabSqlEditorObj[item.sqlId].editor.toTextArea();
-			}
-
-			$('.sql-editor-item[data-editor-id="'+item.sqlId+'"]').remove();
-			$('.sql-parameter-area[data-parameter-id="'+item.sqlId+'"]').remove();
-
-			delete this.allTabSqlEditorObj[item.sqlId];
+		var sqlId = item.sqlId
+		if(this.allTabSqlEditorObj[sqlId]){
+			$('.sql-parameter-area[data-parameter-id="'+sqlId+'"]').remove();
+			delete this.allTabSqlEditorObj[sqlId];
+			delete this.sqlEditorBuffer[sqlId];
 		}
 		_ui.sqlDataArea.removeDataGridEle(item);
 		if(this.sqlFileTabObj.getItemLength() < 1){
 			this.currentSqlEditorInfo= null;
+
+			$('[data-editor-id="empty"]').addClass('active'); // 빈파일 화면 오픈.
 			this.setSqlEditorBtnDisable();
 		}
 	}
@@ -3027,7 +3024,61 @@ _ui.SQL = {
 	,_initEditor : function (){
 		var _self = this;
 
-		_self.sqlEditorEle = $(_self.sqlEditorSelector);
+		var editor= CodeMirror(document.getElementById('varsql_main_editor'), {
+			mode: _ui.base.mimetype,
+			indentWithTabs: true,
+			smartIndent: true,
+			autoCloseBrackets: true,
+			indentUnit : 4,
+			lineNumbers: true,
+			height:'auto',
+			lineWrapping: false,
+			matchBrackets : true,
+			autofocus: true,
+			extraKeys: {
+				"Ctrl-Space": "autocomplete"
+				,"Ctrl-F": function (){
+					// 검색 재정의
+				}
+				,"Shift-Ctrl-F" : function (){
+					// 검색 재정의
+				}
+				,"Shift-Ctrl-R" : function (){
+					// 검색 재정의
+				}
+				,"F11": function(cm) {
+					_self.sqlData();
+		        }
+			},
+			hintOptions: {tables:{}}
+		});
+
+		// 자동 저장 처리.
+		var changeTimer;
+		function autoSave(editerInfo){
+			changeTimer = setTimeout(function() {
+				editerInfo.item._isChange = false;
+				_self.saveSqlFile();
+			},_g_options.autoSave.delay );
+		}
+
+		editor.on("change", function (cm , changeObj){
+
+			var currentEditorInfo = _self.currentSqlEditorInfo;
+
+			if(currentEditorInfo.item._isChange ===false){
+				currentEditorInfo.item._isChange = true;
+				var activeItem = _self.sqlFileTabObj.getActive();
+				_self.sqlFileTabObj.updateTitle(activeItem.item.sqlId ,'*' + activeItem.item.sqlTitle);
+			}
+
+			if(_g_options.autoSave.enabled !== false){
+				clearTimeout(changeTimer);
+				autoSave(currentEditorInfo);
+			}
+		})
+
+		_self.sqlMainEditor = editor;
 	}
 	,resize : function (dimension){
 		if(dimension){
@@ -3085,7 +3136,7 @@ _ui.SQL = {
 		}
 
 		// editor context menu
-		$.pubContextMenu(_self.sqlEditorSelector +' .sql-editor-item:not([data-editor-id="empty"])', {
+		$.pubContextMenu(_self.sqlEditorSelector, {
 			items:[
 				{key : "run" , "name": "실행" , hotkey :'Ctrl+Enter'}
 				,{divider:true}
@@ -3167,7 +3218,7 @@ _ui.SQL = {
 	    	}
 		});
 
-		_self.sqlEditorEle.on('keydown',function (e) {
+		$(_self.sqlEditorSelector).on('keydown',function (e) {
 			var evt =window.event || e;
 
 			if(evt.ctrlKey){
@@ -3577,8 +3628,6 @@ _ui.SQL = {
 
 				var addTextFormat = addColumnPrefix(chkQuery);
 				//addText = addColumnPrefix(chkQuery)+addText+' ';
-
-
 				addText = (addTextFormat=='{key}' ? '' : ' ')+ VARSQL.messageFormat(addTextFormat ,{key:addText,val:''});
 			}
 		}
@@ -3936,24 +3985,31 @@ _ui.SQL = {
 		var sqlId = sItem.sqlId;
 
 		sItem = (_self.allTabSqlEditorObj[sqlId] ? _self.allTabSqlEditorObj[sqlId].item : sItem);
-		var editorEle = $('.sql-editor-item[data-editor-id="'+sqlId+'"]');
 
-		if(editorEle.length  < 1){
-			$(_self.sqlEditorSelector).append('<div class="sql-editor-item" data-editor-id="'+sqlId+'"><textarea id="ta_'+sqlId+'" name="ta_'+sqlId+'" class="sql-editor-text"></textarea></div>');
-			editorEle = $('.sql-editor-item[data-editor-id="'+sqlId+'"]');
+		if(VARSQL.isBlank(_self.sqlEditorBuffer[sqlId])){
+			_self.sqlEditorBuffer[sqlId] = CodeMirror.Doc(sItem.sqlCont, _ui.base.mimetype);
 
 			$(_self.sqlParameterSelector).append('<div class="sql-parameter-area" data-parameter-id="'+sqlId+'"></div>');
 			_ui.sqlDataArea.addDataGridEle(sItem);
+		}else{
+			if(this.currentSqlEditorInfo.sqlId ==sqlId){
+				return ;
+			}
 		}
 
-		if(editorEle.hasClass('active')){
-			return ;
+		var buf = _self.sqlEditorBuffer[sqlId];
+
+		if (buf.getEditor()) buf = buf.linkedDoc({sharedHist: true});
+		var old = _self.sqlMainEditor.swapDoc(buf);
+		var linked = old.iterLinkedDocs(function(doc) {linked = doc;});
+		if (linked) {
+		    // Make sure the document in buffers is the one the other view is looking at
+		    for (var name in buffers) if (buffers[name] == old) buffers[name] = linked;
+		    old.unlinkDoc(linked);
 		}
+		_self.sqlMainEditor.focus();
 
 		$('#sqlFileId').val(sqlId);
-		// editor active
-		$('.sql-editor-item.active').removeClass('active');
-		editorEle.addClass('active');
 
 		// parameter active
 		$('.sql-parameter-area.active').removeClass('active');
@@ -3986,14 +4042,14 @@ _ui.SQL = {
 		_self.sqlFileTabObj.setActive(sItem);
 		_ui.sqlDataArea.setGridSelector(sItem);
 
-		if(editorEle.attr('data-load-yn')=='Y'){
+		if(buf.VARSQL_DATA_LOAD_FLAG===true){
 			_self.setSelectSqlEditorInfo(sItem);
 			return ;
 		}
 
-		editorEle.attr('data-load-yn','Y');
+		if($('[data-editor-id="empty"]').hasClass('active')) $('[data-editor-id="empty"]').removeClass('active');
 
-		$('#ta_'+sqlId).val(sItem.sqlCont);
+		buf.VARSQL_DATA_LOAD_FLAG = true;
 
 		// tab item setting
 		try{
@@ -4002,67 +4058,7 @@ _ui.SQL = {
 			_self.addParamTemplate('init_data',{'':''});
 		}
 
-		var tableHint = {};
-
-		var editor= CodeMirror.fromTextArea(document.getElementById('ta_'+sqlId), {
-			mode: _ui.base.mimetype,
-			indentWithTabs: true,
-			smartIndent: true,
-			autoCloseBrackets: true,
-			indentUnit : 4,
-			lineNumbers: true,
-			height:'auto',
-			lineWrapping: false,
-			matchBrackets : true,
-			autofocus: true,
-			extraKeys: {
-				"Ctrl-Space": "autocomplete"
-				,"Ctrl-F": function (){
-					// 검색 재정의
-				}
-				,"Shift-Ctrl-F" : function (){
-					// 검색 재정의
-				}
-				,"Shift-Ctrl-R" : function (){
-					// 검색 재정의
-				}
-				,"F11": function(cm) {
-					_self.sqlData();
-		        }
-			},
-			hintOptions: {tables:tableHint}
-		});
-
-		editor.VARSQL ={
-			sqlId : sqlId
-		};
-
-		// 자동 저장 처리.
-		var changeTimer;
-		function autoSave(editerInfo){
-			changeTimer = setTimeout(function() {
-				editerInfo.item._isChange = false;
-				_self.saveSqlFile();
-			},_g_options.autoSave.delay );
-		}
-
-		editor.on("change", function (cm , changeObj){
-
-			var currentEditorInfo = _self.currentSqlEditorInfo;
-
-			if(currentEditorInfo.item._isChange ===false){
-				currentEditorInfo.item._isChange = true;
-				var activeItem = _self.sqlFileTabObj.getActive();
-				_self.sqlFileTabObj.updateTitle(activeItem.item.sqlId ,'*' + activeItem.item.sqlTitle);
-			}
-
-			if(_g_options.autoSave.enabled !== false){
-				clearTimeout(changeTimer);
-				autoSave(currentEditorInfo);
-			}
-		})
-
-		_self.allTabSqlEditorObj[sqlId].editor = editor;
+		_self.allTabSqlEditorObj[sqlId].editor = buf.getEditor();
 		_self.setSelectSqlEditorInfo(sItem);
 	}
 	// set editor
