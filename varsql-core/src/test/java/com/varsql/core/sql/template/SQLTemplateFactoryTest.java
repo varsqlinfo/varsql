@@ -1,4 +1,4 @@
-package com.varsql.core.sql;
+package com.varsql.core.sql.template;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -10,8 +10,8 @@ import org.junit.jupiter.api.Test;
 import com.varsql.core.db.DBType;
 import com.varsql.core.db.servicemenu.ObjectType;
 import com.varsql.core.db.valueobject.ddl.DDLCreateOption;
-import com.varsql.core.sql.SQLTemplateFactory;
 import com.varsql.core.sql.SQL;
+import com.varsql.core.sql.template.SQLTemplateFactory;
 
 class SQLTemplateFactoryTest {
 

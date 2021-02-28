@@ -1293,6 +1293,8 @@ _ui.dbSchemaObject ={
 			}
 		}
 
+		_g_cache.removeSOMetaCache($contentId);
+
 		param.refresh = refresh;
 
 		VARSQL.req.ajax({
@@ -4540,21 +4542,28 @@ _ui.sqlDataArea =  {
 				resultMsg.push('<div class="'+resultClass+'"><span class="log-end-time">'+milli2str(item.endtime,_defaultOptions.dateFormat)+'</span>#resultMsg#</div>'.replace('#resultMsg#' , tmpMsg));
 			}
 		}else{
-			var errQuery = resultData.item.query;
 			msgViewFlag =true;
 			var errorMessage;
-			var msgItemResult = resultData.item.result;
-			if(resultCode ==10002){
-				_self._currnetQueryReusltData =msgItemResult;
-				errorMessage = msgItemResult.resultMessage;
-				// todo click 시 변경되게 수정할것.
-				$(_self.options.dataGridResultTabWrap+" [tab_gubun=result]").trigger('click');
-				_self.setGridData(_self._currnetQueryReusltData);
-				_self.viewResultColumnType();
-			}else{
-				errorMessage = resultData.message;
-			}
+			var errQuery = '';
+			var resItem = resultData.item || {};
+			var msgItemResult = resItem.result || {};
+			var errQuery = resItem.query;
 
+			if(resultCode ==80000 || resultCode ==80001){
+				errorMessage = resultData.message;
+			}else{
+
+				if(resultCode ==10002){
+					_self._currnetQueryReusltData =msgItemResult;
+					errorMessage = msgItemResult.resultMessage;
+					// todo click 시 변경되게 수정할것.
+					$(_self.options.dataGridResultTabWrap+" [tab_gubun=result]").trigger('click');
+					_self.setGridData(_self._currnetQueryReusltData);
+					_self.viewResultColumnType();
+				}else{
+					errorMessage = resultData.message;
+				}
+			}
 			var logValEle = $('<div><div class="error"><span class="log-end-time">'+milli2str(msgItemResult.endtime,_defaultOptions.dateFormat)+'</span>#resultMsg#</div></div>'.replace('#resultMsg#' , '<span class="error-message">'+errorMessage+'</span><br/>sql line : <span class="error-line">['+resultData.customs.errorLine+']</span> query: <span class="log-query"></span>'));
 			logValEle.find('.log-query').text(errQuery);
 

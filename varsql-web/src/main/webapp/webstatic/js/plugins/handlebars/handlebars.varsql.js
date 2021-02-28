@@ -115,6 +115,20 @@ Handlebars.registerHelper('xif', function (v1,o1,v2,mainOperator,v3,o2,v4,option
     return isTrue ? options.fn(this) : options.inverse(this);
 });
 
+//index ddl gen keyword
+Handlebars.registerHelper('ddlIndexKeyword', function (mode , item) {
+	if('unique' == mode){
+		return "UQ" == item["TYPE"] ? "unique" : "";
+	}
+
+	if('ascDesc' == mode){
+		return "ASC" == item["ASC_OR_DESC"] ? "" : "desc";
+	}
+
+	return '';
+});
+
+
 
 VARSQLTemplate.parse = function (template, errorHandler){
 	try{

@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.apache.commons.lang3.StringUtils;
 import org.apache.ibatis.session.SqlSession;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,9 +21,9 @@ import com.varsql.core.db.servicemenu.ObjectType;
 import com.varsql.core.db.valueobject.DatabaseParamInfo;
 import com.varsql.core.db.valueobject.ddl.DDLCreateOption;
 import com.varsql.core.db.valueobject.ddl.DDLInfo;
-import com.varsql.core.sql.SQLTemplateFactory;
 import com.varsql.core.sql.SQL;
 import com.varsql.core.sql.format.VarsqlFormatterUtil;
+import com.varsql.core.sql.template.SQLTemplateFactory;
 import com.vartech.common.app.beans.ParamMap;
 
 /**
@@ -93,8 +94,18 @@ public class SybaseDDLScript extends DDLScriptImpl {
 			Map pkMap;
 			for (int i = 0; i < srcPkList.size(); i++) {
 				pkMap = (HashMap) srcPkList.get(i);
-				ddlStr.append(BlankConstants.TAB).append(",CONSTRAINT ")
-				.append(pkMap.get("CONSTRAINT_NAME")).append(" ").append(pkMap.get("CONSTRAINDDEF"));
+				if (i == 0)
+					ddlStr.append(BlankConstants.TAB).append(",CONSTRAINT ")
+							.append(pkMap.get("CONSTRAINT_NAME"))
+							.append(" PRIMARY KEY ( ")
+							.append(pkMap.get("COLUMN_NAME"));
+				else {
+					ddlStr.append(", " + pkMap.get("COLUMN_NAME"));
+				}
+
+				if (i == srcPkList.size() - 1) {
+					ddlStr.append(")").append(BlankConstants.NEW_LINE);
+				}
 			}
 
 			ddlStr.append(");").append(BlankConstants.NEW_LINE_TWO);
@@ -123,6 +134,7 @@ public class SybaseDDLScript extends DDLScriptImpl {
 		SqlSession sqlSesseion = SQLManager.getInstance().sqlSessionTemplate(dataParamInfo.getVconnid());
 		List<DDLInfo> reval = new ArrayList<DDLInfo>();
 		DDLInfo ddlInfo;
+		boolean addFlag;
 
 		for (String name : objNmArr) {
 
@@ -133,16 +145,13 @@ public class SybaseDDLScript extends DDLScriptImpl {
 
 			dataParamInfo.setObjectName(name);
 
-			if(ddlOption.isAddDropClause()){
-				ddlStr.append("/* DROP ViEW " + dataParamInfo.getObjectName() + "; */").append(BlankConstants.NEW_LINE_TWO);
-			}
+			Map param = getDefaultTemplateParam(ddlOption, dataParamInfo, sqlSesseion.selectList("objectScriptSource", dataParamInfo));
 
-			ParamMap source = sqlSesseion.selectOne("viewScript", dataParamInfo);
+			ddlStr.append(SQLTemplateFactory.getInstance().sqlRender(dbType, SQL.CREATE.getTemplateId(ObjectType.VIEW), param));
 
-			ddlStr.append("CREATE OR REPLACE VIEW ").append(name).append(" AS ").append(BlankConstants.NEW_LINE_TWO);
-			ddlStr.append(source.getString("VIEW_SOURCE")).append(ddlOption.isAddLastSemicolon()?";":"");
+			ddlStr.append(ddlOption.isAddLastSemicolon()?";":"");
 
-			ddlInfo.setCreateScript(VarsqlFormatterUtil.ddlFormat(ddlStr.toString(),dbType));
+			ddlInfo.setCreateScript(ddlStr.toString());
 			reval.add(ddlInfo);
 		}
 
@@ -166,16 +175,12 @@ public class SybaseDDLScript extends DDLScriptImpl {
 
 			ddlStr = new StringBuilder();
 
-			if(ddlOption.isAddDropClause()){
-				ddlStr.append("/* DROP INDEX " + dataParamInfo.getObjectName() + "; */").append(BlankConstants.NEW_LINE_TWO);
-			}
+			Map param = getDefaultTemplateParam(ddlOption, dataParamInfo, sqlSesseion.selectList("indexScript", dataParamInfo));
 
-			Map indexInfo = sqlSesseion.selectOne("indexScript", dataParamInfo);
-			ddlStr.append(indexInfo.get(MetaColumnConstants.CREATE_SOURCE));
-
+			ddlStr.append(SQLTemplateFactory.getInstance().sqlRender(dbType, SQL.CREATE.getTemplateId(ObjectType.INDEX), param));
 			ddlStr.append(ddlOption.isAddLastSemicolon()?";":"");
 
-			ddlInfo.setCreateScript(VarsqlFormatterUtil.ddlFormat(ddlStr.toString(),dbType));
+			ddlInfo.setCreateScript(ddlStr.toString());
 			reval.add(ddlInfo);
 		}
 
@@ -200,17 +205,13 @@ public class SybaseDDLScript extends DDLScriptImpl {
 
 			dataParamInfo.setObjectName(name);
 
-			if(ddlOption.isAddDropClause()){
-				ddlStr.append("/* DROP FUNCTION " + dataParamInfo.getObjectName() + "; */").append(BlankConstants.NEW_LINE_TWO);
-			}
+			Map param = getDefaultTemplateParam(ddlOption, dataParamInfo, sqlSesseion.selectList("objectScriptSource", dataParamInfo));
 
-			Map scriptInfo = sqlSesseion.selectOne("functionScript", dataParamInfo);
-
-			ddlStr.append(scriptInfo.get(MetaColumnConstants.CREATE_SOURCE));
+			ddlStr.append(SQLTemplateFactory.getInstance().sqlRender(dbType, SQL.CREATE.getTemplateId(ObjectType.FUNCTION), param));
 
 			ddlStr.append(ddlOption.isAddLastSemicolon()?";":"");
 
-			ddlInfo.setCreateScript(VarsqlFormatterUtil.ddlFormat(ddlStr.toString(),dbType));
+			ddlInfo.setCreateScript(ddlStr.toString());
 			reval.add(ddlInfo);
 		}
 
@@ -235,17 +236,13 @@ public class SybaseDDLScript extends DDLScriptImpl {
 
 			dataParamInfo.setObjectName(name);
 
-			if(ddlOption.isAddDropClause()){
-				ddlStr.append("/* DROP PROCEDURE " + dataParamInfo.getObjectName() + "; */").append(BlankConstants.NEW_LINE_TWO);
-			}
+			Map param = getDefaultTemplateParam(ddlOption, dataParamInfo, sqlSesseion.selectList("objectScriptSource", dataParamInfo));
 
-			Map scriptInfo = sqlSesseion.selectOne("procedureScript", dataParamInfo);
-
-			ddlStr.append(scriptInfo.get(MetaColumnConstants.CREATE_SOURCE));
+			ddlStr.append(SQLTemplateFactory.getInstance().sqlRender(dbType, SQL.CREATE.getTemplateId(ObjectType.PROCEDURE), param));
 
 			ddlStr.append(ddlOption.isAddLastSemicolon()?";":"");
 
-			ddlInfo.setCreateScript(VarsqlFormatterUtil.ddlFormat(ddlStr.toString(),dbType));
+			ddlInfo.setCreateScript(ddlStr.toString());
 			reval.add(ddlInfo);
 		}
 
@@ -282,16 +279,13 @@ public class SybaseDDLScript extends DDLScriptImpl {
 			ddlStr = new StringBuilder();
 			dataParamInfo.setObjectName(name);
 
-			if(ddlOption.isAddDropClause()){
-				ddlStr.append("/* DROP Trigger " + dataParamInfo.getObjectName() + "; */").append(BlankConstants.NEW_LINE_TWO);
-			}
+			Map param = getDefaultTemplateParam(ddlOption, dataParamInfo, sqlSesseion.selectList("objectScriptSource", dataParamInfo));
 
-			Map scriptInfo = sqlSesseion.selectOne("triggerScript", dataParamInfo);
+			ddlStr.append(SQLTemplateFactory.getInstance().sqlRender(dbType, SQL.CREATE.getTemplateId(ObjectType.PROCEDURE), param));
 
-			ddlStr.append(scriptInfo.get(MetaColumnConstants.CREATE_SOURCE));
 			ddlStr.append(ddlOption.isAddLastSemicolon()?";":"");
 
-			ddlInfo.setCreateScript(VarsqlFormatterUtil.ddlFormat(ddlStr.toString(),dbType));
+			ddlInfo.setCreateScript(ddlStr.toString());
 			reval.add(ddlInfo);
 		}
 
@@ -335,7 +329,7 @@ public class SybaseDDLScript extends DDLScriptImpl {
 			ddlStr.append(SQLTemplateFactory.getInstance().sqlRender(dbType, SQL.CREATE.getTemplateId(ObjectType.SEQUENCE), param));
 
 			ddlStr.append(ddlOption.isAddLastSemicolon()?";":"");
-			ddlInfo.setCreateScript(VarsqlFormatterUtil.ddlFormat(ddlStr.toString(),dbType));
+			ddlInfo.setCreateScript(ddlStr.toString());
 			reval.add(ddlInfo);
 		}
 

@@ -1,4 +1,4 @@
-package com.varsql.core.sql;
+package com.varsql.core.sql.template;
 
 import java.io.IOException;
 import java.util.HashMap;
@@ -48,6 +48,10 @@ public class SQLTemplateFactory {
 	private SQLTemplateFactory(){
 		handlebars = new Handlebars();
 		handlebars.registerHelper("equals", euqalsHelper());
+
+		for(TemplateHelpers helper : TemplateHelpers.values()) {
+			handlebars.registerHelper(helper.name(), helper);
+		}
 
 		initialize();
 	}
@@ -142,6 +146,14 @@ public class SQLTemplateFactory {
 		return sqlTemplateInfo.get(dbVender).get(templateId);
 	}
 
+	private static class FactoryHolder{
+        private static final SQLTemplateFactory instance = new SQLTemplateFactory();
+    }
+
+	public static SQLTemplateFactory getInstance() {
+		return FactoryHolder.instance;
+    }
+
 	private static Helper<Object> euqalsHelper() {
 	    return new Helper<Object>() {
 	    	@Override
@@ -151,12 +163,4 @@ public class SQLTemplateFactory {
 			}
 	    };
 	}
-
-	private static class FactoryHolder{
-        private static final SQLTemplateFactory instance = new SQLTemplateFactory();
-    }
-
-	public static SQLTemplateFactory getInstance() {
-		return FactoryHolder.instance;
-    }
 }
