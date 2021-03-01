@@ -1017,6 +1017,11 @@ _$base.endsWith = function(str ,searchString, position) {
     return lastIndex !== -1 && lastIndex === position;
 };
 
+// 글자 시작 부분 체크.
+_$base.startsWith = function(str ,search, pos) {
+	return str.substr(!pos || pos < 0 ? 0 : +pos, search.length) === search;
+};
+
 //array으로 변환
 function paramToArray(param){
 	var tmpArr = new Array();

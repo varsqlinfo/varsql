@@ -89,10 +89,10 @@ VarsqlAPP.vueServiceBean( {
 	,methods:{
 		init : function(){
 			var _this =this;
-			
+
 			_this.initGlossary();
 			_this.initExcelTableInfo();
-			
+
 			this.tableDDLEditor = CodeMirror.fromTextArea(document.getElementById('tableDDLInfo'), {
 				mode: 'text/x-sql'
 			})
@@ -293,7 +293,7 @@ VarsqlAPP.vueServiceBean( {
 	            ddlStr.push('\t, CONSTRAINT ' + tableName + '_pk' + ' PRIMARY KEY (' + keyCols.join(',') + ')');
 	        }
 	        ddlStr.push('\n);');
-	        
+
 	        this.tableDDLEditor.setValue(ddlStr.join(''))
 		}
 	}

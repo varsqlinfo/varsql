@@ -5,7 +5,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.apache.commons.lang3.StringUtils;
 import org.apache.ibatis.session.SqlSession;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,6 +24,7 @@ import com.varsql.core.sql.SQL;
 import com.varsql.core.sql.format.VarsqlFormatterUtil;
 import com.varsql.core.sql.template.SQLTemplateFactory;
 import com.vartech.common.app.beans.ParamMap;
+import com.vartech.common.utils.VartechUtils;
 
 /**
  *
@@ -58,68 +58,12 @@ public class SybaseDDLScript extends DDLScriptImpl {
 			ddlInfo = new DDLInfo();
 			ddlInfo.setName(name);
 			dataParamInfo.setObjectName(name);
-			if(ddlOption.isAddDropClause()){
-				ddlStr.append("/* DROP TABLE " + name + "; */").append(BlankConstants.NEW_LINE_TWO);
-			}
 
-			List<ParamMap> srcList = client.selectList("tableScript", dataParamInfo);
+			Map param = getDefaultTableTemplateParam(ddlOption, dataParamInfo, client.selectList("tableScript", dataParamInfo), client.selectList("tableScriptPk", dataParamInfo), client.selectList("tableScriptComments",dataParamInfo));
 
-			ddlStr.append("CREATE TABLE " + name + "(\n");
+			ddlStr.append(SQLTemplateFactory.getInstance().sqlRender(dbType, SQL.CREATE.getTemplateId(ObjectType.TABLE), param));
 
-			String dataType = "";
-
-			dataParamInfo.setObjectName(name);
-
-			DataTypeImpl dataTypeImpl = dbInstanceFactory.getDataTypeImpl();
-			ParamMap source;
-			for (int i = 0; i < srcList.size(); i++) {
-				source = srcList.get(i);
-
-				ddlStr.append(BlankConstants.TAB);
-				if (i > 0){
-					ddlStr.append(",");
-				}
-				ddlStr.append(source.get(MetaColumnConstants.COLUMN_NAME)).append(" ");
-
-				ddlStr.append(source.get(MetaColumnConstants.DATA_TYPE)).append(" ");
-
-				ddlStr.append(source.getString(MetaColumnConstants.COLUMN_DEF)).append(" ");
-
-				ddlStr.append(getNotNullValue(source.getString(MetaColumnConstants.NULLABLE)));
-
-				ddlStr.append(BlankConstants.NEW_LINE);
-			}
-
-			List srcPkList = client.selectList("tableScriptPk", dataParamInfo);
-			Map pkMap;
-			for (int i = 0; i < srcPkList.size(); i++) {
-				pkMap = (HashMap) srcPkList.get(i);
-				if (i == 0)
-					ddlStr.append(BlankConstants.TAB).append(",CONSTRAINT ")
-							.append(pkMap.get("CONSTRAINT_NAME"))
-							.append(" PRIMARY KEY ( ")
-							.append(pkMap.get("COLUMN_NAME"));
-				else {
-					ddlStr.append(", " + pkMap.get("COLUMN_NAME"));
-				}
-
-				if (i == srcPkList.size() - 1) {
-					ddlStr.append(")").append(BlankConstants.NEW_LINE);
-				}
-			}
-
-			ddlStr.append(");").append(BlankConstants.NEW_LINE_TWO);
-
-			List srcCommentList = client.selectList("tableScriptComments",dataParamInfo);
-			for (int i = 0; i < srcCommentList.size(); i++) {
-				ddlStr.append( srcCommentList.get(i)).append(BlankConstants.NEW_LINE);
-			}
-
-			if(srcCommentList.size() > 0){
-				ddlStr.append(BlankConstants.NEW_LINE);
-			}
-
-			ddlInfo.setCreateScript(VarsqlFormatterUtil.ddlFormat(ddlStr.toString(),dbType));
+			ddlInfo.setCreateScript(ddlStr.toString());
 			reval.add(ddlInfo);
 		}
 

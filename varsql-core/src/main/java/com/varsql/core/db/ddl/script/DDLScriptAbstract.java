@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.varsql.core.db.util.DbMetaUtils;
 import com.varsql.core.db.valueobject.DataTypeInfo;
 import com.varsql.core.db.valueobject.DatabaseParamInfo;
 import com.varsql.core.db.valueobject.ddl.DDLCreateOption;
@@ -34,15 +35,7 @@ public abstract class DDLScriptAbstract implements DDLScript{
 		return getDefaultValue(columnDef, dataTypeInfo, false);
 	}
 	protected String getDefaultValue(String columnDef ,DataTypeInfo dataTypeInfo, boolean onlyChar) {
-		if (columnDef != null && !"".equals(columnDef)) {
-			if(!onlyChar){
-				if (dataTypeInfo.getDbType().isString() && !columnDef.startsWith("'")){
-					columnDef = "'"+columnDef+"'";
-				}
-			}
-			return " DEFAULT " +columnDef;
-		}
-		return "";
+		return DbMetaUtils.getDefaultValue(columnDef, dataTypeInfo, onlyChar);
 	}
 	/**
 	 *
@@ -57,18 +50,29 @@ public abstract class DDLScriptAbstract implements DDLScript{
 	 * @return
 	 */
 	protected String getNotNullValue(String nullable) {
-		if ("NO".equalsIgnoreCase(nullable) || "N".equalsIgnoreCase(nullable)) {
-			return " NOT NULL ";
-		}
-		return "";
+		return DbMetaUtils.getNotNullValue(nullable);
 	}
 
 	protected Map getDefaultTemplateParam(DDLCreateOption ddlOption, DatabaseParamInfo dataParamInfo, List listMap) {
 		Map param =  new HashMap();
 		param.put("ddlOpt", ddlOption);
+		param.put("dbType", dataParamInfo.getDbType());
 		param.put("schema", dataParamInfo.getSchema());
 		param.put("objectName", dataParamInfo.getObjectName());
 		param.put("items", listMap);
+
+		return param;
+	}
+
+	protected Map getDefaultTableTemplateParam(DDLCreateOption ddlOption, DatabaseParamInfo dataParamInfo, List columnList, List keyList, List commentsList) {
+		Map param =  new HashMap();
+		param.put("ddlOpt", ddlOption);
+		param.put("dbType", dataParamInfo.getDbType());
+		param.put("schema", dataParamInfo.getSchema());
+		param.put("objectName", dataParamInfo.getObjectName());
+		param.put("columnList", columnList);
+		param.put("keyList", keyList);
+		param.put("commentsList", commentsList);
 
 		return param;
 	}

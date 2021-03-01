@@ -92,7 +92,7 @@ public class OracleDDLScript extends DDLScriptImpl {
 
 				ddlStr.append(getDefaultValue(source.getString("DATA_DEFAULT"), dataTypeInfo , true));
 
-				ddlStr.append(getNotNullValue(source.getString("NULLABLE")));
+				ddlStr.append(getNotNullValue(source.getString(MetaColumnConstants.NULLABLE)));
 
 				ddlStr.append(BlankConstants.NEW_LINE);
 			}

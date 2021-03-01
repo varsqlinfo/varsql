@@ -133,10 +133,20 @@ _ui.pluginProxy = {
 			var colList = [];
 
 			for(var key in cacheItem){
-				colList.push({
-					name : convertUnderscoreCase(key)
-					,val : cacheItem[key]
-				});
+				var val = cacheItem[key];
+				if(key=='customField'){
+					for(var key2 in val)
+					colList.push({
+						name : key2
+						,val : val[key2]
+					});
+				}else{
+					colList.push({
+						name : convertUnderscoreCase(key)
+						,val : val
+					});
+				}
+
 			}
 
 			_g_cache.setSOMetaCache(objType,cacheItem.name, 'info', {items:colList});
@@ -1467,7 +1477,6 @@ _ui.addDbServiceObject('table',{
 					enabled : true
 					,click : false
 					,enableSearch : true
-					,enableSpeed : true
 					,callback : function (data){
 						_ui.preferences.save({tablesConfig : data.item});
 						_g_options.screenSetting.tablesConfig = data.item;
@@ -1478,8 +1487,8 @@ _ui.addDbServiceObject('table',{
 					lineNumber : {enabled : true, width : 30, align: 'right'}
 				}
 				,tColItem : [
-					{key :'name', label:'Table', width:200, sort:true}
-					,{key :'remarks', label:'설명', sort:true}
+					{key :'name', label:'Table', width:200}
+					,{key :'remarks', label:'설명'}
 				]
 				,tbodyItem :itemArr
 				,bodyOptions :{
@@ -1628,8 +1637,8 @@ _ui.addDbServiceObject('view',{
 					lineNumber : {enabled : true, width : 30, align: 'right'}
 				}
 				,tColItem : [
-					{key :'name', label:'View', width:200, sort:true}
-					,{key :'remarks', label:'설명', sort:true}
+					{key :'name', label:'View', width:200}
+					,{key :'remarks', label:'설명'}
 				]
 				,tbodyItem :itemArr
 				,setting : {
@@ -1712,7 +1721,7 @@ _ui.addDbServiceObject('procedure',{
 					lineNumber : {enabled : true	,width : 30, align: 'right'}
 				}
 				,tColItem : [
-					{key :'name', label:'Procedure',width:200, sort:true}
+					{key :'name', label:'Procedure',width:200}
 					,{key :'status', label:'상태'}
 					,{key :'remarks', label:'설명'}
 				]
@@ -1770,7 +1779,7 @@ _ui.addDbServiceObject('function',{
 					lineNumber : {enabled : true	,width : 30	,styleCss : 'text-align:right;padding-right:3px;'}
 				}
 				,tColItem : [
-					{key :'name', label:'Function',width:200, sort:true}
+					{key :'name', label:'Function',width:200}
 					,{key :'status', label:'상태'}
 					,{key :'remarks', label:'설명'}
 				]
@@ -1828,12 +1837,12 @@ _ui.addDbServiceObject('index',{
 					lineNumber : {enabled : true	,width : 30	,styleCss : 'text-align:right;padding-right:3px;'}
 				}
 				,tColItem : [
-					{key :'name', label:'Index',width:200, sort:true}
-					,{key :'tblName', label:'테이블명', sort:true}
-					,{key :'type', label:'타입',sort:true}
-					,{key :'tableSpace', label:'Tablespace',sort:true}
-					,{key :'bufferPool', label:'버퍼풀',sort:true}
-					,{key :'status', label:'상태' ,sort:true}
+					{key :'name', label:'Index',width:200}
+					,{key :'tblName', label:'테이블명'}
+					,{key :'type', label:'타입'}
+					,{key :'tableSpace', label:'Tablespace'}
+					,{key :'bufferPool', label:'버퍼풀'}
+					,{key :'status', label:'상태'}
 				]
 				,tbodyItem :itemArr
 				,setting : {
@@ -1886,11 +1895,11 @@ _ui.addDbServiceObject('trigger',{
 
 			var triggerGridObj = $.pubGrid(_self.options.objectTypeTabContentEleId+'>#'+$$objectType,{
 				asideOptions :{
-					lineNumber : {enabled : true	,width : 30	,styleCss : 'text-align:right;padding-right:3px;'}
+					lineNumber : {enabled : true, width : 30, styleCss : 'text-align:right;padding-right:3px;'}
 				}
 				,tColItem : [
-					{key :'name', label:'Trigger',width:200, sort:true}
-					,{key :'tblName', label:'테이블명'}
+					{key :'name', label:'Trigger', width:120}
+					,{key :'tblName', label:'테이블명', width:100}
 					,{key :'eventType', label:'타입'}
 					,{key :'timing', label:'timing'}
 					,{key :'status', label:'상태'}
@@ -1950,7 +1959,7 @@ _ui.addDbServiceObject('sequence',{
 					lineNumber : {enabled : true	,width : 30	,styleCss : 'text-align:right;padding-right:3px;'}
 				}
 				,tColItem : [
-					{key :'name', label:'Sequence',width:200, sort:true}
+					{key :'name', label:'Sequence',width:200}
 					,{key :'status', label:'상태'}
 					,{key :'created', label:'생성일자'}
 					,{key :'lastDdlTime', label:'최종수정일'}

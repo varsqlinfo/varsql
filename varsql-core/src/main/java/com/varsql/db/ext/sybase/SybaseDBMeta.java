@@ -95,9 +95,6 @@ public class SybaseDBMeta extends DBMetaImpl{
 
 		SqlSession sqlSession = SQLManager.getInstance().sqlSessionTemplate(dataParamInfo.getVconnid());
 
-
-		logger.debug("SybaseDBMeta tableAndColumnsInfo {} ",VartechUtils.reflectionToString(dataParamInfo));
-
 		TableInfoHandler tableInfoHandler;
 
 		if("viewMetadata".equals(queryId)){

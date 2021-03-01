@@ -48,6 +48,7 @@ public class SQLTemplateFactory {
 	private SQLTemplateFactory(){
 		handlebars = new Handlebars();
 		handlebars.registerHelper("equals", euqalsHelper());
+		handlebars.registerHelper("xif", xifHelper());
 
 		for(TemplateHelpers helper : TemplateHelpers.values()) {
 			handlebars.registerHelper(helper.name(), helper);
@@ -162,5 +163,40 @@ public class SQLTemplateFactory {
 		        return Objects.equals(obj1, arg0) ? options.fn() : options.inverse();
 			}
 	    };
+	}
+
+	private static Helper<Object> xifHelper() {
+		return new Helper<Object>() {
+			@Override
+			public Object apply(Object arg0, Options options) throws IOException {
+				Object obj1 = options.param(0);
+				Object obj2 = options.param(1);
+
+				if("==".equals(obj1)) {
+					return Objects.equals(arg0,obj2) ? options.fn() : options.inverse();
+				}
+
+				if("!=".equals(obj1)) {
+					return !Objects.equals(arg0,obj2) ? options.fn() : options.inverse();
+				}
+
+				if("<".equals(obj1)) {
+					return Integer.parseInt(arg0.toString()) < Integer.parseInt(obj2.toString()) ? options.fn() : options.inverse();
+				}
+
+				if("<=".equals(obj1)) {
+					return Integer.parseInt(arg0.toString()) <= Integer.parseInt(obj2.toString()) ? options.fn() : options.inverse();
+				}
+
+				if(">".equals(obj1)) {
+					return Integer.parseInt(arg0.toString()) > Integer.parseInt(obj2.toString()) ? options.fn() : options.inverse();
+				}
+
+				if(">=".equals(obj1)) {
+					return Integer.parseInt(arg0.toString()) >= Integer.parseInt(obj2.toString()) ? options.fn() : options.inverse();
+				}
+				return options.inverse();
+			}
+		};
 	}
 }
