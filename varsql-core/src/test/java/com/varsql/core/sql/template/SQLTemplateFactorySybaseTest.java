@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.junit.Ignore;
 import org.junit.jupiter.api.Test;
 
 import com.varsql.core.db.DBType;
@@ -18,7 +19,7 @@ import com.vartech.common.utils.VartechUtils;
 
 class SQLTemplateFactorySybaseTest extends BaseTest{
 
-	@Test
+	//@Test
 	void testIndexRender() {
 		Map param =  new HashMap();
 		//param.put("ddlOption", new DDLCreateOption());
@@ -30,7 +31,7 @@ class SQLTemplateFactorySybaseTest extends BaseTest{
 		param.put("objectName", "test_table_21085315141");
 
 
-		String columnListStr = getResourceContent("/db/ddl/index-ddl-test.json");
+		String columnListStr = getResourceContent("/db/ddl/index-ddl-data.json");
 
 		List listMap = VartechUtils.jsonStringToObject(columnListStr, List.class);
 
@@ -45,5 +46,24 @@ class SQLTemplateFactorySybaseTest extends BaseTest{
 
 		assertNotNull(tempateSource);
 	}
+
+	@Test
+	void testTableRender() {
+
+		String columnListStr = getResourceContent("/db/ddl/table-ddl-data.json");
+
+		Map param = VartechUtils.jsonStringToObject(columnListStr, HashMap.class);
+
+		String tempateSource = SQLTemplateFactory.getInstance().sqlRender(DBType.SYBASE, SQL.CREATE.getTemplateId(ObjectType.TABLE), param);
+
+		System.out.println("-----table ddl start------");
+		System.out.println(tempateSource);
+		System.out.println("-----table ddl end------");
+
+		assertNotNull(tempateSource);
+	}
+
+
+
 
 }

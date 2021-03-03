@@ -47,6 +47,8 @@ public class SQLTemplateFactory {
 
 	private SQLTemplateFactory(){
 		handlebars = new Handlebars();
+
+		handlebars.setPrettyPrint(true);
 		handlebars.registerHelper("equals", euqalsHelper());
 		handlebars.registerHelper("xif", xifHelper());
 
@@ -122,6 +124,10 @@ public class SQLTemplateFactory {
 
 		}
 		return "";
+	}
+
+	public String getTemplate(DBType dbType, String templateId) {
+		return getDDLTemplate(dbType.getDbVenderName(), templateId).text();
 	}
 
 	/**
