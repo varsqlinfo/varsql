@@ -427,6 +427,7 @@ VarsqlAPP.vueServiceBean( {
 					,basetableYn: 'Y'
 					,lazyloadYn: 'N'
 					,schemaViewYn: 'N'
+					,useColumnLabel:'Y'
 				}
 			}else{
 				this.detailFlag = true;
