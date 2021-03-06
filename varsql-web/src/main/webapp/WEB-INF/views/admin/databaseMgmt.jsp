@@ -213,6 +213,13 @@
 								<label><input type="radio" name="schemaviewyn" value="N" v-model="detailItem.schemaViewYn" >N</label>
 							</div>
 						</div>
+						<div class="form-group">
+							<label class="col-sm-4 control-label"><spring:message code="admin.form.db.usecolumnlabel" /></label>
+							<div class="col-sm-8">
+								<label><input type="radio" name="useColumnLabel" value="Y" v-model="detailItem.useColumnLabel" checked>Y</label>
+								<label><input type="radio" name="useColumnLabel" value="N" v-model="detailItem.useColumnLabel" >N</label>
+							</div>
+						</div>
 					</div>
 					<div class="view-area" data-view-mode="opt" :class="viewMode=='opt'?'on':''">
 						<div class="form-group">

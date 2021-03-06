@@ -402,48 +402,20 @@
 	 -->
 	<select id="tableScript"  parameterType="databaseParamInfo" resultType="paramMap">
 		select
-		     so.name AS TABLE_NAME
-		    , sc.name AS COLUMN_NAME
-		    , st.name AS DATA_TYPE
-		    , sc.length AS CHAR_LENGTH
+			 so.name AS TABLE_NAME
+			, sc.name AS COLUMN_NAME
+			, st.name AS DATA_TYPE
+			, sc.length AS CHAR_LENGTH
 			, sc.length AS COLUMN_SIZE
-		    , sc.scale AS DECIMAL_DIGITS
+			, sc.scale AS DECIMAL_DIGITS
 			, CASE WHEN sc.status = 8 THEN 'YES'	ELSE 'NO' END NULLABLE
-		    , scc.text AS "DATA_DEFAULT"
+			, scc.text AS "COLUMN_DEF"
 			, sc.colid AS  "ORDINAL_POSITION"
-		    , scc2.text AS "COMMENT"
-		   , sk.KEYCONST AS "CONSTRAINTS"
+			, scc2.text AS "COMMENT"
 		from sysobjects so  INNER JOIN syscolumns sc ON	sc.id = so.id
 		inner join systypes st on st.usertype = sc.usertype
 		left outer join syscomments scc on scc.id = sc.cdefault
 		left outer join syscomments scc2 on scc2.id = sc.id
-		left outer join (
-			select tid , cname ,  (case WHEN min(KEYCONST) =1  THEN 'PK'
-				    when min(KEYCONST) =2 then 'UQ'
-				    else ''
-				    end) AS  KEYCONST
-			from
-			(
-				SELECT
-				    o.name AS  "tname" , o.id AS "tid", index_col(o.name, i.indid, c.colid, o.uid) AS "cname",
-				    (case WHEN i.status >= 2048  THEN 1
-				    when i.status =2 then 2
-				    else 9
-				    end) AS  KEYCONST
-				FROM
-				    sysobjects o
-				    INNER JOIN sysindexes i on i.id = o.id
-				    INNER JOIN syscolumns c on c.id = o.id
-				WHERE o.type = 'U'
-				and o.uid = user_id (#{schema})
-				<![CDATA[
-				and i.indid > 0
-				and i.status & 2 = 2
-				and index_col(o.name, i.indid, c.colid, o.uid) <> null
-				]]>
-			) a
-			group by tid , cname
-		) sk on (sk.tid = so.id and sc.name = sk.cname)
 		where  so.type = 'U'
 		and so.uid = user_id (#{schema})
 		and so.name = #{objectName}

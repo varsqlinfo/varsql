@@ -38,6 +38,7 @@ CREATE UNIQUE INDEX {{@key}} ON {{../objectName}} ({{~#this}}{{addChar @index ""
 {{#if ddlOpt.addDropClause}}
 /*DROP VIEW {{objectName}}; */
 {{/if}}
+
 {{#items}} {{{SOURCE_TEXT}}} {{/items}}
 	]]></viewCreate>
 
@@ -46,6 +47,7 @@ CREATE UNIQUE INDEX {{@key}} ON {{../objectName}} ({{~#this}}{{addChar @index ""
 {{#if ddlOpt.addDropClause}}
 /*DROP FUNCTION {{objectName}}; */
 {{/if}}
+
 {{#items}} {{{SOURCE_TEXT}}} {{/items}}
 	]]></functionCreate>
 
@@ -54,6 +56,7 @@ CREATE UNIQUE INDEX {{@key}} ON {{../objectName}} ({{~#this}}{{addChar @index ""
 {{#if ddlOpt.addDropClause}}
 /*DROP PROCEDURE {{objectName}}; */
 {{/if}}
+
 {{#items}} {{{SOURCE_TEXT}}} {{/items}}
 	]]></procedureCreate>
 
@@ -71,7 +74,7 @@ CREATE UNIQUE INDEX {{@key}} ON {{../objectName}} ({{~#this}}{{addChar @index ""
 /*DROP INDEX {{objectName}}; */
 {{/if}}
 
-{{~#with items.[0]}}
+{{#with items.[0]}}
 create {{ddlIndexKeyword 'unique' this}} index {{INDEX_NAME}}
 on
 {{../schema}}.{{TABLE_NAME}}
@@ -81,16 +84,7 @@ on
 
 	<!-- sequence 생성-->
 	<sequenceCreate><![CDATA[
-{{#equals true ddlOption.addDropClause}}/* DROP SEQUENCE {{OBJECT_NAME}}; */
-{{/equals}}
 
-CREATE SEQUENCE [{{schema}}].[{{OBJECT_NAME}}]
-AS [int]
-START WITH 0
-INCREMENT BY {{INCREMENT_BY}}
-MINVALUE {{MIN_VALUE}}
-MAXVALUE {{MAX_VALUE}}
-CACHE
 	]]></sequenceCreate>
 
 	<!-- 컬럼 추가-->
@@ -105,19 +99,18 @@ CACHE
 
 	<!-- 컬럼 수정 추가-->
 	<tableAlterModifyColumn><![CDATA[
-		alter table {{TABLE_NAME}} ALTER COLUMN {{COLUMN_NAME}} {{DATA_TYPE}} {{#equals true ddlOption.isNotNull}} not null {{/equals}} {{DEFAULT_VALUE}}
+		alter table {{TABLE_NAME}} modify  {{COLUMN_NAME}} {{DATA_TYPE}} {{#if ddlOption.isNotNull}} not null {{/if}} {{DEFAULT_VALUE}}
 	]]></tableAlterModifyColumn>
 
-	<!-- 컬럼명 수정 추가-->
+	<!-- 컬럼명 삭제 추가-->
 	<tableAlterDropColumn><![CDATA[
-		alter table {{TABLE_NAME}} DROP COLUMN {{COLUMN_NAME}}
+		alter table {{TABLE_NAME}} DROP {{COLUMN_NAME}}
 	]]></tableAlterDropColumn>
 
 	<!-- 테이블명 수정 추가-->
 	<renameTable><![CDATA[
 		sp_rename '{{TABLE_NAME}}', '{{NEW_TABLE_NAME}}'
 	]]></renameTable>
-
 
 	<!-- select query -->
 	<select>

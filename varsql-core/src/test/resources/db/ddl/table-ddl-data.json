@@ -16,7 +16,7 @@
 	"columnList": [
 		{
 			"TABLE_NAME": "test_table",
-			"DATA_DEFAULT": null,
+			"COLUMN_DEF": null,
 			"COLUMN_NAME": "col1",
 			"ORDINAL_POSITION": 1,
 			"CONSTRAINTS": "PK",
@@ -29,7 +29,7 @@
 		},
 		{
 			"TABLE_NAME": "test_table",
-			"DATA_DEFAULT": "DEFAULT  'bbbb' ",
+			"COLUMN_DEF": "DEFAULT  'bbbb' ",
 			"COLUMN_NAME": "col2",
 			"ORDINAL_POSITION": 2,
 			"CONSTRAINTS": null,
@@ -42,7 +42,7 @@
 		},
 		{
 			"TABLE_NAME": "test_table",
-			"DATA_DEFAULT": null,
+			"COLUMN_DEF": null,
 			"COLUMN_NAME": "col3",
 			"ORDINAL_POSITION": 3,
 			"CONSTRAINTS": "UQ",
@@ -55,7 +55,7 @@
 		},
 		{
 			"TABLE_NAME": "test_table",
-			"DATA_DEFAULT": null,
+			"COLUMN_DEF": null,
 			"COLUMN_NAME": "col4",
 			"ORDINAL_POSITION": 4,
 			"CONSTRAINTS": null,
@@ -68,7 +68,7 @@
 		},
 		{
 			"TABLE_NAME": "test_table",
-			"DATA_DEFAULT": null,
+			"COLUMN_DEF": null,
 			"COLUMN_NAME": "col5",
 			"ORDINAL_POSITION": 5,
 			"CONSTRAINTS": null,

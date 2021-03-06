@@ -2,6 +2,7 @@ package com.varsql.core.db.util;
 
 import com.varsql.core.db.valueobject.ColumnInfo;
 import com.varsql.core.db.valueobject.DataTypeInfo;
+import com.vartech.common.utils.StringUtils;
 
 /**
  *
@@ -61,7 +62,14 @@ public final class DbMetaUtils {
 	 * @return
 	 */
 	public static String getDefaultValue(String columnDef ,DataTypeInfo dataTypeInfo, boolean onlyChar) {
-		if (columnDef != null && !"".equals(columnDef)) {
+
+		if(StringUtils.isBlank(columnDef)) {
+			return "";
+		}
+
+		if(columnDef.toUpperCase().startsWith("DEFAULT")){
+			return columnDef;
+		}else{
 			if(!onlyChar){
 				if (dataTypeInfo.getDbType().isString() && !columnDef.startsWith("'")){
 					columnDef = "'"+columnDef+"'";
@@ -69,7 +77,6 @@ public final class DbMetaUtils {
 			}
 			return " DEFAULT " +columnDef;
 		}
-		return "";
 	}
 	/**
 	 * @method  : getNotNullValue

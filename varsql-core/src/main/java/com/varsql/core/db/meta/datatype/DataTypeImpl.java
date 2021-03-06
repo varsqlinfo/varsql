@@ -42,7 +42,7 @@ public abstract class DataTypeImpl implements DataType{
 		put("3", new  DataTypeInfo("DECIMAL", true, true, true, VarSqlDbDataType.NUMBER));
 		put("DECIMAL", get("3"));
 
-		put("4", new  DataTypeInfo("INTEGER", true, true,true, VarSqlDbDataType.NUMBER));
+		put("4", new  DataTypeInfo("INTEGER", true, false, false, VarSqlDbDataType.NUMBER));
 		put("INTEGER", get("4"));
 		put("INT", DataTypeInfo.copyDataTypeInfo(get("4"), "INT"));
 

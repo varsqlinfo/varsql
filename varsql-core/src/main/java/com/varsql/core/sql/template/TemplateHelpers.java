@@ -62,9 +62,11 @@ public enum TemplateHelpers implements Helper<Object> {
 			String mode = (String)context;
 			Map item =options.param(0, new ParamMap());
 
-			String dataType = MapUtils.getString(item,"DATA_TYPE");
+			String dbType = options.param(2, "OTHER");
 
-			DataTypeInfo dataTypeInfo = MetaControlFactory.getDbInstanceFactory("OTHER").getDataTypeImpl().getDataType(dataType);
+			String dataType = MapUtils.getString(item, MetaColumnConstants.DATA_TYPE);
+
+			DataTypeInfo dataTypeInfo = MetaControlFactory.getDbInstanceFactory(dbType).getDataTypeImpl().getDataType(dataType);
 
 			if("typeAndLength".equals(mode)){
 				return DbMetaUtils.getTypeName(dataTypeInfo ,null ,dataTypeInfo.getDataTypeName(),MapUtils.getString(item,MetaColumnConstants.COLUMN_SIZE)
