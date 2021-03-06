@@ -109,26 +109,16 @@ VarsqlAPP.vueServiceBean( {
 			function addColumnItem (sItem, colName){
 				var typeAndLength ='';
 				var wordType = sItem.wordType ||'VARCHAR';
-				if(wordType){
-					var typeInfo = VARSQLCont.dataType.getDataTypeInfo(wordType);
-					var typeAndLength = wordType;
-		        	if(typeInfo.isDate){
-
-		        	}else{
-						if(sItem.wordLength){
-							typeAndLength = typeAndLength + '('+sItem.wordLength+')';
-						}
-		        	}
-				}
 
 				colName = colName.split(' ').join('_');
 
 	        	_this.tableGridObj.addRow({
 	        		COLUMN_NAME : colName
-	        		,TYPE_AND_LENGTH : typeAndLength ||wordType
+	        		,DATA_TYPE : wordType
+	        		,COLUMN_SIZE : (sItem.wordLength ||'')
 	        		,NULLABLE : ''
 	        		,COLUMN_DEF : ''
-	        		,COMMENT : sItem['word']
+	        		,COMMENT : sItem.word
 	        	});
 				return ;
 			}
@@ -235,14 +225,18 @@ VarsqlAPP.vueServiceBean( {
 					}
 		        }
 		        ,editable: true
-		        , setting: {
-		            enabled: true,
-		            enableSearch: true
-		        }
 		        , tColItem: [
 		        	{label: '컬럼명', key: 'COLUMN_NAME', width: 80}
-		        	, {label: '데이터타입', key: 'TYPE_AND_LENGTH'}
-		        	, {label: 'Nullable', key: 'NULLABLE'}
+		        	, {label: '데이터타입', key: 'DATA_TYPE', width: 80, editor :{
+		        		type : 'select'
+		        		,itemKey : {code : 'name', label : 'name'}
+			        	,items : VARSQLCont.allDataType()
+					}}
+		        	, {label: '길이', key: 'COLUMN_SIZE'}
+		        	, {label: 'Nullable', key: 'NULLABLE',editor :{
+		        		type : 'select'
+		        		,items :[{CODE : 'Y' , LABEL :'Y'}, {CODE : 'N' , LABEL :'N'}]
+		        	}}
 		        	, {label: '기본값', key: 'COLUMN_DEF', width: 45}
 		        	, {label: '설명', key: 'COMMENT', width: 45}
 		        ]
@@ -252,7 +246,8 @@ VarsqlAPP.vueServiceBean( {
 		,addRow : function(){
 			this.tableGridObj.addRow({
         		COLUMN_NAME : ''
-        		,TYPE_AND_LENGTH : 'VARCHAR'
+        		,DATA_TYPE : 'VARCHAR'
+        		,COLUMN_SIZE : ''
         		,NULLABLE : ''
         		,COLUMN_DEF : ''
         		,COMMENT : ''
@@ -295,8 +290,6 @@ VarsqlAPP.vueServiceBean( {
 				,"commentsList": commentList
 				,"ddlOpt":{"addDropClause":true,"addLastSemicolon":true}
 			};
-
-			   console.log(param)
 
 			var obj = Handlebars.compile(this.ddlTemplate);
 	        this.tableDDLEditor.setValue(obj(param))

@@ -219,7 +219,7 @@ VARSQLCont.allDataType = function (){
 	for(var key in _dto){
 		var item = _dto[key];
 
-		if(!dupChk[item.name]){
+		if(!dupChk[item.name] && item.name != 'NULL'){
 			result.push({
 				type : item.name
 				,name : item.name

@@ -67,6 +67,10 @@ public enum TemplateHelpers implements Helper<Object> {
 
 			String dataType = MapUtils.getString(item, MetaColumnConstants.DATA_TYPE);
 
+			dataType = !StringUtils.isBlank(dataType)? dataType : (item.containsKey(MetaColumnConstants.TYPE_AND_LENGTH) ? MapUtils.getString(item, MetaColumnConstants.TYPE_AND_LENGTH) :"" );
+
+			dataType = dataType.replaceAll("\\((.*?)\\)", "");
+
 			DataTypeInfo dataTypeInfo = MetaControlFactory.getDbInstanceFactory(dbType).getDataTypeImpl().getDataType(dataType);
 
 			if("typeAndLength".equals(mode)){

@@ -118,6 +118,8 @@ Handlebars.registerHelper('ddlIndexKeyword', function (mode , item) {
 
 Handlebars.registerHelper('ddlTableValue', function (mode, item, dbType) {
 	var dataType = item.DATA_TYPE || item.TYPE_AND_LENGTH;
+
+	dataType = dataType.replace(/\((.*?)\)/g,'');
 	var dataTypeInfo = VARSQLCont.dataType.getDataTypeInfo(dataType);
 
 	if('typeAndLength' == mode){
@@ -151,7 +153,6 @@ Handlebars.registerHelper('ddlTableValue', function (mode, item, dbType) {
 			if(columnDef.startsWith('DEFAULT')){
 				return columnDef;
 			}else{
-				console.log(dataType, dataTypeInfo);
 				if (dataTypeInfo.isNum || dataTypeInfo.isDate || VARSQL.startsWith(columnDef,'\'')){
 					return "DEFAULT " +columnDef;
 				}
