@@ -16,6 +16,7 @@ import com.varsql.core.db.meta.column.MetaColumnConstants;
 import com.varsql.core.db.util.DbMetaUtils;
 import com.varsql.core.db.valueobject.DataTypeInfo;
 import com.vartech.common.app.beans.ParamMap;
+import com.vartech.common.utils.StringUtils;
 
 public enum TemplateHelpers implements Helper<Object> {
 
@@ -69,8 +70,17 @@ public enum TemplateHelpers implements Helper<Object> {
 			DataTypeInfo dataTypeInfo = MetaControlFactory.getDbInstanceFactory(dbType).getDataTypeImpl().getDataType(dataType);
 
 			if("typeAndLength".equals(mode)){
+
+				if(item.containsKey(MetaColumnConstants.TYPE_AND_LENGTH)){
+					Object val = item.get(MetaColumnConstants.TYPE_AND_LENGTH);
+
+					if(val != null  && !"".equals(val)) {
+						return String.valueOf(String.valueOf(item.get(MetaColumnConstants.TYPE_AND_LENGTH)));
+					}
+				}
+
 				return DbMetaUtils.getTypeName(dataTypeInfo ,null ,dataTypeInfo.getDataTypeName(),MapUtils.getString(item,MetaColumnConstants.COLUMN_SIZE)
-						, MapUtils.getString(item,MetaColumnConstants.DECIMAL_DIGITS));
+						, MapUtils.getString(item, MetaColumnConstants.DECIMAL_DIGITS));
 			}
 
 			if("default".equals(mode)){

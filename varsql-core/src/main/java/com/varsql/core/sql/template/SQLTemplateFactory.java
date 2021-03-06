@@ -41,11 +41,13 @@ public class SQLTemplateFactory {
 	private final String TEMPLATE_PACKAGE= String.format("classpath:db/template/sql/%s*.xml", SQL_TEMPLATE_PREFIX);
 	private final String DEFAULT_FILE= "other";
 
-	private Map<String ,HashMap<String,Template>> sqlTemplateInfo = new HashMap<String,HashMap<String,Template>>();
+	private Map<String, HashMap<String,Template>> sqlTemplateInfo = new HashMap<String, HashMap<String,Template>>();
+	private Map<String, HashMap<String,String>> sqlTemplateTextInfo = new HashMap<String, HashMap<String,String>>();
 
 	private Handlebars handlebars;
 
 	private SQLTemplateFactory(){
+
 		handlebars = new Handlebars();
 
 		handlebars.setPrettyPrint(true);
@@ -86,14 +88,20 @@ public class SQLTemplateFactory {
 
 			Iterator<String> elements= rootNode.fieldNames();
 
-			HashMap<String ,Template> templateInfo = new HashMap<String,Template>();
+			HashMap<String, Template> templateInfo = new HashMap<String, Template>();
+			HashMap<String, String> templateTextInfo = new HashMap<String, String>();
 
 			while(elements.hasNext()){
 				String node =elements.next();
-				templateInfo.put(node, handlebars.compileInline(StringUtils.trim(rootNode.get(node).asText())));
+				String value = StringUtils.trim(rootNode.get(node).asText());
+
+				templateInfo.put(node, handlebars.compileInline(value));
+
+				templateTextInfo.put(node, value);
 			}
 
 			sqlTemplateInfo.put(dbVender, templateInfo);
+			sqlTemplateTextInfo.put(dbVender, templateTextInfo);
 		}
 	}
 
@@ -127,7 +135,11 @@ public class SQLTemplateFactory {
 	}
 
 	public String getTemplate(DBType dbType, String templateId) {
-		return getDDLTemplate(dbType.getDbVenderName(), templateId).text();
+		if(sqlTemplateTextInfo.containsKey(dbType.getDbVenderName())){
+			return sqlTemplateTextInfo.get(dbType.getDbVenderName()).get(templateId);
+		}
+
+		return sqlTemplateTextInfo.get(DEFAULT_FILE).get(templateId);
 	}
 
 	/**
@@ -142,15 +154,11 @@ public class SQLTemplateFactory {
 	 * @return
 	 */
 	private Template getDDLTemplate(String dbVender ,String templateId){
-		if(!sqlTemplateInfo.containsKey(dbVender)){
-			return sqlTemplateInfo.get(DEFAULT_FILE).get(templateId);
-		}else{
-			if(!sqlTemplateInfo.get(dbVender).containsKey(templateId)){
-				return sqlTemplateInfo.get(DEFAULT_FILE).get(templateId);
-			}
+		if(sqlTemplateInfo.containsKey(dbVender)){
+			return sqlTemplateInfo.get(dbVender).get(templateId);
 		}
 
-		return sqlTemplateInfo.get(dbVender).get(templateId);
+		return sqlTemplateInfo.get(DEFAULT_FILE).get(templateId);
 	}
 
 	private static class FactoryHolder{

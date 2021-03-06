@@ -47,7 +47,17 @@ class SQLTemplateFactorySybaseTest extends BaseTest{
 		assertNotNull(tempateSource);
 	}
 
+
+
 	@Test
+	void testTemplate() {
+		String tempateSource = SQLTemplateFactory.getInstance().getTemplate(DBType.SYBASE, SQL.CREATE.getTemplateId(ObjectType.TABLE));
+
+		System.out.println(tempateSource);
+
+		assertNotNull(tempateSource);
+	}
+	//@Test
 	void testTableRender() {
 
 		String columnListStr = getResourceContent("/db/ddl/table-ddl-data.json");

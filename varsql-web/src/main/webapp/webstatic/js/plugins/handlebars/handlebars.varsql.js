@@ -1,5 +1,5 @@
 /**
-handlebars custom function 
+handlebars custom function
  */
 
 if (typeof window != "undefined") {
@@ -20,9 +20,9 @@ function isPk(constraintVal){
 	if(constraintVal =='PK' || constraintVal.indexOf('PRIMARY') > -1 ){
 		return true;
 	}
-	return false; 
-}	
-	
+	return false;
+}
+
 Handlebars.registerHelper("camelCase", function(text, options) {
     return VARSQL.util.convertCamel(text);
 });
@@ -112,23 +112,26 @@ Handlebars.registerHelper('ddlIndexKeyword', function (mode , item) {
 	if('ascDesc' == mode){
 		return "ASC" == item["ASC_OR_DESC"] ? "" : "desc";
 	}
-    
+
 	return '';
 });
 
 Handlebars.registerHelper('ddlTableValue', function (mode, item, dbType) {
-	var dataType = item.DATA_TYPE; 
+	var dataType = item.DATA_TYPE || item.TYPE_AND_LENGTH;
 	var dataTypeInfo = VARSQLCont.dataType.getDataTypeInfo(dataType);
 
 	if('typeAndLength' == mode){
-		var columnSize = item.COLUMN_SIZE; 
+		if(!VARSQL.isBlank(item.TYPE_AND_LENGTH)){
+			return item.TYPE_AND_LENGTH;
+		}
+		var columnSize = item.COLUMN_SIZE;
 
 		if(dataTypeInfo.isSize !== false && !VARSQL.isBlank(columnSize)){
 
 			var addStr =dataTypeInfo.name+"(" + columnSize;
 
 			if(dataTypeInfo.isNum){
-				var degitsLen = item.DECIMAL_DIGITS; 
+				var degitsLen = item.DECIMAL_DIGITS;
 				if (!VARSQL.isBlank(degitsLen) && parseInt(degitsLen,10)  > 0) {
 					addStr +="," + degitsLen;
 				}
@@ -142,16 +145,18 @@ Handlebars.registerHelper('ddlTableValue', function (mode, item, dbType) {
 	}
 
 	if('default' == mode){
-		var columnDef = item.DATA_DEFAULT
+		var columnDef = item.COLUMN_DEF;
 		if (!VARSQL.isBlank(columnDef)) {
-			
+
 			if(columnDef.startsWith('DEFAULT')){
 				return columnDef;
 			}else{
-				if (!dataTypeInfo.isNum && !dataTypeInfo.isDate && VARSQL.startsWith(columnDef,'\'')){
-					columnDef = "'"+columnDef+"'";
-				}	
-				return "DEFAULT " +columnDef;
+				console.log(dataType, dataTypeInfo);
+				if (dataTypeInfo.isNum || dataTypeInfo.isDate || VARSQL.startsWith(columnDef,'\'')){
+					return "DEFAULT " +columnDef;
+				}
+
+				return "DEFAULT '"+columnDef+"'";
 			}
 		}
 		return "";
@@ -164,7 +169,7 @@ Handlebars.registerHelper('ddlTableValue', function (mode, item, dbType) {
 		}
 		return "";
 	}
-    
+
 	return '';
 });
 
@@ -179,7 +184,7 @@ Handlebars.registerHelper('ddlTableKey', function (list, objectName, dbType, opt
 
 	for(var i =0; i< list.length; i++){
 		var item =list[i];
-		var keyType = item.TYPE; 
+		var keyType = item.TYPE;
 		if(reval[keyType]){
 			if(reval[keyType][item.CONSTRAINT_NAME]){
 				reval[keyType][item.CONSTRAINT_NAME].push(item);
@@ -197,32 +202,32 @@ Handlebars.registerHelper('ddlTableKey', function (list, objectName, dbType, opt
 	for(var key in reval){
 		out.push(opts.fn({type :key, dbType: dbType, objectName : objectName, constList: reval[key]}));
 	}
-	    
+
 	return out.join('');
 });
 
 
 VARSQLTemplate.parse = function (template, errorHandler){
 	try{
-		return Handlebars.parse(template); 
+		return Handlebars.parse(template);
     }catch(e){
     	if(errorHandler){
     		errorHandler(e);
     	}
-    	return false; 
+    	return false;
     }
 }
 
 VARSQLTemplate.compile = function (template ,errorHandler){
 	try{
-		return Handlebars.compile(template); 
+		return Handlebars.compile(template);
     }catch(e){
     	if(errorHandler){
     		errorHandler(e);
     	}
-    	return false; 
+    	return false;
     }
-	
+
 }
 
 VARSQLTemplate.render ={
@@ -259,7 +264,7 @@ VARSQLTemplate.render ={
 	/**
 	 * @method generateSource
 	 * @description template object render
-		templateInfo =   
+		templateInfo =
 		main: "insert into {{table.name}} ({{columnName}} )↵values( {{columnValue}} );"
 		,name: "insert"
 		,propItems: [
@@ -269,25 +274,25 @@ VARSQLTemplate.render ={
 		]
 	 */
 	,generateSource : function (templateInfo, item, breakFlag){
-		
+
 		var reVal = {isError : false, value :'' , errorInfo :{}};
         try{
         	var template = VARSQLTemplate.compile(templateInfo.main);
-       
+
 	        var propItems = templateInfo.propItems;
-	        
+
 	        var allParam = VARSQL.util.objectMerge({},item);
-	        
+
 	        for(var i=0; i< propItems.length; i++){
 	            var propItem = propItems[i];
 	            try{
 	            	var propTemplate = Handlebars.compile(propItem.code);
-	            	allParam[propItem.key] =VARSQL.str.trim(propTemplate(allParam)); 
+	            	allParam[propItem.key] =VARSQL.str.trim(propTemplate(allParam));
 	            }catch(e){
 	            	if(breakFlag === false){
 	            		allParam[propItem.key] = e.message;
 	            	}else{
-		            	reVal.isError = true; 
+		            	reVal.isError = true;
 		            	reVal.errorInfo ={
 		            		mode : 'prop'
 		            		,msg : e.message
@@ -300,13 +305,13 @@ VARSQLTemplate.render ={
 	        reVal.value = VARSQL.str.trim(template(allParam));
 	        return reVal;
         }catch(e){
-        	reVal.isError = true; 
+        	reVal.isError = true;
         	reVal.errorInfo ={
         		mode : 'main'
     			,msg : e.message
         		,err : e
         	};
-        	return reVal; 
+        	return reVal;
         }
 	}
 }
