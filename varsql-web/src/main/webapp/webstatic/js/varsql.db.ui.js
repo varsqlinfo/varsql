@@ -3739,8 +3739,7 @@ _ui.SQL = {
 		}
 
 		VARSQL.req.ajax({
-		    loadSelector : (mode=='query' ? '#sql_editor_wrapper' :'')
-		    ,url:{type:VARSQL.uri.sql, url:'/file/saveSql'}
+		    url:{type:VARSQL.uri.sql, url:'/file/saveSql'}
 		    ,data:params
 		    ,success:function (res){
 		    	var item = res.item;
@@ -3790,8 +3789,7 @@ _ui.SQL = {
 			var params =VARSQL.util.objectMerge ({},_g_options.param,queryCont);
 
 			VARSQL.req.ajax({
-				loadSelector : '#sql_editor_wrapper'
-			    ,url:{type:VARSQL.uri.sql, url:'/file/saveAllSql'}
+				url:{type:VARSQL.uri.sql, url:'/file/saveAllSql'}
 			    ,data : params
 			    ,success:function (resData){
 
@@ -3851,8 +3849,7 @@ _ui.SQL = {
 						};
 
 						VARSQL.req.ajax({
-						    loadSelector : '#sql_editor_wrapper'
-						    ,url:{type:VARSQL.uri.user, url:'/sendNote'}
+						    url:{type:VARSQL.uri.user, url:'/sendNote'}
 						    ,data:params
 						    ,success:function (resData){
 						    	_self.noteDialog.dialog( "close" );
@@ -3916,8 +3913,7 @@ _ui.SQL = {
 		});
 
 		VARSQL.req.ajax({
-		    loadSelector : '#sql_editor_wrapper'
-		    ,url:{type:VARSQL.uri.sql, url:'/file/sqlList'}
+		    url:{type:VARSQL.uri.sql, url:'/file/sqlList'}
 		    ,data:params
 		    ,success:function (res){
 		    	var items = res.items;
@@ -3976,8 +3972,7 @@ _ui.SQL = {
 
 		    			params['sqlId'] = sqlId;
 		    			VARSQL.req.ajax({
-		    				loadSelector : '#sql_editor_wrapper'
-		    			    ,url:{type:VARSQL.uri.sql, url:'/file/delSqlSaveInfo'}
+		    				url:{type:VARSQL.uri.sql, url:'/file/delSqlSaveInfo'}
 		    			    ,data:params
 		    			    ,success:function (res){
 		    			    	itemArea.remove();
