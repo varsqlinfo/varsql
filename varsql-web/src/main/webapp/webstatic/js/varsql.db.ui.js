@@ -1295,6 +1295,7 @@ _ui.dbSchemaObject ={
 		var param =_getParam({'objectType':$contentId, 'objectNames' : selObj.objectName , 'objectIdx' : selObj.objectIdx});
 
 		if(refresh !== true){
+
 			var cacheObj = _g_cache.getCacheSchemaObject($contentId);
 
 			if(!VARSQL.isUndefined(cacheObj)){
@@ -1303,7 +1304,7 @@ _ui.dbSchemaObject ={
 			}
 		}
 
-		_g_cache.removeSOMetaCache($contentId);
+		_g_cache.removeSOMetaCache($contentId, selObj.objectName);
 
 		param.refresh = refresh;
 
