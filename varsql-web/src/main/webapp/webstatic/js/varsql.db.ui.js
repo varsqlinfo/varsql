@@ -721,6 +721,7 @@ _ui.headerMenu ={
 		ele.removeAttr('class').addClass(addTheme);
 
 		if(initFlag !== true){
+			_g_options.screenSetting.mainTheme = themeName;
 			_ui.preferences.save({mainTheme : themeName});
 		}
 	}
