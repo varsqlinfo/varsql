@@ -140,6 +140,7 @@ public class SQLFileServiceImpl{
 	public ResponseResult selectSqlFileList(SqlFileRequestDTO sqlParamInfo) {
 
 		List<SqlFileResponseDTO> files = new ArrayList<>();
+
 		sqlFileEntityRepository.findAll(SqlFileSpec.findVconnSqlFileName(sqlParamInfo.getVconnid(), String.valueOf(sqlParamInfo.getCustom().get("searchVal")))).forEach(item ->{
 			files.add(SqlFileResponseDTO.builder()
 				.sqlId(item.getSqlId())

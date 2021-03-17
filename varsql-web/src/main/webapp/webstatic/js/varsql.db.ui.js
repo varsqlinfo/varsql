@@ -3995,7 +3995,7 @@ _ui.SQL = {
 		sItem = (_self.allTabSqlEditorObj[sqlId] ? _self.allTabSqlEditorObj[sqlId].item : sItem);
 
 		if(VARSQL.isBlank(_self.sqlEditorBuffer[sqlId])){
-			_self.sqlEditorBuffer[sqlId] = CodeMirror.Doc(sItem.sqlCont, _ui.base.mimetype);
+			_self.sqlEditorBuffer[sqlId] = CodeMirror.Doc(VARSQL.isBlank(sItem.sqlCont)?"":sItem.sqlCont, _ui.base.mimetype);
 
 			$(_self.sqlParameterSelector).append('<div class="sql-parameter-area" data-parameter-id="'+sqlId+'"></div>');
 			_ui.sqlDataArea.addDataGridEle(sItem);
