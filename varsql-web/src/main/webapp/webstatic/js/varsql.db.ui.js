@@ -3580,17 +3580,12 @@ _ui.SQL = {
 		var isNext;
 
 		if(replaceAllFlag ===true){
-			findPos = {line: 0, ch: 0};
 			var replaceCount =0;
 
-			isNext = cursor.find(isReverseFlag);
-
-			while(isNext){
+			while(cursor.findNext()){
 				replaceCount++;
 				_self.getSqlEditorObj().setSelection(cursor.from(), cursor.to());
 				_self.getSqlEditorObj().replaceSelection(replaceTxt);
-
-				isNext = cursor.find(isReverseFlag)
 			}
 
 			if(!isNext){
