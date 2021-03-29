@@ -46,7 +46,7 @@ def def_build= [
 	dir : 'target'
 ]
 
-ext.varsqlVersion = '1.1.6'
+ext.varsqlVersion = '1.1.8'
 
 //소스 분석.
 apply plugin: 'org.sonarqube'
@@ -237,7 +237,7 @@ subprojects {
 
 		// db driver
 		implementation(
-			[ group: 'com.h2database' , name: 'h2' , version: '1.4.199' ]
+			[ group: 'com.h2database' , name: 'h2' , version: '1.4.200' ]
 		)
 	}
 
