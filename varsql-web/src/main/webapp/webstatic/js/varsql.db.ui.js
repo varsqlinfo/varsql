@@ -2975,6 +2975,30 @@ _ui.SQL = {
 			,width:'auto'
 			,itemMaxWidth: 100
 			,dropItemWidth : '100px'
+			,contextMenu :  {
+				callback: function(key,sObj) {
+					var item = sObj.tabItem;
+
+					var param = {sqlId : item.sqlId};
+					if(key =='close'){
+						_self.deleteEditorInfo(item);
+						param.len = _self.sqlFileTabObj.getItemLength();
+						_self.saveSqlFile(param ,'delTab');
+						return ;
+					}else if(key =='close_other'){
+						_self.sqlFileTabObj.removeItem('other', item.sqlId);
+						_self.saveSqlFile(param ,'delTab-other');
+					}else if(key =='close_all'){
+						_self.sqlFileTabObj.removeItem('all');
+						_self.saveSqlFile(param ,'delTab-all');
+					}
+				},
+				items: [
+					{key : "close" , "name": "Close"}
+					,{key : "close_other" , "name": "Close Others"}
+					,{key : "close_all" , "name": "Close All"}
+				]
+			}
 			,titleIcon :{
 				right :{
 					html : '<i class="fa fa-remove"></i>'
