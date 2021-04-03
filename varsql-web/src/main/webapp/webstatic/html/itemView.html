@@ -190,6 +190,11 @@ var viewObj = VarsqlAPP.vueServiceBean( {
 		,viewGrid : function (){
 
 			var _this =this;
+			var colInfos = _this.colInfos;
+			for(var i =0 ;i < colInfos.length;i++){
+				var item = colInfos[i];
+				delete item['width'];
+			}
 
 			$.pubGrid('#itemList',{
 				selectionMode : 'multiple-row'
