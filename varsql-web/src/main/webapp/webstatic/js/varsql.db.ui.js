@@ -1501,6 +1501,14 @@ _ui.addDbServiceObject('table',{
 							_ui.SQL._sqlData('select * from '+ getTableName(rowItem.item[selKey]),false);
 						}
 					}
+					,keyNavHandler : function(moveInfo){
+
+						if(moveInfo.key == 13){
+							return false;
+						}else{
+							_self.getObjectMetadata({'objectType':$$objectType,'objectName':moveInfo.item.name});
+						}
+					}
 				}
 				,rowOptions :{
 					click : function (rowInfo){
@@ -1655,6 +1663,14 @@ _ui.addDbServiceObject('view',{
 							_ui.SQL._sqlData('select * from '+getTableName(rowItem.item[selKey]),false);
 						}
 					}
+					,keyNavHandler : function(moveInfo){
+
+						if(moveInfo.key == 13){
+							return false;
+						}else{
+							_self.getObjectMetadata({'objectType':$$objectType,'objectName':moveInfo.item.name});
+						}
+					}
 				}
 				,rowOptions : {
 					click : function (rowInfo){
@@ -1732,6 +1748,16 @@ _ui.addDbServiceObject('procedure',{
 					enabled : true
 					,enableSearch : true
 				}
+				,bodyOptions :{
+					keyNavHandler : function(moveInfo){
+
+						if(moveInfo.key == 13){
+							return false;
+						}else{
+							_self.getObjectMetadata({'objectType':$$objectType,'objectName':moveInfo.item.name});
+						}
+					}
+				}
 				,rowOptions :{
 					click : function (rowInfo){
 						var item = rowInfo.item;
@@ -1789,6 +1815,16 @@ _ui.addDbServiceObject('function',{
 				,setting : {
 					enabled : true
 					,enableSearch : true
+				}
+				,bodyOptions :{
+					keyNavHandler : function(moveInfo){
+
+						if(moveInfo.key == 13){
+							return false;
+						}else{
+							_self.getObjectMetadata({'objectType':$$objectType,'objectName':moveInfo.item.name});
+						}
+					}
 				}
 				,rowOptions :{
 					click : function (rowInfo){
@@ -1851,6 +1887,16 @@ _ui.addDbServiceObject('index',{
 					enabled : true
 					,enableSearch : true
 				}
+				,bodyOptions :{
+					keyNavHandler : function(moveInfo){
+
+						if(moveInfo.key == 13){
+							return false;
+						}else{
+							_self.getObjectMetadata({'objectType':$$objectType,'objectName':moveInfo.item.name});
+						}
+					}
+				}
 				,rowOptions :{
 					click : function (rowInfo){
 						var item = rowInfo.item;
@@ -1912,6 +1958,16 @@ _ui.addDbServiceObject('trigger',{
 					enabled : true
 					,enableSearch : true
 				}
+				,bodyOptions :{
+					keyNavHandler : function(moveInfo){
+
+						if(moveInfo.key == 13){
+							return false;
+						}else{
+							_self.getObjectMetadata({'objectType':$$objectType,'objectName':moveInfo.item.name});
+						}
+					}
+				}
 				,rowOptions :{
 					click : function (rowInfo){
 						var item = rowInfo.item;
@@ -1970,6 +2026,16 @@ _ui.addDbServiceObject('sequence',{
 				,setting : {
 					enabled : true
 					,enableSearch : true
+				}
+				,bodyOptions :{
+					keyNavHandler : function(moveInfo){
+
+						if(moveInfo.key == 13){
+							return false;
+						}else{
+							_self.getObjectMetadata({'objectType':$$objectType,'objectName':moveInfo.item.name});
+						}
+					}
 				}
 				,rowOptions :{
 					click : function (rowInfo){
