@@ -1557,7 +1557,6 @@ _ui.addDbServiceObject('table',{
 								return ;
 							}
 
-
 							var cacheData = _g_cache.getSOMetaCache($$objectType,tmpName, 'column');
 
 							var params ={
@@ -2099,7 +2098,7 @@ _ui.dbObjectMetadata= {
 			var copyTxt = sEle.closest('.pretty-view-area').find('textarea').val();
 
 			if('copy'==mode){
-				copyStringToClipboard('ddlcopy' ,copyTxt);
+				copyStringToClipboard(copyTxt, 'ddlcopy');
 			}else{
 				_ui.SQL.addSqlEditContent(copyTxt , false);
 			}
@@ -3572,7 +3571,7 @@ _ui.SQL = {
 	}
 	// editor selection text copy
 	,selectionTextCopy: function (){
-		copyStringToClipboard('varsqleditor',this.getSql());
+		copyStringToClipboard(this.getSql(), 'varsqleditor');
 	}
 	,findTextOpen : function(){
 		var _self = this;
@@ -4733,6 +4732,10 @@ _ui.sqlDataArea =  {
 			var gridContextObj = $.pubContextMenu(_self.options.dataGridSelector, {
 				items: [
 					{key : "copy" , "name": "복사"}
+					,{divider : true}
+					,{key : "select_column_editor" , "name": "컬럼명 넣기"}
+					,{key : "select_column_copy" , "name": "컬럼명 복사"}
+					,{divider : true}
 					,{key : "detail" , "name": "상세보기"}
 					,{key : "download" , "name": "다운로드"
 						,subMenu : [
@@ -4762,6 +4765,26 @@ _ui.sqlDataArea =  {
 				,callback: function(key,sObj) {
 					if(key =='copy'){
 						$.pubGrid(_self.currnetDataGridSelector).copyData();
+						return ;
+					}
+
+					if(key =='select_column_editor' || key =='select_column_copy'){
+						var colInfos= $.pubGrid(_self.currnetDataGridSelector).getSelectionColInfos();
+
+						if(colInfos.length >0){
+							var colLabel  = [];
+							for(var i=0; i<colInfos.length; i++){
+								var colInfo = colInfos[i];
+								colLabel.push(colInfo.label);
+							}
+							var colLabelTxt = colLabel.join(', ');
+
+							if(key =='select_column_copy'){
+								copyStringToClipboard(colLabelTxt);
+							}else{
+								_ui.SQL.addTextToEditorArea(' '+colLabelTxt);
+							}
+						}
 						return ;
 					}
 
@@ -5147,8 +5170,6 @@ _ui.text={
 	,copy :function (copyString, copyType){
 		var _this = this;
 
-		var strHtm = [];
-
 		if(_this.modalEle === false){
 			var modalEle = $('#data-copy-modal');
 			//$(_g_options.hiddenArea).append('<div id=\"data-copy-modal\" title="복사" style="overflow:hidden"><textarea id="data-copy-area" class="wh100"></textarea></div>');
@@ -5162,7 +5183,7 @@ _ui.text={
 				,buttons: {
 					'Copy':function (){
 						_this.modalEle.dialog( "close" );
-						copyStringToClipboard('programCodeCopy' ,$('#data-orgin-area').val());
+						copyStringToClipboard($('#data-orgin-area').val(), 'programCodeCopy');
 					}
 					,'Cancel': function() {
 						_this.modalEle.dialog( "close" );
@@ -5379,7 +5400,7 @@ function toUpperCase(str){
 	return (str || '').toUpperCase()
 }
 
-function copyStringToClipboard (prefix , copyText) {
+function copyStringToClipboard (copyText, prefix) {
 
 	var isRTL = document.documentElement.getAttribute('dir') == 'rtl';
 
@@ -5389,7 +5410,9 @@ function copyStringToClipboard (prefix , copyText) {
 		return ;
 	}
 
-	var _id = prefix+'copyTextId';
+	prefix = prefix||'varsqlMain';
+
+	var _id = prefix+'CopyTextId';
 	var copyArea = document.getElementById(_id);
 	if(!copyArea){
 		var fakeElem = document.createElement('textarea');
@@ -5405,7 +5428,7 @@ function copyStringToClipboard (prefix , copyText) {
 	copyArea.value = copyText;
 	copyArea.select();
 
-	function handler (event){
+	function handler (){
 		document.removeEventListener('copy', handler);
 		copyArea = null;
 	}
@@ -5431,10 +5454,6 @@ function milli2str(milliTime, format) {
     return format.replace(/(y+)/g, function(v) {
         return inDate.getFullYear().toString().slice(-v.length)
     });
-}
-
-function capitalizeFirstLetter(str) {
-    return toUpperCase(str.charAt(0)) + str.slice(1);
 }
 
 // 컬럼 에디터 넣을때 붙여질 문자.

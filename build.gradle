@@ -46,7 +46,7 @@ def def_build= [
 	dir : 'target'
 ]
 
-ext.varsqlVersion = '1.1.8'
+ext.varsqlVersion = '1.1.9'
 
 //소스 분석.
 apply plugin: 'org.sonarqube'

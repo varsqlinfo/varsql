@@ -82,7 +82,6 @@ public class SQLTemplateFactory {
 			fileName = fileName.replaceFirst(SQL_TEMPLATE_PREFIX, "");
 			String dbVender = fileName.replace(".xml", "");
 
-
 			String xml = ResourceUtils.getResourceString(resource);
 			JsonNode rootNode = VartechUtils.xmlToJsonNode(xml, VarsqlConstants.CHAR_SET);
 
