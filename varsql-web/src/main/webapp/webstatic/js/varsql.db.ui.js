@@ -3704,7 +3704,7 @@ _ui.SQL = {
 		}
 	}
 	// editor 에 텍스트 추가.
-	,addTextToEditorArea : function(addText , addCriteria){
+	,addTextToEditorArea : function(addText, addCriteria){
 		var _self = this;
 		var sqlEditorObj =_self.getSqlEditorObj();
 		if(sqlEditorObj ==false){
@@ -4701,9 +4701,10 @@ _ui.sqlDataArea =  {
 			,headerOptions:{
 				helpBtn:{
 					enabled : true
+					,title : '컬럼명 editor에 넣기'
 					,click :  function (clickInfo){
 						var item = clickInfo.item;
-						_ui.SQL.addTextToEditorArea(item.label ,{type:'column' , dataType : item.type});
+						_ui.SQL.addTextToEditorArea(item.label+' ',{type:'column' , dataType : item.type});
 					}
 				}
 			}
@@ -4721,6 +4722,10 @@ _ui.sqlDataArea =  {
 					}
 					return false;
 				}
+			}
+			,navigation : {
+				status :true
+				,height :20
 			}
 			,tColItem : pGridData.column
 			,tbodyItem :pGridData.data
