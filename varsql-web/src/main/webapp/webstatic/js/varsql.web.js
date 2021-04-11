@@ -235,6 +235,29 @@ _$base.getLength = function (val){
 	}
 }
 
+
+/**
+ * @method VARSQL.localStorage
+ * @param opt {string,object} object :{key, value, remove, clear}
+ * @description 글자 형식 처리.
+ */
+_$base.localStorage = function(opt){
+
+	if(isString(opt)){
+		return localStorage.getItem(opt);
+	}else{
+		var key = opt.key;
+		if(opt.clear===true){
+			return localStorage.clear();
+		}else if(opt.remove===true){
+			return localStorage.removeItem(key)
+		}else{
+			return localStorage.setItem(key, opt.value||'');
+		}
+	}
+}
+
+
 /**
  * message
  */

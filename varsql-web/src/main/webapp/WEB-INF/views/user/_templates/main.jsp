@@ -5,7 +5,7 @@
 <html>
 <head>
 <title><spring:message code="user.home.title"/></title>
-<%@ include file="/WEB-INF/include/database-top-head.jsp"%>
+<%@ include file="/WEB-INF/include/head-user.jsp"%>
 </head>
 <body class="user-main-body">
   	<div id="user-header">

@@ -181,10 +181,6 @@ _ui.extension ={
 
 }
 
-VARSQL.ui.getTheme = function (){
-	return getThemeClass(_g_options.screenSetting.mainTheme);
-}
-
 VARSQL.ui.create = function (_opts){
 
 	VARSQLCont.init(_opts.dbtype , _ui.base);
@@ -698,7 +694,7 @@ _ui.headerMenu ={
 			iframeEle.attr('src', loadUrl);
 		}else{
 			// theme setting
-			_self.setThemeInfo(_g_options.screenSetting.mainTheme, true, iframeEle.get(0).contentWindow.$('html'));
+			_self.setThemeInfo(_g_options.screenSetting.mainTheme, true);
 		}
 
 		_self.preferencesDialog.dialog("open").parent().find('.ui-dialog-title').html(title);
@@ -714,11 +710,9 @@ _ui.headerMenu ={
 		}
 	}
 	// 테마 설정.
-	,setThemeInfo : function (themeName, initFlag, ele){
-		var addTheme = getThemeClass(themeName);
-		ele = ele ||$('html');
+	,setThemeInfo : function (themeName, initFlag){
 
-		ele.removeAttr('class').addClass(addTheme);
+		VARSQLUI.theme(_g_options.param.conuid, themeName);
 
 		if(initFlag !== true){
 			_g_options.screenSetting.mainTheme = themeName;
@@ -5547,11 +5541,6 @@ function addColumnPrefix(chkVal){
 	}
 
 	return (reval ==''?'{key}':reval);
-}
-
-// theme class
-function getThemeClass(themeName){
-	return 'varsql-theme-'+themeName +' ' +'pub-theme-'+themeName
 }
 
 }(jQuery, window, document,VARSQL));

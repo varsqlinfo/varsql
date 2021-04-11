@@ -36,8 +36,23 @@ var defaultPopupPosition = {
 	}
 }
 
-if(parent && parent.VARSQL && parent.VARSQL.ui){
-	$('html').addClass(parent.VARSQL.ui.getTheme());
+//theme class
+function getThemeClass(themeName){
+	return 'varsql-theme-'+themeName +' ' +'pub-theme-'+themeName
+}
+
+/**
+ * theme get set
+ */
+_$base.theme = function (uid, theme){
+	if(VARSQL.isUndefined(theme)){
+		return getThemeClass(VARSQL.localStorage(uid +'theme'));
+	}else{
+		VARSQL.localStorage({key : uid +'theme', value : theme});
+		var addThemeClass = getThemeClass(theme);
+		$('html').removeAttr('class').addClass(addThemeClass);
+		return addThemeClass;
+	}
 }
 
 /**
@@ -360,6 +375,10 @@ function popupPosition(_w,_h , tr , lr, tmpName ,ieDualCenter){
 		top : _top
 		,left :  _left
 	}
+}
+
+if(!VARSQL.isUndefined($varsqlConfig.conuid)){
+	$('html').addClass(_$base.theme($varsqlConfig.conuid));
 }
 
 window.VARSQLUI = _$base;
