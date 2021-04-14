@@ -25,8 +25,7 @@ var _g_options={
 };
 
 // cache
-var _g_cache_store={}
-	,_g_all_schema_object={}
+var _g_all_schema_object={}
 	,_g_cache_obj_meta_store ={};
 var _g_cache = {
 	initSOMetaCacheObject : function (){
@@ -96,18 +95,157 @@ var _g_cache = {
 		}
 	}
 }
+var ALL_COMPONENT_INFO = {
+	dbObject : {
+		type : 'dbObjectComponent'
+		,selector :'#pluginSchemaObject'
+		,template : '#dbObjectComponentTemplate'
+		,init : function (componentState){
+			_ui.dbSchemaObject.init();
+		}
+		,resize : function (componentState, opt){
+			_ui.dbSchemaObject.resizeObjectArea(opt);
+		}
+	}
+	,dbMetadata : {
+		type : 'dbMetadataComponent'
+		,selector :'#pluginSchemaObject'
+		,template : '#dbMetadataComponentTemplate'
+		,init : function (componentState){
+			_ui.dbObjectMetadata.init();
+		}
+		,resize : function (componentState, opt){
+			_ui.dbObjectMetadata.resizeMetaArea(opt);
+		}
+	}
+	,sqlEditor :{
+		type : 'sqlEditorComponent'
+		,selector :'#pluginSchemaObject'
+		,template : '#sqlEditorComponentTemplate'
+		,init : function (componentState){
+			_ui.SQL.init();
+		}
+		,resize : function (componentState, opt){
+			_ui.SQL.resize(opt);
+		}
+	}
+	,sqlData : {
+		type : 'sqlDataComponent'
+		,selector :'#pluginSchemaObject'
+		,template : '#sqlDataComponentTemplate'
+		,init : function (componentState){
+			_ui.sqlDataArea.init();
+		}
+		,resize : function (componentState, opt){
+			_ui.sqlDataArea.resize(opt);
+		}
+	}
+	,plugin : {
+		type : 'pluginComponent'
+		,template : 'function'
+		,init : function (componentState){
+			_ui.pluginComponent.init(componentState);
+		}
+		,resize : function (componentState, opt){
+			var componentObj = _ui.component[componentState.key];
+
+			var resizeFn = componentObj.resize;
+			if(VARSQL.isFunction(resizeFn)){
+				resizeFn.call(componentObj, opt);
+			}
+		}
+	}
+}
+
+function registerFn(componentInfo){
+
+	if(_$utils.isEqComponentName('pluginComponent', componentInfo)){
+		return function( container, componentState ){
+
+			var componentObj = _ui.component[componentState.key];
+			container.getElement().html(componentObj.template());
+
+			var initResize = true;
+			container.on('resize',function() {
+				if(initResize === true){
+					initResize = false;
+					return ;
+				}
+				var resizeFn = componentObj.resize;
+				if(VARSQL.isFunction(resizeFn)){
+
+					var componentInfo = container._config.componentState;
+
+					if(componentInfo.initFlag !== true){
+				    	return ;
+			    	}
+					try{
+						resizeFn.call(componentObj, componentState, {width : container.width, height : container.height});
+					}catch(e){};
+				}
+			})
+		}
+	}
+
+	return function( container, componentState ){
+	    container.getElement().html($(componentInfo.template).html());
+	    container.$isVarComponentRemove = true;
+
+		var initResize = true;
+		container.on('resize',function() {
+			if(initResize === true){
+				initResize = false;
+				return ;
+			}
+
+			componentInfo.resize(componentState, {width : container.width,height : container.height});
+		});
+	};
+}
+
 
 VARSQL.ui = VARSQL.ui||{};
+VARSQL.ui.create = function (_opts){
 
-var _ui = {};
+	VARSQLCont.init(_opts.dbtype , _ui.base);
+
+	_opts.screenSetting = _opts.userSettingInfo['main.database.setting'];
+
+	delete _opts.userSettingInfo['main.database.setting'];
+
+	_g_options = VARSQL.util.objectMerge(_g_options, _opts);
+
+	_ui.initContextMenu();
+	_ui.headerMenu.init();
+	_ui.initEditorOpt();
+
+	_ui.layout.init(_opts);
+	_ui.extension = VARSQL.vender[_opts.dbtype] ||{};
+}
+
+var _ui = {
+	base :{
+		mimetype: ''	// editor mime type
+		,sqlHints: {}	// sql hints
+	}
+	,extension: {}		// db object 추가 extension
+	,component: {} 	//추가 component
+};
+
 var _$userMain= top != window ? top.userMain : {isDbActive:function (){return true; }}; // 부모 userMain;
 
-_ui.utils = {
+var _$utils = {
 	copy : function( target, source ) {
 		for( var key in source ) {
 			target[ key ] = source[ key ];
 		}
 		return target;
+	}
+	,isEqComponentName : function (componentName, componentInfo){
+		return componentName == componentInfo.type;
+	}
+	,getComponentName : function (componentInfo){
+		return componentInfo.type;
 	}
 }
 
@@ -146,7 +284,6 @@ _ui.pluginProxy = {
 						,val : val
 					});
 				}
-
 			}
 
 			_g_cache.setSOMetaCache(objType,cacheItem.name, 'info', {items:colList});
@@ -165,50 +302,17 @@ _ui.pluginProxy = {
 
 //컨텍스트 메뉴 sql 생성 부분 처리 .
 _ui.addDbServiceObject = function (objectKey, objectInfo){
-	_ui.utils.copy(_ui.dbSchemaObject,objectInfo);
+	_$utils.copy(_ui.dbSchemaObject,objectInfo);
 }
 
 _ui.addODbServiceObjectMetadata = function (objectKey, objectInfo){
-	_ui.utils.copy(_ui.dbObjectMetadata,objectInfo);
-}
-
-_ui.base ={
-	mimetype : ''	// editor mime type
-	,sqlHints :{}	// sql hints
-};
-
-_ui.extension ={
-
-}
-
-VARSQL.ui.create = function (_opts){
-
-	VARSQLCont.init(_opts.dbtype , _ui.base);
-
-	_opts.screenSetting = _opts.userSettingInfo['main.database.setting'];
-
-	delete _opts.userSettingInfo['main.database.setting'];
-
-	_g_options = VARSQL.util.objectMerge(_g_options, _opts);
-
-	_ui.initContextMenu();
-	_ui.headerMenu.init();
-	_ui.initEditorOpt();
-
-	_ui.layout.init(_opts);
-	_ui.extension = VARSQL.vender[_opts.dbtype] ||{};
+	_$utils.copy(_ui.dbObjectMetadata,objectInfo);
 }
 
 _ui.initEditorOpt = function (){
 	CodeMirror.keyMap.default["Shift-Tab"] = "indentLess";
 	CodeMirror.keyMap.default["Tab"] = "indentMore";
 }
-
-var _selectorType ={
-	ELEMENT :'element'
-	,TEMPLATE :'template'
-	,PLUGIN :'plugin'
-};
 
 var _selectorSuffix ={
 	TAB :'tab'
@@ -217,16 +321,7 @@ var _selectorSuffix ={
 };
 
 var _selector = {
-	element :{
-		'layoutBody' : '#varsqlBodyWrapper'
-	}
-	,template :{
-		'dbObjectComponent' : '#dbObjectComponentTemplate'
-		,'dbMetadataComponent' : '#dbMetadataComponentTemplate'
-		,'sqlEditorComponent' : '#sqlEditorComponentTemplate'
-		,'sqlDataComponent' : '#sqlDataComponentTemplate'
-	}
-	,plugin :{
+	plugin :{
 		'schemaObject' : '#pluginSchemaObject'
 		,'objectMeta' : '#pluginObjectMeta'
 		,'sqlEditor' : '#pluginSqlEditor'
@@ -241,9 +336,8 @@ var _selector = {
 	}
 }
 
-function _getSelector(key,type, suffixKey){
-	type = type|| 'element';
-	return _selector[type][key] + (suffixKey ? (_selector['subffix'][suffixKey]||suffixKey):'' );
+function _getSelector(key, suffixKey){
+	return _selector['plugin'][key] + (suffixKey ? (_selector['subffix'][suffixKey]||suffixKey):'' );
 }
 
 // background click check
@@ -311,10 +405,6 @@ _ui.initContextMenu  = function (){
 		}
 		return true;
 	});
-}
-
-_ui.initEvt = function(){
-
 }
 
 //header 메뉴 처리.
@@ -843,106 +933,23 @@ _ui.layout = {
 			}
 		}catch(e){}
 
-		var varsqlLayout = new GoldenLayout( config ,$(_getSelector('layoutBody')));
+		var varsqlLayout = new GoldenLayout( config ,$('#varsqlBodyWrapper'));
 
-		varsqlLayout.registerComponent( 'dbObjectComponent', function( container, componentState ){
-		    container.getElement().html($(_getSelector('dbObjectComponent',_selectorType.TEMPLATE)).html());
-		    container.$isVarComponentRemove = true;
+		for(var key in ALL_COMPONENT_INFO){
+			var componentInfo =ALL_COMPONENT_INFO[key];
+			var componentName = _$utils.getComponentName(componentInfo);
 
-			var initResize = true;
-			container.on('resize',function() {
-				if(initResize === true){
-					initResize = false;
-					return ;
-				}
+			varsqlLayout.registerComponent(componentName, registerFn(componentInfo));
+		}
 
-				_ui.dbSchemaObject.resizeObjectArea({width : container.width,height : container.height});
-
-			});
-		});
-
-		varsqlLayout.registerComponent( 'dbMetadataComponent', function( container, componentState ){
-		    container.getElement().html($(_getSelector('dbMetadataComponent',_selectorType.TEMPLATE)).html());
-		    container.$isVarComponentRemove = true;
-
-			var initResize = true;
-			container.on('resize',function() {
-				if(initResize === true){
-					initResize = false;
-					return ;
-				}
-
-				_ui.dbObjectMetadata.resizeMetaArea({width : container.width,height : container.height});
-			})
-		});
-
-		varsqlLayout.registerComponent( 'sqlEditorComponent', function( container, componentState ){
-		    container.getElement().html($(_getSelector('sqlEditorComponent',_selectorType.TEMPLATE)).html());
-		    container.$isVarComponentRemove = true;
-
-		    var initResize = true;
-			container.on('resize',function() {
-				if(initResize === true){
-					initResize = false;
-					return ;
-				}
-
-				_ui.SQL.resize({width : container.width-2,height : container.height});
-			});
-		});
-
-		varsqlLayout.registerComponent( 'sqlDataComponent', function( container, componentState ){
-
-			container.getElement().html($(_getSelector('sqlDataComponent',_selectorType.TEMPLATE)).html());
-			container.$isVarComponentRemove = true;
-
-		    var initResize = true;
-			container.on('resize',function() {
-				if(initResize === true){
-					initResize = false;
-					return ;
-				}
-				_ui.sqlDataArea.resize({width : container.width, height : container.height});
-			})
-		});
-
-		// plugin component reg
-		varsqlLayout.registerComponent('pluginComponent', function( container, componentState ){
-
-			var componentObj = _ui.component[componentState.key];
-			container.getElement().html(componentObj.template());
-
-			var initResize = true;
-			container.on('resize',function() {
-				if(initResize === true){
-					initResize = false;
-					return ;
-				}
-				var resizeFn = componentObj.resize;
-				if(VARSQL.isFunction(resizeFn)){
-
-					var componentInfo = container._config.componentState;
-
-					if(componentInfo.initFlag !== true){
-				    	return ;
-			    	}
-					try{
-						resizeFn.call(componentObj, {width : container.width, height : container.height});
-					}catch(e){};
-				}
-			})
-		});
-
-		var initActiveComponentTab = {};
 		// component create
-		varsqlLayout.on( 'componentCreated', function( component ){
+		varsqlLayout.on('componentCreated', function( component ){
 
 			if(component.container.$isVarComponentRemove ===true){
 				component.container.tab.closeElement.remove();
 			}
 
 			var componentInfo = component.config.componentState;
-			componentInfo.isComponentInit = true;
 
 			var componentName = component.componentName;
 
@@ -952,13 +959,7 @@ _ui.layout = {
 			}
 
 			if(component.tab.isActive){
-				componentInfo.initFlag = true;
-
-				if(!initActiveComponentTab[componentName]){
-					initActiveComponentTab[componentName] = [];
-				}
-
-				initActiveComponentTab[componentName].push(componentInfo)
+				_self.initComponent(componentName, componentInfo);
 			}
 		});
 
@@ -971,8 +972,11 @@ _ui.layout = {
 
 		// item destroy
 		varsqlLayout.on('itemDestroyed', function( component ){
-			if(component.componentName =='pluginComponent'){
+			if(_$utils.isEqComponentName(component.componentName, ALL_COMPONENT_INFO.plugin)){
 				var componentInfo = component.config.componentState;
+
+				if(componentInfo.initFlag !==true) return ;
+
 				var componentObj = _ui.component[componentInfo.key];
 				var destroyFn = componentObj.destroy;
 
@@ -982,36 +986,30 @@ _ui.layout = {
 			}
 		});
 
-		varsqlLayout.on( 'stackCreated', function( stack ){
+		varsqlLayout.on('stackCreated', function( stack ){
 
 			var items = stack.contentItems;
 
 			for(var i =0 ;i < items.length; i++){
 				var item = items[i];
-				item.config.componentState.initFlag = false;
-				item.config.componentState.isComponentInit = false;
+
+				item.config.componentState = VARSQL.util.objectMerge(item.config.componentState, {
+					initFlag :false
+				});
 			}
-
-		    stack.on( 'activeContentItemChanged', function( contentItem ){
-
-		    	var componentName = contentItem.componentName;
-		    	var componentInfo = contentItem.config.componentState;
-
-		    	if(componentInfo.initFlag !== true && componentInfo.isComponentInit ===true){
-			    	_self.initComponent(componentName, componentInfo);
-		    	}
-		    });
 		});
 
+		varsqlLayout.on('activeContentItemChanged', function( contentItem ){
+
+	    	var componentName = contentItem.componentName;
+	    	var componentInfo = contentItem.config.componentState;
+
+	    	if(componentInfo.initFlag !== true && contentItem.isInitialised ===true){
+		    	_self.initComponent(componentName, componentInfo);
+	    	}
+	    });
+
 		varsqlLayout.init();
-
-		for(var componentName in initActiveComponentTab){
-			var componentInfoArr = initActiveComponentTab[componentName];
-
-			for(var i =0 ;i <componentInfoArr.length; i++){
-				_self.initComponent(componentName, componentInfoArr[i]);
-			}
-		}
 
 		var windowResizeTimer;
 		$(window).resize(function() {
@@ -1022,40 +1020,32 @@ _ui.layout = {
 		})
 
 		var layoutSaveTimer;
-
 		var firstFlag = true;
 
-		var idx = 0;
-		varsqlLayout.on( 'stateChanged', function(){
+		varsqlLayout.on('stateChanged', function(){
 
 			if(firstFlag){
 				firstFlag = false;
-				return ;
+				return;
 			}
-			clearTimeout(layoutSaveTimer);
 
-			layoutSaveTimer = setTimeout(function() {
-				_ui.preferences.save({layoutConfig : JSON.stringify( varsqlLayout.toConfig())});
-			}, 300);
+			if(varsqlLayout.isInitialised){
+				clearTimeout(layoutSaveTimer);
+
+				layoutSaveTimer = setTimeout(function() {
+					_ui.preferences.save({layoutConfig : JSON.stringify( varsqlLayout.toConfig())});
+				}, 300);
+			}
 		});
 
 		_self.mainObj = varsqlLayout;
 	}
 	,initComponent : function (componentName, componentInfo){
-		var _self = this;
-
 		componentInfo.initFlag = true;
-		if(componentName =='pluginComponent'){
-			_self.initPluginComponent(componentInfo);
-		}else if(componentName =='sqlEditorComponent'){
-			_ui.SQL.init();
-		}else if(componentName =='dbObjectComponent'){
-			_ui.dbSchemaObject.init();
-		}else if(componentName =='sqlDataComponent'){
-			_ui.sqlDataArea.init();
-		}else if(componentName =='dbMetadataComponent'){
-			_ui.dbObjectMetadata.init();
-		}
+
+		var componentKey = componentName.replace(new RegExp('Component$'), '');
+
+		ALL_COMPONENT_INFO[componentKey].init(componentInfo);
 	}
 	// tab active
 	,setActiveTab : function (tabKey){
@@ -1083,7 +1073,8 @@ _ui.layout = {
 			return ;
 		}
 
-		var pluginItem = varsqlLayout.root._$getItemsByProperty('componentName','pluginComponent');
+		var pluginComponentName = _$utils.getComponentName(ALL_COMPONENT_INFO.plugin);
+		var pluginItem = varsqlLayout.root._$getItemsByProperty('componentName', pluginComponentName);
 
 		var pluginLen = pluginItem.length;
 
@@ -1094,7 +1085,7 @@ _ui.layout = {
 				title: addItemInfo.nm
 			    ,type: 'component'
 			    ,id : addItemInfo.key
-			    ,componentName: 'pluginComponent'
+			    ,componentName: pluginComponentName
 			    ,componentState: addItemInfo
 			})
 		}else{
@@ -1102,7 +1093,7 @@ _ui.layout = {
 				title: addItemInfo.nm
 			    ,type: 'component'
 			    ,id : addItemInfo.key
-			    ,componentName: 'pluginComponent'
+			    ,componentName: pluginComponentName
 			    ,componentState: addItemInfo
 			})
 		}
@@ -1111,10 +1102,19 @@ _ui.layout = {
 			varsqlLayout.root.getItemsById(addItemInfo.key)[0].container.setSize(250);
 		}
 
-		this.initPluginComponent(addItemInfo);
+		this.initComponent(pluginComponentName, addItemInfo);
 	}
+}
+
+// plugin add
+_ui.registerPlugin = function ( regItem){
+	_$utils.copy(_ui.component,regItem);
+}
+
+// plugin
+_ui.pluginComponent ={
 	// plugin component 초기화
-	,initPluginComponent : function (itemInfo){
+	init :  function (itemInfo){
 		itemInfo.initFlag = true;
 		var componentObj = _ui.component[itemInfo.key];
 		var initFn = componentObj.init;
@@ -1125,22 +1125,13 @@ _ui.layout = {
 	}
 }
 
-
-//추가 component
-_ui.component = {};
-
-// plugin add
-_ui.registerPlugin = function ( regItem){
-	_ui.utils.copy(_ui.component,regItem);
-}
-
 // db schema object 처리.
 _ui.dbSchemaObject ={
 	initObjectMenu : false
 	,selectObjectMenu : ''
 	,options :{
-		objectTypeTabEleId : _getSelector('schemaObject',_selectorType.PLUGIN, _selectorSuffix.TAB)
-		,objectTypeTabContentEleId : _getSelector('schemaObject',_selectorType.PLUGIN, _selectorSuffix.TAB_CONT)
+		objectTypeTabEleId : _getSelector('schemaObject', _selectorSuffix.TAB)
+		,objectTypeTabContentEleId : _getSelector('schemaObject', _selectorSuffix.TAB_CONT)
 	}
 	,init :function (){
 		var _self = this;
@@ -1164,7 +1155,7 @@ _ui.dbSchemaObject ={
 	,initEvt : function (){
 		var _self = this;
 
-		var schemaObjEleId = _getSelector('schemaObject',_selectorType.PLUGIN);
+		var schemaObjEleId = _getSelector('schemaObject');
 
 		$(schemaObjEleId+' .db-schema-list-btn').on('click', function (){
 			var viewArea = $(this).closest('.schema-view-btn');
@@ -1262,7 +1253,7 @@ _ui.dbSchemaObject ={
 		var _self = this;
 		var $contentId = selObj.contentid;
 
-		var schemaObjectEleId = _getSelector('schemaObject',_selectorType.PLUGIN, _selectorSuffix.TAB_CONT);
+		var schemaObjectEleId = _getSelector('schemaObject', _selectorSuffix.TAB_CONT);
 
 		var activeObj = $(schemaObjectEleId+'>#'+$contentId);
 
@@ -1304,7 +1295,7 @@ _ui.dbSchemaObject ={
 		param.refresh = refresh;
 
 		VARSQL.req.ajax({
-			loadSelector : _getSelector('schemaObject',_selectorType.PLUGIN)
+			loadSelector : _getSelector('schemaObject')
 			,url:{type:VARSQL.uri.database, url:'/dbObjectList'}
 			,data : param
 			,success:function (resData){
@@ -2074,7 +2065,7 @@ _ui.dbObjectMetadata= {
 	,metadataTabInfo:{}
 	,activeTabInfo : {}
 	,selector : {
-		contEleId : _getSelector('objectMeta',_selectorType.PLUGIN, _selectorSuffix.CONT)
+		contEleId : _getSelector('objectMeta', _selectorSuffix.CONT)
 	}
 	// 왼쪽 메뉴 생성 .
 	,init : function (options){
@@ -2336,7 +2327,7 @@ _ui.dbObjectMetadata= {
 			metaStrHtm.push('</div>	');
 		}
 
-		$(_getSelector('objectMeta',_selectorType.PLUGIN, _selectorSuffix.CONT)).empty().html(metaStrHtm.join(''));
+		$(_getSelector('objectMeta', _selectorSuffix.CONT)).empty().html(metaStrHtm.join(''));
 	}
 	// meta 영역 resize
 	,resizeMetaArea : function (dimension){
