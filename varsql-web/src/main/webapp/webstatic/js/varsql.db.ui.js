@@ -933,7 +933,7 @@ _ui.layout = {
 			}
 		}catch(e){}
 
-		var varsqlLayout = new GoldenLayout( config ,$('#varsqlBodyWrapper'));
+		var varsqlLayout = new GoldenLayout(config, $('#varsqlBodyWrapper'));
 
 		for(var key in ALL_COMPONENT_INFO){
 			var componentInfo =ALL_COMPONENT_INFO[key];
@@ -991,14 +991,11 @@ _ui.layout = {
 			var items = stack.contentItems;
 
 			for(var i =0 ;i < items.length; i++){
-				var item = items[i];
-
-				item.config.componentState = VARSQL.util.objectMerge(item.config.componentState, {
-					initFlag :false
-				});
+				items[i].config.componentState.initFlag = false;
 			}
 		});
 
+		// layout chage event
 		varsqlLayout.on('activeContentItemChanged', function( contentItem ){
 
 	    	var componentName = contentItem.componentName;
@@ -1007,6 +1004,26 @@ _ui.layout = {
 	    	if(componentInfo.initFlag !== true && contentItem.isInitialised ===true){
 		    	_self.initComponent(componentName, componentInfo);
 	    	}
+	    });
+
+		// layout ready
+		varsqlLayout.on('initialised', function( contentItem ){
+			var firstFlag = true;
+			var layoutSaveTimer;
+
+			varsqlLayout.on('stateChanged', function(){
+
+				if(firstFlag){
+					firstFlag = false;
+					return;
+				}
+
+				clearTimeout(layoutSaveTimer);
+
+				layoutSaveTimer = setTimeout(function() {
+					_ui.preferences.save({layoutConfig : JSON.stringify( varsqlLayout.toConfig())});
+				}, 300);
+			});
 	    });
 
 		varsqlLayout.init();
@@ -1018,25 +1035,6 @@ _ui.layout = {
 				varsqlLayout.updateSize();
 			}, 20);
 		})
-
-		var layoutSaveTimer;
-		var firstFlag = true;
-
-		varsqlLayout.on('stateChanged', function(){
-
-			if(firstFlag){
-				firstFlag = false;
-				return;
-			}
-
-			if(varsqlLayout.isInitialised){
-				clearTimeout(layoutSaveTimer);
-
-				layoutSaveTimer = setTimeout(function() {
-					_ui.preferences.save({layoutConfig : JSON.stringify( varsqlLayout.toConfig())});
-				}, 300);
-			}
-		});
 
 		_self.mainObj = varsqlLayout;
 	}
@@ -4781,8 +4779,8 @@ _ui.sqlDataArea =  {
 					if(key =='detail'){
 						var popupId = 'pop_'+_g_options.param.conuid
 
-						var popupObj = VARSQLUI.popup.open('/vsql/webstatic/html/itemView.html?popid='+popupId, {
-							name : 'itemDetailView' +_g_options.param.conuid
+						var popupObj = VARSQLUI.popup.open(VARSQL.getContextPathUrl('/database/extension/detailView?conuid='+_g_options.param.conuid), {
+							name : 'detailView' +_g_options.param.conuid
 							,viewOption : 'width=1000,height=710,scrollbars=1,resizable=1,status=0,toolbar=0,menubar=0,location=0'
 						});
 
