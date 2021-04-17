@@ -758,6 +758,16 @@ _ui.headerMenu ={
 			}
 		});
 	}
+	// 데이타 내보내기.
+	,exportInfo :function (type){
+		var _self = this;
+
+		if(type=='spec'){
+			_self.openPreferences('명세서 내보내기',VARSQL.getContextPathUrl('/database/tools/export/specMain?conuid='+_g_options.param.conuid));
+		}else if(type=='ddl'){
+			_self.openPreferences('DDL 내보내기',VARSQL.getContextPathUrl('/database/tools/export/ddlMain?conuid='+_g_options.param.conuid));
+		}
+	}
 	//header 메뉴 환경설정처리.
 	,openPreferences : function (title , loadUrl){
 		var _self = this;
@@ -778,26 +788,9 @@ _ui.headerMenu ={
 			});
 		}
 
-		var iframeEle =$($('#preferencesTemplate').find('iframe'));
-
-		if(iframeEle.attr('src') != loadUrl){
-			iframeEle.attr('src', loadUrl);
-		}else{
-			// theme setting
-			_self.setThemeInfo(_g_options.screenSetting.mainTheme, true);
-		}
+		VARSQLUI.frame.open('#preferencesTemplate iframe', loadUrl)
 
 		_self.preferencesDialog.dialog("open").parent().find('.ui-dialog-title').html(title);
-	}
-	// 데이타 내보내기.
-	,exportInfo :function (type){
-		var _self = this;
-
-		if(type=='spec'){
-			_self.openPreferences('명세서 내보내기',VARSQL.getContextPathUrl('/database/tools/export/specMain?conuid='+_g_options.param.conuid));
-		}else if(type=='ddl'){
-			_self.openPreferences('DDL 내보내기',VARSQL.getContextPathUrl('/database/tools/export/ddlMain?conuid='+_g_options.param.conuid));
-		}
 	}
 	// 테마 설정.
 	,setThemeInfo : function (themeName, initFlag){

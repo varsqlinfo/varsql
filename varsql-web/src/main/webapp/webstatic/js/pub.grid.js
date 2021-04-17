@@ -4630,9 +4630,8 @@ Plugin.prototype ={
 	 * @description set theme
 	 */
 	,setTheme : function (themeName){
-		this.gridElement.removeClass('pub-theme-'+this.options.theme);
 		this.options.theme = themeName;
-		this.gridElement.addClass('pub-theme-'+themeName);
+		this.gridElement.attr('pub-theme', themeName);
 	}
 	/**
 	 * @method getRowCheckValue

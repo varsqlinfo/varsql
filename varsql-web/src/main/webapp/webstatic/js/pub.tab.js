@@ -1,5 +1,5 @@
 /**
- * pubTab v0.0.2
+ * pubTab v1.0.1
  * ========================================================================
  * Copyright 2016-2021 ytkim
  * Licensed under MIT
@@ -820,9 +820,8 @@ Plugin.prototype ={
 	 * @description set theme
 	 */
 	,setTheme : function (themeName){
-		this.tabElement.removeClass('pub-theme-'+this.options.theme);
 		this.options.theme = themeName;
-		this.tabElement.addClass('pub-theme-'+themeName);
+		this.tabElement.attr('pub-theme', themeName);
 	}
 	/**
 	 * @method getTheme

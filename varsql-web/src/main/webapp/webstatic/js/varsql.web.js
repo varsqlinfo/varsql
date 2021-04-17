@@ -48,6 +48,7 @@ if (typeof Object.assign != 'function') {
 
 var _$base = {
 	version:'0.1'
+	,logLevel :1
 	,author:'ytkim'
 	,contextPath: (typeof global_page_context_path === 'undefined' ? '/vsql' : global_page_context_path)
 	,uri:{
@@ -95,19 +96,6 @@ _$base.staticResource  ={
 		,'css' : [
 			'/webstatic/js/plugins/file/dropzone.css',
 		]
-	}
-};
-
-var _defaultOption = {
-	logLevel :1
-	,httpMethod :{
-		get:'get'
-		,post:'post'
-	}
-	,openType:{
-		'iframe':'iframe'
-		,'popup':'popup'
-		,'location':'location'
 	}
 };
 
@@ -313,22 +301,22 @@ _$base.messageFormat =function (fmt,msgParam){
 //웹 로그 쌓기
 _$base.log={
 	debug : function (msg){
-		if( _defaultOption.logLevel > 1 ) return ;
+		if( _$base.logLevel > 1 ) return ;
 		Array.prototype.unshift.call(arguments,"vsql debug : ");
 		this._consoleApply('debug',arguments);
 	}
 	,info : function (msg){
-		if( _defaultOption.logLevel > 2 ) return ;
+		if( _$base.logLevel > 2 ) return ;
 		Array.prototype.unshift.call(arguments, "vsql info : ");
 		this._consoleApply('info',arguments);
 	}
 	,warn : function (msg){
-		if( _defaultOption.logLevel > 3 ) return ;
+		if( _$base.logLevel > 3 ) return ;
 		Array.prototype.unshift.call(arguments, "vsql warn : ");
 		this._consoleApply('warn',arguments);
 	}
 	,error : function (msg){
-		if( _defaultOption.logLevel > 4 ) return ;
+		if( _$base.logLevel > 4 ) return ;
 		Array.prototype.unshift.call(arguments, "vsql error : ");
 		this._consoleApply('error',arguments);
 	}
@@ -1334,6 +1322,25 @@ _$base.util = {
 	    returnStr = returnStr.replace(/_/g, "");
 
 	    return returnStr;
+	}
+	,appendUrlParam : function (url, params){
+		if(!isObject(params)){
+			return url;
+		}
+		var paramArr=paramToArray(params);
+
+		if(paramArr.length > 0)	{
+			return openUrl+(url.indexOf('?')>-1 ? '&' : '?')+paramArr.join('&');
+		}
+		return url;
+	}
+	// post method check
+	,isMethodPost : function (method){
+		return (method+'').toLowerCase() =='post';
+	}
+	// get method check
+	,isMethodGet : function (method){
+		return (method+'').toLowerCase() =='get';
 	}
 
 	// camel 변환
