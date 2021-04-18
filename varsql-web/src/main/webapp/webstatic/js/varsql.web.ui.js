@@ -335,17 +335,20 @@ _$base.popup = {
 		}
 		tmpParam=VARSQL.util.getParameter(url , tmpParam);
 
-		var winObj;
+		var winPopupObj;
 		if(tmpIsNewYn=='N'){
-			winObj = window.open('', tmpName, tmpPopOption);
+			winPopupObj = window.open('', tmpName, tmpPopOption);
 
-			if(winObj && winObj.VARSQL){
-				winObj.focus();
-				return winObj;
+			if(winPopupObj && winPopupObj.VARSQL){
+				winPopupObj.focus();
+
+				try{winPopupObj.VARSQLUI.refreshTheme();}catch(e){} // theme refresh
+
+				return winPopupObj;
 			}
 
 			if(openUrl ==''){
-				return winObj;
+				return winPopupObj;
 			}
 		}
 
@@ -372,27 +375,29 @@ _$base.popup = {
 			inputStr.push('</form>');
 			inputStr.push('<script async type="text/javascript">try{document.charset="utf-8";}catch(e){}document.'+targetId+'.submit();</'+'script>');
 
-			var tmpPopupObj=window.open('about:blank', tmpName, tmpPopOption);
+			winPopupObj=window.open('about:blank', tmpName, tmpPopOption);
 
 			try{
-				try{tmpPopupObj.document.open();}catch(e){console.log(e)}
-				tmpPopupObj.document.write(inputStr.join(''));
-				tmpPopupObj.focus();
-				try{tmpPopupObj.document.close();}catch(e){console.log(e)}
+				try{winPopupObj.document.open();}catch(e){console.log(e)}
+				winPopupObj.document.write(inputStr.join(''));
+				winPopupObj.focus();
+				try{winPopupObj.document.close();}catch(e){console.log(e)}
 			}catch(e){
-				tmpPopupObj=window.open('about:blank', tmpName+targetId, tmpPopOption);
+				winPopupObj=window.open('about:blank', tmpName+targetId, tmpPopOption);
 				try{
-					try{tmpPopupObj.document.open();}catch(e){console.log(e)}
-					tmpPopupObj.document.write(inputStr.join(''));
-					tmpPopupObj.focus();
+					try{winPopupObj.document.open();}catch(e){console.log(e)}
+					winPopupObj.document.write(inputStr.join(''));
+					winPopupObj.focus();
 
-					try{tmpPopupObj.document.close();}catch(e){console.log(e)}
+					try{winPopupObj.document.close();}catch(e){console.log(e)}
 				}catch(e1){
 					console.log(e1);
 				}
 			}
 
-			return tmpPopupObj;
+			try{winPopupObj.VARSQLUI.refreshTheme();}catch(e){} // theme refresh
+
+			return winPopupObj;
 		}
 	}
 }

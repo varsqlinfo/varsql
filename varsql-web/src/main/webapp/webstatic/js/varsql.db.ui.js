@@ -4781,15 +4781,11 @@ _ui.sqlDataArea =  {
 							if(VARSQL.isUndefined(popupObj.viewItem)){
 								window[popupId] = function (){
 									popupObj.viewItem( $.pubGrid(_self.currnetDataGridSelector).getHeaderItems() , $.pubGrid(_self.currnetDataGridSelector).getItems());
-									//delete window[popupId];
 								}
 							}else{
 								popupObj.viewItem( $.pubGrid(_self.currnetDataGridSelector).getHeaderItems() , $.pubGrid(_self.currnetDataGridSelector).getItems());
 							}
-
-
 						}catch(e){}
-
 						return ;
 					}
 

@@ -27,7 +27,7 @@
 
 <link href="${pageContextPath}/webstatic/font-awesome/css/font-awesome.min.css" rel="stylesheet" type="text/css">
 
-<link href="${pageContextPath}/webstatic/css/varsql.common.css" rel="stylesheet" type="text/css">
+<link href="${pageContextPath}/webstatic/css/varsql.common.min.css" rel="stylesheet" type="text/css">
 
 </head>
 <body>

@@ -15,7 +15,7 @@
 <link href="${pageContextPath}/webstatic/css/pub.all.min.css?version=${css_ver}" rel="stylesheet" type="text/css">
 
 <!-- Custom CSS -->
-<link href="${pageContextPath}/webstatic/css/varsql.common.css?version=${css_ver}" rel="stylesheet">
+<link href="${pageContextPath}/webstatic/css/varsql.common.min.css?version=${css_ver}" rel="stylesheet">
 <link href="${pageContextPath}/webstatic/css/varsql.manager.css?version=${css_ver}" rel="stylesheet">
 
 
