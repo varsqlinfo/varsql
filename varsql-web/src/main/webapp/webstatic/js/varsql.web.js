@@ -695,6 +695,15 @@ _$base.socket ={
 
 		if(_this.stompClient==null){
 			_this.createConnection(endpoint, opts);
+		}else{
+			if(_this.stompClient.connected !== true){
+				var connectTimer = setInterval(function() {
+					if(_this.stompClient.connected === true){
+						clearInterval(connectTimer);
+						_this.addSubscribe(endpoint, opts);
+					}
+				}, 1000);
+			}
 		}
 	}
 	, createConnection : function (endpoint, opts){
