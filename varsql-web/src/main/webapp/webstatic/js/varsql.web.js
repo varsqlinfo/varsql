@@ -898,6 +898,15 @@ _$base.unload =function (mode){
 
 		var keyCode = e.which;
 
+		if(e.ctrlKey){
+			if(keyCode==84){ // ctrl+t
+				return false;
+			}
+			if(keyCode==72){ // ctrl+h
+				return false;
+			}
+		}
+
 		if (keyCode === 122) {
 			return false;
 		}else if (keyCode === 116) {
