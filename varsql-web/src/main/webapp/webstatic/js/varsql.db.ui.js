@@ -1001,15 +1001,17 @@ _ui.layout = {
 
 		// layout ready
 		varsqlLayout.on('initialised', function( contentItem ){
-			var firstFlag = true;
 			var layoutSaveTimer;
+			var  firstFlag = true;
 
-			varsqlLayout.on('stateChanged', function(){
+			varsqlLayout.on('stateChanged', function(a1){
 
 				if(firstFlag){
 					firstFlag = false;
 					return;
 				}
+
+				if(!a1 || varsqlLayout._maximisedItem) return ;
 
 				clearTimeout(layoutSaveTimer);
 
