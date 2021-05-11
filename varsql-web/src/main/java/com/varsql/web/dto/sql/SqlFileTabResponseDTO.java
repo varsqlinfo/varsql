@@ -24,14 +24,17 @@ public class SqlFileTabResponseDTO{
 
 	private String sqlParam;
 
+	private String editorCursor;
+
 	@Builder
-	public SqlFileTabResponseDTO(String sqlId, String prevSqlId, boolean viewYn, String sqlTitle, String sqlCont, String sqlParam) {
+	public SqlFileTabResponseDTO(String sqlId, String prevSqlId, boolean viewYn, String sqlTitle, String sqlCont, String sqlParam, String editorCursor) {
 		this.sqlId = sqlId;
 		this.prevSqlId = prevSqlId;
 		this.viewYn = viewYn;
 		this.sqlTitle = sqlTitle;
 		this.sqlCont = sqlCont;
 		this.sqlParam = sqlParam;
+		this.editorCursor = editorCursor;
 	}
 
 }

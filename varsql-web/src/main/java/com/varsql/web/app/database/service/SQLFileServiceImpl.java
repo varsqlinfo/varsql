@@ -76,6 +76,7 @@ public class SQLFileServiceImpl{
 					if(sqlFileRequestDTO.getSqlCont() !=null) sqlFileInfo.setSqlCont(sqlFileRequestDTO.getSqlCont());
 					if(sqlFileRequestDTO.getSqlParam() !=null) sqlFileInfo.setSqlParam(sqlFileRequestDTO.getSqlParam());
 					if(sqlFileRequestDTO.getSqlTitle() !=null) sqlFileInfo.setSqlTitle(sqlFileRequestDTO.getSqlTitle());
+					if(sqlFileRequestDTO.getEditorCursor() !=null) sqlFileInfo.setEditorCursor(sqlFileRequestDTO.getEditorCursor());
 
 					sqlFileInfo = sqlFileEntityRepository.save(sqlFileInfo);
 				}
@@ -123,6 +124,7 @@ public class SQLFileServiceImpl{
 			sfe.setSqlId(sqlId);
 			sfe.setSqlParam(String.valueOf(customParam.get(sqlId+"_param")));
 			sfe.setSqlCont(String.valueOf(customParam.get(sqlId)));
+			sfe.setEditorCursor(String.valueOf(customParam.get(sqlId+"_cursor")));
 
 			sqlFileInfos.add(sfe);
 		}

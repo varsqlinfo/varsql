@@ -63,7 +63,7 @@ public interface SqlFileTabEntityRepository extends DefaultJpaRepository, JpaRep
 			TreeDataSort tds = new TreeDataSort("sqlId", "prevSqlId");
 
 			from(sqlFileTabEntity).innerJoin(sqlFileEntity).on(sqlFileTabEntity.sqlId.eq(sqlFileEntity.sqlId))
-				.select(Projections.constructor(SqlFileTabResponseDTO.class, sqlFileTabEntity.sqlId, sqlFileTabEntity.prevSqlId, sqlFileTabEntity.viewYn, sqlFileEntity.sqlTitle, sqlFileEntity.sqlCont, sqlFileEntity.sqlParam))
+				.select(Projections.constructor(SqlFileTabResponseDTO.class, sqlFileTabEntity.sqlId, sqlFileTabEntity.prevSqlId, sqlFileTabEntity.viewYn, sqlFileEntity.sqlTitle, sqlFileEntity.sqlCont, sqlFileEntity.sqlParam, sqlFileEntity.editorCursor))
 				.where(sqlFileTabEntity.vconnid.eq(vconid).and(sqlFileTabEntity.viewid.eq(viewid)))
 				.orderBy(sqlFileTabEntity.prevSqlId.asc())
 				.fetch().forEach(item -> {

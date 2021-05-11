@@ -3776,6 +3776,7 @@ _ui.SQL = {
 				'sqlCont' :_self.getSqlEditorObj().getValue()
 				,'sqlId' : $('#sqlFileId').val()
 				,'sqlParam' : JSON.stringify(_self.getSqlParam())
+				, 'editorCursor' : JSON.stringify(_self.getSqlEditorObj().getCursor())
 				,'mode' : mode
 			});
 		}else if(mode =='query_del'){
@@ -3843,6 +3844,7 @@ _ui.SQL = {
 				sqlIdArr.push(key);
 				queryCont[key] = editorObj.editor.getValue();
 				queryCont[key+'_param'] = JSON.stringify(_self.getSqlParam(key));
+				queryCont[key+'_cursor'] =JSON.stringify(editorObj.editor.getCursor());
 			}
 		}
 
@@ -4077,6 +4079,8 @@ _ui.SQL = {
 		    old.unlinkDoc(linked);
 		}
 		_self.sqlMainEditor.focus();
+
+		_self.sqlMainEditor.setCursor(VARSQL.util.objectMerge({line:0,ch:0}, VARSQL.parseJSON(sItem.editorCursor)));
 
 		$('#sqlFileId').val(sqlId);
 
