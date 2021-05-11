@@ -4080,7 +4080,11 @@ _ui.SQL = {
 		}
 		_self.sqlMainEditor.focus();
 
-		_self.sqlMainEditor.setCursor(VARSQL.util.objectMerge({line:0,ch:0}, VARSQL.parseJSON(sItem.editorCursor)));
+		var cursorPos= {};
+		try{
+			cursorPos = VARSQL.parseJSON(sItem.editorCursor)
+		}catch(e){}
+		_self.sqlMainEditor.setCursor(VARSQL.util.objectMerge({line:0,ch:0}, cursorPos ));
 
 		$('#sqlFileId').val(sqlId);
 
