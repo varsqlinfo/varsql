@@ -5,7 +5,6 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.sql.CallableStatement;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -51,6 +50,7 @@ import com.varsql.core.sql.builder.SqlSourceBuilder;
 import com.varsql.core.sql.builder.SqlSourceResultVO;
 import com.varsql.core.sql.builder.VarsqlCommandType;
 import com.varsql.core.sql.builder.VarsqlStatementType;
+import com.varsql.core.sql.executor.SQLExecuteResult;
 import com.varsql.core.sql.executor.SelectExecutor;
 import com.varsql.core.sql.executor.handler.AbstractSQLExecutorHandler;
 import com.varsql.core.sql.executor.handler.SQLHandlerParameter;
@@ -63,6 +63,7 @@ import com.varsql.web.dto.sql.SqlExecuteDTO;
 import com.varsql.web.dto.sql.SqlGridDownloadInfo;
 import com.varsql.web.dto.sql.SqlLogInfoDTO;
 import com.varsql.web.exception.DataDownloadException;
+import com.varsql.web.exception.VarsqlAppException;
 import com.varsql.web.model.entity.sql.SqlHistoryEntity;
 import com.varsql.web.model.entity.sql.SqlStatisticsEntity;
 import com.varsql.web.repository.sql.SqlHistoryEntityRepository;
@@ -72,6 +73,7 @@ import com.varsql.web.util.ValidateUtils;
 import com.varsql.web.util.VarsqlUtils;
 import com.vartech.common.app.beans.ParamMap;
 import com.vartech.common.app.beans.ResponseResult;
+import com.vartech.common.exception.VartechIORuntimeException;
 import com.vartech.common.io.writer.AbstractWriter;
 import com.vartech.common.io.writer.CSVWriter;
 import com.vartech.common.io.writer.ExcelWriter;
@@ -489,7 +491,7 @@ public class SQLServiceImpl{
 
 			logger.debug("data export downloadFilePath :{} , query : {}", downloadFilePath, sqlExecuteInfo.getSql());
 
-			new SelectExecutor().execute(sqlExecuteInfo, new AbstractSQLExecutorHandler(writer) {
+			SQLExecuteResult ser = new SelectExecutor().execute(sqlExecuteInfo, new AbstractSQLExecutorHandler(writer) {
 				private boolean firstFlag = true;
 
 				@Override
@@ -505,12 +507,17 @@ public class SQLServiceImpl{
 						getWriter().addRow(handleParam.getRowObject());
 					} catch (IOException e) {
 						logger.error(e.getMessage() , e);
+						return false;
 					}
 					return true;
 				}
 			});
 
 			writer.writeAndClose();
+
+			if(ser.getResultCode() != null) {
+				throw new DataDownloadException(ser.getResultCode(), ser.getMessage(), new VarsqlAppException(ser.getMessage()));
+			}
 
 			String exportFileName = ValidateUtils.getValidFileName(paramMap.getString("fileName", tmpName));
 

@@ -12,6 +12,7 @@ import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.varsql.core.common.code.VarsqlAppCode;
 import com.varsql.core.connection.ConnectionFactory;
 import com.varsql.core.db.DBType;
 import com.varsql.core.db.valueobject.SqlStatementInfo;
@@ -73,6 +74,8 @@ public class SelectExecutor implements SQLExecutor{
 		try {
 			conn = ConnectionFactory.getInstance().getConnection(statementInfo.getVconnid());
 
+			logger.debug("execute query: {} ", tmpSqlSource.getQuery());
+
 			pstmt = conn.prepareStatement(tmpSqlSource.getQuery());
 			pstmt.setMaxRows(statementInfo.getLimit());
 
@@ -82,6 +85,7 @@ public class SelectExecutor implements SQLExecutor{
 
 			SQLResultSetUtils.resultSetHandler(rs, statementInfo, resultHandler);
 		} catch (Throwable e ) {
+			result.setResultCode(VarsqlAppCode.EC_SQL_EXECUTOR);
 			result.setMessage(" error message :  "+  e.getMessage());
 
 			logger.error("select : {} ", e.getMessage(), e);
@@ -103,7 +107,6 @@ public class SelectExecutor implements SQLExecutor{
 			public Object getResult() {
 				return selectList;
 			}
-
 
 			@Override
 			public boolean handle(SQLHandlerParameter handleParam) {

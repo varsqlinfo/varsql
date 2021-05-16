@@ -14,6 +14,13 @@
 <entry key="header.menu.file">File</entry>
 <entry key="header.menu.file.new">New</entry>
 <entry key="header.menu.file.save">Save</entry>
+<entry key="header.menu.file.allsave">Save As...</entry>
+
+<entry key="header.menu.file.import">Import...</entry>
+<entry key="header.menu.file.export">Export...</entry>
+<entry key="header.menu.file.import_export"><![CDATA[Import & Export...]]></entry>
+<entry key="header.menu.file.newwin">New Window</entry>
+
 <entry key="header.menu.file.close">Close</entry>
 
 <entry key="header.menu.edit">Edit</entry>
@@ -35,6 +42,19 @@
 <entry key="header.menu.tool.export.data">Data</entry>
 <entry key="header.menu.tool.setting">Preferences</entry>
 <entry key="header.menu.tool.initlayout">Init Layout</entry>
+
+<entry key="header.menu.tool.show.plugin">Show Component</entry>
+<entry key="header.menu.tool.show.glossary">Glossary</entry>
+<entry key="header.menu.tool.show.history">History</entry>
+
+
+<entry key="header.menu.tool.theme">Color Theme</entry>
+<entry key="header.menu.tool.theme.light">light</entry>
+<entry key="header.menu.tool.theme.dark">dark</entry>
+
+
+<entry key="header.menu.tool.utils">Utils</entry>
+<entry key="header.menu.tool.utils.genexceltoddl"><![CDATA[Excel -> DDL]]></entry>
 
 <!-- 도움말 메뉴 -->
 <entry key="header.menu.help">Help</entry>
@@ -191,5 +211,6 @@
 <entry key="view_dt">View Date</entry>
 <entry key="upd_dt">Modified Date</entry>
 
+<entry key="refresh.connnection.info">Refresh connection info</entry>
 
 </properties>
