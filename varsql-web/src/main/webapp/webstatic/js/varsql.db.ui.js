@@ -2895,6 +2895,7 @@ _ui.SQL = {
 	,noteDialog : null
 	,findTextDialog : null
 	,currentSqlData :''
+	,findTextEle : null
 	,options :{
 		selector:'#sqlExecuteArea'
 		,limitCnt:'#limitRowCnt'
@@ -3553,8 +3554,9 @@ _ui.SQL = {
 	,findTextOpen : function(){
 		var _self = this;
 		if(_self.findTextDialog==null){
-			_self.findTextDialog = $('#editorFindTextDialog').dialog({
-				height: 285
+			_self.findTextEle = $('#editorFindTextDialog');
+			_self.findTextDialog = _self.findTextEle.dialog({
+				height: 315
 				,width: 280
 				,resizable: false
 				,modal: false
@@ -3563,40 +3565,41 @@ _ui.SQL = {
 				}
 			});
 
-			$('#editorFindText').on('keydown',function(e) {
+			_self.findTextEle.find('[name="editorFindText"]').on('keydown',function(e) {
 				if (e.keyCode == '13') {
-					$('.find_text_btn').trigger('click');
+					_self.findTextEle.find('.find_text[data-mode="find"]').trigger('click.find.text');
 				}
 			});
 
-			$('.find_text_btn').on('click',function (){
-				var findText = $('#editorFindText').val();
-				var replaceText = $('#editorReplaceText').val();
-				_self.searchFindText(findText, replaceText,false);
-			});
-			$('.find_replace_btn').on('click',function (){
-				var findText = $('#editorFindText').val();
-				var replaceText = $('#editorReplaceText').val();
+			_self.findTextEle.find('.find_text').on('click.find.text', function (e){
+				var sEle = $(this);
+				var mode = sEle.attr('data-mode');
+				var findText = _self.findTextEle.find('[name="editorFindText"]').val();
+				var replaceText = _self.findTextEle.find('[name="editorReplaceText"]').val()
 
-				_self.searchFindText(findText, replaceText ,true);
-			});
-			$('.find_all_replace_btn').on('click',function (){
-				var findText = $('#editorFindText').val();
-				var replaceText = $('#editorReplaceText').val();
-
-				_self.searchFindText(findText, replaceText ,false, true);
-			});
-			$('.find_close_btn').on('click',function (){
-				_self.findTextDialog.dialog( "close" );
-			});
+				if(mode=='find'){
+					_self.searchFindText(findText, replaceText, false);
+				}else if(mode=='replace'){
+					_self.searchFindText(findText, replaceText, true);
+				}else if(mode=='allreplace'){
+					_self.searchFindText(findText, replaceText, false, true);
+				}else{
+					_self.findTextDialog.dialog( "close" );
+				}
+			})
 		}
 
-		$('#editorFindText').val(_self.getSql());
+		var findSqlText = _self.getSql();
+		if(!VARSQL.isBlank(findSqlText)){
+			_self.findTextEle.find('[name="editorFindText"]').val(findSqlText);
+		}
 
 		_self.findTextDialog.dialog("open");
+		_self.findTextEle.find('[name="editorFindText"]').focus();
+		_self.findTextEle.find('.find-result').empty();
 	}
 	// 검색.
-	,searchFindText : function (orginTxt ,replaceTxt, replaceFlag, replaceAllFlag,wrapSearch){
+	,searchFindText : function (orginTxt ,replaceTxt, replaceFlag, replaceAllFlag, wrapSearch){
 		var _self = this;
 
 		var directionValue = $("input:radio[name=find-text-direction]:checked").val();
@@ -3639,43 +3642,39 @@ _ui.SQL = {
 			}
 		}
 
-		var cursor =_self.getSqlEditorObj().getSearchCursor(schTxt, findPos , {
+		var cursor =_self.getSqlEditorObj().getSearchCursor(schTxt, (replaceAllFlag ? findPos :( wrapSearch ? wrapSearchPos : findPos)) , {
 			caseFold : !findOpt.caseSearch
 		})
-
-		var isNext;
 
 		if(replaceAllFlag ===true){
 			var replaceCount =0;
 
-			while(cursor.findNext()){
+			while (cursor.findNext()){
 				replaceCount++;
-				_self.getSqlEditorObj().setSelection(cursor.from(), cursor.to());
-				_self.getSqlEditorObj().replaceSelection(replaceTxt);
+			    cursor.replace(replaceTxt)
 			}
 
-			if(!isNext){
-				VARSQLUI.alert.open({key:'varsql.0011' , count: replaceCount});
-			}
+			_self.findTextEle.find('.find-result').empty().html(VARSQL.messageFormat('varsql.0011', { count: replaceCount}))
 
 			return ;
 		}
 
-		isNext = cursor.find(isReverseFlag);
+		var isNext = cursor.find(isReverseFlag);
 
 		if(wrapSearch===true && isNext===false){
-			VARSQLUI.alert.open({key:'varsql.0012' , findText: orginTxt});
+			_self.findTextEle.find('.find-result').empty().html(VARSQL.messageFormat('varsql.0012', { findText: orginTxt}));
 			return ;
 		}
 
 		if(isNext){
-			_self.getSqlEditorObj().setSelection(cursor.from(), cursor.to());
+			var cursorFrom = cursor.from();
+			_self.findTextEle.find('.find-result').empty().html(VARSQL.messageFormat('varsql.0030', {line : cursorFrom.line+1, ch : cursorFrom.ch+1 }));
+			_self.getSqlEditorObj().setSelection(cursorFrom, cursor.to());
 		}else{
 			if(findOpt.wrapSearch===true){
-				_self.getSqlEditorObj().setCursor(wrapSearchPos);
-				_self.searchFindText(orginTxt,replaceTxt,replaceFlag, replaceAllFlag, true);
+				_self.searchFindText(orginTxt, replaceTxt, replaceFlag, replaceAllFlag, true);
 			}else{
-				VARSQLUI.alert.open({key:'varsql.0012' , findText: orginTxt});
+				_self.findTextEle.find('.find-result').empty().html(VARSQL.messageFormat('varsql.0012', { findText: orginTxt}));
 				return ;
 			}
 		}
@@ -4316,8 +4315,6 @@ _ui.SQL = {
 		    ,success:function (res){
 		    	var formatSql = res.item;
 		    	formatSql = VARSQL.str.trim(formatSql)
-
-		    	var linecnt = VARSQL.matchCount(formatSql,VARSQLCont.constants.newline)+1;
 	    		tmpEditor.replaceSelection(formatSql);
 	    		tmpEditor.setSelection(startSelection, _self.getSqlEditorObj().getCursor(true));
 			}

@@ -50,7 +50,8 @@ VARSQL_LANG = {
 	,'varsql.0027' : '복사 되었습니다'
 	,'varsql.0028' : '내용을 입력해주세요.'
 	,'varsql.0029' : '파일 업로드후 처리 실행해주세요.'
-		
+	,'varsql.0030' : 'find line:{line}, ch:{ch}'
+
 	,'varsql.m.0001' : '변경되었습니다.\n변경된 패스워드는 5초후에 사라집니다.'
 	,'varsql.m.0002' : ' 매니저 권한을 삭제 하시겠습니까?'
 	,'varsql.m.0003' : ' 차단 하시겠습니까?'
@@ -93,14 +94,14 @@ VARSQL_LANG = {
 	,'export' : 'Export'
 	,'refresh' : 'Refresh'
 	,'data.export' : 'Export Data'
-		
+
 	,'step.prev' : 'Prev'
 	,'step.next' : 'Next'
 	,'step.complete' : 'Complete'
-		
-	,'file.add' : 'Add file..'	
+
+	,'file.add' : 'Add file..'
 	,'file.upload' : 'Upload'
-	,'file.remove' : 'Remove File'	
+	,'file.remove' : 'Remove File'
 
 	,'menu.file.import' : '가져오기'
 	,'menu.file.export' : '내보내기'
