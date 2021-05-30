@@ -44,6 +44,7 @@ import com.varsql.core.db.DBType;
 import com.varsql.core.db.valueobject.DatabaseInfo;
 import com.varsql.core.exception.ConnectionFactoryException;
 import com.varsql.core.exception.ResultSetConvertException;
+import com.varsql.core.sql.beans.ExportColumnInfo;
 import com.varsql.core.sql.beans.GridColumnInfo;
 import com.varsql.core.sql.builder.SqlSource;
 import com.varsql.core.sql.builder.SqlSourceBuilder;
@@ -73,11 +74,11 @@ import com.varsql.web.util.ValidateUtils;
 import com.varsql.web.util.VarsqlUtils;
 import com.vartech.common.app.beans.ParamMap;
 import com.vartech.common.app.beans.ResponseResult;
-import com.vartech.common.exception.VartechIORuntimeException;
 import com.vartech.common.io.writer.AbstractWriter;
 import com.vartech.common.io.writer.CSVWriter;
 import com.vartech.common.io.writer.ExcelWriter;
 import com.vartech.common.io.writer.JSONWriter;
+import com.vartech.common.io.writer.WriteMetadataInfo;
 import com.vartech.common.io.writer.XMLWriter;
 import com.vartech.common.utils.DateUtils;
 import com.vartech.common.utils.FileUtils;
@@ -436,13 +437,13 @@ public class SQLServiceImpl{
 	@SuppressWarnings("rawtypes")
 	public void dataExport(ParamMap paramMap, SqlExecuteDTO sqlExecuteInfo, HttpServletResponse res) throws Exception {
 
-		String tmpName = sqlExecuteInfo.getObjectName();
+		String objectName = sqlExecuteInfo.getObjectName();
 
 		if(!sqlExecuteInfo.getBaseSchema().equals(sqlExecuteInfo.getSchema())) {
-			tmpName = sqlExecuteInfo.getSchema()+"."+tmpName;
+			objectName = sqlExecuteInfo.getSchema()+"."+objectName;
 		}
 
-		StringBuilder reqQuerySb= new StringBuilder().append("select * from ").append(tmpName).append(" where 1=1 ");
+		StringBuilder reqQuerySb= new StringBuilder().append("select * from ").append(objectName).append(" where 1=1 ");
 
 		String conditionQuery = paramMap.getString("conditionQuery");
 		if(!StringUtils.isBlank(conditionQuery)) {
@@ -486,10 +487,12 @@ public class SQLServiceImpl{
 			}else if(VarsqlFileType.EXCEL.equals(exportType)){
 				writer = new ExcelWriter(outstream);
 			}else {
-				writer = new SQLWriter(outstream, DBType.getDBType(sqlExecuteInfo.getDbType()), tmpName, exportCharset);
+				writer = new SQLWriter(outstream, DBType.getDBType(sqlExecuteInfo.getDbType()), objectName, exportCharset);
 			}
 
 			logger.debug("data export downloadFilePath :{} , query : {}", downloadFilePath, sqlExecuteInfo.getSql());
+
+			final String tableName =objectName;
 
 			SQLExecuteResult ser = new SelectExecutor().execute(sqlExecuteInfo, new AbstractSQLExecutorHandler(writer) {
 				private boolean firstFlag = true;
@@ -497,6 +500,27 @@ public class SQLServiceImpl{
 				@Override
 				public boolean handle(SQLHandlerParameter handleParam) {
 					if(firstFlag) {
+
+						WriteMetadataInfo whi = new WriteMetadataInfo("exportInfo");
+
+						List<ExportColumnInfo> columns = new LinkedList<ExportColumnInfo>();
+
+						handleParam.getColumnInfoList().forEach(item->{
+							ExportColumnInfo gci = new ExportColumnInfo();
+
+							gci.setName(item.getLabel());
+							gci.setType(item.getDbType());
+							gci.setNumber(item.isNumber());
+							gci.setLob(item.isLob());
+
+							columns.add(gci);
+						});
+
+						whi.addMetedata("tableName", tableName);
+						whi.addMetedata("columns", columns);
+
+						getWriter().setMetadata(whi);
+
 						if(VarsqlFileType.SQL.equals(exportType)) {
 							((SQLWriter)getWriter()).setColumnInfos(handleParam.getColumnInfoList());
 						}
@@ -519,7 +543,7 @@ public class SQLServiceImpl{
 				throw new DataDownloadException(ser.getResultCode(), ser.getMessage(), new VarsqlAppException(ser.getMessage()));
 			}
 
-			String exportFileName = ValidateUtils.getValidFileName(paramMap.getString("fileName", tmpName));
+			String exportFileName = ValidateUtils.getValidFileName(paramMap.getString("fileName", objectName));
 
 			VarsqlUtils.setResponseDownAttr(res, exportFileName + exportType.getExtension());
 

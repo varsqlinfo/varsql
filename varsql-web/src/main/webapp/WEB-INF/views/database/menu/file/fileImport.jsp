@@ -12,24 +12,31 @@
 					<ul class="process-type-select">
 						<li>
 							<label class="checkbox-container">SQL
-							  <input type="radio" v-model="importType" value="1" checked="checked">
+							  <input type="radio" v-model="importType" value="json" checked="checked">
 							  <span class="radiomark"></span>
 							</label>
 							<div class="checkbox-container-desc"> SQL 파일을 실행해서 입력합니다</div>
 						</li>
 						<li>
-							<label class="checkbox-container">XML,JSON
-							  <input type="radio" v-model="importType" value="2">
+							<label class="checkbox-container">XML
+							  <input type="radio" v-model="importType" value="xml">
 							  <span class="radiomark"></span>
 							</label>
-							<div class="checkbox-container-desc"> XML , JSON 파일을 이용하여 데이터를  입력합니다</div>
+							<div class="checkbox-container-desc"> XML 파일을 이용하여 데이터를  입력합니다</div>
 						</li>
 						<li>
-							<label class="checkbox-container">CSV,XLS
-							  <input type="radio" v-model="importType" value="3">
+							<label class="checkbox-container">JSON
+							  <input type="radio" v-model="importType" value="json">
 							  <span class="radiomark"></span>
 							</label>
-							<div class="checkbox-container-desc"> XML , JSON 파일을 이용하여 데이터를  입력합니다</div>
+							<div class="checkbox-container-desc"> JSON 파일을 이용하여 데이터를  입력합니다</div>
+						</li>
+						<li>
+							<label class="checkbox-container">CSV
+							  <input type="radio" v-model="importType" value="csv">
+							  <span class="radiomark"></span>
+							</label>
+							<div class="checkbox-container-desc"> CSV 파일을 이용하여 데이터를  입력합니다</div>
 						</li>
 					</ul>
 				</div>
@@ -65,7 +72,7 @@
 						</div>
 						<div class="col-xs-6 import-file-result">
 							<template v-for="(item,index) in importResult">
-								<div class="file-import-result-msg">
+								<div class="file-import-result-msg user-select-on">
 									<div :class="(item.resultCode == 200 ? 'success' :'error')">
 										<span> {{item.fileName}}</span> <span>count : {{item.resultCount}}</span>
 									</div>
@@ -81,7 +88,7 @@
 		<div class="process-step" :class="step==3?'active':''">
 			<div class="col-xs-12">
 				Import Result
-				<template v-if="importType=='1'">
+				<template v-if="importType=='sql'">
 					<template v-for="(item,index) in importResult">
 						<div class="list-group-item row">
 							<span>{{item.resultCode == 200 ? 'success' :'fail'}}</span> <span> {{item.fileName}}</span> <span>count : {{item.resultCount}}</span>
@@ -90,10 +97,10 @@
 	    			</template>
 	    			<div class="text-center" v-if="importResult.length === 0"><spring:message code="msg.nodata"/></div>
 				</template>
-				<template v-else-if="importType=='2'">
+				<template v-else-if="importType=='xml' || importType=='json'">
 					222
 				</template>
-				<template v-else-if="importType=='3'">
+				<template v-else-if="importType=='csv'">
 					2333
 				</template>
 			</div>
@@ -133,7 +140,7 @@ VarsqlAPP.vueServiceBean({
 	el: '#<varsql:namespace/>'
 	,data: {
 		step : 1
-		,importType : '1'
+		,importType : 'sql'
 		,fileExtensions : 'sql'
 		,endStep : 2
 		,conuid : '${conuid}'
@@ -164,20 +171,27 @@ VarsqlAPP.vueServiceBean({
 	}
 	,watch :{
 		importType : function (newVal){
-			if(newVal=='1'){
+			if(newVal=='sql'){
 				this.fileExtensions ='sql';
 
 				this.buttons={
 					2:'Import'
 				};
-			}else if(newVal=='2'){
-				this.fileExtensions ='xml,json';
-
+			}else if(newVal=='xml'){
+				this.fileExtensions ='xml';
 				this.buttons = {
 					2:'Import'
 				};
-			}else if(newVal=='3'){
-				this.fileExtensions ='csv,xls';
+			}else if(newVal=='json'){
+				this.fileExtensions ='json';
+				this.buttons = {
+					2:'Import'
+				};
+			}else if(newVal=='csv'){
+				this.fileExtensions ='csv';
+				this.buttons = {
+					2:'Import'
+				};
 			}
 			this.fileUploadOpt.params['fileExtensions'] =this.fileExtensions;
 		}
