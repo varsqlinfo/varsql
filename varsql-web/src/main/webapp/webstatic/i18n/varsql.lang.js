@@ -98,6 +98,7 @@ VARSQL_LANG = {
 	,'step.prev' : '이전'
 	,'step.next' : '다음'
 	,'step.complete' : '완료'
+	,'step.close' : '닫기'
 
 	,'file.add' : '파일 선택'
 	,'file.upload' : '업로드'

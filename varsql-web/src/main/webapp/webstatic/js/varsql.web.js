@@ -140,8 +140,18 @@ _$base.isObject =isObject;
 function isString(val) {
    return typeof val === 'string' || ((!!val && typeof val === 'object') && Object.prototype.toString.call(val) === '[object String]');
 }
-
 _$base.isString = isString;
+
+
+/**
+ * property check
+ */
+var hasOwnProperty = Object.prototype.hasOwnProperty;
+function hasProperty(obj, key){
+	return hasOwnProperty.call(obj, key);
+}
+
+_$base.hasProperty = hasProperty;
 
 /**
  * array check

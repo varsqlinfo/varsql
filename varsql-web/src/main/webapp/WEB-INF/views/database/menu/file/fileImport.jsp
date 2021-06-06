@@ -12,7 +12,7 @@
 					<ul class="process-type-select">
 						<li>
 							<label class="checkbox-container">SQL
-							  <input type="radio" v-model="importType" value="json" checked="checked">
+							  <input type="radio" v-model="importType" value="sql" checked="checked">
 							  <span class="radiomark"></span>
 							</label>
 							<div class="checkbox-container-desc"> SQL 파일을 실행해서 입력합니다</div>
@@ -57,7 +57,7 @@
 					<div class="row import-file-area">
 						<div class="col-xs-6 import-file-list">
 							<template v-for="(item,index) in fileList">
-								<ul class="import-file-item">
+								<ul class="import-file-item" v-if="item.fileExt==importType">
 									<li class="text-ellipsis float-left" style="width:calc(100% - 148px);" :title="item.fileName">
 										<input type="checkbox"	:id="item.fileId" v-model="item.isCheck"> <label :for="item.fileId">{{item.fileName}}</label>
 									</li>
@@ -65,7 +65,7 @@
 										{{item.displaySize}}
 									</li>
 									<li class="float-left text-right" style="width:70px;">
-										<button class="btn btn-default" @click="fileImport(item)">Import</button>
+										<button class="btn btn-default" @click="fileItemImport(item)">Import</button>
 									</li>
 								</ul>
 							</template>
@@ -87,19 +87,6 @@
 
 		<div class="process-step" :class="step==3?'active':''">
 			<div class="col-xs-12">
-				Import Result
-				<template v-if="importType=='sql'">
-					<template v-for="(item,index) in importResult">
-						<div class="list-group-item row">
-							<span>{{item.resultCode == 200 ? 'success' :'fail'}}</span> <span> {{item.fileName}}</span> <span>count : {{item.resultCount}}</span>
-		    			</div>
-		    			<div v-if="item.resultCode > 200" class="error">{{item.message}}</div>
-	    			</template>
-	    			<div class="text-center" v-if="importResult.length === 0"><spring:message code="msg.nodata"/></div>
-				</template>
-				<template v-else-if="importType=='xml' || importType=='json'">
-					222
-				</template>
 				<template v-else-if="importType=='csv'">
 					2333
 				</template>
@@ -140,8 +127,14 @@ VarsqlAPP.vueServiceBean({
 	el: '#<varsql:namespace/>'
 	,data: {
 		step : 1
-		,importType : 'sql'
-		,fileExtensions : 'sql'
+		,importType : 'csv'
+		,fileExtensions : ''
+		,importExtInfo :{
+			sql : {ext : 'sql', endStep : 2}
+			,xml : {ext : 'xml', endStep : 2}
+			,json : {ext : 'json', endStep : 2}
+			,csv : {ext : 'csv', endStep : 3}
+		}
 		,endStep : 2
 		,conuid : '${conuid}'
 		,fileUploadOpt :{
@@ -159,6 +152,8 @@ VarsqlAPP.vueServiceBean({
 		,importResult :[]
 	}
 	,mounted : function (){
+		this.setFileTypeInfo(this.importType);
+
 		this.fileUploadOpt.params['conuid'] =this.conuid;
 		this.callback = {
 			success : function (file, resp){
@@ -171,41 +166,30 @@ VarsqlAPP.vueServiceBean({
 	}
 	,watch :{
 		importType : function (newVal){
-			if(newVal=='sql'){
-				this.fileExtensions ='sql';
-
-				this.buttons={
-					2:'Import'
-				};
-			}else if(newVal=='xml'){
-				this.fileExtensions ='xml';
-				this.buttons = {
-					2:'Import'
-				};
-			}else if(newVal=='json'){
-				this.fileExtensions ='json';
-				this.buttons = {
-					2:'Import'
-				};
-			}else if(newVal=='csv'){
-				this.fileExtensions ='csv';
-				this.buttons = {
-					2:'Import'
-				};
-			}
-			this.fileUploadOpt.params['fileExtensions'] =this.fileExtensions;
+			this.setFileTypeInfo(newVal);
 		}
 	}
 	,methods:{
 		// menu 선택
 		moveStep : function (step){
+			/*
 			var _self = this;
 
 			if(this.step == 2){
-				this.sqlFileImport();
+				this.fileImport();
 			}
+			*/
 		}
-		,sqlFileImport : function (mode, selectFile){
+		// file type 정보 셋팅.
+		,setFileTypeInfo : function (fileType){
+			var extInfo = this.importExtInfo[fileType];
+			this.fileExtensions = extInfo.ext;
+			this.endStep = extInfo.endStep;
+			this.buttons = VARSQL.util.objectMerge(this.buttons, extInfo.buttons);
+
+			this.fileUploadOpt.params['fileExtensions'] =this.fileExtensions;
+		}
+		,fileImport : function (mode, selectFile){
 
 			var importFileIds=[];
 			if(mode=='all'){
@@ -246,11 +230,11 @@ VarsqlAPP.vueServiceBean({
 		}
 		// 선택된 파일 import
 		,selectImport : function (){
-			this.sqlFileImport('all');
+			this.fileImport('all');
 		}
 		// file 단위 import
-		,fileImport : function (item){
-			this.sqlFileImport('file', item);
+		,fileItemImport : function (item){
+			this.fileImport('file', item);
 		}
 		,complete : function (){
 			window.close();

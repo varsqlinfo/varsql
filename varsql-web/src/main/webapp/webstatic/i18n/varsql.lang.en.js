@@ -98,6 +98,7 @@ VARSQL_LANG = {
 	,'step.prev' : 'Prev'
 	,'step.next' : 'Next'
 	,'step.complete' : 'Complete'
+	,'step.close' : 'Close'
 
 	,'file.add' : 'Add file..'
 	,'file.upload' : 'Upload'

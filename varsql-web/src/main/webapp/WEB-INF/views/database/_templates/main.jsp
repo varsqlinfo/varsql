@@ -165,7 +165,6 @@ $(document).ready(function(){
 	<div id="sql_editor_wrapper" class="sql-editor">
 		<div class="varsql-file-save-list">
 			<div style="padding:5px;">
-				<input type="hidden" id="sqlFileId">
 				<input type="text" id="sqlFileSearchTxt">
 			</div>
 			<div class="scroll-area">
