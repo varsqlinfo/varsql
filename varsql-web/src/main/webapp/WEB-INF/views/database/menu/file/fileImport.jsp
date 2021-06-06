@@ -31,13 +31,13 @@
 							</label>
 							<div class="checkbox-container-desc"> JSON 파일을 이용하여 데이터를  입력합니다</div>
 						</li>
-						<li>
+						<!--  li>
 							<label class="checkbox-container">CSV
 							  <input type="radio" v-model="importType" value="csv">
 							  <span class="radiomark"></span>
 							</label>
 							<div class="checkbox-container-desc"> CSV 파일을 이용하여 데이터를  입력합니다</div>
-						</li>
+						</li-->
 					</ul>
 				</div>
 			</div>
@@ -127,7 +127,7 @@ VarsqlAPP.vueServiceBean({
 	el: '#<varsql:namespace/>'
 	,data: {
 		step : 1
-		,importType : 'csv'
+		,importType : 'sql'
 		,fileExtensions : ''
 		,importExtInfo :{
 			sql : {ext : 'sql', endStep : 2}
