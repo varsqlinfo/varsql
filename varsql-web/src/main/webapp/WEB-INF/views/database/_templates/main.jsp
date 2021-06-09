@@ -25,7 +25,7 @@ $(document).ready(function(){
 	var opts = VARSQL.util.objectMerge({param:{conuid:viewConnInfo.conuid, schema:viewConnInfo.schema},selector:'#dbSchemaList',dbtype:viewConnInfo.type}, viewConnInfo);
 	opts.userSettingInfo = ${requestScope["database_screen_setting"]};
 	VARSQL.ui.create(opts);
-
+	VARSQL.undrop();
 	//varsqlMain.init();
 });
 

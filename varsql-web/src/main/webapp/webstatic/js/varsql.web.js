@@ -973,7 +973,16 @@ _$base.unload =function (mode){
 }
 
 
-
+/**
+ * drop 무효화
+ */
+_$base.undrop =function (){
+	$(document).on("dragover",function (e) {
+		return false;
+	}).on("drop",function (e) {
+		return false;
+	})
+}
 /**
  * js, css 동적 로드
  */

@@ -3743,8 +3743,8 @@ _ui.SQL = {
 		var _self =this;
 
 		var rowTemplate = '<div class="sql-param-row">'
-		+'	<span class="key"><input type="text" class="sql-param-key" value="" /></span>'
-		+'	<span class="val"><input type="text" class="sql-param-value" value=""/></span>'
+		+'	<span class="key"><input type="text" class="sql-param-key" name="sql-param-key" value="" /></span>'
+		+'	<span class="val"><input type="text" class="sql-param-value" name="sql-param-value" value=""/></span>'
 		+'	<span class="remove"><button type="button" class="sql-param-del-btn"><i class="fa fa-minus"></i></button></span>'
 		+'</div>';
 
@@ -3757,13 +3757,19 @@ _ui.SQL = {
 		var dataLen = Object.keys(data||{}).length;
 		if(dataLen < 1) data = {'' :''};
 
+		var focusFlag = ('data' == mode);
 		for(var key in data){
 			var rowEle = $(rowTemplate);
 
-			rowEle.find('.sql-param-key').val(key);
-			rowEle.find('.sql-param-value').val(data[key]);
+			rowEle.find('[name="sql-param-key"]').val(key);
+			rowEle.find('[name="sql-param-value"]').val(data[key]);
 
 			currentParamEle.append(rowEle);
+
+			if(focusFlag){
+				focusFlag =false;
+				rowEle.find('[name="sql-param-value"]').focus();
+			}
 		}
 	}
 	// save sql
@@ -4195,8 +4201,9 @@ _ui.SQL = {
 		if(VARSQL.isUndefined(sqlId)){
 			var sqlParam ={};
 			this.sqlParameterEle.find('.sql-param-row').each(function(i, item){
-				var k = VARSQL.str.trim($(this).find('.sql-param-key').val())
-					,v=$(this).find('.sql-param-value').val();
+				var sEle =$(this);
+				var k = VARSQL.str.trim(sEle.find('[name="sql-param-key"]').val())
+					,v= sEle.find('[name="sql-param-value"]').val();
 
 				if(k != '' || VARSQL.str.trim(v) != '' ){
 					sqlParam[(k==''?i:k)] = v;
@@ -4225,8 +4232,8 @@ _ui.SQL = {
 			}
 
 			if(flag == false){
-				_self.addParamTemplate('data', addParam);
 				$('#sql_parameter_wrapper').addClass('on');
+				_self.addParamTemplate('data', addParam);
 
 				var loopCnt = 0;
 				var loopInter = setInterval(function (){
