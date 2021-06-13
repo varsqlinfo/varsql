@@ -1107,8 +1107,7 @@ VarsqlAPP.vueServiceBean( {
 						}
 					}
 					,scroll :{
-						isPreventDefault : false
-						,vertical : {
+						vertical : {
 							onUpdate : function (item){
 								$.pubGrid('#targetColumn').moveVScrollPosition(item.scrollTop,'',false);
 							}
@@ -1168,8 +1167,7 @@ VarsqlAPP.vueServiceBean( {
 						}
 					}
 					,scroll :{
-						isPreventDefault :false
-						,vertical : {
+						vertical : {
 							onUpdate : function (item){
 								$.pubGrid('#sourceColumn').moveVScrollPosition(item.scrollTop,'',false);
 							}
