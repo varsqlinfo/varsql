@@ -13,10 +13,10 @@
 		<div class="panel panel-default">
 			<!-- /.panel-heading -->
 			<div class="panel-body">
-				<div class="row">
+				<div class="row search-area">
 					<div class="col-sm-6">
 						<label> <select v-model="list_count"
-							aria-controls="dataTables-example" class="form-control input-sm"><option
+							aria-controls="dataTables-example" class="form-control "><option
 									value="10">10</option>
 								<option value="25">25</option>
 								<option value="50">50</option>
@@ -46,7 +46,7 @@
 					</div>
 				</div>
 				<div class="row">
-					<div class="col-sm-12" style="margin-top:10px;">
+					<div class="col-sm-12">
 						<template v-for="(item,index) in gridData">
 
 		    				<div v-if="index != 0"><hr class="dotline"></div>
