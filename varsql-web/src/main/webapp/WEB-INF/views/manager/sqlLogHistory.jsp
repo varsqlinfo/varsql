@@ -29,9 +29,9 @@
 								<option value="100">100</option></select>
 							</label>
 							<div class="input-group floatright">
-								<input type="text" v-model="searchVal" class="form-control" @keyup.enter="search()" autofocus="autofocus" placeholder="Search...">
+								<input type="text" v-model="searchVal" class="input-sm form-control" @keyup.enter="search()" autofocus="autofocus" placeholder="Search...">
 								<span class="input-group-btn">
-									<button class="btn btn-default" @click="search()" type="button">
+									<button class="btn btn-sm btn-default" @click="search()" type="button">
 										<span class="glyphicon glyphicon-search"></span>
 									</button>
 								</span>
@@ -86,7 +86,7 @@
 								</tr>
 							</tbody>
 						</table>
-						
+
 						<page-navigation :page-info="pageInfo" callback="search"></page-navigation>
 					</div>
 				</div>
@@ -111,14 +111,14 @@
 								<textarea id="epLogSqlArea" rows="10" class="form-control input-init-type"></textarea>
 							</div>
 						</div>
-						
+
 						<div class="col-lg-12">
 							<div style="padding-top:10px;">ERROR LOG</div>
 							<div style="height:200px;">
 								<textarea id="epSqlErrorArea" style="width:100%;height:100%;">{{detailItem.errorLog}}</textarea>
 							</div>
 						</div>
-						
+
 					</div>
 				</form>
 			</div>
@@ -171,23 +171,23 @@ VarsqlAPP.vueServiceBean( {
 		}
 		// 상세
 		,itemView : function (item){
-			
+
 			this.detailItem = item;
-			
+
 			this.fileViewEditor.setValue(item.logSql||'');
 			this.fileViewEditor.setHistory({done:[],undone:[]});
 		}
 		// 검색
 		,search : function(no){
 			var _self = this;
-			
+
 			var param = {
 				pageNo: (no?no:1)
 				,countPerPage : _self.list_count
 				,'searchVal':_self.searchVal
 				,vconnid : $('#dbinfolist').val()
 			};
-			
+
 			this.$ajax({
 				url : {type:VARSQL.uri.manager, url:'/stats/logList'}
 				,data : param

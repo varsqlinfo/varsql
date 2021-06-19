@@ -23,9 +23,9 @@
 								<option value="100">100</option></select>
 							</label>
 							<div class="input-group floatright">
-								<input type="text" v-model="searchVal" class="form-control" @keyup.enter="search()" autofocus="autofocus" placeholder="Search...">
+								<input type="text" v-model="searchVal" class="input-sm form-control" @keyup.enter="search()" autofocus="autofocus" placeholder="Search...">
 								<span class="input-group-btn">
-									<button class="btn btn-default" @click="search()" type="button">
+									<button class="btn btn-sm btn-default" @click="search()" type="button">
 										<span class="glyphicon glyphicon-search"></span>
 									</button>
 								</span>
@@ -214,7 +214,7 @@ VarsqlAPP.vueServiceBean( {
 				,data : param
 				,success: function(resData) {
 					if(!VARSQL.req.validationCheck(resData)){
-						return ; 
+						return ;
 					}else{
 						if(resData.resultCode != 200){
 							alert(resData.message);

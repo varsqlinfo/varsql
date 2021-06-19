@@ -29,9 +29,9 @@
 								</select>
 							</label>
 							<div class="input-group floatright">
-								<input type="text" value="" v-model="searchVal" class="form-control" @keydown.enter="search()">
+								<input type="text" value="" v-model="searchVal" class="input-sm form-control" @keydown.enter="search()">
 								<span class="input-group-btn">
-									<button class="btn btn-default searchBtn" type="button" @click="search()"> <span class="glyphicon glyphicon-search"></span></button>
+									<button class="btn btn-sm btn-default searchBtn" type="button" @click="search()"> <span class="glyphicon glyphicon-search"></span></button>
 								</span>
 							</div>
 						</div>
