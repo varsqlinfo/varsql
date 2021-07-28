@@ -17,6 +17,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.validation.BindingResult;
 import org.springframework.validation.FieldError;
@@ -163,11 +164,11 @@ public final class VarsqlUtils {
 	 * @param searchInfo
 	 * @return
 	 */
-	public static org.springframework.data.domain.PageRequest convertSearchInfoToPage(SearchParameter searchInfo) {
+	public static Pageable convertSearchInfoToPage(SearchParameter searchInfo) {
 		return convertSearchInfoToPage(searchInfo, "regDt");
 	}
 
-	public static org.springframework.data.domain.PageRequest convertSearchInfoToPage(SearchParameter searchInfo, String ... sort) {
+	public static Pageable convertSearchInfoToPage(SearchParameter searchInfo, String ... sort) {
 		return org.springframework.data.domain.PageRequest.of(searchInfo.getPageNo() -1, searchInfo.getCountPerPage(), searchInfo.isSortAscFlag() ? Sort.Direction.ASC : Sort.Direction.DESC, sort);
 	}
 
