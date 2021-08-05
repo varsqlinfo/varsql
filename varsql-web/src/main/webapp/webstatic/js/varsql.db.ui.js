@@ -3183,6 +3183,18 @@ _ui.SQL = {
 			}
 		})
 
+		/*
+		editor.on('inputRead', function(cm, event) {
+			 console.log(event.text);
+	        var text = event.text[0]; // pasted string
+	        var new_text = text; // any operations here
+	        cm.refresh();
+	        // my first idea was
+	        // note: for multiline strings may need more complex calculations
+	        cm.replaceRange(new_text, event.from, {line: event.from.line, ch: event.from.ch + text.length});
+		});
+		*/
+
 		_self.sqlMainEditor = editor;
 	}
 	,resize : function (dimension){
