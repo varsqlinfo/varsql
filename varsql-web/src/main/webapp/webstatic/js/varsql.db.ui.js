@@ -4327,15 +4327,15 @@ _ui.SQL = {
 		sqlVal=VARSQL.str.trim(sqlVal);
 
 		var startSelection;
+		var allFormatFlag = false;
 
 		if('' == sqlVal){
+			allFormatFlag = true;
 			startSelection = {line:0,ch:0};
 			sqlVal  = tmpEditor.getValue();
 		}else{
 			startSelection = _self.getSelectionPosition();
 		}
-
-		if(''== sqlVal) return ;
 
 		var params =VARSQL.util.objectMerge ({}, _g_options.param,{
 			'sql' :sqlVal
@@ -4350,8 +4350,13 @@ _ui.SQL = {
 		    ,success:function (res){
 		    	var formatSql = res.item;
 		    	formatSql = VARSQL.str.trim(formatSql)
-	    		tmpEditor.replaceSelection(formatSql);
-	    		tmpEditor.setSelection(startSelection, _self.getSqlEditorObj().getCursor(true));
+
+		    	if(allFormatFlag){
+		    		tmpEditor.setValue(formatSql);
+		    	}else{
+		    		tmpEditor.replaceSelection(formatSql);
+		    		tmpEditor.setSelection(startSelection, _self.getSqlEditorObj().getCursor(true));
+		    	}
 			}
 		});
 	}
