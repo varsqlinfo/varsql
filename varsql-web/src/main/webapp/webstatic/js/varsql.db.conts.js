@@ -127,12 +127,15 @@ var COMPARE_COL_KEY = ['name','typeAndLength','constraints','defaultVal','nullab
 var DEFINE_INFO = {
 	MARIADB : {
 		type :'text/x-mariadb'
+		,formatType : 'mariadb '
 	}
 	,MSSQL : {
 		type :'text/x-mssql'
+		,formatType : 'tsql'
 	}
 	,MYSQL : {
 		type :'text/x-mssql'
+		,formatType : 'mysql'
 	}
 	,ORACLE : {
 		type : 'text/x-plsql'
@@ -147,6 +150,7 @@ var DEFINE_INFO = {
 
 			return pdto;
 		}
+		,formatType : 'plsql'
 	}
 	,TIBERO :{
 		type : 'text/x-plsql'
@@ -161,12 +165,23 @@ var DEFINE_INFO = {
 
 			return pdto;
 		}
+		,formatType : 'plsql'
 	}
 	,H2 : {
 		type : 'text/x-mariadb'
+		,formatType : 'sql'
+	}
+	,POSTGRESQL :{
+		type :'text/x-mssql'
+		,formatType : 'postgresql'
+	}
+	,DB2  :{
+		type :'text/x-mssql'
+		,formatType : 'DB2'
 	}
 	,'DEFAULT' : {
 		type :  'text/x-sql',hint : [] ,dataType:{}
+		,formatType : 'sql'
 	}
 }
 var defaultInfo = DEFINE_INFO['DEFAULT'];
@@ -229,6 +244,11 @@ VARSQLCont.allDataType = function (){
 	}
 
 	return result;
+}
+
+// js formatter format type
+VARSQLCont.formatType = function (dbType){
+	return (DEFINE_INFO[dbType] || defaultInfo).formatType;
 }
 
 VARSQLCont.isDateType = function (type){
