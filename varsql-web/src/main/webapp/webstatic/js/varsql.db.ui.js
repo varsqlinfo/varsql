@@ -4349,6 +4349,25 @@ _ui.SQL = {
 			startSelection = _self.getSelectionPosition();
 		}
 
+		// script 모듈로 처리.
+		try{
+			var formatSql =sqlFormatter.format(sqlVal, {
+	            language: formatType,
+	            linesBetweenQueries : 2
+			});
+
+			if(allFormatFlag){
+	    		tmpEditor.setValue(formatSql);
+	    	}else{
+	    		tmpEditor.replaceSelection(formatSql);
+	    		tmpEditor.setSelection(startSelection, _self.getSqlEditorObj().getCursor(true));
+	    	}
+			return ;
+		}catch(e){
+			console.log(e);
+		}
+
+		// 쿼리로 처리.
 		var params =VARSQL.util.objectMerge ({}, _g_options.param,{
 			'sql' :sqlVal
 		});
