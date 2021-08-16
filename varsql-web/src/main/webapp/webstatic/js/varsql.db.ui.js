@@ -774,7 +774,7 @@ _ui.headerMenu ={
 
 		if(_self.preferencesDialog ==''){
 			_self.preferencesDialog = $('#preferencesTemplate').dialog({
-				height: 450
+				height: 460
 				,width: 700
 				,modal: true
 				,buttons: {
