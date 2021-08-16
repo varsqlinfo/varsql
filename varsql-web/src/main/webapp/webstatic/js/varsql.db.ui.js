@@ -814,15 +814,15 @@ _ui.preferences= {
 		}
 
 		if(prefInfo =='init'){
-			prefInfo = {} ;
+			_g_options.screenSetting = {} ;
 		}else{
-			prefInfo = VARSQL.util.objectMerge(_g_options.screenSetting, prefInfo);
+			_g_options.screenSetting = VARSQL.util.objectMerge(_g_options.screenSetting, prefInfo);
 		}
 
 		VARSQLApi.preferences.save({
 			conuid : _g_options.param.conuid
 			,prefKey : 'main.database.setting'
-			,prefVal : JSON.stringify(prefInfo)
+			,prefVal : JSON.stringify(_g_options.screenSetting)
 		}, callback);
 	}
 }
