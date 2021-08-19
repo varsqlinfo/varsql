@@ -2,11 +2,15 @@ package com.varsql.web.model.entity.db;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
+import javax.persistence.FetchType;
 import javax.persistence.Id;
 import javax.persistence.IdClass;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
 import javax.persistence.Table;
 
 import com.varsql.web.model.base.AbstractRegAuditorModel;
+import com.varsql.web.model.entity.user.UserEntity;
 import com.varsql.web.model.id.DBVconnidNViewIdID;
 
 import lombok.Builder;
@@ -18,8 +22,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @IdClass(DBVconnidNViewIdID.class)
 @Entity
-@Table(name = DBBlockUserEntity._TB_NAME)
-public class DBBlockUserEntity extends AbstractRegAuditorModel{
+@Table(name = DBBlockingUserEntity._TB_NAME)
+public class DBBlockingUserEntity extends AbstractRegAuditorModel{
 	public final static String _TB_NAME="VTDATABASE_BLOCK_USER";
 
 	@Id
@@ -30,8 +34,13 @@ public class DBBlockUserEntity extends AbstractRegAuditorModel{
 	@Column(name ="VIEWID")
 	private String viewid;
 
+
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name="VIEWID", insertable = false , updatable = false)
+	private UserEntity userEntity;
+
 	@Builder
-	public DBBlockUserEntity(String vconnid, String viewid) {
+	public DBBlockingUserEntity(String vconnid, String viewid) {
 		this.vconnid = vconnid;
 		this.viewid = viewid;
 	}

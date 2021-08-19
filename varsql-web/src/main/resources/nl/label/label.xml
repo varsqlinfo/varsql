@@ -54,6 +54,8 @@
 <entry key="up">위</entry>
 <entry key="down">아래</entry>
 
+<entry key="more">더보기</entry>
+
 
 <entry key="information">정보 </entry>
 <entry key="basic.information">기본정보 </entry>
@@ -147,6 +149,8 @@
 
 <entry key="ko.lang">한국어</entry>
 <entry key="en.lang">English</entry>
+
+<entry key="main.screen">메인 페이지</entry>
 
 
 

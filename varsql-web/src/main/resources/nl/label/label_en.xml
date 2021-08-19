@@ -53,6 +53,8 @@
 <entry key="up">Up</entry>
 <entry key="down">Down</entry>
 
+<entry key="more">More</entry>
+
 
 <entry key="information">Info </entry>
 <entry key="basic.information">Basic Information </entry>
@@ -142,6 +144,8 @@
 
 <entry key="ko.lang">한국어</entry>
 <entry key="en.lang">English</entry>
+
+<entry key="main.screen">Main Page</entry>
 
 <!-- button message -->
 <entry key="btn.search">Search</entry>
