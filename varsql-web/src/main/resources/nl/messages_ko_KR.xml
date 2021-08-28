@@ -51,7 +51,7 @@
 <entry key="header.menu.tool.initlayout">레이아웃 초기화</entry>
 
 <entry key="header.menu.tool.utils">유틸리티</entry>
-<entry key="header.menu.tool.utils.genexceltoddl"><![CDATA[Excel -> DDL]]></entry>
+<entry key="header.menu.tool.utils.genexceltoddl"><![CDATA[DDL 생성하기]]></entry>
 
 <!-- 도움말 메뉴 -->
 <entry key="header.menu.help">도움말</entry>
