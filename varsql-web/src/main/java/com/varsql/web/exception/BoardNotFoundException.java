@@ -1,67 +1,64 @@
 package com.varsql.web.exception;
 
-import com.varsql.core.common.code.VarsqlAppCode;
-import com.vartech.common.constants.CodeEnumValue;
-
 /**
 *
-* @FileName  : FileNotFoundException.java
+* @FileName  : BoardInvalidException.java
 * @Date      : 2020. 11. 12.
 * @작성자      : ytkim
 * @변경이력 :
-* @프로그램 설명 : file not found exception
+* @프로그램 설명 : board invalid exception
 */
-public class FileNotFoundException extends RuntimeException {
+public class BoardNotFoundException extends RuntimeException {
 
 	/**
-	 *
+	 * 
 	 */
 	private static final long serialVersionUID = 1L;
-
-	private CodeEnumValue errorCode;
+	
+	private int errorCode;
 	private String errorMessage;
 	private String messageCode;
-
+	
 	/**
-	 *
+	 * 
 	 */
-	public FileNotFoundException() {
+	public BoardNotFoundException() {
 		super();
 	}
 	/**
 	 * @param s java.lang.String
 	 */
-	public FileNotFoundException(String s) {
+	public BoardNotFoundException(String s) {
 		super(s);
 	}
 	/**
 	 * @param s java.lang.String
 	 */
-	public FileNotFoundException(String s , Exception exeception) {
+	public BoardNotFoundException(String s , Exception exeception) {
 		super(s,exeception);
 	}
-
-
-	public FileNotFoundException(CodeEnumValue errorCode,Exception exeception) {
+	
+	
+	public BoardNotFoundException(int errorCode,Exception exeception) {
 		this(errorCode,null, exeception);
 	}
-
-	public FileNotFoundException(CodeEnumValue errorCode, String messageCode ,Exception exeception) {
+	
+	public BoardNotFoundException(int errorCode, String messageCode ,Exception exeception) {
 		this(errorCode, messageCode , null, exeception);
 	}
-	public FileNotFoundException(CodeEnumValue errorCode,String messageCode,	String errorMessage, Exception exeception) {
+	public BoardNotFoundException(int errorCode,String messageCode,	String errorMessage, Exception exeception) {
 		super(errorMessage, exeception);
 		this.errorCode=errorCode ;
 		this.messageCode=messageCode;
 		this.errorMessage = errorMessage;
 	}
 
-	public CodeEnumValue getErrorCode() {
+	public int getErrorCode() {
 		return errorCode;
 	}
 
-	public void setErrorCode(CodeEnumValue errorCode) {
-		this.errorCode = errorCode != null? errorCode : VarsqlAppCode.COMM_FILE_EMPTY;
+	public void setErrorCode(int errorCode) {
+		this.errorCode = errorCode;
 	}
 
 	public String getMessageCode() {

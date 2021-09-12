@@ -244,7 +244,7 @@ Vue.component('step-button', {
 Vue.component('file-upload', {
 
 	template :
-	'<div :id="id" class="file-upload-area">'
+	'<div :id="id" class="file-upload-area padding-border-none">'
 	+' <div v-if="useButton" class="file-upload-btn-area">'
 	+'  <button class="btn btn-success select-file-button">'
 	+'		<i class="glyphicon glyphicon-plus"></i>'

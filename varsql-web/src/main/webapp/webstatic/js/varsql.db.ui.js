@@ -223,6 +223,10 @@ VARSQL.ui.create = function (_opts){
 	_ui.extension = VARSQL.vender[_opts.dbtype] ||{};
 }
 
+VARSQL.ui.layoutResize  = function (){
+	_ui.layout.layoutResize();
+}
+
 var _ui = {
 	base :{
 		mimetype: ''	// editor mime type
@@ -838,7 +842,37 @@ _ui.layout = {
 		_self.setLayout();
 	}
 	,initEvt : function (){
-
+		var _self = this;
+		var splitterInitFlag = false;
+		$.pubSplitter('.main-spliter',{
+			orientation: 'vertical'
+			,handleSize : 10
+			,border :true
+			,useButton : true		// 한번에 이동 버튼 사용유무
+			,percent: {vertical:true}
+			,button : {					// button option
+				enabled : true			// enabled 활성화 여부 default true
+				,toggle : true			// button min , max button 토글로 하나 보일지 두개 보일지 여부.
+				,click : function (mode){	// click callback
+					if(mode=='prev' && splitterInitFlag === false){
+						initFlag = true;
+						$('#mainArticleFrame').attr('src', _g_options.boardUrl);
+					}
+				}
+			}
+			,start :function (){
+				if(splitterInitFlag === false){
+					splitterInitFlag = true;
+					$('#mainArticleFrame').attr('src', _g_options.boardUrl);
+				}
+			}
+			,stop:function (){
+				_self.layoutResize();
+			}
+		});
+	}
+	,layoutResize : function (){
+		this.mainObj.updateSize();
 	}
 	,setLayout: function (){
 		var _self = this;

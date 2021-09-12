@@ -209,6 +209,9 @@ subprojects {
 		implementation group: 'commons-fileupload' , name: 'commons-fileupload' , version: '1.4'
 		implementation group: 'commons-codec' , name: 'commons-codec' , version: '1.11'
 
+		//Reflections
+		implementation group: 'org.reflections', name: 'reflections', version: '0.9.9'
+
 
 		implementation group: 'com.alibaba' , name: 'druid' , version: '1.2.2'
 
