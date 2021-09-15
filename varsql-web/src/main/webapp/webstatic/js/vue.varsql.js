@@ -411,6 +411,9 @@ Vue.component('file-upload', {
 		if(dropzoneOpt.uploadMultiple ===true){
 
 			dropzone.on('successmultiple', function(files, resp){
+				if(resp.resultCode==50000){
+
+				}
 
 				if(VARSQL.reqCheck(resp)){
 					for(var i =0 ;i <files.length;i++){
@@ -420,9 +423,16 @@ Vue.component('file-upload', {
 					addFileList(_this, resp.items);
 					_this.callback.successmultiple (files, resp);
 				}else{
-					for(var i =0 ;i <files.length;i++){
-						this.emit('error', files[i], resp.message);
+					if(resp.resultCode==50000){
+						for(var i =0 ;i <files.length;i++){
+							this.removeFile(files[i]);
+						}
+					}else{
+						for(var i =0 ;i <files.length;i++){
+							this.emit('error', files[i], resp.message);
+						}
 					}
+
 					return false;
 				}
 			});
