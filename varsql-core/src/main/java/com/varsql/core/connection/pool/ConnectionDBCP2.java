@@ -33,7 +33,7 @@ import com.varsql.core.exception.ConnectionFactoryException;
  * @프로그램설명: pool 셋팅
  * @변경이력	:
  */
-public class ConnectionDBCP2 extends ConnectionPoolAbstract{
+public class ConnectionDBCP2 extends AbstractConnectionPool{
 
 	private static final String POOL_DRIVER = "org.apache.commons.dbcp2.PoolingDriver";
 

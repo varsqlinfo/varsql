@@ -18,7 +18,7 @@ import com.varsql.core.common.constants.VarsqlConstants;
 import com.varsql.core.common.util.CommUtils;
 import com.varsql.core.data.importdata.ImportJsonData;
 import com.varsql.core.data.importdata.ImportXmlData;
-import com.varsql.core.data.importdata.handler.ImportDataHandlerAbstract;
+import com.varsql.core.data.importdata.handler.AbstractImportDataHandler;
 import com.varsql.core.db.valueobject.SqlStatementInfo;
 import com.varsql.core.sql.executor.FileImportExecutor;
 import com.varsql.core.sql.executor.SQLExecuteResult;

@@ -23,7 +23,7 @@ import org.hibernate.annotations.NotFoundAction;
 import org.hibernate.annotations.Where;
 
 import com.varsql.web.constants.VarsqlJpaConstants;
-import com.varsql.web.model.base.AabstractAuditorModel;
+import com.varsql.web.model.base.AbstractAuditorModel;
 import com.varsql.web.model.converter.BooleanToDelYnConverter;
 
 import lombok.Builder;
@@ -39,7 +39,7 @@ import lombok.ToString;
 @Entity
 @ToString
 @Table(name = BoardCommentEntity._TB_NAME)
-public class BoardCommentEntity extends AabstractAuditorModel{
+public class BoardCommentEntity extends AbstractAuditorModel{
 	
 	private static final long serialVersionUID = 1L;
 

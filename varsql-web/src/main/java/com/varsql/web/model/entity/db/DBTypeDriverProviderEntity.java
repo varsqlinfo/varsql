@@ -15,7 +15,7 @@ import org.hibernate.annotations.DynamicUpdate;
 import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.Parameter;
 
-import com.varsql.web.model.base.AabstractAuditorModel;
+import com.varsql.web.model.base.AbstractAuditorModel;
 import com.varsql.web.model.entity.app.FileInfoEntity;
 
 import lombok.Builder;
@@ -29,7 +29,7 @@ import lombok.Setter;
 @NoArgsConstructor
 @Entity
 @Table(name = DBTypeDriverProviderEntity._TB_NAME)
-public class DBTypeDriverProviderEntity extends AabstractAuditorModel {
+public class DBTypeDriverProviderEntity extends AbstractAuditorModel {
 	private static final long serialVersionUID = 1L;
 
 	public final static String _TB_NAME = "VTDBTYPE_DRIVER_PROVIDER";
