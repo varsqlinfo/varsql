@@ -32,11 +32,11 @@ import com.vartech.common.utils.VartechReflectionUtils;
 public class ConnectionInfoComponent implements ConnectionInfoDao {
 
 	private final Logger logger = LoggerFactory.getLogger(ConnectionFactory.class);
-	
+
 	private DBConnectionEntityRepository dbConnectionEntityRepository;
-	
+
 	private FileInfoEntityRepository fileInfoEntityRepository;
-	
+
 	public ConnectionInfoComponent(DBConnectionEntityRepository dbConnectionEntityRepository, FileInfoEntityRepository fileInfoEntityRepository) {
 		this.dbConnectionEntityRepository = dbConnectionEntityRepository;
 		this.fileInfoEntityRepository = fileInfoEntityRepository;
@@ -44,36 +44,36 @@ public class ConnectionInfoComponent implements ConnectionInfoDao {
 
 	@Override
 	public ConnectionInfo getConnectionInfo(String connid) throws EncryptDecryptException {
-		
+
 		logger.debug("create connection info : {}", connid);
-		
+
 		ConnectionInfo connInfo = new ConnectionInfo();
-		
+
 		ConnectionInfoDTO dto = dbConnectionEntityRepository.findByConnInfo(connid);
-		
-		
+
+
 		connInfo.setConnid(dto.getConnection().getVconnid());
 		connInfo.setAliasName(dto.getConnection().getVname());
 		connInfo.setType(dto.getProvider().getDbType().toLowerCase());
 		connInfo.setDriver(dto.getProvider().getDriverClass());
 		connInfo.setUsername(dto.getConnection().getVid());
-		
+
 		String pw = dto.getConnection().getVpw();
 		connInfo.setPassword("");
-		
+
 		if (!StringUtils.isBlank(pw)) {
 			connInfo.setPassword(DBPasswordCryptionFactory.getInstance().decrypt(pw));
 		}
-		
+
 		connInfo.setPool_opt(dto.getConnection().getVpoolopt());
 		connInfo.setConnection_opt(dto.getConnection().getVconnopt());
 		connInfo.setMax_active(NumberUtils.toInt(dto.getConnection().getMaxActive()+"", 10));
 		connInfo.setMin_idle(NumberUtils.toInt(dto.getConnection().getMinIdle()+"", 3));
 		connInfo.setConnectionTimeOut(NumberUtils.toInt(dto.getConnection().getTimeout()+"", 18000));
 		connInfo.setExportCount(NumberUtils.toInt(dto.getConnection().getExportcount()+"", 1000));
-		
+
 		String defaultDriverValidationQuery = ValidationProperty.getInstance().validationQuery(connInfo.getType());
-		
+
 		String urlDirectYn = dto.getConnection().getUrlDirectYn();
 		if ("Y".equals(urlDirectYn)) {
 			connInfo.setUrl(dto.getConnection().getVurl());
@@ -84,35 +84,34 @@ public class ConnectionInfoComponent implements ConnectionInfoDao {
 					.databaseName(dto.getConnection().getVdatabasename())
 					.build()));
 		}
-					
+
 		defaultDriverValidationQuery = StringUtils.isBlank(dto.getDriver().getValidationQuery()) ? defaultDriverValidationQuery : dto.getDriver().getValidationQuery();
-		
+
 		String validation_query = dto.getProvider().getValidationQuery();
-		
+
 		validation_query = StringUtils.isBlank(validation_query) ? defaultDriverValidationQuery : validation_query;
-		
+
 		connInfo.setValidation_query(validation_query);
-		
+
 		System.out.println(VartechReflectionUtils.reflectionToString(dto.getConnection()));
 		System.out.println(VartechReflectionUtils.reflectionToString(dto.getProvider()));
 		System.out.println(VartechReflectionUtils.reflectionToString(dto.getDriver()));
-		
-		
+
 		List<FileInfoEntity> driverJarFiles= fileInfoEntityRepository.findByFileContId(dto.getProvider().getDriverProviderId());
-		
+
 		List<FileInfo> jarFileList = new ArrayList<>();
 		for(FileInfoEntity fie : driverJarFiles) {
 			FileInfo fi = new FileInfo();
-			
+
 			fi.setName(fie.getFileName());
 			fi.setPath(Paths.get(VarsqlConstants.UPLOAD_PATH).toAbsolutePath().resolve(fie.getFilePath()).normalize().toAbsolutePath().toString());
 			fi.setExt(fie.getFileExt());
-			
+
 			jarFileList.add(fi);
 		}
-		
+
 		connInfo.setJdbcDriverList(jarFileList);
-		
+
 		return connInfo;
 	}
 }
