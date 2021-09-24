@@ -2306,7 +2306,9 @@ _ui.dbObjectMetadata= {
 
 				var item = resData.item||{};
 
-				item.createScript = getFormatSql(item.createScript, _g_options.dbtype, 'ddl');
+				if(sObj.objectType == 'table'){
+					item.createScript = getFormatSql(item.createScript, _g_options.dbtype, 'ddl');
+				}
 
 				_g_cache.setSOMetaCache(param.objectType, param.objectName, 'ddl', item.createScript);
 
