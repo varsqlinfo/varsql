@@ -8,7 +8,7 @@
 <%@ include file="/WEB-INF/include/appHead.jsp"%>
 </head>
 
-<body>
+<body style="padding:0px 10px;">
 	<div id="wrapper" class="height100">
 		<!--Start Content-->
 		<div id="main-content" class="height100 col-xs-12">

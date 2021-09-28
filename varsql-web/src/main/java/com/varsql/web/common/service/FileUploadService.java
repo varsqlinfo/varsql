@@ -55,18 +55,17 @@ public class FileUploadService {
 			List<MultipartFile> files = mtfRequest.getFiles(fileFieldName);
 			if (files.size() > 0)
 				files.forEach(file -> {
-					if (!file.isEmpty())
-						try {
-							FileInfoEntity fileInfo = saveFile(fileType, file, contentId);
-							fileInfo.setFileContId(fileContId);
-							fileInfo.setFileFieldName(fileFieldName);
-							fileInfo.setContGroupId(vconnid);
-							uploadFiles.add(fileInfo);
-						} catch (IllegalStateException | IOException e) {
-							this.logger.error("file upload exception : {}", e.getMessage(), e);
-							throw new VarsqlRuntimeException(VarsqlAppCode.COMM_FILE_UPLOAD_ERROR, e,
-									"file upload error");
-						}
+					try {
+						FileInfoEntity fileInfo = saveFile(fileType, file, contentId);
+						fileInfo.setFileContId(fileContId);
+						fileInfo.setFileFieldName(fileFieldName);
+						fileInfo.setContGroupId(vconnid);
+						uploadFiles.add(fileInfo);
+					} catch (IllegalStateException | IOException e) {
+						this.logger.error("file upload exception : {}", e.getMessage(), e);
+						throw new VarsqlRuntimeException(VarsqlAppCode.COMM_FILE_UPLOAD_ERROR, e,
+								"file upload error");
+					}
 				});
 		}
 
@@ -82,11 +81,6 @@ public class FileUploadService {
 
 	private FileInfoEntity saveFile(UploadFileType fileType, MultipartFile mfileInfo, String cotentId, boolean addExtensionSuffix)
 			throws IllegalStateException, IOException {
-
-		// 파일 존재 확인
-		if (mfileInfo.isEmpty()) {
-			throw new FileUploadException("File empty : " + mfileInfo.getOriginalFilename());
-		}
 
 		String filePath = FileServiceUtils.getSaveRelativePath(fileType, cotentId);
 
@@ -122,17 +116,15 @@ public class FileUploadService {
 
 		List<FileInfoEntity> fileInfos = new ArrayList<FileInfoEntity>();
 		files.forEach(file ->{
-			if(!file.isEmpty()) {
-				try {
-					FileInfoEntity fileInfo = saveFile(fileType, file, fileContId, addExtensionSuffix);
-					fileInfo.setFileContId(fileContId);
-					fileInfo.setFileFieldName(fieldName);
-					fileInfo.setContGroupId(contGroupId);
-					fileInfos.add(fileInfo);
-				} catch (IllegalStateException | IOException e) {
-					logger.error("file upload exception : {}", e.getMessage(), e);
-					throw new VartechRuntimeException("file upload error",  e);
-				}
+			try {
+				FileInfoEntity fileInfo = saveFile(fileType, file, fileContId, addExtensionSuffix);
+				fileInfo.setFileContId(fileContId);
+				fileInfo.setFileFieldName(fieldName);
+				fileInfo.setContGroupId(contGroupId);
+				fileInfos.add(fileInfo);
+			} catch (IllegalStateException | IOException e) {
+				logger.error("file upload exception : {}", e.getMessage(), e);
+				throw new VartechRuntimeException("file upload error",  e);
 			}
 		});
 

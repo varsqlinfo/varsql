@@ -8,9 +8,9 @@
 		<a @click="save()" class="btn btn-default">저장</a>
 		<a @click="cancel()" class="btn btn-default">취소</a>
 	</div>
-	<div style="clear:both;padding-top: 15px;"></div>
-	<div class="col-lg-12">
-		<form id="writeForm" name="writeForm" role="form" class="form-horizontal bv-form">
+	<div style="clear:both;padding-top: 15px;">
+
+		<form id="writeForm" name="writeForm" role="form" class="bv-form">
 			<div class="form-group">
 				<input v-model="articleInfo.title" placeholder="제목" class="form-control">
 			</div>
@@ -22,10 +22,10 @@
 			</div>
 		</form>
 	</div>
-	
+
 	<div id="fileUploadPreview" class="file-upload-area"></div>
 </div>
- 
+
 <script>
 VARSQL.loadResource(['fileupload']);
 VarsqlAPP.vueServiceBean({
@@ -45,8 +45,8 @@ VarsqlAPP.vueServiceBean({
 	}
 	,methods:{
 		init : function (){
-			var _this =this; 
-			
+			var _this =this;
+
 			var files = [];
 			this.articleInfo.fileList.forEach(function (item){
 				files.push({
@@ -55,7 +55,7 @@ VarsqlAPP.vueServiceBean({
 					,fileId : item.fileId
 				})
 			})
-			
+
 			this.fileUploadObj = VARSQLUI.file.create('#fileDropArea',{
 				files: files
 				,options : {
@@ -76,35 +76,35 @@ VarsqlAPP.vueServiceBean({
 					}
 				}
 			});
-			
+
 		}
 		,save : function(){
-			
+
 			var saveInfo = VARSQL.util.objectMerge({}, this.articleInfo);
-			
+
 			if(VARSQL.isBlank(saveInfo.title)){
 				VARSQLUI.toast.open({text : '제목을 입력 하세요.'});
-				return ; 
+				return ;
 			}
-			
-			var fileUploadObj = this.fileUploadObj; 
-			
+
+			var fileUploadObj = this.fileUploadObj;
+
 			var rejectedFiles = fileUploadObj.getRejectedFiles();
-			
+
 			if(rejectedFiles.length > 0){
 				VARSQLUI.toast.open({text : 'rejected files : '+JSON.stringify(rejectedFiles)});
-				return ; 
+				return ;
 			}
-			
+
 			saveInfo.removeFileIds = saveInfo.removeFiles.join(',');
-			
+
 			fileUploadObj.save(saveInfo);
 		}
 		,cancel :function (){
 			if(VARSQL.isBlank(this.articleInfo.articleId)){
 				location.href='<varsql-app:boardUrl />';
 			}else{
-				location.href='<varsql-app:boardUrl addUrl="view"/>?articleId='+this.articleInfo.articleId;  
+				location.href='<varsql-app:boardUrl addUrl="view"/>?articleId='+this.articleInfo.articleId;
 			}
 		}
 		,listPage : function(){
