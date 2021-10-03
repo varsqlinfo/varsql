@@ -9,10 +9,10 @@
 	<div></div>
 	<div>
 		<div class="form-group" style="width:300px;float:left;">
-			<div class="input-group"> 
-				<input class="form-control" v-model="searchVal" placeholder="Search..." @keyup.enter="search()"> 
-				<span class="input-group-btn"> <button class="btn btn-default search-btn" type="button" @click="search()">조회</button> 
-				</span> 
+			<div class="input-group">
+				<input class="form-control" v-model="searchVal" placeholder="Search..." @keyup.enter="search()">
+				<span class="input-group-btn"> <button class="btn btn-default search-btn" type="button" @click="search()">조회</button>
+				</span>
 			</div>
 		</div>
 		<div style="float:right;">
@@ -37,10 +37,6 @@
 </div>
 
 <script>
-// 로그 프레임에서 호출 
-function pageReload(){
-	location.reload();
-}
 
 VarsqlAPP.vueServiceBean({
 	el: '#varsqlViewArea'
@@ -51,33 +47,33 @@ VarsqlAPP.vueServiceBean({
 		,pageInfo : {}
 		,gridData :  []
 		,detailItem :{}
-		,detailFlag : false 
+		,detailFlag : false
 		,logElement :{}
 		,xmlEditor :{}
 	}
 	,methods:{
 		init : function (){
-			var _this =this; 
-			
+			var _this =this;
+
 		}
 		,viewItem : function(item){
-			location.href='<varsql-app:boardUrl addUrl="view"/>?articleId='+item.articleId;  
+			location.href='<varsql-app:boardUrl addUrl="view"/>?articleId='+item.articleId;
 		}
 		,search : function(no){
-			var _this = this; 
-			
+			var _this = this;
+
 			var param = {
 				page:no?no:1
 				,rows: _this.list_count
 				,'searchVal':_this.searchVal
 			};
-			
+
 			this.$ajax({
-				url: '<varsql-app:boardUrl addUrl="list" contextPath="false"/>' 
+				url: '<varsql-app:boardUrl addUrl="list" contextPath="false"/>'
 				,data: param
 				,success: function(resData) {
 					var items = resData.items;
-					
+
 					_this.gridData = resData.items;
 					_this.pageInfo = resData.page;
 				}

@@ -18,3 +18,7 @@
 	</div>
 </body>
 </html>
+
+<script>
+VARSQL.unload('refresh');
+</script>

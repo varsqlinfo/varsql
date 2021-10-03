@@ -407,18 +407,21 @@ function fnReqCheck(data ,opts){
 		return false;
 	}
 
+	var statusCode = data.status;
 	if(opts.disableResultCheck !== true){
-		if(resultCode == 500){	// error
-			alert(data.message);
-			return false;
-		}else if(resultCode != 200){
+		if(statusCode != 200){
+			if(resultCode == 500){	// error
+				alert(data.message);
+				return false;
+			}else if(resultCode != 200){
 
-			if(data.messageCode){
-				alert('request check : '+data.messageCode);
-			}else{
-				alert('request check : '+data.message);
+				if(data.messageCode){
+					alert('request check : '+data.messageCode);
+				}else{
+					alert('request check : '+data.message);
+				}
+				return false;
 			}
-			return false;
 		}
 	}
 
@@ -971,6 +974,11 @@ _$base.unload =function (mode){
 				e.returnValue =false;
 				e.preventDefault()
 	            e.stopPropagation()
+				return false;
+			}
+
+			if(mode =='refresh'){
+				location.reload();
 				return false;
 			}
 
