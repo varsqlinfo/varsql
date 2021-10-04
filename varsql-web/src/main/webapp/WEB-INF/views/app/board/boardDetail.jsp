@@ -17,29 +17,29 @@
 		<div class="title">
 			<h3>{{articleInfo.title}}</h3>
 			<div>
-				{{articleInfo.authorName}} {{articleInfo.regDt}} 
+				{{articleInfo.authorName}} {{articleInfo.regDt}}
 			</div>
 		</div>
 		<div class="file-list-area" v-if="articleInfo.fileList.length > 0">
 			<div>첨부파일</div>
 			<ul class="file-list">
 				<li v-for="(item, index) in articleInfo.fileList" class="file-list-item">
-					<a href="javascript:;" @click="download(item)" :title="item.fileName" class="text-ellipsis"> 
-						<i class="fa fa-download"></i>{{item.fileName}}({{item.displaySize}}) 
+					<a href="javascript:;" @click="download(item)" :title="item.fileName" class="text-ellipsis">
+						<i class="fa fa-download"></i>{{item.fileName}}({{item.displaySize}})
 					</a>
 				</li>
 			</ul>
 		</div>
-		
-		
+
+
 		<div class="content">
 			<div style="width:100%" v-html="articleInfo.contents"></div>
 		</div>
 	</div>
-	
+
 	<strong class="comment-label">댓글</strong>
 	<div>
-		<div>	
+		<div>
 			<textarea id="commentFileDropArea" v-model="comment.contents" rows="5" style="width:100%"></textarea>
 		</div>
 		<div>
@@ -61,9 +61,9 @@
 							<button @click="commentDelete(commentItem)" title="댓글 삭제" class="btn btn-sm btn-warning"><i class="fa fa-trash"></i>삭제</button>
 						</span>
 					</div>
-					
+
 					<template v-if="commentItem.commentId != modifyComment.commentId">
-						<div>
+						<div class="clearboth">
 							<div class="comment-content">
 								<template v-if="commentItem.delYn">
 									삭제된 메시지 입니다.
@@ -76,8 +76,8 @@
 								<ul class="list-group list-group-flush" v-if="commentItem.fileList.length > 0">
 									<li v-for="(fileItem, index) in commentItem.fileList" class="list-group-item">
 										<div class="text-ellipsis" :title="fileItem.fileName">
-											<a href="javascript:;" @click="download(fileItem)"> 
-												<i class="fa fa-download"></i> {{fileItem.fileName}}({{fileItem.displaySize}}) 
+											<a href="javascript:;" @click="download(fileItem)">
+												<i class="fa fa-download"></i> {{fileItem.fileName}}({{fileItem.displaySize}})
 											</a>
 										</div>
 									</li>
@@ -85,7 +85,7 @@
 								<div style="text-align:right;">
 									<button class="btn btn-sm btn-default" type="button" @click="reComment(commentItem)">대댓글</button>
 								</div>
-								
+
 								<div class="form-group re-comment-btn" v-if="reCommentParent == commentItem">
 									<div class="input-group">
 										<input v-model="reCommentParent.reCommentText"  placeholder="입력..." class="form-control">
@@ -94,7 +94,7 @@
 										</span>
 									</div>
 								</div>
-								
+
 								<div class="re-comment-item" v-for="(reCommentItem, index) in commentItem.children">
 									<div class="re-comment-meta-info">
 										 <span class="text-ellipsis" :title="commentItem.fileName">{{reCommentItem.authorName}}({{reCommentItem.regDt}})</span>
@@ -119,9 +119,9 @@
 						<div>
 							<textarea id="modifyCommentFileDropArea" v-model="modifyComment.modifyContents" rows="5" style="width:100%"></textarea>
 						</div>
-						
+
 						<div id="modifyCommentFileUploadPreview" class="file-upload-area"></div>
-						
+
 						<div class="pull-right">
 							<a @click="commentModify('cancel')"  class="btn btn-default">취소</a>
 							<a @click="commentSave('modify')"  class="btn btn-default">저장</a>
@@ -130,10 +130,10 @@
 					</template>
 				</div>
 			</li>
-		</ul>	
+		</ul>
 	</div>
 </div>
- 
+
 <script>
 VARSQL.loadResource(['fileupload']);
 VarsqlAPP.vueServiceBean({
@@ -147,7 +147,7 @@ VarsqlAPP.vueServiceBean({
 		,modifyCommentFileUploadObj : {}
 		,reCommentParent : {}
 		,reModifyCommentInfo : {}
-		
+
 	}
 	,methods:{
 		commentReset : function(){
@@ -155,9 +155,9 @@ VarsqlAPP.vueServiceBean({
 		}
 		,init : function (){
 			var _this =this;
-			
+
 			this.commentList();
-			
+
 			this.commentFileUploadObj = VARSQLUI.file.create('#commentFileDropArea',{
 				options : {
 					url : '<varsql-app:boardUrl addUrl="commentSave"/>'
@@ -184,101 +184,101 @@ VarsqlAPP.vueServiceBean({
 			});
 		}
 		,deleteItem : function(){
-			
-			if(!confirm('게시글이 삭제되면 복구할 수 없습니다. 그래도 삭제하시겠습니까?')) return ; 
-			
+
+			if(!confirm('게시글이 삭제되면 복구할 수 없습니다. 그래도 삭제하시겠습니까?')) return ;
+
 			var param = {
 				'articleId' : this.articleInfo.articleId
 			};
-			
+
 			this.$ajax({
-				url: '<varsql-app:boardUrl addUrl="delete" contextPath="false"/>' 
+				url: '<varsql-app:boardUrl addUrl="delete" contextPath="false"/>'
 				,method :'delete'
 				,data: param
 				,success: function(resData) {
 					location.href='<varsql-app:boardUrl />';
 				}
-			})		
+			})
 		}
 		,commentSave : function (mode, subMode){
-			
+
 			var saveInfo;
-			var fileUploadObj; 
-			
+			var fileUploadObj;
+
 			if(mode == 're'){ // 대댓글
 				if(subMode == 'modify'){ //수정
-					saveInfo = VARSQL.util.objectMerge(this.reModifyCommentInfo); 
+					saveInfo = VARSQL.util.objectMerge(this.reModifyCommentInfo);
 					saveInfo.contents = saveInfo.reCommentText;
-				}else{ // 작성. 
+				}else{ // 작성.
 					saveInfo = {};
-					saveInfo.parentCommentId = this.reCommentParent.commentId; 
+					saveInfo.parentCommentId = this.reCommentParent.commentId;
 					saveInfo.contents = this.reCommentParent.reCommentText;
 				}
 			}else{
 				if(mode == 'modify'){
-					saveInfo = VARSQL.util.objectMerge(this.modifyComment); 
+					saveInfo = VARSQL.util.objectMerge(this.modifyComment);
 					saveInfo.contents = saveInfo.modifyContents;
 					saveInfo.removeFileIds = saveInfo.removeFiles.join(',');
-					
+
 					fileUploadObj = this.modifyCommentFileUploadObj;
 				}else{
-					saveInfo = this.comment; 
+					saveInfo = this.comment;
 					fileUploadObj = this.commentFileUploadObj;
 				}
 			}
-			
+
 			if(VARSQL.isBlank(saveInfo.contents)){
 				VARSQLUI.toast.open({text : '내용을 입력 하세요.'});
-				return ; 
+				return ;
 			}
-			
+
 			saveInfo.articleId = this.articleInfo.articleId;
 			saveInfo.boardCode = this.articleInfo.boardCode;
-			
-			if(mode == 're'){ // 대댓글 파일없이 저장. 
+
+			if(mode == 're'){ // 대댓글 파일없이 저장.
 				this.reModifyCommentInfo = {};
 				this.commentFileUploadObj.emptyFileSave(saveInfo);
-				return ; 
+				return ;
 			}
-			
+
 			var rejectedFiles = fileUploadObj.getRejectedFiles();
-			
+
 			if(rejectedFiles.length > 0){
 				VARSQLUI.toast.open({text : 'rejected files : '+JSON.stringify(rejectedFiles)});
-				return ; 
+				return ;
 			}
-			
+
 			fileUploadObj.save(saveInfo, (mode == 'modify' ? true : false));
-			
+
 		}
 		,commentList : function (){
-			var _this = this; 
-			
+			var _this = this;
+
 			this.commentReset();
-			
+
 			var param = {
 				articleId : this.articleInfo.articleId
 			};
-			
+
 			this.$ajax({
-				url: '<varsql-app:boardUrl addUrl="commentList" contextPath="false"/>' 
+				url: '<varsql-app:boardUrl addUrl="commentList" contextPath="false"/>'
 				,data: param
 				,success: function(resData) {
-					var list = resData.items; 
-					
+					var list = resData.items;
+
 					var commentInfos = [];
 					var commentMap = {};
-					
+
 					for(var i =0 ;i < list.length; i++){
 						var item = list[i];
-						
+
 						if(item.indent == 0){
-							commentInfos.push(item);	
+							commentInfos.push(item);
 							item.children = [];
-							commentMap[item.commentId] = item; 
+							commentMap[item.commentId] = item;
 						}else{
 							if(commentMap[item.parentCommentId]){
-								commentMap[item.parentCommentId].children.push(item);	
+								commentMap[item.parentCommentId].children.push(item);
 							}
 						}
 					}
@@ -287,14 +287,14 @@ VarsqlAPP.vueServiceBean({
 			})
 		}
 		,commentModify : function(item){
-			var _this = this; 
-			
+			var _this = this;
+
 			if(item=='cancel' || this.modifyComment == item){
 				this.modifyComment = {};
 				this.modifyCommentFileUploadObj.destroy();
-				return ; 
+				return ;
 			}
-			
+
 			if(VARSQL.isUndefined(item.modifyContents)){
 				item.modifyContents = item.contents;
 				item.removeFiles = [];
@@ -309,13 +309,13 @@ VarsqlAPP.vueServiceBean({
 				})
 				item.modifyFiles = files;
 			}
-			
+
 			this.modifyComment = item;
-			
+
 			this.$nextTick(function (){
-				
+
 				if(VARSQL.isUndefined(_this.modifyComment.commentId)) return ;
-				
+
 				this.modifyCommentFileUploadObj = VARSQLUI.file.create('#modifyCommentFileDropArea',{
 					files: _this.modifyComment.modifyFiles
 					,options : {
@@ -332,34 +332,34 @@ VarsqlAPP.vueServiceBean({
 							_this.commentModify('cancel');
 						}
 						,removeFile : function (file){
-							var modifyFiles = _this.modifyComment.modifyFiles; 
+							var modifyFiles = _this.modifyComment.modifyFiles;
 							for(var j=0; j < modifyFiles.length; j++){
 								var fileItem = modifyFiles[j];
-								
+
 								if(fileItem.fileId == file.fileId){
 									_this.modifyComment.modifyFiles.splice(j, 1);
-									break; 
+									break;
 								}
 							}
-							
+
 							_this.modifyComment.removeFiles.push(file.fileId);
 						}
 					}
-				}, true);	
+				}, true);
 			})
 		}
 		,commentDelete : function(item){
-			var _this = this; 
-			
-			if(!confirm('댓글이 삭제되면 복구할 수 없습니다. 그래도 삭제하시겠습니까?')) return ; 
-			
+			var _this = this;
+
+			if(!confirm('댓글이 삭제되면 복구할 수 없습니다. 그래도 삭제하시겠습니까?')) return ;
+
 			var param = {
 				articleId : this.articleInfo.articleId
 				,commentId : item.commentId
 			};
-			
+
 			this.$ajax({
-				url: '<varsql-app:boardUrl addUrl="commentDelete" contextPath="false"/>' 
+				url: '<varsql-app:boardUrl addUrl="commentDelete" contextPath="false"/>'
 				,data: param
 				,method :'delete'
 				,success: function(resData) {

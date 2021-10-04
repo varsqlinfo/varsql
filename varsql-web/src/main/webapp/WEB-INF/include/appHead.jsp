@@ -12,8 +12,7 @@
 <link href="${pageContextPath}/webstatic/css/jquery-ui.min.css" rel="stylesheet">
 <link href="${pageContextPath}/webstatic/css/pub.all.min.css" rel="stylesheet">
 <link href="${pageContextPath}/webstatic/css/jquery.toast.min.css" rel="stylesheet">
-<link href="${pageContextPath}/webstatic/css/varsql.common.min.css" rel="stylesheet">
-<link href="${pageContextPath}/webstatic/css/app-board.css" rel="stylesheet">
+<link href="${pageContextPath}/webstatic/css/varsql.app.min.css" rel="stylesheet">
 
 
 <script src="${pageContextPath}/webstatic/js/plugins/polyfill/polyfill.min.js"></script>
