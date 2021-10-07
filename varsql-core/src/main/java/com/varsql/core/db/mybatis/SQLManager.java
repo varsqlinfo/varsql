@@ -180,6 +180,7 @@ public final class SQLManager {
 	    	dataSource.setDriver(dbDriver);
 	    }else {
 	    	logger.info("jdbc driver load fail : {}", connInfo.getJdbcDriverList());
+	    	throw new  ConnectionException("jdbc driver load fail : "+ connInfo.getJdbcDriverList());
 	    }
 
 		return dataSource;

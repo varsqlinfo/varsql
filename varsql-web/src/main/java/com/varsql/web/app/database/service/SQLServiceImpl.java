@@ -374,7 +374,6 @@ public class SQLServiceImpl{
 		        setMaxRow(callStatement, maxRow);
 		        hasResults = callStatement.execute();
 
-		        int idx = 1;
 		        int cursorObjIdx = -1;
 
 		        List<GridColumnInfo> columnInfoList = new ArrayList<>();
@@ -383,20 +382,25 @@ public class SQLServiceImpl{
 		        Map resultInfo = new HashMap();
 
 		        if(tmpSqlSource.getParamList() != null) {
+		        	int idx = 1;
 			        for(ParameterMapping param : tmpSqlSource.getParamList()) {
 
 			        	if(param.getMode() == ParameterMode.OUT || param.getMode() == ParameterMode.INOUT) {
 			        		isOutResult = true;
-			        		if(SQLDataType.CURSOR.equals(param.getDataType()) || SQLDataType.ORACLE_CURSOR.equals(param.getDataType())) {
+			        		SQLDataType dataType = param.getDataType();
+
+			        		if(SQLDataType.CURSOR.equals(dataType) || SQLDataType.ORACLE_CURSOR.equals(dataType)) {
 			        			cursorObjIdx= idx;
 			        			hasResults = true;
 			        		}else {
 			        			String key = param.getProperty();
+			        			key = StringUtils.isBlank(key) ? idx+"" : key;
+
 			        			GridColumnInfo columnInfo = new GridColumnInfo();
 
 			        			columnInfo.setKey(key);
 			        			columnInfo.setLabel(key);
-			        			columnInfo.setDbType(param.getDataType().name());
+			        			columnInfo.setDbType(dataType != null ? dataType.name() : SQLDataType.OTHER.name() );
 			        			columnInfoList.add(columnInfo);
 
 			        			resultInfo.put(key, callStatement.getObject(idx));

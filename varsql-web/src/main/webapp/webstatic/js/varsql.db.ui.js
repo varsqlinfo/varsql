@@ -5017,11 +5017,6 @@ _ui.sqlDataArea =  {
 		return _self.resultMsgAreaObj;
 	}
 	,resize : function (dimension){
-
-		if(!dimension.width){
-			return ;
-		}
-
 		try{
 			$.pubGrid(this.currnetDataGridSelector).resizeDraw();
 		}catch(e){
