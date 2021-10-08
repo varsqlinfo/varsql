@@ -422,9 +422,16 @@ public class SQLServiceImpl{
 		        	return ;
 		        }else if(hasResults) {
 		        	rs = (ResultSet)callStatement.getObject(cursorObjIdx);
-		        	SQLResultSetUtils.resultSetHandler(rs, ssrv, sqlExecuteInfo, dbInfo, maxRow, gridKeyAlias);
-		            ssrv.setViewType(SqlDataConstants.VIEWTYPE.GRID.val());
-		            ssrv.setResultMessage(String.format("select count : %s ", new Object[] { Long.valueOf(ssrv.getResultCnt()) }));
+
+		        	if(rs != null) {
+			        	SQLResultSetUtils.resultSetHandler(rs, ssrv, sqlExecuteInfo, dbInfo, maxRow, gridKeyAlias);
+			            ssrv.setViewType(SqlDataConstants.VIEWTYPE.GRID.val());
+			            ssrv.setResultMessage(String.format("select count : %s ", new Object[] { Long.valueOf(ssrv.getResultCnt()) }));
+		        	}else {
+		        		ssrv.setViewType(SqlDataConstants.VIEWTYPE.MSG.val());
+			            ssrv.setResultMessage("Cursor is null");
+		        	}
+
 		            return ;
 		        }
 		        stmt = callStatement;
