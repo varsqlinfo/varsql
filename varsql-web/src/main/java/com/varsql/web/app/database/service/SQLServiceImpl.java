@@ -261,7 +261,7 @@ public class SQLServiceImpl{
 					if(((ConnectionFactoryException)e).getErrorCode() == VarsqlAppCode.EC_DB_POOL_CLOSE) {
 						result.setResultCode(VarsqlAppCode.EC_DB_POOL_CLOSE);
 					}else {
-						result.setResultCode(VarsqlAppCode.EC_DB_POOL_ERROR);
+						result.setResultCode(VarsqlAppCode.EC_DB_POOL);
 					}
 				}else {
 					result.setResultCode(VarsqlAppCode.EC_SQL);
@@ -629,7 +629,7 @@ public class SQLServiceImpl{
 			}
 
 		}catch(Exception e) {
-			throw new DataDownloadException("sql data empty" , e);
+			throw e;
 		}finally {
 			IOUtils.close(writer);
 			IOUtils.close(outstream);
