@@ -53,6 +53,9 @@ public enum VarsqlAppCode implements CodeEnumValue {
 	// method not found error
 	,EC_METHOD_NOT_FOUND(20005)
 
+	// permission
+	,EC_PERMISSION(20006)
+
 	// board error
 	// board not found error
 	,EC_BOARD_NOT_FOUND(21000)

@@ -12,14 +12,10 @@ import com.varsql.core.common.code.VarsqlAppCode;
  */
 public class VarsqlMethodNotFoundException extends VarsqlException {
 
-	/**
-	 *
-	 */
 	private static final long serialVersionUID = 1L;
 
 	public VarsqlMethodNotFoundException(String errorMessage) {
 		super(VarsqlAppCode.EC_METHOD_NOT_FOUND, errorMessage);
-		// TODO Auto-generated constructor stub
 	}
 
 }

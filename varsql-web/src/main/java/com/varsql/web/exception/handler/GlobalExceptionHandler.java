@@ -2,6 +2,7 @@ package com.varsql.web.exception.handler;
 
 import java.io.IOException;
 import java.io.Writer;
+import java.lang.reflect.Method;
 import java.sql.SQLException;
 
 import javax.servlet.RequestDispatcher;
@@ -9,6 +10,7 @@ import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
+import org.apache.commons.beanutils.BeanUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,6 +41,7 @@ import com.vartech.common.app.beans.ResponseResult;
 import com.vartech.common.constants.CodeEnumValue;
 import com.vartech.common.constants.RequestResultCode;
 import com.vartech.common.utils.HttpUtils;
+import com.vartech.common.utils.VartechReflectionUtils;
 import com.vartech.common.utils.VartechUtils;
 
 /**
@@ -77,8 +80,7 @@ public class GlobalExceptionHandler{
 	@ExceptionHandler(value=SQLException.class)
 	public void sqlExceptionHandler(SQLException ex, HttpServletRequest request,  HttpServletResponse response){
 
-		logger.error("sqlExceptionHandler url : {}, parameter : {} ",request.getRequestURL(), HttpUtils.getServletRequestParam(request));
-		logger.error("sqlExceptionHandler :{} ", ex.getMessage() , ex);
+		commonServiceImpl.insertExceptionLog("sqlExceptionHandler",ex);
 
 		ResponseResult result = new ResponseResult();
 		result.setResultCode(RequestResultCode.ERROR);
@@ -101,9 +103,6 @@ public class GlobalExceptionHandler{
 	 */
 	@ExceptionHandler(value=VarsqlAppException.class)
 	public void varsqlAppExceptionHandler(VarsqlAppException ex, HttpServletRequest request, HttpServletResponse response){
-
-		logger.error("varsqlAppExceptionHandler url : {}, parameter : {} ",request.getRequestURL(), HttpUtils.getServletRequestParam(request));
-		logger.error("varsqlAppExceptionHandler :{} ", ex.getMessage() , ex);
 
 		commonServiceImpl.insertExceptionLog("VarsqlAppException",ex);
 
@@ -128,9 +127,6 @@ public class GlobalExceptionHandler{
 	@ExceptionHandler(value=VarsqlRuntimeException.class)
 	public void varsqlRuntimeExceptionHandler(VarsqlRuntimeException ex, HttpServletRequest request, HttpServletResponse response){
 
-		logger.error("VarsqlRuntimeException url : {}, parameter : {} ",request.getRequestURL(), HttpUtils.getServletRequestParam(request));
-		logger.error("VarsqlRuntimeException :{} ", ex.getMessage() , ex);
-
 		commonServiceImpl.insertExceptionLog("varsqlRuntimeException",ex);
 
 		ResponseResult result = new ResponseResult();
@@ -154,9 +150,6 @@ public class GlobalExceptionHandler{
 	@ExceptionHandler(value=ConnectionException.class)
 	public void connectionExceptionHandler(ConnectionException ex, HttpServletRequest request,  HttpServletResponse response){
 
-		logger.error("connectionExceptionHandler url : {}, parameter : {} ",request.getRequestURL(), HttpUtils.getServletRequestParam(request));
-		logger.error("connectionExceptionHandler :{} ", ex.getMessage() , ex);
-
 		commonServiceImpl.insertExceptionLog("connectionException",ex);
 
 		ResponseResult result = new ResponseResult();
@@ -176,9 +169,6 @@ public class GlobalExceptionHandler{
 	 */
 	@ExceptionHandler(value=ConnectionFactoryException.class)
 	public void connectionFactoryExceptionHandler(ConnectionFactoryException ex, HttpServletRequest request,  HttpServletResponse response){
-
-		logger.error("connectionFactoryExceptionHandler url : {}, parameter : {} ",request.getRequestURL(), HttpUtils.getServletRequestParam(request));
-		logger.error("connectionFactoryExceptionHandler :{} ", ex.getMessage() , ex);
 
 		commonServiceImpl.insertExceptionLog("connectionFactoryException",ex);
 
@@ -200,9 +190,6 @@ public class GlobalExceptionHandler{
 	@ExceptionHandler(value=DatabaseInvalidException.class)
 	public void databaseInvalidExceptionHandler(DatabaseInvalidException ex, HttpServletRequest request,  HttpServletResponse response){
 
-		logger.error("databaseInvalidExceptionHandler url : {}, parameter : {} ",request.getRequestURL(), HttpUtils.getServletRequestParam(request));
-		logger.error("databaseInvalidExceptionHandler :{} ", ex.getMessage() , ex);
-
 		ResponseResult result = new ResponseResult();
 		exceptionRequestHandle(ex, request, response ,result,"invalidDatabase");
 	}
@@ -218,9 +205,6 @@ public class GlobalExceptionHandler{
 	 */
 	@ExceptionHandler(value=VarsqlAccessDeniedException.class)
 	public void varsqlAccessDeniedExceptionHandler(VarsqlAccessDeniedException ex, HttpServletRequest request,  HttpServletResponse response){
-
-		logger.error("varsqlAccessDeniedExceptionHandler url : {}, parameter : {} ",request.getRequestURL(), HttpUtils.getServletRequestParam(request));
-		logger.error("varsqlAccessDeniedExceptionHandler :{} ", ex.getMessage() , ex);
 
 		ResponseResult result = new ResponseResult();
 		exceptionRequestHandle(ex, request, response ,result,"error403");
@@ -238,9 +222,6 @@ public class GlobalExceptionHandler{
 	@ExceptionHandler(value=DatabaseBlockingException.class)
 	public void databaseBlockingExceptionHandler(DatabaseBlockingException ex, HttpServletRequest request,  HttpServletResponse response){
 
-		logger.error("databaseBlockingExceptionHandler url : {}, parameter : {} ",request.getRequestURL(), HttpUtils.getServletRequestParam(request));
-		logger.error("databaseBlockingExceptionHandler :{} ", ex.getMessage() , ex);
-
 		ResponseResult result = new ResponseResult();
 		exceptionRequestHandle(ex, request, response ,result,"blockingDatabase");
 	}
@@ -256,9 +237,6 @@ public class GlobalExceptionHandler{
 	 */
 	@ExceptionHandler(value=BlockingUserException.class)
 	public void blockingUserExceptionHandler(BlockingUserException ex, HttpServletRequest request,  HttpServletResponse response){
-
-		logger.error("blockingUserExceptionHandler url : {}, parameter : {} ",request.getRequestURL(), HttpUtils.getServletRequestParam(request));
-		logger.error("blockingUserExceptionHandler :{} ", ex.getMessage() , ex);
 
 		ResponseResult result = new ResponseResult();
 		exceptionRequestHandle(ex, request, response ,result,"blockingUser");
@@ -280,9 +258,6 @@ public class GlobalExceptionHandler{
 	@ExceptionHandler(value=RuntimeException.class)
 	public void runtimeExceptionHandler(RuntimeException ex, HttpServletRequest request, HttpServletResponse response){
 
-		logger.error("runtimeExceptionHandle url : {}, parameter : {} ",request.getRequestURL(), HttpUtils.getServletRequestParam(request));
-		logger.error("runtimeExceptionHandle :{} ", ex.getMessage() , ex);
-
 		ResponseResult result = new ResponseResult();
 		result.setMessage(ex.getMessage());
 
@@ -303,8 +278,8 @@ public class GlobalExceptionHandler{
 	@ExceptionHandler(value= {ClassNotFoundException.class, NoClassDefFoundError.class})
 	public void classExceptionHandler(ClassNotFoundException ex, HttpServletRequest request, HttpServletResponse response){
 
-		logger.error("classExceptionHandler url : {}, parameter : {} ",request.getRequestURL(), HttpUtils.getServletRequestParam(request));
-		logger.error("classExceptionHandler : {} ", ex.getMessage() ,ex);
+		commonServiceImpl.insertExceptionLog("classExceptionHandler",ex);
+
 		ResponseResult result = new ResponseResult();
 		result.setMessage(ex.getMessage());
 		exceptionRequestHandle(ex, request, response ,result);
@@ -312,9 +287,6 @@ public class GlobalExceptionHandler{
 
 	@ExceptionHandler(value=Exception.class)
 	public void exceptionHandler(Exception ex, HttpServletRequest request, HttpServletResponse response){
-
-		logger.error("exceptionHandler url : {}, parameter : {} ",request.getRequestURL(), HttpUtils.getServletRequestParam(request));
-		logger.error("exceptionHandler :{} ", ex.getMessage() , ex);
 
 		ResponseResult result = new ResponseResult();
 
@@ -367,9 +339,6 @@ public class GlobalExceptionHandler{
 	@ExceptionHandler(NoHandlerFoundException.class)
     public void noHandlerFoundExceptionHandler(NoHandlerFoundException ex,HttpServletRequest request ,  HttpServletResponse response) {
 
-		logger.error("handle404 url : {}, parameter : {} ",request.getRequestURL(), HttpUtils.getServletRequestParam(request));
-		logger.error("handle404 :{} ", ex.getMessage() , ex);
-
 		ResponseResult result = new ResponseResult();
 		result.setMessage(ex.getMessage());
 		exceptionRequestHandle(ex,request, response ,result , "error404");
@@ -415,20 +384,27 @@ public class GlobalExceptionHandler{
 	}
 
 	private void exceptionRequestHandle(Exception ex, HttpServletRequest request, HttpServletResponse response ,ResponseResult result, String pageName) {
+
+		logger.error("exceptionRequestHandle url : {}, parameter : {} ",request.getRequestURL(), HttpUtils.getServletRequestParam(request));
+		logger.error("exceptionRequestHandle :{} ", ex.getMessage() , ex);
+
+		CodeEnumValue errorCode = RequestResultCode.ERROR;
+
+		if(result.getResultCode() == null) {
+			if(VartechReflectionUtils.hasMethod(ex.getClass(), "getErrorCode")) {
+				Object obj =VartechReflectionUtils.getProperty(ex, "getErrorCode");
+
+				if(obj == null) {
+					errorCode = (CodeEnumValue)obj;
+				}
+			}
+		}else {
+			errorCode =result.getResultCode();
+		}
+
 		if(VarsqlUtils.isAjaxRequest(request)){
 			response.setContentType(VarsqlConstants.JSON_CONTENT_TYPE);
 			response.setStatus(HttpStatus.OK.value());
-
-			CodeEnumValue errorCode = RequestResultCode.ERROR;
-			if(result.getResultCode() != null) {
-				if(ex instanceof VarsqlRuntimeException ) {
-					errorCode = ((VarsqlRuntimeException)ex).getErrorCode();
-				}else if(ex instanceof VarsqlException ) {
-					errorCode = ((VarsqlException)ex).getErrorCode();
-				}
-			}else {
-				errorCode =result.getResultCode();
-			}
 
 			if(errorCode == null) {
 				result.setResultCode(RequestResultCode.ERROR);

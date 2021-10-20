@@ -1,9 +1,6 @@
 package com.varsql.core.exception;
 
-import java.sql.SQLException;
-
 import com.varsql.core.common.code.VarsqlAppCode;
-import com.vartech.common.constants.CodeEnumValue;
 
 /**
 *
@@ -26,7 +23,7 @@ public class FileUploadException extends VarsqlRuntimeException {
 		super(VarsqlAppCode.COMM_FILE_UPLOAD_ERROR, e.getMessage(), e);
 	}
 
-	public FileUploadException(String errorMessage, SQLException e) {
+	public FileUploadException(String errorMessage, Exception e) {
 		super(VarsqlAppCode.COMM_FILE_UPLOAD_ERROR, e.getMessage(), e);
 	}
 

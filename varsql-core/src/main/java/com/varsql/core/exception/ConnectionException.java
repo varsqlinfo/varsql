@@ -1,7 +1,5 @@
 package com.varsql.core.exception;
 
-import java.sql.SQLException;
-
 import com.varsql.core.common.code.VarsqlAppCode;
 
 public class ConnectionException extends VarsqlRuntimeException {
@@ -17,7 +15,7 @@ public class ConnectionException extends VarsqlRuntimeException {
 		super(VarsqlAppCode.EC_DB_CONNECTION, e.getMessage(), e);
 	}
 
-	public ConnectionException(String errorMessage, SQLException e) {
+	public ConnectionException(String errorMessage, Exception e) {
 		super(VarsqlAppCode.EC_DB_CONNECTION, e.getMessage(), e);
 	}
 }

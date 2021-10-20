@@ -22,9 +22,6 @@ public class VarsqlRuntimeException extends RuntimeException {
 		this(errorCode, "");
 	}
 
-	/**
-	 * @param s java.lang.String
-	 */
 	public VarsqlRuntimeException(CodeEnumValue errorCode, String errorMessage) {
 		this(errorCode, errorMessage, null);
 	}
@@ -32,7 +29,6 @@ public class VarsqlRuntimeException extends RuntimeException {
 	public VarsqlRuntimeException(CodeEnumValue errorCode, Exception exeception) {
 		this(errorCode, exeception.getMessage(), exeception);
 	}
-
 
 	public VarsqlRuntimeException(CodeEnumValue errorCode, String errorMessage, Exception exeception) {
 		super(String.format("error code : %s %s", errorCode+"",  (errorMessage==null?"": "message :" +  errorMessage)), exeception);

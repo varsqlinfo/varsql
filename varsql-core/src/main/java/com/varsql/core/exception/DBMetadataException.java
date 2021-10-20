@@ -1,9 +1,6 @@
 package com.varsql.core.exception;
 
-import java.sql.SQLException;
-
 import com.varsql.core.common.code.VarsqlAppCode;
-import com.vartech.common.constants.CodeEnumValue;
 
 /**
  *
@@ -26,7 +23,7 @@ public class DBMetadataException extends VarsqlRuntimeException {
 		super(VarsqlAppCode.DB_META_ERROR, e.getMessage(), e);
 	}
 
-	public DBMetadataException(String errorMessage, SQLException e) {
+	public DBMetadataException(String errorMessage, Exception e) {
 		super(VarsqlAppCode.DB_META_ERROR, e.getMessage(), e);
 	}
 

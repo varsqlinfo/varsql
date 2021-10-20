@@ -1,9 +1,6 @@
 package com.varsql.core.exception;
 
-import java.sql.SQLException;
-
 import com.varsql.core.common.code.VarsqlAppCode;
-import com.vartech.common.constants.CodeEnumValue;
 
 /**
 *
@@ -26,7 +23,7 @@ public class FileNotFoundException extends VarsqlRuntimeException {
 		super(VarsqlAppCode.COMM_FILE_EMPTY, e.getMessage(), e);
 	}
 
-	public FileNotFoundException(String errorMessage, SQLException e) {
+	public FileNotFoundException(String errorMessage, Exception e) {
 		super(VarsqlAppCode.COMM_FILE_EMPTY, e.getMessage(), e);
 	}
 

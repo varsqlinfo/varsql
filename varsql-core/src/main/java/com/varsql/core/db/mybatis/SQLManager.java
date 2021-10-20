@@ -103,7 +103,7 @@ public final class SQLManager {
 		} catch (Exception e) {
 			logger.error("connection info :  {} ", VartechReflectionUtils.reflectionToString(connInfo));
 			logger.error("SQLManager :{} ", e.getMessage() , e);
-			throw new VarsqlRuntimeException(VarsqlAppCode.EC_DB_POOL, "getSqlSession IOException "+e.getMessage(), e);
+			throw new ConnectionException("getSqlSession IOException "+e.getMessage(), e);
 		}
 	}
 

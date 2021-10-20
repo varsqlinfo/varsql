@@ -32,15 +32,15 @@ public class ResultSetConvertException extends VarsqlRuntimeException {
 		super(VarsqlAppCode.EC_SQL_RESULT_CONVERT, e.getMessage(), e);
 	}
 
-	public ResultSetConvertException(String errorMessage, SQLException e) {
+	public ResultSetConvertException(String errorMessage, Exception e) {
 		super(VarsqlAppCode.EC_SQL_RESULT_CONVERT, e.getMessage(), e);
 	}
 
-	public ResultSetConvertException(CodeEnumValue errorCode, SQLException exeception) {
+	public ResultSetConvertException(CodeEnumValue errorCode, Exception exeception) {
 		super(errorCode, exeception);
 	}
 
-	public ResultSetConvertException(CodeEnumValue errorCode, SQLException exeception , SqlSourceResultVO ssrv) {
+	public ResultSetConvertException(CodeEnumValue errorCode, Exception exeception , SqlSourceResultVO ssrv) {
 		super(errorCode, exeception);
 		this.ssrv = ssrv;
 	}
