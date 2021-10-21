@@ -32,9 +32,8 @@
 		</div>
 
 
-		<div class="content">
-			<div style="width:100%" v-html="articleInfo.contents"></div>
-		</div>
+		<pre style="width:100%;border:0px solid;" v-html="articleInfo.contents">
+		</pre>
 	</div>
 
 	<strong class="comment-label">댓글</strong>
