@@ -2,7 +2,6 @@ package com.varsql.web.exception.handler;
 
 import java.io.IOException;
 import java.io.Writer;
-import java.lang.reflect.Method;
 import java.sql.SQLException;
 
 import javax.servlet.RequestDispatcher;
@@ -10,7 +9,6 @@ import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
-import org.apache.commons.beanutils.BeanUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,9 +27,10 @@ import com.varsql.core.exception.BlockingUserException;
 import com.varsql.core.exception.ConnectionException;
 import com.varsql.core.exception.ConnectionFactoryException;
 import com.varsql.core.exception.VarsqlAccessDeniedException;
-import com.varsql.core.exception.VarsqlException;
 import com.varsql.core.exception.VarsqlRuntimeException;
 import com.varsql.web.common.service.CommonServiceImpl;
+import com.varsql.web.exception.BoardNotFoundException;
+import com.varsql.web.exception.BoardPermissionException;
 import com.varsql.web.exception.DataDownloadException;
 import com.varsql.web.exception.DatabaseBlockingException;
 import com.varsql.web.exception.DatabaseInvalidException;
@@ -78,7 +77,7 @@ public class GlobalExceptionHandler{
 	 * @return
 	 */
 	@ExceptionHandler(value=SQLException.class)
-	public void sqlExceptionHandler(SQLException ex, HttpServletRequest request,  HttpServletResponse response){
+	public void sqlExceptionHandler(SQLException ex, HttpServletRequest request, HttpServletResponse response){
 
 		commonServiceImpl.insertExceptionLog("sqlExceptionHandler",ex);
 
@@ -148,7 +147,7 @@ public class GlobalExceptionHandler{
 	 * @param response
 	 */
 	@ExceptionHandler(value=ConnectionException.class)
-	public void connectionExceptionHandler(ConnectionException ex, HttpServletRequest request,  HttpServletResponse response){
+	public void connectionExceptionHandler(ConnectionException ex, HttpServletRequest request, HttpServletResponse response){
 
 		commonServiceImpl.insertExceptionLog("connectionException",ex);
 
@@ -168,7 +167,7 @@ public class GlobalExceptionHandler{
 	 * @param response
 	 */
 	@ExceptionHandler(value=ConnectionFactoryException.class)
-	public void connectionFactoryExceptionHandler(ConnectionFactoryException ex, HttpServletRequest request,  HttpServletResponse response){
+	public void connectionFactoryExceptionHandler(ConnectionFactoryException ex, HttpServletRequest request, HttpServletResponse response){
 
 		commonServiceImpl.insertExceptionLog("connectionFactoryException",ex);
 
@@ -188,7 +187,7 @@ public class GlobalExceptionHandler{
 	 * @param response
 	 */
 	@ExceptionHandler(value=DatabaseInvalidException.class)
-	public void databaseInvalidExceptionHandler(DatabaseInvalidException ex, HttpServletRequest request,  HttpServletResponse response){
+	public void databaseInvalidExceptionHandler(DatabaseInvalidException ex, HttpServletRequest request, HttpServletResponse response){
 
 		ResponseResult result = new ResponseResult();
 		exceptionRequestHandle(ex, request, response ,result,"invalidDatabase");
@@ -204,7 +203,7 @@ public class GlobalExceptionHandler{
 	 * @param response
 	 */
 	@ExceptionHandler(value=VarsqlAccessDeniedException.class)
-	public void varsqlAccessDeniedExceptionHandler(VarsqlAccessDeniedException ex, HttpServletRequest request,  HttpServletResponse response){
+	public void varsqlAccessDeniedExceptionHandler(VarsqlAccessDeniedException ex, HttpServletRequest request, HttpServletResponse response){
 
 		ResponseResult result = new ResponseResult();
 		exceptionRequestHandle(ex, request, response ,result,"error403");
@@ -220,7 +219,7 @@ public class GlobalExceptionHandler{
 	 * @param response
 	 */
 	@ExceptionHandler(value=DatabaseBlockingException.class)
-	public void databaseBlockingExceptionHandler(DatabaseBlockingException ex, HttpServletRequest request,  HttpServletResponse response){
+	public void databaseBlockingExceptionHandler(DatabaseBlockingException ex, HttpServletRequest request, HttpServletResponse response){
 
 		ResponseResult result = new ResponseResult();
 		exceptionRequestHandle(ex, request, response ,result,"blockingDatabase");
@@ -236,7 +235,7 @@ public class GlobalExceptionHandler{
 	 * @param response
 	 */
 	@ExceptionHandler(value=BlockingUserException.class)
-	public void blockingUserExceptionHandler(BlockingUserException ex, HttpServletRequest request,  HttpServletResponse response){
+	public void blockingUserExceptionHandler(BlockingUserException ex, HttpServletRequest request, HttpServletResponse response){
 
 		ResponseResult result = new ResponseResult();
 		exceptionRequestHandle(ex, request, response ,result,"blockingUser");
@@ -337,7 +336,7 @@ public class GlobalExceptionHandler{
 	 * @return
 	 */
 	@ExceptionHandler(NoHandlerFoundException.class)
-    public void noHandlerFoundExceptionHandler(NoHandlerFoundException ex,HttpServletRequest request ,  HttpServletResponse response) {
+    public void noHandlerFoundExceptionHandler(NoHandlerFoundException ex,HttpServletRequest request, HttpServletResponse response) {
 
 		ResponseResult result = new ResponseResult();
 		result.setMessage(ex.getMessage());
@@ -356,7 +355,7 @@ public class GlobalExceptionHandler{
 	 * @return
 	 */
 	@ExceptionHandler(value=MissingServletRequestParameterException.class)
-	public void missingServletRequestParameterExceptionHandler(Exception ex,HttpServletRequest request ,  HttpServletResponse response){
+	public void missingServletRequestParameterExceptionHandler(Exception ex,HttpServletRequest request, HttpServletResponse response){
 
 		logger.error("missingServletRequestParameterExceptionHandler:{}",ex.getMessage() , ex);
 
@@ -375,15 +374,34 @@ public class GlobalExceptionHandler{
 	 * @return
 	 */
 	@ExceptionHandler(value=DataDownloadException.class)
-	public void dataDownloadExceptionHandler(Exception ex,HttpServletRequest request ,  HttpServletResponse response){
+	public void dataDownloadExceptionHandler(DataDownloadException ex, HttpServletRequest request, HttpServletResponse response){
 		exceptionRequestHandle(ex, request, response, new ResponseResult(), "dataDownloadError");
 	}
 
-	private void exceptionRequestHandle(Exception ex, HttpServletRequest request, HttpServletResponse response ,ResponseResult result) {
+	/**
+	 * @method  : boardNotFoundException
+	 * @desc :
+	 * @author   : ytkim
+	 * @date   : 2021. 10. 23.
+	 * @param ex
+	 * @param request
+	 * @param response
+	 */
+	@ExceptionHandler(value=BoardNotFoundException.class)
+	public void boardNotFoundException(BoardNotFoundException ex, HttpServletRequest request, HttpServletResponse response){
+		exceptionRequestHandle(ex, request, response, new ResponseResult(), "boardError");
+	}
+
+	@ExceptionHandler(value=BoardPermissionException.class)
+	public void boardPermissionException(BoardPermissionException ex, HttpServletRequest request, HttpServletResponse response){
+		exceptionRequestHandle(ex, request, response, new ResponseResult(), "boardError");
+	}
+
+	private void exceptionRequestHandle(Exception ex, HttpServletRequest request, HttpServletResponse response, ResponseResult result) {
 		exceptionRequestHandle(ex, request, response, result, "error500");
 	}
 
-	private void exceptionRequestHandle(Exception ex, HttpServletRequest request, HttpServletResponse response ,ResponseResult result, String pageName) {
+	private void exceptionRequestHandle(Exception ex, HttpServletRequest request, HttpServletResponse response, ResponseResult result, String pageName) {
 
 		logger.error("exceptionRequestHandle url : {}, parameter : {} ",request.getRequestURL(), HttpUtils.getServletRequestParam(request));
 		logger.error("exceptionRequestHandle :{} ", ex.getMessage() , ex);
