@@ -3929,17 +3929,40 @@ _ui.SQL = {
 		var _self =this;
 		var allEditorObj = this.allTabSqlEditorObj;
 
+		var currentSqlId = (this.currentSqlEditorInfo ||{}).sqlId;
+
 		var queryCont = {};
 		var sqlIdArr = [];
+
+		var saveItemCount =0;
+
 		for(var key in allEditorObj){
 			var editorObj =allEditorObj[key];
 
 			if(editorObj.item._isChange===true){
 				sqlIdArr.push(key);
-				queryCont[key] = editorObj.editor.getValue();
+
+				var buf = _self.sqlEditorBuffer[key];
+				var contValue = '';
+
+				if(buf.getEditor()){
+					contValue = buf.getEditor().getValue();
+				}else{
+					_self.sqlMainEditor.swapDoc(buf);
+					contValue = _self.sqlMainEditor.getValue();
+				}
+
+				queryCont[key] = contValue;
 				queryCont[key+'_param'] = JSON.stringify(_self.getSqlParamemter(key));
 				queryCont[key+'_cursor'] =JSON.stringify(editorObj.editor.getCursor());
+
+				saveItemCount++;
 			}
+		}
+
+		if(saveItemCount > 1){
+			_self.sqlMainEditor.swapDoc(_self.sqlEditorBuffer[currentSqlId]);
+			_self.sqlMainEditor.focus();
 		}
 
 		if(sqlIdArr.length > 0){
