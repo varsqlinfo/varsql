@@ -187,7 +187,7 @@ subprojects {
 
 		implementation( // log
 			[ group: 'org.slf4j' , name: 'slf4j-api' , version: def_version.slf4j]
-			,[ group: 'ch.qos.logback' , name: 'logback-classic' , version: '1.2.3']
+			,[ group: 'ch.qos.logback' , name: 'logback-classic' , version: '1.2.9']
 			,[ group: 'org.codehaus.janino' , name: 'janino' , version: '3.0.12']
 		)
 
@@ -274,7 +274,7 @@ project(':varsql-web') {
 	apply plugin: 'io.spring.dependency-management'
 
     dependencies {
-        compile project(':varsql-core')
+        implementation project(':varsql-core')
 
         implementation(
 			[group: 'org.mapstruct', name: 'mapstruct', version: project.property('mapstructVersion')]
