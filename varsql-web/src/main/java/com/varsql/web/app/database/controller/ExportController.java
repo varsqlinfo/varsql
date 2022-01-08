@@ -68,7 +68,7 @@ public class ExportController extends AbstractController  {
 		preferencesInfo.setPrefKey(PreferencesConstants.PREFKEY.TABLE_EXPORT.key());
 		exportServiceImpl.selectExportConfigInfo(preferencesInfo, model);
 
-		return getModelAndView("/exportMain/spec/specMain", VIEW_PAGE.DATABASE_TOOLS, model);
+		return getModelAndView("/export/specMain", VIEW_PAGE.DATABASE_TOOLS, model);
 	}
 
 	/**
@@ -129,7 +129,7 @@ public class ExportController extends AbstractController  {
 
 		model.put("exportServiceMenu", MetaControlFactory.getDbInstanceFactory(databaseParamInfo.getDbType()).getServiceMenu());
 
-		return getModelAndView("/exportMain/ddl/ddlMain", VIEW_PAGE.DATABASE_TOOLS, model);
+		return getModelAndView("/export/ddlMain", VIEW_PAGE.DATABASE_TOOLS, model);
 	}
 
 	/**
@@ -168,6 +168,30 @@ public class ExportController extends AbstractController  {
 	@RequestMapping(value="/ddl/export", method = RequestMethod.POST)
 	public void ddlExport(PreferencesRequestDTO preferencesInfo, HttpServletResponse res) throws Exception {
 		exportServiceImpl.ddlExport(preferencesInfo, res);
+	}
+	
+	/**
+	 * @method  : tableDataExport
+	 * @desc : table data export
+	 * @author   : ytkim
+	 * @date   : 2022. 1. 8. 
+	 * @param preferencesInfo
+	 * @param mav
+	 * @param req
+	 * @return
+	 * @throws Exception
+	 */
+	@RequestMapping(value = { "/tableDataExport" }, method = { RequestMethod.GET })
+	public ModelAndView tableDataExport(PreferencesRequestDTO preferencesInfo, ModelAndView mav, HttpServletRequest req)
+			throws Exception {
+		ModelMap model = mav.getModelMap();
+
+		logger.debug("table data export : {} ", preferencesInfo);
+
+		preferencesInfo.setPrefKey(PreferencesConstants.PREFKEY.TABLE_DATA_EXPORT.key());
+		exportServiceImpl.selectExportConfigInfo(preferencesInfo, model);
+
+		return getModelAndView("/export/tableDataExport", VIEW_PAGE.DATABASE_TOOLS, model);
 	}
 
 }

@@ -102,7 +102,24 @@ public class SQLServiceImpl{
 
 	@Autowired
 	private CommonServiceImpl commonServiceImpl;
-
+	
+	private static Map<String,Long> threadIdInfoMap = new HashMap<String, Long>();
+	
+	private static Map<String,Statement> statementInfoMap = new HashMap<String, Statement>();
+	  
+	public Statement getStatementInfo(String requid) {
+		if (statementInfoMap.containsKey(requid)) {
+			return statementInfoMap.get(requid);
+		}
+		return null;
+	}
+	 
+	public long getThreadId(String requid) {
+		if (threadIdInfoMap.containsKey(requid)) {
+			return threadIdInfoMap.get(requid);
+		}
+		return -1;
+	}
 
 	/**
 	 *
@@ -186,6 +203,11 @@ public class SQLServiceImpl{
 		String errorMsg = "";
 		try {
 			conn = ConnectionFactory.getInstance().getConnection(sqlExecuteInfo.getVconnid());
+			
+			if(!StringUtils.isBlank(sqlExecuteInfo.get_requid_())) {
+	    		threadIdInfoMap.put(sqlExecuteInfo.get_requid_(), Thread.currentThread().getId());
+	    	}
+			
 			conn.setAutoCommit(false);
 
 			List<SqlStatisticsEntity> allSqlStatistics = new LinkedList<SqlStatisticsEntity>();
@@ -230,7 +252,8 @@ public class SQLServiceImpl{
 			result.setItemList(reLst);
 			conn.commit();
 		} catch (Throwable e ) {
-			if(conn != null) conn.rollback();
+			
+			if (conn != null && !conn.isClosed()) conn.rollback(); 
 
 			errorMsg = e.getMessage();
 
@@ -276,10 +299,14 @@ public class SQLServiceImpl{
 			LoggerFactory.getLogger("sqlErrorLog").error("sqlData errorLine : {}", sqldx,e);
 
 		}finally{
-			if(conn !=null){
+			if (conn != null && !conn.isClosed()) {
 				conn.setAutoCommit(true);
 				JdbcUtils.close(conn);
 			}
+		}
+		
+		if(!StringUtils.isBlank(sqlExecuteInfo.get_requid_())) {
+			threadIdInfoMap.remove(sqlExecuteInfo.get_requid_());
 		}
 
 		long enddt = System.currentTimeMillis();
@@ -336,15 +363,22 @@ public class SQLServiceImpl{
 
 		int maxRow = sqlExecuteInfo.getLimit();
 
+		String requid = sqlExecuteInfo.get_requid_();
+		
 	    try{
 	    	boolean hasResults;
 			if(VarsqlStatementType.STATEMENT.equals(tmpSqlSource.getStatementType())){
 				stmt  = conn.createStatement();
+				
+				statementInfoMap.put(requid, stmt);
+				
 				setMaxRow(stmt, maxRow);
 				hasResults = stmt.execute(tmpSqlSource.getQuery());
 			}else if(VarsqlStatementType.CALLABLE.equals(tmpSqlSource.getStatementType())){
 				CallableStatement callStatement = conn.prepareCall(tmpSqlSource.getQuery());
 
+				statementInfoMap.put(requid, callStatement);
+				
 		        SQLParamUtils.setCallableParameter(callStatement, tmpSqlSource);
 		        setMaxRow(callStatement, maxRow);
 		        hasResults = callStatement.execute();
@@ -412,13 +446,16 @@ public class SQLServiceImpl{
 		        stmt = callStatement;
 			}else{
 				PreparedStatement pstmt = conn.prepareStatement(tmpSqlSource.getQuery());
+				
+				statementInfoMap.put(requid, pstmt);
+				
 				SQLParamUtils.setSqlParameter(pstmt, tmpSqlSource);
 				setMaxRow(pstmt, maxRow);
 				hasResults = pstmt.execute();
 
 				stmt= pstmt;
 			}
-
+			
 			if(hasResults) {
 				rs = stmt.getResultSet();
 				SQLResultSetUtils.resultSetHandler(rs, ssrv, sqlExecuteInfo, dbInfo, maxRow, gridKeyAlias);
@@ -525,8 +562,9 @@ public class SQLServiceImpl{
 
 						handleParam.getColumnInfoList().forEach(item->{
 							ExportColumnInfo gci = new ExportColumnInfo();
-
+							
 							gci.setName(item.getLabel());
+							gci.setAlias(item.getKey());
 							gci.setType(item.getDbType());
 							gci.setNumber(item.isNumber());
 							gci.setLob(item.isLob());

@@ -1,68 +1,84 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ include file="/WEB-INF/include/tagLib.jspf"%>
+<style>
+.db-util-body .page-content .panel .panel-heading{
+	height :35px;
+}
+
+.db-util-body .page-content .panel .panel-body {
+    height: calc(100% - 40px);
+}
+.field-group{
+	padding: 7px 0px;
+}
+</style>
 <!-- Page Heading -->
 <div class="row page-header-area">
     <div class="col-lg-12">
-        <h1 class="page-header"><spring:message code="header.menu.tool.utils.genexceltoddl" /></h1>
+        <h1 class="page-header"><spring:message code="header.menu.tool.utils.gentable" /></h1>
     </div>
     <!-- /.col-lg-12 -->
 </div>
+
 <div class="row display-off page-content" id="varsqlVueArea">
-	<div class="col-xs-4 h100">
-		<div class="panel panel-default">
-			<div class="panel-heading">
-				<div class="field-group" style="height: 42px;">
-					<label class="col-xs-2 control-label"><spring:message code="manage.glossary.word" /></label>
-					<div class="col-xs-10">
-						<input class="form-control text required input-md" v-model="glossarySearchTxt" @keydown.enter="searchGlossary()" style="margin:0px 5px 0px 5px;width: calc(100% - 120px);" placeholder="<spring:message code="manage.glossary.word" />">
-						<button @click="searchGlossary()" class="varsql-btn-info btn-md" style="padding: 3px 10px;width: 100px;vertical-align: top;"><spring:message code="btn.search" /></button>
+	<div class="wh100">
+		<div class="col-xs-5 h100">
+			<div class="panel panel-default">
+				<div class="panel-heading">
+					<div class="field-group" style="height: 42px;">
+						<label class="col-xs-2 control-label"><spring:message code="manage.glossary.word" /></label>
+						<div class="col-xs-10">
+							<input class="form-control text required input-md" v-model="glossarySearchTxt" @keydown.enter="searchGlossary()" style="margin:0px 5px 0px 5px;width: calc(100% - 120px);" placeholder="<spring:message code="manage.glossary.word" />">
+							<button @click="searchGlossary()" class="varsql-btn-default  btn-md" style="padding: 3px 10px;width: 100px;vertical-align: top;"><spring:message code="btn.search" /></button>
+						</div>
+	
 					</div>
-
+				</div>
+				<!-- /.panel-heading -->
+				<div class="panel-body">
+					<div id="glossaryInfo" class="wh100"></div>
+				</div>
+				<!-- /.panel-body -->
+			</div>
+			<!-- /.panel -->
+		</div>
+		<div class="splitter" data-orientation="vertical"></div>
+		<div class="col-xs-7 h100">
+			<div class="panel panel-default"  style="height: calc(100% - 125px);">
+				<div class="panel-heading">
+					<div class="field-group" style="height: 42px;">
+						<div class="col-xs-12">
+							<input class="form-control text required input-md" v-model="tableName" style="margin:0px 5px 0px 5px;width: calc(100% - 123px);" placeholder="Table Name">
+							<button @click="addRow()" class="varsql-btn-default  btn-md" style="padding: 3px 10px;width: 50px;vertical-align: top;">Add</button>
+							<button @click="removeRow()" class="varsql-btn-default  btn-md" style="padding: 3px 10px;width: 50px;vertical-align: top;">Del</button>
+						</div>
+					</div>
+				</div>
+				<!-- /.panel-heading -->
+				<div class="panel-body"  style="height: calc(100% - 35px); padding-bottom:5px;">
+					<div id="tableInfo" class="wh100"></div>
 				</div>
 			</div>
-			<!-- /.panel-heading -->
-			<div class="panel-body">
-				<div id="glossaryInfo" class="wh100"></div>
-			</div>
-			<!-- /.panel-body -->
-		</div>
-		<!-- /.panel -->
-	</div>
-	<div class="col-xs-5 h100">
-		<div class="panel panel-default">
-			<div class="panel-heading">
-				<div class="field-group" style="height: 42px;">
-					<div class="col-xs-12">
-						<input class="form-control text required input-md" v-model="tableName" style="margin:0px 5px 0px 5px;width: calc(100% - 228px);" placeholder="Table Name">
-						<button @click="addRow()" class="varsql-btn-info btn-md" style="padding: 3px 10px;width: 50px;vertical-align: top;">Add</button>
-						<button @click="removeRow()" class="varsql-btn-info btn-md" style="padding: 3px 10px;width: 50px;vertical-align: top;">Del</button>
-						<button @click="convertDDL()" class="varsql-btn-info btn-md" style="padding: 3px 10px;width: 100px;vertical-align: top;">Excel ->  DDL</button>
-					</div>
-
+			
+			<div class="splitter" data-orientation="horizontal" data-prev-min-size="20" data-next-min-size="20"></div>
+			<div class="panel-footer" style="height: 125px;">
+				<div class="pull-right">
+					<button type="button" @click="ddlView()">DDL View</button>
+					<button type="button" @click="createTable()">Create</button>
+				</div>
+				<div class="log-area clearboth" style="padding-top: 5px;height:calc(100% - 25px)">
+					<pre class="wh100" style="overflow:auto;">{{resultMessage}}</pre>
 				</div>
 			</div>
-			<!-- /.panel-heading -->
-			<div class="panel-body">
-				<div id="tableInfo" class="wh100"></div>
-			</div>
-			<!-- /.panel-body -->
 		</div>
-		<!-- /.panel -->
 	</div>
-	<div class="col-xs-3 h100" >
-		<div class="panel panel-default detail_area_wrapper" >
-			<div class="panel-heading">DDL</div>
-			<!-- /.panel-heading -->
-			<div class="panel-body">
-				<textarea class="table-ddl wh100" id="tableDDLInfo"></textarea>
-			</div>
-			<!-- /.panel-body -->
+	
+	<div id="ddlDialog" title="DDL View" class="clearboth" style="display:none;">
+		<div style="height:350px">
+			<textarea class="wh100" id="tableDDLInfo"></textarea>
 		</div>
-		<!-- /.panel -->
 	</div>
-	<!-- /.col-lg-8 -->
 </div>
-<!-- /.row -->
 
 <varsql:editorResource editorHeight="100%"/>
 
@@ -87,11 +103,38 @@ VarsqlAPP.vueServiceBean( {
 		,tableDDLEditor:{}
 		,ddlTemplate :''
 		,dbType : '${dbtype}'
+		,resultMessage : ''
+		,ddlDialog : ''
+		,addColumnIdx: 1
 	}
 	,methods:{
 		init : function(){
 			var _this =this;
-
+						
+			$.pubSplitter('.splitter',{
+				handleSize : 5
+				,button : {
+					enabled : false
+				}
+				,minSize: {
+					size : 5
+				}
+				,stop: function (splitterEle, splitterConf, moveData){
+					_this.glossaryGridObj.resizeDraw();
+					_this.tableGridObj.resizeDraw();
+				}
+			});
+			
+			_this.ddlDialog = VARSQLUI.dialog.open('#ddlDialog', {
+				height: 400
+				,width: 450
+				,modal: true
+				,autoOpen :false
+				,close: function() {
+					_this.ddlDialog.dialog( "close" );
+				}
+			});
+			
 			_this.initGlossary();
 			_this.initExcelTableInfo();
 
@@ -166,7 +209,7 @@ VarsqlAPP.vueServiceBean( {
 		}
 		,searchGlossary :  function (){
 			var _this = this;
-			var schVal = $.trim(_this.glossarySearchTxt);
+			var schVal = VARSQL.str.trim(_this.glossarySearchTxt);
 
 			if(schVal.length < 1){
 				return ;
@@ -207,10 +250,7 @@ VarsqlAPP.vueServiceBean( {
 		            }
 		        }
 		        ,rowOptions :{
-		        	pasteAfter : function (e){
-						_this.convertDDL();
-		        	}
-			        ,contextMenu :{
+		        	contextMenu :{
 						callback: function(key,sObj) {
 							var sItem = this.gridItem;
 
@@ -245,7 +285,7 @@ VarsqlAPP.vueServiceBean( {
 		}
 		,addRow : function(){
 			this.tableGridObj.addRow({
-        		COLUMN_NAME : ''
+        		COLUMN_NAME : 'COLUMN_'+(this.addColumnIdx++)
         		,DATA_TYPE : 'VARCHAR'
         		,COLUMN_SIZE : ''
         		,NULLABLE : ''
@@ -256,10 +296,10 @@ VarsqlAPP.vueServiceBean( {
 		,removeRow : function(){
 			this.tableGridObj.removeSelectionRow()
 		}
-		,convertDDL : function(){
+		,generateDDL : function(){
 			var tableInfoObj = this.tableGridObj;
 	        var items = tableInfoObj.options.tbodyItem;
-	        var tableName = $.trim(this.tableName);
+	        var tableName = VARSQL.str.trim(this.tableName);
 
 	        var columnList = [];
 	        var commentList = [];
@@ -290,9 +330,48 @@ VarsqlAPP.vueServiceBean( {
 				,"commentsList": commentList
 				,"ddlOpt":{"addDropClause":true,"addLastSemicolon":true}
 			};
+			
+			if(VARSQL.isBlank(tableName)){
+				VARSQLUI.toast.open({text :'테이블명을 입력해주세요.'})
+				return false; 
+			}
+			
+			if(columnList.length < 1){
+				VARSQLUI.toast.open({text :'컬럼 정보를 입력해주세요.'})
+				return false; 
+			}
 
 			var obj = Handlebars.compile(this.ddlTemplate);
-	        this.tableDDLEditor.setValue(obj(param))
+			var ddl = obj(param); 
+			
+	        return ddl;
+		}
+		,ddlView : function (){
+			var ddl = this.generateDDL();
+			
+			if(ddl==false) return ; 
+			
+			this.ddlDialog.dialog('open');
+			
+			this.tableDDLEditor.setValue(ddl);
+		}
+		,createTable: function (){
+			var ddl = this.generateDDL();
+			
+			if(ddl==false) return ; 
+			
+			if(!confirm('테이블을 생성하시겠습니까?')){
+				return ;
+			}
+			var _this =this;
+			
+			VARSQLApi.sql.execute({sql : ddl}, function (resData){
+				if(resData.resultCode==200){
+					_this.resultMessage = 'Success'; 
+				}else{
+					_this.resultMessage = VARSQL.str.trim(ddl) + '\n' + resData.message;
+				}
+			})
 		}
 	}
 });

@@ -1,5 +1,6 @@
 package com.varsql.web.app.database.controller;
 
+import java.sql.Statement;
 import java.util.HashMap;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -17,6 +18,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.ModelMap;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.ModelAndView;
 
@@ -25,8 +27,10 @@ import com.varsql.core.db.valueobject.BaseObjectInfo;
 import com.varsql.core.db.valueobject.DatabaseParamInfo;
 import com.varsql.core.exception.BlockingUserException;
 import com.varsql.core.exception.VarsqlAccessDeniedException;
+import com.varsql.core.sql.util.JdbcUtils;
 import com.varsql.web.app.database.service.DatabaseServiceImpl;
 import com.varsql.web.app.database.service.PreferencesServiceImpl;
+import com.varsql.web.app.database.service.SQLServiceImpl;
 import com.varsql.web.common.cache.CacheInfo;
 import com.varsql.web.common.cache.CacheUtils;
 import com.varsql.web.common.controller.AbstractController;
@@ -71,6 +75,9 @@ public class DatabaseController extends AbstractController {
 	@Autowired
 	@Qualifier(ResourceConfigConstants.CACHE_MANAGER)
 	private CacheManager cacheManager;
+	
+	@Autowired
+	private SQLServiceImpl sQLServiceImpl;
 
 
 	@RequestMapping(value={"/","/main"}, method = RequestMethod.GET)
@@ -244,5 +251,58 @@ public class DatabaseController extends AbstractController {
 	public @ResponseBody ResponseResult connTabInfo(DBConnTabRequestDTO dbConnTabRequestDTO, HttpServletRequest req) throws Exception {
 		dbConnTabRequestDTO.setCustom(HttpUtils.getServletRequestParam(req));
 		return databaseServiceImpl.connTabInfo(dbConnTabRequestDTO);
+	}
+	
+	@RequestMapping(value = { "/reqCancel" })
+	@ResponseBody
+	public ResponseResult connectionCancel(@RequestParam(value = "_requid_", required = true) String requestUid,
+			@RequestParam(value = "conuid", required = true) String conuid, HttpServletRequest req) throws Exception {
+
+		Statement statement = sQLServiceImpl.getStatementInfo(requestUid);
+
+		try {
+			if (statement != null) {
+				statement.cancel();
+			}
+			return VarsqlUtils.getResponseResultItemOne("");
+		} catch (Throwable e) {
+			logger.error("connectionCancel statement cancel : {}", e.getMessage());
+		}
+
+		// 2.thread kill 조금더 확인해볼것.
+
+		ThreadGroup root = Thread.currentThread().getThreadGroup().getParent();
+
+		while (root.getParent() != null) {
+			root = root.getParent();
+		}
+
+		int numThreads = root.activeCount();
+
+		Thread[] threads = new Thread[numThreads];
+
+		numThreads = root.enumerate(threads);
+
+		long killThreadId = sQLServiceImpl.getThreadId(requestUid);
+
+		if (killThreadId != -1) {
+			try {
+				for (int i = 0; i < numThreads; i++) {
+					Thread thread = threads[i];
+
+					System.out.println("thread.getId() == killThreadId " + thread.getId() + " ;; " + killThreadId);
+
+					if (thread.getId() == killThreadId) {
+						thread.interrupt();
+						// thread.stop();
+						break;
+					}
+				}
+			} catch (Exception e) {
+				logger.error("connectionCancel thread kill : {}", e.getMessage());
+			}
+		}
+
+		return VarsqlUtils.getResponseResultItemOne("");
 	}
 }

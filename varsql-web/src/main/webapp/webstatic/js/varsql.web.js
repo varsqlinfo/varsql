@@ -457,7 +457,12 @@ _$base.req ={
 		if(option.dataType == 'jsonp'){
 			option.timeout = option.timeout || 10000;
 		}
-		var ajaxOpt =_$base.util.objectMerge({}, _defaultAjaxOption ,option);
+		
+		var ajaxUid = _$base.generateUUID();
+		
+		var ajaxOpt =_$base.util.objectMerge({}, _defaultAjaxOption ,option, (option.ignoreUid !==true ? {data: {_requid_ : ajaxUid}} : {}) );
+		
+		var cancelFlag = false; 
 
 		ajaxOpt.beforeSend = function (xhr){
 			xhr.setRequestHeader($$csrf_header, $$csrf_token);
@@ -466,6 +471,23 @@ _$base.req ={
 			if($(loadSelector).length > 0){
 				$(loadSelector).centerLoading({
 					contentClear:false
+					,enableLoadSelectorBtn : option.enableLoadSelectorBtn
+					,callback : function (){
+						cancelFlag =true; 
+						//xhr.abort();
+						
+						_$base.req.ajax({
+							url : {type:VARSQL.uri.database, url:'/reqCancel'}
+							,ignoreUid : true
+							,data:{
+								_requid_ : ajaxUid
+								,conuid : (option.data||{}).conuid
+							}
+							,success:function (resData){
+							}
+						})
+						
+					} 
 				});
 			}
 
@@ -475,6 +497,10 @@ _$base.req ={
 		}
 
 		ajaxOpt.error = function (xhr){
+			if(cancelFlag){
+				return ;
+			}
+			
 			if (xhr.readyState == 4) {
 				// xhr.status , xhr.statusText check
 			}else if (xhr.readyState == 0) { // connection refused , access denied
@@ -796,12 +822,14 @@ jQuery.fn.centerLoading = function(options) {
 		bgColor : '#e8e8e8',
 		loadingImg : _$base.url('/webstatic/css/images/loading.gif'),
 		cursor:	'wait',
-		contentClear : false
+		contentClear : false,
+		enableLoadSelectorBtn :false,
+		callback : false
 	}
 
 	var id,w,h;
 
-	var config = $.extend({},this.config, options);
+	var config = $.extend({}, this.config, options);
 	id = this.attr('id');
 
 	w = config.width==0?this.width():config.width;
@@ -814,19 +842,33 @@ jQuery.fn.centerLoading = function(options) {
 	loadStr +='<div style="position:absolute;background: '+config.bgColor+';opacity: 0.5; width:100%; height:100%;z-index:1;"></div>';
 	if(config.content){
 		if(config.centerYn=='Y'){
-			loadStr +='<div style="z-index:10;margin: 0;position: absolute; top: 40%;left: 50%;transform: translate(-50%, -50%);">'+ config.content+'</div>';
+			loadStr +='<div style="z-index:10; text-align:center; margin: 0; position: absolute; top: 40%;left: 50%; transform: translate(-50%, -50%);">'+ config.content+'</div>';
 		}else{
 			loadStr += config.content;
 		}
 	}else{
-		loadStr +='<div style="z-index:10;position: absolute;top: 40%;left: 50%;transform: translate(-50%, -50%);"><img src="'+config.loadingImg+'"/></div>';
+		loadStr +=' <div style="z-index:10; text-align: center; position: absolute; top: 40%;left: 50%; transform: translate(-50%, -50%);"><img src="'+config.loadingImg+'"/> ';
+		
+		if(config.enableLoadSelectorBtn===true){
+			loadStr +='<div style="padding: 5px 10px;font-weight: bold;"><a href="javascript:;" class="_loadSelectorCancelBtn">Cancel</a></div>';
+		}
+		
+		loadStr +='</div>';
 	}
 	loadStr +='</div>';
-
+	
 	if(!config.contentClear){
 		this.prepend(loadStr);
 	}else{
-		this.html(loadStr);
+		this.empty().html(loadStr);
+	}
+	
+	if(config.enableLoadSelectorBtn===true){
+		this.find('._loadSelectorCancelBtn').on('click', function (e){
+			if(_$base.isFunction(config.callback)){
+				config.callback();
+			}
+		})
 	}
 
 	var cssPosition = this.css('position');
@@ -946,6 +988,18 @@ _$base.unload =function (mode){
 				return false;
 			}
 			if(keyCode==72){ // ctrl+h
+				return false;
+			}
+			if(keyCode==82){ // ctrl+r
+				return false;
+			}
+		}
+		
+		if(e.altKey){
+			if(keyCode==37){ // alt+left
+				return false;
+			}
+			if(keyCode==39){ // alt+right
 				return false;
 			}
 		}
