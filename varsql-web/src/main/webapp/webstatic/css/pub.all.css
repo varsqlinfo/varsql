@@ -2653,6 +2653,7 @@ http://www.opensource.org/licenses/mit-license.php
   padding: 0px;
   margin: 0px;
   width: 100%;
+  cursor: default;
 }
 
 .pub-multiselect .pub-multiselect-body .pub-multiselect-area .pub-multiselect-items > .pub-select-item {

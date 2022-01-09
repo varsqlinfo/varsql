@@ -961,7 +961,7 @@ Plugin.prototype ={
 		
 		var labelHalfHeight =(opts.header.enableSourceLabel ===false) ? 36/2 : 0;
 		strHtm.push('<div id="'+this.prefix+'" style="width:'+width+';height:'+height+'px;" class="pub-multiselect">');
-		strHtm.push('	<div class="pub-multiselect-body vertical">'); // body start
+		strHtm.push('	<div class="pub-multiselect-body vertical '+(opts.body.enableItemEvtBtn ?'show-row-item-btn' : '' )+'">'); // body start
 
 		if(opts.mode !='single'){
 			
@@ -1031,7 +1031,7 @@ Plugin.prototype ={
 			,enablePage =  opts.pageInfo.max > 1 ? true :false;
 
 		strHtm.push('<div id="'+this.prefix+'" style="width:'+width+';height:'+height+'px;" class="pub-multiselect">');
-		strHtm.push('	<div class="pub-multiselect-body horizontal">');
+		strHtm.push('	<div class="pub-multiselect-body horizontal '+(opts.body.enableItemEvtBtn ?'show-row-item-btn' : '' )+'">');
 		strHtm.push('		<table>');
 		strHtm.push('		<colgroup>');
 		if(opts.mode =='single'){

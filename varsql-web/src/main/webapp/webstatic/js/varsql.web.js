@@ -850,7 +850,7 @@ jQuery.fn.centerLoading = function(options) {
 		loadStr +=' <div style="z-index:10; text-align: center; position: absolute; top: 40%;left: 50%; transform: translate(-50%, -50%);"><img src="'+config.loadingImg+'"/> ';
 		
 		if(config.enableLoadSelectorBtn===true){
-			loadStr +='<div style="padding: 5px 10px;font-weight: bold;"><a href="javascript:;" class="_loadSelectorCancelBtn">Cancel</a></div>';
+			loadStr +='<div style="height: 35px;line-height: 35px;"><a href="javascript:;" class="center-loading-btn _loadSelectorCancelBtn">Cancel</a></div>';
 		}
 		
 		loadStr +='</div>';
@@ -864,16 +864,19 @@ jQuery.fn.centerLoading = function(options) {
 	}
 	
 	if(config.enableLoadSelectorBtn===true){
+		var centerLoadingEle = $(this); 
 		this.find('._loadSelectorCancelBtn').on('click', function (e){
 			if(_$base.isFunction(config.callback)){
 				config.callback();
+			}else{
+				centerLoadingEle.find('.centerLoading').remove();
 			}
 		})
 	}
 
 	var cssPosition = this.css('position');
 
-	if (cssPosition != 'relative' &&  cssPosition != 'absolute') {
+	if (cssPosition != 'fixed' && cssPosition != 'relative' &&  cssPosition != 'absolute') {
 		this.css('position','relative');
 		var heightVal = this.css('height') ||'';
 		heightVal = heightVal.replace('px','');
