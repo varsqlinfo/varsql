@@ -25,7 +25,7 @@ import com.vartech.common.crypto.EncryptDecryptException;
 @ConnectionInfoConfig(beanType = BeanType.JAVA)
 public class SimpleConnectionInfoDao implements ConnectionInfoDao {
 
-	private final Logger logger = LoggerFactory.getLogger(ConnectionFactory.class);
+	private final Logger logger = LoggerFactory.getLogger(SimpleConnectionInfoDao.class);
 
 	@Override
 	public ConnectionInfo getConnectionInfo(String connid) {

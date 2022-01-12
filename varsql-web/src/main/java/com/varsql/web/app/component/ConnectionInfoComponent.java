@@ -14,7 +14,6 @@ import com.varsql.core.common.constants.VarsqlConstants;
 import com.varsql.core.common.util.VarsqlJdbcUtil;
 import com.varsql.core.configuration.prop.ValidationProperty;
 import com.varsql.core.connection.BeanType;
-import com.varsql.core.connection.ConnectionFactory;
 import com.varsql.core.connection.ConnectionInfoConfig;
 import com.varsql.core.connection.ConnectionInfoDao;
 import com.varsql.core.connection.beans.ConnectionInfo;
@@ -25,13 +24,12 @@ import com.varsql.web.repository.db.DBConnectionEntityRepository;
 import com.varsql.web.repository.user.FileInfoEntityRepository;
 import com.vartech.common.crypto.EncryptDecryptException;
 import com.vartech.common.utils.StringUtils;
-import com.vartech.common.utils.VartechReflectionUtils;
 
 @Component("connectionInfoDao")
 @ConnectionInfoConfig(beanType = BeanType.SPRING, beanName = "connectionInfoDao", primary = true)
 public class ConnectionInfoComponent implements ConnectionInfoDao {
 
-	private final Logger logger = LoggerFactory.getLogger(ConnectionFactory.class);
+	private final Logger logger = LoggerFactory.getLogger(ConnectionInfoComponent.class);
 
 	private DBConnectionEntityRepository dbConnectionEntityRepository;
 
@@ -50,7 +48,6 @@ public class ConnectionInfoComponent implements ConnectionInfoDao {
 		ConnectionInfo connInfo = new ConnectionInfo();
 
 		ConnectionInfoDTO dto = dbConnectionEntityRepository.findByConnInfo(connid);
-
 
 		connInfo.setConnid(dto.getConnection().getVconnid());
 		connInfo.setAliasName(dto.getConnection().getVname());
@@ -92,10 +89,6 @@ public class ConnectionInfoComponent implements ConnectionInfoDao {
 		validation_query = StringUtils.isBlank(validation_query) ? defaultDriverValidationQuery : validation_query;
 
 		connInfo.setValidation_query(validation_query);
-
-		System.out.println(VartechReflectionUtils.reflectionToString(dto.getConnection()));
-		System.out.println(VartechReflectionUtils.reflectionToString(dto.getProvider()));
-		System.out.println(VartechReflectionUtils.reflectionToString(dto.getDriver()));
 
 		List<FileInfoEntity> driverJarFiles= fileInfoEntityRepository.findByFileContId(dto.getProvider().getDriverProviderId());
 

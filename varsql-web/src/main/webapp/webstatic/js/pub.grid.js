@@ -150,7 +150,7 @@ var _initialized = false
 			,bgDelay : 100		// 스크롤 빈공간 mousedown delay
 			,btnDelay : 100		// 방향키 mousedown delay
 			,dragDelay : 5		// 스크롤 bar drag delay
-			,speed : 1			// 스크롤 스피드 row 1
+			,speed : 2			// 스크롤 스피드 row 1
 			,onUpdate : function (item){	// 스크롤 업데이트.
 				return true;
 			}

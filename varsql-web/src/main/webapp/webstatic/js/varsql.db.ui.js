@@ -1525,6 +1525,11 @@ _ui.addDbServiceObject('table',{
 					{key :'name', label:'Table', width:200}
 					,{key :'remarks', label:'설명'}
 				]
+				,scroll :{	// 스크롤 옵션
+					vertical : {
+						speed : 2			// 스크롤 스피드 row 1
+					}
+				}
 				,tbodyItem :itemArr
 				,bodyOptions :{
 					cellDblClick : function (rowItem){
@@ -2472,6 +2477,11 @@ _ui.addODbServiceObjectMetadata('table', {
 				{ label: '널여부', key: 'nullable',width:45},
 				{ label: '설명', key: 'comment',width:45}
 			]
+			,scroll :{	// 스크롤 옵션
+				vertical : {
+					speed : 2			// 스크롤 스피드 row 1
+				}
+			}
 			,tbodyItem :items
 			,rowOptions :{
 				contextMenu : {
@@ -5185,6 +5195,11 @@ _ui.sqlDataArea =  {
 			,autoResize : false
 			,asideOptions :{
 				lineNumber : {enabled : true}
+			}
+			,scroll :{	// 스크롤 옵션
+				vertical : {
+					speed : 3			// 스크롤 스피드 row 1
+				}
 			}
 			,headerOptions:{
         		helpBtn:{
