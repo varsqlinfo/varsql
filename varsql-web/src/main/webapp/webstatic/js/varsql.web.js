@@ -436,8 +436,10 @@ var $$csrf_param = $("meta[name='_csrf_parameter']").attr("content") ||'';
 /**
  * ajax 요청
  */
+ var ALL_REQ_STATUS = {};
 _$base.req ={
 	isConnectError : false
+
 	,ajax:function (option){
 		var _this =this;
 		var urlObj = option.url;
@@ -460,6 +462,10 @@ _$base.req ={
 		
 		var ajaxUid = _$base.generateUUID();
 		
+		ALL_REQ_STATUS[ajaxUid] = true;
+		
+		_currentAjaxUid = ajaxUid; 
+		
 		var ajaxOpt =_$base.util.objectMerge({}, _defaultAjaxOption ,option, (option.ignoreUid !==true ? {data: {_requid_ : ajaxUid}} : {}) );
 		
 		var cancelFlag = false; 
@@ -469,14 +475,14 @@ _$base.req ={
 			xhr.setRequestHeader('WWW-Authenticate', 'Basic realm=varsql');
 
 			if($(loadSelector).length > 0){
+				
 				$(loadSelector).centerLoading({
 					contentClear:false
 					,enableLoadSelectorBtn : option.enableLoadSelectorBtn
 					,callback : function (){
 						cancelFlag =true; 
 						//xhr.abort();
-						_currentAjaxUid = ajaxUid;
-						databaseReqCancel();
+						databaseReqCancel(ajaxUid);
 					} 
 				});
 			}
@@ -531,10 +537,12 @@ _$base.req ={
 		}
 
 		$.ajax(ajaxOpt).done(function (xhr){
+			delete ALL_REQ_STATUS[ajaxUid];
 			if(loadSelector){
 				$(loadSelector).centerLoadingClose();
 			}
 		}).fail(function (xhr){
+			delete ALL_REQ_STATUS[ajaxUid];
 			if(loadSelector) {
 				$(loadSelector).centerLoadingClose();
 			}
@@ -697,21 +705,33 @@ _$base.req ={
 	}
 };
 
-function databaseReqCancel(){
-	_$base.req.ajax({
-		url : {type:VARSQL.uri.database, url:'/reqCancel'}
-		,ignoreUid : true
-		,data:{
-			_requid_ : _currentAjaxUid
-			,conuid : ($varsqlConfig||{}).conuid
-		}
-		,success:function (resData){
-		}
-	})
+function databaseReqCancel(reqUid){
+	reqUid =  reqUid|| _currentAjaxUid;
+	
+	if(!_$base.isBlank(reqUid)){
+		_$base.req.ajax({
+			url : {type:VARSQL.uri.database, url:'/reqCancel'}
+			,ignoreUid : true
+			,data:{
+				_requid_ : reqUid
+				,conuid : ($varsqlConfig||{}).conuid
+			}
+			,success:function (resData){
+			}
+		})
+	}
 }
 
 $(window).on("beforeunload",function(){
 	_$base.socket.close();
+	
+	var reqKeys= []; 
+	for(var key in ALL_REQ_STATUS){
+		reqKeys.push(key);
+	};
+	if(reqKeys.length > 0){
+		databaseReqCancel(reqKeys.join(','));
+	}
 })
 
 
@@ -1039,6 +1059,7 @@ _$base.unload =function (mode){
 			}
 
 			if(mode =='refresh'){
+				databaseReqCancel();
 				location.reload();
 				return false;
 			}
@@ -1051,6 +1072,7 @@ _$base.unload =function (mode){
 
 				if(mode=='top'){
 					if(window.userMain) {
+						databaseReqCancel();
 						window.userMain.pageRefresh();
 						return false;
 					}
@@ -1061,6 +1083,7 @@ _$base.unload =function (mode){
 						top.userMain.viewLoadMessage();
 					}
 				}
+				databaseReqCancel();
 				location.reload();
 	        }
 	    }

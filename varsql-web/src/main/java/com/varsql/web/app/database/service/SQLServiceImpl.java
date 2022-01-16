@@ -432,7 +432,7 @@ public class SQLServiceImpl{
 				
 				SqlExecuteManager.getInstance().setStatementInfo(requid, pstmt);
 				
-				SQLParamUtils.setSqlParameter(pstmt, tmpSqlSource);
+ 				SQLParamUtils.setSqlParameter(pstmt, tmpSqlSource);
 				setMaxRow(pstmt, maxRow);
 				hasResults = pstmt.execute();
 
@@ -461,7 +461,7 @@ public class SQLServiceImpl{
 	    	ssrv.setViewType(SqlDataConstants.VIEWTYPE.MSG.val());
 	    	ssrv.setResultType(SqlDataConstants.RESULT_TYPE.FAIL.val());
 	    	ssrv.setResultMessage(String.format("error code :%s ;\nsql state : %s ;\nmessage : %s",e.getErrorCode() ,e.getSQLState() , e.getMessage()));
-	    	logger.error(" sqlData : {}", tmpSqlSource.getQuery() ,e);
+	    	//logger.error(" sqlData : {}", tmpSqlSource.getQuery() ,e);
 	    	throw new SQLException(ssrv.getResultMessage() , e);
 		} finally {
 	    	JdbcUtils.close(stmt, rs);

@@ -1,10 +1,12 @@
 package com.varsql.web.app.database.controller;
 
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.stream.Collectors;
 
 import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -256,8 +258,12 @@ public class DatabaseController extends AbstractController {
 	@ResponseBody
 	public ResponseResult connectionCancel(@RequestParam(value = "_requid_", required = true) String requestUid,
 			@RequestParam(value = "conuid", required = true) String conuid, HttpServletRequest req) throws Exception {
-
-		SqlExecuteManager.getInstance().cancelStatementInfo(requestUid);
+				
+		String [] reqUid = requestUid.split(",");
+		
+		for (int i = 0; i < reqUid.length; i++) {
+			SqlExecuteManager.getInstance().cancelStatementInfo(reqUid[i]);
+		}
 		
 		return VarsqlUtils.getResponseResultItemOne("");
 	}
