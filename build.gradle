@@ -166,7 +166,7 @@ subprojects {
 		)
 
 		implementation( // apache.commons
-			[ group: 'org.apache.commons' , name: 'commons-dbcp2' , version: '2.2.0']
+			[ group: 'org.apache.commons' , name: 'commons-dbcp2' , version: '2.9.0']
 			,[ group: 'org.apache.commons' , name: 'commons-collections4' , version: '4.4']
 			,[ group: 'org.apache.commons' , name: 'commons-lang3' , version: '3.9']
 			,[ group: 'org.apache.commons' , name: 'commons-csv' , version: '1.7']

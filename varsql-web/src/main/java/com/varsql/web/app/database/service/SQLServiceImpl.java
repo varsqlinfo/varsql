@@ -42,6 +42,7 @@ import com.varsql.core.db.DBType;
 import com.varsql.core.db.valueobject.DatabaseInfo;
 import com.varsql.core.exception.ConnectionFactoryException;
 import com.varsql.core.exception.ResultSetConvertException;
+import com.varsql.core.sql.SqlExecuteManager;
 import com.varsql.core.sql.beans.ExportColumnInfo;
 import com.varsql.core.sql.beans.GridColumnInfo;
 import com.varsql.core.sql.builder.SqlSource;
@@ -103,24 +104,6 @@ public class SQLServiceImpl{
 	@Autowired
 	private CommonServiceImpl commonServiceImpl;
 	
-	private static Map<String,Long> threadIdInfoMap = new HashMap<String, Long>();
-	
-	private static Map<String,Statement> statementInfoMap = new HashMap<String, Statement>();
-	  
-	public Statement getStatementInfo(String requid) {
-		if (statementInfoMap.containsKey(requid)) {
-			return statementInfoMap.get(requid);
-		}
-		return null;
-	}
-	 
-	public long getThreadId(String requid) {
-		if (threadIdInfoMap.containsKey(requid)) {
-			return threadIdInfoMap.get(requid);
-		}
-		return -1;
-	}
-
 	/**
 	 *
 	 * @Method Name  : sqlFormat
@@ -205,7 +188,7 @@ public class SQLServiceImpl{
 			conn = ConnectionFactory.getInstance().getConnection(sqlExecuteInfo.getVconnid());
 			
 			if(!StringUtils.isBlank(sqlExecuteInfo.get_requid_())) {
-	    		threadIdInfoMap.put(sqlExecuteInfo.get_requid_(), Thread.currentThread().getId());
+				SqlExecuteManager.getInstance().setStatementInfo(sqlExecuteInfo.get_requid_(), null);
 	    	}
 			
 			conn.setAutoCommit(false);
@@ -306,7 +289,7 @@ public class SQLServiceImpl{
 		}
 		
 		if(!StringUtils.isBlank(sqlExecuteInfo.get_requid_())) {
-			threadIdInfoMap.remove(sqlExecuteInfo.get_requid_());
+			SqlExecuteManager.getInstance().removeStatementInfo(sqlExecuteInfo.get_requid_());
 		}
 
 		long enddt = System.currentTimeMillis();
@@ -370,14 +353,14 @@ public class SQLServiceImpl{
 			if(VarsqlStatementType.STATEMENT.equals(tmpSqlSource.getStatementType())){
 				stmt  = conn.createStatement();
 				
-				statementInfoMap.put(requid, stmt);
+				SqlExecuteManager.getInstance().setStatementInfo(requid, stmt);
 				
 				setMaxRow(stmt, maxRow);
 				hasResults = stmt.execute(tmpSqlSource.getQuery());
 			}else if(VarsqlStatementType.CALLABLE.equals(tmpSqlSource.getStatementType())){
 				CallableStatement callStatement = conn.prepareCall(tmpSqlSource.getQuery());
 
-				statementInfoMap.put(requid, callStatement);
+				SqlExecuteManager.getInstance().setStatementInfo(requid, callStatement);
 				
 		        SQLParamUtils.setCallableParameter(callStatement, tmpSqlSource);
 		        setMaxRow(callStatement, maxRow);
@@ -447,7 +430,7 @@ public class SQLServiceImpl{
 			}else{
 				PreparedStatement pstmt = conn.prepareStatement(tmpSqlSource.getQuery());
 				
-				statementInfoMap.put(requid, pstmt);
+				SqlExecuteManager.getInstance().setStatementInfo(requid, pstmt);
 				
 				SQLParamUtils.setSqlParameter(pstmt, tmpSqlSource);
 				setMaxRow(pstmt, maxRow);

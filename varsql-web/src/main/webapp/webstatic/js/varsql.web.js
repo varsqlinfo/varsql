@@ -361,7 +361,7 @@ _$base.log={
 		}
 	}
 };
-
+var _currentAjaxUid;
 var pageReloadCheckFlag = false;
 function fnReqCheck(data ,opts){
 
@@ -475,18 +475,8 @@ _$base.req ={
 					,callback : function (){
 						cancelFlag =true; 
 						//xhr.abort();
-						
-						_$base.req.ajax({
-							url : {type:VARSQL.uri.database, url:'/reqCancel'}
-							,ignoreUid : true
-							,data:{
-								_requid_ : ajaxUid
-								,conuid : (option.data||{}).conuid
-							}
-							,success:function (resData){
-							}
-						})
-						
+						_currentAjaxUid = ajaxUid;
+						databaseReqCancel();
 					} 
 				});
 			}
@@ -707,10 +697,24 @@ _$base.req ={
 	}
 };
 
+function databaseReqCancel(){
+	_$base.req.ajax({
+		url : {type:VARSQL.uri.database, url:'/reqCancel'}
+		,ignoreUid : true
+		,data:{
+			_requid_ : _currentAjaxUid
+			,conuid : ($varsqlConfig||{}).conuid
+		}
+		,success:function (resData){
+		}
+	})
+}
 
 $(window).on("beforeunload",function(){
 	_$base.socket.close();
 })
+
+
 
 _$base.logout = function (callback){
 	if(_$base.isFunction(callback)){
