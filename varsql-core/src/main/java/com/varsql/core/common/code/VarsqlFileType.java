@@ -20,10 +20,11 @@ public enum VarsqlFileType {
 	,JSON(-1)
 	,XML(-1)
 	,TEXT(-1)
-	,EXCEL(1048576 ,"xlsx");
+	,EXCEL(1048576 ,"xlsx")
+	,ZIP(-1);
 
 	private long limitCount;
-	private String extension;
+	private String suffixExtension;
 
 	VarsqlFileType(long limitCount){
 		this(limitCount,null);
@@ -36,15 +37,15 @@ public enum VarsqlFileType {
 			extension = this.name();
 		}
 
-		this.extension = "."+extension.toLowerCase();
+		this.suffixExtension = "."+extension.toLowerCase();
 	}
 
 	public long getLimitCount() {
 		return limitCount;
 	}
 
-	public String getExtension() {
-		return extension;
+	public String concatExtension(String fileName) {
+		return fileName+suffixExtension;
 	}
 
 	public static VarsqlFileType getFileType(String ext) {

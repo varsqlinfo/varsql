@@ -163,10 +163,9 @@ public final class SQLResultSetUtils {
 		return ssrv;
 	}
 	
-	// 추가
-	  public static void resultSetHandler(ResultSet rs, SqlStatementInfo sqlExecuteInfo, AbstractSQLExecutorHandler baseExecutorHandler) throws SQLException {
-		  resultSetHandler(rs, sqlExecuteInfo, baseExecutorHandler, false);
-	  }
+	public static void resultSetHandler(ResultSet rs, SqlStatementInfo sqlExecuteInfo, AbstractSQLExecutorHandler baseExecutorHandler) throws SQLException {
+		resultSetHandler(rs, sqlExecuteInfo, baseExecutorHandler, false);
+	}
 
 	public static void resultSetHandler(ResultSet rs, SqlStatementInfo sqlExecuteInfo, AbstractSQLExecutorHandler baseExecutorHandler, boolean gridKeyAlias) throws SQLException{
 		if (rs == null) {
@@ -229,7 +228,6 @@ public final class SQLResultSetUtils {
 
 			columnInfo.setNo(idx);
 			columnInfo.setLabel(columnName);
-			columnInfo.setKey(columnName);
 			columnInfo.setDbType(columnTypeName);
 			columnInfo.setWidth(columnWidth);
 

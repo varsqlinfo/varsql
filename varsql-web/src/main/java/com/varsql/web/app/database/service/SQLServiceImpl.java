@@ -513,7 +513,7 @@ public class SQLServiceImpl{
 
 			Path fileExportPath = FileServiceUtils.getSavePath(UploadFileType.EXPORT);
 
-			String downloadFilePath = FileUtils.pathConcat(fileExportPath.toAbsolutePath().toString(), VartechUtils.generateUUID()+ exportType.getExtension());
+			String downloadFilePath = FileUtils.pathConcat(fileExportPath.toAbsolutePath().toString(), exportType.concatExtension(VartechUtils.generateUUID()));
 			outstream = new FileOutputStream(downloadFilePath);
 
 			if(VarsqlFileType.CSV.equals(exportType)){
@@ -584,7 +584,7 @@ public class SQLServiceImpl{
 
 			String exportFileName = ValidateUtils.getValidFileName(paramMap.getString("fileName", objectName));
 
-			VarsqlUtils.setResponseDownAttr(res, exportFileName + exportType.getExtension());
+			VarsqlUtils.setResponseDownAttr(res, exportType.concatExtension(exportFileName));
 
 			try(FileInputStream fileInputStream  = new FileInputStream(new File(downloadFilePath));
 				OutputStream downloadStream = res.getOutputStream();)
@@ -640,7 +640,7 @@ public class SQLServiceImpl{
 				writer = new ExcelWriter(outstream);
 			}
 
-			VarsqlUtils.setResponseDownAttr(res, java.net.URLEncoder.encode(downloadName + exportType.getExtension(), VarsqlConstants.CHAR_SET));
+			VarsqlUtils.setResponseDownAttr(res, java.net.URLEncoder.encode(exportType.concatExtension(downloadName), VarsqlConstants.CHAR_SET));
 
 			List<GridColumnInfo> columnInfos = VartechUtils.jsonStringToObject(sqlGridDownloadInfo.getHeaderInfo(), new TypeReference<LinkedList<GridColumnInfo>>() {} , true);
 			logger.debug("grid download : {} " , columnInfos);
