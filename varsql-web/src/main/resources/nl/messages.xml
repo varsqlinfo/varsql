@@ -96,6 +96,12 @@
 <entry key="user.prefernces.menu.qna"><![CDATA[Q&A]]></entry>
 <entry key="user.prefernces.menu.sqlfile">SQL FILE</entry>
 
+<entry key="user.prefernces.menu.sqlfile">SQL FILE</entry>
+<entry key="user.prefernces.menu.file">FILE</entry>
+<entry key="user.prefernces.menu.fileimportlist">File Import List</entry>
+<entry key="user.prefernces.menu.fileexportlist">File Export List</entry>
+
+
 <entry key="login.form.id">아이디</entry>
 <entry key="login.form.pw">패스워드</entry>
 

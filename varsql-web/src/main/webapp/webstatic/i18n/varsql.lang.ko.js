@@ -131,6 +131,7 @@ VARSQL_LANG = {
 	
 	,'sender' : '보낸사람'
 	,'recipient' : '받는사람'
+	,'complete' : '완료'
 
 	,'step.prev' : '이전'
 	,'step.next' : '다음'

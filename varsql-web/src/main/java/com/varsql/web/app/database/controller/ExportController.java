@@ -8,8 +8,10 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.ModelMap;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.ModelAndView;
 
@@ -20,6 +22,7 @@ import com.varsql.web.common.controller.AbstractController;
 import com.varsql.web.constants.PreferencesConstants;
 import com.varsql.web.constants.VIEW_PAGE;
 import com.varsql.web.dto.user.PreferencesRequestDTO;
+import com.varsql.web.util.VarsqlUtils;
 import com.vartech.common.app.beans.ResponseResult;
 import com.vartech.common.utils.HttpUtils;
 
@@ -192,6 +195,46 @@ public class ExportController extends AbstractController  {
 		exportServiceImpl.selectExportConfigInfo(preferencesInfo, model);
 
 		return getModelAndView("/export/tableDataExport", VIEW_PAGE.DATABASE_TOOLS, model);
+	}
+	  
+	@PostMapping(value = { "/downloadTableData" })
+	public void downloadTableData(PreferencesRequestDTO preferencesInfo, HttpServletRequest req,
+			HttpServletResponse response) throws Exception {
+
+		this.logger.debug("downloadTableData data export : {} ", preferencesInfo);
+
+		preferencesInfo.setPrefKey(PreferencesConstants.PREFKEY.TABLE_DATA_EXPORT.key());
+
+		exportServiceImpl.downloadTableData(preferencesInfo, req, response);
+	}
+
+	@PostMapping(value = { "/downloadTableData2" })
+	@ResponseBody
+	public ResponseResult downloadTableData2(PreferencesRequestDTO preferencesInfo, HttpServletRequest req,
+			HttpServletResponse response) throws Exception {
+
+		this.logger.debug("downloadTableData data export : {} ", preferencesInfo);
+
+		preferencesInfo.setPrefKey(PreferencesConstants.PREFKEY.TABLE_DATA_EXPORT.key());
+
+		return exportServiceImpl.downloadTableData2(preferencesInfo, req, response);
+	}
+
+	@PostMapping(value = { "/progressInfo" })
+	@ResponseBody
+	public ResponseResult progress(@RequestParam(value = "requid", required = true) String requestUid,
+			@RequestParam(value = "type", required = true) String type, HttpServletRequest req,
+			HttpServletResponse response) throws Exception {
+
+		String sessAttrKey = requestUid + "_" + type;
+		Object obj = req.getSession(true).getAttribute(sessAttrKey);
+
+		if (obj == "complete") {
+			req.getSession(true).removeAttribute(sessAttrKey);
+		}
+
+		return VarsqlUtils.getResponseResultItemOne(obj);
+
 	}
 
 }

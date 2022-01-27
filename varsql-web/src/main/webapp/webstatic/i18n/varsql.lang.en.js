@@ -130,6 +130,7 @@ VARSQL_LANG = {
 	
 	,'sender' : 'Sender'
 	,'recipient' : 'Recipient'
+	,'complete' : 'Complete'
 
 	,'step.prev' : 'Prev'
 	,'step.next' : 'Next'

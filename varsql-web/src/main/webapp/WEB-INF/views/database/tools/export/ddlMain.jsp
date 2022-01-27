@@ -264,13 +264,11 @@ VarsqlAPP.vueServiceBean({
 					idKey : 'name'
 					,nameKey : 'name'
 					,items : paramSourceItem
-					,emptyMessage : VARSQL.messageFormat('empty.data')
 				}
 				,target : {
 					idKey : 'name'
 					,nameKey : 'name'
 					,items : targetInfo
-					,emptyMessage : VARSQL.messageFormat('empty.data')
 				}
 				,footer : {
 					enable : true

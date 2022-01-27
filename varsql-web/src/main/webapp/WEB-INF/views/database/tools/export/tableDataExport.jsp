@@ -3,13 +3,20 @@
 
 <div id="<varsql:namespace/>" class="wh100">
 	<div class="menu-tools-nav col-xs-3">
-		<step-navigation :step.sync="step" :items="navItems" @callback="selectStep"></step-navigation>
+		<step-navigation :step.sync="step" :items="navItems" @callback="selectStep" ></step-navigation>
 	</div>
 	
 	<div class="menu-tools-body col-xs-9 scroll-y">
 		<div class="process-step" :class="step==1?'active':''">
 			<div class="col-xs-12">
 				<div class="process-title">내보내기 설정</div>
+			</div>
+			
+			<div style="padding-top: 15px;" class="clearboth">
+				<label class="col-xs-3 control-label">File Name</label>
+				<div class="col-xs-9 padding0">
+					<input type="text" class="form-control text required input-sm" v-model="exportName" value="1000">
+				</div>
 			</div>
 			
 			<div style="padding-top: 15px;" class="clearboth">
@@ -25,14 +32,14 @@
 				<ul class="process-type-select">
 					<li>
 						<label class="checkbox-container">INSERT
-						  <input type="radio" v-model="<varsql:namespace/>importType" value="sql" checked="checked">
+						  <input type="radio" v-model="exportType" value="sql" checked="checked">
 						  <span class="radiomark"></span>
 						</label>
 						<div class="checkbox-container-desc">SQL 파일로 내보내기</div>
 					</li>
 					<li>
 						<label class="checkbox-container">XML
-						  <input type="radio" v-model="<varsql:namespace/>importType" value="xml">
+						  <input type="radio" v-model="exportType" value="xml">
 						  <span class="radiomark"></span>
 						</label>
 						<div class="checkbox-container-desc">XML 파일로 내보내기</div>
@@ -43,14 +50,14 @@
 				<ul>
 					<li>
 						<label class="checkbox-container">JSON
-						  <input type="radio" v-model="<varsql:namespace/>importType" value="json">
+						  <input type="radio" v-model="exportType" value="json">
 						  <span class="radiomark"></span>
 						</label>
 						<div class="checkbox-container-desc">JSON 파일로 내보내기</div>
 					</li>
 					<li>
 						<label class="checkbox-container">CSV
-						  <input type="radio" v-model="<varsql:namespace/>importType" value="csv">
+						  <input type="radio" v-model="exportType" value="csv">
 						  <span class="radiomark"></span>
 						</label>
 						<div class="checkbox-container-desc">CSV 파일로 내보내기</div>
@@ -83,27 +90,48 @@
 			</div>
 		</div>
 		
-		<step-button :step.sync="step" :end-step="endStep" ref="stepButton"></step-button>
+		<div class="process-step" :class="step==3?'active':''">
+			<div class="col-xs-12">
+				<div class="process-title clearboth">내보내기</div>
+				<template v-if="downloadStatus != 'complete'">
+					<div id="exportItemEl" style="margin-top: 15px;border: 1px solid #ddd;padding: 10px;height: 200px;width: 100%; overflow:auto;">
+						<template v-for="(item,index) in exportItems">
+							<div style="height:20px;line-height:20px;"><span>{{item.name}}</span><span class="pull-right">{{item.status?'완료':item.exportCount}}</span></div>
+						</template>
+					</div>
+					
+					<button type="button" class="btn-md varsql-btn-info pull-right" style="margin-top:10px;" @click="exportInfo();">내보내기</button>
+				</template>
+				<template v-else>
+					<div style="margin-top: 15px;border: 1px solid #ddd;padding: 10px;height: 200px;width: 100%;">
+						다운로드 항목은 <span style="font-weight: bold;">환경설정 -> 파일 </span> 에서 이력을 조회 할수 있습니다. 
+					</div>
+				</template>
+			</div>
+		</div>
+		
+		<step-button :step.sync="step" :end-step="endStep" ref="stepButton" :disable-complete-btn="true"></step-button>
 	</div>
 </div>
+
 
 <script>
 
 VarsqlAPP.vueServiceBean({
 	el: '#<varsql:namespace/>'
 	,data: {
-		<varsql:namespace/>importType : 'sql'
+		exportType : 'sql'
+		,exportName : 'table-data-export'
 		, step : 1
-		, endStep : 2
+		, endStep : 3
+		, downloadStatus : 'start'
 		, selectSchema : ''
 		, selectTableObj : {}
 		, exportCount : 1000
 		, userSetting : VARSQL.util.objectMerge({schema:'${schemaInfo}', tables:[]},${userSettingInfo})
 		, detailItem :{}
-		,navItems :['내보내기 설정','<spring:message code="msg.export.spec.step2" />','<spring:message code="msg.export.spec.step3" />']
-	}
-	,mounted : function (){
-		
+		, navItems :['내보내기 설정','<spring:message code="msg.export.spec.step2" />', VARSQL.messageFormat('complete')]
+		, exportItems : []
 	}
 	,methods:{
 		init : function (){
@@ -115,50 +143,122 @@ VarsqlAPP.vueServiceBean({
 		}
 		//step 선택
 		,moveStep : function (step){
+			this.downloadStatus = '';
+			
 			this.step = step;
-		}
-		// 완료
-		,complete : function (){
-			var _self = this;
-			if(_self.selectTableObj.getTargetItem().length < 1){
+			if(this.step == 3 && this.selectTableObj.getTargetItem().length < 1){
 				this.step=2;
     			alert('<spring:message code="msg.table.select" />');
-    			return ;
+    			return false;
     		}
-
-			_self.exportInfo();
+			
+			if(step==3){
+				this.getExportItems();
+			}
+		}
+		,getExportItems : function (){
+			var _self = this;
+			_self.exportItems = [];
+			this.selectTableObj.getTargetItem().forEach(function (item){
+				_self.exportItems.push({
+					name : item.name
+					,status : false
+					,exportCount : 0
+					,column:[]
+					,condition : ''
+				});
+			})
 		}
 		,exportInfo : function (){
 			var _self = this;
 
 			var info = $("#firstConfigForm").serializeJSON();
+			
+			this.getExportItems();
 
 			var prefVal = {
-				exportName : _self.userSetting.exportName
-				,schema : _self.selectSchema
-				,sheetFlag : _self.userSetting.sheetFlag
-				,addTableDefinitionFlag : _self.userSetting.addTableDefinitionFlag
-				,tables : _self.selectTableObj.getTargetItem()
-			};
-			
-			console.log(prefVal);
-			
-			return ; 
-
-			var param = {
-				prefVal : JSON.stringify(prefVal)
-				,schema : _self.selectSchema
+				requid : VARSQL.generateUUID()
+				,fileName : _self.exportName
 				,conuid : '${param.conuid}'
+				,schema : _self.selectSchema
+				,limit: _self.exportCount
+				,exportType : _self.exportType
+				,items : _self.exportItems
 			};
-
+		
+			var beforeCurrIdx = 0;	
+			function processBar(){
+				VARSQL.req.ajax({
+					url : {type:VARSQL.uri.database, url:'/tools/export/progressInfo'}
+					,data: {
+						requid : prefVal.requid
+						,type : 'progress'
+					}
+					,success:function (resData){
+						var item = resData.item; 
+						
+						if(item == 'complete'){
+							_self.downloadStatus = 'complete'; 
+							for(var i =beforeCurrIdx; i < _self.exportItems.length; i++){
+								_self.exportItems[i].status= true;
+							}				
+						}else{
+							
+							if(item != null){
+								var currIdx = item.itemIdx-1;
+								for(var i =beforeCurrIdx;i < item.itemIdx; i++){
+									if(i == currIdx){
+										_self.exportItems[i].exportCount = item.progressContentLength;
+									}else{
+										_self.exportItems[i].status= true;
+									}
+								}	
+								beforeCurrIdx = currIdx;
+								
+								$($('#exportItemEl').children()[currIdx]).attr('tabindex','-1').focus().removeAttr('tabindex');
+							}
+							
+							setTimeout(function() {
+								processBar();
+							}, 500);
+						}
+					}
+				});
+			}
+			
+			this.downloadStatus = 'start';
 			VARSQL.req.download({
 				type: 'post'
-				,url: {type:VARSQL.uri.database, url:'/tools/export/spec/tableExport'}
-				,params : param
+				,url: {type:VARSQL.uri.database, url:'/tools/export/downloadTableData'}
+				,params : {
+					prefVal : JSON.stringify(prefVal)
+					,schema : _self.selectSchema
+					,conuid : '${param.conuid}'
+				}
 			});
+			
+			processBar();
+			
+			/*
+			VARSQL.req.ajax({
+				url : {type:VARSQL.uri.database, url:'/tools/export/downloadTableData'}
+				,data: {
+					prefVal : JSON.stringify(prefVal)
+					,schema : _self.selectSchema
+					,conuid : '${param.conuid}'
+				}
+				,loadSelector : '.table-select-area'
+				,success:function (resData){
+					
+				}
+			});
+			*/
+			
 		}
 		,setUserConfigInfo : function (){
 			var _self = this;
+			
+			_self.exportName = _self.userSetting.exportName || _self.exportName;
 
 			_self.setTableSelect();
 			_self.getTableList();

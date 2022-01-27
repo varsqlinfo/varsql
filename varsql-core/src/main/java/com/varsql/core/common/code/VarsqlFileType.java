@@ -24,7 +24,7 @@ public enum VarsqlFileType {
 	,ZIP(-1);
 
 	private long limitCount;
-	private String suffixExtension;
+	private String extension;
 
 	VarsqlFileType(long limitCount){
 		this(limitCount,null);
@@ -37,15 +37,19 @@ public enum VarsqlFileType {
 			extension = this.name();
 		}
 
-		this.suffixExtension = "."+extension.toLowerCase();
+		this.extension =extension.toLowerCase();
 	}
 
 	public long getLimitCount() {
 		return limitCount;
 	}
+	
+	public String getExtension() {
+		return this.extension;
+	}
 
 	public String concatExtension(String fileName) {
-		return fileName+suffixExtension;
+		return fileName+"."+this.extension;
 	}
 
 	public static VarsqlFileType getFileType(String ext) {
