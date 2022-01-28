@@ -58,7 +58,7 @@ public class DownloadController extends AbstractController {
 		try(OutputStream os = res.getOutputStream()) {
 
 			if(VarsqlFileType.TEXT.equals(exportType)){
-				VarsqlUtils.setResponseDownAttr(res, java.net.URLEncoder.encode(downloadName,VarsqlConstants.CHAR_SET));
+				VarsqlUtils.setResponseDownAttr(res, req, java.net.URLEncoder.encode(downloadName,VarsqlConstants.CHAR_SET));
 				DataExportUtil.toTextWrite(downloadInfo.getContent(), os);
 			}
 			if(os !=null) os.close();

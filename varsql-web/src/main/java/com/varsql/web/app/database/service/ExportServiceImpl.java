@@ -179,6 +179,7 @@ public class ExportServiceImpl{
 
 	/**
 	 *
+	 * @param req 
 	 * @param paramInfo
 	 * @Method Name  : tableExport
 	 * @Method 설명 : 테이블 정보 내보내기.
@@ -190,7 +191,7 @@ public class ExportServiceImpl{
 	 * @param res
 	 * @throws Exception
 	 */
-	public void tableSpecExport(PreferencesRequestDTO preferencesInfo, HttpServletResponse res) throws Exception {
+	public void tableSpecExport(PreferencesRequestDTO preferencesInfo, HttpServletRequest req, HttpServletResponse res) throws Exception {
 
 		preferencesInfo.setPrefKey(PreferencesConstants.PREFKEY.TABLE_EXPORT.key());
 
@@ -215,7 +216,7 @@ public class ExportServiceImpl{
 
 		exportFileName += exportFileName.endsWith(".xlsx") ?"" : ".xlsx";
 
-		VarsqlUtils.setResponseDownAttr(res, java.net.URLEncoder.encode(exportFileName,VarsqlConstants.CHAR_SET));
+		VarsqlUtils.setResponseDownAttr(res, req, exportFileName);
 
 		excelReport.write(res.getOutputStream());
 	}
@@ -227,10 +228,11 @@ public class ExportServiceImpl{
 	 * @작성일   : 2017. 8. 24.
 	 * @변경이력  :
 	 * @param preferencesInfo
+	 * @param req 
 	 * @param res
 	 * @throws Exception
 	 */
-	public void ddlExport(PreferencesRequestDTO preferencesInfo, HttpServletResponse res) throws Exception {
+	public void ddlExport(PreferencesRequestDTO preferencesInfo, HttpServletRequest req, HttpServletResponse res) throws Exception {
 		String jsonString = preferencesInfo.getPrefVal();
 
 		logger.debug("ddlExport PreferencesInfo :{}", VartechUtils.reflectionToString(preferencesInfo));
@@ -269,14 +271,23 @@ public class ExportServiceImpl{
 
 		exportFileName += exportFileName.endsWith(".sql") ?"" : ".sql";
 
-		VarsqlUtils.setResponseDownAttr(res, java.net.URLEncoder.encode(exportFileName,VarsqlConstants.CHAR_SET));
+		VarsqlUtils.setResponseDownAttr(res, req, exportFileName);
 
 		VarsqlUtils.textDownload(res.getOutputStream(), allDDLScript.toString());
 
 	}
 	
-	public void downloadTableData(PreferencesRequestDTO preferencesInfo, HttpServletRequest req,
-			HttpServletResponse res) throws Exception {
+	/**
+	 * @method  : downloadTableData
+	 * @desc : download table data
+	 * @author   : ytkim
+	 * @date   : 2022. 1. 28. 
+	 * @param preferencesInfo
+	 * @param req
+	 * @param res
+	 * @throws Exception
+	 */
+	public void downloadTableData(PreferencesRequestDTO preferencesInfo, HttpServletRequest req, HttpServletResponse res) throws Exception {
 		ResponseResult result = downloadTableData2(preferencesInfo, req, res);
 
 		FileInfoEntity fie = result.getItem();
@@ -405,9 +416,6 @@ public class ExportServiceImpl{
 									}
 
 									progressInfo.setProgressContentLength(++rowIdx);
-
-									// 삭제 할것. progress test
-									// try {Thread.sleep(10); }catch(Exception e) {}
 
 									try {
 										getWriter().addRow(handleParam.getRowObject());

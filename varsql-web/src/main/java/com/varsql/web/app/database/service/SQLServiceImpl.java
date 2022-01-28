@@ -471,9 +471,10 @@ public class SQLServiceImpl{
 	/**
 	 * 데이터 내보내기.
 	 * @param paramMap
+	 * @param req 
 	 */
 	@SuppressWarnings("rawtypes")
-	public void dataExport(ParamMap paramMap, SqlExecuteDTO sqlExecuteInfo, HttpServletResponse res) throws Exception {
+	public void dataExport(ParamMap paramMap, SqlExecuteDTO sqlExecuteInfo, HttpServletRequest req, HttpServletResponse res) throws Exception {
 
 		String objectName = sqlExecuteInfo.getObjectName();
 
@@ -584,7 +585,7 @@ public class SQLServiceImpl{
 
 			String exportFileName = ValidateUtils.getValidFileName(paramMap.getString("fileName", objectName));
 
-			VarsqlUtils.setResponseDownAttr(res, exportType.concatExtension(exportFileName));
+			VarsqlUtils.setResponseDownAttr(res, req, exportType.concatExtension(exportFileName));
 
 			try(FileInputStream fileInputStream  = new FileInputStream(new File(downloadFilePath));
 				OutputStream downloadStream = res.getOutputStream();)
@@ -616,10 +617,11 @@ public class SQLServiceImpl{
 	 * @작성일   : 2019. 8. 9.
 	 * @변경이력  :
 	 * @param sqlGridDownloadInfo
+	 * @param req 
 	 * @param res
 	 * @throws IOException
 	 */
-	public void gridDownload(SqlGridDownloadInfo sqlGridDownloadInfo, HttpServletResponse res) throws IOException {
+	public void gridDownload(SqlGridDownloadInfo sqlGridDownloadInfo, HttpServletRequest req, HttpServletResponse res) throws IOException {
 		VarsqlFileType exportType = sqlGridDownloadInfo.getExportType();
 
 		String exportCharset = VarsqlConstants.CHAR_SET;
@@ -640,7 +642,7 @@ public class SQLServiceImpl{
 				writer = new ExcelWriter(outstream);
 			}
 
-			VarsqlUtils.setResponseDownAttr(res, java.net.URLEncoder.encode(exportType.concatExtension(downloadName), VarsqlConstants.CHAR_SET));
+			VarsqlUtils.setResponseDownAttr(res, req, java.net.URLEncoder.encode(exportType.concatExtension(downloadName), VarsqlConstants.CHAR_SET));
 
 			List<GridColumnInfo> columnInfos = VartechUtils.jsonStringToObject(sqlGridDownloadInfo.getHeaderInfo(), new TypeReference<LinkedList<GridColumnInfo>>() {} , true);
 			logger.debug("grid download : {} " , columnInfos);

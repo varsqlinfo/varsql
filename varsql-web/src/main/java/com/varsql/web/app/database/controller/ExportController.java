@@ -110,7 +110,7 @@ public class ExportController extends AbstractController  {
 	 */
 	@RequestMapping(value="/spec/tableExport", method = RequestMethod.POST)
 	public void tableExport(PreferencesRequestDTO preferencesInfo, HttpServletRequest req,  HttpServletResponse res) throws Exception {
-		exportServiceImpl.tableSpecExport(preferencesInfo, res);
+		exportServiceImpl.tableSpecExport(preferencesInfo, req, res);
 	}
 
 	/**
@@ -169,8 +169,8 @@ public class ExportController extends AbstractController  {
 	 * @throws Exception
 	 */
 	@RequestMapping(value="/ddl/export", method = RequestMethod.POST)
-	public void ddlExport(PreferencesRequestDTO preferencesInfo, HttpServletResponse res) throws Exception {
-		exportServiceImpl.ddlExport(preferencesInfo, res);
+	public void ddlExport(PreferencesRequestDTO preferencesInfo, HttpServletRequest req, HttpServletResponse res) throws Exception {
+		exportServiceImpl.ddlExport(preferencesInfo, req, res);
 	}
 	
 	/**
