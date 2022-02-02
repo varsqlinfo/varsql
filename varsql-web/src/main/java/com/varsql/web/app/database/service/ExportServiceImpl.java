@@ -50,6 +50,7 @@ import com.varsql.core.sql.executor.handler.AbstractSQLExecutorHandler;
 import com.varsql.core.sql.executor.handler.SQLHandlerParameter;
 import com.varsql.core.sql.util.SQLUtils;
 import com.varsql.web.common.beans.DataCommonVO;
+import com.varsql.web.constants.HttpSessionConstants;
 import com.varsql.web.constants.PreferencesConstants;
 import com.varsql.web.constants.UploadFileType;
 import com.varsql.web.dto.DataDownloadInfo;
@@ -343,7 +344,7 @@ public class ExportServiceImpl{
 
 		progressInfo.setTotalItemSize(ddi.getItems().size());
 
-		String sessAttrKey = requid + "_progress";
+		String sessAttrKey = HttpSessionConstants.progressKey(requid);
 
 		session.setAttribute(sessAttrKey, progressInfo);
 

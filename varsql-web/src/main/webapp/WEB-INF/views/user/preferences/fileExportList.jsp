@@ -51,7 +51,7 @@
 										<spring:message	code="sql_file_name" />
 									</th>
 									<th style="width: 120px;">
-										<spring:message	code="label.database" />
+										<spring:message	code="size" />
 									</th>
 									<th style="width: 170px;">
 										<spring:message	code="reg_dt" />

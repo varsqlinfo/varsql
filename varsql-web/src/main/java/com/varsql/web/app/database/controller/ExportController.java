@@ -19,6 +19,7 @@ import com.varsql.core.db.MetaControlFactory;
 import com.varsql.core.db.valueobject.DatabaseParamInfo;
 import com.varsql.web.app.database.service.ExportServiceImpl;
 import com.varsql.web.common.controller.AbstractController;
+import com.varsql.web.constants.HttpSessionConstants;
 import com.varsql.web.constants.PreferencesConstants;
 import com.varsql.web.constants.VIEW_PAGE;
 import com.varsql.web.dto.user.PreferencesRequestDTO;
@@ -226,7 +227,7 @@ public class ExportController extends AbstractController  {
 			@RequestParam(value = "type", required = true) String type, HttpServletRequest req,
 			HttpServletResponse response) throws Exception {
 
-		String sessAttrKey = requestUid + "_" + type;
+		String sessAttrKey = HttpSessionConstants.progressKey(requestUid);
 		Object obj = req.getSession(true).getAttribute(sessAttrKey);
 
 		if (obj == "complete") {

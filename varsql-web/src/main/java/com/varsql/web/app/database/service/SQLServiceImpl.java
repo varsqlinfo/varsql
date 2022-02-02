@@ -642,7 +642,7 @@ public class SQLServiceImpl{
 				writer = new ExcelWriter(outstream);
 			}
 
-			VarsqlUtils.setResponseDownAttr(res, req, java.net.URLEncoder.encode(exportType.concatExtension(downloadName), VarsqlConstants.CHAR_SET));
+			VarsqlUtils.setResponseDownAttr(res, req, exportType.concatExtension(downloadName));
 
 			List<GridColumnInfo> columnInfos = VartechUtils.jsonStringToObject(sqlGridDownloadInfo.getHeaderInfo(), new TypeReference<LinkedList<GridColumnInfo>>() {} , true);
 			logger.debug("grid download : {} " , columnInfos);
