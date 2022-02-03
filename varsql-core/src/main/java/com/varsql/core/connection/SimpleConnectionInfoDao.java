@@ -97,7 +97,7 @@ public class SimpleConnectionInfoDao implements ConnectionInfoDao {
 			String driverProviderId = rs.getString("DRIVER_PROVIDER_ID");
 					
 			pstmt.close(); 
-			pstmt = conn.prepareStatement(" select FILE_NAME,FILE_PATH,FILE_EXT from VTFILE where FILE_CONT_ID = ? ");
+			pstmt = conn.prepareStatement(" select FILE_NAME,FILE_PATH,FILE_EXT from VTDBTYPE_DRIVER_FILE where FILE_CONT_ID = ? ");
 			pstmt.setString(1, driverProviderId);
 			
 			rs.close(); 

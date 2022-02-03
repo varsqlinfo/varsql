@@ -353,7 +353,7 @@ VarsqlAPP.vueServiceBean( {
 						}
 						,download : function (file){
 							VARSQL.req.download({
-								url : VARSQL.util.replaceParamUrl('<varsql:url type="fileDownload" />', file)
+								url : VARSQL.util.replaceParamUrl('<varsql:url type="driverFileDownload" />', file)
 							});
 						}
 					}

@@ -18,6 +18,7 @@ import com.varsql.core.exception.VarsqlRuntimeException;
 import com.varsql.web.common.controller.fileupload.FileUploadController;
 import com.varsql.web.constants.UploadFileType;
 import com.varsql.web.model.entity.app.FileInfoEntity;
+import com.varsql.web.model.entity.db.DBTypeDriverFileEntity;
 import com.varsql.web.repository.user.FileInfoEntityRepository;
 import com.varsql.web.util.FileServiceUtils;
 import com.vartech.common.utils.FileUtils;
@@ -85,7 +86,7 @@ public class FileUploadService {
 
 		return fileInfos;
 	}
-
+	
 	private FileInfoEntity saveFile(UploadFileType fileType, MultipartFile mfileInfo, String contentId, boolean addExtensionSuffix)
 			throws IllegalStateException, IOException {
 

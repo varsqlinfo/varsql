@@ -20,7 +20,9 @@ import com.varsql.core.connection.beans.ConnectionInfo;
 import com.varsql.core.connection.beans.JDBCDriverInfo;
 import com.varsql.core.connection.beans.JdbcURLFormatParam;
 import com.varsql.core.crypto.DBPasswordCryptionFactory;
+import com.varsql.web.model.entity.db.DBTypeDriverFileEntity;
 import com.varsql.web.repository.db.DBConnectionEntityRepository;
+import com.varsql.web.repository.db.DBTypeDriverFileEntityRepository;
 import com.varsql.web.repository.user.FileInfoEntityRepository;
 import com.varsql.web.util.FileServiceUtils;
 import com.vartech.common.crypto.EncryptDecryptException;
@@ -34,11 +36,11 @@ public class ConnectionInfoComponent implements ConnectionInfoDao {
 
 	private DBConnectionEntityRepository dbConnectionEntityRepository;
 
-	private FileInfoEntityRepository fileInfoEntityRepository;
+	private DBTypeDriverFileEntityRepository dbTypeDriverFileEntityRepository;
 
-	public ConnectionInfoComponent(DBConnectionEntityRepository dbConnectionEntityRepository, FileInfoEntityRepository fileInfoEntityRepository) {
+	public ConnectionInfoComponent(DBConnectionEntityRepository dbConnectionEntityRepository, DBTypeDriverFileEntityRepository dbTypeDriverFileEntityRepository) {
 		this.dbConnectionEntityRepository = dbConnectionEntityRepository;
-		this.fileInfoEntityRepository = fileInfoEntityRepository;
+		this.dbTypeDriverFileEntityRepository = dbTypeDriverFileEntityRepository;
 	}
 
 	@Override
@@ -101,7 +103,7 @@ public class ConnectionInfoComponent implements ConnectionInfoDao {
 				driverFileInfos = null; 
 			}
 		}else {
-			driverFileInfos = FileServiceUtils.getFileInfos(fileInfoEntityRepository.findByFileContId(dto.getProvider().getDriverProviderId()));
+			driverFileInfos = FileServiceUtils.getFileInfos(dbTypeDriverFileEntityRepository.findByFileContId(dto.getProvider().getDriverProviderId()));
 		}
 
 		JDBCDriverInfo jdbcDriverInfo = new JDBCDriverInfo(dto.getDriver().getDriverId() , dto.getDriver().getDbdriver());
