@@ -154,7 +154,7 @@ public class SecurityConfigurer extends WebSecurityConfigurerAdapter {
      		.antMatchers("/user/**","/database/**").hasAnyAuthority(AuthorityType.ADMIN.name(),AuthorityType.MANAGER.name(),AuthorityType.USER.name())
      		.antMatchers("/guest/**").hasAuthority(AuthorityType.GUEST.name())
      		.antMatchers("/login","/join/**").anonymous()
-     		.antMatchers("/login_check","/index.jsp").permitAll()
+     		.antMatchers("/login_check","/index.jsp","/progress/**").permitAll()
      		.antMatchers("/**").authenticated()
      		.anyRequest().authenticated()
      	.and()

@@ -189,10 +189,10 @@ VarsqlAPP.vueServiceBean({
 			var beforeCurrIdx = 0;	
 			function processBar(){
 				VARSQL.req.ajax({
-					url : {type:VARSQL.uri.database, url:'/tools/export/progressInfo'}
+					url : {type:VARSQL.uri.progress, url:'/info'}
 					,data: {
 						requid : prefVal.requid
-						,type : 'progress'
+						,type : 'dataExport'
 					}
 					,success:function (resData){
 						var item = resData.item; 
@@ -220,7 +220,7 @@ VarsqlAPP.vueServiceBean({
 							
 							setTimeout(function() {
 								processBar();
-							}, 500);
+							}, 700);
 						}
 					}
 				});

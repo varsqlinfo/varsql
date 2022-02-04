@@ -237,13 +237,10 @@ VarsqlAPP.vueServiceBean( {
 					break; 
 				}
 			}
-			if(VARSQL.isBlank(this.detailItem.driverClass)){
-				this.detailItem.driverClass = item.dbdriver;
-			}
 			
-			if(VARSQL.isBlank(this.detailItem.validationQuery)){
-				this.detailItem.validationQuery = item.validationQuery;
-			}
+			this.detailItem.driverClass = selItem.dbdriver;
+			this.detailItem.validationQuery = selItem.validationQuery;
+			
 		}
 		// 상세보기
 		,itemView : function(item){

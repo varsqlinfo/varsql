@@ -220,22 +220,4 @@ public class ExportController extends AbstractController  {
 
 		return exportServiceImpl.downloadTableData2(preferencesInfo, req, response);
 	}
-
-	@PostMapping(value = { "/progressInfo" })
-	@ResponseBody
-	public ResponseResult progress(@RequestParam(value = "requid", required = true) String requestUid,
-			@RequestParam(value = "type", required = true) String type, HttpServletRequest req,
-			HttpServletResponse response) throws Exception {
-
-		String sessAttrKey = HttpSessionConstants.progressKey(requestUid);
-		Object obj = req.getSession(true).getAttribute(sessAttrKey);
-
-		if (obj == "complete") {
-			req.getSession(true).removeAttribute(sessAttrKey);
-		}
-
-		return VarsqlUtils.getResponseResultItemOne(obj);
-
-	}
-
 }

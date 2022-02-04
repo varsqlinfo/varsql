@@ -61,6 +61,7 @@ var _$base = {
 		,'sql':'/sql'
 		,'plugin':'/plugin'
 		,'ignore' :''
+		,'progress' :'/progress'
 	}
 }
 ,_defaultAjaxOption ={
@@ -736,7 +737,6 @@ $(window).on("beforeunload",function(){
 		databaseReqCancel(reqKeys.join(','));
 	}
 })
-
 
 
 _$base.logout = function (callback){
