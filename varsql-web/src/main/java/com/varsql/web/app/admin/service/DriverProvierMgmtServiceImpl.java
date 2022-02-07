@@ -122,6 +122,7 @@ public class DriverProvierMgmtServiceImpl extends AbstractService {
 			}
 			
 			entity.setProviderName(dto.getProviderName());
+			entity.setDriverId(dto.getDriverId());
 			entity.setDbType(dto.getDbType());
 			entity.setDriverClass(dto.getDriverClass());
 			entity.setDriverDesc(dto.getDriverDesc());

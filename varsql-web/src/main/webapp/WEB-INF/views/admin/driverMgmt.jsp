@@ -237,6 +237,12 @@ VarsqlAPP.vueServiceBean( {
 					break; 
 				}
 			}
+			try{
+				aaa
+			}catch(e){
+				console.log(e)
+			}
+			console.log(selVal, this.detailItem, selItem)
 			
 			this.detailItem.driverClass = selItem.dbdriver;
 			this.detailItem.validationQuery = selItem.validationQuery;
@@ -261,13 +267,14 @@ VarsqlAPP.vueServiceBean( {
 				,data : param
 				,loadSelector : '.detail_area_wrapper'
 				,success: function(resData) {
-					var item  =resData.item;
-
-					if(item.dbType != _this.detailItem.dbType){
-						_this.loadDriverList(item.dbType);
+					var resItem  = resData.item;
+					
+					if(resItem.dbType != _this.detailItem.dbType){
+						_this.setDetailItem(resItem);
+						_this.loadDriverList(resItem.dbType, 'detail');
+					}else{
+						_this.setDetailItem(resItem);
 					}
-
-					_this.setDetailItem(item);
 				}
 			})
 		}
@@ -302,12 +309,9 @@ VarsqlAPP.vueServiceBean( {
 				this.detailItem = item;
 			}
 			
-			var _this = this; 
-			
 			if(item !='init' && this.detailItem.pathType=='file'){
-				_this.setFileInfo();
+				this.setFileInfo();
 			}
-			
 		}
 		,setFileInfo : function (){
 			
@@ -427,7 +431,7 @@ VarsqlAPP.vueServiceBean( {
 			});
 		}
 		// db driver list
-		,loadDriverList : function (val){
+		,loadDriverList : function (val, mode){
 			var _this = this;
 			var param = {
 				dbtype :val
@@ -447,7 +451,10 @@ VarsqlAPP.vueServiceBean( {
 		    		}
 		    		
 		    		_this.driverList = result;
-					_this.detailItem.driverId = resData.items[0].driverId;
+		    		
+		    		if(mode != 'detail'){
+						_this.detailItem.driverId = resData.items[0].driverId;
+		    		}
 					_this.changeDriverInfo();
 
 		    		return ;
