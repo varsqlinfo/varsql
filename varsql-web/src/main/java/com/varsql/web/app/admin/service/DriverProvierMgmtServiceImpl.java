@@ -29,6 +29,7 @@ import com.varsql.web.constants.ResourceConfigConstants;
 import com.varsql.web.constants.UploadFileType;
 import com.varsql.web.dto.db.DBTypeDriverProviderRequestDTO;
 import com.varsql.web.dto.db.DBTypeDriverProviderResponseDTO;
+import com.varsql.web.model.entity.db.DBTypeDriverEntity;
 import com.varsql.web.model.entity.db.DBTypeDriverFileEntity;
 import com.varsql.web.model.entity.db.DBTypeDriverProviderEntity;
 import com.varsql.web.repository.db.DBTypeDriverEntityRepository;
@@ -223,7 +224,9 @@ public class DriverProvierMgmtServiceImpl extends AbstractService {
 	}
 
 	public ResponseResult driverList(String dbtype) {
-		 return VarsqlUtils.getResponseResultItemList(this.dbTypeDriverModelRepository.findByDbtype(dbtype));
+		Sort sort =Sort.by(Sort.Direction.DESC, DBTypeDriverEntity.DRIVER_ID);
+		
+		return VarsqlUtils.getResponseResultItemList(this.dbTypeDriverModelRepository.findByDbtype(dbtype, sort));
 	}
 	
 	public ResponseResult driverCheck(DBTypeDriverProviderRequestDTO dto) throws EncryptDecryptException {
