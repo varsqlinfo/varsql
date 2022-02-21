@@ -210,21 +210,25 @@ public final class AuthDAO {
 
 					uuid = UUIDUtil.vconnidUUID(viewid, vconnid);
 
-					vconnidNconuid.put(vconnid, uuid);
+					try {
 
-					userDatabaseInfo.put(uuid, new DatabaseInfo(vconnid
-							, uuid
-							, rs.getString("DB_TYPE")
-							, rs.getString(VarsqlKeyConstants.CONN_NAME)
-							, rs.getString(VarsqlKeyConstants.CONN_DBSCHEMA)
-							, rs.getString(VarsqlKeyConstants.CONN_BASETABLE_YN)
-							, rs.getString(VarsqlKeyConstants.CONN_LAZYLOAD_YN)
-							, rs.getLong(VarsqlKeyConstants.CONN_VDBVERSION)
-							, rs.getString(VarsqlKeyConstants.CONN_SCHEMA_VIEW_YN)
-							, rs.getInt(VarsqlKeyConstants.CONN_MAX_SELECT_COUNT)
-							, rs.getString(VarsqlKeyConstants.CONN_USE_COLUMN_LABEL)
-						)
-					);
+						userDatabaseInfo.put(uuid, new DatabaseInfo(vconnid
+								, uuid
+								, rs.getString("DB_TYPE")
+								, rs.getString(VarsqlKeyConstants.CONN_NAME)
+								, rs.getString(VarsqlKeyConstants.CONN_DBSCHEMA)
+								, rs.getString(VarsqlKeyConstants.CONN_BASETABLE_YN)
+								, rs.getString(VarsqlKeyConstants.CONN_LAZYLOAD_YN)
+								, rs.getLong(VarsqlKeyConstants.CONN_VDBVERSION)
+								, rs.getString(VarsqlKeyConstants.CONN_SCHEMA_VIEW_YN)
+								, rs.getInt(VarsqlKeyConstants.CONN_MAX_SELECT_COUNT)
+								, rs.getString(VarsqlKeyConstants.CONN_USE_COLUMN_LABEL)
+							)
+						);
+						vconnidNconuid.put(vconnid, uuid);
+					}catch(Exception e) {
+						logger.error("DatabaseInfo not valid : "+ vconnid);					
+					}
 				}
 
 				user.setDatabaseInfo(userDatabaseInfo);
