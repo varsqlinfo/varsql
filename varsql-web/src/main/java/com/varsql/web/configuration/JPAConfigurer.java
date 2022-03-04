@@ -3,7 +3,6 @@ import java.sql.Connection;
 import java.util.Properties;
 
 import javax.annotation.PostConstruct;
-import javax.inject.Provider;
 import javax.persistence.EntityManagerFactory;
 import javax.sql.DataSource;
 
@@ -188,7 +187,6 @@ public class JPAConfigurer {
 
     @Bean
     public SQLQueryFactory queryFactory() {
-        Provider<Connection> provider = new SpringConnectionProvider(dataSource());
-        return new SQLQueryFactory(querydslConfiguration(), provider);
+        return new SQLQueryFactory(querydslConfiguration(), new SpringConnectionProvider(dataSource()));
     }
 }

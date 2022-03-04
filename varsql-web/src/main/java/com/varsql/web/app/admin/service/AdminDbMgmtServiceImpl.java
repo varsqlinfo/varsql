@@ -98,6 +98,7 @@ public class AdminDbMgmtServiceImpl extends AbstractService{
 	private DBManagerEntityRepository dbManagerRepository;
 
 	@Autowired
+	@Qualifier(ResourceConfigConstants.USER_DETAIL_SERVICE)
 	private UserService userService;
 
 	@Autowired

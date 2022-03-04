@@ -243,7 +243,7 @@
 
 	<!-- apache log // start -->
     <logger name="org.apache.tiles" level="info" additivity="false"/>
-    <logger name="org.apache.commons" level="info" additivity="false"/>
+    <logger name="org.apache" level="info" additivity="false"/>
 	<!-- apache log // end  -->
 
     <logger name="com.varsql.web.configuration" level="info" additivity="false"/>
