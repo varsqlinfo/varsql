@@ -36,7 +36,6 @@ buildscript {
 
 	repositories {
 		mavenCentral()
-		jcenter()
 		maven {
 	      url "https://plugins.gradle.org/m2/"
 	    }
@@ -65,7 +64,9 @@ def def_build= [
 	dir : 'target'
 ]
 
-ext.varsqlVersion = '1.1.15'
+ext {
+	varsqlVersion = '1.1.15'
+}
 
 //소스 분석.
 apply plugin: 'org.sonarqube'
@@ -75,6 +76,8 @@ sonarqube {
     	property "sonar.sourceEncoding", "UTF-8"
     }
 }
+
+
 
 subprojects {
     apply plugin: 'java'
@@ -92,7 +95,7 @@ subprojects {
 	}
 
     repositories {
-        jcenter()
+    	mavenCentral()
     	flatDir{dirs rootProject.file( 'libs' )}
     }
 
