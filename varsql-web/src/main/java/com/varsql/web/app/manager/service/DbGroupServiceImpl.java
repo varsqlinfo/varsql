@@ -138,7 +138,7 @@ public class DbGroupServiceImpl extends AbstractService{
 	 * @return
 	 */
 	@Transactional(value=ResourceConfigConstants.APP_TRANSMANAGER, rollbackFor=Exception.class)
-	public ResponseResult updateGroupNDbMappingInfo(String selectItem, String groupId, String mode) {
+	public int updateGroupNDbMappingInfo(String selectItem, String groupId, String mode) {
 
 		logger.info("updateDbGroupMappingInfo  mode :{}, groupId :{} ,selectItem : {} ",mode, groupId, selectItem);
 
@@ -149,16 +149,15 @@ public class DbGroupServiceImpl extends AbstractService{
 			dbConnList.add(DBGroupMappingDbEntity.builder().groupId(groupId).vconnid(id).build());
         }
 
-		int result = 0;
 		if(dbConnList.size() > 0) {
 			if("del".equals(mode)){
 				dbGroupMappingDbEntityRepository.deleteAll(dbConnList);
 			}else{
 				dbGroupMappingDbEntityRepository.saveAll(dbConnList);
 			}
-			result = 1;
 		}
-		return VarsqlUtils.getResponseResultItemOne(result);
+		
+		return 1;
 	}
 
 	/**
@@ -190,7 +189,7 @@ public class DbGroupServiceImpl extends AbstractService{
 	 * @return
 	 */
 	@Transactional(value=ResourceConfigConstants.APP_TRANSMANAGER, rollbackFor=Exception.class)
-	public ResponseResult updateGroupNUserMappingInfo(String selectItem, String groupId, String mode) {
+	public int updateGroupNUserMappingInfo(String selectItem, String groupId, String mode) {
 		logger.info("updateGroupNUserMappingInfo  mode :{}, groupId :{} ,selectItem : {} ",mode, groupId, selectItem);
 
 		String[] vconnidArr = StringUtils.split(selectItem,",");
@@ -208,8 +207,11 @@ public class DbGroupServiceImpl extends AbstractService{
 				dbGroupMappingUserEntityRepository.saveAll(dbGroupUserList);
 			}
 			result = 1;
+			dbGroupMappingUserEntityRepository.flush();
 		}
-		return VarsqlUtils.getResponseResultItemOne(result);
+		
+		
+		return result;
 	}
 
 }

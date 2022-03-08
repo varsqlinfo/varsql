@@ -83,20 +83,20 @@ VarsqlAPP.vueServiceBean( {
 					idKey : 'viewid'
 					,nameKey : 'uname'
 					,items : []
+					,completeMove : function (moveItem){
+						if($.isArray(moveItem)){
+							return _self.addDbManager('down', moveItem);
+						}
+					}
 				}
 				,target : {
 					idKey : 'viewid'
 					,nameKey : 'uname'
 					,items : []
-				}
-				,compleateSourceMove : function (moveItem){
-					if($.isArray(moveItem)){
-						return _self.addDbManager('down', moveItem);
-					}
-				}
-				,compleateTargetMove : function (moveItem){
-					if($.isArray(moveItem)){
-						return _self.addDbManager('up', moveItem);
+					,completeMove : function (moveItem){
+						if($.isArray(moveItem)){
+							return _self.addDbManager('up', moveItem);
+						}
 					}
 				}
 			});
