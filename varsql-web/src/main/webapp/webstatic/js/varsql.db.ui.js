@@ -4899,6 +4899,7 @@ _ui.SQL = {
 				,columnInfo : columnNameArr.join(',')
 				,objectName : $('#exportObjectName').val()
 				,fileName: $('#exportFileName').val()
+				,charset: $('#exportCharset').val()
 				,limit: $('#exportCount').val()
 				,conditionQuery: (!$('#exportConditionQueryArea').hasClass('display-off') ? $('#exportConditionQuery').val():'')
 			});

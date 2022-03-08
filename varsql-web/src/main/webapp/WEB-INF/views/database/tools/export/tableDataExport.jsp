@@ -15,14 +15,21 @@
 			<div style="padding-top: 15px;" class="clearboth">
 				<label class="col-xs-3 control-label">File Name</label>
 				<div class="col-xs-9 padding0">
-					<input type="text" class="form-control text required input-sm" v-model="exportName" value="1000">
+					<input type="text" class="form-control text required input-sm" v-model="exportInfo.fileName">
 				</div>
 			</div>
 			
 			<div style="padding-top: 15px;" class="clearboth">
 				<label class="col-xs-3 control-label">Limit Count</label>
 				<div class="col-xs-9 padding0">
-					<input type="number" class="form-control text required input-sm" v-model="exportCount" value="1000">
+					<input type="number" class="form-control text required input-sm" v-model="exportInfo.limit">
+				</div>
+			</div>
+			
+			<div style="padding-top: 15px;" class="clearboth">
+				<label class="col-xs-3 control-label">Charset</label>
+				<div class="col-xs-9 padding0">
+					<input type="text" class="form-control text required input-sm" v-model="exportInfo.charset">
 				</div>
 			</div>
 			
@@ -121,13 +128,16 @@ VarsqlAPP.vueServiceBean({
 	el: '#<varsql:namespace/>'
 	,data: {
 		exportType : 'sql'
-		,exportName : 'table-data-export'
+		,exportInfo : {
+			fileName : 'table-data-export'
+			,limit : 1000
+			,charset : 'utf-8'
+		}
 		, step : 1
 		, endStep : 3
 		, downloadStatus : 'start'
 		, selectSchema : ''
 		, selectTableObj : {}
-		, exportCount : 1000
 		, userSetting : VARSQL.util.objectMerge({schema:'${schemaInfo}', tables:[]},${userSettingInfo})
 		, detailItem :{}
 		, navItems :['내보내기 설정','<spring:message code="msg.export.spec.step2" />', VARSQL.messageFormat('complete')]
@@ -175,16 +185,14 @@ VarsqlAPP.vueServiceBean({
 			var info = $("#firstConfigForm").serializeJSON();
 			
 			this.getExportItems();
-
-			var prefVal = {
+			
+			var prefVal = VARSQL.util.objectMerge({
 				requid : VARSQL.generateUUID()
-				,fileName : _self.exportName
 				,conuid : '${param.conuid}'
 				,schema : _self.selectSchema
-				,limit: _self.exportCount
 				,exportType : _self.exportType
 				,items : _self.exportItems
-			};
+			}, _self.exportInfo);
 		
 			var beforeCurrIdx = 0;	
 			function processBar(){
@@ -258,7 +266,7 @@ VarsqlAPP.vueServiceBean({
 		,setUserConfigInfo : function (){
 			var _self = this;
 			
-			_self.exportName = _self.userSetting.exportName || _self.exportName;
+			_self.exportInfo.fileName = _self.userSetting.exportName || _self.exportInfo.fileName;
 
 			_self.setTableSelect();
 			_self.getTableList();

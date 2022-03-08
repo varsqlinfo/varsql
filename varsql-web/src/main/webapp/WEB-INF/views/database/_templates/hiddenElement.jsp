@@ -212,6 +212,12 @@
 					</td>
 				</tr>
 				<tr>
+					<td><label class="control-label">Charset</label></td>
+					<td>
+						<input class="" type="text" id="exportCharset" name="exportCharset" value="utf-8">
+					</td>
+				</tr>
+				<tr>
 					<td><label class="control-label">Limit Count</label></td>
 					<td>
 						<input class="" id="exportCount" name="exportCount" value="1000">
