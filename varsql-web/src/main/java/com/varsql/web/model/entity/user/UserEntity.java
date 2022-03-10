@@ -142,4 +142,6 @@ public class UserEntity extends AbstractAuditorModel{
 	public final static String ACCEPT_YN="acceptYn";
 
 	public final static String BLOCK_YN="blockYn";
+	
+	public final static String SORT_UNAME= UNAME;
 }

@@ -158,7 +158,6 @@ VarsqlAPP.vueServiceBean( {
 						if($.isArray(moveItem)){
 							_self.groupDbMapping('add', moveItem);
 						}
-						
 						return false; 
 					}
 				}

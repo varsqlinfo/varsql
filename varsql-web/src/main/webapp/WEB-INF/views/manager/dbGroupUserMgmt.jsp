@@ -120,6 +120,10 @@ VarsqlAPP.vueServiceBean( {
 						
 						return false; 
 					}
+					,render: function (info){	// 아이템 추가될 템플릿.
+						var item = info.item; 
+						return (item.uname+'('+item.uid+')')
+					}
 				}
 				,target : {
 					idKey : 'viewid'
@@ -130,6 +134,10 @@ VarsqlAPP.vueServiceBean( {
 							_self.dbGroupUserMappingInfo('del', moveItem);
 						}
 						return false; 
+					}
+					,render: function (info){	// 아이템 추가될 템플릿.
+						var item = info.item; 
+						return (item.uname+'('+item.uid+')')
 					}
 				}
 			});

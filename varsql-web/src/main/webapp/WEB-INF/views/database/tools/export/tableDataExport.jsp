@@ -334,8 +334,6 @@ VarsqlAPP.vueServiceBean({
 					,nameKey : 'name'
 					,items : []
 					,click: function (e, sItem){
-						console.log(sItem);
-						
 						_self.detailItem = sItem;
 					}
 				}

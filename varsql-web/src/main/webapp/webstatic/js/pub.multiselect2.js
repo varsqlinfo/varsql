@@ -75,7 +75,7 @@ var pluginName = "pubMultiselect"
 			}
 		}
 		,render: function (item){	// 아이템 추가될 템플릿.
-			return '<span>'+item.text+'</span>'
+			return item.text
 		}
 		,beforeMove : false	// 이동전  이벤트
 		,afterMove : false	//  이동후  이벤트
@@ -98,7 +98,7 @@ var pluginName = "pubMultiselect"
 			}
 		}
 		,render: function (item){	// 아이템 추가될 템플릿.
-			return '<span>'+item.text+'</span>'
+			return item.text
 		}
 		,beforeMove : false	// 이동전  이벤트
 		,afterMove : false	//  이동후  이벤트

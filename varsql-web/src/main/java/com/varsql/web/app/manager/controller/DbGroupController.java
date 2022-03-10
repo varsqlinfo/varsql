@@ -143,9 +143,8 @@ public class DbGroupController extends AbstractController {
 			, HttpServletRequest req
 			) throws Exception {
 
-		dbGroupServiceImpl.updateGroupNDbMappingInfo(selectItem ,groupId ,mode);
+		return dbGroupServiceImpl.updateGroupNDbMappingInfo(selectItem ,groupId ,mode);
 		
-		return dbGroupServiceImpl.groupNDbMappingList(groupId);
 	}
 
 	/**
@@ -181,8 +180,6 @@ public class DbGroupController extends AbstractController {
 			,@RequestParam(value = "mode", required = true , defaultValue = "del") String mode
 			) {
 
-		dbGroupServiceImpl.updateGroupNUserMappingInfo(selectItem, groupId, mode);
-		
-		return dbGroupServiceImpl.groupNUserMappingList(groupId);
+		return dbGroupServiceImpl.updateGroupNUserMappingInfo(selectItem, groupId, mode);
 	}
 }
