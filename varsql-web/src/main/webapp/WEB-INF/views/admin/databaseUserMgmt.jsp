@@ -79,34 +79,28 @@ VarsqlAPP.vueServiceBean( {
 				,message :{
 					duplicate: VARSQL.messageFormat('varsql.0018')
 				}
+				,valueKey : 'viewid'	
+				,labelKey : 'name'
+				,render: function (info){	// 아이템 추가될 템플릿.
+					var item = info.item; 
+					return (item.uname+'('+item.uid+')')
+				}
 				,source : {
-					idKey : 'viewid'
-					,nameKey : 'uname'
-					,items : []
+					items : []
 					,completeMove : function (moveItem){
 						if($.isArray(moveItem)){
 							_self.dbManagerMapping('add', moveItem);
 						}
 						return false; 
 					}
-					,render: function (info){	// 아이템 추가될 템플릿.
-						var item = info.item; 
-						return (item.uname+'('+item.uid+')')
-					}
 				}
 				,target : {
-					idKey : 'viewid'
-					,nameKey : 'uname'
-					,items : []
+					items : []
 					,completeMove : function (moveItem){
 						if($.isArray(moveItem)){
 							_self.dbManagerMapping('del', moveItem);
 						}
 						return false; 
-					}
-					,render: function (info){	// 아이템 추가될 템플릿.
-						var item = info.item; 
-						return (item.uname+'('+item.uid+')')
 					}
 				}
 			});

@@ -150,10 +150,10 @@ VarsqlAPP.vueServiceBean( {
 				,message :{
 					duplicate: VARSQL.messageFormat('varsql.0018')
 				}
+				,valueKey : 'vconnid'	
+				,labelKey : 'vname'
 				,source : {
-					idKey : 'vconnid'
-					,nameKey : 'vname'
-					,items : []
+					items : []
 					,completeMove : function (moveItem){
 						if($.isArray(moveItem)){
 							_self.groupDbMapping('add', moveItem);
@@ -162,9 +162,7 @@ VarsqlAPP.vueServiceBean( {
 					}
 				}
 				,target : {
-					idKey : 'vconnid'
-					,nameKey : 'vname'
-					,items : []
+					items : []
 					,completeMove : function (moveItem){
 						if($.isArray(moveItem)){
 							_self.groupDbMapping('del', moveItem);

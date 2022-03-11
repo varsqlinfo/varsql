@@ -107,7 +107,7 @@
 						</template>
 					</div>
 					
-					<button type="button" class="btn-md varsql-btn-info pull-right" style="margin-top:10px;" @click="exportInfo();">내보내기</button>
+					<button type="button" class="btn-md varsql-btn-info pull-right" style="margin-top:10px;" @click="exportData();">내보내기</button>
 				</template>
 				<template v-else>
 					<div style="margin-top: 15px;border: 1px solid #ddd;padding: 10px;height: 200px;width: 100%;">
@@ -179,7 +179,7 @@ VarsqlAPP.vueServiceBean({
 				});
 			})
 		}
-		,exportInfo : function (){
+		,exportData : function (){
 			var _self = this;
 
 			var info = $("#firstConfigForm").serializeJSON();
@@ -323,16 +323,14 @@ VarsqlAPP.vueServiceBean({
 
 			_self.selectTableObj= $.pubMultiselect('#source', {
 				duplicateCheck : true
+				,valueKey : 'name'	
+				,labelKey : 'name'
 				,source : {
-					idKey : 'name'
-					,nameKey : 'name'
-					,emptyMessage : '<spring:message code="msg.export.spec.schema.select" />'
+					emptyMessage : '<spring:message code="msg.export.spec.schema.select" />'
 					,items : paramSourceItem
 				}
 				,target : {
-					idKey : 'name'
-					,nameKey : 'name'
-					,items : []
+					items : []
 					,click: function (e, sItem){
 						_self.detailItem = sItem;
 					}

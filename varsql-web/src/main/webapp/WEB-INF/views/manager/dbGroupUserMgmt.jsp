@@ -109,10 +109,14 @@ VarsqlAPP.vueServiceBean( {
 			this.initDbMappingInfo();
 
 			_self.selectObj= $.pubMultiselect('#source', {
-				source : {
-					idKey : 'viewid'
-					,nameKey : 'uname'
-					,items : []
+				valueKey : 'viewid'	
+				,labelKey : 'uname'
+				,render: function (info){	// 아이템 추가될 템플릿.
+					var item = info.item; 
+					return (item.uname+'('+item.uid+')')
+				}
+				,source : {
+					items : []
 					,completeMove : function (moveItem){
 						if($.isArray(moveItem)){
 							_self.dbGroupUserMappingInfo('add', moveItem);
@@ -120,24 +124,14 @@ VarsqlAPP.vueServiceBean( {
 						
 						return false; 
 					}
-					,render: function (info){	// 아이템 추가될 템플릿.
-						var item = info.item; 
-						return (item.uname+'('+item.uid+')')
-					}
 				}
 				,target : {
-					idKey : 'viewid'
-					,nameKey : 'uname'
-					,items : []
+					items : []
 					,completeMove : function (moveItem){
 						if($.isArray(moveItem)){
 							_self.dbGroupUserMappingInfo('del', moveItem);
 						}
 						return false; 
-					}
-					,render: function (info){	// 아이템 추가될 템플릿.
-						var item = info.item; 
-						return (item.uname+'('+item.uid+')')
 					}
 				}
 			});
