@@ -10,7 +10,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import com.varsql.test.BaseJpaTestCase;
 import com.varsql.web.model.entity.db.DBTypeEntity;
-import com.varsql.web.repository.db.DBTypeEntityRepository;
 
 class DBTypeModelRepositoryTest extends BaseJpaTestCase{
 	@Autowired

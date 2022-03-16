@@ -626,6 +626,7 @@ _ui.headerMenu ={
 								VARSQLUI.popup.open(VARSQL.getContextPathUrl('/database/utils/genTable?conuid='+_g_options.param.conuid), {
 									name : 'gentable'
 									,viewOption : popt
+									,name : 'genTable'+_g_options.param.conuid
 								});
 
 								return ;

@@ -10,7 +10,6 @@ import org.springframework.stereotype.Service;
 import com.varsql.core.common.util.SecurityUtil;
 import com.varsql.web.common.service.AbstractService;
 import com.varsql.web.dto.db.DBConnectionResponseDTO;
-import com.varsql.web.dto.user.UserResponseDTO;
 import com.varsql.web.model.entity.db.DBConnectionEntity;
 import com.varsql.web.model.entity.user.UserEntity;
 import com.varsql.web.model.mapper.db.DBConnectionMapper;

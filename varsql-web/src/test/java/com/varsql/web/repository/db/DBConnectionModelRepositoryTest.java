@@ -1,7 +1,6 @@
 package com.varsql.web.repository.db;
 
 
-import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -10,7 +9,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import com.varsql.test.BaseJpaTestCase;
 import com.varsql.web.model.entity.db.DBConnectionEntity;
-import com.varsql.web.repository.db.DBConnectionEntityRepository;
 import com.varsql.web.repository.spec.DBConnectionSpec;
 import com.varsql.web.util.ConvertUtils;
 

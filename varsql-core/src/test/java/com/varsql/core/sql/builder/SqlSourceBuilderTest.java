@@ -1,15 +1,12 @@
 package com.varsql.core.sql.builder;
 
-import java.io.File;
 import java.util.HashMap;
 import java.util.List;
 
-import org.apache.commons.io.FileUtils;
 import org.junit.jupiter.api.Test;
 
 import com.alibaba.druid.sql.SQLUtils;
 import com.alibaba.druid.sql.ast.SQLStatement;
-import com.alibaba.druid.util.JdbcConstants;
 import com.varsql.core.db.DBType;
 import com.varsql.core.sql.util.SQLParserUtils;
 import com.varsql.core.test.BaseTest;

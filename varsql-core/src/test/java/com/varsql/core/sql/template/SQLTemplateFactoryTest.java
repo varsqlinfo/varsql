@@ -1,6 +1,6 @@
 package com.varsql.core.sql.template;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -8,10 +8,8 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 import com.varsql.core.db.DBType;
-import com.varsql.core.db.servicemenu.ObjectType;
 import com.varsql.core.db.valueobject.ddl.DDLCreateOption;
-import com.varsql.core.sql.SQL;
-import com.varsql.core.sql.template.SQLTemplateFactory;
+import com.varsql.core.sql.SQLTemplateCode;
 
 class SQLTemplateFactoryTest {
 
@@ -21,7 +19,7 @@ class SQLTemplateFactoryTest {
 
 		param.put("ddlOption", new DDLCreateOption());
 
-		String tempateSource = SQLTemplateFactory.getInstance().sqlRender(DBType.CUBRID, SQL.CREATE.getTemplateId(ObjectType.SEQUENCE), param);
+		String tempateSource = SQLTemplateFactory.getInstance().sqlRender(DBType.CUBRID, SQLTemplateCode.SEQUENCE.create, param);
 
 
 		System.out.println("11111111111");

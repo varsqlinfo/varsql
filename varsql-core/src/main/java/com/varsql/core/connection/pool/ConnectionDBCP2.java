@@ -4,6 +4,7 @@ import java.sql.Connection;
 import java.sql.Driver;
 import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.time.Duration;
 import java.util.Arrays;
 import java.util.Iterator;
 import java.util.Map;
@@ -88,7 +89,7 @@ public class ConnectionDBCP2 extends AbstractConnectionPool{
 	      //커넥션 풀의 설정 정보를 생성한다.
 	        GenericObjectPoolConfig poolConfig = new GenericObjectPoolConfig();
 	        //유휴 커넥션 검사 주기
-	        poolConfig.setTimeBetweenEvictionRunsMillis(1000L * 60L * 1L);
+	        poolConfig.setTimeBetweenEvictionRuns(Duration.ofMillis(1000L * 60L * 1L));
 	        //풀에 있는 커넥션이 유효한지 검사 유무 설정
 	        poolConfig.setTestWhileIdle(true);
 	        //커넥션 최소갯수 설정
@@ -176,30 +177,4 @@ public class ConnectionDBCP2 extends AbstractConnectionPool{
 
 		return p;
 	}
-
-	private boolean getBoleanVal(String test_while_idle, boolean flag) {
-		try{
-			return Boolean.parseBoolean(test_while_idle);
-		}catch(Exception e){
-			return flag;
-		}
-	}
-
-	private int getIntVal(String val, int i) {
-		try{
-			return Integer.parseInt(val);
-		}catch(Exception e){
-			return i;
-		}
-	}
-
-	private int getIntVal(Object obj, int i) {
-		try{
-			String val = String.valueOf(obj);
-			return Integer.parseInt(val);
-		}catch(Exception e){
-			return i;
-		}
-	}
-
 }

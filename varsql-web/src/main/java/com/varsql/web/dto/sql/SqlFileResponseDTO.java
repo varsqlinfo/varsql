@@ -2,8 +2,6 @@ package com.varsql.web.dto.sql;
 
 import java.time.LocalDateTime;
 
-import javax.persistence.Lob;
-
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
