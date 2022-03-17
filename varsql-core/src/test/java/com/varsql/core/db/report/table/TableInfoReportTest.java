@@ -11,20 +11,23 @@ import org.junit.jupiter.api.Test;
 
 import com.varsql.core.db.report.VarsqlReportConfig;
 import com.varsql.core.test.BaseTest;
+import com.vartech.common.excel.ExcelCellStyle;
 import com.vartech.common.excel.ExcelHeaderVO;
 import com.vartech.common.excel.ExcelReport;
 import com.vartech.common.excel.ExcelReportVO;
+import com.vartech.common.report.ExcelConstants;
 
 class TableInfoReportTest extends BaseTest{
 	
 	@Test
-	public void testExport() throws IOException{
+	public void testExport() throws Exception{
 		
 		ExcelReportVO[] columnArr1 = new ExcelReportVO[VarsqlReportConfig.TABLE_COLUMN.values().length];
 		
 		int idx = 0;
 		for(VarsqlReportConfig.TABLE_COLUMN tableInfo : VarsqlReportConfig.TABLE_COLUMN.values()){
-			columnArr1[idx] = new ExcelReportVO(tableInfo.colName() , tableInfo.name() , tableInfo.colWidth() , tableInfo.getAlign());
+			columnArr1[idx] = ExcelReportVO.builder().key(tableInfo.colName()).name(tableInfo.name()).width(tableInfo.colWidth()).cellStyle(ExcelCellStyle.builder().align(tableInfo.getAlign()).bold(true).build())
+					.headerCellStyle(ExcelCellStyle.builder().align(ExcelConstants.ALIGN.CENTER).bgColor(ExcelConstants.DEFAULT_LABEL_BG_COLOR).bold(true).build()).build(); 
 			
 			idx++;
 		}
@@ -50,16 +53,18 @@ class TableInfoReportTest extends BaseTest{
 		}
 		
 		List<List<ExcelHeaderVO>> haderInfoList = new ArrayList<List<ExcelHeaderVO>>();
-		haderInfoList.add(new ExcelHeaderVO.Builder()
-			.addHeaderVO("Database", 0, 1).addHeaderVO("asdf ", 2, 3 , HSSFColor.HSSFColorPredefined.WHITE.getIndex())
-			.addHeaderVO("Table Name", 4, 5).addHeaderVO("asdf", 6, 7, HSSFColor.HSSFColorPredefined.WHITE.getIndex()).build());
+		ExcelCellStyle cellStyle = ExcelCellStyle.builder().bgColor(ExcelConstants.DEFAULT_LABEL_BG_COLOR).bold(true).build(); 
 		
-		haderInfoList.add(new ExcelHeaderVO.Builder()
-				.addHeaderVO("Table Name", 0, 1).addHeaderVO("asdf2", 2, 3 , HSSFColor.HSSFColorPredefined.WHITE.getIndex())
-				.addHeaderVO("Entity", 4, 5).addHeaderVO("ccc4", 6, 7, HSSFColor.HSSFColorPredefined.WHITE.getIndex()).build());
-		
-		haderInfoList.add(new ExcelHeaderVO.Builder()
-				.addHeaderVO("Desc", 0, 1).addHeaderVO("asdf2", 2, 7 , HSSFColor.HSSFColorPredefined.WHITE.getIndex()).build());
+		haderInfoList.add(ExcelHeaderVO.builder()
+				.addHeaderVO("Database", 0, 1, cellStyle).addHeaderVO("{databaseName}", 2,2)
+				.addHeaderVO("Table Name", 3, 4, cellStyle).addHeaderVO("{tableName}", 5, 6).build());
+			
+			haderInfoList.add(ExcelHeaderVO.builder()
+					.addHeaderVO("Table Space", 0, 1, cellStyle).addHeaderVO("{tableSpace}", 2,2)
+					.addHeaderVO("Entity", 3, 4, cellStyle).addHeaderVO("{entity}",5, 6).build());
+			
+			haderInfoList.add(ExcelHeaderVO.builder()
+					.addHeaderVO("Desc", 0, 1, cellStyle).addHeaderVO("{comment}", 2, 6).build());
 		
 		
 		ExcelReport report = new ExcelReport();
@@ -73,7 +78,7 @@ class TableInfoReportTest extends BaseTest{
 		
 		report.addListRow(dataList);
 		
-		report.write("c:/zzz/hugeDataTest.xlsx");
+		report.write("c:/zzz/excelTableReportTest.xlsx");
 		
 		//System.out.println("1111111111111111111 : end");
 	}

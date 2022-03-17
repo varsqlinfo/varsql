@@ -29,7 +29,8 @@ buildscript {
 			,junit : '5.2.0'
 			,junitPlatform : '1.5.0'
 			,mockito: '3.3.3'
-			,lombok : '1.18.10'
+			,
+k : '1.18.10'
 			,jstl : '1.2.5'
 		]
     }
