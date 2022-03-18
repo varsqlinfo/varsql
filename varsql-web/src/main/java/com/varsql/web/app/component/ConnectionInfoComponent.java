@@ -61,12 +61,13 @@ public class ConnectionInfoComponent implements ConnectionInfoDao {
 			connInfo.setPassword(DBPasswordCryptionFactory.getInstance().decrypt(pw));
 		}
 
-		connInfo.setPool_opt(dto.getConnection().getVpoolopt());
-		connInfo.setConnection_opt(dto.getConnection().getVconnopt());
-		connInfo.setMax_active(NumberUtils.toInt(dto.getConnection().getMaxActive()+"", 10));
-		connInfo.setMin_idle(NumberUtils.toInt(dto.getConnection().getMinIdle()+"", 3));
+		connInfo.setPoolOptions(dto.getConnection().getVpoolopt());
+		connInfo.setConnectionOptions(dto.getConnection().getVconnopt());
+		connInfo.setMaxActive(NumberUtils.toInt(dto.getConnection().getMaxActive()+"", 10));
+		connInfo.setMinIdle(NumberUtils.toInt(dto.getConnection().getMinIdle()+"", 3));
 		connInfo.setConnectionTimeOut(NumberUtils.toInt(dto.getConnection().getTimeout()+"", 18000));
 		connInfo.setExportCount(NumberUtils.toInt(dto.getConnection().getExportcount()+"", 1000));
+		connInfo.setTestWhileIdle("Y".equals(dto.getConnection().getTestWhileIdle()));
 
 		String defaultDriverValidationQuery = ValidationProperty.getInstance().validationQuery(connInfo.getType());
 
@@ -87,7 +88,7 @@ public class ConnectionInfoComponent implements ConnectionInfoDao {
 
 		validation_query = StringUtils.isBlank(validation_query) ? defaultDriverValidationQuery : validation_query;
 
-		connInfo.setValidation_query(validation_query);
+		connInfo.setValidationQuery(validation_query);
 
 
 		List<FileInfo> driverFileInfos;

@@ -121,6 +121,10 @@ public class DBConnectionRequestDTO{
 	@NotEmpty
 	@Size(max=1)
 	private String useColumnLabel;
+	
+	@NotEmpty
+	@Size(max=1)
+	private String testWhileIdle;
 
 	private boolean passwordChange;
 
@@ -152,6 +156,7 @@ public class DBConnectionRequestDTO{
 				.exportcount(exportcount)
 				.maxSelectCount(maxSelectCount)
 				.useColumnLabel(useColumnLabel)
+				.testWhileIdle(testWhileIdle)
 				.build();
 	}
 }

@@ -37,14 +37,13 @@ public class BaseTest {
 		connInfo.setUsername("sa");
 		connInfo.setPassword("sa");
 
-		connInfo.setValidation_query("select 1");
-		connInfo.setPool_opt("max_idle=5;min_idle=5;");
-		connInfo.setConnection_opt("sslConnection=true");
+		connInfo.setValidationQuery("select 1");
+		connInfo.setPoolOptions("max_idle=5;min_idle=5;");
+		connInfo.setConnectionOptions("sslConnection=true");
 		connInfo.setTimebetweenevictionrunsmillis(60000);
-		connInfo.setTest_while_idle("true");
 
-		connInfo.setMax_active(2);
-		connInfo.setMin_idle(1);
+		connInfo.setMaxActive(2);
+		connInfo.setMinIdle(1);
 		try {
 			ConnectionFactory.getInstance().createPool(connInfo);
 		}catch(Throwable e) {

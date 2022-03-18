@@ -84,18 +84,22 @@ public class ConnectionDBCP2 extends AbstractConnectionPool{
 
 	        poolableConnFactory.setDefaultTransactionIsolation(Connection.TRANSACTION_READ_COMMITTED);
 	        //커넥션이 유효한지 확인할때 사용하는 쿼리를 설정한다.
-	        poolableConnFactory.setValidationQuery(connInfo.getValidation_query());
+	        poolableConnFactory.setValidationQuery(connInfo.getValidationQuery());
 
 	      //커넥션 풀의 설정 정보를 생성한다.
 	        GenericObjectPoolConfig poolConfig = new GenericObjectPoolConfig();
 	        //유휴 커넥션 검사 주기
 	        poolConfig.setTimeBetweenEvictionRuns(Duration.ofMillis(1000L * 60L * 1L));
 	        //풀에 있는 커넥션이 유효한지 검사 유무 설정
-	        poolConfig.setTestWhileIdle(true);
+	        
+	        if(connInfo.isTestWhileIdle()){
+	        	poolConfig.setTestWhileIdle(true);
+	        }
+	        
 	        //커넥션 최소갯수 설정
-	        poolConfig.setMinIdle(connInfo.getMin_idle());
+	        poolConfig.setMinIdle(connInfo.getMinIdle());
 	        //커넥션 최대 갯수 설정
-	        poolConfig.setMaxTotal(connInfo.getMax_active());
+	        poolConfig.setMaxTotal(connInfo.getMaxActive());
 
 	        //커넥션 풀 생성. 인자로는 위에서 생성한  PoolabeConnectionFactory와 GenericObjectPoolConfig를 사용한다.
 	        GenericObjectPool<PoolableConnection> connectionPool = new GenericObjectPool<PoolableConnection>(poolableConnFactory, poolConfig);
@@ -164,7 +168,7 @@ public class ConnectionDBCP2 extends AbstractConnectionPool{
 		p.setProperty("user", ci.getUsername());
 		p.setProperty("password", ci.getPassword());
 
-		Map customInfo =  ci.getConnection_opt();
+		Map customInfo =  ci.getConnectionOptions();
 
 		if(customInfo != null){
 			Iterator iter = customInfo.keySet().iterator();
