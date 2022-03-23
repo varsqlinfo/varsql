@@ -160,7 +160,7 @@ VarsqlAPP.vueServiceBean( {
 	        		COLUMN_NAME : colName
 	        		,DATA_TYPE : wordType
 	        		,COLUMN_SIZE : (sItem.wordLength ||255)
-	        		,NULLABLE : ''
+	        		,NULLABLE : 'Y'
 	        		,COLUMN_DEF : ''
 	        		,COMMENT : sItem.word
 	        	});
@@ -293,7 +293,7 @@ VarsqlAPP.vueServiceBean( {
         		COLUMN_NAME : 'COLUMN_'+(this.addColumnIdx++)
         		,DATA_TYPE : 'VARCHAR'
         		,COLUMN_SIZE : 255
-        		,NULLABLE : ''
+        		,NULLABLE : 'Y'
         		,COLUMN_DEF : ''
         		,COMMENT : ''
         	});
