@@ -250,6 +250,10 @@ function arrayCopy(orginArray){
 	return $.isArray(orginArray) ? orginArray.slice():null;
 }
 
+function eventKeyCode (e){
+	return window.event ? e.keyCode : e.which; 
+}
+
 function createArray(m,n,initial){
 	var reval = [];
 	for(var j=0; j < m; j++){
@@ -549,6 +553,12 @@ Plugin.prototype ={
 		var _this = this;
 
 		options.setting = options.setting ||{};
+
+		if(options.setting.mode != 'full'){
+			options.setting.mode = 'simple';	
+			options.setting.btnClose = false;	
+		}
+		
 		options.setting.configVal = objectMerge({},_defaults.setting.configVal ,options.setting.configVal);
 
 		_this.options =objectMerge({}, _defaults, options)
@@ -3397,7 +3407,7 @@ Plugin.prototype ={
 			};
 
 			if(editable === true){
-				if(cellInfo.colInfo.renderer.type =='select'){
+				if(cellInfo.colInfo.renderer.type =='dropdown'){
 					resetClick();
 					_$renderer.editCell(_this, cellInfo, e);
 					return false;
@@ -3601,7 +3611,7 @@ Plugin.prototype ={
 			// 설정 영역 keydown 처리
 			if($(e.target).closest('.pubGrid-setting-area').length > 0) return true;
 
-			var evtKey = window.event ? e.keyCode : e.which;
+			var evtKey = eventKeyCode(e);
 			
 			if (e.metaKey || e.ctrlKey) { // copy
 
@@ -5526,13 +5536,13 @@ var _$renderer = {
 			label : rowItem[thiItem.key]
 		})
 	}
-	, select : function (gridCtx, thiItem, rowItem, mode){
+	, dropdown : function (gridCtx, thiItem, rowItem, mode){
 
 		var renderer = thiItem.renderer;
 
 		var strHtm = [];
 
-		strHtm.push('<span class="pub-render-element select">');
+		strHtm.push('<span class="pub-render-element dropdown">');
 		strHtm.push(replaceMesasgeFormat('<span class="pub-content ">{{text}}</span>',{text : rowItem[thiItem.key]}));
 		strHtm.push('<span class="pub-icon"><svg width="12px" height="8px" viewBox="0 0 110 110" style="enable-background:new 0 0 100 100;"><g><polygon points="0,0 100,0 50,90" fill="#737171"></polygon></g></svg></span>');
 		strHtm.push('</span>');
@@ -5625,8 +5635,8 @@ var _$renderer = {
 		}
 
 		reForm.push( '<div class="pubGrid-edit" data-edit-type="'+renderType+'">');
-		if(renderType =='select'){
-			reForm.push( '<ul class="pubGrid-edit-field select">');
+		if(renderType =='dropdown'){
+			reForm.push( '<ul class="pubGrid-edit-field dropdown">');
 			var items = renderInfo.list||[];
 
 			var labelField = renderInfo.labelField
@@ -5709,7 +5719,7 @@ var _$renderer = {
 			var renderer = editRowInfo.colInfo.renderer;
 
 			var newValue = editRowInfo.rowItem[editRowInfo.colInfo.key];
-			if( renderer && renderer.type == 'select'){
+			if( renderer && renderer.type == 'dropdown'){
 				var selectElements = $('#'+gridCtx.prefix+'_pubGridEditArea .pubGrid-select-item.selected');
 
 				if(selectElements.length > 0){
@@ -5980,8 +5990,13 @@ var _$setting = {
 		});
 
 		dataSearchEle.on('keydown.data.search',  function (e){
-			if (e.keyCode == 13) {
+			var keycode = eventKeyCode(e);
+
+			if (keycode == 13) {
 				dataSearchBtn.trigger('click.data.search');
+				return false; 
+			}else if(keycode == 27){
+				settingAreaEle.removeClass('open');
 				return false; 
 			}
 		});
