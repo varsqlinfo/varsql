@@ -69,11 +69,11 @@ public final class ConvertUtils {
 	}
 
 	public static LocalDateTime stringToLocalDateTime(String strDate) {
-		return LocalDateTime.parse(strDate, DateTimeFormatter.ofPattern(VarsqlConstants.DATE_TIME_FORMAT));
+		return LocalDateTime.parse(strDate, DateTimeFormatter.ofPattern(VarsqlConstants.TIMESTAMP_FORMAT));
 	}
 
 	public static Date stringToDate(String strDate) throws ParseException {
-		return new SimpleDateFormat(VarsqlConstants.DATE_TIME_FORMAT).parse(strDate);
+		return new SimpleDateFormat(VarsqlConstants.TIMESTAMP_FORMAT).parse(strDate);
 	}
 
 	public static String dateToStringDate(LocalDate date) {
@@ -84,7 +84,7 @@ public final class ConvertUtils {
 	}
 
 	public static String dateToStringDateTime(LocalDateTime date) {
-		return date.format(DateTimeFormatter.ofPattern(VarsqlConstants.DATE_TIME_FORMAT));
+		return date.format(DateTimeFormatter.ofPattern(VarsqlConstants.TIMESTAMP_FORMAT));
 	}
 
 	public static Timestamp longToTimestamp(long time){

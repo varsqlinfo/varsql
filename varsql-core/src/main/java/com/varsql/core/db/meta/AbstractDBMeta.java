@@ -39,20 +39,20 @@ import com.vartech.common.utils.VartechReflectionUtils;
  * @프로그램설명: db meta 정보 가져오기.
  * @변경이력	:
  */
-public abstract class DBMetaImpl implements DBMeta{
+public abstract class AbstractDBMeta implements DBMeta{
 
-	private final Logger logger = LoggerFactory.getLogger(DBMetaImpl.class);
+	private final Logger logger = LoggerFactory.getLogger(AbstractDBMeta.class);
 
 	protected MetaControlBean dbInstanceFactory;
 	protected List<ServiceObject> serviceMenu =new LinkedList<ServiceObject>();
 
 	private DBMetaDataUtil dBMetaDataUtil = new DBMetaDataUtil();
 
-	protected DBMetaImpl(MetaControlBean dbInstanceFactory, ServiceObject... serviceObjectArr){
+	protected AbstractDBMeta(MetaControlBean dbInstanceFactory, ServiceObject... serviceObjectArr){
 		this(dbInstanceFactory, true, serviceObjectArr);
 	}
 
-	protected DBMetaImpl(MetaControlBean dbInstanceFactory, boolean baseMenuFlag, ServiceObject... serviceObjectArr){
+	protected AbstractDBMeta(MetaControlBean dbInstanceFactory, boolean baseMenuFlag, ServiceObject... serviceObjectArr){
 		this.dbInstanceFactory = dbInstanceFactory;
 		if(baseMenuFlag){
 			addBaseMenu();

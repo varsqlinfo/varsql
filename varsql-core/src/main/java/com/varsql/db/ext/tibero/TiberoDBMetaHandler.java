@@ -7,7 +7,7 @@ import java.util.Set;
 
 import com.varsql.core.db.meta.column.MetaColumnConstants;
 import com.varsql.core.db.meta.datatype.DataTypeImpl;
-import com.varsql.core.db.meta.handler.DBMetaHandlerImpl;
+import com.varsql.core.db.meta.handler.AbstractDBMetaHandler;
 import com.varsql.core.db.util.DbMetaUtils;
 import com.varsql.core.db.valueobject.ColumnInfo;
 import com.varsql.core.db.valueobject.DataTypeInfo;
@@ -21,7 +21,7 @@ import com.vartech.common.utils.StringUtils;
  * @작성자      : ytkim
  * @변경이력 :
  */
-public class TiberoDBMetaHandler extends DBMetaHandlerImpl{
+public class TiberoDBMetaHandler extends AbstractDBMetaHandler{
 	@Override
 	public ColumnInfo getColumnInfo(ResultSet rs, DataTypeImpl dataTypeImpl,Set keyColumn , Map colComment) throws SQLException{
 		ColumnInfo column = new ColumnInfo();

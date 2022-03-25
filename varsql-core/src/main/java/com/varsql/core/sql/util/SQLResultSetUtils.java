@@ -16,7 +16,7 @@ import java.util.Set;
 
 import com.varsql.core.common.code.VarsqlAppCode;
 import com.varsql.core.common.util.GridUtils;
-import com.varsql.core.db.DBType;
+import com.varsql.core.db.DBVenderType;
 import com.varsql.core.db.MetaControlFactory;
 import com.varsql.core.db.valueobject.DatabaseInfo;
 import com.varsql.core.db.valueobject.SqlStatementInfo;
@@ -135,7 +135,7 @@ public final class SQLResultSetUtils {
 		ArrayList rows = new ArrayList();
 		int totalCnt = 0;
 		try {
-			ResultSetHandler resultsetHandler = MetaControlFactory.getDbInstanceFactory(DBType.getDBType(sqlExecuteInfo.getDbType())).getResultsetHandler();
+			ResultSetHandler resultsetHandler = MetaControlFactory.getDbInstanceFactory(DBVenderType.getDBType(sqlExecuteInfo.getDbType())).getResultsetHandler();
 
 			while (rs.next()) {
 				row = new LinkedHashMap(count);
@@ -237,7 +237,7 @@ public final class SQLResultSetUtils {
 		columnKeyCheck = null;
 
 		try {
-			ResultSetHandler resultsetHandler = MetaControlFactory.getDbInstanceFactory(DBType.getDBType(sqlExecuteInfo.getDbType())).getResultsetHandler();
+			ResultSetHandler resultsetHandler = MetaControlFactory.getDbInstanceFactory(DBVenderType.getDBType(sqlExecuteInfo.getDbType())).getResultsetHandler();
 			Map row = null;
 			while (rs.next()) {
 				row = new LinkedHashMap(count);
@@ -263,12 +263,22 @@ public final class SQLResultSetUtils {
 		String varsqlColumnType = "";
 		columnInfo.setAlign("left");
 		boolean isLob =  false;
-		if(columnType == Types.INTEGER||columnType ==Types.NUMERIC||columnType ==Types.BIGINT||columnType ==Types.DECIMAL
-				||columnType ==Types.DOUBLE||columnType ==Types.FLOAT||columnType ==Types.SMALLINT||columnType ==Types.TINYINT){
-
+		boolean isNumber =  false;
+		
+		if(columnType ==Types.NUMERIC || columnType ==Types.DECIMAL){
+			varsqlColumnType = "decimal";
+			isNumber = true; 
+		}else if(columnType ==Types.REAL || columnType == Types.FLOAT) {
+			varsqlColumnType = "float";
+			isNumber = true;
+		}else if(columnType ==Types.DOUBLE) {
+			varsqlColumnType = "double";
+			isNumber = true;
+		}else if(columnType == Types.INTEGER||columnType ==Types.BIGINT
+				||columnType ==Types.SMALLINT||columnType ==Types.TINYINT){
 			varsqlColumnType = "number";
-			columnInfo.setAlign("right");
-			columnInfo.setNumber(true);
+			
+			isNumber = true; 
 		}else if(columnType == Types.DATE ){
 			varsqlColumnType = "date";
 		}else if(columnType == Types.TIME ){
@@ -295,6 +305,12 @@ public final class SQLResultSetUtils {
 		}else{
 			varsqlColumnType = "string";
 		}
+		
+		if(isNumber) {
+			columnInfo.setAlign("right");
+			columnInfo.setNumber(true);
+		}
+		
 		columnInfo.setLob(isLob);
 		columnInfo.setType(varsqlColumnType);
 	}

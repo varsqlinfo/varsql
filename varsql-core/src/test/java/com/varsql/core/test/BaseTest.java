@@ -9,7 +9,7 @@ import org.apache.commons.io.FileUtils;
 import com.varsql.core.connection.ConnectionFactory;
 import com.varsql.core.connection.beans.ConnectionInfo;
 import com.varsql.core.connection.beans.JDBCDriverInfo;
-import com.varsql.core.db.DBType;
+import com.varsql.core.db.DBVenderType;
 import com.varsql.core.db.valueobject.DatabaseInfo;
 
 public class BaseTest {
@@ -31,7 +31,7 @@ public class BaseTest {
 
 		connInfo.setAliasName(TEST_CON_UID);
 
-		connInfo.setType(DBType.H2.name());
+		connInfo.setType(DBVenderType.H2.name());
 		connInfo.setJdbcDriverInfo(new JDBCDriverInfo("testid", "org.h2.Driver"));
 		connInfo.setUrl("jdbc:h2:file:C:/zzz/resources/varsql");
 		connInfo.setUsername("sa");

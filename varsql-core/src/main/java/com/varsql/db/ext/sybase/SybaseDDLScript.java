@@ -8,7 +8,7 @@ import org.apache.ibatis.session.SqlSession;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.varsql.core.db.DBType;
+import com.varsql.core.db.DBVenderType;
 import com.varsql.core.db.MetaControlBean;
 import com.varsql.core.db.ddl.script.DDLScriptImpl;
 import com.varsql.core.db.mybatis.SQLManager;
@@ -32,7 +32,7 @@ public class SybaseDDLScript extends DDLScriptImpl {
 
 
 	public SybaseDDLScript(MetaControlBean dbInstanceFactory){
-		super(dbInstanceFactory, DBType.SYBASE);
+		super(dbInstanceFactory, DBVenderType.SYBASE);
 	}
 
 	@Override

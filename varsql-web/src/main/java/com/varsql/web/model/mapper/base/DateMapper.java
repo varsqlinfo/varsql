@@ -26,12 +26,12 @@ public class DateMapper {
 	}
 
 	public String asTimestampString(Timestamp date) {
-		return date != null ? DateUtils.dateformat(VarsqlConstants.DATE_TIME_FORMAT, date) : null;
+		return date != null ? DateUtils.dateformat(VarsqlConstants.TIMESTAMP_FORMAT, date) : null;
 	}
 
 	public Timestamp asTimestamp(String date) {
 		try {
-			return date != null ? new Timestamp(new SimpleDateFormat(VarsqlConstants.DATE_TIME_FORMAT).parse(date).getTime()) : null;
+			return date != null ? new Timestamp(new SimpleDateFormat(VarsqlConstants.TIMESTAMP_FORMAT).parse(date).getTime()) : null;
 		} catch (ParseException e) {
 			throw new RuntimeException(e);
 		}

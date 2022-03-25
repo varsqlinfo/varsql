@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 
 import com.varsql.core.connection.beans.ConnectionInfo;
 import com.varsql.core.data.writer.SQLWriter;
-import com.varsql.core.db.DBType;
+import com.varsql.core.db.DBVenderType;
 import com.varsql.core.db.valueobject.DatabaseInfo;
 import com.varsql.core.db.valueobject.SqlStatementInfo;
 import com.varsql.core.sql.executor.handler.AbstractSQLExecutorHandler;
@@ -70,7 +70,7 @@ class BaseExecutorTest extends BaseTest {
 			sqi.setSqlParam("{}");
 			sqi.setSql("select * from test2222");
 
-			SQLWriter writer = new SQLWriter(new FileOutputStream(new File("c:/zzz/exportInsertQuery.sql")), DBType.getDBType(sqi.getDbType()), "test2222");
+			SQLWriter writer = new SQLWriter(new FileOutputStream(new File("c:/zzz/exportInsertQuery.sql")), DBVenderType.getDBType(sqi.getDbType()), "test2222");
 
 			AbstractSQLExecutorHandler handler = new AbstractSQLExecutorHandler() {
 				private boolean firstFlag = true;

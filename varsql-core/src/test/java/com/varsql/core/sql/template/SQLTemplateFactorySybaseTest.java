@@ -8,7 +8,7 @@ import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 
-import com.varsql.core.db.DBType;
+import com.varsql.core.db.DBVenderType;
 import com.varsql.core.db.valueobject.ddl.DDLCreateOption;
 import com.varsql.core.sql.SQLTemplateCode;
 import com.varsql.core.test.BaseTest;
@@ -34,11 +34,11 @@ class SQLTemplateFactorySybaseTest extends BaseTest{
 
 		param.put("items", listMap);
 
-		String tempateSource = SQLTemplateFactory.getInstance().sqlRender(DBType.SYBASE, SQLTemplateCode.INDEX.create, param);
+		String tempateSource = SQLTemplateFactory.getInstance().sqlRender(DBVenderType.SYBASE, SQLTemplateCode.INDEX.create, param);
 
 
 		System.out.println("-----index ddl start------");
-		System.out.println(SQLTemplateFactory.getInstance().getTemplate(DBType.SYBASE, SQLTemplateCode.INDEX.create));
+		System.out.println(SQLTemplateFactory.getInstance().getTemplate(DBVenderType.SYBASE, SQLTemplateCode.INDEX.create));
 		System.out.println(tempateSource);
 		System.out.println("-----index ddl end------");
 
@@ -49,7 +49,7 @@ class SQLTemplateFactorySybaseTest extends BaseTest{
 
 	//@Test
 	void testTemplate() {
-		String tempateSource = SQLTemplateFactory.getInstance().getTemplate(DBType.SYBASE, SQLTemplateCode.TABLE.create);
+		String tempateSource = SQLTemplateFactory.getInstance().getTemplate(DBVenderType.SYBASE, SQLTemplateCode.TABLE.create);
 
 		System.out.println(tempateSource);
 
@@ -62,7 +62,7 @@ class SQLTemplateFactorySybaseTest extends BaseTest{
 
 		Map param = VartechUtils.jsonStringToObject(columnListStr, HashMap.class);
 
-		String tempateSource = SQLTemplateFactory.getInstance().sqlRender(DBType.SYBASE, SQLTemplateCode.TABLE.create, param);
+		String tempateSource = SQLTemplateFactory.getInstance().sqlRender(DBVenderType.SYBASE, SQLTemplateCode.TABLE.create, param);
 
 		System.out.println("-----table ddl start------");
 		System.out.println(tempateSource);

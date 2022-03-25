@@ -8,7 +8,7 @@ import javax.xml.stream.XMLStreamException;
 
 import org.junit.jupiter.api.Test;
 
-import com.varsql.core.db.DBType;
+import com.varsql.core.db.DBVenderType;
 
 
 class SQLWriterTest {
@@ -42,7 +42,7 @@ class SQLWriterTest {
 
 		long start = System.currentTimeMillis();
 		try(FileOutputStream fos = new FileOutputStream(fileName);
-				SQLWriter writer = new SQLWriter(fos, DBType.H2,"test2222")){
+				SQLWriter writer = new SQLWriter(fos, DBVenderType.H2,"test2222")){
 
 			HashMap tmp;
 			for( int i =0 ;i <10000; i++){

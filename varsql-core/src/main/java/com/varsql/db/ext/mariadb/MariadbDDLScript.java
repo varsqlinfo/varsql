@@ -8,7 +8,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.varsql.core.common.constants.BlankConstants;
-import com.varsql.core.db.DBType;
+import com.varsql.core.db.DBVenderType;
 import com.varsql.core.db.MetaControlBean;
 import com.varsql.core.db.ddl.script.DDLScriptImpl;
 import com.varsql.core.db.mybatis.SQLManager;
@@ -30,7 +30,7 @@ public class MariadbDDLScript extends DDLScriptImpl {
 	private final Logger logger = LoggerFactory.getLogger(MariadbDDLScript.class);
 
 	public MariadbDDLScript(MetaControlBean dbInstanceFactory){
-		super(dbInstanceFactory, DBType.MARIADB);
+		super(dbInstanceFactory, DBVenderType.MARIADB);
 	}
 
 	@Override

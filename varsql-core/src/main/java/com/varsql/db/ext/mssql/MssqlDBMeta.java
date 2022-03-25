@@ -8,7 +8,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.varsql.core.db.MetaControlBean;
-import com.varsql.core.db.meta.DBMetaImpl;
+import com.varsql.core.db.meta.AbstractDBMeta;
 import com.varsql.core.db.mybatis.SQLManager;
 import com.varsql.core.db.mybatis.resultset.handler.IndexInfoHandler;
 import com.varsql.core.db.mybatis.resultset.handler.TableInfoHandler;
@@ -30,7 +30,7 @@ import com.vartech.common.utils.VartechUtils;
  * @프로그램설명:
  * @변경이력	:
  */
-public class MssqlDBMeta extends DBMetaImpl{
+public class MssqlDBMeta extends AbstractDBMeta{
 
 	private final Logger logger = LoggerFactory.getLogger(MssqlDBMeta.class);
 

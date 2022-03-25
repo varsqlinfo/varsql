@@ -5,13 +5,13 @@ import static org.junit.jupiter.api.Assertions.fail;
 
 import org.junit.jupiter.api.Test;
 
-import com.varsql.core.db.DBType;
+import com.varsql.core.db.DBVenderType;
 
 class ValidationPropertyTest {
 
 	@Test
 	void test() {
-		assertEquals(ValidationProperty.getInstance().validationQuery(DBType.MYSQL.name()), "select 1");
+		assertEquals(ValidationProperty.getInstance().validationQuery(DBVenderType.MYSQL.name()), "select 1");
 	}
 
 }

@@ -9,7 +9,7 @@ import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 
-import com.varsql.core.db.DBType;
+import com.varsql.core.db.DBVenderType;
 import com.varsql.core.pattern.convert.ConvertResult;
 import com.varsql.core.test.BaseTest;
 
@@ -23,7 +23,7 @@ class ParameterMappingUtilTest extends BaseTest{
 		Map<String,String> data = new HashMap<>();
 		data.put("item1", "asdf");
 		data.put("page_id", "test");
-		ConvertResult convertResult = pmu.sqlParameter(DBType.OTHER, cont,data, "?" );
+		ConvertResult convertResult = pmu.sqlParameter(DBVenderType.OTHER, cont,data, "?" );
 
 		List<ParameterMapping> sqlList = (List<ParameterMapping>) convertResult.getParameterInfo();
 		System.out.println(sqlList);

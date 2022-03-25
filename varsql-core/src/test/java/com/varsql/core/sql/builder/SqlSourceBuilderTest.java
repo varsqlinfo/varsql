@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Test;
 
 import com.alibaba.druid.sql.SQLUtils;
 import com.alibaba.druid.sql.ast.SQLStatement;
-import com.varsql.core.db.DBType;
+import com.varsql.core.db.DBVenderType;
 import com.varsql.core.sql.util.SQLParserUtils;
 import com.varsql.core.test.BaseTest;
 
@@ -17,7 +17,7 @@ class SqlSourceBuilderTest extends BaseTest {
 	void testOracle() {
 		String sql;
 		
-		DBType dbType = DBType.ORACLE;; 
+		DBVenderType dbType = DBVenderType.ORACLE;; 
 		
 		try {
 			sql = getResourceContent("/query/query.txt");
@@ -39,7 +39,7 @@ class SqlSourceBuilderTest extends BaseTest {
 	void testDruid() {
 		String sql;
 		
-		DBType dbType = DBType.ORACLE;; 
+		DBVenderType dbType = DBVenderType.ORACLE;; 
 		
 		try {
 			sql = getResourceContent("/query/query.txt");

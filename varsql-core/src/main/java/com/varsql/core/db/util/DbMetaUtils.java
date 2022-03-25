@@ -1,7 +1,8 @@
 package com.varsql.core.db.util;
 
+import com.varsql.core.db.datatype.DBColumnMetaInfo;
+import com.varsql.core.db.datatype.DataType;
 import com.varsql.core.db.valueobject.ColumnInfo;
-import com.varsql.core.db.valueobject.DataTypeInfo;
 import com.vartech.common.utils.StringUtils;
 
 /**
@@ -29,17 +30,17 @@ public final class DbMetaUtils {
 	 * @return
 	 */
 
-	public static String getTypeName(DataTypeInfo dataTypeInfo, ColumnInfo column, String typeName, String columnSize) {
-		return getTypeName(dataTypeInfo, column, typeName, columnSize, null );
+	public static String getTypeName(DataType dataTypeInfo, ColumnInfo column, String columnSize) {
+		return getTypeName(dataTypeInfo, column, columnSize, null );
 	}
 
-	public static String getTypeName(DataTypeInfo dataTypeInfo, ColumnInfo column, String typeName, String columnSize, String degitsLen) {
+	public static String getTypeName(DataType dataTypeInfo, ColumnInfo column, String columnSize, String degitsLen) {
+		DBColumnMetaInfo metaInfo = dataTypeInfo.getJDBCDataTypeMetaInfo();
+		if(metaInfo.isSize() && columnSize !=null &&  !"".equals(columnSize)){
 
-		if(dataTypeInfo.isSizeYn() && columnSize !=null &&  !"".equals(columnSize)){
+			String addStr =dataTypeInfo.getTypeName()+"(" + columnSize;
 
-			String addStr =typeName+"(" + columnSize;
-
-			if(dataTypeInfo.isRange()){
+			if(metaInfo.isScale()){
 				if (degitsLen != null && !"".equals(degitsLen) && (Integer.parseInt(degitsLen)  > 0)) {
 					addStr +="," + degitsLen;
 				}
@@ -48,7 +49,7 @@ public final class DbMetaUtils {
 			addStr+=")";
 			return addStr;
 		}
-		return typeName;
+		return dataTypeInfo.getTypeName();
 	}
 
 	/**
@@ -61,7 +62,7 @@ public final class DbMetaUtils {
 	 * @param onlyChar
 	 * @return
 	 */
-	public static String getDefaultValue(String columnDef ,DataTypeInfo dataTypeInfo, boolean onlyChar) {
+	public static String getDefaultValue(String columnDef, DataType dataTypeInfo, boolean onlyChar) {
 
 		if(StringUtils.isBlank(columnDef)) {
 			return "";
@@ -71,7 +72,7 @@ public final class DbMetaUtils {
 			return columnDef;
 		}else{
 			if(!onlyChar){
-				if (dataTypeInfo.getDbType().isString() && !columnDef.startsWith("'")){
+				if (dataTypeInfo.getJDBCDataTypeMetaInfo().isString() && !columnDef.startsWith("'")){
 					columnDef = "'"+columnDef+"'";
 				}
 			}

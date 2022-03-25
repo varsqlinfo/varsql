@@ -10,7 +10,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.varsql.core.common.constants.BlankConstants;
-import com.varsql.core.db.DBType;
+import com.varsql.core.db.DBVenderType;
 import com.varsql.core.db.MetaControlBean;
 import com.varsql.core.db.ddl.script.DDLScriptImpl;
 import com.varsql.core.db.meta.column.MetaColumnConstants;
@@ -36,7 +36,7 @@ public class PostgresqlDDLScript extends DDLScriptImpl {
 	private final Logger logger = LoggerFactory.getLogger(PostgresqlDDLScript.class);
 
 	public PostgresqlDDLScript(MetaControlBean dbInstanceFactory){
-		super(dbInstanceFactory, DBType.POSTGRESQL);
+		super(dbInstanceFactory, DBVenderType.POSTGRESQL);
 	}
 
 	@Override

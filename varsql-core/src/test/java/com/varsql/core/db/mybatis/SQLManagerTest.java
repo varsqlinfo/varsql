@@ -6,7 +6,7 @@ import org.junit.Ignore;
 import org.junit.jupiter.api.Test;
 
 import com.varsql.core.connection.beans.ConnectionInfo;
-import com.varsql.core.db.DBType;
+import com.varsql.core.db.DBVenderType;
 import com.varsql.core.db.MetaControlFactory;
 import com.varsql.core.db.valueobject.DatabaseInfo;
 import com.varsql.core.db.valueobject.DatabaseParamInfo;
@@ -31,7 +31,7 @@ class SQLManagerTest extends BaseTest {
 			for (int i = 0; i < 10; i++) {
 				//System.out.println(MetaControlFactory.getDbInstanceFactory(DBType.H2).getSchemas(dpi) + "  :: " +MetaControlFactory.getDbInstanceFactory(DBType.OTHER).getSchemas(dpi));
 				
-				List<TableInfo> tblList=MetaControlFactory.getDbInstanceFactory(DBType.OTHER).getDBObjectMeta("table", dpi);
+				List<TableInfo> tblList=MetaControlFactory.getDbInstanceFactory(DBVenderType.OTHER).getDBObjectMeta("table", dpi);
 				
 				
 				System.out.println(i+" : tblList.size() : "+ tblList.size());
