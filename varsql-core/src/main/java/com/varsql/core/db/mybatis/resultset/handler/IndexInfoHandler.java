@@ -6,8 +6,8 @@ import java.util.List;
 import org.apache.ibatis.session.ResultContext;
 import org.apache.ibatis.session.ResultHandler;
 
+import com.varsql.core.db.datatype.DataTypeFactory;
 import com.varsql.core.db.meta.column.MetaColumnConstants;
-import com.varsql.core.db.meta.datatype.DataTypeImpl;
 import com.varsql.core.db.valueobject.IndexInfo;
 import com.varsql.core.db.valueobject.ObjectColumnInfo;
 import com.vartech.common.app.beans.ParamMap;
@@ -18,10 +18,10 @@ public class IndexInfoHandler implements ResultHandler<ParamMap> {
 	private IndexInfo currentIndexInfo; 
 	private String beforeTableName = ""; 
 	
-	private DataTypeImpl dataTypeImpl; 
+	private DataTypeFactory dataTypeFactory; 
 	
-	public IndexInfoHandler(DataTypeImpl dataTypeImpl){
-		this.dataTypeImpl = dataTypeImpl; 
+	public IndexInfoHandler(DataTypeFactory DataTypeFactory){
+		this.dataTypeFactory = DataTypeFactory; 
 	}
 	
 	public List<IndexInfo> getIndexInfoList() {
