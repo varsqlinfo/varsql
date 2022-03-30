@@ -22,15 +22,15 @@ import com.vartech.common.report.ExcelConstants;
 
 /**
  * 
- * @FileName  : TableReportImpl.java
+ * @FileName  : AbstractTableReport.java
  * @프로그램 설명 : 테이블 명세서 내보내기.
  * @Date      : 2017. 11. 21. 
  * @작성자      : ytkim
  * @변경이력 :
  */
-public abstract class TableReportImpl implements TableReport{
+public abstract class AbstractTableReport implements TableReport{
 	
-	protected TableReportImpl(){
+	protected AbstractTableReport(){
 	}
 	
 	@Override

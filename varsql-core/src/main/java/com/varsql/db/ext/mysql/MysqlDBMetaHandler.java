@@ -9,7 +9,6 @@ import com.varsql.core.db.datatype.DataType;
 import com.varsql.core.db.datatype.DataTypeFactory;
 import com.varsql.core.db.meta.column.MetaColumnConstants;
 import com.varsql.core.db.meta.handler.AbstractDBMetaHandler;
-import com.varsql.core.db.util.DbMetaUtils;
 import com.varsql.core.db.valueobject.ColumnInfo;
 import com.vartech.common.utils.StringUtils;
 
@@ -42,8 +41,8 @@ public class MysqlDBMetaHandler extends AbstractDBMetaHandler{
 		String cName=  rs.getString(MetaColumnConstants.COLUMN_NAME);
 		String dataType = rs.getString(MetaColumnConstants.DATA_TYPE);
 
-		String degitsLen= StringUtils.nullToString(rs.getString(MetaColumnConstants.DECIMAL_DIGITS));
-		String columnSize= rs.getString(MetaColumnConstants.COLUMN_SIZE);
+		int degitsLen= rs.getInt(MetaColumnConstants.DECIMAL_DIGITS);
+		int columnSize= rs.getInt(MetaColumnConstants.COLUMN_SIZE);
 		DataType dataTypeInfo = dataTypeFactory.getDataType(dataType);
 
 		column.setName(cName);
@@ -53,8 +52,9 @@ public class MysqlDBMetaHandler extends AbstractDBMetaHandler{
 		column.setNullable(StringUtils.nullToString(rs.getString(MetaColumnConstants.IS_NULLABLE)));
 		column.setAutoincrement("");
 		column.setTypeName(dataTypeInfo.getTypeName());
-		column.setTypeAndLength(DbMetaUtils.getTypeName(dataTypeInfo, column, columnSize, degitsLen));
-
+		
+		column.setTypeAndLength(dataTypeInfo.getJDBCDataTypeMetaInfo().getTypeAndLength(dataTypeInfo, null, columnSize, degitsLen));
+		
 		if(colComment != null){
 			column.setComment(StringUtils.nullToString(colComment.get(cName)!=null? (String)colComment.get(cName) : rs.getString(MetaColumnConstants.REMARKS)));
 		}

@@ -8,4 +8,4 @@
  * @작성자      : ytkim
  * @변경이력 :
  */
-package com.varsql.core.db.mybatis.type.handler;
+package com.varsql.core.db.mybatis.handler.type;

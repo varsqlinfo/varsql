@@ -17,15 +17,13 @@ import com.varsql.core.db.meta.DBMetaOTHER;
 import com.varsql.core.db.meta.handler.DBMetaHandler;
 import com.varsql.core.db.meta.handler.DBMetaHandlerOTHER;
 import com.varsql.core.db.report.table.TableReport;
-import com.varsql.core.db.report.table.TableReportImpl;
+import com.varsql.core.db.report.table.TableReportOTHER;
 import com.varsql.core.db.valueobject.DatabaseParamInfo;
 import com.varsql.core.db.valueobject.ServiceObject;
 import com.varsql.core.db.valueobject.ddl.DDLCreateOption;
 import com.varsql.core.db.valueobject.ddl.DDLInfo;
 import com.varsql.core.exception.DBMetadataException;
 import com.varsql.core.exception.VarsqlMethodNotFoundException;
-import com.varsql.core.sql.resultset.handler.ResultSetHandler;
-import com.varsql.core.sql.resultset.handler.ResultSetHandlerImpl;
 import com.vartech.common.utils.StringUtils;
 import com.vartech.common.utils.VartechReflectionUtils;
 
@@ -43,7 +41,6 @@ public class MetaControlBean {
 
 	private DBMeta dbMeta;
 	private DDLScript ddlScript;
-	private ResultSetHandler resultSetHandler;
 	private DataTypeFactory dataTypeFactory;
 	private TableReport tableReport;
 
@@ -59,43 +56,35 @@ public class MetaControlBean {
 		try {
 			this.dataTypeFactory = getBeanObject(DataTypeFactoryOTHER.class, DataTypeFactory.class);
 		} catch (Exception e) {
-			logger.error("@@@ varsql bean error :{} ", e.getMessage(), e);
+			logger.error("@@@ varsql bean error dataTypeFactory :{} ", e.getMessage(), e);
 		}
 
 		// meta load
 		try {
 			this.dbMeta = getBeanObject(DBMetaOTHER.class, DBMeta.class);
 		} catch (Exception e) {
-			logger.error("@@@ varsql bean error :{} ", e.getMessage(), e);
+			logger.error("@@@ varsql bean error dbMeta :{} ", e.getMessage(), e);
 		}
 
 		// script object load
 		try {
 			this.ddlScript = getBeanObject(DDLScriptOTHER.class, DDLScript.class);
 		} catch (Exception e) {
-			logger.error("@@@ varsql bean error :{} ", e.getMessage(), e);
+			logger.error("@@@ varsql bean error ddlScript :{} ", e.getMessage(), e);
 		}
-
-		//result set handler
-		try {
-			this.resultSetHandler = getBeanObject(ResultSetHandlerImpl.class, ResultSetHandler.class);
-		} catch (Exception e) {
-			logger.error("@@@ varsql bean error :{} ", e.getMessage(), e);
-		}
-
 
 		// result set meata handler load
 		try {
 			this.dbMetaHandler = getBeanObject(DBMetaHandlerOTHER.class, DBMetaHandler.class);
 		} catch (Exception e) {
-			logger.error("@@@ varsql bean error :{} ", e.getMessage(), e);
+			logger.error("@@@ varsql bean error ddlScript :{} ", e.getMessage(), e);
 		}
 
 		// tableReportImpl set meata handler load
 		try {
-			this.tableReport = getBeanObject(TableReportImpl.class, TableReport.class);
+			this.tableReport = getBeanObject(TableReportOTHER.class, TableReport.class);
 		} catch (Exception e) {
-			logger.error("@@@ varsql bean error :{} ", e.getMessage(), e);
+			logger.error("@@@ varsql bean error ddlScript :{} ", e.getMessage(), e);
 		}
 	}
 
@@ -256,10 +245,6 @@ public class MetaControlBean {
 			logger.error("getDDLScript callMethodName " , e);
 		}
 		return null;
-	}
-
-	public ResultSetHandler getResultsetHandler(){
-		return this.resultSetHandler;
 	}
 
 	public DataTypeFactory getDataTypeImpl(){

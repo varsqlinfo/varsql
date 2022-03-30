@@ -1,4 +1,4 @@
-package com.varsql.core.db.mybatis.type.handler;
+package com.varsql.core.db.mybatis.handler.type;
 import java.io.StringReader;
 import java.sql.CallableStatement;
 import java.sql.PreparedStatement;

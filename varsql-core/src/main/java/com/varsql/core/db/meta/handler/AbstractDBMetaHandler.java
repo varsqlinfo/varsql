@@ -49,8 +49,8 @@ public abstract class AbstractDBMetaHandler implements DBMetaHandler{
 		String cName=  rs.getString(MetaColumnConstants.COLUMN_NAME);
 		String dataType = rs.getString(MetaColumnConstants.DATA_TYPE);
 
-		String degitsLen= StringUtils.nullToString(rs.getString(MetaColumnConstants.DECIMAL_DIGITS));
-		String columnSize= rs.getString(MetaColumnConstants.COLUMN_SIZE);
+		int degitsLen = rs.getInt(MetaColumnConstants.DECIMAL_DIGITS);
+		int columnSize = rs.getInt(MetaColumnConstants.COLUMN_SIZE);
 		DataType dataTypeInfo = dataTypeFactory.getDataType(dataType);
 
 		column.setName(cName);
@@ -60,8 +60,7 @@ public abstract class AbstractDBMetaHandler implements DBMetaHandler{
 		column.setNullable(StringUtils.nullToString(rs.getString(MetaColumnConstants.IS_NULLABLE)));
 		column.setAutoincrement("");
 		column.setTypeName(dataTypeInfo.getTypeName());
-		
-		column.setTypeAndLength(DbMetaUtils.getTypeName(dataTypeInfo, column, columnSize ,degitsLen));
+		column.setTypeAndLength(dataTypeInfo.getJDBCDataTypeMetaInfo().getTypeAndLength(dataTypeInfo, null, columnSize, degitsLen));
 
 		if(colComment != null){
 			column.setComment(StringUtils.nullToString(colComment.get(cName)!=null? (String)colComment.get(cName) : rs.getString(MetaColumnConstants.REMARKS)));

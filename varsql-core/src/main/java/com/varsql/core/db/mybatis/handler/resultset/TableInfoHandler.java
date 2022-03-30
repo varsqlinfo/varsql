@@ -1,4 +1,4 @@
-package com.varsql.core.db.mybatis.resultset.handler;
+package com.varsql.core.db.mybatis.handler.resultset;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -12,7 +12,6 @@ import org.apache.ibatis.session.ResultHandler;
 import com.varsql.core.db.datatype.DataType;
 import com.varsql.core.db.datatype.DataTypeFactory;
 import com.varsql.core.db.meta.column.MetaColumnConstants;
-import com.varsql.core.db.util.DbMetaUtils;
 import com.varsql.core.db.valueobject.ColumnInfo;
 import com.varsql.core.db.valueobject.TableInfo;
 import com.vartech.common.app.beans.ParamMap;
@@ -29,14 +28,14 @@ public class TableInfoHandler implements ResultHandler<ParamMap> {
 	private boolean useTableIndex;
 	private List<String> tableNameList;
 
-	public TableInfoHandler(DataTypeFactory DataTypeFactory){
-		this.dataTypeFactory = DataTypeFactory;
+	public TableInfoHandler(DataTypeFactory dataTypeFactory){
+		this.dataTypeFactory = dataTypeFactory;
 		this.tableInfoList = new ArrayList<TableInfo>();
 		this.useTableIndex = false;
 	}
 
-	public TableInfoHandler(DataTypeFactory DataTypeFactory, List<TableInfo> tableInfoList){
-		this.dataTypeFactory = DataTypeFactory;
+	public TableInfoHandler(DataTypeFactory dataTypeFactory, List<TableInfo> tableInfoList){
+		this.dataTypeFactory = dataTypeFactory;
 		this.tableInfoList = tableInfoList;
 
 		Map<String,Integer> tableIndexInfo  = new HashMap<String,Integer>();
@@ -102,8 +101,8 @@ public class TableInfoHandler implements ResultHandler<ParamMap> {
 		ColumnInfo column = new ColumnInfo();
 
 		String cName=  rowData.getString(MetaColumnConstants.COLUMN_NAME);
-		String columnSize= rowData.getString(MetaColumnConstants.COLUMN_SIZE);
-		String degitsLen= rowData.getString(MetaColumnConstants.DECIMAL_DIGITS);
+		int columnSize= rowData.getInt(MetaColumnConstants.COLUMN_SIZE);
+		int degitsLen= rowData.getInt(MetaColumnConstants.DECIMAL_DIGITS);
 
 		String dataType = rowData.getString(MetaColumnConstants.DATA_TYPE);
 		DataType dataTypeInfo = dataTypeFactory.getDataType(dataType);
@@ -119,18 +118,14 @@ public class TableInfoHandler implements ResultHandler<ParamMap> {
 				column.setLength(new BigDecimal(lenInfoObj+""));
 			}
 		}
-
+		column.setLength(dataTypeInfo.getMetaDataHandler().getColumnLength(columnSize));
 		column.setDefaultVal(rowData.getString(MetaColumnConstants.COLUMN_DEF));
 		column.setNullable(rowData.getString(MetaColumnConstants.IS_NULLABLE));
 		column.setTypeName(dataTypeInfo.getTypeName());
 
 		String typeAndLength =rowData.getString(MetaColumnConstants.TYPE_NAME_SIZE ,"");
-
-		if("".equals(typeAndLength)) {
-			column.setTypeAndLength(DbMetaUtils.getTypeName(dataTypeInfo, column, columnSize, degitsLen));
-		}else {
-			column.setTypeAndLength( typeAndLength);
-		}
+		
+		column.setTypeAndLength(dataTypeInfo.getJDBCDataTypeMetaInfo().getTypeAndLength(dataTypeInfo, typeAndLength, columnSize, degitsLen));
 
 		column.setComment(rowData.getString(MetaColumnConstants.COMMENT,""));
 

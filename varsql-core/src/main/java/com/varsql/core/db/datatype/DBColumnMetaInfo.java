@@ -1,5 +1,7 @@
 package com.varsql.core.db.datatype;
 
+import com.vartech.common.utils.StringUtils;
+
 /**
  * 
 *-----------------------------------------------------------------------------
@@ -15,29 +17,51 @@ package com.varsql.core.db.datatype;
  */
 public enum DBColumnMetaInfo {
 	
-	BIT(0, false, false)
-	,INTEGER(1,true, false)
-	,FLOAT(1, true, true)
-	,DOUBLE(1, true, true)
-	,BIGDECIMAL(1, true, true)
-	,STRING(2, false, false)
-	,DATE(3, false, false)
-	,TIME(3, false, false)
-	,TIMESTAMP(3, false, false)
-	,CLOB(5, true, false)
-	,BINARY(6, true, false)
-	,ARRAY(7, true, false)
-	,BLOB(8, true, false)
-	,OTHER(99, false, false);
+	BIT(0, false)
+	,INTEGER(1,true)
+	,FLOAT(1, true, new ColumnMetaHandler(){
+		@Override
+		public String typeAndLength(int columnSize, int degitsLen) {
+			return "(" + columnSize + (degitsLen> 0 ? "," + degitsLen :"") +")";
+		}
+	})
+	,DOUBLE(1, true, new ColumnMetaHandler(){
+		@Override
+		public String typeAndLength(int columnSize, int degitsLen) {
+			return "(" + columnSize + (degitsLen> 0 ? "," + degitsLen :"") +")";
+		}
+	})
+	,BIGDECIMAL(1, true, new ColumnMetaHandler(){
+		@Override
+		public String typeAndLength(int columnSize, int degitsLen) {
+			return "(" + columnSize + (degitsLen> 0 ? "," + degitsLen :"") +")";
+		}
+	})
+	,STRING(2, true)
+	,DATE(3, false)
+	,TIME(3, false)
+	,TIMESTAMP(3, false)
+	,CLOB(5, true)
+	,BINARY(6, true)
+	,ARRAY(7, true)
+	,BLOB(8, true)
+	,TEXT(9, false)
+	,SQLXML(10, false)
+	,OTHER(99, false);
+	
 	
 	private int typeNum;
 	private boolean size;
-	private boolean scale;
+	private ColumnMetaHandler columnMetaHandler;
 	
-	DBColumnMetaInfo(int typeNum, boolean size, boolean scale){
+	DBColumnMetaInfo(int typeNum, boolean size){
+		this(typeNum, size, null);
+	}
+	
+	DBColumnMetaInfo(int typeNum, boolean size, ColumnMetaHandler columnMetaHandler){
 		this.typeNum = typeNum;
 		this.size = size;
-		this.scale = scale;
+		this.columnMetaHandler = columnMetaHandler; 
 	}
 	
 	public boolean isNumber() {
@@ -68,9 +92,26 @@ public enum DBColumnMetaInfo {
 		return size;
 	}
 	
-	public boolean isScale() {
-		return scale;
+	public String getTypeAndLength(DataType dataTypeInfo, String typeAndLength, int columnSize, int degitsLen) {
+		if(!StringUtils.isBlank(typeAndLength)) {
+			return typeAndLength;
+		}else {
+			columnSize = dataTypeInfo.getMetaDataHandler().getColumnLength(columnSize);
+			
+			String newTypeAndLength = dataTypeInfo.getTypeName();
+			if(this.columnMetaHandler != null) {
+				newTypeAndLength += this.columnMetaHandler.typeAndLength(columnSize, degitsLen);
+			}else {
+				if(this.isSize()){
+					newTypeAndLength +="(" + columnSize+")";
+				}
+			}
+			
+			return newTypeAndLength;
+		}
 	}
 	
-		
+	interface ColumnMetaHandler{
+		String typeAndLength(int columnSize, int degitsLen);
+	}
 }

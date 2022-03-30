@@ -83,8 +83,8 @@ public enum TemplateHelpers implements Helper<Object> {
 					}
 				}
 
-				return DbMetaUtils.getTypeName(dataTypeInfo, null, MapUtils.getString(item,MetaColumnConstants.COLUMN_SIZE)
-						, MapUtils.getString(item, MetaColumnConstants.DECIMAL_DIGITS));
+				return dataTypeInfo.getJDBCDataTypeMetaInfo().getTypeAndLength(dataTypeInfo, null, MapUtils.getIntValue(item, MetaColumnConstants.COLUMN_SIZE)
+						, MapUtils.getIntValue(item, MetaColumnConstants.DECIMAL_DIGITS));
 			}
 
 			if("default".equals(mode)){

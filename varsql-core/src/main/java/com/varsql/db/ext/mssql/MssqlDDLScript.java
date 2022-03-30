@@ -75,7 +75,7 @@ public class MssqlDDLScript extends AbstractDDLScript {
 			ParamMap source;
 			for (int i = 0; i < srcList.size(); i++) {
 				source = srcList.get(i);
-				dataType = String.valueOf(source.get("DATA_TYPE"));
+				dataType = String.valueOf(source.get(MetaColumnConstants.DATA_TYPE));
 
 				DataType dataTypeInfo = dataTypeImpl.getDataType(dataType);
 
@@ -85,11 +85,11 @@ public class MssqlDDLScript extends AbstractDDLScript {
 				}
 				ddlStr.append(source.get(MetaColumnConstants.COLUMN_NAME)).append(" ");
 
-				ddlStr.append(DbMetaUtils.getTypeName(dataTypeInfo, null, source.getString(MetaColumnConstants.COLUMN_SIZE), source.getString(MetaColumnConstants.DECIMAL_DIGITS)));
+				ddlStr.append(dataTypeInfo.getJDBCDataTypeMetaInfo().getTypeAndLength(dataTypeInfo, "", source.getInt(MetaColumnConstants.COLUMN_SIZE), source.getInt(MetaColumnConstants.DECIMAL_DIGITS)));
+				
+				ddlStr.append(getDefaultValue(source.getString(MetaColumnConstants.DATA_DEFAULT), dataTypeInfo , true));
 
-				ddlStr.append(getDefaultValue(source.getString("DATA_DEFAULT"), dataTypeInfo , true));
-
-				ddlStr.append(getNotNullValue(source.getString("NULLABLE")));
+				ddlStr.append(getNotNullValue(source.getString(MetaColumnConstants.NULLABLE)));
 
 				ddlStr.append(BlankConstants.NEW_LINE);
 			}

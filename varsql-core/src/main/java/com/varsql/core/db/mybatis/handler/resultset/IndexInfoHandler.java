@@ -1,4 +1,4 @@
-package com.varsql.core.db.mybatis.resultset.handler;
+package com.varsql.core.db.mybatis.handler.resultset;
 
 import java.util.ArrayList;
 import java.util.List;

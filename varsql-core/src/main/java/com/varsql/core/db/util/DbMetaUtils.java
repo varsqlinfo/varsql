@@ -1,8 +1,6 @@
 package com.varsql.core.db.util;
 
-import com.varsql.core.db.datatype.DBColumnMetaInfo;
 import com.varsql.core.db.datatype.DataType;
-import com.varsql.core.db.valueobject.ColumnInfo;
 import com.vartech.common.utils.StringUtils;
 
 /**
@@ -14,44 +12,6 @@ import com.vartech.common.utils.StringUtils;
  * @변경이력 :
  */
 public final class DbMetaUtils {
-	/**
-	 *
-	 * @Method Name  : getTypeName
-	 * @Method 설명 :
-	 * @작성일   : 2018. 4. 5.
-	 * @작성자   : ytkim
-	 * @변경이력  :
-	 * @param dataTypeInfo
-	 * @param column
-	 * @param typeName
-	 * @param degitsLen
-	 * @param numPrecRadix
-	 * @param columnSize
-	 * @return
-	 */
-
-	public static String getTypeName(DataType dataTypeInfo, ColumnInfo column, String columnSize) {
-		return getTypeName(dataTypeInfo, column, columnSize, null );
-	}
-
-	public static String getTypeName(DataType dataTypeInfo, ColumnInfo column, String columnSize, String degitsLen) {
-		DBColumnMetaInfo metaInfo = dataTypeInfo.getJDBCDataTypeMetaInfo();
-		if(metaInfo.isSize() && columnSize !=null &&  !"".equals(columnSize)){
-
-			String addStr =dataTypeInfo.getTypeName()+"(" + columnSize;
-
-			if(metaInfo.isScale()){
-				if (degitsLen != null && !"".equals(degitsLen) && (Integer.parseInt(degitsLen)  > 0)) {
-					addStr +="," + degitsLen;
-				}
-			}
-
-			addStr+=")";
-			return addStr;
-		}
-		return dataTypeInfo.getTypeName();
-	}
-
 	/**
 	 * @method  : getDefaultValue
 	 * @desc : ddl default value

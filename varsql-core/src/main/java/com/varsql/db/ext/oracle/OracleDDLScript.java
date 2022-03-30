@@ -19,7 +19,6 @@ import com.varsql.core.db.ddl.script.AbstractDDLScript;
 import com.varsql.core.db.meta.column.MetaColumnConstants;
 import com.varsql.core.db.mybatis.SQLManager;
 import com.varsql.core.db.servicemenu.ObjectType;
-import com.varsql.core.db.util.DbMetaUtils;
 import com.varsql.core.db.valueobject.DatabaseParamInfo;
 import com.varsql.core.db.valueobject.ddl.DDLCreateOption;
 import com.varsql.core.db.valueobject.ddl.DDLInfo;
@@ -78,7 +77,7 @@ public class OracleDDLScript extends AbstractDDLScript {
 			ParamMap source;
 			for (int i = 0; i < srcList.size(); i++) {
 				source = srcList.get(i);
-				dataType = String.valueOf(source.get("DATA_TYPE"));
+				dataType = String.valueOf(source.get(MetaColumnConstants.DATA_TYPE));
 
 				DataType dataTypeInfo = dataTypeImpl.getDataType(dataType);
 
@@ -88,9 +87,9 @@ public class OracleDDLScript extends AbstractDDLScript {
 				}
 				ddlStr.append(source.get(MetaColumnConstants.COLUMN_NAME)).append(" ");
 
-				ddlStr.append(DbMetaUtils.getTypeName(dataTypeInfo, null, source.getString(MetaColumnConstants.COLUMN_SIZE), source.getString(MetaColumnConstants.DECIMAL_DIGITS)));
-
-				ddlStr.append(getDefaultValue(source.getString("DATA_DEFAULT"), dataTypeInfo , true));
+				ddlStr.append(dataTypeInfo.getJDBCDataTypeMetaInfo().getTypeAndLength(dataTypeInfo, "", source.getInt(MetaColumnConstants.COLUMN_SIZE), source.getInt(MetaColumnConstants.DECIMAL_DIGITS)));
+				
+				ddlStr.append(getDefaultValue(source.getString(MetaColumnConstants.DATA_DEFAULT), dataTypeInfo , true));
 
 				ddlStr.append(getNotNullValue(source.getString(MetaColumnConstants.NULLABLE)));
 
