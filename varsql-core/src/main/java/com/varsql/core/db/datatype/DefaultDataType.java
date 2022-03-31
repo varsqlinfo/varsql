@@ -13,10 +13,10 @@ import java.sql.Types;
 import java.util.HashMap;
 import java.util.Map;
 
+import com.varsql.core.common.util.VarsqlDateUtils;
 import com.varsql.core.db.datatype.handler.MetaDataHandler;
 import com.varsql.core.db.datatype.handler.ResultSetHandler;
 import com.varsql.core.db.datatype.handler.StatementHandler;
-import com.varsql.core.db.util.VarsqlDateUtils;
 
 public enum DefaultDataType implements DataType {
 	

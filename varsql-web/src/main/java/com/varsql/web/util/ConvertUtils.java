@@ -11,6 +11,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.Date;
 
 import com.varsql.core.common.constants.VarsqlConstants;
+import com.varsql.core.common.util.VarsqlDateUtils;
 
 /**
  * -----------------------------------------------------------------------------
@@ -73,7 +74,7 @@ public final class ConvertUtils {
 	}
 
 	public static Date stringToDate(String strDate) throws ParseException {
-		return new SimpleDateFormat(VarsqlConstants.TIMESTAMP_FORMAT).parse(strDate);
+		return VarsqlDateUtils.stringToDate(strDate);
 	}
 
 	public static String dateToStringDate(LocalDate date) {

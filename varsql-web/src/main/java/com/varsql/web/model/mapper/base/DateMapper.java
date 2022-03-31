@@ -1,13 +1,12 @@
 package com.varsql.web.model.mapper.base;
 
 import java.sql.Timestamp;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
 import java.util.Date;
 
 import org.mapstruct.Mapper;
 
 import com.varsql.core.common.constants.VarsqlConstants;
+import com.varsql.core.common.util.VarsqlDateUtils;
 import com.vartech.common.utils.DateUtils;
 
 @Mapper(componentModel = "spring")
@@ -18,11 +17,7 @@ public class DateMapper {
 	}
 
 	public Date asDate(String date) {
-		try {
-			return date != null ? new SimpleDateFormat(VarsqlConstants.DATE_FORMAT).parse(date) : null;
-		} catch (ParseException e) {
-			throw new RuntimeException(e);
-		}
+		return date != null ? VarsqlDateUtils.stringToDate(date): null;
 	}
 
 	public String asTimestampString(Timestamp date) {
@@ -30,10 +25,6 @@ public class DateMapper {
 	}
 
 	public Timestamp asTimestamp(String date) {
-		try {
-			return date != null ? new Timestamp(new SimpleDateFormat(VarsqlConstants.TIMESTAMP_FORMAT).parse(date).getTime()) : null;
-		} catch (ParseException e) {
-			throw new RuntimeException(e);
-		}
+		return date != null ? VarsqlDateUtils.stringToTimestamp(date)  : null;
 	}
 }
