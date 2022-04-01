@@ -8,7 +8,7 @@ package com.varsql.core.common.beans;
  * @작성자      : ytkim
  * @변경이력 :
  */
-public class ClientPcInfo {
+public class ClientInfo {
 	private String userAgent;
 	private String osType;
 	private String browser;

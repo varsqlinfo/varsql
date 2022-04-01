@@ -172,7 +172,7 @@ public final class VarsqlDateUtils {
 		}
 	}
 
-	public static Date calcDay(Date date, int num, DateCheckType checkType) {
+	public static Date calcDate(Date date, int num, DateCheckType checkType) {
 		if (checkType == null)
 			return null;
 
