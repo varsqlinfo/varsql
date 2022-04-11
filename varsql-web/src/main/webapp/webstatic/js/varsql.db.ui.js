@@ -3855,7 +3855,7 @@ _ui.SQL = {
 		VARSQL.req.ajax({
 		    url: {type:VARSQL.uri.database, url:'/preferences/convertTextSetting'}
 		    ,method :'get'
-		    ,data : {}
+		    ,data : VARSQL.util.objectMerge ({},_g_options.param)
 		    ,success:function (res){
 		    	var convertTypeList = VARSQL.parseJSON(res.item) ||[];
 			
