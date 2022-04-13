@@ -13,7 +13,8 @@ import com.varsql.core.db.DBVenderType;
 import com.varsql.core.db.valueobject.DatabaseInfo;
 import com.varsql.core.db.valueobject.SqlStatementInfo;
 import com.varsql.core.sql.executor.handler.AbstractSQLExecutorHandler;
-import com.varsql.core.sql.executor.handler.SQLHandlerParameter;
+import com.varsql.core.sql.executor.handler.SelectExecutorHandler;
+import com.varsql.core.sql.executor.handler.SelectInfo;
 import com.varsql.core.test.BaseTest;
 
 class BaseExecutorTest extends BaseTest {
@@ -30,20 +31,14 @@ class BaseExecutorTest extends BaseTest {
 
 			sqi.setConuid(connInfo.getConnid(), TEST_CON_UID, di);
 
-			SQLExecutor baseExecutor = new SqlUpdateExecutor();
+			Executor baseExecutor = new UpdateExecutor();
 
 			sqi.setSqlParam("{}");
 
 			String insertQuery = getResourceContent("/db/importdata/insertdata.sql");
 			sqi.setSql(insertQuery);
 
-			SQLExecuteResult ser =baseExecutor.execute(sqi, new AbstractSQLExecutorHandler() {
-
-				@Override
-				public boolean handle(SQLHandlerParameter handleParam) {
-					return true;
-				}
-			});
+			SQLExecuteResult ser =baseExecutor.execute(sqi);
 
 			System.out.println("testUpdate ser.getTotalCount(): "+ ser.getTotalCount());
 			System.out.println("testUpdate ser.getResult(): "+ ser.getResult());
@@ -65,25 +60,27 @@ class BaseExecutorTest extends BaseTest {
 
 			sqi.setConuid(connInfo.getConnid(), TEST_CON_UID, di);
 
-			SQLExecutor baseExecutor = new SelectExecutor();
+			SelectExecutor baseExecutor = new SelectExecutor();
 
 			sqi.setSqlParam("{}");
 			sqi.setSql("select * from test2222");
 
 			SQLWriter writer = new SQLWriter(new FileOutputStream(new File("c:/zzz/exportInsertQuery.sql")), DBVenderType.getDBType(sqi.getDbType()), "test2222");
 
-			AbstractSQLExecutorHandler handler = new AbstractSQLExecutorHandler() {
+
+			SQLExecuteResult ser = baseExecutor.execute(sqi, new SelectExecutorHandler(writer) {
+				
 				private boolean firstFlag = true;
 
 				@Override
-				public boolean handle(SQLHandlerParameter handleParam) {
+				public boolean handle(SelectInfo handleParam) {
 					if(firstFlag) {
-						writer.setColumnInfos(handleParam.getColumnInfoList());
+						((SQLWriter)getWriter()).setColumnInfos(handleParam.getColumnInfoList());
 						firstFlag =false;
 					}
 
 					try {
-						writer.addRow(handleParam.getRowObject());
+						getWriter().addRow(handleParam.getRowObject());
 					} catch (IOException e) {
 						// TODO Auto-generated catch block
 						e.printStackTrace();
@@ -91,10 +88,7 @@ class BaseExecutorTest extends BaseTest {
 
 					return true;
 				}
-
-			};
-
-			SQLExecuteResult ser = baseExecutor.execute(sqi, handler);
+			});
 
 			writer.write();
 

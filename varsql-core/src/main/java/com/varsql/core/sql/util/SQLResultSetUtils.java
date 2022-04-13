@@ -26,7 +26,8 @@ import com.varsql.core.exception.ResultSetConvertException;
 import com.varsql.core.sql.beans.GridColumnInfo;
 import com.varsql.core.sql.builder.SqlSourceResultVO;
 import com.varsql.core.sql.executor.handler.AbstractSQLExecutorHandler;
-import com.varsql.core.sql.executor.handler.SQLHandlerParameter;
+import com.varsql.core.sql.executor.handler.SelectExecutorHandler;
+import com.varsql.core.sql.executor.handler.SelectInfo;
 
 /**
  *
@@ -168,11 +169,11 @@ public final class SQLResultSetUtils {
 		return ssrv;
 	}
 	
-	public static void resultSetHandler(ResultSet rs, SqlStatementInfo sqlExecuteInfo, AbstractSQLExecutorHandler baseExecutorHandler) throws SQLException {
-		resultSetHandler(rs, sqlExecuteInfo, baseExecutorHandler, false);
+	public static void resultSetHandler(ResultSet rs, SqlStatementInfo sqlExecuteInfo, SelectExecutorHandler selectExecutorHandler) throws SQLException {
+		resultSetHandler(rs, sqlExecuteInfo, selectExecutorHandler, false);
 	}
 
-	public static void resultSetHandler(ResultSet rs, SqlStatementInfo sqlExecuteInfo, AbstractSQLExecutorHandler baseExecutorHandler, boolean gridKeyAlias) throws SQLException{
+	public static void resultSetHandler(ResultSet rs, SqlStatementInfo sqlExecuteInfo, SelectExecutorHandler selectExecutorHandler, boolean gridKeyAlias) throws SQLException{
 		if (rs == null) {
 			return ;
 		}
@@ -257,12 +258,12 @@ public final class SQLResultSetUtils {
 						row.put(columnInfoList.get(colIdx).getKey(), null);
 					}
 				}
-				boolean addFlag = baseExecutorHandler.handle(SQLHandlerParameter.builder().rowObject(row).columnInfoList(columnInfoList).build());
+				boolean addFlag = selectExecutorHandler.handle(SelectInfo.builder().rowObject(row).columnInfoList(columnInfoList).build());
 
 				if(addFlag) {
-					baseExecutorHandler.addTotalCount();
+					selectExecutorHandler.addTotalCount();
 				}else {
-					baseExecutorHandler.addFailCount();
+					selectExecutorHandler.addFailCount();
 				}
 			}
 		}catch(SQLException e) {

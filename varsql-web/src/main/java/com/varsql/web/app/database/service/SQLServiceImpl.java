@@ -53,7 +53,8 @@ import com.varsql.core.sql.builder.VarsqlStatementType;
 import com.varsql.core.sql.executor.SQLExecuteResult;
 import com.varsql.core.sql.executor.SelectExecutor;
 import com.varsql.core.sql.executor.handler.AbstractSQLExecutorHandler;
-import com.varsql.core.sql.executor.handler.SQLHandlerParameter;
+import com.varsql.core.sql.executor.handler.SelectExecutorHandler;
+import com.varsql.core.sql.executor.handler.SelectInfo;
 import com.varsql.core.sql.format.VarsqlFormatterUtil;
 import com.varsql.core.sql.mapping.ParameterMapping;
 import com.varsql.core.sql.mapping.ParameterMode;
@@ -533,11 +534,11 @@ public class SQLServiceImpl{
 
 			final String tableName =objectName;
 
-			SQLExecuteResult ser = new SelectExecutor().execute(sqlExecuteInfo, new AbstractSQLExecutorHandler(writer) {
+			SQLExecuteResult ser = new SelectExecutor().execute(sqlExecuteInfo, new SelectExecutorHandler(writer) {
 				private boolean firstFlag = true;
 
 				@Override
-				public boolean handle(SQLHandlerParameter handleParam) {
+				public boolean handle(SelectInfo handleParam) {
 					if(firstFlag) {
 
 						WriteMetadataInfo whi = new WriteMetadataInfo("exportInfo");

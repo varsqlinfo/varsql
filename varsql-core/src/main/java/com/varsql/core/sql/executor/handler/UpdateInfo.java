@@ -1,9 +1,6 @@
 package com.varsql.core.sql.executor.handler;
 
-import java.util.List;
 import java.util.Map;
-
-import com.varsql.core.sql.beans.GridColumnInfo;
 
 import lombok.Builder;
 import lombok.Data;
@@ -14,8 +11,8 @@ import lombok.Setter;
 
 /**
  * -----------------------------------------------------------------------------
-* @fileName		: SQLHandlerParameter.java
-* @desc		:  sql handler parameter
+* @fileName		: UpdateParameter.java
+* @desc		:  update parameter
 * @author	: ytkim
 *-----------------------------------------------------------------------------
   DATE			AUTHOR			DESCRIPTION
@@ -28,21 +25,14 @@ import lombok.Setter;
 @Setter
 @Data
 @NoArgsConstructor
-public class SQLHandlerParameter {
+public class UpdateInfo {
 	private String sql;
 
 	private Map parameter;
-
-	private Object rowObject;
-
-	private List<GridColumnInfo> columnInfoList;
-
 	@Builder
-	public SQLHandlerParameter(String sql, Map parameter, Object rowObject, List<GridColumnInfo> columnInfoList) {
+	public UpdateInfo(String sql, Map parameter) {
 		this.sql = sql;
 		this.parameter = parameter;
-		this.rowObject = rowObject;
-		this.columnInfoList = columnInfoList;
 	}
 
 
