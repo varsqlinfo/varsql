@@ -18,6 +18,7 @@ import com.varsql.core.common.code.VarsqlAppCode;
 import com.varsql.core.common.util.GridUtils;
 import com.varsql.core.db.DBVenderType;
 import com.varsql.core.db.MetaControlFactory;
+import com.varsql.core.db.datatype.DataExceptionReturnType;
 import com.varsql.core.db.datatype.DataType;
 import com.varsql.core.db.datatype.DataTypeFactory;
 import com.varsql.core.db.valueobject.DatabaseInfo;
@@ -146,7 +147,7 @@ public final class SQLResultSetUtils {
 				for (int colIdx = 0; colIdx < count; colIdx++) {
 					DataType dataType = dataTypeArr[colIdx]; 
 					if(dataType != null) {
-						row.put(columnInfoList.get(colIdx).getKey(), dataType.getResultSetHandler().getValue(dataType, rs, colIdx+1));
+						row.put(columnInfoList.get(colIdx).getKey(), dataType.getResultSetHandler().getValue(dataType, rs, colIdx+1, DataExceptionReturnType.ERROR));
 					}else {
 						row.put(columnInfoList.get(colIdx).getKey(), null);
 					}
@@ -253,7 +254,7 @@ public final class SQLResultSetUtils {
 				for (int colIdx = 0; colIdx < count; colIdx++) {
 					DataType dataType = dataTypeArr[colIdx]; 
 					if(dataType != null) {
-						row.put(columnInfoList.get(colIdx).getKey(), dataType.getResultSetHandler().getValue(dataType, rs, colIdx+1));
+						row.put(columnInfoList.get(colIdx).getKey(), dataType.getResultSetHandler().getValue(dataType, rs, colIdx+1, DataExceptionReturnType.ERROR));
 					}else {
 						row.put(columnInfoList.get(colIdx).getKey(), null);
 					}

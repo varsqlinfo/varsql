@@ -414,7 +414,7 @@ public class ExportServiceImpl{
 											((SQLWriter) getWriter()).setColumnInfos(handleParam.getColumnInfoList());
 										}
 										this.firstFlag = false;
-									}
+									} 
 
 									progressInfo.setProgressContentLength(++rowIdx);
 

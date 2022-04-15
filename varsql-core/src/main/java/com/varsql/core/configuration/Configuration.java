@@ -11,6 +11,7 @@ import org.springframework.core.io.Resource;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.varsql.core.common.util.ResourceUtils;
+import com.varsql.core.configuration.beans.MailConfigBean;
 import com.varsql.core.connection.ConnectionContext;
 import com.varsql.core.connection.beans.ConnectionInfo;
 import com.varsql.core.connection.beans.JDBCDriverInfo;
@@ -37,6 +38,7 @@ public class Configuration extends AbstractConfiguration{
 	private Properties props = new Properties();
 
 	private ConnectionInfo vConInfo = new ConnectionInfo();
+	private MailConfigBean mailConfigBean;
 
 	private final String TYPE = "varsql.type";
 
@@ -115,6 +117,8 @@ public class Configuration extends AbstractConfiguration{
 		}
 
 		setConfigProperty();
+		
+		mailConfigBean = MailConfigBean.getMailConfigBean(props);
 	}
 
 	private void setConfigProperty() {
@@ -287,5 +291,9 @@ public class Configuration extends AbstractConfiguration{
 
 	public String getDbPWCustomClass() {
 		return getProperties().getProperty("varsql.db.pw.custom.class","");
+	}
+
+	public MailConfigBean getMailConfigBean() {
+		return mailConfigBean;
 	}
 }
