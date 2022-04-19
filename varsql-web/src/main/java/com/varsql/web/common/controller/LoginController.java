@@ -109,6 +109,12 @@ public class LoginController extends AbstractController {
 		return getModelAndView("/lostPassword", VIEW_PAGE.LOGIN);
 	}
 	
+	@RequestMapping(value = "/lostPassword", method = RequestMethod.POST)
+	@ResponseBody
+	public ResponseResult lostPasswordPost(@RequestParam(value = "uid", required = true) String uid, @RequestParam(value = "uemail", required = true) String uemail, HttpServletRequest req) throws Exception {
+		return userCommonService.sendPasswordMail(uid, uemail);
+	}
+	
 	/**
 	 * @Method Name  : resetPassword
 	 * @desc : reset password 
@@ -118,9 +124,26 @@ public class LoginController extends AbstractController {
 	 * @return
 	 * @throws Exception
 	 */
+	@RequestMapping(value = "/resetPassword", method = RequestMethod.GET)
+	public ModelAndView resetPassword(@RequestParam(value = "token", required = true) String token, ModelAndView mav, HttpServletRequest req) throws Exception {
+		
+		if(userCommonService.isValidToken(token)) {
+			ModelMap model = mav.getModelMap();
+			return getModelAndView("/resetPassword", VIEW_PAGE.LOGIN, model);
+		}else {
+			return getModelAndView("/resetPasswordFail", VIEW_PAGE.LOGIN);
+		}
+	}
+	
 	@RequestMapping(value = "/resetPassword", method = RequestMethod.POST)
 	@ResponseBody
-	public ResponseResult resetPassword(@RequestParam(value = "uid", required = true) String uid,@RequestParam(value = "uemail", required = true) String uemail, HttpServletRequest req) throws Exception {
-		return userCommonService.resetPassword(uid, uemail);
+	public ResponseResult resetPasswordPost(@RequestParam(value = "token", required = true) String token
+			,@RequestParam(value = "upw", required = true) String upw, @RequestParam(value = "confirmUpw", required = true) String confirmUpw,
+			HttpServletRequest req) throws Exception {
+		
+		
+		return userCommonService.resetPassword(token, upw, confirmUpw);
+		
 	}
+	
 }

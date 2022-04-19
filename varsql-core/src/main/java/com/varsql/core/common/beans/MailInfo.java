@@ -6,7 +6,7 @@ import lombok.Setter;
 
 @Getter
 @Setter
-public class Mail {
+public class MailInfo {
 
 	private String from;
 
@@ -23,8 +23,14 @@ public class Mail {
 	private String contentType;
 
 	@Builder
-	public Mail(String from, String to, String cc, String bcc, String subject, String content, String contentType) {
+	public MailInfo(String from, String to, String subject, String content, String cc, String bcc,  String contentType) {
 		this.from = from;
+		this.to = to;
+		this.subject = subject;
+		this.content = content;
+		this.cc = cc;
+		this.bcc = bcc;
+		this.contentType = contentType;
 	}
 	
 	public String getContentType() {

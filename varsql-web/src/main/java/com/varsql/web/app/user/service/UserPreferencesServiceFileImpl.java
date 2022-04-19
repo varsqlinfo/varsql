@@ -5,7 +5,6 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.InputStreamReader;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.List;
@@ -23,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.varsql.core.common.constants.BlankConstants;
 import com.varsql.core.common.constants.VarsqlConstants;
 import com.varsql.core.common.util.SecurityUtil;
+import com.varsql.core.common.util.VarsqlDateUtils;
 import com.varsql.core.exception.FileNotFoundException;
 import com.varsql.web.common.service.AbstractService;
 import com.varsql.web.constants.ResourceConfigConstants;
@@ -34,7 +34,6 @@ import com.varsql.web.util.FileServiceUtils;
 import com.varsql.web.util.VarsqlUtils;
 import com.vartech.common.app.beans.ResponseResult;
 import com.vartech.common.app.beans.SearchParameter;
-import com.vartech.common.utils.DateUtils;
 import com.vartech.common.utils.IOUtils;
 import com.vartech.common.utils.StringUtils;
 
@@ -90,7 +89,7 @@ public class UserPreferencesServiceFileImpl extends AbstractService {
 					item.put("fileName", entry.getName());
 			    	item.put("fileSize", entry.getSize());
 			    	item.put("compressFileSize", entry.getCompressedSize());
-			    	item.put("updDt", DateUtils.dateformat(VarsqlConstants.TIMESTAMP_FORMAT, entry.getLastModifiedTime().toMillis()));
+			    	item.put("updDt", VarsqlDateUtils.format(VarsqlConstants.TIMESTAMP_FORMAT, entry.getLastModifiedTime().toMillis()));
 					
 					fileList.add(item);
 				}

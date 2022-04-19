@@ -145,9 +145,11 @@ $(document).ready(function (){
 			<div>
 				<a href="./join/" class="btn btn-block btn-success"><spring:message code="btn.signup" /></a>
 				
-				<span style="float:right;margin-top:10px;">
-					<a href="<c:url value="/lostPassword" />"><spring:message code="msg.lost.password" /></a>
-				</span>
+				<c:if test="${varsqlfn:isPasswordResetModeEmail()}">
+					<span style="float:right;margin-top:10px;">
+						<a href="<c:url value="/lostPassword" />"><spring:message code="msg.lost.password" /></a>
+					</span>
+				</c:if>
 			</div>
 		</form>
 	</div>

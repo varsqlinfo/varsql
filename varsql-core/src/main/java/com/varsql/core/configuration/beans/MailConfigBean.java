@@ -2,6 +2,8 @@ package com.varsql.core.configuration.beans;
 
 import java.util.Properties;
 
+import javax.persistence.Transient;
+
 import lombok.Getter;
 
 @Getter
@@ -11,8 +13,11 @@ public class MailConfigBean {
 	
 	private int port;
 	
+	private String fromUser;
+	
 	private String username;
 	
+	@Transient
 	private String password;
 	
 	private String smtpAuth;
@@ -31,6 +36,9 @@ public class MailConfigBean {
 		mailConfigBean.port = Integer.parseInt(props.getProperty("mail.port","-1"));
 		
 		mailConfigBean.username = props.getProperty("mail.username","");
+		
+		mailConfigBean.fromUser = props.getProperty("mail.fromuser","");
+		
 		mailConfigBean.password = props.getProperty("mail.password","");
 		
 		mailConfigBean.smtpAuth = props.getProperty("mail.smtp.auth","true");

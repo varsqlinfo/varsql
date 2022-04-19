@@ -111,17 +111,14 @@ var resetForm = {
 		var params  =$('#resetForm').serializeJSON();
 
 		VARSQL.req.ajax({
-			url: {type:VARSQL.uri.join, url:'/resetPassword'},
+			url: {type:VARSQL.uri.ignore, url:'/lostPassword'},
 			data:params,
 			success: function(resData) {
 				console.log(resData);
 				if(!VARSQL.req.validationCheck(resData)){
 					return ;
 				}else{
-					if(resData.code ==409){
-						alert('아이디  중복 입니다.');
-						return ;
-					}
+					
 				}
 
 			},

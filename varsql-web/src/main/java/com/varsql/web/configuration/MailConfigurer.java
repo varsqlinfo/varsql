@@ -2,17 +2,21 @@ package com.varsql.web.configuration;
 
 import java.util.Properties;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
 
 import com.varsql.core.configuration.beans.MailConfigBean;
+import com.varsql.web.constants.ResourceConfigConstants;
+import com.vartech.common.utils.VartechReflectionUtils;
 
-@Configuration
 public class MailConfigurer {
+	
+	private final Logger logger = LoggerFactory.getLogger(MailConfigurer.class);
     
-    @Bean
+    @Bean(ResourceConfigConstants.MAIL_SERVICE)
     public JavaMailSender getMailSender() {
         
         JavaMailSenderImpl mailSender = new JavaMailSenderImpl();
@@ -25,6 +29,8 @@ public class MailConfigurer {
         mailSender.setPassword(mailConfig.getPassword());
         
         Properties javaMailProperties = new Properties();
+        
+        logger.info("mailConfig : {} ", VartechReflectionUtils.reflectionToString(mailConfig));
         
         javaMailProperties.put("mail.smtp.starttls.enable", mailConfig.getSmtpStarttlsEnable());
         javaMailProperties.put("mail.smtp.auth", mailConfig.getSmtpAuth());
