@@ -449,15 +449,15 @@
 			'[' + #{schema} + '.' + t.name + ']' as TABLE_NAME
 		    , c.name as COLUMN_NAME
 			, d.name as DATA_TYPE
-			, case when d.system_type_id in (106,108,62,165,173,231,167,175) then c.max_length else '' end as COLUMN_SIZE
-			, case when d.system_type_id in (106,108,62,165,173,231,167,175) then c.precision else '' end as DATA_PRECISION
-			, case when d.system_type_id in (106,108,62,165,173,231,167,175) then c.scale else '' end as DECIMAL_DIGITS
+			, case when d.user_type_id in (106,108,62,165,173,231,167,175) then c.max_length else '' end as COLUMN_SIZE
+			, case when d.user_type_id in (106,108,62,165,173,231,167,175) then c.precision else '' end as DATA_PRECISION
+			, case when d.user_type_id in (106,108,62,165,173,231,167,175) then c.scale else '' end as DECIMAL_DIGITS
 			, (case when c.is_nullable = 0 then 'NO' else 'YES' end) as NULLABLE
 			, USER as OWNER
 			, convert(varchar, v.definition) as DATA_DEFAULT
 		from sys.tables t
 		   inner join sys.columns c on t.object_id = c.object_id
-		   inner join sys.types d on c.system_type_id = d.system_type_id
+		   inner join sys.types d on c.user_type_id = d.user_type_id
 		   left join sys.default_constraints v on v.parent_object_id = t.object_id and c.column_id = v.parent_column_id
 		 where 1=1
 		    and t.object_id = object_id(#{objectName})

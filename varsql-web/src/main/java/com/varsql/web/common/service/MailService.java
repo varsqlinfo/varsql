@@ -11,8 +11,10 @@ import org.springframework.mail.javamail.MimeMessagePreparator;
 import org.springframework.stereotype.Service;
 
 import com.varsql.core.common.beans.MailInfo;
+import com.varsql.core.common.constants.VarsqlConstants;
 import com.varsql.web.constants.ResourceConfigConstants;
 import com.vartech.common.app.beans.ResponseResult;
+import com.vartech.common.utils.StringUtils;
 
 @Service
 public class MailService {
@@ -29,7 +31,8 @@ public class MailService {
 		final MimeMessagePreparator preparator = new MimeMessagePreparator() {
             @Override
             public void prepare(MimeMessage mimeMessage) throws Exception {
-                final MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true, "UTF-8");
+            	
+                final MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true, StringUtils.isBlank(mailInfo.getCharset())?VarsqlConstants.CHAR_SET : mailInfo.getCharset());
                 
                 helper.setFrom(mailInfo.getFrom()); 
                 helper.setTo(mailInfo.getTo());

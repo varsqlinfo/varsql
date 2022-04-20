@@ -4,6 +4,11 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
 
+/**
+ * main send info
+ * @author ytkim
+ *
+ */
 @Getter
 @Setter
 public class MailInfo {
@@ -21,9 +26,11 @@ public class MailInfo {
 	private String content;
 
 	private String contentType;
+	
+	private String charset;
 
 	@Builder
-	public MailInfo(String from, String to, String subject, String content, String cc, String bcc,  String contentType) {
+	public MailInfo(String from, String to, String subject, String content, String cc, String bcc, String contentType, String charset) {
 		this.from = from;
 		this.to = to;
 		this.subject = subject;
@@ -31,6 +38,7 @@ public class MailInfo {
 		this.cc = cc;
 		this.bcc = bcc;
 		this.contentType = contentType;
+		this.charset = charset;
 	}
 	
 	public String getContentType() {
