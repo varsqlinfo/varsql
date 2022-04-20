@@ -5750,7 +5750,7 @@ function getTableName(tblName){
 function getFormatSql(sql, dbtype, sqlType){
 	try{
 		
-		if(toLowerCase(dbtype) == 'mssql'){
+		if(toLowerCase(dbtype) == 'mssql' && sqlType=='ddl'){
 			return sql; 	
 		}
 		
