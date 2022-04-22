@@ -524,6 +524,7 @@ public class SQLServiceImpl{
 			}else if(VarsqlFileType.XML.equals(exportType)){
 				writer = new XMLWriter(outstream, "row" , exportCharset);
 			}else if(VarsqlFileType.EXCEL.equals(exportType)){
+				sqlExecuteInfo.setUseColumnAlias(false);
 				writer = new ExcelWriter(outstream);
 			}else {
 				writer = new SQLWriter(outstream, DBVenderType.getDBType(sqlExecuteInfo.getDbType()), objectName, exportCharset);

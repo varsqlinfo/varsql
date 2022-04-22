@@ -79,7 +79,7 @@ public class SelectExecutor implements Executor{
 
 			rs = pstmt.executeQuery();
 
-			SQLResultSetUtils.resultSetHandler(rs, statementInfo, resultHandler, true);
+			SQLResultSetUtils.resultSetHandler(rs, statementInfo, resultHandler, statementInfo.isUseColumnAlias());
 		} catch (Throwable e ) {
 			result.setResultCode(VarsqlAppCode.EC_SQL_EXECUTOR);
 			result.setMessage(" error message :  "+  e.getMessage());
