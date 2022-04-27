@@ -101,6 +101,8 @@ VARSQL_LANG = {
 	,'error.403' : '권한이 없습니다.'
 	,'error.80000' : '연결[80000]이 거부되었습니다.\n관리자에게 문의하세요.'
 	,'error.80001' : '연결[80001]이 닫혀 있습니다.\n관리자에게 문의하세요.'
+	,'error.80002' : 'error code : {errorCode}\n연결이 유효하지 않습니다.\n관리자에게 문의하세요.'
+	,'error.default' : 'error code : {errorCode}\n에러가 발생하였습니다 \n관리자에게 문의하세요.'
 	,'btn.ok' : 'Ok'
 	,'btn.cancel' : 'Cancel'
 	,'btn.close' : 'Close'

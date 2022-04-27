@@ -222,7 +222,7 @@ public enum DefaultDataType implements DataType {
 				
 				if(isNull(val)) return null;
 				
-				return VarsqlDateUtils.timestampFormat(val);
+				return VarsqlDateUtils.timestampMilliFormat(val);
 			}
 		}).build()
 	),

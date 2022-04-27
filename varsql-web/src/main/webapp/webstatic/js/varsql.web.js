@@ -275,15 +275,14 @@ _$base.localStorage = function(opt){
  */
 _$base.messageFormat =function (fmt, msgParam){
 
+	var msgFormat = VARSQL_LANG[fmt];
+	
+	if(_$base.isUndefined(msgFormat)){
+		return fmt;
+	}
+	
 	if(_$base.isUndefined(msgParam)){
-		var reval = VARSQL_LANG[fmt];
-
-		if(!_$base.isUndefined(reval)){
-			return reval;
-		}
-	}else{
-		var tmpFmt = VARSQL_LANG[fmt];
-		fmt = tmpFmt ? tmpFmt :fmt;
+		return msgFormat;
 	}
 
 	msgParam = msgParam||{};
@@ -304,7 +303,7 @@ _$base.messageFormat =function (fmt, msgParam){
 
     this.$$index = 0;
 
-    return fmt.replace(/\{{1,1}([A-Za-z0-9_.]*)\}{1,1}/g, function(match, key) {
+    return msgFormat.replace(/\{{1,1}([A-Za-z0-9_.]*)\}{1,1}/g, function(match, key) {
 		if(strFlag){
 			return msgParam;
 		}else if(arrFlag){
@@ -404,7 +403,15 @@ function fnReqCheck(data ,opts){
 		}
 		return false;
 	}else if(resultCode >= 80000 && resultCode < 90000){ // connection error
-		alert(_$base.messageFormat('error.'+resultCode));
+		var msgCode = 'error.'+resultCode; 
+		var msg = _$base.messageFormat(msgCode, {errorCode : resultCode});
+		
+		if(msgCode == msg){
+			msg = _$base.messageFormat('error.default', {errorCode : resultCode});	
+		}
+		
+		alert(msg);
+		
 		return false;
 	}
 
