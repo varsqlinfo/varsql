@@ -1248,12 +1248,12 @@ _ui.dbSchemaObject ={
 
 		$.pubTab(_self.options.objectTypeTabEleId ,{
 			items : _g_options.serviceObject
+			,useContentContainer :false
 			,dropItemHeight : $(_self.options.objectTypeTabContentEleId).height() -10
 			,titleIcon :{
 				left :{
 					html :  '<i class="fa fa-refresh" style="cursor:pointer;"></i>'
 					,visible : false
-					,overview : false
 					,click : function (item, idx){
 						if(confirm(VARSQL.messageFormat('msg.refresh'))){
 							_self.getObjectTypeData(item, true);
@@ -2187,6 +2187,7 @@ _ui.dbObjectMetadata= {
 		if(VARSQL.isUndefined(metaTabObj)){
 			$.pubTab(metaTabEleId, {
 				items : _self.metadataTabInfo[objType]
+				,useContentContainer :false
 				,click : function (item){
 					var tabEle= $(this)
 						,objectName = _self.selectMetadata[objType];
@@ -3185,6 +3186,7 @@ _ui.SQL = {
 			items : []
 			,width:'auto'
 			,itemMaxWidth: 100
+			,useContentContainer :false
 			,dropItemWidth : '100px'
 			,drag: {
 				enabled :true
@@ -3346,7 +3348,9 @@ _ui.SQL = {
 		editor.on("change", function (cm , changeObj){
 
 			var currentEditorInfo = _self.currentSqlEditorInfo;
-
+			
+			if(VARSQL.isBlank(currentEditorInfo)) return ; 
+			
 			if(currentEditorInfo.item._isChange ===false){
 				currentEditorInfo.item._isChange = true;
 				var activeItem = _self.sqlFileTabObj.getActive();

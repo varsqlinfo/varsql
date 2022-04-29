@@ -1057,7 +1057,7 @@ _$base.unload = function (mode){
 	        	keychk = true;
 	        }
 		}
-
+		
 	    if(keychk){
 
 			if(mode =='security'){
@@ -1082,7 +1082,6 @@ _$base.unload = function (mode){
 
 				if(mode=='top'){
 					if(window.userMain) {
-						databaseReqCancel();
 						window.userMain.pageRefresh();
 						return false;
 					}
@@ -1090,7 +1089,8 @@ _$base.unload = function (mode){
 
 				if(top != window){
 					if(top.userMain){
-						top.userMain.viewLoadMessage();
+						top.userMain.pageRefresh();
+						return false;
 					}
 				}
 				databaseReqCancel();

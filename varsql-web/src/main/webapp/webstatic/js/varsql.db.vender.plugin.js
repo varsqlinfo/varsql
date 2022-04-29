@@ -83,7 +83,8 @@ var $oracle = {
 				{name: "Column", key: "column"}
 				,{name: "DDL", key: "ddl"}
 			]
-			,height:20
+			,tabHeight : 20
+			,useContentContainer :false
 			,overItemViewMode :'drop'
 			,click : function (item){
 				var tabEle= $(this)

@@ -53,6 +53,7 @@ VARSQL_LANG = {
 	,'varsql.0030' : 'find line:{line}, ch:{ch}'
 	,'varsql.0031' : 'Allow Extension : {accept}'
 	,'varsql.0032' : 'Please check the DB Name or Schema.'
+	,'varsql.0033' : '[{name}] 를 닫으시겠습니까?'
 
 	,'varsql.m.0001' : '변경되었습니다.\n변경된 패스워드는 5초후에 사라집니다.'
 	,'varsql.m.0002' : ' 매니저 권한을 삭제 하시겠습니까?'
@@ -90,7 +91,7 @@ VARSQL_LANG = {
 	,'varsql.form.0001' : '필수 입력사항입니다'
 	,'varsql.form.0002' : '최소 {len}글자 이상 이여야 합니다'
 	,'varsql.form.0003' : '비밀번호가 같아야합니다'
-	,'varsql.form.0004' : '크기는  {range} 사이여야 합니다'
+	,'varsql.form.0004' : '크기는 {range} 사이여야 합니다'
 
 
 	//error message code
