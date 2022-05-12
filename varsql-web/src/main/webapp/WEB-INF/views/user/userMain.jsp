@@ -49,6 +49,12 @@ var $userMain = {
 			items :_self.tabInfo
 			,height : 20
 			,dropItemHeight : 'auto'
+			,drag: {
+				enabled :true
+				,dragDrop : function (moveItem){
+					_self.saveConnTabInfo(moveItem , 'moveTab');
+				}
+			}
 			,activeFirstItem : false
 			,enableClickEventChange : true
 			,contentViewSelector : '#dbBrowserContainer'
@@ -77,7 +83,7 @@ var $userMain = {
 			}
 			,titleIcon :{
 				left :{
-					visible : false
+					onlyActiveView : true
 					,html :  '<i class="fa fa-refresh" style="cursor:pointer;"></i>'
 					,click : function (item, idx){
 						_self.viewDb(item , true);
@@ -164,17 +170,32 @@ var $userMain = {
 
 	}
 	// connection tab info save
-	,saveConnTabInfo : function (item , mode){
+	,saveConnTabInfo : function (item, mode){
 		var _self =this;
 
-		var params;
-
-		params = VARSQL.util.objectMerge ({},item);
-		params.mode = mode;
+		var params ={};
 
 		if(mode=='add'){
+			params = VARSQL.util.objectMerge ({},item);
+			params.mode = mode;
 			params.prevConuid = (_self.tabObj.getLastItem().conuid ||'');
+		}else if(mode=='moveTab'){
+			params.conuid = item.moveItem.conuid;
+			params.prevConuid = (item.afterPrevItem ||{}).conuid;
+			params.firstConuid = _self.tabObj.getFirstItem().sqlId
+			
+			console.log(params, item)
+			
+			return ; 
 		}
+		
+		/*
+		saveInfo = {
+			'sqlId' : item.moveItem.sqlId
+			,'firstSqlId' : _self.sqlFileTabObj.getFirstItem().sqlId
+			,'prevSqlId' : (item.afterPrevItem||{}).sqlId
+		};
+		*/
 
 		VARSQL.req.ajax({
 		    url:{type:VARSQL.uri.database, url:'/connTabInfo'}

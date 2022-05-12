@@ -1253,7 +1253,7 @@ _ui.dbSchemaObject ={
 			,titleIcon :{
 				left :{
 					html :  '<i class="fa fa-refresh" style="cursor:pointer;"></i>'
-					,visible : false
+					,onlyActiveView : true
 					,click : function (item, idx){
 						if(confirm(VARSQL.messageFormat('msg.refresh'))){
 							_self.getObjectTypeData(item, true);
