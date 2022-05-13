@@ -174,6 +174,7 @@ var $userMain = {
 		var _self =this;
 
 		var params ={};
+		params.mode = mode;
 
 		if(mode=='add'){
 			params = VARSQL.util.objectMerge ({},item);

@@ -28,12 +28,14 @@ import com.varsql.web.dto.db.DBConnTabResponseDTO;
 import com.varsql.web.dto.user.UserPermissionInfoDTO;
 import com.varsql.web.model.entity.db.DBConnHistEntity;
 import com.varsql.web.model.entity.db.DBConnTabEntity;
+import com.varsql.web.model.entity.sql.SqlFileTabEntity;
 import com.varsql.web.repository.db.DBConnHistEntityRepository;
 import com.varsql.web.repository.db.DBConnTabEntityRepository;
 import com.varsql.web.repository.user.UserInfoRepository;
 import com.varsql.web.util.DefaultValueUtils;
 import com.vartech.common.app.beans.ResponseResult;
 import com.vartech.common.sort.TreeDataSort;
+import com.vartech.common.utils.StringUtils;
 
 /**
  *
@@ -279,6 +281,23 @@ public class DatabaseServiceImpl{
 		}else if("view".equals(mode)){
 			dbConnTabEntityRepository.updateConnTabDisable(dbConnTabRequestDTO.getViewid());
 			dbConnTabEntityRepository.updateConnTabEnable(dbConnTabRequestDTO.getVconnid(), dbConnTabRequestDTO.getViewid());
+		}else if("moveTab".equals(mode)){
+			DBConnTabEntity moveConnTabInfo = dbConnTabRequestDTO.toEntity();
+			
+			// 이동전 앞에 vconnid 업데이트.
+			dbConnTabEntityRepository.updateNextTabPrevVconnid(moveConnTabInfo.getViewid(), moveConnTabInfo.getVconnid(), moveConnTabInfo.getPrevVconnid());
+
+			if(StringUtils.isBlank(moveConnTabInfo.getPrevVconnid())) {
+				dbConnTabEntityRepository.updatePrevIdByVconnid(moveConnTabInfo.getViewid(), moveConnTabInfo.getFirstVconnid(), moveConnTabInfo.getVconnid());
+			}else {
+				// 이동 할 위치 이전  sqlid 업데이트
+				dbConnTabEntityRepository.updateNextTabPrevVconnid(moveConnTabInfo.getViewid(), moveConnTabInfo.getPrevVconnid(), moveConnTabInfo.getVconnid());
+			}
+
+			DBConnTabEntity currentTabInfo = dbConnTabEntityRepository.findByViewidAndVconnid(dbConnTabRequestDTO.getViewid(), dbConnTabRequestDTO.getVconnid());
+			currentTabInfo.setViewYn(true);
+			currentTabInfo.setPrevVconnid(moveConnTabInfo.getPrevVconnid());
+			dbConnTabEntityRepository.save(currentTabInfo);
 		}
 
 		result.setItemOne(dbConnTabRequestDTO);

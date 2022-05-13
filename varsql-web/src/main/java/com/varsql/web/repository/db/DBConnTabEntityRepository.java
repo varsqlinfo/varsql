@@ -34,14 +34,18 @@ public interface DBConnTabEntityRepository extends DefaultJpaRepository, JpaRepo
 
 	// update next tab item prevVonnid info
 	@Modifying
-	@Query(value = "update DBConnTabEntity as ste set ste.prevVconnid= :prevVconnid where ste.prevVconnid = :vconnid and ste.viewid = :viewid")
-	void updateNextTabPrevVconnid(@Param("vconnid")String vconnid, @Param("viewid") String viewid, @Param("prevVconnid") String prevVconnid);
+	@Query(value = "update DBConnTabEntity as ste set ste.prevVconnid= :prevVconnid where ste.viewid = :viewid and ste.prevVconnid = :vconnid ")
+	void updateNextTabPrevVconnid(@Param("viewid") String viewid, @Param("vconnid")String vconnid, @Param("prevVconnid") String prevVconnid);
 
 	List<DBConnTabEntity> findAllByViewid(String viewid);
 
 	@Modifying
 	@Query(value = "delete from DBConnTabEntity ste where ste.viewid = :viewid and ste.vconnid in :vconnids")
 	void deleteAllTabInfo(@Param("viewid") String viewid, @Param("vconnids")List<String> vconnids);
+
+	@Modifying
+	@Query(value = "update DBConnTabEntity as ste set ste.prevVconnid= :prevVconnid where ste.viewid = :viewid and ste.vconnid = :vconnid")
+	void updatePrevIdByVconnid(@Param("viewid")String viewid, @Param("vconnid") String vconnid, @Param("prevVconnid") String prevVconnid);
 
 }
 

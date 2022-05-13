@@ -84,7 +84,7 @@ var _dto = {
 
 _dto['INT'] = VARSQL.util.objectMerge({},_dto['4'],{name:'INT'});
 _dto['TEXT'] = VARSQL.util.objectMerge({},_dto['2005'],{name:'TEXT'});
-_dto['DATETIME'] =VARSQL.util.objectMerge({},_dto['91'],{name:'DATETIME'});
+_dto['DATETIME'] =VARSQL.util.objectMerge({},_dto['93'],{name:'DATETIME'});
 
 var DEFAULT_HINTS = [
 	'BIT'
@@ -140,6 +140,12 @@ var DEFINE_INFO = {
 	,MSSQL : {
 		type :'text/x-mssql'
 		,formatType : 'tsql'
+		,setDataType :  function (pdto){
+			pdto['DATETIME'] =VARSQL.util.objectMerge({},_dto['93'],{name:'DATETIME',val : 'getDate()'});
+
+			return pdto;
+		}
+		
 	}
 	,MYSQL : {
 		type :'text/x-mysql'
@@ -153,8 +159,8 @@ var DEFINE_INFO = {
 			pdto['NVARCHAR2'] = VARSQL.util.objectMerge({},pdto['1111'],{name:'NVARCHAR2'});
 			pdto['NCHAR2'] = VARSQL.util.objectMerge({},pdto['1111'],{name:'NVARCHAR2'});
 			pdto['NUMBER'] = VARSQL.util.objectMerge({},pdto['4'],{name:'NUMBER'});
-			pdto['91'] = VARSQL.util.objectMerge(pdto['91'],{val:'sysdatte'});
-			pdto['92'] = VARSQL.util.objectMerge(pdto['91'],{val:'sysdatte'});
+			pdto['91'] = VARSQL.util.objectMerge(pdto['91'],{val:'sysdate'});
+			pdto['92'] = VARSQL.util.objectMerge(pdto['91'],{val:'sysdate'});
 
 			return pdto;
 		}
@@ -168,8 +174,8 @@ var DEFINE_INFO = {
 			pdto['NVARCHAR2'] = VARSQL.util.objectMerge({},pdto['1111'],{name:'NVARCHAR2'});
 			pdto['NCHAR2'] = VARSQL.util.objectMerge({},pdto['1111'],{name:'NVARCHAR2'});
 			pdto['NUMBER'] = VARSQL.util.objectMerge({},pdto['4'],{name:'NUMBER'});
-			pdto['91'] = VARSQL.util.objectMerge(pdto['91'],{val:'sysdatte'});
-			pdto['92'] = VARSQL.util.objectMerge(pdto['91'],{val:'sysdatte'});
+			pdto['91'] = VARSQL.util.objectMerge(pdto['91'],{val:'sysdate'});
+			pdto['92'] = VARSQL.util.objectMerge(pdto['91'],{val:'sysdate'});
 
 			return pdto;
 		}

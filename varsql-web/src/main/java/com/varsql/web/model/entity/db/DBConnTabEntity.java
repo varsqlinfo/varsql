@@ -42,13 +42,16 @@ public class DBConnTabEntity extends AbstractRegAuditorModel{
 	@Column(name ="VIEW_YN")
 	@Convert(converter = BooleanToYnConverter.class)
 	private boolean viewYn;
+	
+	private String firstVconnid;
 
 	@Builder
-	public DBConnTabEntity(String viewid, String vconnid, String prevVconnid, boolean viewYn) {
+	public DBConnTabEntity(String viewid, String vconnid, String prevVconnid, boolean viewYn, String firstVconnid) {
 		this.viewid = viewid;
 		this.vconnid = vconnid;
 		this.prevVconnid = prevVconnid;
 		this.viewYn = viewYn;
+		this.firstVconnid = firstVconnid;
 
 	}
 	public final static String VIEWID="viewid";
