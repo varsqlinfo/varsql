@@ -2112,12 +2112,17 @@ Plugin.prototype ={
 		$('#'+this.prefix+'_hscroll').css({'height' : this.options.scroll.horizontal.height});
 
 		if(this.options.tbodyItem.length < 1){
+			if(this.options.message.empty ==''){
+				this.element.body.find('.pubGrid-empty-msg').empty();	
+				return ;
+			}
 			// empty message
 			if(isFunction(this.options.message.empty)){
 				this.element.body.find('.pubGrid-empty-msg').empty().html(this.options.message.empty());
-			}else{
-				this.element.body.find('.pubGrid-empty-msg .empty-text').empty().html(this.options.message.empty);
+				return ; 
 			}
+
+			this.element.body.find('.pubGrid-empty-msg .empty-text').empty().html(this.options.message.empty);
 		}
 	}
 	/**

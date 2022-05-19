@@ -2446,7 +2446,7 @@ _ui.addODbServiceObjectMetadata('table', {
 			}
 			,tbodyItem :items
 			,message : {
-				empty : VARSQL.messageFormat('varsql.0032')
+				empty : ''
 			}
 			,rowOptions :{
 				contextMenu : {
@@ -2583,7 +2583,7 @@ _ui.addODbServiceObjectMetadata('view', {
 			]
 			,tbodyItem :items
 			,message : {
-				empty : VARSQL.messageFormat('varsql.0032')
+				empty : ''
 			}
 			,rowOptions :{
 				contextMenu : {
@@ -2672,6 +2672,9 @@ _ui.addODbServiceObjectMetadata('procedure', {
 				{ label: VARSQL.messageFormat('grid.desc.name'), key: 'comment',width:45}
 			]
 			,tbodyItem :items
+			,message : {
+				empty : ''
+			}
 			,rowOptions :{
 				contextMenu : {
 					beforeSelect :function (){
@@ -2735,6 +2738,9 @@ _ui.addODbServiceObjectMetadata('function', {
 				{ label: VARSQL.messageFormat('grid.desc.name'), key: 'comment',width:45}	// 설명
 			]
 			,tbodyItem :items
+			,message : {
+				empty : ''
+			}
 			,rowOptions :{
 				contextMenu : {
 					beforeSelect :function (){
@@ -2783,6 +2789,9 @@ _ui.addODbServiceObjectMetadata('function', {
 				{ label: 'Value', key: 'val',width:80 },
 			]
 			,tbodyItem :items
+			,message : {
+				empty : ''
+			}
 			,rowOptions :{
 				contextMenu : {
 					beforeSelect :function (){
@@ -2845,6 +2854,9 @@ _ui.addODbServiceObjectMetadata('index', {
 				{ label: 'ASC OR DESC', key: 'ascOrdesc' },
 			]
 			,tbodyItem :items
+			,message : {
+				empty : ''
+			}
 			,rowOptions :{
 				contextMenu : {
 					beforeSelect :function (){
@@ -2905,6 +2917,9 @@ _ui.addODbServiceObjectMetadata('trigger', {
 				{ label: 'Value', key: 'val',width:80 },
 			]
 			,tbodyItem :items
+			,message : {
+				empty : ''
+			}
 			,rowOptions :{
 				contextMenu : {
 					beforeSelect :function (){
@@ -2966,6 +2981,9 @@ _ui.addODbServiceObjectMetadata('sequence', {
 				{ label: 'Value', key: 'val',width:80 },
 			]
 			,tbodyItem :items
+			,message : {
+				empty : ''
+			}
 			,rowOptions :{
 				contextMenu : {
 					beforeSelect :function (){
