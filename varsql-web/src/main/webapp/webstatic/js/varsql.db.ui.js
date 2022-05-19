@@ -318,11 +318,11 @@ _ui.pluginProxy = {
 
 //컨텍스트 메뉴 sql 생성 부분 처리 .
 _ui.addDbServiceObject = function (objectKey, objectInfo){
-	_$utils.copy(_ui.dbSchemaObject,objectInfo);
+	_$utils.copy(_ui.dbSchemaObject, objectInfo);
 }
 
 _ui.addODbServiceObjectMetadata = function (objectKey, objectInfo){
-	_$utils.copy(_ui.dbObjectMetadata,objectInfo);
+	_$utils.copy(_ui.dbObjectMetadata, objectInfo);
 }
 
 _ui.initEditorOpt = function (){
@@ -1171,11 +1171,12 @@ _ui.pluginComponent ={
 // db schema object 처리.
 _ui.dbSchemaObject ={
 	initObjectMenu : false
-	,selectObjectMenu : ''
+	,selectObjectMenu : {}
 	,options :{
-		objectTypeTabEleId : _getSelector('schemaObject', _selectorSuffix.TAB)
+		objectTypeTabSelector : _getSelector('schemaObject', _selectorSuffix.TAB)
 		,objectTypeTabContentEleId : _getSelector('schemaObject', _selectorSuffix.TAB_CONT)
 	}
+	,objectTypeTab : false
 	,init :function (){
 		var _self = this;
 
@@ -1234,9 +1235,9 @@ _ui.dbSchemaObject ={
 			$('#varsqlSschemaName').val(_g_options.param.schema);
 
 			_g_cache.initSOMetaCacheObject();
-			_self.selectObjectMenu = '';
+			_self.selectObjectMenu = {};
 
-			$.pubTab(_self.options.objectTypeTabEleId).itemClick(0);
+			_self.objectTypeTab.itemClick(0);
 
 		});
 	}
@@ -1245,14 +1246,17 @@ _ui.dbSchemaObject ={
 		var _self = this;
 
 		_self.createTemplate();
-
-		$.pubTab(_self.options.objectTypeTabEleId ,{
+		
+		_self.objectTypeTab = $.pubTab(_self.options.objectTypeTabSelector ,{
 			items : _g_options.serviceObject
-			,useContentContainer :false
-			,dropItemHeight : $(_self.options.objectTypeTabContentEleId).height() -10
+			,itemKey :{							// item key mapping
+				title :'name'
+				,id: 'contentid'
+			}
+			,dropItemHeight : $(_self.options.objectTypeTabSelector).height() -10
 			,titleIcon :{
-				left :{
-					html :  '<i class="fa fa-refresh" style="cursor:pointer;"></i>'
+				left : {
+					html : '<i class="fa fa-refresh" style="cursor:pointer;"></i>'
 					,onlyActiveView : true
 					,click : function (item, idx){
 						if(confirm(VARSQL.messageFormat('msg.refresh'))){
@@ -1262,7 +1266,7 @@ _ui.dbSchemaObject ={
 				}
 			}
 			,click : function (item){
-				_self.selectObjectMenu = item.contentid;
+				_self.selectObjectMenu = item;
 				_self.getObjectTypeData(item);
 			}
 		});
@@ -1290,20 +1294,13 @@ _ui.dbSchemaObject ={
 		$(_self.options.objectTypeTabContentEleId).empty().html(strHtm.join(''));
 	}
 	// 클릭시 텝메뉴에 해당하는 메뉴 그리기
-	,getObjectTypeData : function(selObj,refresh){
+	,getObjectTypeData : function(selItem, refresh){
 		var _self = this;
-		var $contentId = selObj.contentid;
+		var $contentId = selItem.contentid;
 
-		var schemaObjectEleId = _getSelector('schemaObject', _selectorSuffix.TAB_CONT);
+		if(_self.objectTypeTab.isActive(selItem)){
 
-		var activeObj = $(schemaObjectEleId+'>#'+$contentId);
-
-		if(!activeObj.hasClass('tab-on')){
-			// tab 전환.
-			$(schemaObjectEleId+'> .tab-on').removeClass('tab-on');
-			activeObj.addClass('tab-on');
-
-			var serviceGridObj = $.pubGrid(schemaObjectEleId+'>#'+$contentId);
+			var serviceGridObj = $.pubGrid(_self.objectTypeTab.getTabContentSelector(selItem));
 
 			if(serviceGridObj){
 				serviceGridObj.resizeDraw();
@@ -1320,7 +1317,7 @@ _ui.dbSchemaObject ={
 
 		var callMethod = _self.getCallMethod('_'+$contentId);
 
-		var param =_getParam({'objectType':$contentId, 'objectNames' : selObj.objectName , 'objectIdx' : selObj.objectIdx});
+		var param =_getParam({'objectType':$contentId, 'objectNames' : selItem.objectName , 'objectIdx' : selItem.objectIdx});
 
 		if(refresh !== true){
 
@@ -1332,7 +1329,7 @@ _ui.dbSchemaObject ={
 			}
 		}
 
-		_g_cache.removeSOMetaCache($contentId, selObj.objectName);
+		_g_cache.removeSOMetaCache($contentId, selItem.objectName);
 
 		param.refresh = refresh;
 
@@ -1345,7 +1342,7 @@ _ui.dbSchemaObject ={
 				_g_cache.setCacheSchemaObject($contentId, resData); // object cache
 				callMethod.call(_self, resData, param);
 
-				if(VARSQL.isBlank(selObj.objectName)){
+				if(VARSQL.isBlank(selItem.objectName)){
 					_self.getObjectMetadata({'objectType':$contentId, 'initFlag' :true});
 				}
 			}
@@ -1373,14 +1370,14 @@ _ui.dbSchemaObject ={
 		}
 
 		// tab resize
-		var tabObj =$.pubTab(this.options.objectTypeTabEleId);
-		if(tabObj){
-			tabObj.refresh().setDropHeight(dimension.height-10);
-		}
+		if(this.objectTypeTab){
+			this.objectTypeTab.refresh().setDropHeight(dimension.height-10);
 
-		var gridObj = $.pubGrid(this.options.objectTypeTabContentEleId+'>#'+this.selectObjectMenu);
-		if(gridObj){
-			gridObj.resizeDraw();
+			var gridObj = $.pubGrid(this.objectTypeTab.getTabContentSelector(this.selectObjectMenu));
+
+			if(gridObj){
+				gridObj.resizeDraw();
+			}
 		}
 	}
 	// 데이터 내보내기
@@ -1396,8 +1393,8 @@ _ui.dbSchemaObject ={
 
 		return callMethod;
 	}
-	,getObjectMetadata : function (param,refresh){
-		_ui.dbObjectMetadata.getServiceObjectMetadata(param,refresh);
+	,getObjectMetadata : function (param, refresh){
+		_ui.dbObjectMetadata.getServiceObjectMetadata(param, refresh);
 	}
 };
 
@@ -1411,13 +1408,11 @@ _ui.addDbServiceObject('table',{
 			var $$objectType = 'table';
 			var itemArr = resData.items;
 
-			var len = itemArr.length;
-
 			var tableHint = {};
 
 			var refreshTableName = reqParam.objectNames;
 			var tableInfo = {};
-			$.each(itemArr , function (_idx, _item){
+			$.each(itemArr, function (_idx, _item){
 				var tblName =_item.name;
 				var colList = _item.colList;
 
@@ -1507,8 +1502,8 @@ _ui.addDbServiceObject('table',{
 				,{divider:true}
 				,{key : "refresh" , "name": VARSQL.messageFormat('refresh')}
 			]);
-
-			var tableObj = $.pubGrid(_self.options.objectTypeTabContentEleId+'>#'+$$objectType,{
+			
+			var tableObj = $.pubGrid(_self.objectTypeTab.getTabContentSelector({contentid: $$objectType}),{
 				setting : {
 					enabled : true
 					,click : false
@@ -1653,11 +1648,8 @@ _ui.addDbServiceObject('view',{
 		var _self = this;
 		try{
 			var $$objectType = 'view';
-			var len = resData.items?resData.items.length:0;
-
 			var itemArr = resData.items;
-			var item;
-
+			
 			var tableHint = {};
 			$.each(itemArr , function (_idx, _item){
 				var tblName =_item.name;
@@ -1673,14 +1665,14 @@ _ui.addDbServiceObject('view',{
 					,text :tblName
 				};
 
-				_g_cache.setSOMetaCache($$objectType,tblName,  'column', {items:colList});
+				_g_cache.setSOMetaCache($$objectType, tblName, 'column', {items:colList});
 
 			})
 
 			// 테이블 hint;
 			VARSQLHints.setTableInfo(tableHint);
 
-			var viewObj = $.pubGrid(_self.options.objectTypeTabContentEleId+'>#'+$$objectType,{
+			var viewObj = $.pubGrid(_self.objectTypeTab.getTabContentSelector({contentid: $$objectType}),{
 				asideOptions :{
 					lineNumber : {enabled : true, width : 30, align: 'right'}
 				}
@@ -1688,7 +1680,7 @@ _ui.addDbServiceObject('view',{
 					{key :'name', label:'View', width:200}
 					,{key :'remarks', label:'설명'}
 				]
-				,tbodyItem :itemArr
+				,tbodyItem : itemArr
 				,setting : {
 					enabled : true
 					,enableSearch : true
@@ -1722,7 +1714,7 @@ _ui.addDbServiceObject('view',{
 							viewObj.config.rowContext.changeHeader('contextTitle',0,itemObj.item.name);
 						}
 						,callback: function(key,sObj) {
-							var ele = this.element, sItem = this.gridItem;
+							var sItem = this.gridItem;
 							var tmpName = sItem.name;
 
 							if(key =='copy'){
@@ -1745,7 +1737,7 @@ _ui.addDbServiceObject('view',{
 						items: [
 							{header: "title" , "key": "contextTitle"}
 							,{divider:true}
-							,{key : "copy" , "name": "복사", hotkey :'Ctrl+C'}
+							,{key : "copy" , "name": "Copy", hotkey :'Ctrl+C'}
 							,{key : "sql_create", "name": "sql생성"
 								,subMenu: [
 									{ key : "selectStar","name": "select *" , mode: "selectStar"}
@@ -1767,12 +1759,9 @@ _ui.addDbServiceObject('procedure',{
 	_procedure:function (resData ,reqParam){
 		var _self = this;
 		try{
-			var len = resData.items?resData.items.length:0;
     		var $$objectType = 'procedure';
 
-			var itemArr = resData.items;
-
-			var procedureObj = $.pubGrid(_self.options.objectTypeTabContentEleId+'>#'+$$objectType,{
+			var procedureObj = $.pubGrid(_self.objectTypeTab.getTabContentSelector({contentid: $$objectType}),{
 				asideOptions :{
 					lineNumber : {enabled : true	,width : 30, align: 'right'}
 				}
@@ -1781,7 +1770,7 @@ _ui.addDbServiceObject('procedure',{
 					,{key :'status', label:'상태'}
 					,{key :'remarks', label:'설명'}
 				]
-				,tbodyItem :itemArr
+				,tbodyItem : resData.items
 				,setting : {
 					enabled : true
 					,enableSearch : true
@@ -1820,7 +1809,7 @@ _ui.addDbServiceObject('procedure',{
 							}
 						},
 						items: [
-							{key : "copy" , "name": "복사"}
+							{key : "copy" , "name": "Copy"}
 						]
 					}
 				}
@@ -1835,12 +1824,9 @@ _ui.addDbServiceObject('function',{
 	_function : function (resData ,reqParam){
 		var _self = this;
 		try{
-			var len = resData.items?resData.items.length:0;
     		var $$objectType = 'function';
 
-			var itemArr = resData.items;
-
-			var gridObj = $.pubGrid(_self.options.objectTypeTabContentEleId+'>#'+$$objectType,{
+			var gridObj = $.pubGrid(_self.objectTypeTab.getTabContentSelector({contentid: $$objectType}),{
 				asideOptions :{
 					lineNumber : {enabled : true	,width : 30	,styleCss : 'text-align:right;padding-right:3px;'}
 				}
@@ -1849,7 +1835,7 @@ _ui.addDbServiceObject('function',{
 					,{key :'status', label:'상태'}
 					,{key :'remarks', label:'설명'}
 				]
-				,tbodyItem :itemArr
+				,tbodyItem : resData.items
 				,setting : {
 					enabled : true
 					,enableSearch : true
@@ -1888,7 +1874,7 @@ _ui.addDbServiceObject('function',{
 							}
 						},
 						items: [
-							{key : "copy" , "name": "복사"}
+							{key : "copy" , "name": "Copy"}
 						]
 					}
 				}
@@ -1903,12 +1889,9 @@ _ui.addDbServiceObject('index',{
 	_index : function (resData ,reqParam){
 		var _self = this;
 		try{
-			var len = resData.items?resData.items.length:0;
     		var $$objectType = 'index';
 
-			var itemArr = resData.items;
-
-			var indexObj = $.pubGrid(_self.options.objectTypeTabContentEleId+'>#'+$$objectType,{
+			var indexObj = $.pubGrid(_self.objectTypeTab.getTabContentSelector({contentid: $$objectType}),{
 				asideOptions :{
 					lineNumber : {enabled : true	,width : 30	,styleCss : 'text-align:right;padding-right:3px;'}
 				}
@@ -1920,7 +1903,7 @@ _ui.addDbServiceObject('index',{
 					,{key :'bufferPool', label:'버퍼풀'}
 					,{key :'status', label:'상태'}
 				]
-				,tbodyItem :itemArr
+				,tbodyItem : resData.items
 				,setting : {
 					enabled : true
 					,enableSearch : true
@@ -1959,7 +1942,7 @@ _ui.addDbServiceObject('index',{
 							}
 						},
 						items: [
-							{key : "copy" , "name": "복사"}
+							{key : "copy" , "name": "Copy"}
 						]
 					}
 				}
@@ -1974,12 +1957,9 @@ _ui.addDbServiceObject('trigger',{
 	_trigger : function (resData ,reqParam){
 		var _self = this;
 		try{
-			var len = resData.items?resData.items.length:0;
-    		var $$objectType = 'trigger';
+			var $$objectType = 'trigger';
 
-			var itemArr = resData.items;
-
-			var triggerGridObj = $.pubGrid(_self.options.objectTypeTabContentEleId+'>#'+$$objectType,{
+			var triggerGridObj = $.pubGrid(_self.objectTypeTab.getTabContentSelector({contentid: $$objectType}),{
 				asideOptions :{
 					lineNumber : {enabled : true, width : 30, styleCss : 'text-align:right;padding-right:3px;'}
 				}
@@ -1991,7 +1971,7 @@ _ui.addDbServiceObject('trigger',{
 					,{key :'status', label:'상태'}
 					,{key :'created', label:'CREATED'}
 				]
-				,tbodyItem :itemArr
+				,tbodyItem : resData.items
 				,setting : {
 					enabled : true
 					,enableSearch : true
@@ -2030,7 +2010,7 @@ _ui.addDbServiceObject('trigger',{
 							}
 						},
 						items: [
-							{key : "copy" , "name": "복사"}
+							{key : "copy" , "name": "Copy"}
 						]
 					}
 				}
@@ -2042,15 +2022,12 @@ _ui.addDbServiceObject('trigger',{
 })
 
 _ui.addDbServiceObject('sequence',{
-	_sequence : function (resData ,reqParam){
+	_sequence : function (resData, reqParam){
 		var _self = this;
 		try{
-			var len = resData.items?resData.items.length:0;
 			var $$objectType = 'sequence';
 
-			var itemArr = resData.items;
-
-			var triggerGridObj = $.pubGrid(_self.options.objectTypeTabContentEleId+'>#'+$$objectType,{
+			var triggerGridObj = $.pubGrid(_self.objectTypeTab.getTabContentSelector({contentid: $$objectType}),{
 				asideOptions :{
 					lineNumber : {enabled : true	,width : 30	,styleCss : 'text-align:right;padding-right:3px;'}
 				}
@@ -2060,7 +2037,7 @@ _ui.addDbServiceObject('sequence',{
 					,{key :'created', label:'생성일자'}
 					,{key :'lastDdlTime', label:'최종수정일'}
 					]
-				,tbodyItem :itemArr
+				,tbodyItem : resData.items
 				,setting : {
 					enabled : true
 					,enableSearch : true
@@ -2087,8 +2064,8 @@ _ui.addDbServiceObject('sequence',{
 						beforeSelect :function (){
 							$(this).trigger('click');
 						}
-						,callback: function(key,sObj) {
-							var ele = this.element, sItem = this.gridItem;
+						,callback: function(key, sObj) {
+							var sItem = this.gridItem;
 							var tmpName = sItem.name;
 
 							var cacheData = _g_cache.getSOMetaCache($$objectType,tmpName);
@@ -2099,7 +2076,7 @@ _ui.addDbServiceObject('sequence',{
 							}
 						},
 						items: [
-							{key : "copy" , "name": "복사"}
+							{key : "copy" , "name": "Copy"}
 						]
 					}
 				}
@@ -2150,13 +2127,14 @@ _ui.dbObjectMetadata= {
 	 * @param visible {Boolean} - 보이기 여부.
      * @description 클릭시 텝메뉴에 해당하는 메뉴 그리기
      */
-	,getServiceObjectMetadata : function(param,refresh){
+	,getServiceObjectMetadata : function(param, refresh){
 
 		var _self = this
 			,objType = param.objectType
 			,objName = param.objectName;
 
-		var selObjectMetaEle = $(_self.getTabGroupEleId(objType));
+		var metaTabSelector = _self.getTabGroupEleId(objType); 
+		var selObjectMetaEle = $(metaTabSelector);
 
 		if(!selObjectMetaEle.hasClass('tab-on')){
 			$(_self.getTabGroupEleId('tab-on')).removeClass('tab-on');
@@ -2168,7 +2146,7 @@ _ui.dbObjectMetadata= {
 			return ;
 		}
 
-		if(refresh !== true && _self.selectMetadata[objType] == objName){
+		if(refresh !== true && (_self.selectMetadata[objType]||{}).name == objName){
 			return ;
 		}
 
@@ -2179,18 +2157,19 @@ _ui.dbObjectMetadata= {
 			return ;
 		}
 
-		_self.selectMetadata[objType] = objName||''; // 선택한 오브젝트 캐쉬
-
-		var metaTabEleId = _self.selector.contEleId +' [data-so-meta-tab="'+objType+'"]';
-		var metaTabObj = $.pubTab(metaTabEleId);
-
-		if(VARSQL.isUndefined(metaTabObj)){
-			$.pubTab(metaTabEleId, {
+		//if(VARSQL.isBlank(objName)) return ; 
+		
+		_self.selectMetadata[objType].name = objName||''; // 선택한 오브젝트 캐쉬
+		
+		var metaTabObj = _self.selectMetadata[objType].metaTab;
+	
+		if(VARSQL.isBlank(metaTabObj)){
+			// 20220519
+			_self.selectMetadata[objType].metaTab = $.pubTab(metaTabSelector, {
 				items : _self.metadataTabInfo[objType]
-				,useContentContainer :false
+				,itemKey :{title :'name', id : 'tabid'}
 				,click : function (item){
-					var tabEle= $(this)
-						,objectName = _self.selectMetadata[objType];
+					var objectName = _self.selectMetadata[objType].name;
 
 					var metaTabKey = item.tabid;
 
@@ -2201,15 +2180,6 @@ _ui.dbObjectMetadata= {
 					};
 
 					_self.activeTabInfo[objType] = metaTabKey;
-
-					var tabGroupContEleId = _self.getTabGroupEleId(objType);
-
-					var sEle = $(_self.getTabContEleId(objType, metaTabKey));
-
-					if(!sEle.hasClass('on')){
-						$(tabGroupContEleId+' .on[data-so-meta-tab-content]').removeClass('on');
-						sEle.addClass('on');
-					}
 
 					var cacheData;
 					if(objectName !=''){
@@ -2343,16 +2313,20 @@ _ui.dbObjectMetadata= {
 		return callMethod;
 	}
 	// ddl source view
-	,metadataDDLView : function (objectType, eleName, ddlSource){
+	,metadataDDLView : function (objectType, tabkey, ddlSource){
 		var addHtml = $('#ddlViewTemplate').html();
-		var ddlEleId = this.getTabContEleId(objectType,eleName);
+		
+		var ele = $(this.selectMetadata[objectType].metaTab.getTabContentSelector({'tabid' : tabkey}));
 
-		var ele = $(ddlEleId);
-		ele.empty().html(addHtml);
+		var prettyEle = ele.find('.prettyprint'); 
+		if(prettyEle.length < 1){
+			ele.empty().html(addHtml);
+			prettyEle = ele.find('.prettyprint'); 
+		}
 
-		ele.find('.prettyprint').empty().html(ddlSource).removeClass('prettyprinted');
+		prettyEle.empty().html(ddlSource).removeClass('prettyprinted');
 		ele.find('textarea').val(ddlSource);
-		ele.scrollTop(0);
+		prettyEle.scrollTop(0);
 		PR.prettyPrint();
 
 	}
@@ -2371,32 +2345,17 @@ _ui.dbObjectMetadata= {
 			item = data[i];
 			var contentid = item.contentid;
 
-			metaStrHtm.push('<div data-so-meta-tab-group="'+contentid+'" class="varsql-tab-content '+(i==0?'tab-on':'')+'">');
-			metaStrHtm.push('	<div data-so-meta-tab="'+contentid +'" class="object-meta-tab"></div>');
-			metaStrHtm.push('	<div class="object-meta-tab-content">');
+			_self.metadataTabInfo[contentid] = item.tabList;
+			_self.selectMetadata[contentid] = {name : '', metaTab : ''};
 
-			var metaTabList = item.tabList;
-
-			_self.metadataTabInfo[contentid] = metaTabList;
-
-			for(var j =0 ;j <metaTabList.length; j++){
-				var tabItem = metaTabList[j];
-				metaStrHtm.push('	<div data-so-meta-tab-content="'+(contentid+'_' +tabItem.tabid)+'" class="varsql-tab-group '+(j==0?'on':'')+'"></div>');
-			}
-			metaStrHtm.push('	</div>');
-			metaStrHtm.push('</div>	');
+			metaStrHtm.push('<div data-so-meta-tab-group="'+contentid+'" class="varsql-tab-content '+(i==0?'tab-on':'')+'"> </div>');
 		}
 
 		$(_getSelector('objectMeta', _selectorSuffix.CONT)).empty().html(metaStrHtm.join(''));
 	}
 	// meta 영역 resize
 	,resizeMetaArea : function (dimension){
-
-		if(dimension){
-			dimension.height = dimension.height-25; // tab height
-		}
-
-		var resizeMethod = this.getCallMethod('_'+_ui.pluginProxy.getActiveObjectMenu()+'MetaResize');
+		var resizeMethod = this.getCallMethod('_'+_ui.pluginProxy.getActiveObjectMenu().contentid+'MetaResize');
 		resizeMethod.call(this, dimension);
 	}
 }
@@ -2404,30 +2363,31 @@ _ui.dbObjectMetadata= {
 //table tab control
 _ui.addODbServiceObjectMetadata('table', {
 	//테이블에 대한 메타 정보 보기 .
-	_tableColumn:function (colData ,callParam, eleName, reloadFlag){
+	_tableColumn:function (colData, callParam, tabKey, reloadFlag){
 		var _self = this;
-
-		var metaEleId = _self.getTabContEleId('table',callParam.metaTabKey);
+		var $$objectType = 'table';
 
 		var items = colData.items;
 
 		if(reloadFlag===true){ // 데이터 세로 로드시 cache에 추가.
 			var colArr = [];
-			$.each(items , function (i , item){
+			$.each(items, function (i, item){
 				colArr.push(item.name);
 			});
 			VARSQLHints.setTableColumns(callParam.objectName ,colArr);
 		}
 
+		var metaEleId = _self.selectMetadata[$$objectType].metaTab.getTabContentSelector({'tabid' :tabKey});
+
 		var gridObj = $.pubGrid(metaEleId);
 
 		if(gridObj){
-			gridObj.setData(items,'reDraw');
+			gridObj.setData(items, 'reDraw');
 			return ;
 		}
 		
 		var contextItems =[
-			{key : "copy" , "name": "복사", hotkey :'Ctrl+C'}
+			{key : "copy" , "name": "Copy", hotkey :'Ctrl+C'}
 			,{ key : "add_editor","name": "Ediotr 컬럼명 넣기"}
 			,{divider:true}
 			,{key : "sql_create", "name": "sql생성"
@@ -2515,8 +2475,8 @@ _ui.addODbServiceObjectMetadata('table', {
 							_ui.pluginProxy.createScriptSql({
 								gubunKey : key
 								,sqlGenType : sObj.mode
-								,objectType : 'table'
-								,objName : _self.selectMetadata['table']
+								,objectType : $$objectType
+								,objName : _self.selectMetadata[$$objectType].name
 								,item : {
 									items:cacheData
 								}
@@ -2546,7 +2506,7 @@ _ui.addODbServiceObjectMetadata('table', {
 
 							var result =VARSQLTemplate.render.generateSource(sObj, {
 				                'table' : {
-				                	name : _self.selectMetadata['table']
+				                	name : _self.selectMetadata[$$objectType].name
 				                }
 				                ,'columns' : gridObj.getSelectionItem(['name'], true)
 				            });
@@ -2571,10 +2531,12 @@ _ui.addODbServiceObjectMetadata('table', {
 		});
 	}
 	,_tableMetaResize : function (dimension){
-		var gridObj = $.pubGrid(this.getTabContEleId('table',"column"));
+		if(this.selectMetadata['table'].metaTab){
+			var gridObj = $.pubGrid(this.selectMetadata['table'].metaTab.getTabContentSelector({'tabid' : 'column'}));
 
-		if(gridObj){
-			gridObj.resizeDraw();
+			if(gridObj){
+				gridObj.resizeDraw();
+			}
 		}
 	}
 })
@@ -2582,11 +2544,9 @@ _ui.addODbServiceObjectMetadata('table', {
 //view 정보 보기.
 _ui.addODbServiceObjectMetadata('view', {
 	// view 메타 데이터 보기.
-	_viewColumn :function (colData ,callParam, eleName, reloadFlag){
+	_viewColumn :function (colData ,callParam, tabKey, reloadFlag){
 		var _self = this;
-		var $objType = 'view';
-
-		var metaEleId = _self.getTabContEleId($objType,callParam.metaTabKey);
+		var $$objectType = 'view';
 
 		var items = colData.items;
 
@@ -2598,10 +2558,12 @@ _ui.addODbServiceObjectMetadata('view', {
 			VARSQLHints.setTableColumns(callParam.objectName ,colArr);
 		}
 
+		var metaEleId = _self.selectMetadata[$$objectType].metaTab.getTabContentSelector({'tabid': tabKey});
+
 		var gridObj = $.pubGrid(metaEleId);
 
 		if(gridObj){
-			gridObj.setData(items,'reDraw');
+			gridObj.setData(items, 'reDraw');
 			return ;
 		}
 
@@ -2648,8 +2610,8 @@ _ui.addODbServiceObjectMetadata('view', {
 						_ui.pluginProxy.createScriptSql({
 							gubunKey : key
 							,sqlGenType : sObj.mode
-							,objectType : $objType
-							,objName :  _self.selectMetadata[$objType]
+							,objectType : $$objectType
+							,objName :  _self.selectMetadata[$$objectType].name
 							,item : {
 								items:cacheData
 							}
@@ -2658,18 +2620,21 @@ _ui.addODbServiceObjectMetadata('view', {
 
 					},
 					items: [
-						{key : "copy" , "name": "복사", hotkey :'Ctrl+C'}
-						,{ key : "select","name": "select" ,mode:"select"}
+						{key: "copy", "name": "Copy", hotkey: 'Ctrl+C'}
+						,{key: "select", "name": "Select query", mode: "select"}
 					]
 				}
 			}
 		});
 	}
 	,_viewMetaResize : function (dimension){
-		var gridObj = $.pubGrid(this.getTabContEleId('view',"column"));
 
-		if(gridObj){
-			gridObj.resizeDraw();
+		if(this.selectMetadata['view'].metaTab){
+			var gridObj = $.pubGrid(this.selectMetadata['view'].metaTab.getTabContentSelector({'tabid' : 'column'}));
+
+			if(gridObj){
+				gridObj.resizeDraw();
+			}
 		}
 	}
 });
@@ -2677,12 +2642,12 @@ _ui.addODbServiceObjectMetadata('view', {
 // 프로시저 처리.
 _ui.addODbServiceObjectMetadata('procedure', {
 	//procedure 대한 메타 정보 보기 .
-	_procedureColumn :function (colData ,callParam, eleName, reloadFlag){
+	_procedureColumn :function (colData, callParam, tabKey, reloadFlag){
 		var _self = this;
 
- 		var $objType = 'procedure';
+ 		var $$objectType = 'procedure';
 
- 		var metaEleId = _self.getTabContEleId($objType,callParam.metaTabKey);
+ 		var metaEleId = _self.selectMetadata[$$objectType].metaTab.getTabContentSelector({'tabid': tabKey});
 
 		var gridObj = $.pubGrid(metaEleId);
 
@@ -2701,10 +2666,10 @@ _ui.addODbServiceObjectMetadata('procedure', {
 			}
 			,asideOptions :{lineNumber : {enabled : true	,width : 30}}
 			,tColItem : [
-				{ label: '파라미터명', key: 'name',width:80 },
-				{ label: '데이터타입', key: 'dataType' },
-				{ label: 'IN, OUT', key: 'columnType',width:45},
-				{ label: '설명', key: 'comment',width:45},
+				{ label: VARSQL.messageFormat('grid.parameter.name'), key: 'name',width:80 },
+				{ label: VARSQL.messageFormat('grid.datatype.name') , key: 'dataType' },
+				{ label: VARSQL.messageFormat('grid.inout.name'), key: 'columnType',width:45},
+				{ label: VARSQL.messageFormat('grid.desc.name'), key: 'comment',width:45}
 			]
 			,tbodyItem :items
 			,rowOptions :{
@@ -2720,17 +2685,19 @@ _ui.addODbServiceObjectMetadata('procedure', {
 						}
 					},
 					items: [
-						{key : "copy" , "name": "복사", hotkey :'Ctrl+C'}
+						{key : "copy" , "name": "Copy", hotkey :'Ctrl+C'}
 					]
 				}
 			}
 		});
 	}
 	,_procedureMetaResize : function (dimension){
-		var gridObj = $.pubGrid(this.getTabContEleId('procedure',"column"));
+		if(this.selectMetadata['procedure'].metaTab){
+			var gridObj = $.pubGrid(this.selectMetadata['procedure'].metaTab.getTabContentSelector({'tabid' : 'column'}));
 
-		if(gridObj){
-			gridObj.resizeDraw();
+			if(gridObj){
+				gridObj.resizeDraw();
+			}
 		}
 	}
 })
@@ -2738,19 +2705,19 @@ _ui.addODbServiceObjectMetadata('procedure', {
 // function 정보 처리.
 _ui.addODbServiceObjectMetadata('function', {
 	//function 대한 메타 정보 보기 .
-	_functionColumn :function (colData ,callParam, eleName, reloadFlag){
+	_functionColumn :function (colData, callParam, tabKey, reloadFlag){
 		var _self = this;
 
- 		var $objType = 'function';
+ 		var $$objectType = 'function';
 
- 		var metaEleId = _self.getTabContEleId($objType,callParam.metaTabKey);
+ 		var metaEleId = _self.selectMetadata[$$objectType].metaTab.getTabContentSelector({'tabid': tabKey});
 
 		var items = colData.items;
 
 		var gridObj = $.pubGrid(metaEleId);
 
 		if(gridObj){
-			gridObj.setData(items,'reDraw');
+			gridObj.setData(items, 'reDraw');
 			return ;
 		}
 
@@ -2762,10 +2729,10 @@ _ui.addODbServiceObjectMetadata('function', {
 			}
 			,asideOptions :{lineNumber : {enabled : true	,width : 30}}
 			,tColItem : [
-				{ label: '파라미터명', key: 'name',width:80 },
-				{ label: '데이터타입', key: 'dataType' },
-				{ label: 'IN, OUT', key: 'columnType',width:45},
-				{ label: '설명', key: 'comment',width:45},
+				{ label: VARSQL.messageFormat('grid.parameter.name'), key: 'name',width:80 }, // 파라미터
+				{ label: VARSQL.messageFormat('grid.datatype.name') , key: 'dataType' },		// datatype
+				{ label: VARSQL.messageFormat('grid.inout.name'), key: 'columnType',width:45},	// in/out
+				{ label: VARSQL.messageFormat('grid.desc.name'), key: 'comment',width:45}	// 설명
 			]
 			,tbodyItem :items
 			,rowOptions :{
@@ -2781,19 +2748,19 @@ _ui.addODbServiceObjectMetadata('function', {
 						}
 					},
 					items: [
-						{key : "copy" , "name": "복사", hotkey :'Ctrl+C'}
+						{key : "copy" , "name": "Copy", hotkey :'Ctrl+C'}
 					]
 				}
 			}
 		});
 	}
 	// function 대한 메타 정보 보기 .
-	,_functionInfo :function (colData ,callParam, eleName, reloadFlag){
+	,_functionInfo :function (colData, callParam, tabKey, reloadFlag){
 		var _self = this;
 
-		var $objType = 'function';
+		var $$objectType = 'function';
 
-		var metaEleId = _self.getTabContEleId($objType,callParam.metaTabKey);
+		var metaEleId = _self.selectMetadata[$$objectType].metaTab.getTabContentSelector({'tabid': tabKey});
 
 		var items = colData.items;
 
@@ -2829,17 +2796,19 @@ _ui.addODbServiceObjectMetadata('function', {
 						}
 					},
 					items: [
-						{key : "copy" , "name": "복사", hotkey :'Ctrl+C'}
+						{key : "copy" , "name": "Copy", hotkey :'Ctrl+C'}
 					]
 				}
 			}
 		});
 	}
 	,_functionMetaResize : function (dimension){
-		var gridObj = $.pubGrid(this.getTabContEleId('function',"column"));
+		if(this.selectMetadata['function'].metaTab){
+			var gridObj = $.pubGrid(this.selectMetadata['function'].metaTab.getTabContentSelector({'tabid' : 'column'}));
 
-		if(gridObj){
-			gridObj.resizeDraw();
+			if(gridObj){
+				gridObj.resizeDraw();
+			}
 		}
 	}
 })
@@ -2847,12 +2816,12 @@ _ui.addODbServiceObjectMetadata('function', {
 // index 처리.
 _ui.addODbServiceObjectMetadata('index', {
 	// index column 정보.
-	_indexColumn : function (colData ,callParam, eleName, reloadFlag){
+	_indexColumn : function (colData, callParam, tabKey, reloadFlag){
 		var _self = this;
 
- 		var $objType = 'index';
+ 		var $$objectType = 'index';
 
- 		var metaEleId = _self.getTabContEleId($objType,callParam.metaTabKey);
+ 		var metaEleId = _self.selectMetadata[$$objectType].metaTab.getTabContentSelector({'tabid': tabKey});
 
 		var gridObj = $.pubGrid(metaEleId);
 
@@ -2871,7 +2840,7 @@ _ui.addODbServiceObjectMetadata('index', {
 			}
 			,asideOptions :{lineNumber : {enabled : true	,width : 30}}
 			,tColItem : [
-				{ label: '컬럼명', key: 'name',width:80 },
+				{ label: VARSQL.messageFormat('grid.column.name'), key: 'name',width:80 },
 				{ label: 'POSITION', key: 'no',width:80 },
 				{ label: 'ASC OR DESC', key: 'ascOrdesc' },
 			]
@@ -2889,29 +2858,31 @@ _ui.addODbServiceObjectMetadata('index', {
 						}
 					},
 					items: [
-						{key : "copy" , "name": "복사", hotkey :'Ctrl+C'}
+						{key : "copy" , "name": "Copy", hotkey :'Ctrl+C'}
 					]
 				}
 			}
 		});
 	}
 	,_indexMetaResize : function (dimension){
-		var gridObj = $.pubGrid(this.getTabContEleId('index',"column"));
+		if(this.selectMetadata['index'].metaTab){
+			var gridObj = $.pubGrid(this.selectMetadata['index'].metaTab.getTabContentSelector({'tabid' : 'column'}));
 
-		if(gridObj){
-			gridObj.resizeDraw();
+			if(gridObj){
+				gridObj.resizeDraw();
+			}
 		}
 	}
 })
 
 // trigger 처리.
 _ui.addODbServiceObjectMetadata('trigger', {
-	_triggerInfo : function (colData ,callParam, eleName, reloadFlag){
+	_triggerInfo : function (colData, callParam, tabKey, reloadFlag){
 		var _self = this;
 
- 		var $objType = 'trigger';
+ 		var $$objectType = 'trigger';
 
- 		var metaEleId = _self.getTabContEleId($objType,callParam.metaTabKey);
+ 		var metaEleId = _self.selectMetadata[$$objectType].metaTab.getTabContentSelector({'tabid': tabKey});
 
 		var gridObj = $.pubGrid(metaEleId);
 
@@ -2947,17 +2918,19 @@ _ui.addODbServiceObjectMetadata('trigger', {
 						}
 					},
 					items: [
-						{key : "copy" , "name": "복사", hotkey :'Ctrl+C'}
+						{key : "copy" , "name": "Copy", hotkey :'Ctrl+C'}
 					]
 				}
 			}
 		});
 	}
 	,_triggerMetaResize : function (dimension){
-		var gridObj = $.pubGrid(this.getTabContEleId('trigger',"column"));
+		if(this.selectMetadata['trigger'].metaTab){
+			var gridObj = $.pubGrid(this.selectMetadata['trigger'].metaTab.getTabContentSelector({'tabid' : 'column'}));
 
-		if(gridObj){
-			gridObj.resizeDraw();
+			if(gridObj){
+				gridObj.resizeDraw();
+			}
 		}
 	}
 })
@@ -2965,12 +2938,12 @@ _ui.addODbServiceObjectMetadata('trigger', {
 // sequence 처리.
 _ui.addODbServiceObjectMetadata('sequence', {
 	// sequence 정보보기.
-	_sequenceInfo : function (colData ,callParam, eleName, reloadFlag){
+	_sequenceInfo : function (colData, callParam, tabKey, reloadFlag){
 		var _self = this;
 
- 		var $objType = 'sequence';
+ 		var $$objectType = 'sequence';
 
- 		var metaEleId = _self.getTabContEleId($objType,callParam.metaTabKey);
+ 		var metaEleId = _self.selectMetadata[$$objectType].metaTab.getTabContentSelector({'tabid': tabKey});
 
 		var gridObj = $.pubGrid(metaEleId);
 
@@ -3006,17 +2979,19 @@ _ui.addODbServiceObjectMetadata('sequence', {
 						}
 					},
 					items: [
-						{key : "copy" , "name": "복사", hotkey :'Ctrl+C'}
+						{key : "copy" , "name": "Copy", hotkey :'Ctrl+C'}
 					]
 				}
 			}
 		});
 	}
 	,_sequenceMetaResize : function (dimension){
-		var gridObj = $.pubGrid(this.getTabContEleId('sequence',"info"));
+		if(this.selectMetadata['sequence'].metaTab){
+			var gridObj = $.pubGrid(this.selectMetadata['sequence'].metaTab.getTabContentSelector({'tabid' : 'column'}));
 
-		if(gridObj){
-			gridObj.resizeDraw();
+			if(gridObj){
+				gridObj.resizeDraw();
+			}
 		}
 	}
 })
@@ -3425,7 +3400,7 @@ _ui.SQL = {
 			items:[
 				{key : "run" , "name": "실행" , hotkey :'Ctrl+Enter'}
 				,{divider:true}
-				,{key : "copy" , "name": "복사", hotkey :'Ctrl+C'}
+				,{key : "copy" , "name": "Copy", hotkey :'Ctrl+C'}
 				,{key : "cut" , "name": "잘라내기", hotkey :'Ctrl+X'}
 				//,{key : "paste" , "name": "뭍여넣기"}
 				,{key : "delete" , "name": "지우기"}
@@ -3592,7 +3567,7 @@ _ui.SQL = {
 			$('.sql_toolbar_delete_btn').trigger('click');
 		});
 
-		// sql 복사
+		// sql Copy
 		$('.sql_toolbar_copy_btn').on('click',function (evt){
 			_self.selectionTextCopy();
 		});
@@ -5255,11 +5230,11 @@ _ui.sqlDataArea =  {
 			var dataSelectorEle =$(_self.options.dataGridSelector);
 			var gridContextObj = $.pubContextMenu(_self.options.dataGridSelector, {
 				items: [
-					{key : "copy" , "name": "복사"}
+					{key : "copy" , "name": "Copy"}
 					,{divider : true}
 					,{key : "select_col" , "name": "컬럼명"
 						,subMenu : [
-							{ key : "select_col_copy","name": "컬럼명 복사"}
+							{ key : "select_col_copy","name": "컬럼명 Copy"}
 							,{ key : "select_col_editor","name": "컬럼명 넣기"}
 							,{ key : "select_col_val_editor","name": "컬럼명 & 값 넣기"}
 						]
@@ -5289,6 +5264,11 @@ _ui.sqlDataArea =  {
 
 				}
 				,disableItemKey : function (items){
+					if($.pubGrid(_self.currnetDataGridSelector).getSelectionColInfos().length < 1){
+						return [
+							{key :'select_col' , depth :0	}
+						];
+					}
 					return [];
 				}
 				,callback: function(key,sObj) {
@@ -5317,7 +5297,7 @@ _ui.sqlDataArea =  {
 					if(key == 'select_col_val_editor'){
 						var colInfo= $.pubGrid(_self.currnetDataGridSelector).selectionData('json');
 
-						if(colInfo.header.length >0){
+						if(colInfo.header && colInfo.header.length >0){
 							_ui.SQL.addTextToEditorArea('',{type:'column', header: colInfo.header, data : colInfo.data});
 						}
 						return ;
@@ -5418,7 +5398,7 @@ _ui.sqlDataArea =  {
 
 					},
 					items: [
-						{key : "copy" , "name": "복사"}
+						{key : "copy" , "name": "Copy"}
 					]
 				}
 			}
@@ -5698,8 +5678,8 @@ _ui.text={
 
 		if(_this.modalEle === false){
 			var modalEle = $('#data-copy-modal');
-			//$(_g_options.hiddenArea).append('<div id=\"data-copy-modal\" title="복사" style="overflow:hidden"><textarea id="data-copy-area" class="wh100"></textarea></div>');
-			$(_g_options.hiddenArea).append('<div id=\"data-copy-modal\" title="복사" style="overflow:hidden" class="pretty-view-area"><pre id="data-copy-area" class="user-select-on prettyprint lang-sql" contenteditable="true"></pre><textarea id="data-orgin-area" style="display:none;"></textarea></div>');
+			//$(_g_options.hiddenArea).append('<div id=\"data-copy-modal\" title="Copy" style="overflow:hidden"><textarea id="data-copy-area" class="wh100"></textarea></div>');
+			$(_g_options.hiddenArea).append('<div id=\"data-copy-modal\" title="Copy" style="overflow:hidden" class="pretty-view-area"><pre id="data-copy-area" class="user-select-on prettyprint lang-sql" contenteditable="true"></pre><textarea id="data-orgin-area" style="display:none;"></textarea></div>');
 			modalEle = $('#data-copy-modal');
 
 			_this.modalEle = modalEle.dialog({
@@ -6272,7 +6252,7 @@ function addTextChangeFormat(queryInfo, colInfo){
 	var revalStr = [];
 
 	revalStr.push(templateInfo.operator);
-
+	
 	for(var i =0; i < headerArr.length; i++){
 		var headerItem = headerArr[i];
 

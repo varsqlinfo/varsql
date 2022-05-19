@@ -62,7 +62,6 @@ $(document).ready(function(){
 	<!-- object tab area -->
 	<div id="pluginSchemaObjectTab" class="db-object-tab"></div>
 	<!-- object cont area -->
-	<div id="pluginSchemaObjectTabContent" class="db-object-tab-content"></div>
 </div>
 </script>
 

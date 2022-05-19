@@ -6,6 +6,7 @@ import javax.persistence.Entity;
 import javax.persistence.Id;
 import javax.persistence.IdClass;
 import javax.persistence.Table;
+import javax.persistence.Transient;
 
 import com.varsql.web.model.base.AbstractRegAuditorModel;
 import com.varsql.web.model.converter.BooleanToYnConverter;
@@ -43,15 +44,12 @@ public class DBConnTabEntity extends AbstractRegAuditorModel{
 	@Convert(converter = BooleanToYnConverter.class)
 	private boolean viewYn;
 	
-	private String firstVconnid;
-
 	@Builder
-	public DBConnTabEntity(String viewid, String vconnid, String prevVconnid, boolean viewYn, String firstVconnid) {
+	public DBConnTabEntity(String viewid, String vconnid, String prevVconnid, boolean viewYn) {
 		this.viewid = viewid;
 		this.vconnid = vconnid;
 		this.prevVconnid = prevVconnid;
 		this.viewYn = viewYn;
-		this.firstVconnid = firstVconnid;
 
 	}
 	public final static String VIEWID="viewid";

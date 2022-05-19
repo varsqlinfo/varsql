@@ -162,4 +162,7 @@ VARSQL_LANG = {
 	,'grid.key' : 'Key'
 	,'grid.desc' : 'Desc'
 	,'grid.default.value' : 'Default value'
+	
+	,'grid.parameter.name' : '파라미터명'
+	,'grid.inout.name' : 'IN/OUT'
 }

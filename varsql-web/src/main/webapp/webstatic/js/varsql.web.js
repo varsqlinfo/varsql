@@ -269,7 +269,6 @@ _$base.localStorage = function(opt){
 	}
 }
 
-
 /**
  * message
  */
@@ -278,13 +277,13 @@ _$base.messageFormat =function (fmt, msgParam){
 	var msgFormat = VARSQL_LANG[fmt];
 	
 	if(_$base.isUndefined(msgFormat)){
-		return fmt;
+		msgFormat = fmt;
 	}
 	
 	if(_$base.isUndefined(msgParam)){
 		return msgFormat;
 	}
-
+	
 	msgParam = msgParam||{};
 
 	var strFlag = false

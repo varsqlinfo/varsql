@@ -59,7 +59,7 @@ var $userMain = {
 			,enableClickEventChange : true
 			,contentViewSelector : '#dbBrowserContainer'
 			,contentStyleClass : 'db-browser-content'
-			,contentHtml : function (item, callback){
+			,contentHtml : function (item, addContentElement){
 				
 				if(item.blockDb ===true){
 					callback(_self.userDbBlockTemplate);
@@ -70,10 +70,11 @@ var $userMain = {
 
 				item.url= VARSQL.url(VARSQL.uri.database)+'/?conuid='+sconid;
 				
-				var contentEle=callback(VARSQL.util.renderHtml(_self.iframeLoadTemplate, item));
+				addContentElement.empty().html(VARSQL.util.renderHtml(_self.iframeLoadTemplate, item));
+				
 				item.isContentLoad = false;
-				contentEle.find('iframe').on('load',function(){
-					contentEle.find('.browser-loading-msg').remove();
+				addContentElement.find('iframe').on('load',function(){
+					addContentElement.find('.browser-loading-msg').remove();
 					item.isContentLoad = true; 
 				});
 			}
@@ -175,29 +176,16 @@ var $userMain = {
 
 		var params ={};
 		params.mode = mode;
+		params.conuid = item.conuid;
 
 		if(mode=='add'){
 			params = VARSQL.util.objectMerge ({},item);
-			params.mode = mode;
 			params.prevConuid = (_self.tabObj.getLastItem().conuid ||'');
 		}else if(mode=='moveTab'){
-			params.conuid = item.moveItem.conuid;
-			params.prevConuid = (item.afterPrevItem ||{}).conuid;
-			params.firstConuid = _self.tabObj.getFirstItem().sqlId
-			
-			console.log(params, item)
-			
-			return ; 
+			params.prevConuid = (item.afterPrevItem ||{}).conuid ||'';
+			params.firstConuid = _self.tabObj.getFirstItem().conuid;
 		}
 		
-		/*
-		saveInfo = {
-			'sqlId' : item.moveItem.sqlId
-			,'firstSqlId' : _self.sqlFileTabObj.getFirstItem().sqlId
-			,'prevSqlId' : (item.afterPrevItem||{}).sqlId
-		};
-		*/
-
 		VARSQL.req.ajax({
 		    url:{type:VARSQL.uri.database, url:'/connTabInfo'}
 		    ,data:params

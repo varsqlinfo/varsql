@@ -45,8 +45,8 @@ var pluginName = "pubTab"
 	}
 	,contentViewSelector : false 			// tab content view selector
 	,contentStyleClass : ''
-	,contentHtml : function (item, callback){
-		callback('<div>'+item.title+'</div>');
+	,contentHtml : function (item, addContentAreaElement){
+		return ; 
 	}
 	,removeItem : false	// remove callback 옵션
 	,blinkClass : 'blinkcss'
@@ -882,8 +882,15 @@ Plugin.prototype ={
 
 		return '<div class="pubTab-item" draggable="'+(_opts.drag.enabled ? true:false)+'" data-tab-id="'+item._tabid+'" title="'+title+'"><div class="pubTab-item-overlay" style=""></div><div class="pubTab-item-cont-wrapper"><div class="pubTab-item-cont '+_opts.addClass+'" >'+itemHtm+'</div></div></div>';
 	}
+
+	/**
+	 * @method getItemLength
+	 * @description tab item length
+	 */
+	 ,getTabContentSelector : function (item){
+		return '#'+this.prefix+'ContentContainer>[data-tab-cont-id="'+item[this.options.itemKey.id]+'"]';
+	}
 	,_getTabContentHtml : function (item, reloadFlag){
-		var _this = this; 
 		var contentContainerElement = this.element.contentContainerElement; 
 		var contentEleLen = contentContainerElement.find('[data-tab-cont-id="'+item[this.options.itemKey.id]+'"]').length; 
 
@@ -891,15 +898,11 @@ Plugin.prototype ={
 			return ; 
 		}
 
-		this.options.contentHtml(item,function (template){
-			if(contentEleLen > 0){
-				contentContainerElement.find('[data-tab-cont-id="'+item[_this.options.itemKey.id]+'"]').empty().html(template);
-			}else{
-				contentContainerElement.append('<div class="pubTab-content '+_this.options.contentStyleClass+'" data-tab-cont-id="'+item._tabid+'">'+template+'</div>');
-			}
+		if(contentEleLen < 1){
+			contentContainerElement.append('<div class="pubTab-content '+this.options.contentStyleClass+'" data-tab-cont-id="'+item._tabid+'"></div>');
+		}
 
-			return contentContainerElement.find('[data-tab-cont-id="'+item._tabid+'"]');
-		});
+		this.options.contentHtml(item, contentContainerElement.find('[data-tab-cont-id="'+item._tabid+'"]'));
 	}
 	//drop item template
 	,_getDropItemHtml : function (item){
