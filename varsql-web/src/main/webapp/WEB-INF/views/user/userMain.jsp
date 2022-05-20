@@ -48,7 +48,8 @@ var $userMain = {
 		_self.tabObj = $.pubTab('#connection_tab',{
 			items :_self.tabInfo
 			,height : 20
-			,dropItemHeight : 'auto'
+			,dropdownWidth : 150
+			,dropdownHeight : 200
 			,drag: {
 				enabled :true
 				,dragDrop : function (moveItem){
@@ -179,7 +180,7 @@ var $userMain = {
 		params.conuid = item.conuid;
 
 		if(mode=='add'){
-			params = VARSQL.util.objectMerge ({},item);
+			params = VARSQL.util.objectMerge(params,item);
 			params.prevConuid = (_self.tabObj.getLastItem().conuid ||'');
 		}else if(mode=='moveTab'){
 			params.prevConuid = (item.afterPrevItem ||{}).conuid ||'';

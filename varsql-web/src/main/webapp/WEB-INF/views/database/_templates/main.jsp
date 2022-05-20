@@ -67,9 +67,7 @@ $(document).ready(function(){
 
 <%--meta data 영역  component template --%>
 <script id="dbMetadataComponentTemplate" type="text/varsql-template">
-<div id="pluginObjectMeta" class="varsql-plugin-wrapper">
-	<div id="pluginObjectMetaContent" class="wh100"></div>
-</div>
+<div id="pluginObjectMeta" class="varsql-plugin-wrapper"></div>
 </script>
 
 <%--sql editor component template --%>

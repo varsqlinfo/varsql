@@ -209,7 +209,6 @@ function registerFn(componentInfo){
 				initResize = false;
 				return ;
 			}
-
 			componentInfo.resize(componentState, {width : container.width,height : container.height});
 		});
 	};
@@ -506,7 +505,7 @@ _ui.headerMenu ={
 							var popt = 'width=800px,height=500px,scrollbars=1,resizable=1,status=0,toolbar=0,menubar=0,location=0';
 
 							VARSQLUI.popup.open(VARSQL.url(VARSQL.uri.database, '/menu/fileImport?conuid='+_g_options.param.conuid), {
-								name : _g_options.conuid+'_import_win'
+								name : 'import_win'+_g_options.conuid
 								,viewOption : popt
 							});
 
@@ -522,7 +521,7 @@ _ui.headerMenu ={
 							var popt = 'width='+(dimension.width)+',height='+(dimension.height)+',scrollbars=1,resizable=1,status=0,toolbar=0,menubar=0,location=0';
 
 							VARSQLUI.popup.open(location.href, {
-								name : _g_options.conuid+'_new_win'
+								name : 'new_win'+_g_options.conuid
 								,viewOption : popt
 							});
 
@@ -579,7 +578,7 @@ _ui.headerMenu ={
 							//_self.openPreferences('설정',VARSQL.getContextPathUrl('/database/preferences/main?conuid='+_g_options.param.conuid));
 
 							VARSQLUI.popup.open(VARSQL.getContextPathUrl('/database/preferences/main?conuid='+_g_options.param.conuid), {
-								name : 'preferencesMain'
+								name : 'preferencesMain'+_g_options.param.conuid
 								,viewOption : 'width=1000,height=710,scrollbars=1,resizable=1,status=0,toolbar=0,menubar=0,location=0'
 							});
 
@@ -624,9 +623,8 @@ _ui.headerMenu ={
 								var popt = 'width=1000,height=600,scrollbars=1,resizable=1,status=0,toolbar=0,menubar=0,location=0';
 
 								VARSQLUI.popup.open(VARSQL.getContextPathUrl('/database/utils/genTable?conuid='+_g_options.param.conuid), {
-									name : 'gentable'
+									name : 'gentable'+_g_options.param.conuid
 									,viewOption : popt
-									,name : 'genTable'+_g_options.param.conuid
 								});
 
 								return ;
@@ -1172,9 +1170,10 @@ _ui.pluginComponent ={
 _ui.dbSchemaObject ={
 	initObjectMenu : false
 	,selectObjectMenu : {}
-	,options :{
-		objectTypeTabSelector : _getSelector('schemaObject', _selectorSuffix.TAB)
-		,objectTypeTabContentEleId : _getSelector('schemaObject', _selectorSuffix.TAB_CONT)
+	,options :{}
+	,selector : {
+		schemaObject : _selector.plugin.schemaObject
+		,objectTypeTab : '#pluginSchemaObjectTab'
 	}
 	,objectTypeTab : false
 	,init :function (){
@@ -1199,9 +1198,7 @@ _ui.dbSchemaObject ={
 	,initEvt : function (){
 		var _self = this;
 
-		var schemaObjEleId = _getSelector('schemaObject');
-
-		$(schemaObjEleId+' .db-schema-list-btn').on('click', function (){
+		$(_self.selector.schemaObject +' .db-schema-list-btn').on('click', function (){
 			var viewArea = $(this).closest('.schema-view-btn');
 
 			if(viewArea.hasClass('open')){
@@ -1212,19 +1209,19 @@ _ui.dbSchemaObject ={
 		})
 
 		// db default schema click
-		$(schemaObjEleId+' .default_db_view_btn').on('click', function (){
-			$(schemaObjEleId+' .db-schema-item.db-schema-default').trigger('click');
+		$(_self.selector.schemaObject +' .default_db_view_btn').on('click', function (){
+			$(_self.selector.schemaObject+' .db-schema-item.db-schema-default').trigger('click');
 		})
 
 		// 스키마 클릭.
-		$(schemaObjEleId+' .db-schema-item').on('click', function (){
+		$(_self.selector.schemaObject +' .db-schema-item').on('click', function (){
 
 			var sEle = $(this);
 
 			if(sEle.hasClass('active')){
 				return ;
 			}else{
-				$(schemaObjEleId+' .db-schema-item.active').removeClass('active');
+				$(_self.selector.schemaObject+' .db-schema-item.active').removeClass('active');
 				sEle.addClass('active');
 			}
 
@@ -1244,16 +1241,14 @@ _ui.dbSchemaObject ={
 	// db object type tab
 	,_initObjectTypeTab : function (){
 		var _self = this;
-
-		_self.createTemplate();
 		
-		_self.objectTypeTab = $.pubTab(_self.options.objectTypeTabSelector ,{
+		_self.objectTypeTab = $.pubTab(_self.selector.objectTypeTab ,{
 			items : _g_options.serviceObject
+			,dropdownWidth : 100
 			,itemKey :{							// item key mapping
 				title :'name'
 				,id: 'contentid'
 			}
-			,dropItemHeight : $(_self.options.objectTypeTabSelector).height() -10
 			,titleIcon :{
 				left : {
 					html : '<i class="fa fa-refresh" style="cursor:pointer;"></i>'
@@ -1270,28 +1265,6 @@ _ui.dbSchemaObject ={
 				_self.getObjectTypeData(item);
 			}
 		});
-	}
-	/**
-	 * init object tab content element
-	 */
-	,createTemplate : function (){
-		var _self = this;
-
-		var data = _g_options.serviceObject;
-
-		var len = data.length;
-
-		if(len < 1) return ;
-
-		var strHtm = [];
-		var item;
-		for(var i=0; i < len; i++){
-			item = data[i];
-			var contentid = item.contentid;
-			strHtm.push('<div id="'+contentid+'" class="varsql-tab-content '+(i==0?'tab-on':'')+'"></div>'); // object element
-		}
-
-		$(_self.options.objectTypeTabContentEleId).empty().html(strHtm.join(''));
 	}
 	// 클릭시 텝메뉴에 해당하는 메뉴 그리기
 	,getObjectTypeData : function(selItem, refresh){
@@ -1334,7 +1307,7 @@ _ui.dbSchemaObject ={
 		param.refresh = refresh;
 
 		VARSQL.req.ajax({
-			loadSelector : _getSelector('schemaObject')
+			loadSelector : _self.selector.schemaObject 
 			,url:{type:VARSQL.uri.database, url:'/dbObjectList'}
 			,data : param
 			,success:function (resData){
@@ -1371,8 +1344,6 @@ _ui.dbSchemaObject ={
 
 		// tab resize
 		if(this.objectTypeTab){
-			this.objectTypeTab.refresh().setDropHeight(dimension.height-10);
-
 			var gridObj = $.pubGrid(this.objectTypeTab.getTabContentSelector(this.selectObjectMenu));
 
 			if(gridObj){
@@ -2096,7 +2067,7 @@ _ui.dbObjectMetadata= {
 	,metadataTabInfo:{}
 	,activeTabInfo : {}
 	,selector : {
-		contEleId : _getSelector('objectMeta', _selectorSuffix.CONT)
+		contEleId : _selector.plugin.objectMeta
 	}
 	// 왼쪽 메뉴 생성 .
 	,init : function (options){
@@ -2156,19 +2127,18 @@ _ui.dbObjectMetadata= {
 			_self.resizeMetaArea();
 			return ;
 		}
-
-		//if(VARSQL.isBlank(objName)) return ; 
 		
 		_self.selectMetadata[objType].name = objName||''; // 선택한 오브젝트 캐쉬
 		
 		var metaTabObj = _self.selectMetadata[objType].metaTab;
 	
 		if(VARSQL.isBlank(metaTabObj)){
-			// 20220519
+			
 			_self.selectMetadata[objType].metaTab = $.pubTab(metaTabSelector, {
 				items : _self.metadataTabInfo[objType]
 				,itemKey :{title :'name', id : 'tabid'}
 				,click : function (item){
+
 					var objectName = _self.selectMetadata[objType].name;
 
 					var metaTabKey = item.tabid;
@@ -2188,27 +2158,32 @@ _ui.dbObjectMetadata= {
 						cacheData = {items:[]};
 					}
 
+					_self.resizeMetaArea();
+
 					if('ddl' == metaTabKey){
 						if(cacheData){
 							_self.metadataDDLView(objType, metaTabKey, cacheData);
 							return ;
-						}else{
-							_self._createDDL(tabParam, function (data){
-								_self.metadataDDLView(objType, metaTabKey, data);
-							});
 						}
+
+						_self._createDDL(tabParam, function (data){
+							_self.metadataDDLView(objType, metaTabKey, data);
+						});
+						
 					}else {
 						var callMethodStr = '_'+convertCamel(objType+'_'+metaTabKey);
 
 						if(cacheData && VARSQL.isArray(cacheData.items)){
 							_self[callMethodStr](cacheData, tabParam, metaTabKey, false);
 							return ;
-						}else{
-							_self._getMetadataInfo(tabParam, function (resData, param){
-								_self[callMethodStr](resData, tabParam, metaTabKey, true);
-							})
 						}
+						
+						_self._getMetadataInfo(tabParam, function (resData, param){
+							_self[callMethodStr](resData, tabParam, metaTabKey, true);
+						})
 					}
+
+					
 				}
 			})
 		}else{
@@ -2341,7 +2316,7 @@ _ui.dbObjectMetadata= {
 
 		var metaStrHtm = [];
 		var item;
-		for(var i=0; i < len; i++){
+		for(var i=0; i<len; i++){
 			item = data[i];
 			var contentid = item.contentid;
 
@@ -2350,8 +2325,8 @@ _ui.dbObjectMetadata= {
 
 			metaStrHtm.push('<div data-so-meta-tab-group="'+contentid+'" class="varsql-tab-content '+(i==0?'tab-on':'')+'"> </div>');
 		}
-
-		$(_getSelector('objectMeta', _selectorSuffix.CONT)).empty().html(metaStrHtm.join(''));
+		
+		$(_self.selector.contEleId).empty().html(metaStrHtm.join(''));
 	}
 	// meta 영역 resize
 	,resizeMetaArea : function (dimension){
@@ -2524,8 +2499,8 @@ _ui.addODbServiceObjectMetadata('table', {
 				            }
 							return ;
 						}
-					},
-					items: contextItems
+					}
+					,items: contextItems
 				}
 			}
 		});
@@ -2667,9 +2642,9 @@ _ui.addODbServiceObjectMetadata('procedure', {
 			,asideOptions :{lineNumber : {enabled : true	,width : 30}}
 			,tColItem : [
 				{ label: VARSQL.messageFormat('grid.parameter.name'), key: 'name',width:80 },
-				{ label: VARSQL.messageFormat('grid.datatype.name') , key: 'dataType' },
+				{ label: VARSQL.messageFormat('grid.data.type') , key: 'dataType' },
 				{ label: VARSQL.messageFormat('grid.inout.name'), key: 'columnType',width:45},
-				{ label: VARSQL.messageFormat('grid.desc.name'), key: 'comment',width:45}
+				{ label: VARSQL.messageFormat('grid.desc'), key: 'comment',width:45}
 			]
 			,tbodyItem :items
 			,message : {
@@ -2733,9 +2708,9 @@ _ui.addODbServiceObjectMetadata('function', {
 			,asideOptions :{lineNumber : {enabled : true	,width : 30}}
 			,tColItem : [
 				{ label: VARSQL.messageFormat('grid.parameter.name'), key: 'name',width:80 }, // 파라미터
-				{ label: VARSQL.messageFormat('grid.datatype.name') , key: 'dataType' },		// datatype
+				{ label: VARSQL.messageFormat('grid.data.type') , key: 'dataType' },		// datatype
 				{ label: VARSQL.messageFormat('grid.inout.name'), key: 'columnType',width:45},	// in/out
-				{ label: VARSQL.messageFormat('grid.desc.name'), key: 'comment',width:45}	// 설명
+				{ label: VARSQL.messageFormat('grid.desc'), key: 'comment',width:45}	// 설명
 			]
 			,tbodyItem :items
 			,message : {
@@ -3180,7 +3155,8 @@ _ui.SQL = {
 			,width:'auto'
 			,itemMaxWidth: 100
 			,useContentContainer :false
-			,dropItemWidth : '100px'
+			,dropdownWidth : 100
+			,dropdownHeight : 200
 			,drag: {
 				enabled :true
 				,dragDrop : function (moveItem){
@@ -3371,7 +3347,7 @@ _ui.SQL = {
 		}
 
 		try{
-			_self.sqlFileTabObj.refresh().setDropHeight(dimension.height-10);
+			_self.sqlFileTabObj.refresh().setDropdownHeight(dimension.height-10);
 		}catch(e){
 			console.log('editor refresh error')
 		}
@@ -5006,6 +4982,10 @@ _ui.sqlDataArea =  {
 	,initEvt : function (){
 		var _self = this;
 
+
+
+		//202205
+
 		// log 삭제.
 		$(_self.options.dataGridResultTabWrap+' .log_clear_btn').on('click',function (){
 			_self.getResultMsgAreaObj().empty();
@@ -5338,6 +5318,7 @@ _ui.sqlDataArea =  {
 								popupObj.viewItem( $.pubGrid(_self.currnetDataGridSelector).getHeaderItems() , $.pubGrid(_self.currnetDataGridSelector).getItems());
 							}
 						}catch(e){}
+
 						return ;
 					}
 
@@ -5900,7 +5881,7 @@ function queryParameter(flag, columnInfo , colNameCase){
 			return 1;
 		}else{
 			var defaultVal =tmpType.val;
-			return defaultVal==""?"'"+toLowerCase(colName)+"'" :defaultVal;
+			return defaultVal=="" ? "'"+toLowerCase(colName)+"'" : defaultVal;
 		}
 	}
 }
