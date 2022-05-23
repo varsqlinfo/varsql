@@ -14,8 +14,8 @@
 </div>
 <div class="varsql-body-wrapper">
 	<div id="varsqlBodyWrapper" class="wh100" ></div>
-	<div class="main-spliter" data-prev-min-size="60" data-next-min-size="0"></div>
-	<div class="side-container wh100" style="width: 0px;">
+	<div id="varsqlBoardWrapper" class="database-board-wrapper">
+		<button class="database-board-close-btn fa fa-close" style="position: absolute;left: -24px;top: -1px;"></button>
 		<iframe id="mainArticleFrame" src="" style="width: 100%;height: 100%;border: 0px solid transparent;"></iframe>
 	</div>
 </div>
