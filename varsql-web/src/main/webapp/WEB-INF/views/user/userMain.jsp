@@ -177,15 +177,19 @@ var $userMain = {
 
 		var params ={};
 		params.mode = mode;
-		params.conuid = item.conuid;
 
-		if(mode=='add'){
-			params = VARSQL.util.objectMerge(params,item);
-			params.prevConuid = (_self.tabObj.getLastItem().conuid ||'');
-		}else if(mode=='moveTab'){
+		if(mode=='moveTab'){
+			params.conuid = item.moveItem.conuid;
 			params.prevConuid = (item.afterPrevItem ||{}).conuid ||'';
 			params.firstConuid = _self.tabObj.getFirstItem().conuid;
-		}
+		}else {
+			params.conuid = item.conuid;
+			
+			if(mode=='add'){
+				params = VARSQL.util.objectMerge(params,item);
+				params.prevConuid = (_self.tabObj.getLastItem().conuid ||'');
+			}
+		}	
 		
 		VARSQL.req.ajax({
 		    url:{type:VARSQL.uri.database, url:'/connTabInfo'}
