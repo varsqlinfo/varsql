@@ -218,7 +218,8 @@ function registerFn(componentInfo){
 VARSQL.ui = VARSQL.ui||{};
 VARSQL.ui.create = function (_opts){
 
-	VARSQLCont.init(_opts.dbtype , _ui.base);
+	VARSQLCont.init(_opts.dbtype);
+	_ui.base.mimetype = VARSQLCont.editorMimetype(); 
 
 	_opts.screenSetting = _opts.userSettingInfo['main.database.setting'];
 
@@ -241,7 +242,6 @@ VARSQL.ui.layoutResize  = function (){
 var _ui = {
 	base :{
 		mimetype: ''	// editor mime type
-		,sqlHints: {}	// sql hints
 	}
 	,extension: {}		// db object 추가 extension
 	,component: {} 	//추가 component
@@ -5801,7 +5801,8 @@ function generateSQL(scriptInfo){
 			}
 			reval.push(item[VARSQLCont.tableColKey.NAME]);
 
-			valuesStr.push(queryParameter(param_yn, item , keyMode));
+			console.log(param_yn, item, keyMode)
+			valuesStr.push(queryParameter(param_yn, item, keyMode));
 
 		}
 		reval.push(' )'+VARSQLCont.constants.newline +'values( '+ valuesStr.join('')+' )');
@@ -5860,7 +5861,7 @@ function generateSQL(scriptInfo){
 	return reval.join('');
 }
 
-function queryParameter(flag, columnInfo , colNameCase){
+function queryParameter(flag, columnInfo, colNameCase){
 	var colName = columnInfo[VARSQLCont.tableColKey.NAME]
 		, dataType = columnInfo[VARSQLCont.tableColKey.DATA_TYPE];
 
@@ -5870,7 +5871,7 @@ function queryParameter(flag, columnInfo , colNameCase){
 		}
 		return VARSQLCont.constants.queryParameterPrefix+colName+VARSQLCont.constants.queryParameterSuffix;
 	}else{
-		var tmpType = VARSQLCont.dataType.getDataTypeInfo(dataType);
+		var tmpType = VARSQLCont.getDataTypeInfo(dataType);
 
 		if(tmpType.isNum===true){
 			return 1;
