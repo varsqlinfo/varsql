@@ -271,11 +271,8 @@ _ui.pluginProxy = {
 	,getActiveObjectMenu : function (){
 		return _ui.dbSchemaObject.selectObjectMenu;
 	}
-	,getActiveMetaTabInfo  : function (objType){
-		return _ui.dbObjectMetadata.getActiveTabId(objType);
-	}
 	,setMetaTabDataCache : function (objType, cacheItem){
-		var metaTabId = _ui.pluginProxy.getActiveMetaTabInfo(objType);
+		var metaTabId = _ui.dbObjectMetadata.getActiveTabId(objType);
 
 		if(_g_cache.getSOMetaCache(objType, cacheItem.name, metaTabId)) return ;
 
@@ -349,10 +346,6 @@ var _selector = {
 		,'tabCont' : 'TabContent'
 		,'cont' : 'Content'
 	}
-}
-
-function _getSelector(key, suffixKey){
-	return _selector['plugin'][key] + (suffixKey ? (_selector['subffix'][suffixKey]||suffixKey):'' );
 }
 
 // background click check
@@ -1237,7 +1230,7 @@ _ui.dbSchemaObject ={
 	,_initObjectTypeTab : function (){
 		var _self = this;
 		
-		_self.objectTypeTab = $.pubTab(_self.selector.objectTypeTab ,{
+		_self.objectTypeTab = $.pubTab(_self.selector.objectTypeTab, {
 			items : _g_options.serviceObject
 			,dropdownWidth : 100
 			,itemKey :{							// item key mapping
@@ -1332,13 +1325,9 @@ _ui.dbSchemaObject ={
 	}
 	// resize object area
 	,resizeObjectArea : function (dimension){
-
-		if(dimension){
-			dimension.height = dimension.height - 52; // schema area +  tab area
-		}
-
 		// tab resize
 		if(this.objectTypeTab){
+			this.objectTypeTab.refresh();
 			var gridObj = $.pubGrid(this.objectTypeTab.getTabContentSelector(this.selectObjectMenu));
 
 			if(gridObj){
@@ -2102,9 +2091,9 @@ _ui.dbObjectMetadata= {
 		var metaTabSelector = _self.getTabGroupEleId(objType); 
 		var selObjectMetaEle = $(metaTabSelector);
 
-		if(!selObjectMetaEle.hasClass('tab-on')){
-			$(_self.getTabGroupEleId('tab-on')).removeClass('tab-on');
-			selObjectMetaEle.addClass('tab-on');
+		if(!selObjectMetaEle.hasClass('on')){
+			$(_self.getTabGroupEleId('on')).removeClass('on');
+			selObjectMetaEle.addClass('on');
 		}
 
 		if(_self.metaInfoLoadComplete===false){
@@ -2230,8 +2219,8 @@ _ui.dbObjectMetadata= {
 	}
 	// meta content group id
 	,getTabGroupEleId : function(objType){
-		if(objType == 'tab-on'){
-			return this.selector.contEleId +' .tab-on[data-so-meta-tab-group]';
+		if(objType == 'on'){
+			return this.selector.contEleId +' .on[data-so-meta-tab-group]';
 		}
 		return this.selector.contEleId +' [data-so-meta-tab-group="'+objType+'"]';
 	}
@@ -2318,7 +2307,7 @@ _ui.dbObjectMetadata= {
 			_self.metadataTabInfo[contentid] = item.tabList;
 			_self.selectMetadata[contentid] = {name : '', metaTab : ''};
 
-			metaStrHtm.push('<div data-so-meta-tab-group="'+contentid+'" class="varsql-tab-content '+(i==0?'tab-on':'')+'"> </div>');
+			metaStrHtm.push('<div data-so-meta-tab-group="'+contentid+'" class="object-meta-content '+(i==0?'on':'')+'"> </div>');
 		}
 		
 		$(_self.selector.contEleId).empty().html(metaStrHtm.join(''));
@@ -2327,6 +2316,10 @@ _ui.dbObjectMetadata= {
 	,resizeMetaArea : function (dimension){
 		var resizeMethod = this.getCallMethod('_'+_ui.pluginProxy.getActiveObjectMenu().contentid+'MetaResize');
 		resizeMethod.call(this, dimension);
+
+		if(this.selectMetadata[_ui.pluginProxy.getActiveObjectMenu().contentid].metaTab){
+			this.selectMetadata[_ui.pluginProxy.getActiveObjectMenu().contentid].metaTab.refresh();
+		}
 	}
 }
 
@@ -2783,7 +2776,7 @@ _ui.addODbServiceObjectMetadata('function', {
 	}
 	,_functionMetaResize : function (dimension){
 		if(this.selectMetadata['function'].metaTab){
-			var gridObj = $.pubGrid(this.selectMetadata['function'].metaTab.getTabContentSelector({'tabid' : 'column'}));
+			var gridObj = $.pubGrid(this.selectMetadata['function'].metaTab.getTabContentSelector({'tabid' : 'info'}));
 
 			if(gridObj){
 				gridObj.resizeDraw();
@@ -2911,7 +2904,7 @@ _ui.addODbServiceObjectMetadata('trigger', {
 	}
 	,_triggerMetaResize : function (dimension){
 		if(this.selectMetadata['trigger'].metaTab){
-			var gridObj = $.pubGrid(this.selectMetadata['trigger'].metaTab.getTabContentSelector({'tabid' : 'column'}));
+			var gridObj = $.pubGrid(this.selectMetadata['trigger'].metaTab.getTabContentSelector({'tabid' : 'info'}));
 
 			if(gridObj){
 				gridObj.resizeDraw();
@@ -2975,7 +2968,7 @@ _ui.addODbServiceObjectMetadata('sequence', {
 	}
 	,_sequenceMetaResize : function (dimension){
 		if(this.selectMetadata['sequence'].metaTab){
-			var gridObj = $.pubGrid(this.selectMetadata['sequence'].metaTab.getTabContentSelector({'tabid' : 'column'}));
+			var gridObj = $.pubGrid(this.selectMetadata['sequence'].metaTab.getTabContentSelector({'tabid' : 'info'}));
 
 			if(gridObj){
 				gridObj.resizeDraw();
@@ -2991,7 +2984,7 @@ _ui.SQL = {
 	currentSqlEditorInfo : null
 	,sqlEditorBuffer : {}
 	,sqlMainEditor:{}
-	,sqlFileTabObj : null	// sql file tab list
+	,sqlFileTab : null	// sql file tab list
 	,sqlFileNameDialogEle : null // sql file name dialog
 	,allTabSqlEditorObj : {}	 // sql editor  object
 	,sqlEditorSelector : '#varsql_main_editor'
@@ -3028,124 +3021,19 @@ _ui.SQL = {
 
 		$.extend(true,_self.options, options);
 
+		_self._initTab();
 		_self._initEditor();
 		_self._initEvent();
-		_self._initTab();
 		_self.sqlFileTabList();
 		_self._initDialog();
 
-	}
-	,_initDialog : function (){
-		var _self = this;
-
-		// sql 파일명 생성 수정 dialog
-		if(_self.sqlFileNameDialogEle==null){
-			_self.sqlFileNameDialogEle = $('#editorNewSqlFileDialog').dialog({
-				height: 200
-				,width: 280
-				,resizable: false
-				,modal: true
-				,autoOpen : false
-				,close: function() {
-					_self.sqlFileNameDialogEle.dialog( "close" );
-				}
-				,buttons: {
-					"Save":function (){
-						_self.sqlFileNameSave();
-					}
-					,Cancel: function() {
-						_self.sqlFileNameDialogEle.dialog( "close" );
-					}
-				}
-			});
-
-			// sql file 생성
-			$('#editorSqlFileNameText').keydown(function(e) {
-				if (e.keyCode == '13') {
-					e.preventDefault();
-					_self.sqlFileNameSave();
-					return false;
-				}
-			});
-		}
-	}
-	// file name 저장.
-	,sqlFileNameSave : function (){
-		var nameTxt = $('#editorSqlFileNameText').val();
-		if(VARSQL.str.trim(nameTxt)==''){
-			$('#editorSqlFileNameText').focus();
-			VARSQLUI.alert.open({key:'varsql.0010'});
-			return ;
-		}
-
-		var sqlFileId = $('#editorSqlFileId').val();
-
-		this.saveSqlFile({
-			'sqlId' : sqlFileId
-			,'sqlTitle' : nameTxt
-		}, (sqlFileId =='' ? 'newfile' :'title'));
-
-		this.sqlFileNameDialogEle.dialog( "close" );
-	}
-	// 실행 취소
-	,undo :function (){
-		this.getSqlEditorObj().undo();
-	}
-	// 되살리기
-	,redo :function (){
-		this.getSqlEditorObj().redo();
-	}
-	// editor tab & editor element 삭제.
-	,deleteEditorInfo : function (mode, item){
-		if(mode == 'all' || mode == 'other'){
-
-			if(mode == 'all'){
-				this.sqlFileTabObj.removeItem('all');
-				item = {};
-			}else{
-				this.sqlFileTabObj.removeItem('other', item.sqlId);
-			}
-
-			for(var key in this.allTabSqlEditorObj){
-				if(key != item.sqlId){
-					var removeIem = this.allTabSqlEditorObj[key].item;
-
-					delete this.allTabSqlEditorObj[key];
-					delete this.sqlEditorBuffer[key];
-					_ui.sqlDataArea.removeDataGridEle(removeIem);
-				}
-			};
-		}else{
-			this.sqlFileTabObj.removeItem(item);
-			var sqlId = item.sqlId
-			if(this.allTabSqlEditorObj[sqlId]){
-				delete this.allTabSqlEditorObj[sqlId];
-				delete this.sqlEditorBuffer[sqlId];
-			}
-			_ui.sqlDataArea.removeDataGridEle(item);
-		}
-
-		if(this.sqlFileTabObj.getItemLength() < 1){
-			this.currentSqlEditorInfo= null;
-			$('[data-editor-id="empty"]').addClass('active'); // 빈파일 화면 오픈.
-			this.addParamTemplate('init', {});
-			this.sqlParameterEle.attr('data-paramter-id','');
-			this.setSqlEditorBtnDisable();
-		}
-	}
-	,setSqlEditorBtnDisable :  function(){
-		$('[data-sql-editor-menu="y"]').attr('disabled',true).addClass('disable');
-		_ui.sqlDataArea.initGridSelector();
-	}
-	,setSqlEditorBtnEnable :  function(){
-		$('[data-sql-editor-menu="y"]').removeAttr('disabled').removeClass('disable');
 	}
 	// init editor tab
 	,_initTab : function (){
 		var _self = this;
 
 		// tab-item
-		_self.sqlFileTabObj = $.pubTab('#varsqlSqlFileTab',{
+		_self.sqlFileTab = $.pubTab('#varsqlSqlFileTab',{
 			items : []
 			,width:'auto'
 			,itemMaxWidth: 100
@@ -3165,7 +3053,7 @@ _ui.SQL = {
 					var param = {sqlId : item.sqlId};
 					if(key =='close'){
 						_self.deleteEditorInfo('del', item);
-						param.len = _self.sqlFileTabObj.getItemLength();
+						param.len = _self.sqlFileTab.getItemLength();
 						_self.saveSqlFile(param ,'delTab');
 						return ;
 					}else if(key =='close_other'){
@@ -3202,14 +3090,14 @@ _ui.SQL = {
 								,buttons: {
 									"Save and close":function (){
 										param.sqlCont = editorObj.editor.getValue();
-										param.len =_self.sqlFileTabObj.getItemLength();
+										param.len =_self.sqlFileTab.getItemLength();
 										_self.saveSqlFile(param ,'query_del');
 										_self.deleteEditorInfo('del', item);
 										dialogObj.dialog( "close" );
 										_self.setEditorHistory('remove',item)
 									}
 									,"Close":function (){
-										param.len =_self.sqlFileTabObj.getItemLength();
+										param.len =_self.sqlFileTab.getItemLength();
 										_self.saveSqlFile(param ,'delTab');
 										_self.deleteEditorInfo('del', item);
 										dialogObj.dialog( "close" );
@@ -3225,7 +3113,7 @@ _ui.SQL = {
 							})
 						}else{
 							_self.deleteEditorInfo('del', item);
-							param.len =_self.sqlFileTabObj.getItemLength();
+							param.len =_self.sqlFileTab.getItemLength();
 							_self.saveSqlFile(param ,'delTab');
 
 							_self.setEditorHistory('remove',item)
@@ -3317,8 +3205,8 @@ _ui.SQL = {
 			
 			if(currentEditorInfo.item._isChange ===false){
 				currentEditorInfo.item._isChange = true;
-				var activeItem = _self.sqlFileTabObj.getActive();
-				_self.sqlFileTabObj.updateTitle(activeItem.item.sqlId ,'*' + activeItem.item.sqlTitle);
+				var activeItem = _self.sqlFileTab.getActive();
+				_self.sqlFileTab.updateTitle(activeItem.item.sqlId ,'*' + activeItem.item.sqlTitle);
 			}
 
 			if(_g_options.autoSave.enabled !== false){
@@ -3328,6 +3216,111 @@ _ui.SQL = {
 		})
 		
 		_self.sqlMainEditor = editor;
+	}
+	,_initDialog : function (){
+		var _self = this;
+
+		// sql 파일명 생성 수정 dialog
+		if(_self.sqlFileNameDialogEle==null){
+			_self.sqlFileNameDialogEle = $('#editorNewSqlFileDialog').dialog({
+				height: 200
+				,width: 280
+				,resizable: false
+				,modal: true
+				,autoOpen : false
+				,close: function() {
+					_self.sqlFileNameDialogEle.dialog( "close" );
+				}
+				,buttons: {
+					"Save":function (){
+						_self.sqlFileNameSave();
+					}
+					,Cancel: function() {
+						_self.sqlFileNameDialogEle.dialog( "close" );
+					}
+				}
+			});
+
+			// sql file 생성
+			$('#editorSqlFileNameText').keydown(function(e) {
+				if (e.keyCode == '13') {
+					e.preventDefault();
+					_self.sqlFileNameSave();
+					return false;
+				}
+			});
+		}
+	}
+	// file name 저장.
+	,sqlFileNameSave : function (){
+		var nameTxt = $('#editorSqlFileNameText').val();
+		if(VARSQL.str.trim(nameTxt)==''){
+			$('#editorSqlFileNameText').focus();
+			VARSQLUI.alert.open({key:'varsql.0010'});
+			return ;
+		}
+
+		var sqlFileId = $('#editorSqlFileId').val();
+
+		this.saveSqlFile({
+			'sqlId' : sqlFileId
+			,'sqlTitle' : nameTxt
+		}, (sqlFileId =='' ? 'newfile' :'title'));
+
+		this.sqlFileNameDialogEle.dialog( "close" );
+	}
+	// 실행 취소
+	,undo :function (){
+		this.getSqlEditorObj().undo();
+	}
+	// 되살리기
+	,redo :function (){
+		this.getSqlEditorObj().redo();
+	}
+	// editor tab & editor element 삭제.
+	,deleteEditorInfo : function (mode, item){
+		if(mode == 'all' || mode == 'other'){
+
+			if(mode == 'all'){
+				this.sqlFileTab.removeItem('all');
+				item = {};
+			}else{
+				this.sqlFileTab.removeItem('other', item.sqlId);
+			}
+
+			for(var key in this.allTabSqlEditorObj){
+				if(key != item.sqlId){
+					var removeIem = this.allTabSqlEditorObj[key].item;
+
+					delete this.allTabSqlEditorObj[key];
+					delete this.sqlEditorBuffer[key];
+					_ui.sqlDataArea.removeDataGridEle(removeIem);
+				}
+			};
+		}else{
+			this.sqlFileTab.removeItem(item);
+			var sqlId = item.sqlId
+			if(this.allTabSqlEditorObj[sqlId]){
+				delete this.allTabSqlEditorObj[sqlId];
+				delete this.sqlEditorBuffer[sqlId];
+			}
+			_ui.sqlDataArea.removeDataGridEle(item);
+		}
+
+		if(this.sqlFileTab.getItemLength() < 1){
+			this.currentSqlEditorInfo= null;
+			$('[data-editor-id="empty"]').addClass('active'); // 빈파일 화면 오픈.
+			this.addParamTemplate('init', {});
+			this.sqlParameterEle.attr('data-paramter-id','');
+			this.setSqlEditorBtnDisable();
+		}
+	}
+	,setSqlEditorBtnDisable :  function(){
+		$('[data-sql-editor-menu="y"]').attr('disabled',true).addClass('disable');
+		_ui.sqlDataArea.setGridSelector();
+	}
+	,setSqlEditorBtnEnable :  function(){
+		$('[data-sql-editor-menu="y"]').removeAttr('disabled').removeClass('disable');
 	}
 	,resize : function (dimension){
 		if(dimension){
@@ -3342,12 +3335,11 @@ _ui.SQL = {
 		}
 
 		try{
-			_self.sqlFileTabObj.refresh().setDropdownHeight(dimension.height-10);
+			_self.sqlFileTab.refresh().setDropdownHeight(dimension.height-10);
 		}catch(e){
 			console.log('editor refresh error')
 		}
 	}
-
 	//이벤트 초기화
 	,_initEvent :function (){
 		var _self = this;
@@ -4050,21 +4042,21 @@ _ui.SQL = {
 		}else if(mode =='moveTab'){
 			saveInfo = {
 				'sqlId' : item.moveItem.sqlId
-				,'firstSqlId' : _self.sqlFileTabObj.getFirstItem().sqlId
+				,'firstSqlId' : _self.sqlFileTab.getFirstItem().sqlId
 				,'prevSqlId' : (item.afterPrevItem||{}).sqlId
 			};
 		}else{
 			saveInfo = VARSQL.util.objectMerge ({}, item);
 
 			if (mode=='title'){
-				if(_self.sqlFileTabObj.isItem(item.sqlId)){
-					_self.sqlFileTabObj.updateItem({item:{
+				if(_self.sqlFileTab.isItem(item.sqlId)){
+					_self.sqlFileTab.updateItem({item:{
 						"sqlId":item.sqlId
 			    		,"sqlTitle":item.sqlTitle
 					}, enabled:false});
 				};
 			}else if('newfile' == mode){
-				saveInfo.prevSqlId = (_self.sqlFileTabObj.getLastItem().sqlId ||'');
+				saveInfo.prevSqlId = (_self.sqlFileTab.getLastItem().sqlId ||'');
 			}
 		}
 
@@ -4092,7 +4084,7 @@ _ui.SQL = {
 		    		var currentEditorInfo = _self.currentSqlEditorInfo;
 					currentEditorInfo.item._isChange = false;
 
-					_self.sqlFileTabObj.updateItem({item:{
+					_self.sqlFileTab.updateItem({item:{
 						"sqlId":currentEditorInfo.sqlId
 					}, enabled:false});
 		    	}
@@ -4156,7 +4148,7 @@ _ui.SQL = {
 			    		var editorObj = allEditorObj[sqlId];
 			    		editorObj.item._isChange = false;
 
-			    		_self.sqlFileTabObj.updateItem({item:{
+			    		_self.sqlFileTab.updateItem({item:{
 							"sqlId":sqlId
 						}, enabled:false});
 			    	}
@@ -4287,7 +4279,7 @@ _ui.SQL = {
 		    		,len = items.length;
 
 		    	if(len > 0){
-		    		_self.sqlFileTabObj.setItems(items);
+		    		_self.sqlFileTab.setItems(items);
 		    		var enableItem;
 		    		for(var i =0 ;i <len; i++){
 		    			var sItem = items[i];
@@ -4349,7 +4341,7 @@ _ui.SQL = {
 
 		    		if(mode=='view'){
 
-		    			if(_self.sqlFileTabObj.isItem(sqlId)){
+		    			if(_self.sqlFileTab.isItem(sqlId)){
 		    				_self.loadEditor(sItem);
 		    			}else{
 		    				params['sqlId'] = sqlId;
@@ -4508,12 +4500,12 @@ _ui.SQL = {
 			}
 		}
 
-		var isTabItem =_self.sqlFileTabObj.isItem(sqlId);
+		var isTabItem =_self.sqlFileTab.isItem(sqlId);
 
 		if(!isTabItem){
-			var lastItem = _self.sqlFileTabObj.getLastItem();
+			var lastItem = _self.sqlFileTab.getLastItem();
 
-			_self.sqlFileTabObj.addItem({item:{
+			_self.sqlFileTab.addItem({item:{
 				sqlId : sqlId
 				,sqlTitle : sItem.sqlTitle
 			},enabled:false});
@@ -4532,7 +4524,7 @@ _ui.SQL = {
 			}
 		}
 
-		_self.sqlFileTabObj.setActive(sItem);
+		_self.sqlFileTab.setActive(sItem);
 		_ui.sqlDataArea.setGridSelector(sItem);
 
 		// set sql parameter start
@@ -4598,6 +4590,9 @@ _ui.SQL = {
 		}else{
 			return false;
 		}
+	}
+	,getCurrentSqlEditorInfo : function (){
+		return this.currentSqlEditorInfo; 
 	}
 	,getSql: function (){
 		var _self = this;
@@ -4698,6 +4693,8 @@ _ui.SQL = {
 	,sqlData :function (evt){
 		var _self = this;
 		var sqlVal = _self.getSql();
+
+		if(top.mainSocketConnect) top.mainSocketConnect(); // socket check
 
 		_self._sqlData(sqlVal,true);
 	}
@@ -4957,109 +4954,118 @@ _ui.SQL = {
  */
 _ui.sqlDataArea =  {
 	_currnetQueryReusltData :{}
-	,resizeDimension : {} 	// resize 수치
+	,_cacheResultInfo : {}	// key= sqlid , value = sql result data
+	,curentSqlEditorId : ''
 	,currnetDataGridSelector : false
 	,currnetDataGridColumnSelector :false
-	,resultMsgAreaObj:null
-	,initDataGridContextFlag : false // data grid context 초기화 여부
+	,resultTab :{}	// sql result tab object
 	,options :{
-		dataGridSelector:'#dataGridArea'
-		,resultMsgAreaWrap:'#resultMsgAreaWrap'
-		,dataGridSelectorWrap : '#dataGridAreaWrap'
-		,dataGridResultTabWrap:'#data_grid_result_tab_wrap'
-		,active: null
-		,delay: 0
 	}
 	,init : function (){
-		this.initGridSelector();
-		this.initEvt();
+		this.initTab();
+		this.setGridSelector();
+		this.addDataGridEle({sqlId : 'empty'});
+		this.initResultDataContentMenu();
 	}
-	,initEvt : function (){
+	,initTab : function (){
 		var _self = this;
 
-
-
-		//202205
-
-		// log 삭제.
-		$(_self.options.dataGridResultTabWrap+' .log_clear_btn').on('click',function (){
-			_self.getResultMsgAreaObj().empty();
-			return false;
+		_self.resultTab = $.pubTab(_selector.plugin.sqlResult, {
+			items : [
+				{id :'queryData', name : 'Result'}
+				,{id :'queryColumn', name : 'Column'}
+				,{id :'queryLog', name : 'Log'}
+			]
+			,itemKey :{							// item key mapping
+				title :'name'
+				,id: 'id'
+			}
+			,contentStyleClass : function(item){
+				if(item.id == 'queryLog'){
+					return 'sql-result-log';
+				}
+			}
+			,titleIcon :{
+				right : {
+					html : '<i class="fa fa-eraser" style="cursor:pointer;"></i>'
+					,onlyActiveView : true
+					,visible : function (item){
+						return item.id =='queryLog' ? true : false; 
+					}
+					,click : function (item, idx){
+						_self.resultTab.clearTabContent(item);
+					}
+				}
+			}
+			,click : function (item){
+				var itemId = item.id; 
+				if(itemId =='queryData' || itemId=='queryColumn'){
+					_self.resize();
+					if(itemId=='queryColumn'){
+						_self.viewResultColumnType();
+					}
+				}
+				
+			}
 		});
 
-		// sql result tab click
-		$(_self.options.dataGridResultTabWrap+' [tab_gubun]').on('click',function (){
-			var sObj = $(this);
-			var tab_gubun = sObj.attr('tab_gubun');
-
-			if(sObj.hasClass('on')){
-				return ;
-			}
-
-			$(_self.options.dataGridResultTabWrap+' [tab_gubun]').removeClass('on');
-			sObj.addClass('on');
-
-			if(tab_gubun =='msg'){
-				// data grid araea
-				$(_self.options.dataGridSelectorWrap +' [tab_gubun="result"]').removeClass('tab-on');
-				$(_self.options.dataGridSelectorWrap +' [tab_gubun="msg"]').addClass('tab-on');
-			}else{
-				$(_self.options.dataGridSelectorWrap +' [tab_gubun="result"]').addClass('tab-on');
-				$(_self.options.dataGridSelectorWrap +' [tab_gubun="msg"]').removeClass('tab-on');
-
-				$(_self.getSqlResultSelector('active')+' .sql-editor-result-grid.on').removeClass('on')
-				$(_self.getSqlResultSelector('active',tab_gubun)).addClass('on');
-			}
-		});
-	}
-	// init grid selector
-	,initGridSelector : function (){
-		this.setGridSelector({sqlId : 'empty'});
+		return ;
 	}
 	// add data grid element
 	,addDataGridEle : function(item){
-		var addTemplateHtml = '<div class="sql-editor-result active" data-sql-result-id="'+item.sqlId+'"><div class="sql-editor-result-grid on" data-grid-type="result"></div><div class="sql-editor-result-grid" data-grid-type="columnType"></div></div>';
-		$(this.options.dataGridSelector).append(addTemplateHtml);
-		//this.setGridSelector(item);
+		$(this.resultTab.getTabContentSelector('queryData')).append('<div class="sql-result-tab-cont on" data-sqlresult-grid="'+item.sqlId+'"></div></div>');
+		$(this.resultTab.getTabContentSelector('queryColumn')).append('<div class="sql-result-tab-cont on" data-sqlresult-column="'+item.sqlId+'"></div>');
 	}
 	//remove data grid element
 	,removeDataGridEle : function(item){
-		$(this.options.dataGridSelector).find(this.getSqlResultSelector(item)).remove();
-
 		// result grid
-		var sqlResultObj = $.pubGrid(this.getSqlResultSelector(item , 'result'));
+		var resultSelector = this.getSqlResultSelector(item, 'result'); 
+		var sqlResultObj = $.pubGrid(resultSelector);
 		if(sqlResultObj) sqlResultObj.destroy();
+		$(resultSelector).remove();
 
 		//grid column
-		var sqlColmnuTypeObj = $.pubGrid(this.getSqlResultSelector(item , 'columnType'));
+		var columnSelector = this.getSqlResultSelector(item, 'columnType'); 
+		var sqlColmnuTypeObj = $.pubGrid(columnSelector);
 		if(sqlColmnuTypeObj) sqlColmnuTypeObj.destroy();
+		$(columnSelector).remove();
 
 	}
 	,setGridSelector :  function (item){
+
+		if(VARSQL.isUndefined(item)){
+			item = {sqlId : 'empty'}; 
+		}
+
+		this.curentSqlEditorId = item.sqlId;
+
 		// grid
-		this.currnetDataGridSelector = this.getSqlResultSelector(item , 'result');
+		$(this.resultTab.getTabContentSelector('queryData')+'>.on').removeClass('on')
+		this.currnetDataGridSelector = this.getSqlResultSelector(item, 'result');
+		$(this.currnetDataGridSelector).addClass('on');
+
 		//grid column
-		this.currnetDataGridColumnSelector = this.getSqlResultSelector(item , 'columnType');
+		$(this.resultTab.getTabContentSelector('queryColumn')+'>.on').removeClass('on')
+		this.currnetDataGridColumnSelector = this.getSqlResultSelector(item, 'columnType');
+		$(this.currnetDataGridColumnSelector).addClass('on');
 
-		$('.sql-editor-result[data-sql-result-id].active').removeClass('active');
-		$('.sql-editor-result[data-sql-result-id="'+item.sqlId+'"]').addClass('active');
+		if(this.resultTab.isActive('queryColumn')){
+			this.viewResultColumnType();
+		}
 
-		this.resize(this.resizeDimension);
+		this.resize();
 	}
 	// sql result select
 	,getSqlResultSelector : function (item, type){
-		var sqlResultSelector;
-		if(item =='active'){
-			sqlResultSelector = '.sql-editor-result[data-sql-result-id].active';
-		}else{
-			sqlResultSelector = '.sql-editor-result[data-sql-result-id="'+item.sqlId+'"]';
+
+		if(type == 'result'){
+			return '[data-sqlresult-grid="'+item.sqlId+'"]';
 		}
 
-		if(type){
-			return sqlResultSelector + ' [data-grid-type="'+type+'"]';
+		if(type == 'columnType'){
+			return '[data-sqlresult-column="'+item.sqlId+'"]';
 		}
 
-		return sqlResultSelector;
 	}
 	// 결과 보기.
 	,viewResult : function (resultData){
@@ -5067,66 +5073,46 @@ _ui.sqlDataArea =  {
 
 		_ui.layout.setActiveTab('sqlData');
 
-		var msgViewFlag =false,gridViewFlag = false;
+		var msgViewFlag = false, gridViewFlag = false;
 
+		var resultInfo = {};
 		var resultMsg = [];
 		var resultCode = resultData.resultCode;
 		if(resultCode == 200){
 			var resData = resultData.items;
     		var resultLen = resData.length;
 
-    		if(resultLen < 1 ){
-    			resData.data = [{result:"데이터가 없습니다."}];
-    			resData.column =[{label:'result',key:'result', align:'center'}];
-    		}
-
     		var item;
-    		var resultClass , tmpMsg;
-
 			for(var i=resultLen-1; i>=0; i--){
-				resultClass = 'success';
 				item = resData[i];
-
-				tmpMsg= item.resultMessage;
+				
 				if(item.resultType=='fail' || item.viewType=='msg'){
 					msgViewFlag = true;
-
-					if(item.resultType=='fail'){
-    					resultClass = 'error';
-					}
-				}
-
-				if(item.viewType=='grid'){
+				}else if(item.viewType=='grid'){
 					gridViewFlag = true;
-					_self._currnetQueryReusltData =item;
+					resultInfo =item;
 				}
 
-				resultMsg.push('<div class="'+resultClass+'"><span class="log-end-time">'+milli2str(item.endtime,_defaultOptions.dateFormat)+'</span>#resultMsg#</div>'.replace('#resultMsg#' , tmpMsg));
+				resultMsg.push('<div class="'+(item.resultType =='fail' ? 'error' :'success')+'"><span class="log-end-time">'+milli2str(item.endtime, _defaultOptions.dateFormat)+' </span>#resultMsg#</div>'.replace('#resultMsg#', item.resultMessage));
 			}
 		}else{
-			msgViewFlag =true;
+			msgViewFlag = true;
 			var errorMessage;
 			var errQuery = '';
 			var resItem = resultData.item || {};
 			var msgItemResult = resItem.result || {};
 			var errQuery = resItem.query;
-
-			if(resultCode ==80000 || resultCode ==80001){
-				errorMessage = resultData.message;
+			
+			if(resultCode == 10002){
+				resultInfo = msgItemResult;
+				errorMessage = msgItemResult.resultMessage;
+				
+				_self.setGridData(resultInfo);
 			}else{
-
-				if(resultCode ==10002){
-					_self._currnetQueryReusltData =msgItemResult;
-					errorMessage = msgItemResult.resultMessage;
-					
-					$(_self.options.dataGridResultTabWrap+" [tab_gubun=result]").trigger('click');
-					_self.setGridData(_self._currnetQueryReusltData);
-					_self.viewResultColumnType();
-				}else{
-					errorMessage = resultData.message;
-				}
+				errorMessage = resultData.message;
 			}
-			var logValEle = $('<div><div class="error"><span class="log-end-time">'+milli2str(msgItemResult.endtime,_defaultOptions.dateFormat)+'</span>#resultMsg#</div></div>'.replace('#resultMsg#' , '<span class="error-message">'+errorMessage+'</span><br/>sql line : <span class="error-line">['+resultData.customs.errorLine+']</span> query: <span class="log-query"></span>'));
+			
+			var logValEle = $('<div><div class="error"><span class="log-end-time">'+milli2str(msgItemResult.endtime,_defaultOptions.dateFormat)+' </span>#resultMsg#</div></div>'.replace('#resultMsg#' , '<span class="error-message">'+errorMessage+'</span><br/>sql line : <span class="error-line">['+resultData.customs.errorLine+']</span> query: <span class="log-query"></span>'));
 			logValEle.find('.log-query').text(errQuery);
 
 			resultMsg.push(logValEle.html());
@@ -5145,23 +5131,29 @@ _ui.sqlDataArea =  {
 		}
 
 		if(msgViewFlag){
-			$(_self.options.dataGridResultTabWrap+" [tab_gubun=msg]").trigger('click');
+			this.resultTab.itemClick({id :'queryLog'});
 		}else{
-			$(_self.options.dataGridResultTabWrap+" [tab_gubun=result]").trigger('click');
+			this.resultTab.itemClick({id :'queryData'});
 		}
 
 		if(gridViewFlag){
-			_self.setGridData(_self._currnetQueryReusltData);
-			_self.viewResultColumnType();
+			_self.setGridData(resultInfo);
 		}
 
-		_self.getResultMsgAreaObj().prepend(resultMsg.join(''));
-		_self.getResultMsgAreaObj().animate({scrollTop: 0},'fast');
+		var msgAreaEle = $(this.resultTab.getTabContentSelector('queryLog'));
+
+		msgAreaEle.prepend(resultMsg.join(''));
+		msgAreaEle.animate({scrollTop: 0},'fast');
 	}
 	// sql data grid
 	,setGridData: function (pGridData){
 		var _self = this;
-				
+
+		this._cacheResultInfo[this.curentSqlEditorId] = {
+			isColumnView : false
+			,resultData : pGridData
+		};
+		
 		$.pubGrid(_self.currnetDataGridSelector,{
 			setting : {
 				enabled : true
@@ -5217,139 +5209,151 @@ _ui.sqlDataArea =  {
 			,tColItem : pGridData.column
 			,tbodyItem :pGridData.data
 		});
-
-		if(_self.initDataGridContextFlag===false) { // grid context menu 처리.
-			_self.initDataGridContextFlag= true;
-			var dataSelectorEle =$(_self.options.dataGridSelector);
-			var gridContextObj = $.pubContextMenu(_self.options.dataGridSelector, {
-				items: [
-					{key : "copy" , "name": "Copy"}
-					,{divider : true}
-					,{key : "select_col" , "name": "컬럼명"
-						,subMenu : [
-							{ key : "select_col_copy","name": "컬럼명 Copy"}
-							,{ key : "select_col_editor","name": "컬럼명 넣기"}
-							,{ key : "select_col_val_editor","name": "컬럼명 & 값 넣기"}
-						]
-					}
-					,{divider : true}
-					,{key : "detail" , "name": "상세보기"}
-					,{key : "download" , "name": "다운로드"
-						,subMenu : [
-							{checkbox : true , name:'selet data' , key:'sqlGridResultSelect'}
-							,{divider : true}
-							,{ key : "download_excel","name": "EXCEL" ,mode:"excel"}
-							,{ key : "download_csv","name": "CSV" ,mode:"csv" }
-							,{ key : "download_xml","name": "XML" ,mode:"xml"}
-							,{ key : "download_json","name": "json" ,mode:"json"}
-						]
-					}
-				]
-				,beforeSelect :function (contextInfo){
-					var trEle = $(contextInfo.evt.target).closest('.pub-body-tr', dataSelectorEle);
-					if(trEle.length > 0){
-						gridContextObj.enableItem('detail',0);
-						var itemObj = $.pubGrid(_self.currnetDataGridSelector).getRowItemToElement(trEle);
-						gridContextObj.setTargetInfo(itemObj.item);
-					}else{
-						gridContextObj.disableItem('detail',0);
-					}
-
+	}
+	,initResultDataContentMenu : function (){
+		var _self = this;
+		var queryColumnSelector = this.resultTab.getTabContentSelector('queryData'); 
+		
+		var dataSelectorEle =$(queryColumnSelector);
+		var gridContextObj = $.pubContextMenu(queryColumnSelector, {
+			items: [
+				{key : "copy" , "name": "Copy"}
+				,{divider : true}
+				,{key : "select_col" , "name": "컬럼명"
+					,subMenu : [
+						{ key : "select_col_copy","name": "컬럼명 Copy"}
+						,{ key : "select_col_editor","name": "컬럼명 넣기"}
+						,{ key : "select_col_val_editor","name": "컬럼명 & 값 넣기"}
+					]
 				}
-				,disableItemKey : function (items){
-					if($.pubGrid(_self.currnetDataGridSelector).getSelectionColInfos().length < 1){
-						return [
-							{key :'select_col' , depth :0	}
-						];
-					}
-					return [];
+				,{divider : true}
+				,{key : "detail" , "name": "상세보기"}
+				,{key : "download" , "name": "다운로드"
+					,subMenu : [
+						{checkbox : true , name:'selet data' , key:'sqlGridResultSelect'}
+						,{divider : true}
+						,{ key : "download_excel","name": "EXCEL" ,mode:"excel"}
+						,{ key : "download_csv","name": "CSV" ,mode:"csv" }
+						,{ key : "download_xml","name": "XML" ,mode:"xml"}
+						,{ key : "download_json","name": "json" ,mode:"json"}
+					]
 				}
-				,callback: function(key,sObj) {
-					if(key =='copy'){
-						$.pubGrid(_self.currnetDataGridSelector).copyData();
-						return ;
-					}
+			]
+			,isEnabled : function (){
+				return $(_self.resultTab.getTabContentSelector('queryData')+'>.on').find('.pubGrid').length > 0;
+			}
+			,beforeSelect :function (contextInfo){
+				var trEle = $(contextInfo.evt.target).closest('.pub-body-tr', dataSelectorEle);
+				if(trEle.length > 0){
+					gridContextObj.enableItem('detail',0);
+					var itemObj = $.pubGrid(_self.currnetDataGridSelector).getRowItemToElement(trEle);
+					gridContextObj.setTargetInfo(itemObj.item);
+				}else{
+					gridContextObj.disableItem('detail',0);
+				}
 
-					if(key =='select_col_editor' || key =='select_col_copy'){
-						var colInfos= $.pubGrid(_self.currnetDataGridSelector).getSelectionColInfos();
+			}
+			,disableItemKey : function (items){
+				
+				if($.pubGrid(_self.currnetDataGridSelector).getSelectionColInfos().length < 1){
+					return [
+						{key :'select_col' , depth :0	}
+					];
+				}
+				return [];
+			}
+			,callback: function(key,sObj) {
+				if(key =='copy'){
+					$.pubGrid(_self.currnetDataGridSelector).copyData();
+					return ;
+				}
 
-						if(colInfos.length >0){
-							if(key =='select_col_copy'){
-								var colLabel  = [];
-								for(var i=0; i<colInfos.length; i++){
-									colLabel.push(colInfos[i].label);
-								}
-								copyStringToClipboard(colLabel.join('\t'));
-							}else{
-								_ui.SQL.addTextToEditorArea('',{type:'column', header: colInfos});
+				if(key =='select_col_editor' || key =='select_col_copy'){
+					var colInfos= $.pubGrid(_self.currnetDataGridSelector).getSelectionColInfos();
+
+					if(colInfos.length >0){
+						if(key =='select_col_copy'){
+							var colLabel  = [];
+							for(var i=0; i<colInfos.length; i++){
+								colLabel.push(colInfos[i].label);
 							}
+							copyStringToClipboard(colLabel.join('\t'));
+						}else{
+							_ui.SQL.addTextToEditorArea('',{type:'column', header: colInfos});
 						}
-						return ;
 					}
+					return ;
+				}
 
-					if(key == 'select_col_val_editor'){
-						var colInfo= $.pubGrid(_self.currnetDataGridSelector).selectionData('json');
+				if(key == 'select_col_val_editor'){
+					var colInfo= $.pubGrid(_self.currnetDataGridSelector).selectionData('json');
 
-						if(colInfo.header && colInfo.header.length >0){
-							_ui.SQL.addTextToEditorArea('',{type:'column', header: colInfo.header, data : colInfo.data});
-						}
-						return ;
+					if(colInfo.header && colInfo.header.length >0){
+						_ui.SQL.addTextToEditorArea('',{type:'column', header: colInfo.header, data : colInfo.data});
 					}
+					return ;
+				}
 
-					if(key =='detail'){
-						var popupId = 'pop_'+_g_options.param.conuid
+				if(key =='detail'){
+					var popupId = 'pop_'+_g_options.param.conuid
 
-						var popupObj = VARSQLUI.popup.open(VARSQL.getContextPathUrl('/database/extension/detailView?conuid='+_g_options.param.conuid), {
-							name : 'detailView' +_g_options.param.conuid
-							,viewOption : 'width=1000,height=710,scrollbars=1,resizable=1,status=0,toolbar=0,menubar=0,location=0'
-						});
+					var popupObj = VARSQLUI.popup.open(VARSQL.getContextPathUrl('/database/extension/detailView?conuid='+_g_options.param.conuid), {
+						name : 'detailView' +_g_options.param.conuid
+						,viewOption : 'width=1000,height=710,scrollbars=1,resizable=1,status=0,toolbar=0,menubar=0,location=0'
+					});
 
-						try{
-							if(VARSQL.isUndefined(popupObj.viewItem)){
-								window[popupId] = function (){
-									popupObj.viewItem( $.pubGrid(_self.currnetDataGridSelector).getHeaderItems() , $.pubGrid(_self.currnetDataGridSelector).getItems());
-								}
-							}else{
+					try{
+						if(VARSQL.isUndefined(popupObj.viewItem)){
+							window[popupId] = function (){
 								popupObj.viewItem( $.pubGrid(_self.currnetDataGridSelector).getHeaderItems() , $.pubGrid(_self.currnetDataGridSelector).getItems());
 							}
-						}catch(e){}
+						}else{
+							popupObj.viewItem( $.pubGrid(_self.currnetDataGridSelector).getHeaderItems() , $.pubGrid(_self.currnetDataGridSelector).getItems());
+						}
+					}catch(e){}
 
-						return ;
-					}
-
-					if(key.indexOf('download_') > -1){
-						var sqlGridResultSelect = gridContextObj.getCheckBoxId('sqlGridResultSelect');
-						var isSelect = $("#"+sqlGridResultSelect).is(":checked");
-
-						var selData = $.pubGrid(_self.currnetDataGridSelector).getData({isSelect:isSelect, dataType:'json'});
-						var mode = sObj.mode;
-
-						var params =VARSQL.util.objectMerge ({}, _g_options.param,{
-							exportType :mode
-							,headerInfo : JSON.stringify(selData.header)
-							,gridData : JSON.stringify(selData.data)
-						});
-
-						VARSQL.req.download({
-							type: 'post'
-							,url: {type:VARSQL.uri.sql, url:'/base/gridDownload'}
-							,params: params
-						});
-
-						return
-					}
+					return ;
 				}
-			});
-		}
+
+				if(key.indexOf('download_') > -1){
+					var sqlGridResultSelect = gridContextObj.getCheckBoxId('sqlGridResultSelect');
+					var isSelect = $("#"+sqlGridResultSelect).is(":checked");
+
+					var selData = $.pubGrid(_self.currnetDataGridSelector).getData({isSelect:isSelect, dataType:'json'});
+					var mode = sObj.mode;
+
+					var params =VARSQL.util.objectMerge ({}, _g_options.param,{
+						exportType :mode
+						,headerInfo : JSON.stringify(selData.header)
+						,gridData : JSON.stringify(selData.data)
+					});
+
+					VARSQL.req.download({
+						type: 'post'
+						,url: {type:VARSQL.uri.sql, url:'/base/gridDownload'}
+						,params: params
+					});
+
+					return
+				}
+			}
+		});
 	}
 	// sql result column typ
 	,viewResultColumnType : function (){
 		var _self = this;
-		var _currnetQueryReusltData = _self._currnetQueryReusltData;
-		var columnTypeArr = _currnetQueryReusltData.column;
-		if(_currnetQueryReusltData.viewType != 'grid'){
-			columnTypeArr = [];
+
+		var cacheResultInfo = this._cacheResultInfo[this.curentSqlEditorId];
+
+		if(VARSQL.isUndefined(cacheResultInfo) || cacheResultInfo.isColumnView===true){
+			return ; 
 		}
+
+		cacheResultInfo.isColumnView = true; 
+
+		var resultData = cacheResultInfo.resultData;
+
+		var columnTypeArr = resultData.column;
 
 		var gridObj = $.pubGrid(_self.currnetDataGridColumnSelector);
 
@@ -5360,21 +5364,20 @@ _ui.sqlDataArea =  {
 
 		$.pubGrid(_self.currnetDataGridColumnSelector,{
 			height:'auto'
-			,autoResize : false
 			,page :false
 			,setting : {
 				enabled : true
 				,enableSearch : true
 			}
-			,asideOptions :{
-				lineNumber : {enabled : true	,width : 30	,styleCss : 'text-align:right;padding-right:3px;'}
+			,asideOptions: {
+				lineNumber : {enabled : true, width : 30, styleCss : 'text-align:right;padding-right:3px;'}
 			}
-			,tColItem : [
+			,tColItem: [
 				{label: "NAME", key: "label"}
 				,{label: "TYPE", key: "dbType"}
 			]
-			,tbodyItem :columnTypeArr
-			,bodyOptions :{
+			,tbodyItem: columnTypeArr
+			,bodyOptions: {
 				cellDblClick : function (rowItem){
 					_ui.SQL.addTextToEditorArea('', {type:'column', header : rowItem.item});
 				}
@@ -5398,16 +5401,9 @@ _ui.sqlDataArea =  {
 			}
 		});
 	}
-	//result message area
-	,getResultMsgAreaObj:function(){
-		var _self = this;
-
-		if(_self.resultMsgAreaObj==null){
-			_self.resultMsgAreaObj = $(_self.options.resultMsgAreaWrap);
-		}
-		return _self.resultMsgAreaObj;
-	}
 	,resize : function (dimension){
+		if(this.resultTab) this.resultTab.refresh()
+		
 		try{
 			$.pubGrid(this.currnetDataGridSelector).resizeDraw();
 		}catch(e){
@@ -5801,7 +5797,6 @@ function generateSQL(scriptInfo){
 			}
 			reval.push(item[VARSQLCont.tableColKey.NAME]);
 
-			console.log(param_yn, item, keyMode)
 			valuesStr.push(queryParameter(param_yn, item, keyMode));
 
 		}
@@ -5839,8 +5834,7 @@ function generateSQL(scriptInfo){
 
 		var item;
 		var keyStr = [];
-		var firstFlag = true;
-
+		
 		for(var i=0; i < len; i++){
 			item = dataArr[i];
 			var constraintVal = item[VARSQLCont.tableColKey.CONSTRAINTS] ||'';
@@ -5862,8 +5856,7 @@ function generateSQL(scriptInfo){
 }
 
 function queryParameter(flag, columnInfo, colNameCase){
-	var colName = columnInfo[VARSQLCont.tableColKey.NAME]
-		, dataType = columnInfo[VARSQLCont.tableColKey.DATA_TYPE];
+	var colName = columnInfo[VARSQLCont.tableColKey.NAME];
 
 	if(flag=='Y'){
 		if(colNameCase=='camel'){
@@ -5871,14 +5864,7 @@ function queryParameter(flag, columnInfo, colNameCase){
 		}
 		return VARSQLCont.constants.queryParameterPrefix+colName+VARSQLCont.constants.queryParameterSuffix;
 	}else{
-		var tmpType = VARSQLCont.getDataTypeInfo(dataType);
-
-		if(tmpType.isNum===true){
-			return 1;
-		}else{
-			var defaultVal =tmpType.val;
-			return defaultVal=="" ? "'"+toLowerCase(colName)+"'" : defaultVal;
-		}
+		return VARSQLCont.getDefaultValue(columnInfo);
 	}
 }
 

@@ -60,7 +60,7 @@ var $userMain = {
 			,enableClickEventChange : true
 			,contentViewSelector : '#dbBrowserContainer'
 			,contentStyleClass : 'db-browser-content'
-			,contentHtml : function (item, addContentElement){
+			,contentRender : function (item, addContentElement){
 				
 				if(item.blockDb ===true){
 					callback(_self.userDbBlockTemplate);

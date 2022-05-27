@@ -23,6 +23,7 @@ var pluginName = "pubTab"
 	,overItemViewMode : 'drop'	// over item  보여질 방법.
 	,dropdownHeight :'auto'		//drop item height
 	,dropdownWidth :'auto'		//drop item width
+	,isMultipleContainer : true	 // 하나의 컨텐츠 영역만 사용.
 	,useContentContainer : true	// 컨텐츠 영역 사용여부
 	,titleIcon :{
 		left :{
@@ -44,7 +45,7 @@ var pluginName = "pubTab"
 	}
 	,contentViewSelector : false 			// tab content view selector
 	,contentStyleClass : ''
-	,contentHtml : function (item, addContentAreaElement){
+	,contentRender : function (item, addContentAreaElement){
 		return ; 
 	}
 	,removeItem : false	// remove callback 옵션
@@ -454,9 +455,14 @@ Plugin.prototype ={
 
 		this.removeTabBlink(item);
 
-		if(item._isInitialised !== true){
-			item._isInitialised = true; 
-			this._getTabContentHtml(item);
+		if(this.options.isMultipleContainer === false){
+			this._appendTabContent(item);
+			return ; 
+		}else{
+			if(item._isInitialised !== true){
+				this._appendTabContent(item);
+				item._isInitialised = true; 
+			}
 		}
 
 		if(tabEle.hasClass('active')){
@@ -471,7 +477,7 @@ Plugin.prototype ={
 		this.movePosition(tabEle.index());
 	}
 	,reloadContent : function (item){
-		this._getTabContentHtml(item, true);
+		this._appendTabContent(item, true);
 	}
 	/**
 	 * @method getActive
@@ -881,27 +887,61 @@ Plugin.prototype ={
 
 		return '<div class="pubTab-item" draggable="'+(_opts.drag.enabled ? true:false)+'" data-tab-id="'+item._tabid+'" title="'+title+'"><div class="pubTab-item-overlay" style=""></div><div class="pubTab-item-cont-wrapper"><div class="pubTab-item-cont '+_opts.addClass+'" >'+itemHtm+'</div></div></div>';
 	}
-
 	/**
 	 * @method getItemLength
 	 * @description tab item length
 	 */
-	 ,getTabContentSelector : function (item){
-		return '#'+this.prefix+'ContentContainer>[data-tab-cont-id="'+item[this.options.itemKey.id]+'"]';
+	,getTabContentSelector : function (item){
+		if(this.options.isMultipleContainer === false){
+			return '#'+this.prefix+'ContentContainer>[data-tab-cont-id="'+this.prefix+'"]';
+		}
+
+		return '#'+this.prefix+'ContentContainer>[data-tab-cont-id="'+(typeof item ==='string'? item : item[this.options.itemKey.id])+'"]';
+		
 	}
-	,_getTabContentHtml : function (item, reloadFlag){
+	/**
+	 * @method clearTabContent
+	 * @description clear tab content 
+	 */
+	,clearTabContent : function (item){
+		$(this.getTabContentSelector(item)).empty();
+	}
+	,_appendTabContent : function (item, reloadFlag){
 		var contentContainerElement = this.element.contentContainerElement; 
-		var contentEleLen = contentContainerElement.find('[data-tab-cont-id="'+item[this.options.itemKey.id]+'"]').length; 
 
-		if(reloadFlag !== true && contentEleLen > 0){
-			return ; 
+		var tabid = '';
+		var contentLoadFlag = false; 
+		if(this.options.isMultipleContainer === false){
+			tabid = this.prefix;
+			contentLoadFlag = true; 
+		}else{
+			tabid = item[this.options.itemKey.id];
+
+			var contentEleLen = contentContainerElement.find('[data-tab-cont-id="'+tabid+'"]').length; 
+
+			if(contentEleLen < 1){
+				contentContainerElement.append(this._getTabContentHtml(item));
+			}
+
+			if(reloadFlag === true || item._isInitialised !== true){
+				contentLoadFlag = true; 
+			}
 		}
 
-		if(contentEleLen < 1){
-			contentContainerElement.append('<div class="pubTab-content '+this.options.contentStyleClass+'" data-tab-cont-id="'+item._tabid+'"></div>');
+		if(contentLoadFlag){
+			this.options.contentRender(item, contentContainerElement.find('[data-tab-cont-id="'+tabid+'"]'));
+		}
+		
+	}
+	,_getTabContentHtml : function (item){
+		var style='';
+		if($.isFunction(this.options.contentStyleClass)){
+			style = this.options.contentStyleClass(item) ||'';
+		}else{
+			style = this.options.contentStyleClass;
 		}
 
-		this.options.contentHtml(item, contentContainerElement.find('[data-tab-cont-id="'+item._tabid+'"]'));
+		return '<div class="pubTab-content '+style + (this.options.isMultipleContainer === false ? ' active':'')+'" data-tab-cont-id="'+item._tabid+'"></div>';
 	}
 	//drop item template
 	,_getDropdownHtml : function (item){
@@ -948,7 +988,16 @@ Plugin.prototype ={
 		strHtm.push('	</div>');
 
 		if(_opts.contentViewSelector===false && _opts.useContentContainer !== false){
-			strHtm.push('<div id="'+_this.prefix+'ContentContainer" class="pubTab-content-container" style="height:calc(100% - '+_opts.tabHeight+'px);"></div>');
+			strHtm.push('<div id="'+_this.prefix+'ContentContainer" class="pubTab-content-container" style="height:calc(100% - '+_opts.tabHeight+'px);">');
+			
+			if(_opts.isMultipleContainer === false){
+				strHtm.push(this._getTabContentHtml({_tabid: this.prefix}));
+			}else{
+				for(var i = 0 ;i < itemLen ;i++){
+					strHtm.push(this._getTabContentHtml(items[i]));
+				}
+			}		
+			strHtm.push('</div>');
 		}
 
 		if(_opts.overItemViewMode =='drop'){

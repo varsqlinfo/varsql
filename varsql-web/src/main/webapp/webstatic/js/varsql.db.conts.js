@@ -87,7 +87,12 @@ var DEFINE_INFO = {
 		,setDataType :  function (pdto){
 			pdto['DATETIME'] =VARSQL.util.objectMerge({},_dto['93'],{name:'DATETIME',val : 'getDate()'});
 			return pdto;
-		}		
+		}
+		,getDefaultValue : function(columnInfo){
+			var val = columnInfo.defaultVal;
+			
+			return (val||'').replace(/^\(|\)$/g,'');
+		}
 	}
 	,MYSQL : {
 		type :'text/x-mysql'
@@ -139,27 +144,9 @@ var DEFINE_INFO = {
 		,formatType : 'sql'
 	}
 }
-var defaultInfo = DEFINE_INFO['DEFAULT'];
 
-// vendor 정보 얻기.
-function getDBTypeObj (dbType, field){
-	var dbTypeInfo = DEFINE_INFO[dbType] || defaultInfo;
-
-	if(typeof field ==='undefined') {
-		return dbTypeInfo;
-	}else{
-		return dbTypeInfo[field] || defaultInfo.field;
-	}
-}
-
-var G_CURRENT_DTO = {};
-var G_CURRENT_DBTYPE_INFO = {};
-
-
-//set default 값  처리 할것. 
-
-
-
+var G_CURRENT_DTO = _dto;
+var G_CURRENT_DBTYPE_INFO = DEFINE_INFO['DEFAULT'];
 
 VARSQLCont = {
 	constants : {
@@ -191,7 +178,6 @@ VARSQLCont = {
 	,init : function (dbType){
 		G_CURRENT_DBTYPE_INFO = DEFINE_INFO[dbType] || DEFINE_INFO['DEFAULT'];
 
-		G_CURRENT_DTO = _dto;
 		if(VARSQL.isFunction(G_CURRENT_DBTYPE_INFO.setDataType)){
 			G_CURRENT_DBTYPE_INFO.setDataType(G_CURRENT_DTO);
 		}
@@ -236,6 +222,26 @@ VARSQLCont = {
 		}
 	
 		return result;
+	}
+	// 컬럼 기본 값 
+	,getDefaultValue : function(columnInfo){
+		var reval = columnInfo.defaultVal||'';
+		
+		if(VARSQL.isFunction(G_CURRENT_DBTYPE_INFO.getDefaultValue)){
+			reval = G_CURRENT_DBTYPE_INFO.getDefaultValue(columnInfo);
+		}
+
+		if(reval !=''){
+			return reval;
+		}
+		
+		var dataType = this.getDataTypeInfo(columnInfo.dataType);
+		
+		if(dataType.isNum===true){
+			return -1;
+		}
+				
+		return "'"+VARSQL.util.toLowerCase(columnInfo.name)+"'";
 	}
 }
 

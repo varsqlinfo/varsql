@@ -1311,7 +1311,7 @@ Plugin.prototype ={
 				_this.moveVerticalScroll({rowIdx : rowIdx});
 			}
 		}else if(subMode =='update'){
-			this.drawGrid('vscroll');
+			_this.drawGrid('vscroll');
 		}else{
 			_this.drawGrid(mode,true);
 		}
@@ -1319,8 +1319,6 @@ Plugin.prototype ={
 		if(_this.options.navigation.usePaging === true) {
 			_this.setPaging(mode=='init' ? opt.paging : (pdata.paging ||{}));
 		}
-
-		_this._setStatusMessage();
 
 		if(_this.config.searchOn===true){
 			_this.gridElement.find('.pubGrid-setting-btn').addClass('search-on');
@@ -2072,6 +2070,8 @@ Plugin.prototype ={
 			}else{
 				_this.element.container.find('[rowinfo="'+i+'"]').show();
 			}
+
+			this._setStatusMessage();
 		}
 	}
 	/**

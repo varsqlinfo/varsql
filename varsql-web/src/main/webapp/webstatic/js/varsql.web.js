@@ -770,6 +770,7 @@ _$base.getFileSizePerFile= function (){
 _$base.socket ={
 	stompClient : null
 	,connRetryCount : 0
+	,isCreate : false
 	,maxRetry :10
 	,subScripeActive :{}
 	//알림 수신
@@ -811,6 +812,8 @@ _$base.socket ={
 	, createConnection : function (endpoint, opts){
 		var _this = this;
 
+		this.isCreate = true; 
+
 		this.subScripeActive = {};
 
 		var stompClient = Stomp.over(new SockJS(_$base.getContextPathUrl("/ws/"+ endpoint) , null, {transports : ['websocket'] }));
@@ -837,6 +840,13 @@ _$base.socket ={
 		if(this.stompClient != null){
 			this.stompClient.disconnect();
 		}
+	}
+	,isConnect : function (){
+		if(this.stompClient != null){
+			return this.stompClient.connected;
+		}
+		
+		return false; 
 	}
 }
 

@@ -207,25 +207,7 @@ $(document).ready(function(){
 
 <%--query result component template --%>
 <script id="sqlDataComponentTemplate" type="text/varsql-template">
-<div id="pluginSqlResult" class="varsql-plugin-wrapper">
-	<div id="data_grid_result_tab_wrap" class="sql-result-tab-wrapper">
-		<ul id="data_grid_result_tab" class="sql-result-tab">
-			<li tab_gubun="result" class="on"><a href="javascript:;"><spring:message code="btn.resultarea.tab.grid"/></a></li>
-			<li tab_gubun="columnType"><a href="javascript:;"><spring:message code="btn.resultarea.tab.column"/></a></li>
-			<li tab_gubun="msg"><a href="javascript:;"><span><spring:message code="btn.resultarea.tab.log"/></span><span class="fa fa-file-o log_clear_btn" title="clear" style="padding-left:5px;"></span></a></li>
-		</ul>
-	</div>
-
-	<div id="dataGridAreaWrap" class="sql-result-tab-content">
-		<div id="dataGridArea" class="varsql-tab-content tab-on" tab_gubun="result">
-			<div class="sql-editor-result active" data-sql-result-id="empty">
-				<div class="sql-editor-result-grid on" data-grid-type="result"></div>
-				<div class="sql-editor-result-grid" data-grid-type="columnType"></div>
-			</div>
-		</div>
-		<div id="resultMsgAreaWrap"  class="varsql-tab-content user-select-on varsql-log-area" tab_gubun="msg"></div>
-	</div>
-</div>
+<div id="pluginSqlResult" class="varsql-plugin-wrapper"></div>
 </script>
 
 <%--glossary component template --%>
