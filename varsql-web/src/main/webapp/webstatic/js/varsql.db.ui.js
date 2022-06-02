@@ -3059,9 +3059,11 @@ _ui.SQL = {
 					}else if(key =='close_other'){
 						_self.deleteEditorInfo('other', item);
 						_self.saveSqlFile(param ,'delTab-other');
+						_self.setEditorHistory('removeOther');
 					}else if(key =='close_all'){
 						_self.deleteEditorInfo('all');
 						_self.saveSqlFile(param ,'delTab-all');
+						_self.setEditorHistory('removeAll');
 					}
 				},
 				items: [
@@ -4404,8 +4406,10 @@ _ui.SQL = {
 
 				beforeItem = viewItem;
 			}
-			
-		}else if(mode == 'forward'){
+			return ;	
+		}
+
+		if(mode == 'forward'){
 			
 			var forwardArrLen = forwardArr.length; 
 			
@@ -4419,15 +4423,17 @@ _ui.SQL = {
 			for(var i = 0; i < forwardArrLen; i++){
 				var viewItem = forwardArr.pop();
 
-				//console.log('forward', viewItem.sqlId , this.currentSqlEditorInfo.sqlId , beforeItem.sqlId)
-
 				if(viewItem.sqlId != this.currentSqlEditorInfo.sqlId && viewItem.sqlId != beforeItem.sqlId){
 					this.loadEditor(viewItem, {isHistory :false});
 					break; 
 				}
 				beforeItem = viewItem;
 			}
-		}else if(mode == 'add'){
+			return ; 
+
+		}
+
+		if(mode == 'add'){
 			if(!VARSQL.isBlank(this.currentSqlEditorInfo)){
 				backArr.push({
 					sqlId : this.currentSqlEditorInfo.sqlId
@@ -4435,7 +4441,10 @@ _ui.SQL = {
 			}
 			backArr.push(historyItem);
 			this.editorHistory.forward = [];
-		}else if(mode == 'remove'){
+			return ; 
+		} 
+		
+		if(mode == 'remove'){
 			// remove 처리 할것. 
 			var backArrLen = backArr.length
 				, forwardArrLen = forwardArr.length; 
@@ -4455,6 +4464,10 @@ _ui.SQL = {
 					}
 				}
 			}
+		}else if(mode == 'removeAll'){
+			this.editorHistory = {back:[],forward :[]};
+		}else if(mode == 'removeOther'){
+			this.editorHistory = {back:[],forward :[]};
 		}
 	}
 	,loadEditor : function (sItem, opt){
@@ -4694,8 +4707,6 @@ _ui.SQL = {
 		var _self = this;
 		var sqlVal = _self.getSql();
 
-		if(top.mainSocketConnect) top.mainSocketConnect(); // socket check
-
 		_self._sqlData(sqlVal,true);
 	}
 	,getSelectionPosition : function(endFlag){
@@ -4714,6 +4725,8 @@ _ui.SQL = {
 	// sql 데이터 보기
 	,_sqlData :function (sqlVal, paramFlag){
 		var _self = this;
+
+		if(top.mainSocketConnect) top.mainSocketConnect(); // main socket check
 
 		sqlVal=VARSQL.str.trim(sqlVal);
 		if('' == sqlVal){

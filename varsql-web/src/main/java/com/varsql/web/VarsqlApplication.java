@@ -40,3 +40,4 @@ public class VarsqlApplication extends SpringBootServletInitializer {
 		SpringApplication.run(VarsqlApplication.class, args);
 	}
 }
+
