@@ -1232,7 +1232,10 @@ _ui.dbSchemaObject ={
 		
 		_self.objectTypeTab = $.pubTab(_self.selector.objectTypeTab, {
 			items : _g_options.serviceObject
-			,dropdownWidth : 100
+			,dropdown : {
+				width : 100
+				,heightResponsive : true
+			}
 			,itemKey :{							// item key mapping
 				title :'name'
 				,id: 'contentid'
@@ -1327,7 +1330,7 @@ _ui.dbSchemaObject ={
 	,resizeObjectArea : function (dimension){
 		// tab resize
 		if(this.objectTypeTab){
-			this.objectTypeTab.refresh();
+			this.objectTypeTab.resize();
 			var gridObj = $.pubGrid(this.objectTypeTab.getTabContentSelector(this.selectObjectMenu));
 
 			if(gridObj){
@@ -2121,6 +2124,9 @@ _ui.dbObjectMetadata= {
 			_self.selectMetadata[objType].metaTab = $.pubTab(metaTabSelector, {
 				items : _self.metadataTabInfo[objType]
 				,itemKey :{title :'name', id : 'tabid'}
+				,dropdown : {
+					heightResponsive : true
+				}
 				,click : function (item){
 
 					var objectName = _self.selectMetadata[objType].name;
@@ -2318,7 +2324,7 @@ _ui.dbObjectMetadata= {
 		resizeMethod.call(this, dimension);
 
 		if(this.selectMetadata[_ui.pluginProxy.getActiveObjectMenu().contentid].metaTab){
-			this.selectMetadata[_ui.pluginProxy.getActiveObjectMenu().contentid].metaTab.refresh();
+			this.selectMetadata[_ui.pluginProxy.getActiveObjectMenu().contentid].metaTab.resize();
 		}
 	}
 }
@@ -3038,8 +3044,10 @@ _ui.SQL = {
 			,width:'auto'
 			,itemMaxWidth: 100
 			,useContentContainer :false
-			,dropdownWidth : 100
-			,dropdownHeight : 200
+			,dropdown: {
+				width: 100
+				,heightResponsive: true
+			}
 			,drag: {
 				enabled :true
 				,dragDrop : function (moveItem){
@@ -3131,6 +3139,7 @@ _ui.SQL = {
 				,id : 'sqlId'
 			}
 		})
+		_self.sqlFileTab.resize({height: $(_self.sqlEditorSelector).height()});
 	}
 	,_initEditor : function (){
 		var _self = this;
@@ -3337,7 +3346,7 @@ _ui.SQL = {
 		}
 
 		try{
-			_self.sqlFileTab.refresh().setDropdownHeight(dimension.height-10);
+			_self.sqlFileTab.resize({height: dimension.height-10});
 		}catch(e){
 			console.log('editor refresh error')
 		}
@@ -3460,7 +3469,7 @@ _ui.SQL = {
 	    		_self.editorFocus();
 	    	}
 		});
-
+		
 		$(_self.sqlEditorSelector).on('keydown',function (e) {
 			var evt =window.event || e;
 
@@ -4993,6 +5002,9 @@ _ui.sqlDataArea =  {
 				title :'name'
 				,id: 'id'
 			}
+			,dropdown : {
+				heightResponsive : true
+			}
 			,contentStyleClass : function(item){
 				if(item.id == 'queryLog'){
 					return 'sql-result-log';
@@ -5415,7 +5427,7 @@ _ui.sqlDataArea =  {
 		});
 	}
 	,resize : function (dimension){
-		if(this.resultTab) this.resultTab.refresh()
+		if(this.resultTab) this.resultTab.resize()
 		
 		try{
 			$.pubGrid(this.currnetDataGridSelector).resizeDraw();
