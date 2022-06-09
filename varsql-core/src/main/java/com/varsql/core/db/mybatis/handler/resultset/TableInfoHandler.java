@@ -91,6 +91,7 @@ public class TableInfoHandler implements ResultHandler<ParamMap> {
 				currentTableInfo = new TableInfo();
 
 				currentTableInfo.setName(tblName);
+				currentTableInfo.setSchema(rowData.getString(MetaColumnConstants.SCHEMA));
 				currentTableInfo.setColList(new ArrayList<ColumnInfo>());
 				currentTableInfo.setRemarks(rowData.getString(MetaColumnConstants.REMARKS,""));
 

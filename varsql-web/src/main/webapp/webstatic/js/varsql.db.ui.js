@@ -1476,7 +1476,7 @@ _ui.addDbServiceObject('table',{
 				,asideOptions :{
 					lineNumber : {enabled : true, width : 30, align: 'right'}
 				}
-				,tColItem : VARSQLCont.getMainGridHeader('objectTable')
+				,tColItem : VARSQLCont.getMainObjectServiceHeader($$objectType)
 				,scroll :{	// 스크롤 옵션
 					vertical : {
 						speed : 2			// 스크롤 스피드 row 1
@@ -1635,10 +1635,7 @@ _ui.addDbServiceObject('view',{
 				asideOptions :{
 					lineNumber : {enabled : true, width : 30, align: 'right'}
 				}
-				,tColItem : [
-					{key :'name', label:'View', width:200}
-					,{key :'remarks', label:'설명'}
-				]
+				,tColItem : VARSQLCont.getMainObjectServiceHeader($$objectType)
 				,tbodyItem : itemArr
 				,setting : {
 					enabled : true
@@ -1649,7 +1646,10 @@ _ui.addDbServiceObject('view',{
 						var selKey =rowItem.keyItem.key;
 
 						if(selKey == 'name' ){
-							_ui.SQL._sqlData('select * from '+getTableName(rowItem.item[selKey]),false);
+							var item  = rowItem.item;
+
+							var tblName = !VARSQL.isBlank(item.schema) ? item.schema+'.'+rowItem.item[selKey] :rowItem.item[selKey];
+							_ui.SQL._sqlData('select * from '+ getTableName(tblName),false);
 						}
 					}
 					,keyNavHandler : function(moveInfo){
@@ -1724,11 +1724,7 @@ _ui.addDbServiceObject('procedure',{
 				asideOptions :{
 					lineNumber : {enabled : true	,width : 30, align: 'right'}
 				}
-				,tColItem : [
-					{key :'name', label:'Procedure',width:200}
-					,{key :'status', label:'상태'}
-					,{key :'remarks', label:'설명'}
-				]
+				,tColItem : VARSQLCont.getMainObjectServiceHeader($$objectType) 
 				,tbodyItem : resData.items
 				,setting : {
 					enabled : true
@@ -1757,11 +1753,6 @@ _ui.addDbServiceObject('procedure',{
 							$(this).trigger('click');
 						}
 						,callback: function(key,sObj) {
-							var ele = this.element, sItem = this.gridItem;
-							var tmpName = sItem.name;
-
-							var cacheData = _g_cache.getSOMetaCache($$objectType,tmpName);
-
 							if(key =='copy'){
 								procedureObj.copyData();
 								return ;
@@ -1789,11 +1780,7 @@ _ui.addDbServiceObject('function',{
 				asideOptions :{
 					lineNumber : {enabled : true	,width : 30	,styleCss : 'text-align:right;padding-right:3px;'}
 				}
-				,tColItem : [
-					{key :'name', label:'Function',width:200}
-					,{key :'status', label:'상태'}
-					,{key :'remarks', label:'설명'}
-				]
+				,tColItem : VARSQLCont.getMainObjectServiceHeader($$objectType)
 				,tbodyItem : resData.items
 				,setting : {
 					enabled : true
@@ -1822,11 +1809,6 @@ _ui.addDbServiceObject('function',{
 							$(this).trigger('click');
 						}
 						,callback: function(key,sObj) {
-							var ele = this.element, sItem = this.gridItem;
-							var tmpName = sItem.name;
-
-							var cacheData = _g_cache.getSOMetaCache($$objectType,tmpName);
-
 							if(key =='copy'){
 								gridObj.copyData();
 								return ;
@@ -1854,14 +1836,7 @@ _ui.addDbServiceObject('index',{
 				asideOptions :{
 					lineNumber : {enabled : true	,width : 30	,styleCss : 'text-align:right;padding-right:3px;'}
 				}
-				,tColItem : [
-					{key :'name', label:'Index',width:200}
-					,{key :'tblName', label:'테이블명'}
-					,{key :'type', label:'타입'}
-					,{key :'tableSpace', label:'Tablespace'}
-					,{key :'bufferPool', label:'버퍼풀'}
-					,{key :'status', label:'상태'}
-				]
+				,tColItem :VARSQLCont.getMainObjectServiceHeader($$objectType)
 				,tbodyItem : resData.items
 				,setting : {
 					enabled : true
@@ -1890,11 +1865,6 @@ _ui.addDbServiceObject('index',{
 							$(this).trigger('click');
 						}
 						,callback: function(key,sObj) {
-							var ele = this.element, sItem = this.gridItem;
-							var tmpName = sItem.name;
-
-							var cacheData = _g_cache.getSOMetaCache($$objectType,tmpName);
-
 							if(key =='copy'){
 								indexObj.copyData();
 								return ;
@@ -1913,7 +1883,7 @@ _ui.addDbServiceObject('index',{
 })
 
 _ui.addDbServiceObject('trigger',{
-	_trigger : function (resData ,reqParam){
+	_trigger : function (resData, reqParam){
 		var _self = this;
 		try{
 			var $$objectType = 'trigger';
@@ -1922,14 +1892,7 @@ _ui.addDbServiceObject('trigger',{
 				asideOptions :{
 					lineNumber : {enabled : true, width : 30, styleCss : 'text-align:right;padding-right:3px;'}
 				}
-				,tColItem : [
-					{key :'name', label:'Trigger', width:120}
-					,{key :'tblName', label:'테이블명', width:100}
-					,{key :'eventType', label:'타입'}
-					,{key :'timing', label:'timing'}
-					,{key :'status', label:'상태'}
-					,{key :'created', label:'CREATED'}
-				]
+				,tColItem : VARSQLCont.getMainObjectServiceHeader($$objectType) 
 				,tbodyItem : resData.items
 				,setting : {
 					enabled : true
@@ -1958,11 +1921,7 @@ _ui.addDbServiceObject('trigger',{
 							$(this).trigger('click');
 						}
 						,callback: function(key,sObj) {
-							var ele = this.element, sItem = this.gridItem;
-							var tmpName = sItem.name;
-
-							var cacheData = _g_cache.getSOMetaCache($$objectType,tmpName);
-
+							
 							if(key =='copy'){
 								triggerGridObj.copyData();
 								return ;
@@ -1990,12 +1949,7 @@ _ui.addDbServiceObject('sequence',{
 				asideOptions :{
 					lineNumber : {enabled : true	,width : 30	,styleCss : 'text-align:right;padding-right:3px;'}
 				}
-				,tColItem : [
-					{key :'name', label:'Sequence',width:200}
-					,{key :'status', label:'상태'}
-					,{key :'created', label:'생성일자'}
-					,{key :'lastDdlTime', label:'최종수정일'}
-					]
+				,tColItem : VARSQLCont.getMainObjectServiceHeader($$objectType)
 				,tbodyItem : resData.items
 				,setting : {
 					enabled : true
@@ -2024,11 +1978,6 @@ _ui.addDbServiceObject('sequence',{
 							$(this).trigger('click');
 						}
 						,callback: function(key, sObj) {
-							var sItem = this.gridItem;
-							var tmpName = sItem.name;
-
-							var cacheData = _g_cache.getSOMetaCache($$objectType,tmpName);
-
 							if(key =='copy'){
 								triggerGridObj.copyData();
 								return ;
@@ -2401,14 +2350,7 @@ _ui.addODbServiceObjectMetadata('table', {
 				enabled : true
 				,enableSearch : true
 			}
-			,tColItem : [
-				{ label: VARSQL.messageFormat('grid.column.name'), key: 'name',width:80 },
-				{ label: VARSQL.messageFormat('grid.data.type'), key: 'typeAndLength' },
-				{ label: VARSQL.messageFormat('grid.key'), key: 'constraints',width:45},
-				{ label: VARSQL.messageFormat('grid.default.value'), key: 'defaultVal',width:45},
-				{ label: VARSQL.messageFormat('grid.nullable'), key: 'nullable',width:45},
-				{ label: VARSQL.messageFormat('grid.desc'), key: 'comment',width:45}
-			]
+			,tColItem : VARSQLCont.getMainObjectMetaHeader('tableColumn')
 			,scroll :{	// 스크롤 옵션
 				vertical : {
 					speed : 2			// 스크롤 스피드 row 1
@@ -2544,13 +2486,7 @@ _ui.addODbServiceObjectMetadata('view', {
 				,enableSearch : true
 			}
 			,asideOptions :{lineNumber : {enabled : true	,width : 30}}
-			,tColItem : [
-				{ label: VARSQL.messageFormat('grid.column.name'), key: 'name',width:80 },
-				{ label: VARSQL.messageFormat('grid.data.type'), key: 'typeName' },
-				{ label: VARSQL.messageFormat('grid.nullable'), key: 'nullable',width:45},
-				{ label: VARSQL.messageFormat('grid.key'), key: 'constraints',width:45},
-				{ label: VARSQL.messageFormat('grid.desc'), key: 'comment',width:45}
-			]
+			,tColItem : VARSQLCont.getMainObjectMetaHeader('viewColumn')
 			,tbodyItem :items
 			,message : {
 				empty : ''
@@ -2635,12 +2571,7 @@ _ui.addODbServiceObjectMetadata('procedure', {
 				,enableSearch : true
 			}
 			,asideOptions :{lineNumber : {enabled : true	,width : 30}}
-			,tColItem : [
-				{ label: VARSQL.messageFormat('grid.parameter.name'), key: 'name',width:80 },
-				{ label: VARSQL.messageFormat('grid.data.type') , key: 'dataType' },
-				{ label: VARSQL.messageFormat('grid.inout.name'), key: 'columnType',width:45},
-				{ label: VARSQL.messageFormat('grid.desc'), key: 'comment',width:45}
-			]
+			,tColItem : VARSQLCont.getMainObjectMetaHeader('procedureColumn')
 			,tbodyItem :items
 			,message : {
 				empty : ''
@@ -2701,12 +2632,7 @@ _ui.addODbServiceObjectMetadata('function', {
 				,enableSearch : true
 			}
 			,asideOptions :{lineNumber : {enabled : true	,width : 30}}
-			,tColItem : [
-				{ label: VARSQL.messageFormat('grid.parameter.name'), key: 'name',width:80 }, // 파라미터
-				{ label: VARSQL.messageFormat('grid.data.type') , key: 'dataType' },		// datatype
-				{ label: VARSQL.messageFormat('grid.inout.name'), key: 'columnType',width:45},	// in/out
-				{ label: VARSQL.messageFormat('grid.desc'), key: 'comment',width:45}	// 설명
-			]
+			,tColItem : VARSQLCont.getMainObjectMetaHeader('functionColumn')
 			,tbodyItem :items
 			,message : {
 				empty : ''
@@ -2818,11 +2744,7 @@ _ui.addODbServiceObjectMetadata('index', {
 				,enableSearch : true
 			}
 			,asideOptions :{lineNumber : {enabled : true	,width : 30}}
-			,tColItem : [
-				{ label: VARSQL.messageFormat('grid.column.name'), key: 'name',width:80 },
-				{ label: 'POSITION', key: 'no',width:80 },
-				{ label: 'ASC OR DESC', key: 'ascOrdesc' },
-			]
+			,tColItem : VARSQLCont.getMainObjectMetaHeader('indexColumn')
 			,tbodyItem :items
 			,message : {
 				empty : ''
@@ -2882,10 +2804,7 @@ _ui.addODbServiceObjectMetadata('trigger', {
 				enabled : true
 				,enableSearch : true
 			}
-			,tColItem : [
-				{ label: 'Name', key: 'name'},
-				{ label: 'Value', key: 'val',width:80 },
-			]
+			,tColItem : VARSQLCont.getMainObjectMetaHeader('triggerInfo')
 			,tbodyItem :items
 			,message : {
 				empty : ''
@@ -2946,10 +2865,7 @@ _ui.addODbServiceObjectMetadata('sequence', {
 				enabled : true
 				,enableSearch : true
 			}
-			,tColItem : [
-				{ label: 'Name', key: 'name'},
-				{ label: 'Value', key: 'val',width:80 },
-			]
+			,tColItem : VARSQLCont.getMainObjectMetaHeader('sequenceInfo')
 			,tbodyItem :items
 			,message : {
 				empty : ''
