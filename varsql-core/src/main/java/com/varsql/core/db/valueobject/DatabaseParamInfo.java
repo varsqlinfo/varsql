@@ -7,6 +7,7 @@ import org.apache.ibatis.type.Alias;
 
 import com.varsql.core.auth.User;
 import com.varsql.core.common.util.SecurityUtil;
+import com.varsql.core.db.DBVenderType;
 
 /**
  *
@@ -23,6 +24,9 @@ public class DatabaseParamInfo{
 	// base schema info
 	private String baseSchema="PUBLIC";
 
+	// schema info
+	private String databaseName;
+	
 	// schema info
 	private String schema;
 
@@ -69,7 +73,7 @@ public class DatabaseParamInfo{
 		setConuid(conuid, user.getViewid() , user.getDatabaseInfo().get(conuid));
 	}
 
-	public void setConuid(String conuid,String viewid ,DatabaseInfo dbInfo) {
+	public void setConuid(String conuid, String viewid, DatabaseInfo dbInfo) {
 		this.viewid =viewid;
 		this.conuid = conuid;
 		this.vconnid = dbInfo.getVconnid();
@@ -77,7 +81,8 @@ public class DatabaseParamInfo{
 		this.dbType = dbInfo.getType();
 		this.baseSchema = dbInfo.getSchema();
 		this.schema = this.schema==null ? dbInfo.getSchema() : this.schema;
-
+		this.databaseName = this.databaseName==null ? dbInfo.getDatabaseName() : this.databaseName;
+		
 		this.basetableYn = dbInfo.isBasetableYn();
 		this.lazyLoad =dbInfo.isLazyLoad();
 		this.schemaViewYn =dbInfo.isSchemaViewYn();
@@ -197,5 +202,13 @@ public class DatabaseParamInfo{
 
 	public void setRefresh(String refresh) {
 		this.refresh = Boolean.parseBoolean(refresh);
+	}
+
+	public String getDatabaseName() {
+		return databaseName;
+	}
+
+	public void setDatabaseName(String databaseName) {
+		this.databaseName = databaseName;
 	}
 }

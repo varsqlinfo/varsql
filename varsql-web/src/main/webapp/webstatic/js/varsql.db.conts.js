@@ -93,6 +93,16 @@ var DEFINE_INFO = {
 			
 			return (val||'').replace(/^\(|\)$/g,'');
 		}
+		,mainGridHeader :{
+			objectTable :[
+				{key :'schema', label:'schema', width: 30}
+				,{key :'name', label:'Table', width: 100, formatter : function (obj){	// 보여질 값을 처리.
+					var item = obj.item;
+					return item.name;
+				}}
+				,{key :'remarks', label:'Desc', width: 100}
+			]
+		} 
 	}
 	,MYSQL : {
 		type :'text/x-mysql'
@@ -142,6 +152,12 @@ var DEFINE_INFO = {
 	,'DEFAULT' : {
 		type :  'text/x-sql',hint : [] ,dataType:{}
 		,formatType : 'sql'
+		,mainGridHeader :{
+			objectTable :[
+				{key :'name', label:'Table', width:200}
+				,{key :'remarks', label:'설명'}
+			]
+		} 
 	}
 }
 
@@ -242,6 +258,15 @@ VARSQLCont = {
 		}
 				
 		return "'"+VARSQL.util.toLowerCase(columnInfo.name)+"'";
+	}
+	// main grid header
+	,getMainGridHeader : function (headerType){
+			
+		if(G_CURRENT_DBTYPE_INFO.mainGridHeader && G_CURRENT_DBTYPE_INFO.mainGridHeader[headerType]){
+			return G_CURRENT_DBTYPE_INFO.mainGridHeader[headerType];
+		}
+
+		return DEFINE_INFO['DEFAULT'].mainGridHeader[headerType];
 	}
 }
 

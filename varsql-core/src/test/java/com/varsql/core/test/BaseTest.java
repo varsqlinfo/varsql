@@ -53,6 +53,6 @@ public class BaseTest {
 	}
 
 	public DatabaseInfo getDatabaseInfo(ConnectionInfo connInfo) {
-		return  new DatabaseInfo(TEST_CON_UID, TEST_CON_UID , connInfo.getType(), connInfo.getAliasName(), ""	, "Y","N",1, "Y", -1, "Y");
+		return  new DatabaseInfo(TEST_CON_UID, TEST_CON_UID, connInfo.getType(), connInfo.getAliasName(), "", "Y", "N", 1, "Y", -1, "Y", "");
 	}
 }

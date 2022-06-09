@@ -74,14 +74,23 @@ public class DatabaseServiceImpl{
 		Map json = new HashMap();
 
 		DatabaseInfo dbinfo= SecurityUtil.userDBInfo(databaseParamInfo.getConuid());
+		
+		DBVenderType venderType = DBVenderType.getDBType(dbinfo.getType());
 
-		MetaControlBean dbMetaEnum= MetaControlFactory.getDbInstanceFactory(dbinfo.getType());
+		MetaControlBean dbMetaEnum= MetaControlFactory.getDbInstanceFactory(venderType);
 
 		json.put("schema", dbinfo.getSchema());
 		json.put("conuid", dbinfo.getConnUUID());
 		json.put("type", dbinfo.getType());
 		json.put("lazyload", dbinfo.isLazyLoad());
-		json.put("schemaList", dbMetaEnum.getSchemas(databaseParamInfo));
+		
+		if(venderType.isUseDatabaseName()) {
+			json.put("schemaList", dbMetaEnum.getDatabases(databaseParamInfo));
+		}else {
+			json.put("schemaList", dbMetaEnum.getSchemas(databaseParamInfo));
+		}
+		
+		
 		json.put("serviceObject", dbMetaEnum.getServiceMenu());
 
 		return json;

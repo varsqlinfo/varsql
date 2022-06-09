@@ -132,6 +132,7 @@ public class DbDiffServiceImpl{
 				, vtConnRVO.getSchemaViewYn()
 				, ConvertUtils.intValue(vtConnRVO.getMaxSelectCount())
 				, vtConnRVO.getUseColumnLabel()
+				, vtConnRVO.getVdatabasename()
 			)
 		);
 

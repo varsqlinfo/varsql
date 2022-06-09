@@ -1214,8 +1214,9 @@ _ui.dbSchemaObject ={
 			}
 
 			varsqlLayerClear();
-
-			_g_options.param.schema =sEle.attr('obj_nm');
+			var objNm =sEle.attr('obj_nm'); 
+			_g_options.param.schema = objNm;
+			_g_options.param.databaseName = objNm;
 
 			$('#varsqlSschemaName').val(_g_options.param.schema);
 
@@ -1475,10 +1476,7 @@ _ui.addDbServiceObject('table',{
 				,asideOptions :{
 					lineNumber : {enabled : true, width : 30, align: 'right'}
 				}
-				,tColItem : [
-					{key :'name', label:'Table', width:200}
-					,{key :'remarks', label:'설명'}
-				]
+				,tColItem : VARSQLCont.getMainGridHeader('objectTable')
 				,scroll :{	// 스크롤 옵션
 					vertical : {
 						speed : 2			// 스크롤 스피드 row 1
@@ -1490,7 +1488,10 @@ _ui.addDbServiceObject('table',{
 						var selKey =rowItem.keyItem.key;
 
 						if(selKey == 'name' ){
-							_ui.SQL._sqlData('select * from '+ getTableName(rowItem.item[selKey]),false);
+							var item  = rowItem.item;
+
+							var tblName = !VARSQL.isBlank(item.schema) ? item.schema+'.'+rowItem.item[selKey] :rowItem.item[selKey];
+							_ui.SQL._sqlData('select * from '+ getTableName(tblName),false);
 						}
 					}
 					,keyNavHandler : function(moveInfo){
