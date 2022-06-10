@@ -114,14 +114,12 @@ public class BoardController extends AbstractController {
 
 		boardCode= VarsqlUtils.getVonnid(req);
 
-		ResponseResult resultObject = new ResponseResult();
-
 		if(result.hasErrors()){
 
 			for(ObjectError errorVal :result.getAllErrors()){
 				logger.warn("### board save validation check {}",errorVal.toString());
 			}
-			return VarsqlUtils.getResponseResultValidItem(resultObject, result);
+			return VarsqlUtils.getResponseResultValidItem(result);
 		}
 
 		boardRequestDTO.setBoardCode(boardCode);
@@ -192,13 +190,12 @@ public class BoardController extends AbstractController {
 
 		boardCode= VarsqlUtils.getVonnid(req);
 
-		ResponseResult resultObject = new ResponseResult();
 		if(result.hasErrors()){
 
 			for(ObjectError errorVal :result.getAllErrors()){
 				logger.warn("###  comment save validation check {}",errorVal.toString());
 			}
-			return VarsqlUtils.getResponseResultValidItem(resultObject, result);
+			return VarsqlUtils.getResponseResultValidItem(result);
 		}
 		boardCommentRequestDTO.setBoardCode(boardCode);
 		boardCommentRequestDTO.setArticleId(articleId);

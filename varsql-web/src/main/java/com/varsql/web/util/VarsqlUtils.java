@@ -235,6 +235,9 @@ public final class VarsqlUtils {
 		return returnVal.toString();
 	}
 
+	public static ResponseResult getResponseResultValidItem(BindingResult result) {
+		return getResponseResultValidItem(new ResponseResult(), result);
+	}
 	public static ResponseResult getResponseResultValidItem(ResponseResult resultObject, BindingResult result) {
 		resultObject.setResultCode(RequestResultCode.DATA_NOT_VALID);
 
