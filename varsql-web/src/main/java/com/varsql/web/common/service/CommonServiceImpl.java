@@ -11,8 +11,10 @@ import org.springframework.stereotype.Service;
 import com.varsql.core.common.util.CommUtils;
 import com.varsql.web.constants.ResourceConfigConstants;
 import com.varsql.web.model.entity.app.ExceptionLogEntity;
+import com.varsql.web.model.entity.db.DBConnHistEntity;
 import com.varsql.web.model.entity.sql.SqlHistoryEntity;
 import com.varsql.web.model.entity.sql.SqlStatisticsEntity;
+import com.varsql.web.repository.db.DBConnHistEntityRepository;
 import com.varsql.web.repository.sql.SqlExceptionLogEntityRepository;
 import com.varsql.web.repository.sql.SqlHistoryEntityRepository;
 import com.varsql.web.repository.sql.SqlStatisticsEntityRepository;
@@ -41,10 +43,13 @@ public class CommonServiceImpl{
 
 	private SqlStatisticsEntityRepository sqlStatisticsEntityRepository;
 	
-	public CommonServiceImpl(SqlExceptionLogEntityRepository sqlExceptionLogEntityRepository, SqlHistoryEntityRepository sqlHistoryEntityRepository, SqlStatisticsEntityRepository sqlStatisticsEntityRepository) {
+	private DBConnHistEntityRepository dbConnHistEntityRepository;
+	
+	public CommonServiceImpl(SqlExceptionLogEntityRepository sqlExceptionLogEntityRepository, SqlHistoryEntityRepository sqlHistoryEntityRepository, SqlStatisticsEntityRepository sqlStatisticsEntityRepository, DBConnHistEntityRepository dbConnHistEntityRepository) {
 		this.sqlExceptionLogEntityRepository = sqlExceptionLogEntityRepository; 
 		this.sqlHistoryEntityRepository = sqlHistoryEntityRepository; 
 		this.sqlStatisticsEntityRepository = sqlStatisticsEntityRepository; 
+		this.dbConnHistEntityRepository = dbConnHistEntityRepository; 
 	}
 
 	/**
@@ -68,7 +73,7 @@ public class CommonServiceImpl{
 					.excpTitle(exceptionTitle.length() > 1500 ?exceptionTitle.substring(0,1500) :  exceptionTitle)
 					.serverId(CommUtils.getHostname()).build());
 		}catch(Throwable e1) {
-			logger.error("insertExceptionLog Cause : "+ e1.getMessage() ,e1);
+			logger.error("insertExceptionLog Cause : {}", e1.getMessage());
 		}
 	}
 
@@ -79,16 +84,14 @@ public class CommonServiceImpl{
 	 * @작성일   : 2020. 11. 04.
 	 * @작성자   : ytkim
 	 * @변경이력  :
-	 * @param stmt
-	 * @param maxRow
-	 * @throws SQLException
+	 * @param sqlHistoryEntity
 	 */
 	@Async(ResourceConfigConstants.APP_LOG_TASK_EXECUTOR)
 	public void saveSqlHistory(SqlHistoryEntity sqlHistoryEntity) {
 		try {
 			sqlHistoryEntityRepository.save(sqlHistoryEntity);
 		}catch(Throwable e) {
-			logger.error(" sqlData sqlHistoryEntity : ", e);
+			logger.error(" sqlData sqlHistoryEntity : {}", e.getMessage());
 		}
 	}
 
@@ -99,8 +102,6 @@ public class CommonServiceImpl{
 	 * @작성일   : 2015. 5. 6.
 	 * @작성자   : ytkim
 	 * @변경이력  :
-	 * @param tmpSqlSource
-	 * @param ssrv
 	 */
 	@Async(ResourceConfigConstants.APP_LOG_TASK_EXECUTOR)
 	public void sqlLogInsert(List<SqlStatisticsEntity> allSqlStatistics) {
@@ -111,7 +112,25 @@ public class CommonServiceImpl{
 				sqlStatisticsEntityRepository.saveAll(allSqlStatistics);
 			}
 	    }catch(Exception e){
-	    	logger.error(" sqlLogInsert {}", e.getMessage() , e);
+	    	logger.error(" sqlLogInsert {}", e.getMessage());
 	    }
+	}
+	
+	/**
+	 *
+	 * @Method Name  : saveDbConnectionHistory
+	 * @Method 설명 : 사용자 접속 로그 저장
+	 * @작성일   : 2015. 5. 6.
+	 * @작성자   : ytkim
+	 * @변경이력  :
+	 * @param dbConnHistEntity
+	 */
+	@Async(ResourceConfigConstants.APP_LOG_TASK_EXECUTOR)
+	public void saveDbConnectionHistory(DBConnHistEntity dbConnHistEntity) {
+		try{
+			dbConnHistEntityRepository.save(dbConnHistEntity);
+		}catch(Exception e){
+			logger.error(" saveDbConnectionHistory {}", e.getMessage());
+		}
 	}
 }

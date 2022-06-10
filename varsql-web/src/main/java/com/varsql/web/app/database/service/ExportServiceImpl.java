@@ -46,7 +46,6 @@ import com.varsql.core.db.valueobject.ddl.DDLInfo;
 import com.varsql.core.sql.beans.ExportColumnInfo;
 import com.varsql.core.sql.executor.SQLExecuteResult;
 import com.varsql.core.sql.executor.SelectExecutor;
-import com.varsql.core.sql.executor.handler.AbstractSQLExecutorHandler;
 import com.varsql.core.sql.executor.handler.SelectExecutorHandler;
 import com.varsql.core.sql.executor.handler.SelectInfo;
 import com.varsql.core.sql.util.SQLUtils;
@@ -118,7 +117,14 @@ public class ExportServiceImpl{
 		model.addAttribute("columnInfo",Arrays.stream(VarsqlReportConfig.TABLE_COLUMN.values()).map(EnumMapperValue::new).collect(Collectors.toList()));
 
 		if(SecurityUtil.isSchemaView(preferencesInfo)) {
-			model.addAttribute("schemaList",dbMetaEnum.getSchemas(preferencesInfo));
+			
+			DBVenderType venderType = DBVenderType.getDBType(preferencesInfo.getType());
+
+			if(venderType.isUseDatabaseName()) {
+				model.addAttribute("schemaList", dbMetaEnum.getDatabases(preferencesInfo));
+			}else {
+				model.addAttribute("schemaList", dbMetaEnum.getSchemas(preferencesInfo));
+			}
 		}else {
 			model.addAttribute("schemaInfo", "");
 		}

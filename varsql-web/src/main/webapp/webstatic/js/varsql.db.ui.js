@@ -1490,8 +1490,7 @@ _ui.addDbServiceObject('table',{
 						if(selKey == 'name' ){
 							var item  = rowItem.item;
 
-							var tblName = !VARSQL.isBlank(item.schema) ? item.schema+'.'+rowItem.item[selKey] :rowItem.item[selKey];
-							_ui.SQL._sqlData('select * from '+ getTableName(tblName),false);
+							_ui.SQL._sqlData('select * from '+ getTableName(item),false);
 						}
 					}
 					,keyNavHandler : function(moveInfo){
@@ -1499,7 +1498,7 @@ _ui.addDbServiceObject('table',{
 						if(moveInfo.key == 13){
 							return false;
 						}else{
-							_self.getObjectMetadata({'objectType':$$objectType,'objectName':moveInfo.item.name});
+							_self.getObjectMetadata({'objectType':$$objectType, 'objectName':moveInfo.item.name, 'objectInfo' : moveInfo.item});
 						}
 					}
 				}
@@ -1507,7 +1506,7 @@ _ui.addDbServiceObject('table',{
 					click : function (rowInfo){
 						var item = rowInfo.item;
 
-		    			_self.getObjectMetadata({'objectType':$$objectType,'objectName':item.name}, true);
+		    			_self.getObjectMetadata({'objectType':$$objectType, 'objectName':item.name, 'objectInfo' : item}, true);
 					}
 					,contextMenu :{
 						beforeSelect :function (){
@@ -1528,10 +1527,10 @@ _ui.addDbServiceObject('table',{
 							var tmpName = sItem.name;
 
 							if(key=='dataview_all'){
-								_ui.SQL._sqlData('select * from '+getTableName(tmpName),false);
+								_ui.SQL._sqlData('select * from '+getTableName(sItem),false);
 								return ;
 							}else if(key=='dataview_count'){
-								_ui.SQL._sqlData('select count(1) CNT from '+getTableName(tmpName),false);
+								_ui.SQL._sqlData('select count(1) CNT from '+getTableName(sItem),false);
 								return ;
 							}
 
@@ -1556,6 +1555,7 @@ _ui.addDbServiceObject('table',{
 								objectType : $$objectType
 								,gubunKey :key
 								,objName : tmpName
+								,objInfo : sItem
 								,item : cacheData
 							};
 
@@ -1647,9 +1647,7 @@ _ui.addDbServiceObject('view',{
 
 						if(selKey == 'name' ){
 							var item  = rowItem.item;
-
-							var tblName = !VARSQL.isBlank(item.schema) ? item.schema+'.'+rowItem.item[selKey] :rowItem.item[selKey];
-							_ui.SQL._sqlData('select * from '+ getTableName(tblName),false);
+							_ui.SQL._sqlData('select * from '+ getTableName(item),false);
 						}
 					}
 					,keyNavHandler : function(moveInfo){
@@ -1657,7 +1655,7 @@ _ui.addDbServiceObject('view',{
 						if(moveInfo.key == 13){
 							return false;
 						}else{
-							_self.getObjectMetadata({'objectType':$$objectType,'objectName':moveInfo.item.name});
+							_self.getObjectMetadata({'objectType':$$objectType, 'objectName':moveInfo.item.name, 'objectInfo' : moveInfo.item});
 						}
 					}
 				}
@@ -1665,14 +1663,14 @@ _ui.addDbServiceObject('view',{
 					click : function (rowInfo){
 						var item = rowInfo.item;
 
-		    			_self.getObjectMetadata({'objectType':$$objectType,'objectName':item.name});
+		    			_self.getObjectMetadata({'objectType':$$objectType, 'objectName':item.name, 'objectInfo' : item});
 					}
 					,contextMenu :{
 						beforeSelect :function (){
 							var itemObj = viewObj.getRowItemToElement($(this));
 							viewObj.config.rowContext.changeHeader('contextTitle',0,itemObj.item.name);
 						}
-						,callback: function(key,sObj) {
+						,callback: function(key, sObj) {
 							var sItem = this.gridItem;
 							var tmpName = sItem.name;
 
@@ -1687,6 +1685,7 @@ _ui.addDbServiceObject('view',{
 								gubunKey : key
 								,sqlGenType : sObj.mode
 								,objectType : $$objectType
+								,objInfo : sItem
 								,objName :  tmpName
 								,item : {
 									items : cacheData.items
@@ -1736,7 +1735,7 @@ _ui.addDbServiceObject('procedure',{
 						if(moveInfo.key == 13){
 							return false;
 						}else{
-							_self.getObjectMetadata({'objectType':$$objectType,'objectName':moveInfo.item.name});
+							_self.getObjectMetadata({'objectType':$$objectType, 'objectName':moveInfo.item.name, 'objectInfo' : moveInfo.item});
 						}
 					}
 				}
@@ -1746,7 +1745,7 @@ _ui.addDbServiceObject('procedure',{
 
 						_ui.pluginProxy.setMetaTabDataCache($$objectType, item);
 
-		    			_self.getObjectMetadata({'objectType':$$objectType,'objectName':item.name});
+		    			_self.getObjectMetadata({'objectType':$$objectType, 'objectName':item.name, 'objectInfo' : item});
 					}
 					,contextMenu :{
 						beforeSelect :function (){
@@ -1792,7 +1791,7 @@ _ui.addDbServiceObject('function',{
 						if(moveInfo.key == 13){
 							return false;
 						}else{
-							_self.getObjectMetadata({'objectType':$$objectType,'objectName':moveInfo.item.name});
+							_self.getObjectMetadata({'objectType':$$objectType, 'objectName':moveInfo.item.name, 'objectInfo' : moveInfo.item});
 						}
 					}
 				}
@@ -1802,7 +1801,7 @@ _ui.addDbServiceObject('function',{
 
 						_ui.pluginProxy.setMetaTabDataCache($$objectType, item);
 
-		    			_self.getObjectMetadata({'objectType':$$objectType,'objectName':item.name});
+		    			_self.getObjectMetadata({'objectType':$$objectType, 'objectName':item.name, 'objectInfo' : item});
 					}
 					,contextMenu :{
 						beforeSelect :function (){
@@ -1848,7 +1847,7 @@ _ui.addDbServiceObject('index',{
 						if(moveInfo.key == 13){
 							return false;
 						}else{
-							_self.getObjectMetadata({'objectType':$$objectType,'objectName':moveInfo.item.name});
+							_self.getObjectMetadata({'objectType':$$objectType, 'objectName':moveInfo.item.name, 'objectInfo' : moveInfo.item});
 						}
 					}
 				}
@@ -1858,7 +1857,7 @@ _ui.addDbServiceObject('index',{
 
 						_ui.pluginProxy.setMetaTabDataCache($$objectType, item);
 
-		    			_self.getObjectMetadata({'objectType':$$objectType,'objectName':item.name});
+		    			_self.getObjectMetadata({'objectType':$$objectType, 'objectName':item.name, 'objectInfo' : item});
 					}
 					,contextMenu :{
 						beforeSelect :function (){
@@ -1904,7 +1903,7 @@ _ui.addDbServiceObject('trigger',{
 						if(moveInfo.key == 13){
 							return false;
 						}else{
-							_self.getObjectMetadata({'objectType':$$objectType,'objectName':moveInfo.item.name});
+							_self.getObjectMetadata({'objectType':$$objectType, 'objectName':moveInfo.item.name, 'objectInfo' : moveInfo.item});
 						}
 					}
 				}
@@ -1914,7 +1913,7 @@ _ui.addDbServiceObject('trigger',{
 
 						_ui.pluginProxy.setMetaTabDataCache($$objectType, item);
 
-		    			_self.getObjectMetadata({'objectType':$$objectType,'objectName':item.name});
+		    			_self.getObjectMetadata({'objectType':$$objectType, 'objectName':item.name, 'objectInfo' : item});
 					}
 					,contextMenu :{
 						beforeSelect :function (){
@@ -1961,7 +1960,7 @@ _ui.addDbServiceObject('sequence',{
 						if(moveInfo.key == 13){
 							return false;
 						}else{
-							_self.getObjectMetadata({'objectType':$$objectType,'objectName':moveInfo.item.name});
+							_self.getObjectMetadata({'objectType':$$objectType, 'objectName':moveInfo.item.name, 'objectInfo' : moveInfo.item});
 						}
 					}
 				}
@@ -1971,7 +1970,7 @@ _ui.addDbServiceObject('sequence',{
 
 						_ui.pluginProxy.setMetaTabDataCache($$objectType, item);
 
-						_self.getObjectMetadata({'objectType':$$objectType,'objectName':item.name});
+						_self.getObjectMetadata({'objectType':$$objectType, 'objectName':item.name, 'objectInfo' : item});
 					}
 					,contextMenu :{
 						beforeSelect :function (){
@@ -2064,7 +2063,7 @@ _ui.dbObjectMetadata= {
 			_self.resizeMetaArea();
 			return ;
 		}
-		
+		_self.selectMetadata[objType].objectInfo = param.objectInfo ||{};	// 선택한 object 정보.
 		_self.selectMetadata[objType].name = objName||''; // 선택한 오브젝트 캐쉬
 		
 		var metaTabObj = _self.selectMetadata[objType].metaTab;
@@ -2389,6 +2388,7 @@ _ui.addODbServiceObjectMetadata('table', {
 								,sqlGenType : sObj.mode
 								,objectType : $$objectType
 								,objName : _self.selectMetadata[$$objectType].name
+								,objInfo : _self.selectMetadata[objType].objectInfo
 								,item : {
 									items:cacheData
 								}
@@ -2518,6 +2518,7 @@ _ui.addODbServiceObjectMetadata('view', {
 							,sqlGenType : sObj.mode
 							,objectType : $$objectType
 							,objName :  _self.selectMetadata[$$objectType].name
+							,objInfo : _self.selectMetadata[objType].objectInfo
 							,item : {
 								items:cacheData
 							}
@@ -5656,6 +5657,11 @@ _ui.text={
  * @param tblName {String}
  */
 function getTableName(tblName){
+
+	if(typeof tblName ==='object'){
+		tblName = !VARSQL.isBlank(tblName.schema) ? tblName.schema+'.'+tblName.name : tblName.name;
+	}
+	
 	if(_g_options.schema != _g_options.param.schema){
 		tblName = _g_options.param.schema+'.'+tblName;
 	}
@@ -5693,11 +5699,10 @@ function getFormatSql(sql, dbtype, sqlType){
  */
 function generateSQL(scriptInfo){
 	var sqlGenType = scriptInfo.sqlGenType
-		,tmpName = scriptInfo.objName
 		,data = scriptInfo.item
 		,param_yn  = scriptInfo.param_yn;
-
-	tmpName = getTableName(tmpName);
+		
+	var serviceObjName = getTableName( (scriptInfo.objInfo && scriptInfo.objInfo.name ? scriptInfo.objInfo : scriptInfo.objName));
 
 	sqlGenType =sqlGenType.split('|');
 
@@ -5713,10 +5718,10 @@ function generateSQL(scriptInfo){
 	var len = dataArr.length;
 
 	if(key=='selectStar'){ // select 모든것.
-		reval.push('select * from '+tmpName);
+		reval.push('select * from '+serviceObjName);
 
 	}else if(key=='selectCount'){// count query
-		reval.push('select count(1) from '+tmpName);
+		reval.push('select count(1) from '+serviceObjName);
 	}
 	else if(key=='select'){ // select 컬럼 값
 		reval.push('select ');
@@ -5725,11 +5730,11 @@ function generateSQL(scriptInfo){
 			reval.push((i==0?'':', ')+item[VARSQLCont.tableColKey.NAME]);
 		}
 
-		reval.push(' from '+tmpName);
+		reval.push(' from '+serviceObjName);
 
 	}
 	else if(key=='insert'){ // insert 문
-		reval.push('insert into '+tmpName+' (');
+		reval.push('insert into '+serviceObjName+' (');
 		var valuesStr = [];
 		for(var i=0; i < len; i++){
 			item = dataArr[i];
@@ -5746,7 +5751,7 @@ function generateSQL(scriptInfo){
 
 	}
 	else if(key=='update'){ // update 문
-		reval.push('update '+tmpName+VARSQLCont.constants.newline+' set ');
+		reval.push('update '+serviceObjName+VARSQLCont.constants.newline+' set ');
 
 		var keyStr = [];
 		var firstFlag = true;
@@ -5772,7 +5777,7 @@ function generateSQL(scriptInfo){
 
 	}
 	else if(key=='delete'){ // delete 문
-		reval.push('delete from '+tmpName);
+		reval.push('delete from '+serviceObjName);
 
 		var item;
 		var keyStr = [];
@@ -5791,7 +5796,7 @@ function generateSQL(scriptInfo){
 
 	}
 	else if(key=='drop'){ // drop 문
-		reval.push('drop table '+tmpName);
+		reval.push('drop table '+serviceObjName);
 	}
 
 	return reval.join('');

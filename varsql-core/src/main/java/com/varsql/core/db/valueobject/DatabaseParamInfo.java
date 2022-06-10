@@ -7,7 +7,7 @@ import org.apache.ibatis.type.Alias;
 
 import com.varsql.core.auth.User;
 import com.varsql.core.common.util.SecurityUtil;
-import com.varsql.core.db.DBVenderType;
+import com.vartech.common.utils.StringUtils;
 
 /**
  *
@@ -80,13 +80,12 @@ public class DatabaseParamInfo{
 		this.type = dbInfo.getType();
 		this.dbType = dbInfo.getType();
 		this.baseSchema = dbInfo.getSchema();
-		this.schema = this.schema==null ? dbInfo.getSchema() : this.schema;
-		this.databaseName = this.databaseName==null ? dbInfo.getDatabaseName() : this.databaseName;
-		
 		this.basetableYn = dbInfo.isBasetableYn();
 		this.lazyLoad =dbInfo.isLazyLoad();
 		this.schemaViewYn =dbInfo.isSchemaViewYn();
-		setSchema(this.schema);
+		
+		setSchema(this.schema==null ? dbInfo.getSchema() : this.schema);
+		setDatabaseName(this.databaseName==null ? dbInfo.getDatabaseName() : this.databaseName);
 	}
 
 	protected String getVconnid(String conuid) {
@@ -122,16 +121,14 @@ public class DatabaseParamInfo{
 	}
 
 	public void setSchema(String schema) {
-
-		if(schema !=null  && !"".equals(schema.trim()) ) {
-			this.schema = schema;
+		if(!StringUtils.isBlank(schema)) {
+			this.schema = StringUtils.removeSpecialCharacter(schema);
 			if(this.basetableYn){
 				this.baseSchemaFlag = this.baseSchema.equals(this.schema);
 			}else{
 				this.baseSchemaFlag = false;
 			}
 		}
-		//this.baseSchemaFlag = false;
 	}
 
 	public String getObjectName() {
@@ -139,7 +136,7 @@ public class DatabaseParamInfo{
 	}
 
 	public void setObjectName(String objectName) {
-		this.objectName = objectName;
+		this.objectName = StringUtils.isBlank(objectName) ? objectName : StringUtils.removeSpecialCharacter(objectName);
 	}
 	
 	public String[] getObjectNames() {
@@ -209,6 +206,6 @@ public class DatabaseParamInfo{
 	}
 
 	public void setDatabaseName(String databaseName) {
-		this.databaseName = databaseName;
+		this.databaseName = StringUtils.isBlank(databaseName) ? databaseName : StringUtils.removeSpecialCharacter(databaseName);
 	}
 }
