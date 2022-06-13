@@ -15,7 +15,7 @@ import com.varsql.core.db.MetaControlFactory;
 import com.varsql.core.db.datatype.DataType;
 import com.varsql.core.db.meta.column.MetaColumnConstants;
 import com.varsql.core.db.util.DbMetaUtils;
-import com.vartech.common.app.beans.ParamMap;
+import com.vartech.common.app.beans.DataMap;
 import com.vartech.common.utils.StringUtils;
 
 public enum TemplateHelpers implements Helper<Object> {
@@ -62,7 +62,7 @@ public enum TemplateHelpers implements Helper<Object> {
 		@Override
 		public Object apply(Object context, Options options) throws IOException {
 			String mode = (String)context;
-			Map item =options.param(0, new ParamMap());
+			Map item =options.param(0, new DataMap());
 
 			String dbType = options.param(2, "OTHER");
 

@@ -211,7 +211,6 @@ public class SecurityConfigurer extends WebSecurityConfigurerAdapter {
 		csrf.setCookieHttpOnly(true);
 		csrf.setCookieName(CSRF_TOKEN_NAME);
 		csrf.setHeaderName(CSRF_TOKEN_NAME);
-		csrf.setHeaderName(CSRF_TOKEN_NAME);
 		csrf.setParameterName(CSRF_TOKEN_NAME);
 
 		return csrf;

@@ -1,14 +1,11 @@
 package com.varsql.web.common.service;
-import java.sql.SQLException;
 import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
-import com.varsql.core.common.util.CommUtils;
 import com.varsql.web.constants.ResourceConfigConstants;
 import com.varsql.web.model.entity.app.ExceptionLogEntity;
 import com.varsql.web.model.entity.db.DBConnHistEntity;
@@ -18,6 +15,7 @@ import com.varsql.web.repository.db.DBConnHistEntityRepository;
 import com.varsql.web.repository.sql.SqlExceptionLogEntityRepository;
 import com.varsql.web.repository.sql.SqlHistoryEntityRepository;
 import com.varsql.web.repository.sql.SqlStatisticsEntityRepository;
+import com.vartech.common.utils.CommUtils;
 
 /**
  *

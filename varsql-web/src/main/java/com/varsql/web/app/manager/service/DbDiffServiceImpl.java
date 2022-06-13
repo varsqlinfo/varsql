@@ -93,7 +93,10 @@ public class DbDiffServiceImpl{
 	 * @작성자   : ytkim
 	 * @작성일   : 2018. 12. 19.
 	 * @변경이력  :
-	 * @param paramMap
+	 * @param vconnid
+	 * @param objectType
+	 * @param schema
+	 * @param databaseName
 	 * @return
 	 */
 	public ResponseResult objectList(String vconnid, String objectType, String schema, String databaseName) {

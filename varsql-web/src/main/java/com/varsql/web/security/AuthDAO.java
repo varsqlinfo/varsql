@@ -32,7 +32,7 @@ import com.varsql.web.constants.ResourceConfigConstants;
 import com.varsql.web.exception.VarsqlAppException;
 import com.varsql.web.model.entity.user.UserEntity;
 import com.varsql.web.security.repository.UserRepository;
-import com.vartech.common.app.beans.ParamMap;
+import com.vartech.common.app.beans.DataMap;
 import com.vartech.common.utils.VartechUtils;
 
 /**
@@ -70,7 +70,7 @@ public final class AuthDAO {
 	 * @throws UsernameNotFoundException
 	 */
 	public User loadUserByUsername(final String userInfoJson) throws UsernameNotFoundException {
-		ParamMap userInfo = VartechUtils.jsonStringToObject(userInfoJson);
+		DataMap userInfo = VartechUtils.jsonStringToObject(userInfoJson);
 		String username = userInfo.getString("username");
 		String password = userInfo.getString("password");
 

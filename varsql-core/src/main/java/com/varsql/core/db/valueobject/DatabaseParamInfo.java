@@ -159,7 +159,7 @@ public class DatabaseParamInfo{
 		this.custom = custom;
 	}
 
-	public void addCustom(String key , Object val) {
+	public void addCustom(String key, Object val) {
 		if(this.custom ==null){
 			this.custom = new HashMap<String ,Object>();
 		}

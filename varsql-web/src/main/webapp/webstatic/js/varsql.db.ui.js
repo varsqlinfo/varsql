@@ -3811,6 +3811,7 @@ _ui.SQL = {
 			if(replaceFlag){
 				if(_self.getSql().match(schTxt) != null){
 					_self.getSqlEditorObj().replaceSelection(replaceTxt);
+					findPos = _self.getSelectionPosition(true);
 				}
 			}
 		}
