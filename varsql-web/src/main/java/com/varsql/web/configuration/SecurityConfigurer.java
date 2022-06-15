@@ -146,7 +146,7 @@ public class SecurityConfigurer extends WebSecurityConfigurerAdapter {
 		.and()
 			.csrf()
 			.csrfTokenRepository(getCookieCsrfTokenRepository())
-			.ignoringAntMatchers("/login/**","/logout")
+			.ignoringAntMatchers("/ws/**","/login/**","/logout")
 			.ignoringRequestMatchers(staticRequestMatcher)
 			.requireCsrfProtectionMatcher(ajaxRequestMatcher)
 		.and() //session

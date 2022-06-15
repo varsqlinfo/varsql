@@ -42,7 +42,7 @@
 			,cols.column_default as "COLUMN_DEF"
 			,pg_catalog.col_description(pc.oid, cols.ordinal_position) "COMMENT"
 			,( case when tc.constraint_type ='PRIMARY KEY' then 'PK'
-				WHEN tc.constraint_type ='UNIQUE' then 'UNI'
+				WHEN tc.constraint_type ='UNIQUE' then 'UQ'
 				when tc.constraint_type !='CHECK' and tc.constraint_type is not null then tc.constraint_type else '' end)as "CONSTRAINTS"
 		FROM information_schema.columns as cols 
 		left join information_schema.key_column_usage as kcu on (cols.table_name  = kcu.table_name and cols.column_name = kcu.column_name) 
@@ -96,7 +96,7 @@
 			,cols.column_default as "COLUMN_DEF"
 			,pg_catalog.col_description(pc.oid, cols.ordinal_position) "COMMENT"
 			,( case when tc.constraint_type ='PRIMARY KEY' then 'PK'
-				WHEN tc.constraint_type ='UNIQUE' then 'UNI'
+				WHEN tc.constraint_type ='UNIQUE' then 'UQ'
 				when tc.constraint_type !='CHECK' and tc.constraint_type is not null then tc.constraint_type else '' end)as "CONSTRAINTS"
 		FROM information_schema.columns as cols 
 		left join information_schema.key_column_usage as kcu on (cols.table_name  = kcu.table_name and cols.column_name = kcu.column_name) 

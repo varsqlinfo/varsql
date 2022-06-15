@@ -74,7 +74,7 @@
 				 D.TABLE_NAME , D.COLUMN_NAME , CASE WHEN MAX(P.CONSTRAINT_TYPE) != MIN(P.CONSTRAINT_TYPE) THEN 'MUL' 
 					WHEN MAX(P.CONSTRAINT_TYPE) = 'P' THEN 'PK' 
 					WHEN MIN(P.CONSTRAINT_TYPE) = 'R' THEN 'FK' 
-					WHEN MIN(P.CONSTRAINT_TYPE) = 'U' THEN 'UNI' 
+					WHEN MIN(P.CONSTRAINT_TYPE) = 'U' THEN 'UQ' 
 				ELSE '' END as CONSTRAINTS
 		<choose>
 			<when test="baseSchemaFlag">
@@ -444,6 +444,7 @@
 			where ui.OWNER = #{schema}
 		</otherwise>
 	</choose>
+		and uc.CONSTRAINT_TYPE not in ('P')
 			<if test="custom != null and custom.indexNameList != null">
 				<foreach item="item" index="index" collection="custom.indexNameList" open="and (" close=")" separator="or">
 					ui.INDEX_NAME in (${item})

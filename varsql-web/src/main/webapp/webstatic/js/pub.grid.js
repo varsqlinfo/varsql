@@ -417,8 +417,6 @@ var formatter= {
 
 		fixedNum = fixedNum || 0;
 
-		
-
 		if (!isFinite(num)) {
 			return num;
 		}
@@ -2789,9 +2787,11 @@ Plugin.prototype ={
 			// column selection
 			_this.element.header.on('click.pubGridHeader.selection','.pub-header-cont',function (e){
 				var selEle = $(this)
-					,col_idx = selEle.attr('col_idx');
+					,colIdx = selEle.attr('col_idx');
+				
+				colIdx = parseInt(colIdx);
 
-				var curr ='' , initFlag = true ;
+				var curr ='', initFlag = true;
 				if(e.ctrlKey){
 					curr = 'add';
 					initFlag  = false;
@@ -2799,13 +2799,13 @@ Plugin.prototype ={
 					_$util.clearActiveColumn(_this.element);
 				}
 
-				var rangeKey = 'col'+col_idx;
+				var rangeKey = 'col'+colIdx;
 
 				_$util.setSelectionRangeInfo(_this, {
-					rangeInfo : {_key : rangeKey, startIdx : 0, endIdx : _this.config.dataInfo.lastRowIdx, startCol : col_idx,  endCol :col_idx}
+					rangeInfo : {_key: rangeKey, startIdx: 0, endIdx: _this.config.dataInfo.lastRowIdx, startCol: colIdx, endCol: colIdx}
 					,isSelect : true
 					,curr : curr
-				}, initFlag , true);
+				}, initFlag, true);
 			});
 		}else{
 			dataSortEvent = 'click.pubGridHeader.sort';
@@ -3263,7 +3263,7 @@ Plugin.prototype ={
 					endIdx : cellInfo.rowItemIdx
 					,endCol : selectRangeInfo.endCol
 				}
-			},false , true);
+			},false, true);
 
 		})
 	
@@ -3416,6 +3416,7 @@ Plugin.prototype ={
 					}catch(e){
 						console.log('Unable to copy', e);
 					}
+					return ; 
 				}else if(evtKey==65){ // ctrl + a
 					if(	$(e.target).closest('#'+_this.prefix+'_pubGrid .pubGrid-setting-wrapper').length > 0){
 						return true;
@@ -3434,11 +3435,9 @@ Plugin.prototype ={
 			}
 
 			if(_this.options.editable===true){
-				var clickInfo = _this.getCurrentClickInfo();
-
-				var cellInfo = _$util.getCellInfo(_this, _$util.getCellElement(_this, clickInfo.r, clickInfo.c));
-
 				if((65 <= evtKey && evtKey <= 90) || (48 <= evtKey && evtKey <= 57)){
+					var clickInfo = _this.getCurrentClickInfo();
+					var cellInfo = _$util.getCellInfo(_this, _$util.getCellElement(_this, clickInfo.r, clickInfo.c));
 					_$renderer.editCell(_this, cellInfo, e);
 					return false;
 				}
@@ -3497,7 +3496,7 @@ Plugin.prototype ={
 			_$util.setSelectionRangeInfo(_this, {
 				rangeInfo : rangeInfo
 				,isMouseDown : true
-			},false , true);
+			}, false, true);
 
 		}else if(multipleFlag && e.ctrlKey){ // ctrl key
 
@@ -5251,7 +5250,7 @@ var _$util = {
 		}
 
 		var	rangeInfo = selectionInfo.rangeInfo;
-
+		
 		if(initFlag === true){
 
 			var initOpt = {
@@ -5275,7 +5274,9 @@ var _$util = {
 
 		var currInfo = cfgSelect.range;
 
+		var isRangeInfo = false;
 		for(var key in rangeInfo){
+			isRangeInfo = true;
 			currInfo[key] = rangeInfo[key];
 		}
 
@@ -5284,7 +5285,7 @@ var _$util = {
 		cfgSelect.minIdx = cfgSelect.minIdx < -1 ? 0 : cfgSelect.minIdx;
 		cfgSelect.maxIdx = cfgSelect.maxIdx >= ctx.config.dataInfo.lastRowIdx ? ctx.config.dataInfo.lastRowIdx : cfgSelect.maxIdx;
 
-		if(initFlag !==true){
+		if(initFlag !==true || (isRangeInfo && cfgSelect.minCol == -1 )){
 			cfgSelect.minCol = (cfgSelect.minCol == -1 ? Math.min(currInfo.endCol, currInfo.startCol): Math.min(cfgSelect.minCol, currInfo.endCol, currInfo.startCol) );
 			cfgSelect.maxCol = Math.max(cfgSelect.maxCol, currInfo.endCol, currInfo.startCol);
 

@@ -214,31 +214,6 @@ function registerFn(componentInfo){
 	};
 }
 
-
-VARSQL.ui = VARSQL.ui||{};
-VARSQL.ui.create = function (_opts){
-
-	VARSQLCont.init(_opts.dbtype);
-	_ui.base.mimetype = VARSQLCont.editorMimetype(); 
-
-	_opts.screenSetting = _opts.userSettingInfo['main.database.setting'];
-
-	delete _opts.userSettingInfo['main.database.setting'];
-
-	_g_options = VARSQL.util.objectMerge(_g_options, _opts);
-
-	_ui.initContextMenu();
-	_ui.headerMenu.init();
-	_ui.initEditorOpt();
-
-	_ui.layout.init(_opts);
-	_ui.extension = VARSQL.vender[_opts.dbtype] ||{};
-}
-
-VARSQL.ui.layoutResize  = function (){
-	_ui.layout.layoutResize();
-}
-
 var _ui = {
 	base :{
 		mimetype: ''	// editor mime type
@@ -313,11 +288,11 @@ _ui.pluginProxy = {
 }
 
 //컨텍스트 메뉴 sql 생성 부분 처리 .
-_ui.addDbServiceObject = function (objectKey, objectInfo){
+_ui.addDbServiceObject = function(objectInfo){
 	_$utils.copy(_ui.dbSchemaObject, objectInfo);
 }
 
-_ui.addODbServiceObjectMetadata = function (objectKey, objectInfo){
+_ui.addODbServiceObjectMetadata = function(objectInfo){
 	_$utils.copy(_ui.dbObjectMetadata, objectInfo);
 }
 
@@ -1280,7 +1255,7 @@ _ui.dbSchemaObject ={
 			return ;
 		}
 
-		var callMethod = _self.getCallMethod('_'+$contentId);
+		var callMethod = this['_'+$contentId];
 
 		var param =_getParam({'objectType':$contentId, 'objectNames' : selItem.objectName , 'objectIdx' : selItem.objectIdx});
 
@@ -1343,22 +1318,13 @@ _ui.dbSchemaObject ={
 	,_dataExport : function (exportObj){
 		_ui.SQL.exportDataDownload(exportObj);
 	}
-	,getCallMethod : function (methodName){
-		var callMethod  =_ui.extension[methodName];
-
-		if(VARSQL.isUndefined(callMethod)){
-			callMethod = this[methodName];
-		}
-
-		return callMethod;
-	}
 	,getObjectMetadata : function (param, refresh){
 		_ui.dbObjectMetadata.getServiceObjectMetadata(param, refresh);
 	}
 };
 
 //table
-_ui.addDbServiceObject('table',{
+_ui.addDbServiceObject({
 	objectGridObj : {},
 	_table : function (resData, reqParam){
 
@@ -1602,7 +1568,7 @@ _ui.addDbServiceObject('table',{
 })
 
 // view object grid
-_ui.addDbServiceObject('view',{
+_ui.addDbServiceObject({
 	_view:function (resData ,reqParam){
 		var _self = this;
 		try{
@@ -1713,7 +1679,7 @@ _ui.addDbServiceObject('view',{
 });
 
 // procedure object grid
-_ui.addDbServiceObject('procedure',{
+_ui.addDbServiceObject({
 	_procedure:function (resData ,reqParam){
 		var _self = this;
 		try{
@@ -1769,7 +1735,7 @@ _ui.addDbServiceObject('procedure',{
 	}
 })
 
-_ui.addDbServiceObject('function',{
+_ui.addDbServiceObject({
 	_function : function (resData ,reqParam){
 		var _self = this;
 		try{
@@ -1825,7 +1791,7 @@ _ui.addDbServiceObject('function',{
 	}
 });
 
-_ui.addDbServiceObject('index',{
+_ui.addDbServiceObject({
 	_index : function (resData ,reqParam){
 		var _self = this;
 		try{
@@ -1881,7 +1847,7 @@ _ui.addDbServiceObject('index',{
 	}
 })
 
-_ui.addDbServiceObject('trigger',{
+_ui.addDbServiceObject({
 	_trigger : function (resData, reqParam){
 		var _self = this;
 		try{
@@ -1938,7 +1904,7 @@ _ui.addDbServiceObject('trigger',{
 	}
 })
 
-_ui.addDbServiceObject('sequence',{
+_ui.addDbServiceObject({
 	_sequence : function (resData, reqParam){
 		var _self = this;
 		try{
@@ -2217,15 +2183,7 @@ _ui.dbObjectMetadata= {
 			}
 		});
 	}
-	,getCallMethod : function (methodName){
-		var callMethod  =_ui.extension[methodName];
-
-		if(VARSQL.isUndefined(callMethod)){
-			callMethod = this[methodName];
-		}
-
-		return callMethod;
-	}
+	
 	// ddl source view
 	,metadataDDLView : function (objectType, tabkey, ddlSource){
 		var addHtml = $('#ddlViewTemplate').html();
@@ -2269,8 +2227,8 @@ _ui.dbObjectMetadata= {
 	}
 	// meta 영역 resize
 	,resizeMetaArea : function (dimension){
-		var resizeMethod = this.getCallMethod('_'+_ui.pluginProxy.getActiveObjectMenu().contentid+'MetaResize');
-		resizeMethod.call(this, dimension);
+		var resizeMethod = this['_'+_ui.pluginProxy.getActiveObjectMenu().contentid+'MetaResize'];
+		if(resizeMethod) resizeMethod.call(this, dimension);
 
 		if(this.selectMetadata[_ui.pluginProxy.getActiveObjectMenu().contentid].metaTab){
 			this.selectMetadata[_ui.pluginProxy.getActiveObjectMenu().contentid].metaTab.resize();
@@ -2279,7 +2237,7 @@ _ui.dbObjectMetadata= {
 }
 
 //table tab control
-_ui.addODbServiceObjectMetadata('table', {
+_ui.addODbServiceObjectMetadata({
 	//테이블에 대한 메타 정보 보기 .
 	_tableColumn:function (colData, callParam, tabKey, reloadFlag){
 		var _self = this;
@@ -2454,7 +2412,7 @@ _ui.addODbServiceObjectMetadata('table', {
 })
 
 //view 정보 보기.
-_ui.addODbServiceObjectMetadata('view', {
+_ui.addODbServiceObjectMetadata({
 	// view 메타 데이터 보기.
 	_viewColumn :function (colData ,callParam, tabKey, reloadFlag){
 		var _self = this;
@@ -2547,7 +2505,7 @@ _ui.addODbServiceObjectMetadata('view', {
 });
 
 // 프로시저 처리.
-_ui.addODbServiceObjectMetadata('procedure', {
+_ui.addODbServiceObjectMetadata({
 	//procedure 대한 메타 정보 보기 .
 	_procedureColumn :function (colData, callParam, tabKey, reloadFlag){
 		var _self = this;
@@ -2608,7 +2566,7 @@ _ui.addODbServiceObjectMetadata('procedure', {
 })
 
 // function 정보 처리.
-_ui.addODbServiceObjectMetadata('function', {
+_ui.addODbServiceObjectMetadata({
 	//function 대한 메타 정보 보기 .
 	_functionColumn :function (colData, callParam, tabKey, reloadFlag){
 		var _self = this;
@@ -2720,7 +2678,7 @@ _ui.addODbServiceObjectMetadata('function', {
 })
 
 // index 처리.
-_ui.addODbServiceObjectMetadata('index', {
+_ui.addODbServiceObjectMetadata({
 	// index column 정보.
 	_indexColumn : function (colData, callParam, tabKey, reloadFlag){
 		var _self = this;
@@ -2781,7 +2739,7 @@ _ui.addODbServiceObjectMetadata('index', {
 })
 
 // trigger 처리.
-_ui.addODbServiceObjectMetadata('trigger', {
+_ui.addODbServiceObjectMetadata({
 	_triggerInfo : function (colData, callParam, tabKey, reloadFlag){
 		var _self = this;
 
@@ -2841,7 +2799,7 @@ _ui.addODbServiceObjectMetadata('trigger', {
 })
 
 // sequence 처리.
-_ui.addODbServiceObjectMetadata('sequence', {
+_ui.addODbServiceObjectMetadata({
 	// sequence 정보보기.
 	_sequenceInfo : function (colData, callParam, tabKey, reloadFlag){
 		var _self = this;
@@ -6291,6 +6249,34 @@ function convertTextToTemplate(val){
 	$('#convertSqlResult').val(result);
 	
 	return result; 
+}
+
+VARSQL.ui = VARSQL.ui||{};
+VARSQL.ui.create = function (_opts){
+
+	VARSQLCont.init(_opts.dbtype);
+	_ui.base.mimetype = VARSQLCont.editorMimetype(); 
+
+	_opts.screenSetting = _opts.userSettingInfo['main.database.setting'];
+
+	delete _opts.userSettingInfo['main.database.setting'];
+
+	_g_options = VARSQL.util.objectMerge(_g_options, _opts);
+
+	_ui.initContextMenu();
+	_ui.headerMenu.init();
+	_ui.initEditorOpt();
+
+	_ui.layout.init(_opts);
+
+	// add extension service object
+	var extensionServiceObject = VARSQL.vender[_opts.dbtype]||{};
+	_ui.addDbServiceObject(extensionServiceObject.serviceObject)
+	_ui.addODbServiceObjectMetadata(extensionServiceObject.objectMetadata)
+}
+
+VARSQL.ui.layoutResize  = function (){
+	_ui.layout.layoutResize();
 }
 
 }(jQuery, window, document,VARSQL));
