@@ -2346,7 +2346,7 @@ _ui.addODbServiceObjectMetadata({
 								,sqlGenType : sObj.mode
 								,objectType : $$objectType
 								,objName : _self.selectMetadata[$$objectType].name
-								,objInfo : _self.selectMetadata[objType].objectInfo
+								,objInfo : _self.selectMetadata[$$objectType].objectInfo
 								,item : {
 									items:cacheData
 								}
@@ -2472,11 +2472,11 @@ _ui.addODbServiceObjectMetadata({
 						var cacheData = gridObj.getSelectionItem(['name']);
 
 						_ui.pluginProxy.createScriptSql({
-							gubunKey : key
-							,sqlGenType : sObj.mode
-							,objectType : $$objectType
-							,objName :  _self.selectMetadata[$$objectType].name
-							,objInfo : _self.selectMetadata[objType].objectInfo
+							gubunKey: key
+							,sqlGenType: sObj.mode
+							,objectType: $$objectType
+							,objName: _self.selectMetadata[$$objectType].name
+							,objInfo: _self.selectMetadata[$$objectType].objectInfo
 							,item : {
 								items:cacheData
 							}
