@@ -3,8 +3,8 @@ package com.varsql.core.sql.format;
 import org.junit.jupiter.api.Test;
 
 import com.varsql.core.db.DBVenderType;
-import com.varsql.core.pattern.convert.SQLCommentRemoveConverter;
 import com.varsql.core.sql.format.VarsqlFormatterUtil.FORMAT_TYPE;
+import com.varsql.core.sql.util.VARSQLCommentRemoveUtil;
 import com.varsql.core.test.BaseTest;
 
 class VarsqlFormatterUtilTest extends BaseTest {
@@ -12,7 +12,7 @@ class VarsqlFormatterUtilTest extends BaseTest {
 	@Test
 	void test() {
 		String ugly_sql_code = getResourceContent("/query/formatTestQuery.txt");
-		String str = new SQLCommentRemoveConverter().convert(ugly_sql_code, DBVenderType.ORACLE);
+		String str = new VARSQLCommentRemoveUtil().convert(ugly_sql_code, DBVenderType.ORACLE);
 
 		String result =VarsqlFormatterUtil.formatResponseResult(str ,DBVenderType.OTHER, FORMAT_TYPE.VARSQL).getItem();
 

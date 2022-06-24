@@ -1,9 +1,11 @@
-package com.varsql.core.pattern.convert;
+package com.varsql.core.sql.util;
 
 import static com.varsql.core.pattern.StringRegularUtils.regExpSpecialCharactersCheck;
 
 import com.varsql.core.db.DBVenderType;
 import com.varsql.core.pattern.StringRegularUtils;
+import com.varsql.core.pattern.convert.AbstractConverter;
+import com.varsql.core.pattern.convert.ConvertResult;
 import com.varsql.core.pattern.parsing.TokenInfo;
 import com.varsql.core.pattern.parsing.function.EndDelimiterFunction;
 
@@ -19,7 +21,7 @@ import com.varsql.core.pattern.parsing.function.EndDelimiterFunction;
 
 *-----------------------------------------------------------------------------
  */
-public class SQLCommentRemoveConverter extends AbstractConverter {
+public class VARSQLCommentRemoveUtil extends AbstractConverter {
 
 	final static TokenInfo SINGLEQUOTE = new TokenInfo.Builder("'", new String[] { "'" }, (val) -> "'" + val + "'")
 			.setEndDelimiterFunction((val, idx) -> {

@@ -3746,7 +3746,7 @@ _ui.SQL = {
 		var findPos;
 		var wrapSearchPos;
 		if(isReverseFlag){
-			wrapSearchPos = {line: 100000, ch: 100000};
+			wrapSearchPos = {line: this.getSqlEditorObj().lastLine()+1, ch: 0};
 			findPos = _self.getSelectionPosition();
 		}else{
 			wrapSearchPos = {line: 0, ch: 0};
