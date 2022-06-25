@@ -4496,8 +4496,18 @@ _ui.SQL = {
 	,getSql: function (){
 		var _self = this;
 		var textObj = _self.getSqlEditorObj();
+		var executeSql = textObj.getSelection(); 
+		if(executeSql.trim() ==''){
+			var pos = textObj.getCursor();
+			var result = VARSQLUtils.split(textObj.getValue() ,{findLine : pos.line, findCharPos : pos.ch})
 
-		return textObj.getSelection();
+			if(result.length >0 ){
+				var item = result[0]; 
+				textObj.setSelection({line: item.startLine, ch: item.startCharPos-1 }, {line :item.endLine, ch: item.endCharPos});
+				executeSql = item.statement;
+			}
+		}
+		return executeSql;
 	}
 	// sql parameter editer
 	,setSqlParamemter: function (sqlId){
