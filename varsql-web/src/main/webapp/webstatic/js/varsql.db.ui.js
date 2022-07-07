@@ -2087,8 +2087,6 @@ _ui.dbObjectMetadata= {
 							_self[callMethodStr](resData, tabParam, metaTabKey, true);
 						})
 					}
-
-					
 				}
 			})
 		}else{
@@ -4500,7 +4498,7 @@ _ui.SQL = {
 		if(executeSql.trim() ==''){
 			var pos = textObj.getCursor();
 			var result = VARSQLUtils.split(textObj.getValue() ,{findLine : pos.line, findCharPos : pos.ch})
-
+			
 			if(result.length >0 ){
 				var item = result[0]; 
 				textObj.setSelection({line: item.startLine, ch: item.startCharPos-1 }, {line :item.endLine, ch: item.endCharPos});
