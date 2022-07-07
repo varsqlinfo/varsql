@@ -277,7 +277,6 @@ var Splitter = /*#__PURE__*/function () {
       var overflowFlag = false; //찾는 문자 영역을 벋어 났는지 여부
 
       var overflowNextSplitChk = false; // 찾는 문자 라인에 쿼리가 있는지 여부
-      // 문자 단위로 읽기
 
       for (var i = 0; i < sqlLen; i++) {
         beforeCh1 = c1; // 이전 값 넣기.
@@ -334,11 +333,12 @@ var Splitter = /*#__PURE__*/function () {
         }
 
         statement.push(orginCh);
-
-        if (/[(),]/.test(c1)) {
-          continue;
-        } // 공백체크. ( 체크 
-
+        /*
+        if(/[(),]/.test(c1)){
+            continue;
+        }
+        */
+        // 공백체크. ( 체크 
 
         if (/[\s(]/.test(c1)) {
           if (startCommand) startCommand = false;
@@ -379,9 +379,7 @@ var Splitter = /*#__PURE__*/function () {
         }
 
         if (!overflowNextSplitChk && !overflowFlag && findLine != -1 && lineIdx >= findLine && findCharPos <= i - lineStartCharIdx) {
-          overflowFlag = true; // 라인에 start 문자가 char 일경우. 
-
-          console.log('asdfasdf', command, overflowFlag, findLine, findCharPos);
+          overflowFlag = true;
 
           if (command.trim() == '' && statementList.length > 0) {
             var newLineIdx = sql.indexOf(constants_1.LINE_CHAR, i + 1);
@@ -411,7 +409,7 @@ var Splitter = /*#__PURE__*/function () {
             endCharPos: i - lineStartCharIdx,
             statement: statement.join('')
           };
-          console.log(sqlSplitInfo);
+          console.log(endCheckerInter, sqlSplitInfo);
 
           if (overflowFlag) {
             return [sqlSplitInfo];
