@@ -40,8 +40,8 @@ class SQLTemplateFactoryTest {
 				+ "			 { \"CONSTRAINT_NAME\" : \"TB_USER_UQ\", \"COLUMN_NAME\" : \"USER_ID\", \"TYPE\" : \"UQ\", \"DESCENDING\" : \"A\"}]", ArrayList.class));
 		param.put("objectName","TB_USER");
 
-		String tempateSource = SQLTemplateFactory.getInstance().sqlRender(DBVenderType.MSSQL, SQLTemplateCode.TABLE.constraintKey, param);
-		//String tempateSource = SQLTemplateFactory.getInstance().getTemplate(DBVenderType.MSSQL, SQLTemplateCode.TABLE.constraintKey);
+		String tempateSource = SQLTemplateFactory.getInstance().sqlRender(DBVenderType.SQLSERVER, SQLTemplateCode.TABLE.constraintKey, param);
+		//String tempateSource = SQLTemplateFactory.getInstance().getTemplate(DBVenderType.SQLSERVER, SQLTemplateCode.TABLE.constraintKey);
 
 		System.out.println("111111tempateSource11111");
 		System.out.println(tempateSource);
