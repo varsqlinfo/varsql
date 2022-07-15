@@ -94,6 +94,12 @@ public class SecurityConfigurer extends WebSecurityConfigurerAdapter {
 		, new AntPathRequestMatcher("/favicon.ico")
 	);
 	
+	private OrRequestMatcher csrfIgnoreRequestMatcher = new OrRequestMatcher(
+		 new AntPathRequestMatcher("/ws/**")
+		, new AntPathRequestMatcher("/login/**")
+		, new AntPathRequestMatcher("/logout")
+	);
+	
 	// ajax header matcher
 	private RequestMatcher ajaxRequestMatcher = new RequestHeaderRequestMatcher("X-Requested-With", "XMLHttpRequest");
 
@@ -146,8 +152,7 @@ public class SecurityConfigurer extends WebSecurityConfigurerAdapter {
 		.and()
 			.csrf()
 			.csrfTokenRepository(getCookieCsrfTokenRepository())
-			.ignoringAntMatchers("/ws/**","/login/**","/logout")
-			.ignoringRequestMatchers(staticRequestMatcher)
+			.ignoringRequestMatchers(staticRequestMatcher, csrfIgnoreRequestMatcher)
 			.requireCsrfProtectionMatcher(ajaxRequestMatcher)
 		.and() //session
 			.sessionManagement().sessionCreationPolicy(SessionCreationPolicy.NEVER)
