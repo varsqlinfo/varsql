@@ -85,13 +85,26 @@
 <entry key="manage.menu.sqllogmgmt">SQL Statistics</entry>
 <entry key="manage.menu.userlogmgmt">User Log Statistics</entry>
 
+
+<entry key="manage.menu.usermgmt">User Management</entry>
+<entry key="manage.menu.qnamgmt"><![CDATA[Q&A]]></entry>
+<entry key="manage.menu.dbnuser"><![CDATA[DB & User]]></entry>
+<entry key="manage.menu.dbgroup">DB Group</entry>
+<entry key="manage.menu.dbgroupnuser"><![CDATA[DB Group & User]]></entry>
+<entry key="manage.menu.glossary"><![CDATA[Glossary]]></entry>
+<entry key="manage.menu.logmgmt">Log</entry>
+<entry key="manage.menu.dbcomparemgmt">DB Compare</entry>
+<entry key="manage.menu.sqllogmgmt">SQL Statistics</entry>
+<entry key="manage.menu.sqllog">SQL Log</entry>
+<entry key="manage.menu.userlogmgmt">User Log Statistics</entry>
+<entry key="manage.menu.backgmgmt">Backup</entry>
+<entry key="manage.menu.databackgmgmt">Data Backup</entry>
+<entry key="manage.menu.ddlbackupmgmt">DDL Backup</entry>
+
 <!-- user menu -->
 <entry key="user.edit.general">Modify Profile</entry>
 <entry key="user.edit.pasword">Password Change</entry>
 <entry key="user.edit.message">Message Management</entry>
-
-
-
 
 <entry key="login.form.id">Id</entry>
 <entry key="login.form.pw">Password</entry>

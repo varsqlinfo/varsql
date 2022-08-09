@@ -267,6 +267,12 @@
     <logger name="org.apache.tiles" level="info" additivity="false"/>
     <logger name="org.apache" level="info" additivity="false"/>
 	<!-- apache log // end  -->
+	
+	<!-- quartz log // start -->
+	<logger name="org.quartz.core" level="info" additivity="false"/>
+	<logger name="org.quartz.simpl" level="info" additivity="false"/>
+	<logger name="org.quartz.impl.jdbcjobstore" level="info" additivity="false"/>
+    <!-- quartz log // end -->
     
     <!-- jdbc driver log -->
     <logger name="org.mariadb.jdbc" level="info" additivity="false"/>

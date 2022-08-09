@@ -88,6 +88,9 @@
 <entry key="manage.menu.sqllogmgmt">SQL 통계</entry>
 <entry key="manage.menu.sqllog">SQL 로그</entry>
 <entry key="manage.menu.userlogmgmt">사용자 로그 통계</entry>
+<entry key="manage.menu.backgmgmt">백업 관리</entry>
+<entry key="manage.menu.databackgmgmt">데이터 백업 관리</entry>
+<entry key="manage.menu.ddlbackupmgmt">DDL 백업 관리</entry>
 
 <!-- user menu -->
 <entry key="user.prefernces.menu.general">프로필 수정</entry>

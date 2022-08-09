@@ -3,6 +3,8 @@ package com.varsql.web.constants;
 public interface ResourceConfigConstants {
 
 	final String APP_DB_RESOURCE ="varsqlAppSqlSession";
+	
+	final String APP_DATASOURCE ="varsqlDataSource";
 
 	final String APP_TRANSMANAGER ="transactionManager";
 

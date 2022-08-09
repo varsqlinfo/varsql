@@ -33,11 +33,7 @@ import com.vartech.common.utils.VartechUtils;
  */
 public class Configuration extends AbstractConfiguration{
 	private final Logger logger = LoggerFactory.getLogger(Configuration.class);
-
-	final String VARSQL_INSTALL_PATH = getInstallRoot();
-	final String CONFIG_FILE= "config/varsqlConfig.properties";
-	final String CONNECTION_CONFIG_FILE= "config/varsqlConnectionConfig.xml";
-
+	
 	private Properties props = new Properties();
 
 	private ConnectionInfo vConInfo = new ConnectionInfo();
@@ -68,6 +64,8 @@ public class Configuration extends AbstractConfiguration{
 	private int port;
 
 	private boolean useConnUID = true;
+	
+	private boolean scheduleEnable = true;
 
 	private String fileUploadPath="";
 
@@ -78,6 +76,14 @@ public class Configuration extends AbstractConfiguration{
 	private int fileUploadMaxInMemorySize=0;
 	
 	private VarsqlConstants.PASSWORD_RESET_MODE passwordResetMode;
+	
+	private static class ConfigurationHolder{
+        private static final Configuration instance = new Configuration();
+    }
+
+	public static Configuration getInstance() {
+		return ConfigurationHolder.instance;
+    }
 
 	private Configuration(){
 		initialize();
@@ -102,27 +108,14 @@ public class Configuration extends AbstractConfiguration{
 	 * @throws Exception
 	 */
 	private void initConfig() throws Exception {
-		String configPropFile = getSystemProperty(Constants.CONFIG_DEFAULT_KEY);
 
 		logger.info("VARSQL_INSTALL_PATH : {}",VARSQL_INSTALL_PATH);
-		logger.info("configuration system property : {}",configPropFile);
-		logger.info("configuration filename : {}",CONFIG_FILE);
+		logger.info("configuration filename : {}",VARSQL_PROPERTIES_FILE);
 
-		Resource configResource;
-
-		if(null != configPropFile && !"".equals(configPropFile)){
-			configResource = ResourceUtils.getResource(configPropFile);
-		}else {
-			File file = new File(VARSQL_INSTALL_PATH, CONFIG_FILE);
-			if(file.exists()) {
-				configResource = ResourceUtils.getResource(file.getPath());
-			}else {
-				configResource = ResourceUtils.getResource(CONFIG_FILE);
-			}
-		}
+		Resource configResource = getResourceFile(VARSQL_PROPERTIES_FILE);
 
 		if (configResource ==null ){
-			throw new ConfigurationException("Can't open configuration file : " + String.format("default path : %s/%s , config path : %s", VARSQL_INSTALL_PATH, CONFIG_FILE ,configPropFile));
+			throw new ConfigurationException("Can't open configuration file : " + String.format("default path : %s/%s ", VARSQL_INSTALL_PATH, VARSQL_PROPERTIES_FILE));
 		}
 
 		try(InputStream is = configResource.getInputStream()){
@@ -198,22 +191,22 @@ public class Configuration extends AbstractConfiguration{
 		String connectionFileInfo = getConnectionFile();
 		Resource connectionResource;
 
-		logger.info("connection default config file : {}",CONNECTION_CONFIG_FILE);
+		logger.info("connection default config file : {}",CONNECTION_XML_FILE);
 
 		if(null != connectionFileInfo && !"".equals(connectionFileInfo)){
 			logger.info("connection config read file path : {}", connectionFileInfo);
 			connectionResource = ResourceUtils.getResource(connectionFileInfo);
 		}else {
-			File file = new File(VARSQL_INSTALL_PATH, CONNECTION_CONFIG_FILE);
+			File file = new File(VARSQL_INSTALL_PATH, CONNECTION_XML_FILE);
 			if(file.exists()) {
 				connectionResource = ResourceUtils.getResource(file.getPath());
 			}else {
-				connectionResource = ResourceUtils.getResource(CONNECTION_CONFIG_FILE);
+				connectionResource = ResourceUtils.getResource(CONNECTION_XML_FILE);
 			}
 		}
 
 		if(connectionResource==null){
-			throw new ConfigurationException("Can't open connection configuration file : " + String.format("default path : %s/%s , config path : %s", VARSQL_INSTALL_PATH, CONNECTION_CONFIG_FILE ,connectionFileInfo));
+			throw new ConfigurationException("Can't open connection configuration file : " + String.format("default path : %s/%s , config path : %s", VARSQL_INSTALL_PATH, CONNECTION_XML_FILE ,connectionFileInfo));
 		}
 
 		parseXml(connectionResource);
@@ -263,14 +256,6 @@ public class Configuration extends AbstractConfiguration{
 	private String getSystemProperty(String key){
 		return System.getProperty(key);
 	}
-
-	private static class ConfigurationHolder{
-        private static final Configuration instance = new Configuration();
-    }
-
-	public static Configuration getInstance() {
-		return ConfigurationHolder.instance;
-    }
 
 	public String getDbType() {
 		return props.getProperty(TYPE , "h2");
@@ -347,4 +332,30 @@ public class Configuration extends AbstractConfiguration{
 	public VarsqlConstants.PASSWORD_RESET_MODE getPasswordResetMode() {
 		return passwordResetMode;
 	}
+
+	public boolean isScheduleEnable() {
+		return "true".equals(getProperties().getProperty("schedule.enable","true"));
+	}
+	
+	public Resource getQuartzConfig() {
+		return getResourceFile(VARSQL_QUARTZ_PROPERTIES_FILE);
+	}
+	
+	public Resource getHibernateConfig() {
+		return getResourceFile(VARSQL_HIBERNATE_PROPERTIES_FILE);
+	}
+	
+	public Resource getLogbackConfig() {
+		return getResourceFile(LOGBACK_XML_FILE);
+	}
+	
+	private Resource getResourceFile(String filePath) {
+		File file = new File(VARSQL_INSTALL_PATH, filePath);
+		if(file.exists()) {
+			return ResourceUtils.getResource(file.getPath());
+		}else {
+			return ResourceUtils.getResource(filePath);
+		}
+	}
+
 }
