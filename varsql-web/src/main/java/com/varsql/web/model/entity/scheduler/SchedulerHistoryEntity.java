@@ -1,4 +1,4 @@
-package com.varsql.web.model.entity.app;
+package com.varsql.web.model.entity.scheduler;
 
 import java.sql.Timestamp;
 

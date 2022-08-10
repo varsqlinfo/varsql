@@ -214,7 +214,7 @@ VarsqlAPP.vueServiceBean( {
 			};
 
 			this.$ajax({
-				url : {type:VARSQL.uri.admin, url:'/driverMgmt/list'}
+				url : {type:VARSQL.uri.manager, url:'/dataBackup/list'}
 				,data : param
 				,success: function(resData) {
 					_this.gridData = resData.items;

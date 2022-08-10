@@ -10,8 +10,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import com.varsql.web.dto.JobResultInfo;
-import com.varsql.web.model.entity.app.SchedulerHistoryEntity;
-import com.varsql.web.repository.app.SchedulerHistoryEntityRepository;
+import com.varsql.web.model.entity.scheduler.SchedulerHistoryEntity;
+import com.varsql.web.repository.scheduler.SchedulerHistoryEntityRepository;
 import com.varsql.web.util.ConvertUtils;
 
 /**

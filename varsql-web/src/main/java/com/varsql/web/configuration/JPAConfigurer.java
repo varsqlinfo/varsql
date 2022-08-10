@@ -1,4 +1,7 @@
 package com.varsql.web.configuration;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Properties;
 
 import javax.sql.DataSource;
@@ -9,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.config.PropertiesFactoryBean;
 import org.springframework.context.annotation.Bean;
+import org.springframework.core.io.Resource;
 import org.springframework.orm.jpa.JpaVendorAdapter;
 import org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean;
 import org.springframework.orm.jpa.vendor.HibernateJpaVendorAdapter;
@@ -22,6 +26,7 @@ import com.querydsl.sql.spring.SpringConnectionProvider;
 import com.querydsl.sql.spring.SpringExceptionTranslator;
 import com.querydsl.sql.types.DateTimeType;
 import com.querydsl.sql.types.LocalDateType;
+import com.varsql.core.common.util.ResourceUtils;
 import com.varsql.core.configuration.Configuration;
 import com.varsql.core.db.DBVenderType;
 import com.varsql.web.constants.ResourceConfigConstants;
@@ -48,11 +53,28 @@ public class JPAConfigurer {
     private DataSource mainDataSource;
 
     @Bean
-    public LocalContainerEntityManagerFactoryBean entityManagerFactory() {
+    public LocalContainerEntityManagerFactoryBean entityManagerFactory() throws IOException {
         final LocalContainerEntityManagerFactoryBean em = new LocalContainerEntityManagerFactoryBean();
         em.setDataSource(mainDataSource);
         em.setPackagesToScan(new String[] {"com.varsql.web.model" });
-
+        
+        // native query 사용시 설정. 
+//        Resource [] resources  = ResourceUtils.getPackageResources("classpath*:com/varsql/web/repository/xml/*.xml");
+//        
+//        if(resources.length > 0) {
+//	        List<String> xmlList = new ArrayList<>();
+//	        for (int i =0 ;i < resources.length;i++) {
+//	        	Resource resource = resources[i];
+//	        	if(resource != null && resource.exists()) {
+//	        		xmlList.add("com/varsql/web/repository/xml/"+resource.getFile().getName());
+//	        	}
+//			}
+//	        
+//	        if(xmlList.size()> 0) {
+//	        	em.setMappingResources(xmlList.toArray(new String[0]));
+//	        }
+//        }
+        
         final JpaVendorAdapter vendorAdapter = new HibernateJpaVendorAdapter();
         em.setJpaVendorAdapter(vendorAdapter);
         em.setJpaProperties(additionalProperties());
