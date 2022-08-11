@@ -1,41 +1,32 @@
 package com.varsql.web.app.manager.service;
-import java.util.Arrays;
-import java.util.List;
-import java.util.stream.Collectors;
-
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
-import com.varsql.core.auth.AuthorityType;
-import com.varsql.core.common.constants.VarsqlConstants;
-import com.varsql.core.common.util.SecurityUtil;
-import com.varsql.core.common.util.UUIDUtil;
-import com.varsql.core.configuration.Configuration;
+import com.varsql.core.db.MetaControlBean;
+import com.varsql.core.db.MetaControlFactory;
+import com.varsql.core.db.servicemenu.ObjectType;
+import com.varsql.core.db.valueobject.DatabaseParamInfo;
 import com.varsql.web.common.service.AbstractService;
-import com.varsql.web.constants.MessageType;
 import com.varsql.web.constants.ResourceConfigConstants;
-import com.varsql.web.dto.websocket.MessageDTO;
-import com.varsql.web.exception.VarsqlAppException;
-import com.varsql.web.model.entity.db.DBBlockingUserEntity;
+import com.varsql.web.model.entity.db.DBConnectionEntity;
 import com.varsql.web.model.entity.scheduler.TriggersEntity;
-import com.varsql.web.model.entity.user.UserEntity;
-import com.varsql.web.model.mapper.user.UserMapper;
+import com.varsql.web.model.mapper.scheduler.JobResponseMapper;
+import com.varsql.web.repository.db.DBConnectionEntityRepository;
 import com.varsql.web.repository.scheduler.TriggersEntityRepository;
-import com.varsql.web.repository.spec.DBGroupSpec;
-import com.varsql.web.repository.spec.DBManagerSpec;
-import com.varsql.web.repository.spec.UserSpec;
+import com.varsql.web.util.DatabaseUtils;
 import com.varsql.web.util.VarsqlUtils;
-import com.vartech.common.app.beans.DataMap;
 import com.vartech.common.app.beans.ResponseResult;
 import com.vartech.common.app.beans.SearchParameter;
 import com.vartech.common.constants.RequestResultCode;
-import com.vartech.common.crypto.EncryptDecryptException;
-import com.vartech.common.crypto.password.PasswordUtil;
 import com.vartech.common.utils.StringUtils;
+
+import lombok.RequiredArgsConstructor;
 
 /**
  *
@@ -53,14 +44,16 @@ import com.vartech.common.utils.StringUtils;
 *-----------------------------------------------------------------------------
  */
 @Service
+@RequiredArgsConstructor
 public class DataBackupMgmtServiceImpl extends AbstractService{
+	
+	private final Logger logger = LoggerFactory.getLogger(DataBackupMgmtServiceImpl.class);
+	
+	final private DBConnectionEntityRepository  dbConnectionEntityRepository;
 
 	final private TriggersEntityRepository triggersEntityRepository;  
 	
-	public DataBackupMgmtServiceImpl(TriggersEntityRepository triggersEntityRepository) {
-		this.triggersEntityRepository = triggersEntityRepository; 
-	}
-
+	
 	@Autowired
 	@Qualifier(ResourceConfigConstants.APP_PASSWORD_ENCODER)
 	private PasswordEncoder passwordEncoder;
@@ -73,9 +66,30 @@ public class DataBackupMgmtServiceImpl extends AbstractService{
 	 * @return
 	 */
 	public ResponseResult findDataBackupJobList(SearchParameter searchParameter) {
-		Page<TriggersEntity> result = triggersEntityRepository.findByJobName(searchParameter.getKeyword(), VarsqlUtils.convertSearchInfoToPage(searchParameter));
+		Page<TriggersEntity> result = triggersEntityRepository.findByJobName(searchParameter.getKeyword(), VarsqlUtils.convertSearchInfoToPage(searchParameter, Sort.by(TriggersEntity.JOB_GROUP, TriggersEntity.JOB_NAME)));
+		return VarsqlUtils.getResponseResult(result, searchParameter, JobResponseMapper.INSTANCE);
+	}
+	
+	public ResponseResult dataObjectList(String vconnid) {
+		
+		ResponseResult resultObject = new ResponseResult();
+		
+		DBConnectionEntity dbConnectionEntity = dbConnectionEntityRepository.findByVconnid(vconnid);
 
-		return VarsqlUtils.getResponseResult(result, searchParameter, UserMapper.INSTANCE);
+		if(dbConnectionEntity==null){
+			resultObject.setResultCode(RequestResultCode.ERROR);
+			resultObject.setMessage("connection info not found : "+ vconnid);
+			return resultObject; 
+		}else{
+			DatabaseParamInfo dpi = DatabaseUtils.dbConnectionEntityToDatabaseParamInfo(dbConnectionEntity);
+			dpi.setSchema(dbConnectionEntity.getVdbschema());
+			dpi.setObjectType(ObjectType.TABLE.getObjectTypeId());
+
+			MetaControlBean dbMetaEnum= MetaControlFactory.getDbInstanceFactory(dbConnectionEntity.getDbTypeDriverProvider().getDbType());
+			resultObject.setItemList(dbMetaEnum.getDBObjectList(ObjectType.TABLE.getObjectTypeId(), dpi));
+		}
+
+		return resultObject;
 	}
 	
 	/**
@@ -91,4 +105,6 @@ public class DataBackupMgmtServiceImpl extends AbstractService{
 		// TODO Auto-generated method stub
 		return null;
 	}
+
+	
 }

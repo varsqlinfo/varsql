@@ -1,5 +1,9 @@
 package com.varsql.web.util;
 
+import com.varsql.core.common.util.SecurityUtil;
+import com.varsql.core.db.valueobject.DatabaseInfo;
+import com.varsql.core.db.valueobject.DatabaseParamInfo;
+import com.varsql.web.model.entity.db.DBConnectionEntity;
 import com.varsql.web.security.DatabaseService;
 
 /**
@@ -29,6 +33,33 @@ public final class DatabaseUtils {
 	 */
 	public static void reloadUserDatabaseInfo(){
 		new DatabaseService().getUserDatabaseInfo();
+	}
+	
+	/**
+	 * dbConnectionEntity to DatabaseParamInfo
+	 *
+	 * @method : dbConnectionEntityToDatabaseParamInfo
+	 * @param vtConnRVO
+	 * @return
+	 */
+	public static DatabaseParamInfo dbConnectionEntityToDatabaseParamInfo(DBConnectionEntity vtConnRVO) {
+		DatabaseParamInfo dpi = new DatabaseParamInfo();
+		dpi.setConuid(null, SecurityUtil.loginInfo().getViewid(), new DatabaseInfo(vtConnRVO.getVconnid()
+				, null
+				, vtConnRVO.getDbTypeDriverProvider().getDbType()
+				, vtConnRVO.getVname()
+				, vtConnRVO.getVdbschema()
+				, vtConnRVO.getBasetableYn()
+				, vtConnRVO.getLazyloadYn()
+				, ConvertUtils.longValueOf(vtConnRVO.getVdbversion())
+				, vtConnRVO.getSchemaViewYn()
+				, ConvertUtils.intValue(vtConnRVO.getMaxSelectCount())
+				, vtConnRVO.getUseColumnLabel()
+				, vtConnRVO.getVdatabasename()
+			)
+		);
+
+		return dpi;
 	}
 	
 }

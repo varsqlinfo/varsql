@@ -8,7 +8,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
@@ -48,6 +47,11 @@ public class DataBackupMgmtController extends AbstractController {
 		SearchParameter searchParameter = HttpUtils.getSearchParameter(req);
 
 		return dataBackupMgmtServiceImpl.findDataBackupJobList(searchParameter);
+	}
+	
+	@PostMapping("/dataObjectList")
+	public @ResponseBody ResponseResult dataObjectList(@RequestParam(value = "vconnid", required = true) String vconnid, HttpServletRequest req) throws Exception {
+		return dataBackupMgmtServiceImpl.dataObjectList(vconnid);
 	}
 
 	/**

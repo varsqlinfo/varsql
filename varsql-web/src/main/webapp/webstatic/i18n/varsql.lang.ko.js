@@ -120,6 +120,7 @@ VARSQL_LANG = {
 	,'export' : '내보내기'
 	,'refresh' : '새로고침'
 	,'data.export' : '데이터 내보내기'
+	,'item.select.message' : '{}을(를) 선택하세요.'
 	
 	,'up' : '위'
 	,'down' : '아래'

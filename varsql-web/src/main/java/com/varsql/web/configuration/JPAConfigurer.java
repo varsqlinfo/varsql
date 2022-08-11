@@ -1,7 +1,5 @@
 package com.varsql.web.configuration;
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Properties;
 
 import javax.sql.DataSource;
@@ -12,10 +10,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.config.PropertiesFactoryBean;
 import org.springframework.context.annotation.Bean;
-import org.springframework.core.io.Resource;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.FilterType;
+import org.springframework.data.jpa.repository.config.EnableJpaAuditing;
+import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.orm.jpa.JpaVendorAdapter;
 import org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean;
 import org.springframework.orm.jpa.vendor.HibernateJpaVendorAdapter;
+import org.springframework.stereotype.Repository;
 
 import com.querydsl.sql.MySQLTemplates;
 import com.querydsl.sql.OracleTemplates;
@@ -26,7 +28,6 @@ import com.querydsl.sql.spring.SpringConnectionProvider;
 import com.querydsl.sql.spring.SpringExceptionTranslator;
 import com.querydsl.sql.types.DateTimeType;
 import com.querydsl.sql.types.LocalDateType;
-import com.varsql.core.common.util.ResourceUtils;
 import com.varsql.core.configuration.Configuration;
 import com.varsql.core.db.DBVenderType;
 import com.varsql.web.constants.ResourceConfigConstants;
@@ -44,6 +45,12 @@ import com.vartech.common.utils.StringUtils;
 
 *-----------------------------------------------------------------------------
  */
+@EnableJpaAuditing(auditorAwareRef = "customAuditorAware")
+@EnableJpaRepositories(basePackages = {"com.varsql.web.repository" ,"com.varsql.web.security.repository"}
+,includeFilters ={
+		@ComponentScan.Filter(type = FilterType.ANNOTATION, value={Repository.class})
+		,@ComponentScan.Filter(type = FilterType.REGEX, pattern="(service|controller|DAO|Repository)\\.\\.*")
+})
 public class JPAConfigurer {
 
 	private final Logger logger = LoggerFactory.getLogger(JPAConfigurer.class);

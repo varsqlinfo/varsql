@@ -4,7 +4,7 @@
 <!-- Page Heading -->
 <div class="row">
     <div class="col-lg-12">
-        <h1 class="page-header"><spring:message code="manage.menu.databackgmgmt"/></h1>
+        <h1 class="page-header"><spring:message code="manager.menu.databackgmgmt"/></h1>
     </div>
     <!-- /.col-lg-12 -->
 </div>
@@ -39,19 +39,19 @@
 							</colgroup>
 							<thead>
 								<tr role="row">
-									<th class="text-center"><spring:message	code="admin.drivermgmt.db_type" /></th>
-									<th class="text-center"><spring:message	code="admin.drivermgmt.provider_name" /></th>
-									<th class="text-center"><spring:message	code="admin.drivermgmt.driver_class" /></th>
-									<th class="text-center"><spring:message	code="admin.drivermgmt.path_type" /></th>
+									<th class="text-center"><spring:message	code="manager.databackupmgmt.jobgroup" text="Job Group"/></th>
+									<th class="text-center"><spring:message	code="manager.databackupmgmt.jobname" text="Job Name" /></th>
+									<th class="text-center"><spring:message	code="manager.databackupmgmt.type" text="Type" /></th>
+									<th class="text-center"><spring:message	code="desc" text="Desc" /></th>
 								</tr>
 							</thead>
 
 							<tbody class="dataTableContent">
 								<tr v-for="(item,index) in gridData" class="gradeA cursor-pointer" :class="(index%2==0?'add':'even')" @click="itemView(item)">
-									<td :title="item.dbType"><div class="text-ellipsis ellipsis0">{{item.dbType}}</div></td>
-									<td :title="item.providerName"><div class="text-ellipsis ellipsis0">{{item.providerName}}</div></td>
-									<td :title="item.driverClass"><div class="text-ellipsis ellipsis0">{{item.driverClass}}</div></td>
-									<td :title="item.pathType"><div class="text-ellipsis ellipsis0">{{item.pathType}}</div></td>
+									<td :title="item.jobName"><div class="text-ellipsis ellipsis0">{{item.jobName}}</div></td>
+									<td :title="item.jobGroup"><div class="text-ellipsis ellipsis0">{{item.jobGroup}}</div></td>
+									<td :title="item.triggerType"><div class="text-ellipsis ellipsis0">{{item.triggerType}}</div></td>
+									<td :title="item.description"><div class="text-ellipsis ellipsis0">{{item.description}}</div></td>
 								</tr>
 								<tr v-if="gridData.length === 0">
 									<td colspan="4"><div class="text-center"><spring:message code="msg.nodata"/></div></td>
@@ -70,7 +70,7 @@
 	<!-- /.col-lg-4 -->
 	<div class="col-xs-7" >
 		<div class="panel panel-default detail_area_wrapper" >
-			<div class="panel-heading"><spring:message code="admin.form.header" /><span id="selectDbInfo" style="margin-left:10px;font-weight:bold;">{{detailItem.providerName}}</span></div>
+			<div class="panel-heading"><spring:message code="manager.databackupmgmt.form.header" text="Job 관리"/><span style="margin-left:10px;font-weight:bold;">{{detailItem.jobName}}</span></div>
 			
 			<!-- /.panel-heading -->
 			<div class="panel-body">
@@ -81,7 +81,6 @@
 							<button type="button" class="btn btn-default" @click="save()"><spring:message code="btn.save"/></button>
 
 							<template v-if="detailFlag===true">
-								<button type="button" class="btn btn-primary" @click="driverCheck()"><spring:message code="btn.driverclass.check"/></button>
 								<button type="button" class="btn btn-danger"  @click="deleteInfo()"><spring:message code="btn.delete"/></button>
 							</template>
 						</div>
@@ -91,77 +90,45 @@
 				<form id="addForm" name="addForm" class="form-horizontal" onsubmit="return false;">
 					<div class="view-area" data-view-mode="view" :class="viewMode=='view'?'on':''">
 						<div class="form-group" :class="errors.has('NAME') ? 'has-error' :''">
-							<label class="col-sm-4 control-label"><spring:message code="admin.drivermgmt.provider_name" /></label>
-							<div class="col-sm-8">
-								<input type="text" v-model="detailItem.providerName" v-validate="'required'" name="NAME" class="form-control" />
+							<label class="col-sm-3 control-label"><spring:message code="manager.databackupmgmt.jobname"  /></label>
+							<div class="col-sm-9">
+								<input type="text" v-model="detailItem.jobName" v-validate="'required'" name="NAME" class="form-control" />
 								<div v-if="errors.has('NAME')" class="help-block">{{ errors.first('NAME') }}</div>
 							</div>
 						</div>
 						
-						<div class="form-group">
-							<label class="col-sm-4 control-label"><spring:message code="admin.drivermgmt.db_type" /></label>
-							<div class="col-sm-8">
-								<select class="form-control text required" v-model="detailItem.dbType" @change="loadDriverList(detailItem.dbType)">
-									<option value="select">SELECT</option>
-									<c:forEach items="${dbtype}" var="tmpInfo" varStatus="status">
-										<option value="${tmpInfo.urlprefix}" i18n="${tmpInfo.langkey}">${tmpInfo.name}</option>
-									</c:forEach>
-								</select>
-							</div>
-						</div>
-						
-						<div class="form-group" :class="errors.has('driverclass') ? 'has-error' :''">
-							<label class="col-sm-4 control-label"><spring:message code="admin.drivermgmt.driver_class" /></label>
-							<div class="col-sm-8">
-								<div><input type="checkbox" id="directYn" v-model="detailItem.directYn" true-value="Y" false-value="N" /><label for="directYn"><spring:message code="label.direct.input" /></label></div>
-								<template v-if="detailItem.directYn != 'Y'">
-									<select class="form-control text required" name="driverId" @change="changeDriverInfo($event)" v-model="detailItem.driverId">
-										<option v-for="(item,index) in driverList" :value="item.driverId" :data-driver="item.dbdriver" selected="{{detailItem.driverId==item.driverId?true:(detailItem.driverId==''&& index==0?true:false)}}">
-											{{item.driverDesc}}({{item.dbdriver}})
-										</option>
-									</select>
-									<input type="hidden" v-model="detailItem.driverClass" v-validate="'required'" name="driverclass" class="form-control" />
-								</template>
-								<template v-else>
-									<input type="text" v-model="detailItem.driverClass" v-validate="'required'" name="driverclass" class="form-control" />
-									<div v-if="errors.has('driverclass')" class="help-block">{{ errors.first('driverclass') }}</div>
-								</template>
-							</div>
-						</div>
-						
-						<div class="form-group">
-							<label class="col-sm-4 control-label"><spring:message code="admin.drivermgmt.driver" /></label>
-							<div class="col-sm-8">
+						<div class="form-group" :class="errors.has('EXPRESSION') ? 'has-error' :''">
+							<label class="col-sm-3 control-label"><spring:message code="manager.databackupmgmt.expression"  /></label>
+							<div class="col-sm-9">
+								<input type="text" v-model="detailItem.expression" v-validate="'required'" name="EXPRESSION" placeholder="0 0 3 * * ? " class="form-control" />
 								<div>
-									<label><input type="radio" name="pathtype" value="file" v-model="detailItem.pathType" checked>File Upload</label>
-									<label><input type="radio" name="pathtype" value="path" v-model="detailItem.pathType" ><spring:message code="label.direct.input" /></label>
+									<span>ex :0 0 3 * * ? </span> <br/>
+									<span>Seconds Minutes Hours Day Month Week Year</span>
 								</div>
+								<div v-if="errors.has('EXPRESSION')" class="help-block">{{ errors.first('EXPRESSION') }}</div>
+							</div>
+						</div>
+						
+						<div class="form-group" :class="errors.has('NAME') ? 'has-error' :''">
+							<label class="col-sm-3 control-label"><spring:message code="manager.databackupmgmt.connection"  /></label>
+							<div class="col-sm-9">
+								<select class="form-control" v-model="detailItem.vconnid" @change="getObjectInfo(detailItem.vconnid)">
+									<option value=""><spring:message code="select" text="선택"/></option>
+									<option v-for="(item,index) in dbList" :value="item.vconnid">{{item.vname}}</option>
+								</select>
 								
-								<div v-if="detailItem.pathType == 'file'">
-									<div id="fileDropArea" class="add-file-upload-area" style="width: 100%;height: 36px;border: 1px solid #ccc;text-align: center;vertical-align: middle;line-height: 36px;cursor:pointer;">파일을 첨부 해주세요.</div>
-									<div id="fileUploadPreview" class="file-upload-area"></div>
-									<div><spring:message code="admin.drivermgmt.file.desc" /></div>
-								</div>
-								<div v-else>
-									<input type="text" v-model="detailItem.driverPath" class="form-control" />
-									<div><spring:message code="admin.drivermgmt.driver_path.desc" /></div>
-								</div>
+								<div id="backupList" style="height: 200px;padding:10px 0px;"></div>
 							</div>
 						</div>
 						
 						<div class="form-group">
-							<label class="col-sm-4 control-label"><spring:message code="admin.drivermgmt.validation_query" /></label>
-							<div class="col-sm-8">
-								<input type="text" v-model="detailItem.validationQuery" class="form-control" />
-							</div>
-						</div>
-						
-						<div class="form-group">
-							<label class="col-sm-4 control-label"><spring:message code="admin.drivermgmt.driver_desc" /></label>
-							<div class="col-sm-8">
+							<label class="col-sm-3 control-label"><spring:message code="desc" /></label>
+							<div class="col-sm-9">
 								<textarea v-model="detailItem.driverDesc" rows="3" class="form-control" /></textarea>
 							</div>
 						</div>
+						
+						
 					</div>
 				</form>
 			</div>
@@ -175,34 +142,40 @@
 <!-- /.row -->
 
 <script>
-VARSQL.loadResource(['fileupload']);
+
 VarsqlAPP.vueServiceBean( {
 	el: '#varsqlVueArea'
 	,validateCheck : true
 	,data: {
-		list_count :10
+		dbList : ${varsqlfn:objectToJson(dbList)}
 		,detailFlag :false
 		,searchVal : ''
 		,pageInfo : {}
 		,gridData :  []
 		,detailItem :{}
-		,driverList : []
 		,viewMode : 'view'
-		,fileUploadObj : {}
-	}
-	,watch :{
-		'detailItem.pathType' : function (newVal, oldVal){
-			
-			if(newVal == 'path') return ;
-			
-			var _this = this; 
-			
-			_this.setFileInfo();
-		}
+		,typeList : [{name :'Cron', type:'cron'}, {name :'Simple', type:'simple'}]
+		,selectObj : {}
 	}
 	,methods:{
 		init : function(){
+			var _self = this; 
 			this.setDetailItem('init');
+			
+			this.selectObj= $.pubMultiselect('#backupList', {
+				duplicateCheck : true
+				,message :{
+					duplicate: VARSQL.messageFormat('varsql.0018')
+				}
+				,valueKey : 'name'	
+				,labelKey : 'name'
+				,source : {
+					items : []
+				}
+				,target : {
+					items : []
+				}
+			});
 		}
 		,search : function(no){
 			var _this = this;
@@ -222,28 +195,6 @@ VarsqlAPP.vueServiceBean( {
 				}
 			})
 		}
-		,itemViewMode : function (mode){
-			this.viewArea(mode);
-		}
-		,changeDriverInfo : function (evt){
-			
-			var selVal = evt ? evt.target.value : this.detailItem.driverId; 
-			
-			var selItem= {};
-			for(var i =0 ;i< this.driverList.length;i++){
-				var item = this.driverList[i];
-				if(item.driverId == selVal){
-					selItem = item; 
-					break; 
-				}
-			}
-		
-			//console.log(selVal, this.detailItem, selItem)
-			
-			this.detailItem.driverClass = selItem.dbdriver;
-			this.detailItem.validationQuery = selItem.validationQuery;
-			
-		}
 		// 상세보기
 		,itemView : function(item){
 			var _this = this;
@@ -259,7 +210,7 @@ VarsqlAPP.vueServiceBean( {
 			_this.errors.clear();
 
 			this.$ajax({
-				url : {type:VARSQL.uri.admin, url:'/driverMgmt/detail'}
+				url : {type:VARSQL.uri.manager, url:'/dataBackup/detail'}
 				,data : param
 				,loadSelector : '.detail_area_wrapper'
 				,success: function(resData) {
@@ -278,85 +229,20 @@ VarsqlAPP.vueServiceBean( {
 
 			if(item =='init' || VARSQL.isUndefined(item)){
 				this.$validator.reset()
-				this.viewMode = 'view';
 				this.detailFlag = false;
 				this.detailItem ={
-					driverProviderId :''
-					,driverId :''
-					,providerName :''
-					,dbType :''
-					,directYn :'N'
-					,driverClass :''
-					,pathType :'file'
-					,validationQuery :''
-					,driverDesc :''
-					,driverPath :''
-					,filePath1 :''
-					,filePath2 :''
-					,filePath3 :''
-					,filePath4 :''
-					,filePath5 :''
-					,fileList :[]
-					,removeFiles : [] 
+					jobName : ''
+                    ,description : ''
+                    ,expression : ''
+                    ,vconnid :''
+                    ,jobDescription : ''
+                    ,jobClassName : ''
 				}
 			}else{
 				this.detailFlag = true;
-				item.removeFiles =[];
 				this.detailItem = item;
 			}
 			
-			if(item !='init' && this.detailItem.pathType=='file'){
-				this.setFileInfo();
-			}
-		}
-		,setFileInfo : function (){
-			
-			this.$nextTick(function (){
-				var files = [];
-				this.detailItem.fileList.forEach(function (item){
-					files.push({
-						name : item.fileName
-						,size : item.fileSize
-						,fileId : item.fileId
-					})
-				})
-				
-				var _this =this; 
-				
-				_this.fileUploadObj = VARSQLUI.file.create('#fileDropArea',{
-					files: files
-					,options : {
-						url : VARSQL.url(VARSQL.uri.admin, '/driverMgmt/save')
-						,params : {
-							div : 'driver'
-							, fileExtensions : ''
-						}
-						,previewsContainer :'#fileUploadPreview'
-						,maxFiles :5
-						,clickable : '.add-file-upload-area'
-					}
-					,autoDiscover: false
-					,btnEnabled :false
-					,extensions :'jar'
-					,useDownloadBtn : true
-					,duplicateIgnore : true
-					,callback : {
-						complete : function (file, resp){
-							_this.search();
-							_this.setDetailItem();
-						}
-						,removeFile : function (file){
-							_this.detailItem.removeFiles.push(file.fileId);
-						}
-						,download : function (file){
-							VARSQL.req.download({
-								url : VARSQL.util.replaceParamUrl('<varsql:url type="driverFileDownload" />', file)
-							});
-						}
-					}
-					
-				}, true);
-			})
 		}
 		,save : function (mode){
 			var _this = this;
@@ -364,9 +250,26 @@ VarsqlAPP.vueServiceBean( {
 			this.$validator.validateAll().then(function (result){
 				if(result){
 					var item = _this.getParamVal(); 
-					item.removeFileIds = _this.detailItem.removeFiles.join(',');
 					
-					_this.fileUploadObj.save(item);
+					if(VARSQL.isBlank(item.vconnid)){
+						VARSQLUI.toast.open(VARSQL.messageFormat('item.select.message', '<spring:message code="manager.databackupmgmt.connection"  />'));
+						return ;
+					}
+
+					if(!confirm(VARSQL.messageFormat('varsql.0019'))){
+						return ;
+					}
+
+					this.$ajax({
+						url : {type:VARSQL.uri.manager, url:'/dataBackup/delete'}
+						,data: {
+							driverProviderId : _this.detailItem.driverProviderId
+						}
+						,success:function (resData){
+							_this.setDetailItem();
+							_this.search();
+						}
+					});
 				}
 			});
 		}
@@ -387,7 +290,7 @@ VarsqlAPP.vueServiceBean( {
 			}
 
 			this.$ajax({
-				url : {type:VARSQL.uri.admin, url:'/driverMgmt/delete'}
+				url : {type:VARSQL.uri.manager, url:'/dataBackup/delete'}
 				,data: {
 					driverProviderId : _this.detailItem.driverProviderId
 				}
@@ -401,59 +304,19 @@ VarsqlAPP.vueServiceBean( {
 		,viewArea :function (mode){
 			this.viewMode = mode;
 		}
-		,driverCheck : function (){
-			var param = this.getParamVal();
-			
-			if(this.fileUploadObj.getAddFiles().length > 0){
-				if(!confirm("driver file 추가시 정보 저장후 체크해주세요.")){
-					return ; 
-				}
-			}
-			
-			this.$ajax({
-				url : {type:VARSQL.uri.admin, url:'/driverMgmt/driverCheck'}
-				,loadSelector : 'body'
-				,data:param
-				,success:function (resData){
-					if(VARSQL.req.validationCheck(resData)){
-						if(resData.resultCode == 200){
-							VARSQLUI.toast.open(VARSQL.messageFormat('success'));
-							return
-						}else{
-							alert(resData.messageCode  +'\n'+ resData.message);
-						}
-					}
-				}
-			});
-		}
+		
 		// db driver list
-		,loadDriverList : function (val, mode){
-			var _this = this;
+		,getObjectInfo : function (id){
+			var _self = this;
 			var param = {
-				dbtype :val
+				vconnid : id
 			};
 
 			this.$ajax({
-				url : {type:VARSQL.uri.admin, url:'/driverMgmt/driverList'}
+				url : {type:VARSQL.uri.manager, url:'/dataBackup/dataObjectList'}
 				,data : param
 				,success:function (resData){
-
-					var result = resData.items;
-		    		var resultLen = result.length;
-
-		    		if(resultLen==0){
-		    			_this.driverList = [];
-		    			return ;
-		    		}
-		    		
-		    		_this.driverList = result;
-		    		
-		    		if(mode != 'detail'){
-						_this.detailItem.driverId = resData.items[0].driverId;
-		    		}
-					_this.changeDriverInfo();
-
-		    		return ;
+		    		_self.selectObj.setSourceItem(resData.items);
 				}
 			});
 		}

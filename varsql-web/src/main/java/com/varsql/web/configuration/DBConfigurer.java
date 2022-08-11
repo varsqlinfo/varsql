@@ -39,13 +39,6 @@ import com.varsql.web.constants.ResourceConfigConstants;
 *-----------------------------------------------------------------------------
  */
 @EnableTransactionManagement
-@EnableJpaAuditing(auditorAwareRef = "customAuditorAware")
-@EnableJpaRepositories(basePackages = {"com.varsql.web.repository" ,"com.varsql.web.security.repository"}
-,includeFilters ={
-		@ComponentScan.Filter(type = FilterType.ANNOTATION, value={Repository.class})
-		,@ComponentScan.Filter(type = FilterType.REGEX, pattern="(service|controller|DAO|Repository)\\.\\.*")
-})
-
 @Import(value = {
    JPAConfigurer.class,
    QuartzConfig.class

@@ -1,11 +1,12 @@
 package com.varsql.web.model.entity.scheduler;
+import java.util.List;
+
 import javax.persistence.Column;
 import javax.persistence.Entity;
+import javax.persistence.FetchType;
 import javax.persistence.Id;
 import javax.persistence.IdClass;
-import javax.persistence.JoinColumn;
-import javax.persistence.JoinColumns;
-import javax.persistence.OneToOne;
+import javax.persistence.OneToMany;
 import javax.persistence.Table;
 
 import org.hibernate.annotations.DynamicUpdate;
@@ -54,6 +55,9 @@ public class JobDetailsEntity{
 
 	@Column(name ="REQUESTS_RECOVERY")
 	private boolean requestsRecovery; 
+	
+	@OneToMany(fetch = FetchType.EAGER)
+	private List<TriggersEntity> triggerList;
 	
 //	@Column(name ="JOB_DATA")
 //	private Object jobData;

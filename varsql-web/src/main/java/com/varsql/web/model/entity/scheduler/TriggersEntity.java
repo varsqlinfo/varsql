@@ -5,10 +5,14 @@ import javax.persistence.Id;
 import javax.persistence.IdClass;
 import javax.persistence.JoinColumn;
 import javax.persistence.JoinColumns;
+import javax.persistence.ManyToOne;
+import javax.persistence.OneToMany;
 import javax.persistence.OneToOne;
 import javax.persistence.Table;
 
 import org.hibernate.annotations.DynamicUpdate;
+import org.hibernate.annotations.NotFound;
+import org.hibernate.annotations.NotFoundAction;
 
 import com.varsql.web.model.id.TriggersID;
 
@@ -73,15 +77,14 @@ public class TriggersEntity{
 	@Column(name ="MISFIRE_INSTR")
 	private int misfireInstr; 
 	
-	@OneToOne
-    @JoinColumns(
-    {
+	@NotFound(action = NotFoundAction.IGNORE)
+	@ManyToOne
+    @JoinColumns({
         @JoinColumn(updatable=false,insertable=false, name="SCHED_NAME", referencedColumnName="SCHED_NAME"),
         @JoinColumn(updatable=false,insertable=false, name="JOB_NAME", referencedColumnName="JOB_NAME"),
         @JoinColumn(updatable=false,insertable=false, name="JOB_GROUP", referencedColumnName="JOB_GROUP")
     })
 	private JobDetailsEntity jobDetailsEntity; 
-	
 
 	@Builder
 	public TriggersEntity (String schedName, String triggerName, String triggerGroup, String jobName, String jobGroup, String description, long nextFireTime, long prevFireTime, int priority, String triggerState, String triggerType, long startTime, long endTime, String calendarName, int misfireInstr) {

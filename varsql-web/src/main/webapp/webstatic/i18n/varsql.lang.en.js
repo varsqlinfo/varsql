@@ -119,6 +119,7 @@ VARSQL_LANG = {
 	,'export' : 'Export'
 	,'refresh' : 'Refresh'
 	,'data.export' : 'Export Data'
+	,'item.select.message' : '{}을(를) 선택하세요.'
 	
 	,'up' : 'up'
 	,'down' : 'down'
