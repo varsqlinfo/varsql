@@ -1,10 +1,12 @@
 package com.varsql.web.app.manager.service;
+import java.lang.reflect.InvocationTargetException;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Sort;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -14,17 +16,21 @@ import com.varsql.core.db.servicemenu.ObjectType;
 import com.varsql.core.db.valueobject.DatabaseParamInfo;
 import com.varsql.web.common.service.AbstractService;
 import com.varsql.web.constants.ResourceConfigConstants;
+import com.varsql.web.dto.scheduler.JobScheduleRequestDTO;
 import com.varsql.web.model.entity.db.DBConnectionEntity;
-import com.varsql.web.model.entity.scheduler.TriggersEntity;
-import com.varsql.web.model.mapper.scheduler.JobResponseMapper;
+import com.varsql.web.model.entity.scheduler.JobScheduleEntity;
+import com.varsql.web.model.id.generator.AppUUIDGenerator;
+import com.varsql.web.model.mapper.scheduler.JobScheduleMapper;
 import com.varsql.web.repository.db.DBConnectionEntityRepository;
-import com.varsql.web.repository.scheduler.TriggersEntityRepository;
+import com.varsql.web.repository.scheduler.JobScheduleEntityRepository;
 import com.varsql.web.util.DatabaseUtils;
+import com.varsql.web.util.VarsqlBeanUtils;
 import com.varsql.web.util.VarsqlUtils;
 import com.vartech.common.app.beans.ResponseResult;
 import com.vartech.common.app.beans.SearchParameter;
 import com.vartech.common.constants.RequestResultCode;
 import com.vartech.common.utils.StringUtils;
+import com.vartech.common.utils.VartechUtils;
 
 import lombok.RequiredArgsConstructor;
 
@@ -51,7 +57,7 @@ public class DataBackupMgmtServiceImpl extends AbstractService{
 	
 	final private DBConnectionEntityRepository  dbConnectionEntityRepository;
 
-	final private TriggersEntityRepository triggersEntityRepository;  
+	final private JobScheduleEntityRepository jobScheduleEntityRepository;  
 	
 	
 	@Autowired
@@ -66,8 +72,8 @@ public class DataBackupMgmtServiceImpl extends AbstractService{
 	 * @return
 	 */
 	public ResponseResult findDataBackupJobList(SearchParameter searchParameter) {
-		Page<TriggersEntity> result = triggersEntityRepository.findByJobName(searchParameter.getKeyword(), VarsqlUtils.convertSearchInfoToPage(searchParameter, Sort.by(TriggersEntity.JOB_GROUP, TriggersEntity.JOB_NAME)));
-		return VarsqlUtils.getResponseResult(result, searchParameter, JobResponseMapper.INSTANCE);
+		Page<JobScheduleEntity> result = jobScheduleEntityRepository.findByJobNameContaining(searchParameter.getKeyword(), VarsqlUtils.convertSearchInfoToPage(searchParameter));
+		return VarsqlUtils.getResponseResult(result, searchParameter, JobScheduleMapper.INSTANCE);
 	}
 	
 	public ResponseResult dataObjectList(String vconnid) {
@@ -97,13 +103,78 @@ public class DataBackupMgmtServiceImpl extends AbstractService{
 	 *
 	 * @method : findDetailInfo
 	 * @param jobName
-	 * @param jobGroup
-	 * @param type
 	 * @return
 	 */
-	public ResponseResult findDetailInfo(String jobName, String jobGroup, String type) {
-		// TODO Auto-generated method stub
-		return null;
+	public ResponseResult findDetailInfo(String jobUid) {
+		JobScheduleEntity entity = jobScheduleEntityRepository.findByJobUid(jobUid);
+		
+		if(entity == null) {
+			return ResponseResult.builder().resultCode((RequestResultCode.NOT_FOUND))
+					.message("job schedule info not found : "+ jobUid).build();
+		}
+		
+		return VarsqlUtils.getResponseResultItemOne(JobScheduleMapper.INSTANCE.toDto(entity));
+	}
+
+	public ResponseResult save(JobScheduleRequestDTO dto){
+		
+		ResponseResult resultObject = new ResponseResult();
+		
+		String jobUid =  dto.getJobUid();
+		
+		JobScheduleEntity entity;
+		if(StringUtils.isBlank(jobUid)) {
+			entity = dto.toEntity();
+			entity.setJobUid(VartechUtils.generateUUID());
+			// TO DO 잡 등록 처리 
+			
+			
+		}else {
+			entity = jobScheduleEntityRepository.findByJobUid(jobUid);
+			if(entity == null) {
+				
+				resultObject.setResultCode(RequestResultCode.NOT_FOUND);
+				resultObject.setMessage("job schedule info not found : "+ jobUid);
+				return resultObject;
+			}
+			
+			entity.setJobData(dto.getJobName());
+			entity.setCronExpression(dto.getCronExpression());
+			entity.setJobData(dto.getJobData());
+			entity.setJobDescription(dto.getJobDescription());
+		}
+		
+		logger.debug("job schedule info : {}", entity);
+		
+		jobScheduleEntityRepository.save(entity);
+		
+		resultObject.setItemOne(Integer.valueOf(1));
+		
+		return resultObject;
+	}
+	
+	/**
+	 * job 정보 삭제.
+	 *
+	 * @method : delete
+	 * @param jobUid
+	 * @return
+	 */
+	public ResponseResult delete(String jobUid) {
+		logger.debug("delete job schedule uid : {}", jobUid);
+		JobScheduleEntity entity = jobScheduleEntityRepository.findByJobUid(jobUid);
+		
+		if(entity == null) {
+			return ResponseResult.builder()
+					.resultCode(RequestResultCode.NOT_FOUND)
+					.message("job schedule info not found : "+ jobUid)
+					.build();
+		}
+		
+		jobScheduleEntityRepository.delete(entity);
+		
+		return VarsqlUtils.getResponseResultItemOne(Integer.valueOf(1));
+		
 	}
 
 	

@@ -54,6 +54,7 @@ VARSQL_LANG = {
 	,'varsql.0031' : '허용하는 확장자 : {accept}'
 	,'varsql.0032' : 'DB Name 또는 Schema을 확인해주세요.'
 	,'varsql.0033' : '[{name}] 를 닫으시겠습니까?'
+	,'varsql.0034' : '{msg} 항목을 선택해주세요.'
 
 
 	,'varsql.m.0001' : '변경되었습니다.\n변경된 패스워드는 5초후에 사라집니다.'

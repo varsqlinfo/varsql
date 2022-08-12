@@ -39,19 +39,19 @@
 							</colgroup>
 							<thead>
 								<tr role="row">
-									<th class="text-center"><spring:message	code="manager.databackupmgmt.jobgroup" text="Job Group"/></th>
+									<th class="text-center"><spring:message	code="manager.databackupmgmt.connection" text="Connection"/></th>
 									<th class="text-center"><spring:message	code="manager.databackupmgmt.jobname" text="Job Name" /></th>
-									<th class="text-center"><spring:message	code="manager.databackupmgmt.type" text="Type" /></th>
+									<th class="text-center"><spring:message	code="manager.databackupmgmt.expression" text="Expression" /></th>
 									<th class="text-center"><spring:message	code="desc" text="Desc" /></th>
 								</tr>
 							</thead>
 
 							<tbody class="dataTableContent">
 								<tr v-for="(item,index) in gridData" class="gradeA cursor-pointer" :class="(index%2==0?'add':'even')" @click="itemView(item)">
-									<td :title="item.jobName"><div class="text-ellipsis ellipsis0">{{item.jobName}}</div></td>
-									<td :title="item.jobGroup"><div class="text-ellipsis ellipsis0">{{item.jobGroup}}</div></td>
-									<td :title="item.triggerType"><div class="text-ellipsis ellipsis0">{{item.triggerType}}</div></td>
-									<td :title="item.description"><div class="text-ellipsis ellipsis0">{{item.description}}</div></td>
+									<td :title="item.vname"><div class="text-ellipsis ellipsis0">{{item.vname}}</div></td>
+									<td :title="item.jobName"><div class="text-ellipsis ellipsis0"><a @click="itemView(item)">{{item.jobName}}</a></div></td>
+									<td :title="item.cronExpression"><div class="text-ellipsis ellipsis0">{{item.cronExpression}}</div></td>
+									<td :title="item.description"><div class="text-ellipsis ellipsis0">{{item.jobDescription}}</div></td>
 								</tr>
 								<tr v-if="gridData.length === 0">
 									<td colspan="4"><div class="text-center"><spring:message code="msg.nodata"/></div></td>
@@ -100,7 +100,7 @@
 						<div class="form-group" :class="errors.has('EXPRESSION') ? 'has-error' :''">
 							<label class="col-sm-3 control-label"><spring:message code="manager.databackupmgmt.expression"  /></label>
 							<div class="col-sm-9">
-								<input type="text" v-model="detailItem.expression" v-validate="'required'" name="EXPRESSION" placeholder="0 0 3 * * ? " class="form-control" />
+								<input type="text" v-model="detailItem.cronExpression" v-validate="'required'" name="EXPRESSION" placeholder="0 0 3 * * ? " class="form-control" />
 								<div>
 									<span>ex :0 0 3 * * ? </span> <br/>
 									<span>Seconds Minutes Hours Day Month Week Year</span>
@@ -124,7 +124,7 @@
 						<div class="form-group">
 							<label class="col-sm-3 control-label"><spring:message code="desc" /></label>
 							<div class="col-sm-9">
-								<textarea v-model="detailItem.driverDesc" rows="3" class="form-control" /></textarea>
+								<textarea v-model="detailItem.jobDescription" rows="3" class="form-control" /></textarea>
 							</div>
 						</div>
 						
@@ -199,12 +199,12 @@ VarsqlAPP.vueServiceBean( {
 		,itemView : function(item){
 			var _this = this;
 			
-			if(_this.detailItem.driverProviderId == item.driverProviderId){
+			if(_this.detailItem.jobUid == item.jobUid){
 				return ;
 			}
 
 			var param = {
-				driverProviderId : item.driverProviderId
+				jobUid : item.jobUid
 			}
 
 			_this.errors.clear();
@@ -216,12 +216,8 @@ VarsqlAPP.vueServiceBean( {
 				,success: function(resData) {
 					var resItem  = resData.item;
 					
-					if(resItem.dbType != _this.detailItem.dbType){
-						_this.setDetailItem(resItem);
-						_this.loadDriverList(resItem.dbType, 'detail');
-					}else{
-						_this.setDetailItem(resItem);
-					}
+					_this.setDetailItem(resItem);
+					
 				}
 			})
 		}
@@ -231,40 +227,51 @@ VarsqlAPP.vueServiceBean( {
 				this.$validator.reset()
 				this.detailFlag = false;
 				this.detailItem ={
-					jobName : ''
-                    ,description : ''
-                    ,expression : ''
+					jobUid : ''
+					,jobName : ''
+                    ,cronExpression : ''
                     ,vconnid :''
                     ,jobDescription : ''
-                    ,jobClassName : ''
+                    ,jobData :[]
 				}
 			}else{
 				this.detailFlag = true;
 				this.detailItem = item;
+
+                this.selectObj.setTargetItem(item.jobData||[]);
 			}
-			
 		}
+		// save
 		,save : function (mode){
 			var _this = this;
 
 			this.$validator.validateAll().then(function (result){
 				if(result){
-					var item = _this.getParamVal(); 
+					var item = _this.getParamVal();
 					
 					if(VARSQL.isBlank(item.vconnid)){
 						VARSQLUI.toast.open(VARSQL.messageFormat('item.select.message', '<spring:message code="manager.databackupmgmt.connection"  />'));
 						return ;
 					}
-
+					
+					var backupItems = _this.selectObj.getTargetItem(); 
+					
+					if(backupItems.length < 1){
+						VARSQLUI.toast.open(VARSQL.messageFormat('varsql.0034', 'Data Backup'));
+						return ;
+					}
+					
+					item.jobData = JSON.stringify(backupItems.map(item=>{
+						return item.name 
+					}));
+					
 					if(!confirm(VARSQL.messageFormat('varsql.0019'))){
 						return ;
 					}
 
-					this.$ajax({
-						url : {type:VARSQL.uri.manager, url:'/dataBackup/delete'}
-						,data: {
-							driverProviderId : _this.detailItem.driverProviderId
-						}
+					_this.$ajax({
+						url : {type:VARSQL.uri.manager, url:'/dataBackup/save'}
+						,data: item
 						,success:function (resData){
 							_this.setDetailItem();
 							_this.search();
@@ -280,7 +287,7 @@ VarsqlAPP.vueServiceBean( {
 		,deleteInfo : function (){
 			var _this = this;
 
-			if(typeof this.detailItem.driverProviderId ==='undefined'){
+			if(typeof this.detailItem.jobUid ==='undefined'){
 				VARSQLUI.toast.open(VARSQL.messageFormat('varsql.0004'));
 				return ;
 			}
@@ -292,7 +299,7 @@ VarsqlAPP.vueServiceBean( {
 			this.$ajax({
 				url : {type:VARSQL.uri.manager, url:'/dataBackup/delete'}
 				,data: {
-					driverProviderId : _this.detailItem.driverProviderId
+					jobUid : _this.detailItem.jobUid
 				}
 				,success:function (resData){
 					_this.setDetailItem();
