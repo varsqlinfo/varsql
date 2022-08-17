@@ -1,35 +1,36 @@
 package com.varsql.web.app.manager.service;
-import java.lang.reflect.InvocationTargetException;
-
+import org.quartz.Scheduler;
+import org.quartz.SchedulerException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.BeansException;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.domain.Page;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import com.varsql.core.common.code.VarsqlAppCode;
 import com.varsql.core.db.MetaControlBean;
 import com.varsql.core.db.MetaControlFactory;
 import com.varsql.core.db.servicemenu.ObjectType;
 import com.varsql.core.db.valueobject.DatabaseParamInfo;
+import com.varsql.core.exception.VarsqlRuntimeException;
+import com.varsql.web.app.scheduler.JOBServiceUtils;
 import com.varsql.web.common.service.AbstractService;
 import com.varsql.web.constants.ResourceConfigConstants;
 import com.varsql.web.dto.scheduler.JobScheduleRequestDTO;
+import com.varsql.web.dto.scheduler.JobScheduleVO;
 import com.varsql.web.model.entity.db.DBConnectionEntity;
 import com.varsql.web.model.entity.scheduler.JobScheduleEntity;
-import com.varsql.web.model.id.generator.AppUUIDGenerator;
 import com.varsql.web.model.mapper.scheduler.JobScheduleMapper;
 import com.varsql.web.repository.db.DBConnectionEntityRepository;
 import com.varsql.web.repository.scheduler.JobScheduleEntityRepository;
 import com.varsql.web.util.DatabaseUtils;
-import com.varsql.web.util.VarsqlBeanUtils;
 import com.varsql.web.util.VarsqlUtils;
 import com.vartech.common.app.beans.ResponseResult;
 import com.vartech.common.app.beans.SearchParameter;
 import com.vartech.common.constants.RequestResultCode;
 import com.vartech.common.utils.StringUtils;
+import com.vartech.common.utils.VartechReflectionUtils;
 import com.vartech.common.utils.VartechUtils;
 
 import lombok.RequiredArgsConstructor;
@@ -55,15 +56,19 @@ public class DataBackupMgmtServiceImpl extends AbstractService{
 	
 	private final Logger logger = LoggerFactory.getLogger(DataBackupMgmtServiceImpl.class);
 	
+	private String TABLE_BACKUP_JOB_GROUP = "TABLE_DATA_BACKUP";
+	
+	enum JOB_MODE{
+		RUN, PAUSE, RESUME
+	}
+	
 	final private DBConnectionEntityRepository  dbConnectionEntityRepository;
 
 	final private JobScheduleEntityRepository jobScheduleEntityRepository;  
 	
+	@Qualifier(ResourceConfigConstants.APP_SCHEDULER) 
+	final private Scheduler scheduler;
 	
-	@Autowired
-	@Qualifier(ResourceConfigConstants.APP_PASSWORD_ENCODER)
-	private PasswordEncoder passwordEncoder;
-
 	/**
 	 * 목록보기
 	 *
@@ -76,6 +81,13 @@ public class DataBackupMgmtServiceImpl extends AbstractService{
 		return VarsqlUtils.getResponseResult(result, searchParameter, JobScheduleMapper.INSTANCE);
 	}
 	
+	/**
+	 * 
+	 *
+	 * @method : dataObjectList
+	 * @param vconnid
+	 * @return
+	 */
 	public ResponseResult dataObjectList(String vconnid) {
 		
 		ResponseResult resultObject = new ResponseResult();
@@ -115,20 +127,37 @@ public class DataBackupMgmtServiceImpl extends AbstractService{
 		
 		return VarsqlUtils.getResponseResultItemOne(JobScheduleMapper.INSTANCE.toDto(entity));
 	}
-
+	
+	/**
+	 * job 정보 저장. 
+	 *
+	 * @method : save
+	 * @param dto
+	 * @return
+	 */
+	@Transactional(value=ResourceConfigConstants.APP_TRANSMANAGER, rollbackFor=Exception.class)
 	public ResponseResult save(JobScheduleRequestDTO dto){
+		
+		if(logger.isDebugEnabled()) {
+			logger.debug("job schedule info : {}", dto);
+		}
 		
 		ResponseResult resultObject = new ResponseResult();
 		
 		String jobUid =  dto.getJobUid();
 		
 		JobScheduleEntity entity;
+		
+		boolean insertFlag = false; 
+		
 		if(StringUtils.isBlank(jobUid)) {
+			insertFlag = true; 
 			entity = dto.toEntity();
-			entity.setJobUid(VartechUtils.generateUUID());
-			// TO DO 잡 등록 처리 
 			
+			jobUid = VartechUtils.generateUUID();
 			
+			dto.setJobUid(jobUid);
+			entity.setJobUid(jobUid);
 		}else {
 			entity = jobScheduleEntityRepository.findByJobUid(jobUid);
 			if(entity == null) {
@@ -138,15 +167,29 @@ public class DataBackupMgmtServiceImpl extends AbstractService{
 				return resultObject;
 			}
 			
-			entity.setJobData(dto.getJobName());
+			entity.setJobName(dto.getJobName());
 			entity.setCronExpression(dto.getCronExpression());
 			entity.setJobData(dto.getJobData());
 			entity.setJobDescription(dto.getJobDescription());
 		}
 		
-		logger.debug("job schedule info : {}", entity);
+		entity.setJobGroup(TABLE_BACKUP_JOB_GROUP);
+		
+		DBConnectionEntity dbConnectionEntity = dbConnectionEntityRepository.findByVconnid(dto.getVconnid());
+		entity.setScheduleDBConnection(dbConnectionEntity);
 		
 		jobScheduleEntityRepository.save(entity);
+		
+		try {
+			if(insertFlag) {
+				JOBServiceUtils.addJob(scheduler, JobScheduleVO.toVo(entity));
+			}else {
+				JOBServiceUtils.updateJob(scheduler, JobScheduleVO.toVo(entity));
+			}
+			
+		} catch (SchedulerException e) {
+			throw new VarsqlRuntimeException(VarsqlAppCode.EC_SCHEDULER, e);
+		}
 		
 		resultObject.setItemOne(Integer.valueOf(1));
 		
@@ -160,6 +203,7 @@ public class DataBackupMgmtServiceImpl extends AbstractService{
 	 * @param jobUid
 	 * @return
 	 */
+	@Transactional(value=ResourceConfigConstants.APP_TRANSMANAGER, rollbackFor=Exception.class)
 	public ResponseResult delete(String jobUid) {
 		logger.debug("delete job schedule uid : {}", jobUid);
 		JobScheduleEntity entity = jobScheduleEntityRepository.findByJobUid(jobUid);
@@ -173,9 +217,48 @@ public class DataBackupMgmtServiceImpl extends AbstractService{
 		
 		jobScheduleEntityRepository.delete(entity);
 		
-		return VarsqlUtils.getResponseResultItemOne(Integer.valueOf(1));
+		try {
+			JOBServiceUtils.deleteJob(scheduler, JobScheduleVO.toVo(entity));
+		} catch (SchedulerException e) {
+			throw new VarsqlRuntimeException(VarsqlAppCode.EC_SCHEDULER, e);
+		}
 		
+		return VarsqlUtils.getResponseResultItemOne(Integer.valueOf(1));
 	}
-
+	
+	/**
+	 * job control 
+	 *
+	 * @method : jobCtrl
+	 * @param jobUid
+	 * @param mode  run, pause, resume
+	 * @return
+	 */
+	public ResponseResult jobCtrl(String jobUid, String mode) { 
+		JobScheduleEntity entity = jobScheduleEntityRepository.findByJobUid(jobUid);
+		
+		if(entity == null) {
+			return ResponseResult.builder()
+					.resultCode(RequestResultCode.NOT_FOUND)
+					.message("job schedule info not found : "+ jobUid)
+					.build();
+		}
+		
+		JOB_MODE jobMode = JOB_MODE.valueOf(mode);
+		
+		try {
+			if(JOB_MODE.RUN.equals(jobMode)) { // 실행
+				JOBServiceUtils.runJob(scheduler, JobScheduleVO.toVo(entity));
+			}else if(JOB_MODE.PAUSE.equals(jobMode)) { // 멈춤 
+				JOBServiceUtils.pauseJob(scheduler, JobScheduleVO.toVo(entity));
+			}else if(JOB_MODE.RESUME.equals(jobMode)) { // 재시작
+				JOBServiceUtils.resumeJob(scheduler, JobScheduleVO.toVo(entity));
+			}
+		} catch (SchedulerException e) {
+			throw new VarsqlRuntimeException(VarsqlAppCode.EC_SCHEDULER, e);
+		}
+		
+		return VarsqlUtils.getResponseResultItemOne(Integer.valueOf(1));
+	}
 	
 }

@@ -13,8 +13,15 @@ import com.varsql.web.model.mapper.IgnoreUnmappedMapperConfig;
 public interface JobScheduleMapper extends GenericMapper<JobScheduleResponseDTO, JobScheduleEntity> {
 	JobScheduleMapper INSTANCE = Mappers.getMapper( JobScheduleMapper.class );
 	
-	@Mapping(source = "dbConnectionEntity.vname", target = "vname")
+	@Mapping(source = "scheduleDBConnection.vconnid", target = "vconnid")
+	@Mapping(source = "scheduleDBConnection.vname", target = "vname")
 	JobScheduleResponseDTO toDto(JobScheduleEntity e);
+	
+	@Override
+	default void updateFromDto(JobScheduleResponseDTO dto, JobScheduleEntity entity) {
+		// TODO Auto-generated method stub
+		
+	}
 	
 	
 }

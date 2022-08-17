@@ -24,11 +24,13 @@ import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.varsql.web.model.base.AbstractAuditorModel;
 import com.varsql.web.model.converter.BooleanToDelYnConverter;
 import com.varsql.web.model.converter.DbPasswordEncodeConverter;
+import com.varsql.web.model.entity.scheduler.JobScheduleEntity;
 
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import lombok.ToString;
 
 @SuppressWarnings("serial")
 @Getter
@@ -38,6 +40,7 @@ import lombok.Setter;
 @DynamicUpdate
 @Audited
 @Table(name = DBConnectionEntity._TB_NAME)
+@ToString(exclude = {"vpw","dbTypeDriverProvider","managerList", "jobScheduleEntity"})
 public class DBConnectionEntity extends AbstractAuditorModel{
 
 	public final static String _TB_NAME="VTCONNECTION";
@@ -129,7 +132,7 @@ public class DBConnectionEntity extends AbstractAuditorModel{
 	@NotAudited
 	@JsonIgnore
 	@OneToOne(optional = true, cascade = CascadeType.DETACH, fetch = FetchType.LAZY)
-	@JoinColumn(name = "VDRIVER", referencedColumnName = "DRIVER_PROVIDER_ID", nullable = false, insertable =false , updatable =false)
+	@JoinColumn(name = "VDRIVER", nullable = false, insertable =false , updatable =false)
 	private DBTypeDriverProviderEntity dbTypeDriverProvider;
 
 	@NotAudited
@@ -137,6 +140,12 @@ public class DBConnectionEntity extends AbstractAuditorModel{
 	@JsonManagedReference
 	@OneToMany(mappedBy = "dbConnInfo",cascade = CascadeType.REMOVE, fetch = FetchType.LAZY)
     private Set<DBManagerEntity> managerList;
+	
+	@NotAudited
+	@JsonIgnore
+	@JsonManagedReference
+	@OneToMany(fetch=FetchType.LAZY, mappedBy = "scheduleDBConnection")
+    private Set<JobScheduleEntity> jobScheduleEntity;
 
 //	@NotAudited
 //	@JsonManagedReference
@@ -229,4 +238,5 @@ public class DBConnectionEntity extends AbstractAuditorModel{
 	public final static String USE_COLUMN_LABEL ="useColumnLabel";
 	
 	public final static String TEST_WHILE_IDLE ="testWhileIdle";
+	
 }

@@ -4,7 +4,7 @@ import javax.persistence.Entity;
 import javax.persistence.FetchType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
-import javax.persistence.OneToOne;
+import javax.persistence.ManyToOne;
 import javax.persistence.Table;
 
 import org.hibernate.annotations.DynamicUpdate;
@@ -12,12 +12,12 @@ import org.hibernate.annotations.DynamicUpdate;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.varsql.web.model.base.AbstractAuditorModel;
 import com.varsql.web.model.entity.db.DBConnectionEntity;
-import com.varsql.web.model.entity.user.RegInfoEntity;
 
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import lombok.ToString;
 
 @Getter
 @Setter
@@ -25,6 +25,7 @@ import lombok.Setter;
 @NoArgsConstructor
 @Entity
 @Table(name = JobScheduleEntity._TB_NAME)
+@ToString(exclude = {"scheduleDBConnection"})
 public class JobScheduleEntity extends AbstractAuditorModel{
 
 	private static final long serialVersionUID = 1L;
@@ -36,10 +37,15 @@ public class JobScheduleEntity extends AbstractAuditorModel{
 	private String jobUid;
 	
 	@Column(name ="JOB_NAME")
-	private String jobName; 
+	private String jobName;
+	
+	@Column(name ="JOB_GROUP")
+	private String jobGroup; 
 
-	@Column(name ="VCONNID")
-	private String vconnid; 
+	@JsonIgnore
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "VCONNID", nullable = false)
+	private DBConnectionEntity scheduleDBConnection;
 
 	@Column(name ="JOB_DATA")
 	private String jobData; 
@@ -50,16 +56,12 @@ public class JobScheduleEntity extends AbstractAuditorModel{
 	@Column(name ="JOB_DESCRIPTION")
 	private String jobDescription; 
 	
-	@JsonIgnore
-	@OneToOne(fetch = FetchType.LAZY, optional = false)
-	@JoinColumn(name = VCONNID ,referencedColumnName = DBConnectionEntity.VCONNID, nullable = false, insertable =false , updatable =false)
-	private DBConnectionEntity dbConnectionEntity; 
-
 	@Builder
-	public JobScheduleEntity (String jobUid, String jobName, String vconnid, String jobData, String cronExpression, String jobDescription) {
+	public JobScheduleEntity (String jobUid, String jobName, String jobGroup, DBConnectionEntity scheduleDBConnection, String jobData, String cronExpression, String jobDescription) {
 		this.jobUid = jobUid;
 		this.jobName = jobName;
-		this.vconnid = vconnid;
+		this.jobGroup = jobGroup;
+		this.scheduleDBConnection = scheduleDBConnection;
 		this.jobData = jobData;
 		this.cronExpression = cronExpression;
 		this.jobDescription = jobDescription;
@@ -67,7 +69,8 @@ public class JobScheduleEntity extends AbstractAuditorModel{
 
 	public final static String JOB_UID="jobUid";
 	public final static String JOB_NAME="jobName";
-	public final static String VCONNID="vconnid";
+	public final static String JOB_GROUP="jobGroup";
+	public final static String SCHEDULE_DBCONNECTION="scheduleDBConnection";
 	public final static String JOB_DATA="jobData";
 	public final static String CRON_EXPRESSION="cronExpression";
 	public final static String JOB_DESCRIPTION="jobDescription";

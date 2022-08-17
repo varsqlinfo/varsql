@@ -19,33 +19,38 @@ class DBConnectionModelRepositoryTest extends BaseJpaTestCase{
 
 	@Test
 	void testSave() {
-		DBConnectionEntity modelData = dbConnectionModelRepository.save(DBConnectionEntity.builder()
-				.vname("testdb")
-				.vserverip("123.123.123.1")
-				.vport(12312)
-				.vdatabasename("varsql")
-				.vurl("jdbc:h2:file:E://varsql")
-				.vdriver("004")
-				.vid("varsql")
-				.vpw("")
-				.urlDirectYn("Y")
-				.vdbversion(ConvertUtils.longValueOf("1"))
-				.vdbschema("PUBLIC")
-				.useYn("Y")
-				.basetableYn("N")
-				.schemaViewYn("N")
-				.lazyloadYn("Y")
-				.maxActive(50)
-				.minIdle(10)
-				.timeout(3000)
-				.exportcount(3000)
-				.maxSelectCount(10000).build());
+		
+		DBConnectionEntity saveData = DBConnectionEntity.builder()
+			.vname("testdb")
+			.vserverip("123.123.123.1")
+			.vport(12312)
+			.vdatabasename("varsql")
+			.vurl("jdbc:h2:file:E://varsql")
+			.vdriver("004")
+			.vid("varsql")
+			.vpw("")
+			.urlDirectYn("Y")
+			.vdbversion(ConvertUtils.longValueOf("1"))
+			.vdbschema("PUBLIC")
+			.useYn("Y")
+			.basetableYn("N")
+			.schemaViewYn("N")
+			.lazyloadYn("Y")
+			.maxActive(50)
+			.minIdle(10)
+			.timeout(3000)
+			.exportcount(3000)
+			.maxSelectCount(10000).build();
+		
+		setRegUpdId(saveData);
+		
+		DBConnectionEntity saveEntity = dbConnectionModelRepository.save(saveData);
+		
+		DBConnectionEntity findData= dbConnectionModelRepository.findOne(DBConnectionSpec.detailInfo(saveEntity.getVconnid())).get();
 
-		DBConnectionEntity modelData2= dbConnectionModelRepository.findOne(DBConnectionSpec.detailInfo(modelData.getVconnid())).get();
-
-		assertNotNull(modelData.getVconnid());
-		assertEquals(modelData.getVname() , modelData2.getVname());
-		assertEquals(modelData.getVurl() , modelData2.getVurl());
+		assertNotNull(findData.getVconnid());
+		assertEquals(findData.getVname() , saveEntity.getVname());
+		assertEquals(findData.getVurl() , saveEntity.getVurl());
 
 	}
 }

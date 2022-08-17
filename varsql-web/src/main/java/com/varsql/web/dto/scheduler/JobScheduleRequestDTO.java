@@ -4,6 +4,7 @@ import java.io.Serializable;
 import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.Size;
 
+import com.varsql.web.model.entity.db.DBConnectionEntity;
 import com.varsql.web.model.entity.scheduler.JobScheduleEntity;
 
 import lombok.Getter;
@@ -18,8 +19,12 @@ public class JobScheduleRequestDTO implements Serializable{
 	private String jobUid;
 	
 	@NotEmpty
-	@Size(max=250)
+	@Size(max=200)
 	private String jobName;
+	
+	@NotEmpty
+	@Size(max=200)
+	private String jobGroup;
 	
 	@NotEmpty
 	private String vconnid; 
@@ -36,7 +41,8 @@ public class JobScheduleRequestDTO implements Serializable{
 		return JobScheduleEntity.builder()
 			.jobUid(jobUid)
 			.jobName(jobName)
-			.vconnid(vconnid)
+			.jobGroup(jobGroup)
+			.scheduleDBConnection(DBConnectionEntity.builder().vconnid(vconnid).build() )
 			.cronExpression(cronExpression)
 			.jobDescription(jobDescription)
 			.jobData(jobData)

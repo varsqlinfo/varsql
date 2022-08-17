@@ -31,8 +31,8 @@ class UserLogHistRepositoryTest extends BaseJpaTestCase{
 				.browser("firefox")
 				.deviceType("mobile")
 				.platform("win").build());
-
-
+		
+		
 		assertNotNull(result);
 
 	}

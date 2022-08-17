@@ -34,4 +34,6 @@ public interface ResourceConfigConstants {
 	final String REMEMBERME_USER_DETAIL_SERVICE = "rememberMeUserService";
 	
 	final String MAIL_SERVICE = "mainService";
+	
+	final String APP_SCHEDULER = "varsqlScheduler";
 }

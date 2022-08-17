@@ -97,4 +97,11 @@ public class DataBackupMgmtController extends AbstractController {
 		return dataBackupMgmtServiceImpl.delete(jobUid);
 	}
 	
+	@PostMapping("/jobCtrl")
+	public @ResponseBody ResponseResult jobCtrl(@RequestParam(value = "jobUid" , required = true) String jobUid
+			,@RequestParam(value = "mode" , required = true) String mode) throws Exception {
+		
+		return dataBackupMgmtServiceImpl.jobCtrl(jobUid, mode);
+	}
+	
 }

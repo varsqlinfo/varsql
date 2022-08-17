@@ -13,9 +13,15 @@ import com.varsql.core.configuration.Configuration;
  * @author : ytkim
  */
 public class SchedulerCondition implements Condition {
+	
+	final static public String SYSTEM_PROP_CONFIG_KEY = "varsql.quartz.config.disable";
 
 	@Override
 	public boolean matches(ConditionContext context, AnnotatedTypeMetadata metadata) {
+		if("Y".equals(System.getProperty(SYSTEM_PROP_CONFIG_KEY))) {
+			return false; 
+		}
+	
 		return Configuration.getInstance().isScheduleEnable();
 	}
 }

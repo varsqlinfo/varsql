@@ -9,7 +9,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import com.varsql.web.dto.JobResultInfo;
+import com.varsql.web.dto.JobResultVO;
 import com.varsql.web.model.entity.scheduler.SchedulerHistoryEntity;
 import com.varsql.web.repository.scheduler.SchedulerHistoryEntityRepository;
 import com.varsql.web.util.ConvertUtils;
@@ -39,7 +39,12 @@ public class JobsListenerImpl implements JobListener {
 		
 		logger.debug("jobWasExecuted at jobKey: {} ,jobName: {} ,FireTime: {} ,JobRunTime: {} ,instanceid: {}", jobKey, jobKey.getName(), context.getFireTime(), context.getJobRunTime(), context.getFireInstanceId());
 		
-		JobResultInfo jobResultInfo = (JobResultInfo)context.getResult();
+		System.out.println(context.getResult());
+		
+		if(true) return ; 
+		
+		
+		JobResultVO jobResultInfo = (JobResultVO)context.getResult();
 		
 		String message = (jobResultInfo.getMessage() == null ? "": jobResultInfo.getMessage()) +String.valueOf(context.get("message")); 
 		

@@ -10,7 +10,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @NoArgsConstructor
-public class JobResultInfo implements Serializable {
+public class JobResultVO implements Serializable {
 	private static final long serialVersionUID = 1L;
 	
 	private String startTime;
@@ -28,7 +28,7 @@ public class JobResultInfo implements Serializable {
 	private String message;
 	
 	@Builder
-	public JobResultInfo(String startTime, String endTime, long totalCount, long failCount, long runTime, int loopCount, String message) {
+	public JobResultVO(String startTime, String endTime, long totalCount, long failCount, long runTime, int loopCount, String message) {
 		this.startTime= startTime;
 		this.endTime= endTime;
 		this.totalCount = totalCount;

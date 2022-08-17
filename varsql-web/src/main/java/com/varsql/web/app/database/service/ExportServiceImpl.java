@@ -52,8 +52,8 @@ import com.varsql.core.sql.util.SQLUtils;
 import com.varsql.web.constants.HttpSessionConstants;
 import com.varsql.web.constants.PreferencesConstants;
 import com.varsql.web.constants.UploadFileType;
-import com.varsql.web.dto.DataDownloadInfo;
-import com.varsql.web.dto.DownloadItemInfo;
+import com.varsql.web.dto.DataDownloadVO;
+import com.varsql.web.dto.DownloadItemVO;
 import com.varsql.web.dto.sql.SqlExecuteDTO;
 import com.varsql.web.dto.user.PreferencesRequestDTO;
 import com.varsql.web.model.entity.app.FileInfoEntity;
@@ -321,7 +321,7 @@ public class ExportServiceImpl{
 	}
 
 	public ResponseResult downloadTableData2(PreferencesRequestDTO preferencesInfo, HttpServletRequest req,	HttpServletResponse res) throws Exception {
-		DataDownloadInfo ddi = VartechUtils.jsonStringToObject(preferencesInfo.getPrefVal(), DataDownloadInfo.class, true);
+		DataDownloadVO ddi = VartechUtils.jsonStringToObject(preferencesInfo.getPrefVal(), DataDownloadVO.class, true);
 
 		DatabaseInfo databaseInfo = SecurityUtil.loginInfo().getDatabaseInfo().get(ddi.getConuid());
 
@@ -357,7 +357,7 @@ public class ExportServiceImpl{
 		try (ZipOutputStream zos = new ZipOutputStream(new FileOutputStream(zipFile), Charset.forName(charset));) {
 
 			int idx = 0;
-			for (DownloadItemInfo item : ddi.getItems()) {
+			for (DownloadItemVO item : ddi.getItems()) {
 				++idx;
 
 				SqlExecuteDTO seDto = new SqlExecuteDTO();

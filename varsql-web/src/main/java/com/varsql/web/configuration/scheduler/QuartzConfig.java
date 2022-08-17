@@ -1,9 +1,11 @@
 package com.varsql.web.configuration.scheduler;
 
+import java.io.IOException;
 import java.util.Properties;
 
 import javax.sql.DataSource;
 
+import org.quartz.Scheduler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,8 +34,9 @@ public class QuartzConfig {
 
 	@Autowired
 	private ApplicationContext applicationContext;
+	
 
-	@Bean
+	@Bean(name=ResourceConfigConstants.APP_SCHEDULER)
 	public SchedulerFactoryBean schedulerFactory() {
 		logger.info("SchedulerFactoryBean created!");
 

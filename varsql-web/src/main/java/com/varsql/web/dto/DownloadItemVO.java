@@ -4,7 +4,7 @@ import java.util.List;
 
 import com.varsql.core.sql.beans.GridColumnInfo;
 
-public class DownloadItemInfo {
+public class DownloadItemVO {
 	
 	private String name;
 	

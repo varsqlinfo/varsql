@@ -26,12 +26,16 @@ class DBManagerModelRepositoryTest extends BaseJpaTestCase{
 	public void initBefore() {
 		String[] viewidArr = StringUtils.split("000001",",");
 
-
 		addManagerList = new ArrayList<>();
+		
 		for(String id: viewidArr){
-			addManagerList.add(DBManagerEntity.builder().vconnid(vconnid).viewid(id).build());
+			DBManagerEntity saveData = DBManagerEntity.builder().vconnid(vconnid).viewid(id).build();
+			setRegId(saveData);
+			
+			addManagerList.add(saveData);
         }
 	}
+	
 	@Test
 	void testSave() {
 

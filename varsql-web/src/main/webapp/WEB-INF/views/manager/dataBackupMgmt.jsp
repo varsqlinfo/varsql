@@ -9,7 +9,7 @@
     <!-- /.col-lg-12 -->
 </div>
 <div class="row display-off" id="varsqlVueArea">
-	<div class="col-xs-5">
+	<div class="col-lg-6">
 		<div class="panel panel-default">
 			<!-- /.panel-heading -->
 			<div class="panel-body">
@@ -32,26 +32,40 @@
 							class="table table-striped table-bordered table-hover dataTable no-footer"
 							id="dataTables-example" style="table-layout:fixed;">
 							<colgroup>
-								<col style="width:70px;">
 								<col style="width:120px">
 								<col style="width:*;">
-								<col style="width:80px;">
+								<col style="width:120px;">
+								<col style="width:145px;">
+								<col style="width:75px;">
 							</colgroup>
 							<thead>
 								<tr role="row">
 									<th class="text-center"><spring:message	code="manager.databackupmgmt.connection" text="Connection"/></th>
 									<th class="text-center"><spring:message	code="manager.databackupmgmt.jobname" text="Job Name" /></th>
 									<th class="text-center"><spring:message	code="manager.databackupmgmt.expression" text="Expression" /></th>
-									<th class="text-center"><spring:message	code="desc" text="Desc" /></th>
+									<th class="text-center"><spring:message	code="operation" text="Operation" /></th>
+									<th class="text-center"></th>
 								</tr>
 							</thead>
 
 							<tbody class="dataTableContent">
 								<tr v-for="(item,index) in gridData" class="gradeA cursor-pointer" :class="(index%2==0?'add':'even')" @click="itemView(item)">
 									<td :title="item.vname"><div class="text-ellipsis ellipsis0">{{item.vname}}</div></td>
-									<td :title="item.jobName"><div class="text-ellipsis ellipsis0"><a @click="itemView(item)">{{item.jobName}}</a></div></td>
+									<td :title="item.jobName">
+										<div class="text-ellipsis ellipsis0"><a @click="itemView(item)">{{item.jobName}}</a></div>
+										<div class="text-ellipsis ellipsis0">{{item.jobDescription}}</div>
+									</td>
 									<td :title="item.cronExpression"><div class="text-ellipsis ellipsis0">{{item.cronExpression}}</div></td>
-									<td :title="item.description"><div class="text-ellipsis ellipsis0">{{item.jobDescription}}</div></td>
+									<td>
+										<div><button class="btn btn-sm btn-default" @click="jobCtrl(item, 'RUN')">Run</button></div>
+										<div>
+											<button class="btn btn-sm btn-default" @click="jobCtrl(item, 'PAUSE')">Pause</button>
+											<button class="btn btn-sm btn-default" @click="jobCtrl(item, 'RESUME')">Resume</button>
+										</div>
+									</td>
+									<td>
+										<button class="btn btn-sm btn-default">History</button>
+									</td>
 								</tr>
 								<tr v-if="gridData.length === 0">
 									<td colspan="4"><div class="text-center"><spring:message code="msg.nodata"/></div></td>
@@ -68,7 +82,7 @@
 		<!-- /.panel -->
 	</div>
 	<!-- /.col-lg-4 -->
-	<div class="col-xs-7" >
+	<div class="col-lg-6" >
 		<div class="panel panel-default detail_area_wrapper" >
 			<div class="panel-heading"><spring:message code="manager.databackupmgmt.form.header" text="Job 관리"/><span style="margin-left:10px;font-weight:bold;">{{detailItem.jobName}}</span></div>
 			
@@ -160,7 +174,6 @@ VarsqlAPP.vueServiceBean( {
 	,methods:{
 		init : function(){
 			var _self = this; 
-			this.setDetailItem('init');
 			
 			this.selectObj= $.pubMultiselect('#backupList', {
 				duplicateCheck : true
@@ -176,6 +189,8 @@ VarsqlAPP.vueServiceBean( {
 					items : []
 				}
 			});
+			
+			this.setDetailItem('init');
 		}
 		,search : function(no){
 			var _this = this;
@@ -234,11 +249,23 @@ VarsqlAPP.vueServiceBean( {
                     ,jobDescription : ''
                     ,jobData :[]
 				}
+				this.getObjectInfo('');
 			}else{
 				this.detailFlag = true;
 				this.detailItem = item;
+				
+				var targetItems = [];
+				try{
+					targetItems = VARSQL.parseJSON(item.jobData);
+				}catch(e){
+					console.log(e);
+				}
+				
+				this.getObjectInfo(item.vconnid);
 
-                this.selectObj.setTargetItem(item.jobData||[]);
+                this.selectObj.setTargetItem(targetItems.map(function (item){
+					return {name : item};
+				}));
 			}
 		}
 		// save
@@ -274,6 +301,7 @@ VarsqlAPP.vueServiceBean( {
 						,data: item
 						,success:function (resData){
 							_this.setDetailItem();
+							
 							_this.search();
 						}
 					});
@@ -312,15 +340,46 @@ VarsqlAPP.vueServiceBean( {
 			this.viewMode = mode;
 		}
 		
-		// db driver list
+		// get backup object info
 		,getObjectInfo : function (id){
 			var _self = this;
 			var param = {
 				vconnid : id
 			};
+			
+			if(VARSQL.isBlank(id)){
+				_self.selectObj.setSourceItem([]);
+				_self.selectObj.setTargetItem([]);
+				return ;
+			}
 
 			this.$ajax({
 				url : {type:VARSQL.uri.manager, url:'/dataBackup/dataObjectList'}
+				,data : param
+				,success:function (resData){
+		    		_self.selectObj.setSourceItem(resData.items);
+				}
+			});
+		}
+		// job control
+		,jobCtrl : function (item, mode){
+			var _self = this;
+			var param = {
+				jobUid : item.jobUid
+				,mode : mode
+			};
+			
+			if(VARSQL.isBlank(param.jobUid)){
+				VARSQLUI.toast.open(mode + ' '+VARSQL.messageFormat('varsql.0006'));
+				return ;
+			}
+			
+			if(!confirm(VARSQL.messageFormat('varsql.0035', mode))){
+				return ; 
+			}
+
+			this.$ajax({
+				url : {type:VARSQL.uri.manager, url:'/dataBackup/jobCtrl'}
 				,data : param
 				,success:function (resData){
 		    		_self.selectObj.setSourceItem(resData.items);
