@@ -15,8 +15,10 @@ import com.varsql.core.db.servicemenu.ObjectType;
 import com.varsql.core.db.valueobject.DatabaseParamInfo;
 import com.varsql.core.exception.VarsqlRuntimeException;
 import com.varsql.web.app.scheduler.JOBServiceUtils;
+import com.varsql.web.app.scheduler.bean.VarsqlJobBean;
 import com.varsql.web.common.service.AbstractService;
 import com.varsql.web.constants.ResourceConfigConstants;
+import com.varsql.web.dto.scheduler.JobScheduleDetailDTO;
 import com.varsql.web.dto.scheduler.JobScheduleRequestDTO;
 import com.varsql.web.dto.scheduler.JobScheduleVO;
 import com.varsql.web.model.entity.db.DBConnectionEntity;
@@ -30,7 +32,6 @@ import com.vartech.common.app.beans.ResponseResult;
 import com.vartech.common.app.beans.SearchParameter;
 import com.vartech.common.constants.RequestResultCode;
 import com.vartech.common.utils.StringUtils;
-import com.vartech.common.utils.VartechReflectionUtils;
 import com.vartech.common.utils.VartechUtils;
 
 import lombok.RequiredArgsConstructor;
@@ -118,14 +119,14 @@ public class DataBackupMgmtServiceImpl extends AbstractService{
 	 * @return
 	 */
 	public ResponseResult findDetailInfo(String jobUid) {
-		JobScheduleEntity entity = jobScheduleEntityRepository.findByJobUid(jobUid);
+		JobScheduleDetailDTO detailDto = jobScheduleEntityRepository.findJobDetailInfo(jobUid);
 		
-		if(entity == null) {
+		if(detailDto == null) {
 			return ResponseResult.builder().resultCode((RequestResultCode.NOT_FOUND))
 					.message("job schedule info not found : "+ jobUid).build();
 		}
 		
-		return VarsqlUtils.getResponseResultItemOne(JobScheduleMapper.INSTANCE.toDto(entity));
+		return VarsqlUtils.getResponseResultItemOne(detailDto);
 	}
 	
 	/**
@@ -182,7 +183,7 @@ public class DataBackupMgmtServiceImpl extends AbstractService{
 		
 		try {
 			if(insertFlag) {
-				JOBServiceUtils.addJob(scheduler, JobScheduleVO.toVo(entity));
+				JOBServiceUtils.addJob(scheduler, VarsqlJobBean.class, JobScheduleVO.toVo(entity));
 			}else {
 				JOBServiceUtils.updateJob(scheduler, JobScheduleVO.toVo(entity));
 			}
@@ -254,11 +255,9 @@ public class DataBackupMgmtServiceImpl extends AbstractService{
 			}else if(JOB_MODE.RESUME.equals(jobMode)) { // 재시작
 				JOBServiceUtils.resumeJob(scheduler, JobScheduleVO.toVo(entity));
 			}
+			return findDetailInfo(jobUid);
 		} catch (SchedulerException e) {
 			throw new VarsqlRuntimeException(VarsqlAppCode.EC_SCHEDULER, e);
 		}
-		
-		return VarsqlUtils.getResponseResultItemOne(Integer.valueOf(1));
 	}
-	
 }

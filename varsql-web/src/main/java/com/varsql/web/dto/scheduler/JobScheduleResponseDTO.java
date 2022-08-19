@@ -28,5 +28,4 @@ public class JobScheduleResponseDTO implements Serializable {
 	private String regId; 
 	
 	private LocalDateTime regDt; 
-
 }

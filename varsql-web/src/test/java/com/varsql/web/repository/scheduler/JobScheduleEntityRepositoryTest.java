@@ -46,9 +46,9 @@ class JobScheduleEntityRepositoryTest extends BaseJpaTestCase{
 		SearchParameter searchParameter = new SearchParameter.Builder("",1, 10).build();
 		
 		
-		Page<JobScheduleEntity> result = jobScheduleEntityRepository.findByJobNameContaining(searchParameter.getKeyword(), VarsqlUtils.convertSearchInfoToPage(searchParameter));
-		
-		assertTrue("searchTest",result.getSize() > 0);
+//		Page<JobScheduleEntity> result = jobScheduleEntityRepository.findByJobNameContaining(searchParameter.getKeyword(), VarsqlUtils.convertSearchInfoToPage(searchParameter));
+//		
+//		assertTrue("searchTest",result.getSize() > 0);
 		
 	}
 	

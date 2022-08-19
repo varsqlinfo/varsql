@@ -21,6 +21,7 @@ import org.springframework.web.multipart.MultipartException;
 import org.springframework.web.servlet.NoHandlerFoundException;
 import org.springframework.web.util.NestedServletException;
 
+import com.varsql.core.common.code.VarsqlAppCode;
 import com.varsql.core.common.constants.VarsqlConstants;
 import com.varsql.core.common.util.SecurityUtil;
 import com.varsql.core.exception.BlockingUserException;
@@ -426,6 +427,8 @@ public class GlobalExceptionHandler{
 		}else {
 			errorCode =result.getResultCode();
 		}
+		
+		result.setStatus(RequestResultCode.ERROR.getCode());
 
 		if(VarsqlUtils.isAjaxRequest(request)){
 			response.setContentType(VarsqlConstants.JSON_CONTENT_TYPE);

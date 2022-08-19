@@ -15,8 +15,6 @@ public class JobScheduleVO implements Serializable{
 
 	private String jobUid;
 	
-	private String uniqueJobName;
-
 	private String jobName;
 	
 	private String jobGroup;
@@ -30,10 +28,9 @@ public class JobScheduleVO implements Serializable{
 	private String jobData;
 	
 	@Builder
-	public JobScheduleVO(String jobUid, String uniqueJobName, String jobName, String jobGroup, String vconnid, String jobDescription, 
+	public JobScheduleVO(String jobUid, String jobName, String jobGroup, String vconnid, String jobDescription, 
 			String cronExpression, String jobData){
 		this.jobUid = jobUid;
-		this.uniqueJobName = uniqueJobName;
 		this.jobName = jobName;
 		this.jobGroup = jobGroup;
 		this.vconnid = vconnid;
@@ -45,7 +42,6 @@ public class JobScheduleVO implements Serializable{
 	public static JobScheduleVO toVo(JobScheduleRequestDTO dto) {
 		return JobScheduleVO.builder()
 			.jobUid(dto.getJobUid())
-			.uniqueJobName("name"+dto.getJobUid())
 			.jobName(dto.getJobName())
 			.jobGroup(dto.getJobGroup())
 			.vconnid(dto.getVconnid())
@@ -58,7 +54,6 @@ public class JobScheduleVO implements Serializable{
 	public static JobScheduleVO toVo(JobScheduleEntity entity) {
 		return JobScheduleVO.builder()
 				.jobUid(entity.getJobUid())
-				.uniqueJobName("name-"+entity.getJobUid())
 				.jobName(entity.getJobName())
 				.jobGroup(entity.getJobGroup())
 				.vconnid(entity.getScheduleDBConnection().getVconnid())

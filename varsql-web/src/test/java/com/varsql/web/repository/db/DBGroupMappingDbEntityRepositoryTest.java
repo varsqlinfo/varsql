@@ -11,6 +11,7 @@ import com.varsql.test.BaseJpaTestCase;
 import com.varsql.web.model.entity.db.DBConnectionEntity;
 import com.varsql.web.model.entity.db.DBGroupEntity;
 import com.varsql.web.model.entity.db.DBGroupMappingDbEntity;
+import com.varsql.web.model.entity.db.DBTypeDriverProviderEntity;
 import com.varsql.web.util.DefaultValueUtils;
 
 class DBGroupMappingDbEntityRepositoryTest extends BaseJpaTestCase {
@@ -41,7 +42,7 @@ class DBGroupMappingDbEntityRepositoryTest extends BaseJpaTestCase {
 				.vname("test")
 				.vdatabasename("dbname")
 				.vdbschema("schema")
-				.vdriver("driver")
+				.dbTypeDriverProvider(DBTypeDriverProviderEntity.builder().driverId("004").build())
 				.build();
 		
 		conn.setRegId("regId");

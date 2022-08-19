@@ -1,13 +1,13 @@
 package com.varsql.web.configuration.scheduler;
 
-import java.io.IOException;
 import java.util.Properties;
 
 import javax.sql.DataSource;
 
-import org.quartz.Scheduler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.batch.core.launch.JobLauncher;
+import org.springframework.batch.core.launch.support.SimpleJobLauncher;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.config.PropertiesFactoryBean;
@@ -58,6 +58,11 @@ public class QuartzConfig {
 	@Bean
 	public JobsListenerImpl globalJobListeners(){
 		return new JobsListenerImpl();
+	}
+	
+	@Bean
+	public JobLauncher jobLauncher() throws Exception {
+		return new SimpleJobLauncher();
 	}
 
 	@Bean

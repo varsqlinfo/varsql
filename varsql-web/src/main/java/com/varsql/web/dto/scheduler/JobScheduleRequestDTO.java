@@ -9,9 +9,11 @@ import com.varsql.web.model.entity.scheduler.JobScheduleEntity;
 
 import lombok.Getter;
 import lombok.Setter;
+import lombok.ToString;
 
 @Getter
 @Setter
+@ToString
 public class JobScheduleRequestDTO implements Serializable{
 
 	private static final long serialVersionUID = 1L;

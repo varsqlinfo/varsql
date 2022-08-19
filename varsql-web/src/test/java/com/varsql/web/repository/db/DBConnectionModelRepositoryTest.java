@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import com.varsql.test.BaseJpaTestCase;
 import com.varsql.web.model.entity.db.DBConnectionEntity;
+import com.varsql.web.model.entity.db.DBTypeDriverProviderEntity;
 import com.varsql.web.repository.spec.DBConnectionSpec;
 import com.varsql.web.util.ConvertUtils;
 
@@ -26,7 +27,7 @@ class DBConnectionModelRepositoryTest extends BaseJpaTestCase{
 			.vport(12312)
 			.vdatabasename("varsql")
 			.vurl("jdbc:h2:file:E://varsql")
-			.vdriver("004")
+			.dbTypeDriverProvider(DBTypeDriverProviderEntity.builder().driverId("004").build())
 			.vid("varsql")
 			.vpw("")
 			.urlDirectYn("Y")

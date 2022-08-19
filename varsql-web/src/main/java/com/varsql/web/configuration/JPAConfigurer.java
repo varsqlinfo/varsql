@@ -19,10 +19,8 @@ import org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean;
 import org.springframework.orm.jpa.vendor.HibernateJpaVendorAdapter;
 import org.springframework.stereotype.Repository;
 
-import com.querydsl.sql.MySQLTemplates;
 import com.querydsl.sql.OracleTemplates;
 import com.querydsl.sql.SQLQueryFactory;
-import com.querydsl.sql.SQLServerTemplates;
 import com.querydsl.sql.SQLTemplates;
 import com.querydsl.sql.spring.SpringConnectionProvider;
 import com.querydsl.sql.spring.SpringExceptionTranslator;
@@ -163,11 +161,11 @@ public class JPAConfigurer {
         DBVenderType dbType = DBVenderType.getDBType(Configuration.getInstance().getDbType());
 
         if(DBVenderType.MYSQL.equals(dbType)) {
-        	templates = MySQLTemplates.builder().build();
+        	templates = com.querydsl.sql.MySQLTemplates.builder().build();
         }else if(DBVenderType.SQLSERVER.equals(dbType)) {
-        	templates = SQLServerTemplates.builder().build();
+        	templates = com.querydsl.sql.SQLServerTemplates.builder().build();
         }else if(DBVenderType.ORACLE.equals(dbType)) {
-        	templates = OracleTemplates.builder().build();
+        	templates = com.querydsl.sql.OracleTemplates.builder().build();
         }else if(DBVenderType.POSTGRESQL.equals(dbType)) {
         	templates = com.querydsl.sql.PostgreSQLTemplates.builder().build();
         }else if(DBVenderType.CUBRID.equals(dbType)) {
@@ -177,11 +175,11 @@ public class JPAConfigurer {
         }else if(DBVenderType.MARIADB.equals(dbType)) {
         	templates = com.querydsl.sql.MySQLTemplates.builder().build();
         }else if(DBVenderType.TIBERO.equals(dbType)) {
-        	templates = com.querydsl.sql.OracleTemplates.builder().build();
+        	templates = OracleTemplates.builder().build();
         }else if(DBVenderType.H2.equals(dbType)) {
         	templates = com.querydsl.sql.H2Templates.builder().build();
         }else {
-        	templates = com.querydsl.sql.H2Templates.builder().build();
+        	templates = com.querydsl.sql.MySQLTemplates.builder().build();
         }
 
         com.querydsl.sql.Configuration configuration = new com.querydsl.sql.Configuration(templates);

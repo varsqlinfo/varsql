@@ -444,7 +444,7 @@ VarsqlAPP.vueServiceBean( {
 				this.detailItem = item;
 			}
 
-			this.setProviderInfo(this.detailItem .vdriver);
+			this.setProviderInfo(this.detailItem.vdriver);
 
 		}
 		,save : function (mode){

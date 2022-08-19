@@ -29,12 +29,10 @@ class UserMgmtRepositoryTest extends BaseJpaTestCase{
 			addManagerList.add(DBManagerEntity.builder().vconnid(vconnid).viewid(id).build());
         }
 	}
+	
+	
 	@Test
 	void testSave() {
-
-
-
-
 
 	}
 

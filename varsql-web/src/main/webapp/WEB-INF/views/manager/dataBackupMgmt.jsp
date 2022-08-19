@@ -32,7 +32,7 @@
 							class="table table-striped table-bordered table-hover dataTable no-footer"
 							id="dataTables-example" style="table-layout:fixed;">
 							<colgroup>
-								<col style="width:120px">
+								<col style="width:100px">
 								<col style="width:*;">
 								<col style="width:120px;">
 								<col style="width:145px;">
@@ -49,10 +49,10 @@
 							</thead>
 
 							<tbody class="dataTableContent">
-								<tr v-for="(item,index) in gridData" class="gradeA cursor-pointer" :class="(index%2==0?'add':'even')" @click="itemView(item)">
+								<tr v-for="(item,index) in gridData" class="gradeA cursor-pointer" :class="(index%2==0?'add':'even')">
 									<td :title="item.vname"><div class="text-ellipsis ellipsis0">{{item.vname}}</div></td>
 									<td :title="item.jobName">
-										<div class="text-ellipsis ellipsis0"><a @click="itemView(item)">{{item.jobName}}</a></div>
+										<div class="text-ellipsis ellipsis0"><a @click="itemView(item)">{{item.jobName}}</a></div><br/>
 										<div class="text-ellipsis ellipsis0">{{item.jobDescription}}</div>
 									</td>
 									<td :title="item.cronExpression"><div class="text-ellipsis ellipsis0">{{item.cronExpression}}</div></td>
@@ -68,7 +68,7 @@
 									</td>
 								</tr>
 								<tr v-if="gridData.length === 0">
-									<td colspan="4"><div class="text-center"><spring:message code="msg.nodata"/></div></td>
+									<td colspan="5"><div class="text-center"><spring:message code="msg.nodata"/></div></td>
 								</tr>
 							</tbody>
 						</table>
@@ -142,7 +142,13 @@
 							</div>
 						</div>
 						
+						<template v-show="detailFlag===true">
 						
+							<div class="row">
+								<label class=" control-label"><spring:message code="trigger.info" text="Trigger Info" /></label> 
+								<div id="triggerList"></div>
+							</div>
+						</template>
 					</div>
 				</form>
 			</div>
@@ -190,6 +196,46 @@ VarsqlAPP.vueServiceBean( {
 				}
 			});
 			
+			$.pubGrid('#triggerList',{
+				tColItem : [
+					{key :'triggerName', label:'triggerName', width:70}
+					,{key :'triggerState', label:'State',align:'center', width:50}
+					,{key :'triggerType', label:'Type', width:50}
+					,{key :'startTime', label:'Start Time', width:70, formatter : function (cellInfo){
+						var val = cellInfo.item[cellInfo.colInfo.key]; 
+						if(val > 0){
+							return VARSQL.util.dateFormat(val, $varsqlConfig.dateFormat.yyyyMMddHHmmSS)
+						}
+						return val; 
+					}}
+					,{key :'endTime', label:'End Time', width:70, formatter : function (cellInfo){
+						var val = cellInfo.item[cellInfo.colInfo.key]; 
+						if(val > 0){
+							return VARSQL.util.dateFormat(val, $varsqlConfig.dateFormat.yyyyMMddHHmmSS)
+						}
+						return val; 
+					}}
+					,{key :'priority', label:'Priority', width:70}
+					,{key :'prevFireTime', label:'prevFireTime', width:70, formatter : function (cellInfo){
+						var val = cellInfo.item[cellInfo.colInfo.key]; 
+						if(val > 0){
+							return VARSQL.util.dateFormat(val, $varsqlConfig.dateFormat.yyyyMMddHHmmSS)
+						}
+						return val; 
+					}}
+					,{key :'nextFireTime', label:'nextFireTime', width:70, formatter : function (cellInfo){
+						var val = cellInfo.item[cellInfo.colInfo.key]; 
+						if(val > 0){
+							return VARSQL.util.dateFormat(val, $varsqlConfig.dateFormat.yyyyMMddHHmmSS)
+						}
+						return val; 
+					}}
+					,{key :'description', label:'설명', width:70}
+					
+				]
+				,height : 150
+			})
+			
 			this.setDetailItem('init');
 		}
 		,search : function(no){
@@ -233,6 +279,7 @@ VarsqlAPP.vueServiceBean( {
 					
 					_this.setDetailItem(resItem);
 					
+					$.pubGrid('#triggerList').setData(resItem.triggerList);
 				}
 			})
 		}
@@ -363,7 +410,7 @@ VarsqlAPP.vueServiceBean( {
 		}
 		// job control
 		,jobCtrl : function (item, mode){
-			var _self = this;
+			var _this = this;
 			var param = {
 				jobUid : item.jobUid
 				,mode : mode
@@ -382,7 +429,9 @@ VarsqlAPP.vueServiceBean( {
 				url : {type:VARSQL.uri.manager, url:'/dataBackup/jobCtrl'}
 				,data : param
 				,success:function (resData){
-		    		_self.selectObj.setSourceItem(resData.items);
+					if(_this.detailItem.jobUid == item.jobUid){
+						$.pubGrid('#triggerList').setData(resData.item.triggerList);
+					}
 				}
 			});
 		}
