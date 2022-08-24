@@ -15,6 +15,7 @@ import com.varsql.core.common.code.VarsqlAppCode;
 import com.varsql.core.exception.VarsqlRuntimeException;
 import com.varsql.web.dto.scheduler.JobScheduleVO;
 import com.vartech.common.utils.StringUtils;
+import com.vartech.common.utils.VartechUtils;
 
 public class JOBServiceUtils {
 	
@@ -32,12 +33,12 @@ public class JOBServiceUtils {
 		JobDetail jobDetail = JobBuilder.newJob(jobServiceClass).withIdentity(jobName, jobGroup)
                 .build();
 		
-        jobDetail.getJobDataMap().put(JOB_UID, vo.getJobUid());
-        
-        CronTrigger cronTrigger = TriggerBuilder.newTrigger().withIdentity(jobName, jobGroup)
+		CronTrigger cronTrigger  = TriggerBuilder.newTrigger().withIdentity(jobName, jobGroup)
                 .withSchedule(CronScheduleBuilder.cronSchedule(vo.getCronExpression()))
                 .withDescription(StringUtils.isBlank(vo.getJobDescription())? vo.getJobName() : vo.getJobDescription())
                 .build();
+        
+		cronTrigger.getJobDataMap().put("jobScheduleVO", VartechUtils.objectToJsonString(vo));
         
 		scheduler.scheduleJob(jobDetail, cronTrigger);
 	}
@@ -61,6 +62,9 @@ public class JOBServiceUtils {
         CronScheduleBuilder cronScheduleBuilder = CronScheduleBuilder.cronSchedule(vo.getCronExpression());
         cronTrigger = cronTrigger.getTriggerBuilder().withIdentity(triggerKey).withSchedule(cronScheduleBuilder)
         		.withDescription(StringUtils.isBlank(vo.getJobDescription())? vo.getJobName() : vo.getJobDescription()).build();
+        
+        
+        cronTrigger.getJobDataMap().put("jobScheduleVO", VartechUtils.objectToJsonString(vo));
         
         scheduler.rescheduleJob(triggerKey, cronTrigger);
     }

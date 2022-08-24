@@ -23,10 +23,8 @@ class SQLManagerTest extends BaseTest {
 
 		try {
 			DatabaseInfo di= getDatabaseInfo(connInfo);
-			DatabaseParamInfo dpi = new DatabaseParamInfo();
-			dpi.setSchema("PUBLIC");
+			DatabaseParamInfo dpi = new DatabaseParamInfo(di);
 
-			dpi.setConuid(connInfo.getConnid(), TEST_CON_UID, di);
 
 			for (int i = 0; i < 10; i++) {
 				//System.out.println(MetaControlFactory.getDbInstanceFactory(DBType.H2).getSchemas(dpi) + "  :: " +MetaControlFactory.getDbInstanceFactory(DBType.OTHER).getSchemas(dpi));

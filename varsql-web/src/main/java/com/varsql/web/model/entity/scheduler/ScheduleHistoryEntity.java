@@ -20,9 +20,9 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
- * scheduler history
+ * schedule history
 * 
-* @fileName	: SchedulerHistoryEntity.java
+* @fileName	: ScheduleHistoryEntity.java
 * @author	: ytkim
  */
 @Getter
@@ -30,30 +30,27 @@ import lombok.Setter;
 @DynamicUpdate
 @NoArgsConstructor
 @Entity
-@Table(name = SchedulerHistoryEntity._TB_NAME)
-public class SchedulerHistoryEntity {
+@Table(name = ScheduleHistoryEntity._TB_NAME)
+public class ScheduleHistoryEntity {
 
 	public final static String _TB_NAME = "VTQTZ_HISTORY";
 
 	@Id
 	@TableGenerator(
-		name = "schedulerHistoryIdGenerator"
+		name = "scheduleHistoryIdGenerator"
 		,table= VarsqlJpaConstants.TABLE_SEQUENCE_NAME
 		,pkColumnValue = _TB_NAME
 		,allocationSize = 1
 	)
-	@GeneratedValue(strategy = GenerationType.TABLE, generator = "schedulerHistoryIdGenerator")
+	@GeneratedValue(strategy = GenerationType.TABLE, generator = "scheduleHistoryIdGenerator")
 	@Column(name = "HIST_SEQ", nullable = false)
 	private long histSeq;
 	
 	@Column(name = "INSTANCE_ID")
 	private String instanceId;
 
-	@Column(name = "JOB_GROUP")
-	private String jobGroup;
-
-	@Column(name = "JOB_NAME")
-	private String jobName;
+	@Column(name = "JOB_UID")
+	private String jobUid;
 
 	@Column(name = "START_TIME")
 	private Timestamp startTime;
@@ -77,14 +74,14 @@ public class SchedulerHistoryEntity {
 	private String status;
 
 	@Builder
-	public SchedulerHistoryEntity(String instanceId, String jobGroup, String jobName, Timestamp startTime,
-			Timestamp endTime, long runTime, long resultCount, String message, String status) {
+	public ScheduleHistoryEntity(String instanceId, String jobUid, Timestamp startTime,
+			Timestamp endTime, long runTime, long resultCount, long failCount, String message, String status) {
 		this.instanceId = instanceId;
-		this.jobGroup = jobGroup;
-		this.jobName = jobName;
+		this.jobUid = jobUid;
 		this.startTime = startTime;
 		this.endTime = endTime;
 		this.runTime = runTime;
+		this.failCount = failCount;
 		this.resultCount = resultCount;
 		this.message = message;
 		this.status = status;
@@ -92,8 +89,7 @@ public class SchedulerHistoryEntity {
 
 	public final static String HIST_SEQ = "histSeq";
 	public final static String INSTANCE_ID = "instanceId";
-	public final static String JOB_GROUP = "jobGroup";
-	public final static String JOB_NAME = "jobName";
+	public final static String JOB_UID = "jobUid";
 	public final static String START_TIME = "startTime";
 	public final static String END_TIME = "endTime";
 	public final static String RUN_TIME = "runTime";

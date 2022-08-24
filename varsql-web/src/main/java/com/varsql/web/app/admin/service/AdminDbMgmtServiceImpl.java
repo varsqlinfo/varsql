@@ -232,10 +232,12 @@ public class AdminDbMgmtServiceImpl extends AbstractService{
 				driverJarFiles = FileServiceUtils.getFileInfos(dbTypeDriverFileEntityRepository.findByFileContId(driverProviderEntity.getDriverProviderId()));
 			}
 			
-			JDBCDriverInfo jdbcDriverInfo = new JDBCDriverInfo(dbInfo.getDbTypeDriverProvider().getDriverProviderId(), dbInfo.getDbTypeDriverProvider().getDriverClass());
-		    jdbcDriverInfo.setDriverFiles(driverJarFiles);
-		    
-		    Driver dbDriver = JdbcDriverLoader.checkDriver(jdbcDriverInfo);
+		    Driver dbDriver = JdbcDriverLoader.checkDriver(JDBCDriverInfo.builder()
+				.driverId(dbInfo.getDbTypeDriverProvider().getDriverProviderId())
+				.driverClass(dbInfo.getDbTypeDriverProvider().getDriverClass())
+				.driverFiles(driverJarFiles)
+				.build()
+			);
 
 		    connChk = dbDriver.connect(url, p);
 		    pstmt = connChk.prepareStatement(validation_query);

@@ -10,7 +10,7 @@ import com.varsql.web.model.entity.scheduler.TriggersEntity;
 import com.varsql.web.repository.DefaultJpaRepository;
 
 @Repository
-public interface TriggersEntityRepository extends DefaultJpaRepository, JpaRepository<TriggersEntity, String>, JpaSpecificationExecutor<TriggersEntity> {
+public interface TriggerEntityRepository extends DefaultJpaRepository, JpaRepository<TriggersEntity, String>, JpaSpecificationExecutor<TriggersEntity> {
 	
 	Page<TriggersEntity> findByJobName(String jobName, Pageable convertSearchInfoToPage);
 	

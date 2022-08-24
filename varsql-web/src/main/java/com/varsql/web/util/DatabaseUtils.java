@@ -1,5 +1,6 @@
 package com.varsql.web.util;
 
+import com.varsql.core.auth.User;
 import com.varsql.core.common.util.SecurityUtil;
 import com.varsql.core.db.valueobject.DatabaseInfo;
 import com.varsql.core.db.valueobject.DatabaseParamInfo;
@@ -43,23 +44,36 @@ public final class DatabaseUtils {
 	 * @return
 	 */
 	public static DatabaseParamInfo dbConnectionEntityToDatabaseParamInfo(DBConnectionEntity vtConnRVO) {
-		DatabaseParamInfo dpi = new DatabaseParamInfo();
-		dpi.setConuid(null, SecurityUtil.loginInfo().getViewid(), new DatabaseInfo(vtConnRVO.getVconnid()
-				, null
-				, vtConnRVO.getDbTypeDriverProvider().getDbType()
-				, vtConnRVO.getVname()
-				, vtConnRVO.getVdbschema()
-				, vtConnRVO.getBasetableYn()
-				, vtConnRVO.getLazyloadYn()
-				, ConvertUtils.longValueOf(vtConnRVO.getVdbversion())
-				, vtConnRVO.getSchemaViewYn()
-				, ConvertUtils.intValue(vtConnRVO.getMaxSelectCount())
-				, vtConnRVO.getUseColumnLabel()
-				, vtConnRVO.getVdatabasename()
-			)
-		);
-
+		DatabaseParamInfo dpi = new DatabaseParamInfo(DatabaseInfo.builder()
+			.vconnid(vtConnRVO.getVconnid())
+			.type(vtConnRVO.getDbTypeDriverProvider().getDbType())
+			.name(vtConnRVO.getVname())
+			.schema(vtConnRVO.getVdbschema())
+			.basetableYn(vtConnRVO.getBasetableYn())
+			.lazyLoad(vtConnRVO.getLazyloadYn())
+			.version(ConvertUtils.longValueOf(vtConnRVO.getVdbversion()))
+			.schemaViewYn(vtConnRVO.getSchemaViewYn())
+			.maxSelectCount(ConvertUtils.intValue(vtConnRVO.getMaxSelectCount()))
+			.useColumnLabel(vtConnRVO.getUseColumnLabel())
+			.databaseName(vtConnRVO.getVdatabasename())
+			.build());
+	
 		return dpi;
+	}
+	
+	/**
+	 * db connectio uid -> vconnid
+	 *
+	 * @method : getVconnid
+	 * @param conuid
+	 * @return
+	 */
+	public static String convertConUidToVconnid(String conuid) {
+		User user = SecurityUtil.loginInfo();
+		if(user.getDatabaseInfo().containsKey(conuid)) {
+			return user.getDatabaseInfo().get(conuid).getVconnid();
+		}
+		return null;
 	}
 	
 }

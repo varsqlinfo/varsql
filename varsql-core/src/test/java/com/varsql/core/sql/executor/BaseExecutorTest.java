@@ -27,9 +27,8 @@ class BaseExecutorTest extends BaseTest {
 		try {
 			DatabaseInfo di= getDatabaseInfo(connInfo);
 			SqlStatementInfo sqi = new SqlStatementInfo();
-			sqi.setSchema("PUBLIC");
 
-			sqi.setConuid(connInfo.getConnid(), TEST_CON_UID, di);
+			sqi.setDatabaseInfo(di);
 
 			Executor baseExecutor = new UpdateExecutor();
 
@@ -55,17 +54,18 @@ class BaseExecutorTest extends BaseTest {
 
 		try {
 			DatabaseInfo di= getDatabaseInfo(connInfo);
+			di.setSchema("PUBLIC");
+			
 			SqlStatementInfo sqi = new SqlStatementInfo();
-			sqi.setSchema("PUBLIC");
 
-			sqi.setConuid(connInfo.getConnid(), TEST_CON_UID, di);
+			sqi.setDatabaseInfo(di);
 
 			SelectExecutor baseExecutor = new SelectExecutor();
 
 			sqi.setSqlParam("{}");
 			sqi.setSql("select * from test2222");
 
-			SQLWriter writer = new SQLWriter(new FileOutputStream(new File("c:/zzz/exportInsertQuery.sql")), DBVenderType.getDBType(sqi.getDbType()), "test2222");
+			SQLWriter writer = new SQLWriter(new FileOutputStream(new File("c:/zzz/exportInsertQuery.sql")), DBVenderType.getDBType(sqi.getDatabaseInfo().getType()), "test2222");
 
 
 			SQLExecuteResult ser = baseExecutor.execute(sqi, new SelectExecutorHandler(writer) {

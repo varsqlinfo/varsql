@@ -4,7 +4,10 @@ import java.util.List;
 
 import com.varsql.core.common.code.VarsqlFileType;
 
-public class DataDownloadVO {
+import lombok.ToString;
+
+@ToString
+public class DataExportVO {
 
 	private String requid;
 	
@@ -20,7 +23,7 @@ public class DataDownloadVO {
 
 	private VarsqlFileType exportType;
 	
-	private List<DownloadItemVO> items;
+	private List<DataExportItemVO> exportItems;
 	
 	public String getRequid() {
 		return requid;
@@ -78,12 +81,12 @@ public class DataDownloadVO {
 		this.exportType = VarsqlFileType.getFileType(exportType);
 	}
 
-	public List<DownloadItemVO> getItems() {
-		return items;
+	public List<DataExportItemVO> getExportItems() {
+		return exportItems;
 	}
 
-	public void setItems(List<DownloadItemVO> items) {
-		this.items = items;
+	public void setExportItems(List<DataExportItemVO> items) {
+		this.exportItems = items;
 	}
 	
 }

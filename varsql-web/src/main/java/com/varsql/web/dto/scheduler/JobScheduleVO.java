@@ -5,10 +5,14 @@ import com.varsql.web.model.entity.scheduler.JobScheduleEntity;
 
 import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
+import lombok.ToString;
 
 @Getter
 @Setter
+@ToString
+@NoArgsConstructor
 public class JobScheduleVO implements Serializable{
 
 	private static final long serialVersionUID = 1L;

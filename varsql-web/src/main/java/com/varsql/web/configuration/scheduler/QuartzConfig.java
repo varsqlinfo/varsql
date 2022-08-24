@@ -6,8 +6,6 @@ import javax.sql.DataSource;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.batch.core.launch.JobLauncher;
-import org.springframework.batch.core.launch.support.SimpleJobLauncher;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.config.PropertiesFactoryBean;
@@ -18,6 +16,7 @@ import org.springframework.scheduling.quartz.SchedulerFactoryBean;
 import org.springframework.transaction.PlatformTransactionManager;
 
 import com.varsql.web.app.scheduler.listener.JobsListenerImpl;
+import com.varsql.web.app.scheduler.listener.TriggerListenerImpl;
 import com.varsql.web.constants.ResourceConfigConstants;
 
 @Conditional(SchedulerCondition.class)
@@ -49,6 +48,7 @@ public class QuartzConfig {
 		schedulerFactoryBean.setOverwriteExistingJobs(true);
 		schedulerFactoryBean.setAutoStartup(true);
 		schedulerFactoryBean.setGlobalJobListeners(globalJobListeners());
+		schedulerFactoryBean.setGlobalTriggerListeners(globalTriggerListenerImpl());
 		
 		schedulerFactoryBean.setQuartzProperties(quartzProperties());
 
@@ -61,10 +61,10 @@ public class QuartzConfig {
 	}
 	
 	@Bean
-	public JobLauncher jobLauncher() throws Exception {
-		return new SimpleJobLauncher();
+	public TriggerListenerImpl globalTriggerListenerImpl(){
+		return new TriggerListenerImpl();
 	}
-
+	
 	@Bean
 	public Properties quartzProperties() {
 		PropertiesFactoryBean propertiesFactoryBean = new PropertiesFactoryBean();

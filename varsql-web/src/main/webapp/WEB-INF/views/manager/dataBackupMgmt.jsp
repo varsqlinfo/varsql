@@ -64,7 +64,7 @@
 										</div>
 									</td>
 									<td>
-										<button class="btn btn-sm btn-default">History</button>
+										<button class="btn btn-sm btn-default" @click="historyView(1, item)">History</button>
 									</td>
 								</tr>
 								<tr v-if="gridData.length === 0">
@@ -88,21 +88,26 @@
 			
 			<!-- /.panel-heading -->
 			<div class="panel-body">
-				<div class="form-group" style="height: 34px;margin-bottom:10px;">
+				<div class="form-group"  style="height: 34px;margin-bottom:10px;">
 					<div class="col-sm-12">
 						<div class="pull-right">
-							<button type="button" class="btn btn-default" @click="setDetailItem()"><spring:message code="btn.add"/></button>
-							<button type="button" class="btn btn-default" @click="save()"><spring:message code="btn.save"/></button>
-
-							<template v-if="detailFlag===true">
-								<button type="button" class="btn btn-danger"  @click="deleteInfo()"><spring:message code="btn.delete"/></button>
+							<template v-if="viewMode=='form'">
+								<button type="button" class="btn btn-default" @click="setDetailItem()"><spring:message code="btn.add"/></button>
+								<button type="button" class="btn btn-default" @click="save()"><spring:message code="btn.save"/></button>
+	
+								<template v-if="detailFlag===true">
+									<button type="button" class="btn btn-danger"  @click="deleteInfo()"><spring:message code="btn.delete"/></button>
+								</template>
+							</template>
+							<template v-else>
+								<button type="button" class="btn btn-default"  @click="viewArea('form')"><spring:message code="btn.close"/></button>
 							</template>
 						</div>
 					</div>
 				</div>
 
 				<form id="addForm" name="addForm" class="form-horizontal" onsubmit="return false;">
-					<div class="view-area" data-view-mode="view" :class="viewMode=='view'?'on':''">
+					<div class="view-area" :class="viewMode=='form'?'on':''">
 						<div class="form-group" :class="errors.has('NAME') ? 'has-error' :''">
 							<label class="col-sm-3 control-label"><spring:message code="manager.databackupmgmt.jobname"  /></label>
 							<div class="col-sm-9">
@@ -124,14 +129,31 @@
 						</div>
 						
 						<div class="form-group" :class="errors.has('NAME') ? 'has-error' :''">
-							<label class="col-sm-3 control-label"><spring:message code="manager.databackupmgmt.connection"  /></label>
+							<label class="col-sm-3 control-label"><spring:message code="export.info" /></label>
 							<div class="col-sm-9">
-								<select class="form-control" v-model="detailItem.vconnid" @change="getObjectInfo(detailItem.vconnid)">
-									<option value=""><spring:message code="select" text="선택"/></option>
-									<option v-for="(item,index) in dbList" :value="item.vconnid">{{item.vname}}</option>
-								</select>
+								<div class="margin-bottom5">
+									<label><spring:message code="charset"  /></label>
+									<input type="text" v-model="detailItem.jobData.charset" class="form-control" />
+								</div>
 								
-								<div id="backupList" style="height: 200px;padding:10px 0px;"></div>
+								<div class="margin-bottom5">
+									<label><spring:message code="type"  /></label>
+									<select class="form-control" v-model="detailItem.jobData.exportType">
+										<option v-for="(val,key) in exportTypeList" :value="key">{{val}}</option>
+									</select>
+								</div>
+								
+								<div class="margin-bottom5">
+									<label><spring:message code="manager.databackupmgmt.connection"  /></label>
+									<div>
+										<select class="form-control" v-model="detailItem.vconnid" @change="getObjectInfo(detailItem.vconnid)">
+											<option value=""><spring:message code="select" text="선택"/></option>
+											<option v-for="(item,index) in dbList" :value="item.vconnid">{{item.vname}}</option>
+										</select>
+										
+										<div id="backupList" style="height: 200px;padding:10px 0px;"></div>
+									</div>
+								</div>
 							</div>
 						</div>
 						
@@ -142,13 +164,19 @@
 							</div>
 						</div>
 						
-						<template v-show="detailFlag===true">
-						
+						<div v-show="detailFlag">
 							<div class="row">
 								<label class=" control-label"><spring:message code="trigger.info" text="Trigger Info" /></label> 
 								<div id="triggerList"></div>
 							</div>
-						</template>
+						</div>
+					</div>
+					
+					<div class="view-area" :class="viewMode=='log'?'on':''">
+						<div class="row">
+							<label class=" control-label"><spring:message code="history" text="History" /></label> 
+							<div id="historyList"></div>
+						</div>
 					</div>
 				</form>
 			</div>
@@ -172,10 +200,17 @@ VarsqlAPP.vueServiceBean( {
 		,searchVal : ''
 		,pageInfo : {}
 		,gridData :  []
-		,detailItem :{}
-		,viewMode : 'view'
+		,detailItem :{jobData:{}}
+		,viewMode : 'form'
+		,exportTypeList : {
+			'xml' : 'XML'
+			,'json' : 'JSON'
+			,'csv' : 'CSV'
+			,'sql' : 'Insert Query'
+		}
 		,typeList : [{name :'Cron', type:'cron'}, {name :'Simple', type:'simple'}]
 		,selectObj : {}
+		,historyItem : {}
 	}
 	,methods:{
 		init : function(){
@@ -196,45 +231,6 @@ VarsqlAPP.vueServiceBean( {
 				}
 			});
 			
-			$.pubGrid('#triggerList',{
-				tColItem : [
-					{key :'triggerName', label:'triggerName', width:70}
-					,{key :'triggerState', label:'State',align:'center', width:50}
-					,{key :'triggerType', label:'Type', width:50}
-					,{key :'startTime', label:'Start Time', width:70, formatter : function (cellInfo){
-						var val = cellInfo.item[cellInfo.colInfo.key]; 
-						if(val > 0){
-							return VARSQL.util.dateFormat(val, $varsqlConfig.dateFormat.yyyyMMddHHmmSS)
-						}
-						return val; 
-					}}
-					,{key :'endTime', label:'End Time', width:70, formatter : function (cellInfo){
-						var val = cellInfo.item[cellInfo.colInfo.key]; 
-						if(val > 0){
-							return VARSQL.util.dateFormat(val, $varsqlConfig.dateFormat.yyyyMMddHHmmSS)
-						}
-						return val; 
-					}}
-					,{key :'priority', label:'Priority', width:70}
-					,{key :'prevFireTime', label:'prevFireTime', width:70, formatter : function (cellInfo){
-						var val = cellInfo.item[cellInfo.colInfo.key]; 
-						if(val > 0){
-							return VARSQL.util.dateFormat(val, $varsqlConfig.dateFormat.yyyyMMddHHmmSS)
-						}
-						return val; 
-					}}
-					,{key :'nextFireTime', label:'nextFireTime', width:70, formatter : function (cellInfo){
-						var val = cellInfo.item[cellInfo.colInfo.key]; 
-						if(val > 0){
-							return VARSQL.util.dateFormat(val, $varsqlConfig.dateFormat.yyyyMMddHHmmSS)
-						}
-						return val; 
-					}}
-					,{key :'description', label:'설명', width:70}
-					
-				]
-				,height : 150
-			})
 			
 			this.setDetailItem('init');
 		}
@@ -260,6 +256,10 @@ VarsqlAPP.vueServiceBean( {
 		,itemView : function(item){
 			var _this = this;
 			
+			if(this.viewMode != 'form'){
+				this.viewArea('form');	
+			}
+			
 			if(_this.detailItem.jobUid == item.jobUid){
 				return ;
 			}
@@ -273,17 +273,17 @@ VarsqlAPP.vueServiceBean( {
 			this.$ajax({
 				url : {type:VARSQL.uri.manager, url:'/dataBackup/detail'}
 				,data : param
-				,loadSelector : '.detail_area_wrapper'
+				,loadSelector : '#addForm'
 				,success: function(resData) {
 					var resItem  = resData.item;
 					
 					_this.setDetailItem(resItem);
-					
-					$.pubGrid('#triggerList').setData(resItem.triggerList);
 				}
 			})
 		}
+		// 상세 셋팅
 		,setDetailItem : function (item){
+			this.viewArea('form');
 
 			if(item =='init' || VARSQL.isUndefined(item)){
 				this.$validator.reset()
@@ -294,25 +294,39 @@ VarsqlAPP.vueServiceBean( {
                     ,cronExpression : ''
                     ,vconnid :''
                     ,jobDescription : ''
-                    ,jobData :[]
+                    ,jobData :{
+                    	charset : 'utf-8'
+                    	, exportType : 'xml'
+                    	, exportItems : []
+                    }
 				}
 				this.getObjectInfo('');
 			}else{
-				this.detailFlag = true;
-				this.detailItem = item;
 				
-				var targetItems = [];
+				var jobData = {
+                   	charset : 'utf-8'
+                 	, exportType : 'xml'
+                 	, exportItems : []
+				};
+				
 				try{
-					targetItems = VARSQL.parseJSON(item.jobData);
+					jobData = VARSQL.parseJSON(item.jobData);
 				}catch(e){
 					console.log(e);
 				}
 				
+				item.jobData = jobData;
+					
+				this.detailFlag = true;
+				this.detailItem = item;
+				
+				this.$nextTick(function (){
+					this.setTriggerGrid(item);
+				});
+				
 				this.getObjectInfo(item.vconnid);
 
-                this.selectObj.setTargetItem(targetItems.map(function (item){
-					return {name : item};
-				}));
+                this.selectObj.setTargetItem(item.jobData.exportItems);
 			}
 		}
 		// save
@@ -335,9 +349,11 @@ VarsqlAPP.vueServiceBean( {
 						return ;
 					}
 					
-					item.jobData = JSON.stringify(backupItems.map(item=>{
-						return item.name 
-					}));
+					item.jobData.exportItems = backupItems.map(item=>{
+						return {'name' : item.name} 
+					})
+					
+					item.jobData =  JSON.stringify(item.jobData);
 					
 					if(!confirm(VARSQL.messageFormat('varsql.0019'))){
 						return ;
@@ -382,11 +398,34 @@ VarsqlAPP.vueServiceBean( {
 				}
 			});
 		}
-		// edit element, options 처리.
+		// edit form, log
 		,viewArea :function (mode){
 			this.viewMode = mode;
 		}
-		
+		,historyView : function (no, item){
+			var _this = this;
+			this.viewArea('log');
+			
+			if(item){
+				this.historyItem = item;	
+			}
+			
+			this.$ajax({
+				url : {type:VARSQL.uri.manager, url:'/dataBackup/history'}
+				,data : {
+					jobUid : this.historyItem.jobUid
+					,countPerPage : 15
+					,pageNo: no
+				}
+				,success:function (resData){
+					_this.$nextTick(function (){
+						_this.setHistoryGrid(resData);
+					});
+					
+				}
+			});
+			
+		}
 		// get backup object info
 		,getObjectInfo : function (id){
 			var _self = this;
@@ -402,6 +441,7 @@ VarsqlAPP.vueServiceBean( {
 
 			this.$ajax({
 				url : {type:VARSQL.uri.manager, url:'/dataBackup/dataObjectList'}
+				,loadSelector : '#backupList'
 				,data : param
 				,success:function (resData){
 		    		_self.selectObj.setSourceItem(resData.items);
@@ -424,7 +464,7 @@ VarsqlAPP.vueServiceBean( {
 			if(!confirm(VARSQL.messageFormat('varsql.0035', mode))){
 				return ; 
 			}
-
+			
 			this.$ajax({
 				url : {type:VARSQL.uri.manager, url:'/dataBackup/jobCtrl'}
 				,data : param
@@ -434,6 +474,95 @@ VarsqlAPP.vueServiceBean( {
 					}
 				}
 			});
+		}
+		,setHistoryGrid : function (resData){
+			var _this = this;
+			
+			if($.pubGrid('#historyList')){
+				$.pubGrid('#historyList').resizeDraw();
+				$.pubGrid('#historyList').setData({
+					items : resData.items
+					,paging : resData.page
+				});
+				return ; 
+			}
+			
+			$.pubGrid('#historyList',{
+				tColItem : [
+					{key :'instanceId', label:'InstanceId', width:70}
+					,{key :'status', label:'Status', width:70}
+					,{key :'startTime', label:'Start Time',align:'center', width:150}
+					,{key :'endTime', label:'End Time', width:150}
+					,{key :'runTime', label:'Run Time', width:50, formatter : function (cellInfo){
+						var val = cellInfo.item[cellInfo.colInfo.key]; 
+						return (val < 1 ? 0: val)+' sec'; 
+					}}
+					,{key :'resultCount', label:'Result Count', width:50}
+					,{key :'failCount', label:'Fail Count', width:50}
+					,{key :'message', label:'Message', width:70}
+				]
+				,rowOptions:{	// 로우 옵션.
+					height: 30	// cell 높이
+				}
+				,tbodyItem : resData.items
+				,height : 520
+				,navigation: {
+					usePaging : true
+					,callback : function (no){
+						_this.historyView(no);
+					}
+				}
+				,paging : resData.page
+			})
+		}
+		,setTriggerGrid : function (){
+			
+			if($.pubGrid('#triggerList')){
+				$.pubGrid('#triggerList').resizeDraw();
+				$.pubGrid('#triggerList').setData(this.detailItem.triggerList);
+				return ; 
+			}
+			
+			$.pubGrid('#triggerList',{
+				tColItem : [
+					{key :'triggerName', label:'triggerName', width:70}
+					,{key :'triggerState', label:'State',align:'center', width:50}
+					,{key :'triggerType', label:'Type', width:50}
+					,{key :'startTime', label:'Start Time', width:70, formatter : function (cellInfo){
+						var val = cellInfo.item[cellInfo.colInfo.key]; 
+						if(val > 0){
+							return VARSQL.util.dateFormat(val, $varsqlConfig.dateFormat.yyyyMMddHHmmSS)
+						}
+						return val; 
+					}}
+					,{key :'endTime', label:'End Time', width:70, formatter : function (cellInfo){
+						var val = cellInfo.item[cellInfo.colInfo.key]; 
+						if(val > 0){
+							return VARSQL.util.dateFormat(val, $varsqlConfig.dateFormat.yyyyMMddHHmmSS)
+						}
+						return val; 
+					}}
+					,{key :'priority', label:'Priority', width:70}
+					,{key :'prevFireTime', label:'Prev Fire Time', width:70, formatter : function (cellInfo){
+						var val = cellInfo.item[cellInfo.colInfo.key]; 
+						if(val > 0){
+							return VARSQL.util.dateFormat(val, $varsqlConfig.dateFormat.yyyyMMddHHmmSS)
+						}
+						return val; 
+					}}
+					,{key :'nextFireTime', label:'Next Fire Time', width:70, formatter : function (cellInfo){
+						var val = cellInfo.item[cellInfo.colInfo.key]; 
+						if(val > 0){
+							return VARSQL.util.dateFormat(val, $varsqlConfig.dateFormat.yyyyMMddHHmmSS)
+						}
+						return val; 
+					}}
+					,{key :'description', label:'설명', width:70}
+					
+				]
+				,tbodyItem : this.detailItem.triggerList
+				,height : 150
+			})
 		}
 	}
 });

@@ -5,6 +5,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,7 +16,7 @@ import com.varsql.core.db.servicemenu.ObjectType;
 import com.varsql.core.db.valueobject.DatabaseParamInfo;
 import com.varsql.core.exception.VarsqlRuntimeException;
 import com.varsql.web.app.scheduler.JOBServiceUtils;
-import com.varsql.web.app.scheduler.bean.VarsqlJobBean;
+import com.varsql.web.app.scheduler.job.DataBackupJob;
 import com.varsql.web.common.service.AbstractService;
 import com.varsql.web.constants.ResourceConfigConstants;
 import com.varsql.web.dto.scheduler.JobScheduleDetailDTO;
@@ -23,9 +24,12 @@ import com.varsql.web.dto.scheduler.JobScheduleRequestDTO;
 import com.varsql.web.dto.scheduler.JobScheduleVO;
 import com.varsql.web.model.entity.db.DBConnectionEntity;
 import com.varsql.web.model.entity.scheduler.JobScheduleEntity;
+import com.varsql.web.model.entity.scheduler.ScheduleHistoryEntity;
 import com.varsql.web.model.mapper.scheduler.JobScheduleMapper;
+import com.varsql.web.model.mapper.scheduler.ScheduleHistoryMapper;
 import com.varsql.web.repository.db.DBConnectionEntityRepository;
 import com.varsql.web.repository.scheduler.JobScheduleEntityRepository;
+import com.varsql.web.repository.scheduler.ScheduleHistoryEntityRepository;
 import com.varsql.web.util.DatabaseUtils;
 import com.varsql.web.util.VarsqlUtils;
 import com.vartech.common.app.beans.ResponseResult;
@@ -65,7 +69,9 @@ public class DataBackupMgmtServiceImpl extends AbstractService{
 	
 	final private DBConnectionEntityRepository  dbConnectionEntityRepository;
 
-	final private JobScheduleEntityRepository jobScheduleEntityRepository;  
+	final private JobScheduleEntityRepository jobScheduleEntityRepository;
+	
+	final private ScheduleHistoryEntityRepository scheduleHistoryEntityRepository;  
 	
 	@Qualifier(ResourceConfigConstants.APP_SCHEDULER) 
 	final private Scheduler scheduler;
@@ -183,7 +189,7 @@ public class DataBackupMgmtServiceImpl extends AbstractService{
 		
 		try {
 			if(insertFlag) {
-				JOBServiceUtils.addJob(scheduler, VarsqlJobBean.class, JobScheduleVO.toVo(entity));
+				JOBServiceUtils.addJob(scheduler, DataBackupJob.class, JobScheduleVO.toVo(entity));
 			}else {
 				JOBServiceUtils.updateJob(scheduler, JobScheduleVO.toVo(entity));
 			}
@@ -259,5 +265,20 @@ public class DataBackupMgmtServiceImpl extends AbstractService{
 		} catch (SchedulerException e) {
 			throw new VarsqlRuntimeException(VarsqlAppCode.EC_SCHEDULER, e);
 		}
+	}
+
+	/**
+	 * schedule history
+	 *
+	 * @method : findHistory
+	 * @param jobUid
+	 * @param schParam
+	 * @return
+	 */
+	public ResponseResult findHistory(String jobUid, SearchParameter schParam) {
+		
+		Page<ScheduleHistoryEntity> result = scheduleHistoryEntityRepository.findByJobUid(jobUid, VarsqlUtils.convertSearchInfoToPage(schParam, Sort.by(ScheduleHistoryEntity.START_TIME).descending()));
+		
+		return VarsqlUtils.getResponseResult(result, schParam, ScheduleHistoryMapper.INSTANCE);
 	}
 }

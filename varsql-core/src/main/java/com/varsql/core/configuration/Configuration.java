@@ -211,7 +211,7 @@ public class Configuration extends AbstractConfiguration{
 
 		parseXml(connectionResource);
 
-		logger.info("varsql Connection Info : {}" , vConInfo);
+		logger.info("varsql Connection Info : {}" , this.vConInfo);
 	}
 
 	/**
@@ -227,21 +227,26 @@ public class Configuration extends AbstractConfiguration{
 		try {
 			JsonNode jsonInfo =VartechUtils.xmlToJsonNode(ResourceUtils.getResourceString(connectionResource, getCharset()));
 
-			vConInfo.setConnid(ConnectionContext.DEFAULT_CONN_ID);
-			vConInfo.setAliasName(jsonInfo.get("name").asText(""));
-			vConInfo.setType(jsonInfo.get("name").asText("local"));
+			this.vConInfo.setConnid(ConnectionContext.DEFAULT_CONN_ID);
+			this.vConInfo.setAliasName(jsonInfo.get("name").asText(""));
+			this.vConInfo.setType(jsonInfo.get("name").asText("local"));
 			
-			vConInfo.setUrl(jsonInfo.get("url").asText("jdbc:h2:file:#resourePath#/varsql;MV_STORE=FALSE;CACHE_SIZE=131072;").replace("#resourePath#", getInstallRoot()));
-			vConInfo.setUsername(jsonInfo.get("username").asText(""));
-			vConInfo.setPassword(jsonInfo.get("password").asText(""));
-			vConInfo.setMaxActive(jsonInfo.get("max_active").asInt(10));
-			vConInfo.setPoolOptions(jsonInfo.get("pool_option").asText(""));
-			vConInfo.setConnectionOptions(jsonInfo.get("connection_option").asText(""));
-			vConInfo.setTimebetweenevictionrunsmillis(jsonInfo.get("timebetweenevictionrunsmillis").asLong());
-			vConInfo.setTestWhileIdle(Boolean.parseBoolean(jsonInfo.get("test_while_idle").asText()));
+			this.vConInfo.setUrl(jsonInfo.get("url").asText("jdbc:h2:file:#resourePath#/varsql;MV_STORE=FALSE;CACHE_SIZE=131072;").replace("#resourePath#", getInstallRoot()));
+			this.vConInfo.setUsername(jsonInfo.get("username").asText(""));
+			this.vConInfo.setPassword(jsonInfo.get("password").asText(""));
+			this.vConInfo.setMaxActive(jsonInfo.get("max_active").asInt(10));
+			this.vConInfo.setPoolOptions(jsonInfo.get("pool_option").asText(""));
+			this.vConInfo.setConnectionOptions(jsonInfo.get("connection_option").asText(""));
+			this.vConInfo.setTimebetweenevictionrunsmillis(jsonInfo.get("timebetweenevictionrunsmillis").asLong());
+			this.vConInfo.setTestWhileIdle(Boolean.parseBoolean(jsonInfo.get("test_while_idle").asText()));
 			
-			JDBCDriverInfo jdbcDriverInfo = new JDBCDriverInfo("base", jsonInfo.get("driver").asText("org.h2.Driver"));  
-		    this.vConInfo.setJdbcDriverInfo(jdbcDriverInfo);
+			
+			this.vConInfo.setJdbcDriverInfo(JDBCDriverInfo.builder()
+				.driverId("base")
+				.driverClass(jsonInfo.get("driver").asText("org.h2.Driver"))
+				.build()
+			);
+			
 
 		} catch (IOException io) {
 			logger.error("CONNECTION_FILE IOException",io);
@@ -270,7 +275,7 @@ public class Configuration extends AbstractConfiguration{
 	}
 
 	public ConnectionInfo getVarsqlDB(){
-		return vConInfo;
+		return this.vConInfo;
 	}
 
 	public String getFileUploadPath() {

@@ -13,28 +13,16 @@ import lombok.Setter;
 public class JobResultVO implements Serializable {
 	private static final long serialVersionUID = 1L;
 	
-	private String startTime;
-
-	private String endTime;
-	
-	private long totalCount;
+	private long resultCount;
 	
 	private long failCount; 
-	
-	private long runTime;
-	
-	private int loopCount;
 	
 	private String message;
 	
 	@Builder
-	public JobResultVO(String startTime, String endTime, long totalCount, long failCount, long runTime, int loopCount, String message) {
-		this.startTime= startTime;
-		this.endTime= endTime;
-		this.totalCount = totalCount;
+	public JobResultVO(long resultCount, long failCount,  String message) {
+		this.resultCount = resultCount;
 		this.failCount= failCount; 
-		this.runTime= runTime;
-		this.loopCount= loopCount;
 		this.message= message;
 	}
 }
