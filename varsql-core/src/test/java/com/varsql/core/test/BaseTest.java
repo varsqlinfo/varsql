@@ -66,7 +66,6 @@ public class BaseTest {
 	public DatabaseInfo getDatabaseInfo(ConnectionInfo connInfo) {
 		return DatabaseInfo.builder()
 			.vconnid(TEST_CON_UID)
-			.connUUID(TEST_CON_UID)
 			.type(connInfo.getType())
 			.name(connInfo.getAliasName())
 			.schema("PUBLIC")

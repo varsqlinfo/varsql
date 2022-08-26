@@ -16,6 +16,7 @@ public class ScheduleHistoryResponseDTO implements Serializable{
 	private long histSeq; 
 	private String instanceId; 
 	private String jobUid; 
+	private String runType; 
 	private String startTime; 
 	private String endTime; 
 	private long runTime; 

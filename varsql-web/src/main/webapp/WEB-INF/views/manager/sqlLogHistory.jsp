@@ -49,7 +49,7 @@
 								<col style="width:*;">
 								<col style="width:120px;">
 								<col style="width:100px;">
-								<col style="width:130px;">
+								<col style="width:145px;">
 								<col style="width:50px;">
 								<col style="width:40px;">
 							</colgroup>

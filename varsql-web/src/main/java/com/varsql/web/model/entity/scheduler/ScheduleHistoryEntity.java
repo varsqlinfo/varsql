@@ -51,6 +51,9 @@ public class ScheduleHistoryEntity {
 
 	@Column(name = "JOB_UID")
 	private String jobUid;
+	
+	@Column(name = "RUN_TYPE")	// batch, run
+	private String runType;
 
 	@Column(name = "START_TIME")
 	private Timestamp startTime;
@@ -74,10 +77,11 @@ public class ScheduleHistoryEntity {
 	private String status;
 
 	@Builder
-	public ScheduleHistoryEntity(String instanceId, String jobUid, Timestamp startTime,
+	public ScheduleHistoryEntity(String instanceId, String jobUid, String runType, Timestamp startTime,
 			Timestamp endTime, long runTime, long resultCount, long failCount, String message, String status) {
 		this.instanceId = instanceId;
 		this.jobUid = jobUid;
+		this.runType = runType;
 		this.startTime = startTime;
 		this.endTime = endTime;
 		this.runTime = runTime;
@@ -90,6 +94,7 @@ public class ScheduleHistoryEntity {
 	public final static String HIST_SEQ = "histSeq";
 	public final static String INSTANCE_ID = "instanceId";
 	public final static String JOB_UID = "jobUid";
+	public final static String RUN_TYPE = "runType";
 	public final static String START_TIME = "startTime";
 	public final static String END_TIME = "endTime";
 	public final static String RUN_TIME = "runTime";

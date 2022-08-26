@@ -48,6 +48,7 @@ public class Configuration extends AbstractConfiguration{
 	private final String FILE_UPLOAD_SIZE = "file.upload.size";
 	private final String FILE_UPLOAD_SIZEPERFILE = "file.upload.sizeperfile";
 	private final String FILE_UPLOAD_MAX_IN_MEMORY_SIZE = "file.upload.maxinmemorysize";
+	private final String BACKUP_PATH = "backup.path";
 
 	private PasswordType passwordType;
 
@@ -68,6 +69,8 @@ public class Configuration extends AbstractConfiguration{
 	private boolean scheduleEnable = true;
 
 	private String fileUploadPath="";
+	
+	private String backupPath="";
 
 	private long fileUploadSize=0;
 
@@ -137,6 +140,7 @@ public class Configuration extends AbstractConfiguration{
 
 		// file upload config
 		fileUploadPath= props.getProperty(FILE_UPLOAD_PATH, getInstallRoot() +File.separator + "upload");
+		backupPath= props.getProperty(BACKUP_PATH, getInstallRoot() +File.separator + "backup");
 		fileUploadSize  = Long.parseLong(props.getProperty(FILE_UPLOAD_SIZE, "1048576000"));
 		fileUploadSizePerFile = Long.parseLong(props.getProperty(FILE_UPLOAD_SIZEPERFILE, "1048576000"));
 		fileUploadMaxInMemorySize = Integer.parseInt(props.getProperty(FILE_UPLOAD_MAX_IN_MEMORY_SIZE, "0"));
@@ -163,11 +167,12 @@ public class Configuration extends AbstractConfiguration{
 		logger.debug("siteAddr : {}", siteAddr);
 		logger.debug("passwordLen : {}",passwordLen);
 		logger.debug("fileUploadPath : {}",fileUploadPath);
-		logger.debug("fileUploadMaxInMemorySize : {}",fileUploadMaxInMemorySize);
-		logger.debug("fileUploadSizePerFile : {}",fileUploadSizePerFile);
-		logger.debug("fileUploadSize : {}",fileUploadSize);
+		logger.debug("backupPath : {}",backupPath);
+		logger.debug("fileUpload uploadSize:{}, MaxInMemorySize : {}, sizePerFile: {}, ", fileUploadSize, fileUploadMaxInMemorySize, fileUploadSizePerFile);
 
 		passwordType = PasswordType.getType(props.getProperty(PASSWORD_INIT_TYPE,""));
+		
+		scheduleEnable = "true".equals(props.getProperty("schedule.enable","true"));
 	
 	}
 
@@ -281,6 +286,10 @@ public class Configuration extends AbstractConfiguration{
 	public String getFileUploadPath() {
 		return fileUploadPath;
 	}
+	
+	public String getBackupPath() {
+		return backupPath;
+	}
 
 	public long getFileUploadSize() {
 		return fileUploadSize;
@@ -339,7 +348,7 @@ public class Configuration extends AbstractConfiguration{
 	}
 
 	public boolean isScheduleEnable() {
-		return "true".equals(getProperties().getProperty("schedule.enable","true"));
+		return scheduleEnable;
 	}
 	
 	public Resource getQuartzConfig() {

@@ -11,6 +11,7 @@ import com.varsql.core.db.MetaControlBean;
 import com.varsql.core.db.MetaControlFactory;
 import com.varsql.core.db.servicemenu.ObjectType;
 import com.varsql.core.db.valueobject.BaseObjectInfo;
+import com.varsql.core.db.valueobject.DatabaseInfo;
 import com.varsql.core.db.valueobject.DatabaseParamInfo;
 import com.varsql.core.db.valueobject.ddl.DDLCreateOption;
 import com.varsql.web.model.entity.db.DBConnectionEntity;
@@ -102,18 +103,18 @@ public class DbDiffServiceImpl{
 
 		ResponseResult resultObject = new ResponseResult();
 
-		DBConnectionEntity dbConnectionEntity = dbConnectionEntityRepository.findByVconnid(vconnid);
+		DatabaseInfo databaseInfo = dbConnectionEntityRepository.findDatabaseInfo(vconnid);
 
-		if(dbConnectionEntity==null){
+		if(databaseInfo==null){
 			resultObject.setResultCode(RequestResultCode.ERROR);
 			return resultObject;
 		}else{
-			DatabaseParamInfo dpi = DatabaseUtils.dbConnectionEntityToDatabaseParamInfo(dbConnectionEntity);
+			DatabaseParamInfo dpi = new DatabaseParamInfo(databaseInfo);
 			dpi.setSchema(schema);
-			dpi.setDatabaseName(StringUtils.isBlank(databaseName) ? dbConnectionEntity.getVdatabasename() : databaseName);
+			dpi.setDatabaseName(StringUtils.isBlank(databaseName) ? databaseInfo.getDatabaseName(): databaseName);
 			dpi.setObjectType(objectType);
 
-			MetaControlBean dbMetaEnum= MetaControlFactory.getDbInstanceFactory(dbConnectionEntity.getDbTypeDriverProvider().getDbType());
+			MetaControlBean dbMetaEnum= MetaControlFactory.getDbInstanceFactory(dpi.getDbType());
 			String objectId = ObjectType.getDBObjectType(objectType).getObjectTypeId();
 			if(ObjectType.TABLE.getObjectTypeId().equals(objectId)){
 				resultObject.setItemList(dbMetaEnum.getDBObjectMeta(objectId, dpi));

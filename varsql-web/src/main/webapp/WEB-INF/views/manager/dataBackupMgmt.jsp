@@ -271,7 +271,7 @@ VarsqlAPP.vueServiceBean( {
 			_this.errors.clear();
 
 			this.$ajax({
-				url : {type:VARSQL.uri.manager, url:'/dataBackup/detail'}
+				url : {type:VARSQL.uri.manager, url:'/scheduleMgmt/detail'}
 				,data : param
 				,loadSelector : '#addForm'
 				,success: function(resData) {
@@ -388,7 +388,7 @@ VarsqlAPP.vueServiceBean( {
 			}
 
 			this.$ajax({
-				url : {type:VARSQL.uri.manager, url:'/dataBackup/delete'}
+				url : {type:VARSQL.uri.manager, url:'/scheduleMgmt/delete'}
 				,data: {
 					jobUid : _this.detailItem.jobUid
 				}
@@ -411,7 +411,7 @@ VarsqlAPP.vueServiceBean( {
 			}
 			
 			this.$ajax({
-				url : {type:VARSQL.uri.manager, url:'/dataBackup/history'}
+				url : {type:VARSQL.uri.manager, url:'/scheduleMgmt/history'}
 				,data : {
 					jobUid : this.historyItem.jobUid
 					,countPerPage : 15
@@ -466,7 +466,7 @@ VarsqlAPP.vueServiceBean( {
 			}
 			
 			this.$ajax({
-				url : {type:VARSQL.uri.manager, url:'/dataBackup/jobCtrl'}
+				url : {type:VARSQL.uri.manager, url:'/scheduleMgmt/jobCtrl'}
 				,data : param
 				,success:function (resData){
 					if(_this.detailItem.jobUid == item.jobUid){
@@ -491,6 +491,7 @@ VarsqlAPP.vueServiceBean( {
 				tColItem : [
 					{key :'instanceId', label:'InstanceId', width:70}
 					,{key :'status', label:'Status', width:70}
+					,{key :'runType', label:'Type', width:50}
 					,{key :'startTime', label:'Start Time',align:'center', width:150}
 					,{key :'endTime', label:'End Time', width:150}
 					,{key :'runTime', label:'Run Time', width:50, formatter : function (cellInfo){
@@ -542,15 +543,15 @@ VarsqlAPP.vueServiceBean( {
 						}
 						return val; 
 					}}
-					,{key :'priority', label:'Priority', width:70}
-					,{key :'prevFireTime', label:'Prev Fire Time', width:70, formatter : function (cellInfo){
+					,{key :'nextFireTime', label:'Next Fire Time', width:70, formatter : function (cellInfo){
 						var val = cellInfo.item[cellInfo.colInfo.key]; 
 						if(val > 0){
 							return VARSQL.util.dateFormat(val, $varsqlConfig.dateFormat.yyyyMMddHHmmSS)
 						}
 						return val; 
 					}}
-					,{key :'nextFireTime', label:'Next Fire Time', width:70, formatter : function (cellInfo){
+					,{key :'priority', label:'Priority', width:70}
+					,{key :'prevFireTime', label:'Prev Fire Time', width:70, formatter : function (cellInfo){
 						var val = cellInfo.item[cellInfo.colInfo.key]; 
 						if(val > 0){
 							return VARSQL.util.dateFormat(val, $varsqlConfig.dateFormat.yyyyMMddHHmmSS)

@@ -82,8 +82,8 @@ public class DatabaseServiceImpl{
 
 		MetaControlBean dbMetaEnum= MetaControlFactory.getDbInstanceFactory(venderType);
 
+		json.put("conuid", preferencesRequestDTO.getConuid());
 		json.put("schema", dbinfo.getSchema());
-		json.put("conuid", dbinfo.getConnUUID());
 		json.put("type", dbinfo.getType());
 		json.put("lazyload", dbinfo.isLazyLoad());
 		

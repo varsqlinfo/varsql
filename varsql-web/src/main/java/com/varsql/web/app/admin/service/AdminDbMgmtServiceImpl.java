@@ -340,7 +340,6 @@ public class AdminDbMgmtServiceImpl extends AbstractService{
 	 * @param vconnid
 	 * @return
 	 */
-
 	@Transactional(value=ResourceConfigConstants.APP_TRANSMANAGER, rollbackFor=Exception.class)
 	public boolean deleteVtconnectionInfo(String vconnid) {
 

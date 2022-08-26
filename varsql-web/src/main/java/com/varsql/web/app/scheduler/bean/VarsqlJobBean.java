@@ -15,6 +15,7 @@ import org.springframework.stereotype.Component;
 
 import com.varsql.core.common.code.VarsqlAppCode;
 import com.varsql.core.exception.VarsqlRuntimeException;
+import com.varsql.web.app.scheduler.JOBServiceUtils;
 import com.varsql.web.common.service.CommonLogService;
 import com.varsql.web.dto.JobResultVO;
 import com.varsql.web.dto.scheduler.JobScheduleVO;
@@ -58,7 +59,7 @@ public abstract class VarsqlJobBean extends QuartzJobBean implements JobService{
     	JobResultVO jobResultVo;
         try {
         	jobResultVo= doExecute(context, jsv);
-        	message = jobResultVo.getMessage();
+        	message = jobResultVo.getMessage()==null? "" : jobResultVo.getMessage();
         }catch (Throwable e) {
         	status = BatchStatus.FAILED.name();
         	message = e.getMessage();
@@ -66,18 +67,19 @@ public abstract class VarsqlJobBean extends QuartzJobBean implements JobService{
         	jobResultVo = JobResultVO.builder().message(message).build();
         }
         
-        if(message !=null) {
-        	message = message.length() > 1500 ? message.substring(0 , 1500) : message;
-        }else {
-        	message = "";
+        if(message != null) {
+        	message += message.length() > 1500 ? message.substring(0 , 1500) : message;
         }
+        
+        System.out.println("context.getTrigger().getJobKey().getGroup() : "+ context.getTrigger().getKey().getGroup());
 		
-		ScheduleHistoryEntity schedulerHistoryEntity =ScheduleHistoryEntity.builder()
+		ScheduleHistoryEntity schedulerHistoryEntity = ScheduleHistoryEntity.builder()
 				.instanceId(context.getFireInstanceId())
 				.jobUid(jsv.getJobUid())
 				.startTime(ConvertUtils.longToTimestamp(context.getFireTime().getTime()))
 				.endTime(ConvertUtils.longToTimestamp(System.currentTimeMillis()))
 				.runTime(context.getJobRunTime())
+				.runType(context.getTrigger().getKey().getGroup().startsWith(JOBServiceUtils.RUN_SIMPLE_TIGGER_GROUP_PREFIX)?"run":"batch")
 				.message(message)
 				.status(status)
 				.resultCount(jobResultVo.getResultCount())
@@ -85,7 +87,6 @@ public abstract class VarsqlJobBean extends QuartzJobBean implements JobService{
 				.build();
 		
 		commonLogService.saveScheduleHistory(schedulerHistoryEntity);
-        
         
     }
     

@@ -27,7 +27,7 @@ import lombok.Getter;
 @Repository
 public interface JobScheduleEntityRepository extends DefaultJpaRepository, JpaRepository<JobScheduleEntity, String>, JpaSpecificationExecutor<JobScheduleEntity>, JobScheduleEntityCustom{
 	
-	Page<JobScheduleEntity> findByJobNameContaining(String jobName, Pageable pageInfo);
+	Page<JobScheduleEntity> findByJobGroupAndJobNameContaining(String jobGroup, String jobName, Pageable pageInfo);
 	
 	JobScheduleEntity findByJobUid(String jobUid);
 

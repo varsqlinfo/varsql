@@ -43,26 +43,35 @@ public final class DatabaseUtils {
 	 * @param vtConnRVO
 	 * @return
 	 */
-	public static DatabaseParamInfo dbConnectionEntityToDatabaseParamInfo(DBConnectionEntity vtConnRVO) {
-		DatabaseParamInfo dpi = new DatabaseParamInfo(DatabaseInfo.builder()
-			.vconnid(vtConnRVO.getVconnid())
-			.type(vtConnRVO.getDbTypeDriverProvider().getDbType())
-			.name(vtConnRVO.getVname())
-			.schema(vtConnRVO.getVdbschema())
-			.basetableYn(vtConnRVO.getBasetableYn())
-			.lazyLoad(vtConnRVO.getLazyloadYn())
-			.version(ConvertUtils.longValueOf(vtConnRVO.getVdbversion()))
-			.schemaViewYn(vtConnRVO.getSchemaViewYn())
-			.maxSelectCount(ConvertUtils.intValue(vtConnRVO.getMaxSelectCount()))
-			.useColumnLabel(vtConnRVO.getUseColumnLabel())
-			.databaseName(vtConnRVO.getVdatabasename())
-			.build());
-	
-		return dpi;
+	public static DatabaseParamInfo dbConnectionEntityToDatabaseParamInfo(DBConnectionEntity dbConnectionEntity) {
+		return new DatabaseParamInfo(dbConnectionEntityToDatabaseInfo(dbConnectionEntity));
 	}
 	
 	/**
-	 * db connectio uid -> vconnid
+	 * dbConnectionEntity to DatabaseInfo
+	 *
+	 * @method : dbConnectionEntityToDatabaseInfo
+	 * @param dbConnectionEntity
+	 * @return
+	 */
+	public static DatabaseInfo dbConnectionEntityToDatabaseInfo(DBConnectionEntity dbConnectionEntity) {
+		return DatabaseInfo.builder()
+			.vconnid(dbConnectionEntity.getVconnid())
+			.type(dbConnectionEntity.getDbTypeDriverProvider().getDbType())
+			.name(dbConnectionEntity.getVname())
+			.schema(dbConnectionEntity.getVdbschema())
+			.basetableYn(dbConnectionEntity.getBasetableYn())
+			.lazyLoad(dbConnectionEntity.getLazyloadYn())
+			.version(ConvertUtils.longValueOf(dbConnectionEntity.getVdbversion()))
+			.schemaViewYn(dbConnectionEntity.getSchemaViewYn())
+			.maxSelectCount(ConvertUtils.intValue(dbConnectionEntity.getMaxSelectCount()))
+			.useColumnLabel(dbConnectionEntity.getUseColumnLabel())
+			.databaseName(dbConnectionEntity.getVdatabasename())
+			.build();
+	}
+	
+	/**
+	 * db connection uid -> vconnid
 	 *
 	 * @method : getVconnid
 	 * @param conuid

@@ -73,7 +73,10 @@ public class SelectExecutor implements Executor{
 			logger.debug("execute query: {} ", tmpSqlSource.getQuery());
 
 			pstmt = conn.prepareStatement(tmpSqlSource.getQuery());
-			pstmt.setMaxRows(statementInfo.getLimit());
+			
+			if(statementInfo.getLimit() > 0) {
+				pstmt.setMaxRows(statementInfo.getLimit());
+			}
 
 			SQLParamUtils.setSqlParameter(pstmt, tmpSqlSource);
 

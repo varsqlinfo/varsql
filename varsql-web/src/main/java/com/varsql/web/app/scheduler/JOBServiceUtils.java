@@ -1,5 +1,8 @@
 package com.varsql.web.app.scheduler;
 
+import java.time.Instant;
+import java.util.Date;
+
 import org.quartz.CronScheduleBuilder;
 import org.quartz.CronTrigger;
 import org.quartz.Job;
@@ -8,6 +11,8 @@ import org.quartz.JobDetail;
 import org.quartz.JobKey;
 import org.quartz.Scheduler;
 import org.quartz.SchedulerException;
+import org.quartz.SimpleScheduleBuilder;
+import org.quartz.Trigger;
 import org.quartz.TriggerBuilder;
 import org.quartz.TriggerKey;
 
@@ -19,14 +24,43 @@ import com.vartech.common.utils.VartechUtils;
 
 public class JOBServiceUtils {
 	
-	final public static String JOB_UID = "jobUid"; 
+	final public static String JOB_UID = "jobUid";
 	
-	public static void addJob(Scheduler scheduler, Class<? extends Job> jobServiceClass, JobScheduleVO vo) throws SchedulerException{
+	final public static String RUN_SIMPLE_TIGGER_GROUP_PREFIX = "simpleRun"; 
+	
+	/**
+	 * job save or update
+	 *
+	 * @method : saveOrUpdate
+	 * @param scheduler
+	 * @param jobServiceClass
+	 * @param vo
+	 * @throws SchedulerException
+	 */
+	public static void saveOrUpdate(Scheduler scheduler, Class<? extends Job> jobServiceClass, JobScheduleVO vo) throws SchedulerException{
 		
 		if(StringUtils.isBlank(vo.getCronExpression())) {
 			throw new VarsqlRuntimeException(VarsqlAppCode.ERROR ,"cron");
 		}
 		
+		if(scheduler.checkExists(new JobKey(vo.getJobUid(), vo.getJobGroup()))) {
+			updateJobInfo(scheduler, jobServiceClass, vo);
+		}else {
+			createJobInfo(scheduler, jobServiceClass, vo);
+		}
+	}
+	
+	/**
+	 * create job info 
+	 *
+	 * @method : createJobInfo
+	 * @param scheduler
+	 * @param jobServiceClass
+	 * @param vo
+	 * @param jobKey
+	 * @throws SchedulerException
+	 */
+	private static void createJobInfo(Scheduler scheduler, Class<? extends Job> jobServiceClass, JobScheduleVO vo) throws SchedulerException {
 		String jobName = vo.getJobUid();
 		String jobGroup = vo.getJobGroup();
 		
@@ -39,36 +73,37 @@ public class JOBServiceUtils {
                 .build();
         
 		cronTrigger.getJobDataMap().put("jobScheduleVO", VartechUtils.objectToJsonString(vo));
-        
+		
 		scheduler.scheduleJob(jobDetail, cronTrigger);
 	}
-	
+
 	/**
-	 * job 정보 업데이트. 
+	 * update job info 
 	 *
-	 * @method : updateJobCronSchedule
+	 * @method : updateJobInfo
 	 * @param scheduler
+	 * @param jobServiceClass
 	 * @param vo
-	 * @throws Exception
+	 * @param jobKey
+	 * @throws SchedulerException
 	 */
-	public static void updateJob(Scheduler scheduler, JobScheduleVO vo) throws SchedulerException{
-        if(StringUtils.isBlank(vo.getCronExpression())) {
-			throw new VarsqlRuntimeException(VarsqlAppCode.ERROR ,"cron");
-		}
-        
-        TriggerKey triggerKey = TriggerKey.triggerKey(vo.getJobUid(), vo.getJobGroup());
-        
-        CronTrigger cronTrigger = (CronTrigger) scheduler.getTrigger(triggerKey);
-        CronScheduleBuilder cronScheduleBuilder = CronScheduleBuilder.cronSchedule(vo.getCronExpression());
-        cronTrigger = cronTrigger.getTriggerBuilder().withIdentity(triggerKey).withSchedule(cronScheduleBuilder)
-        		.withDescription(StringUtils.isBlank(vo.getJobDescription())? vo.getJobName() : vo.getJobDescription()).build();
-        
-        
-        cronTrigger.getJobDataMap().put("jobScheduleVO", VartechUtils.objectToJsonString(vo));
-        
-        scheduler.rescheduleJob(triggerKey, cronTrigger);
-    }
-	
+	private static void updateJobInfo(Scheduler scheduler, Class<? extends Job> jobServiceClass, JobScheduleVO vo) throws SchedulerException {
+		
+		TriggerKey triggerKey = TriggerKey.triggerKey(vo.getJobUid(), vo.getJobGroup());
+
+		CronTrigger cronTrigger = (CronTrigger) scheduler.getTrigger(triggerKey);
+		CronScheduleBuilder cronScheduleBuilder = CronScheduleBuilder.cronSchedule(vo.getCronExpression());
+		cronTrigger = cronTrigger.getTriggerBuilder().withIdentity(triggerKey).withSchedule(cronScheduleBuilder)
+				.withDescription(
+						StringUtils.isBlank(vo.getJobDescription()) ? vo.getJobName() : vo.getJobDescription())
+				.build();
+		
+		cronTrigger.getJobDataMap().put("jobScheduleVO", VartechUtils.objectToJsonString(vo));
+
+		scheduler.rescheduleJob(triggerKey, cronTrigger);
+		
+	}
+
 	/**
 	 * job 삭제.
 	 *
@@ -77,10 +112,10 @@ public class JOBServiceUtils {
 	 * @param vo
 	 * @throws SchedulerException
 	 */
-	public static void deleteJob(Scheduler scheduler, JobScheduleVO vo) throws SchedulerException{
-        JobKey jobKey = JobKey.jobKey(vo.getJobUid(), vo.getJobGroup());
-        scheduler.deleteJob(jobKey);
-    }
+	public static void deleteJob(Scheduler scheduler, JobScheduleVO vo) throws SchedulerException {
+		JobKey jobKey = JobKey.jobKey(vo.getJobUid(), vo.getJobGroup());
+		scheduler.deleteJob(jobKey);
+	}
 	
 	/**
 	 * job 실행
@@ -93,7 +128,28 @@ public class JOBServiceUtils {
 	public static void runJob(Scheduler scheduler, JobScheduleVO vo) throws SchedulerException{
 		
         JobKey jobKey = JobKey.jobKey(vo.getJobUid(), vo.getJobGroup());
-        scheduler.triggerJob(jobKey);
+        
+        JobDetail jobDetail = scheduler.getJobDetail(jobKey);
+        
+        Trigger trigger =TriggerBuilder.newTrigger()
+                .forJob(jobDetail)
+                .withIdentity(vo.getJobUid(), RUN_SIMPLE_TIGGER_GROUP_PREFIX+"-"+ VartechUtils.generateUUID())
+                .withDescription("simple run")
+                .startAt(Date.from(Instant.now().plusSeconds(5)))
+                .withSchedule(SimpleScheduleBuilder.simpleSchedule().withMisfireHandlingInstructionFireNow())
+                .build();
+        
+        
+        trigger.getJobDataMap().put("jobScheduleVO", VartechUtils.objectToJsonString(vo));
+        
+        /*
+        Trigger trigger = TriggerBuilder.newTrigger()
+                .withIdentity(, vo.getJobGroup())
+                .startAt(Date.from(Instant.now().plusSeconds(5)))
+                .build();
+                
+        */
+        scheduler.scheduleJob(trigger);
     }
 	
 	

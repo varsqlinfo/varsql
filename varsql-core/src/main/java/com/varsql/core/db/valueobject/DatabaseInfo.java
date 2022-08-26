@@ -16,7 +16,6 @@ public class DatabaseInfo implements java.io.Serializable {
 	private static final long serialVersionUID = 1L;
 
 	private String vconnid;
-	private String connUUID;
 	private String type;
 	private String name;
 	private String databaseName;
@@ -29,12 +28,11 @@ public class DatabaseInfo implements java.io.Serializable {
 	private int maxSelectCount;
 
 	@Builder
-	public DatabaseInfo(String vconnid, String connUUID, String type, String name, 
+	public DatabaseInfo(String vconnid, String type, String name, 
 			String schema, String basetableYn, String lazyLoad, long version, 
 			String schemaViewYn, int maxSelectCount, String useColumnLabel, String databaseName){
 		
 		this.vconnid= vconnid;
-		this.connUUID= connUUID;
 		this.type= type.toUpperCase();
 		this.name= name;
 		this.schema= schema;

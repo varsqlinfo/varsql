@@ -8,6 +8,7 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.querydsl.core.types.Projections;
+import com.varsql.core.db.valueobject.DatabaseInfo;
 import com.varsql.web.app.component.ConnectionInfoDTO;
 import com.varsql.web.constants.ResourceConfigConstants;
 import com.varsql.web.model.entity.db.DBConnectionEntity;
@@ -15,6 +16,7 @@ import com.varsql.web.model.entity.db.QDBConnectionEntity;
 import com.varsql.web.model.entity.db.QDBTypeDriverEntity;
 import com.varsql.web.model.entity.db.QDBTypeDriverProviderEntity;
 import com.varsql.web.repository.DefaultJpaRepository;
+import com.varsql.web.util.ConvertUtils;
 
 @Repository
 public interface DBConnectionEntityRepository extends DefaultJpaRepository, JpaRepository<DBConnectionEntity, String>, JpaSpecificationExecutor<DBConnectionEntity> , DBConnectionEntityCustom {
@@ -28,7 +30,7 @@ public interface DBConnectionEntityRepository extends DefaultJpaRepository, JpaR
 		}
 
 		@Override
-		public ConnectionInfoDTO findByConnInfo(String connid) {
+		public ConnectionInfoDTO findByConnInfo(String vconnid) {
 			final QDBConnectionEntity dBConnectionEntity = QDBConnectionEntity.dBConnectionEntity;
 			final QDBTypeDriverProviderEntity dBTypeDriverProviderEntity = QDBTypeDriverProviderEntity.dBTypeDriverProviderEntity;
 			final QDBTypeDriverEntity dBTypeDriverEntity = QDBTypeDriverEntity.dBTypeDriverEntity;
@@ -36,7 +38,33 @@ public interface DBConnectionEntityRepository extends DefaultJpaRepository, JpaR
 			return from(dBConnectionEntity).innerJoin(dBTypeDriverProviderEntity).on(dBConnectionEntity.dbTypeDriverProvider.driverProviderId.eq(dBTypeDriverProviderEntity.driverProviderId))
 			.innerJoin(dBTypeDriverEntity).on(dBTypeDriverProviderEntity.driverId.eq(dBTypeDriverEntity.driverId))
 			.select(Projections.constructor(ConnectionInfoDTO.class, dBConnectionEntity, dBTypeDriverProviderEntity, dBTypeDriverEntity))
-			.where(dBConnectionEntity.vconnid.eq(connid)).fetchOne();
+			.where(dBConnectionEntity.vconnid.eq(vconnid)).fetchOne();
+			
+		}
+
+		@Override
+		public DatabaseInfo findDatabaseInfo(String vconnid) {
+			final QDBConnectionEntity dBConnectionEntity = QDBConnectionEntity.dBConnectionEntity;
+			final QDBTypeDriverProviderEntity dBTypeDriverProviderEntity = QDBTypeDriverProviderEntity.dBTypeDriverProviderEntity;
+			
+			ConnectionInfoDTO dto = from(dBConnectionEntity).innerJoin(dBTypeDriverProviderEntity)
+				.on(dBConnectionEntity.dbTypeDriverProvider.driverProviderId.eq(dBTypeDriverProviderEntity.driverProviderId))
+				.select(Projections.constructor(ConnectionInfoDTO.class, dBConnectionEntity, dBTypeDriverProviderEntity))
+				.where(dBConnectionEntity.vconnid.eq(vconnid)).fetchOne();
+			
+			return DatabaseInfo.builder()
+					.vconnid(dto.getConnection().getVconnid())
+					.type(dto.getProvider().getDbType())
+					.name(dto.getConnection().getVname())
+					.schema(dto.getConnection().getVdbschema())
+					.basetableYn(dto.getConnection().getBasetableYn())
+					.lazyLoad(dto.getConnection().getLazyloadYn())
+					.version(ConvertUtils.longValueOf(dto.getConnection().getVdbversion()))
+					.schemaViewYn(dto.getConnection().getSchemaViewYn())
+					.maxSelectCount(ConvertUtils.intValue(dto.getConnection().getMaxSelectCount()))
+					.useColumnLabel(dto.getConnection().getUseColumnLabel())
+					.databaseName(dto.getConnection().getVdatabasename())
+					.build();
 			
 		}
 
@@ -44,5 +72,7 @@ public interface DBConnectionEntityRepository extends DefaultJpaRepository, JpaR
 }
 
 interface DBConnectionEntityCustom {
-	ConnectionInfoDTO findByConnInfo(@Param(DBConnectionEntity.VCONNID) String connid);
+	ConnectionInfoDTO findByConnInfo(@Param(DBConnectionEntity.VCONNID) String vconnid);
+	
+	DatabaseInfo findDatabaseInfo(String vconnid);
 }

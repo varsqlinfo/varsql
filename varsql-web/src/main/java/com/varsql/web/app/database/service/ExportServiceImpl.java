@@ -320,8 +320,8 @@ public class ExportServiceImpl{
 		
 		Path fileExportPath = FileServiceUtils.getSavePath(UploadFileType.EXPORT);
 		File zipFile = new File(FileUtils.pathConcat(fileExportPath.toAbsolutePath().toString(),
-				VarsqlFileType.ZIP.concatExtension(VartechUtils.generateUUID())));
-
+				VarsqlFileType.ZIP.concatExtension(ValidateUtils.getValidFileName(dataExportVO.getFileName()))));
+		
 		FileInfoEntity fie = exportTableData(SecurityUtil.loginInfo().getDatabaseInfo().get(dataExportVO.getConuid()), dataExportVO, zipFile, progressInfo);
 
 		fileInfoEntityRepository.save(fie);
@@ -348,15 +348,37 @@ public class ExportServiceImpl{
 		}
 	}
 
+	/**
+	 * db table data export
+	 *
+	 * @method : exportTableData
+	 * @param databaseInfo
+	 * @param dataExportVO
+	 * @param zipFile
+	 * @return
+	 * @throws Exception
+	 */
 	public FileInfoEntity exportTableData(DatabaseInfo databaseInfo, DataExportVO dataExportVO, File zipFile) throws Exception {
 		return exportTableData(databaseInfo, dataExportVO, zipFile, null);
 	}
+	
+	/**
+	 * db table data export
+	 *
+	 * @method : exportTableData
+	 * @param databaseInfo
+	 * @param dataExportVO
+	 * @param zipFile
+	 * @param progressInfo
+	 * @return
+	 * @throws Exception
+	 */
 	public FileInfoEntity exportTableData(DatabaseInfo databaseInfo, DataExportVO dataExportVO, File zipFile, ProgressInfo progressInfo) throws Exception {
 		
 		String prefixSchema = StringUtils.isBlank(dataExportVO.getSchema()) ? "" : dataExportVO.getSchema() + ".";
 		String charset = StringUtils.isBlank(dataExportVO.getCharset()) ? VarsqlConstants.CHAR_SET : dataExportVO.getCharset();
 
-		String exportFileName = ValidateUtils.getValidFileName(dataExportVO.getFileName());
+		String exportFileName = zipFile.getName();
 
 		final VarsqlFileType exportType = dataExportVO.getExportType();
 		
@@ -403,7 +425,7 @@ public class ExportServiceImpl{
 						writer = new SQLWriter(outstream, dbType, objectName, charset);
 					}
 
-					logger.debug("data export downloadFilePath :{} , query : {}", exportFilePath, seDto.getSql());
+					logger.debug("data export exportFilePath :{} , query : {}", exportFilePath, seDto.getSql());
 
 					final String tableName = item.getName();
 					SQLExecuteResult ser = (new SelectExecutor()).execute(seDto,
@@ -435,7 +457,9 @@ public class ExportServiceImpl{
 										this.firstFlag = false;
 									} 
 
-									progressInfo.setProgressContentLength(++rowIdx);
+									if(progressInfo != null) {
+										progressInfo.setProgressContentLength(++rowIdx);
+									}
 
 									try {
 										getWriter().addRow(handleParam.getRowObject());
