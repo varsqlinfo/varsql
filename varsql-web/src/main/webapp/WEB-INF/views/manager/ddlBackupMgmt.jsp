@@ -324,7 +324,7 @@ VarsqlAPP.vueServiceBean( {
 					var item = _this.getParamVal();
 					
 					if(VARSQL.isBlank(item.vconnid)){
-						VARSQLUI.toast.open(VARSQL.messageFormat('item.select.message', '<spring:message code="manager.ddlBackupmgmt.connection"  />'));
+						VARSQLUI.toast.open(VARSQL.messageFormat('item.select.message', '<spring:message code="manager.backupmgmt.connection"  />'));
 						return ;
 					}
 					
