@@ -388,6 +388,7 @@ public class ExportServiceImpl{
 		
 		String exportTempFilePath = FileServiceUtils.getSavePath(UploadFileType.TEMP).toAbsolutePath().toString();
 		
+		Map<String, SQLExecuteResult> tableExportCount = new HashMap<>();
 		try (ZipOutputStream zos = new ZipOutputStream(new FileOutputStream(zipFile), Charset.forName(charset));) {
 
 			int idx = 0;
@@ -425,52 +426,53 @@ public class ExportServiceImpl{
 						writer = new SQLWriter(outstream, dbType, objectName, charset);
 					}
 
-					logger.debug("data export exportFilePath :{} , query : {}", exportFilePath, seDto.getSql());
-
 					final String tableName = item.getName();
-					SQLExecuteResult ser = (new SelectExecutor()).execute(seDto,
-							new SelectExecutorHandler(writer) {
-								private boolean firstFlag = true;
-								private int rowIdx = 0;
+					SQLExecuteResult ser = (new SelectExecutor()).execute(seDto,new SelectExecutorHandler(writer) {
+						private boolean firstFlag = true;
+						private int rowIdx = 0;
 
-								public boolean handle(SelectInfo handleParam) {
-									if (this.firstFlag) {
-										WriteMetadataInfo whi = new WriteMetadataInfo("exportInfo");
-										List<ExportColumnInfo> columns = new LinkedList<>();
-										handleParam.getColumnInfoList().forEach(item -> {
-											ExportColumnInfo gci = new ExportColumnInfo();
-											gci.setName(item.getLabel());
+						public boolean handle(SelectInfo handleParam) {
+							if (this.firstFlag) {
+								WriteMetadataInfo whi = new WriteMetadataInfo("exportInfo");
+								List<ExportColumnInfo> columns = new LinkedList<>();
+								handleParam.getColumnInfoList().forEach(item -> {
+									ExportColumnInfo gci = new ExportColumnInfo();
+									gci.setName(item.getLabel());
 
-											// 추가 할것.
-											gci.setAlias(item.getKey());
-											gci.setType(item.getDbType());
-											gci.setNumber(item.isNumber());
-											gci.setLob(item.isLob());
-											columns.add(gci);
-										});
-										whi.addMetedata("tableName", tableName);
-										whi.addMetedata("columns", columns);
-										getWriter().setMetadata(new WriteMetadataInfo[] { whi });
-										if (VarsqlFileType.SQL.equals(exportType)) {
-											((SQLWriter) getWriter()).setColumnInfos(handleParam.getColumnInfoList());
-										}
-										this.firstFlag = false;
-									} 
-
-									if(progressInfo != null) {
-										progressInfo.setProgressContentLength(++rowIdx);
-									}
-
-									try {
-										getWriter().addRow(handleParam.getRowObject());
-									} catch (IOException e) {
-										logger.error(e.getMessage(), e);
-										return false;
-									}
-									return true;
+									// 추가 할것.
+									gci.setAlias(item.getKey());
+									gci.setType(item.getDbType());
+									gci.setNumber(item.isNumber());
+									gci.setLob(item.isLob());
+									columns.add(gci);
+								});
+								whi.addMetedata("tableName", tableName);
+								whi.addMetedata("columns", columns);
+								getWriter().setMetadata(new WriteMetadataInfo[] { whi });
+								if (VarsqlFileType.SQL.equals(exportType)) {
+									((SQLWriter) getWriter()).setColumnInfos(handleParam.getColumnInfoList());
 								}
-							});
+								this.firstFlag = false;
+							} 
 
+							if(progressInfo != null) {
+								progressInfo.setProgressContentLength(++rowIdx);
+							}
+
+							try {
+								getWriter().addRow(handleParam.getRowObject());
+							} catch (IOException e) {
+								logger.error(e.getMessage(), e);
+								return false;
+							}
+							return true;
+						}
+					});
+					
+					logger.debug("data export result :{} ", ser);
+					
+					tableExportCount.put(objectName, ser);
+					
 					writer.writeAndClose();
 
 					String zipFileName = exportType.concatExtension(item.getName());
@@ -506,11 +508,16 @@ public class ExportServiceImpl{
 		
 		String fileId = VartechUtils.generateUUID();
 		
-		FileInfoEntity fie = FileInfoEntity.builder().fileId(fileId).fileContId(fileId)
-				.contGroupId(databaseInfo.getVconnid()).fileDiv(UploadFileType.EXPORT.getDiv())
-				.fileFieldName("exportZipFile").fileName(VarsqlFileType.ZIP.concatExtension(exportFileName))
-				.fileSize(zipFile.length()).fileExt(VarsqlFileType.ZIP.getExtension()).filePath(FileUtils
-						.pathConcat(FileServiceUtils.getSaveRelativePath(UploadFileType.EXPORT), zipFile.getName()))
+		FileInfoEntity fie = FileInfoEntity.builder().fileId(fileId)
+				.fileContId(fileId)
+				.fileDiv(UploadFileType.EXPORT.getDiv())
+				.contGroupId(databaseInfo.getVconnid())
+				.fileFieldName("exportZipFile")
+				.fileName(VarsqlFileType.ZIP.concatExtension(exportFileName))
+				.fileSize(zipFile.length())
+				.fileExt(VarsqlFileType.ZIP.getExtension())
+				.filePath(FileUtils.pathConcat(FileServiceUtils.getSaveRelativePath(UploadFileType.EXPORT), zipFile.getName()))
+				.customInfo(tableExportCount)
 				.build();
 		
 		return fie; 

@@ -4,12 +4,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
-import com.varsql.web.app.scheduler.bean.VarsqlJobBean;
+import com.varsql.web.app.scheduler.bean.JobBean;
 import com.varsql.web.dto.JobResultVO;
 import com.varsql.web.dto.scheduler.JobScheduleVO;
 
 @Component
-public class DDLBackupJob extends VarsqlJobBean {
+public class DDLBackupJob extends JobBean {
 	
 	private final Logger logger = LoggerFactory.getLogger(DDLBackupJob.class);
 

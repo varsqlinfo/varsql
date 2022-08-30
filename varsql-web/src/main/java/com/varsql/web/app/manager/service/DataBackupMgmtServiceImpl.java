@@ -1,9 +1,7 @@
 package com.varsql.web.app.manager.service;
-import org.quartz.Scheduler;
 import org.quartz.SchedulerException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -12,9 +10,9 @@ import com.varsql.core.common.code.VarsqlAppCode;
 import com.varsql.core.db.MetaControlBean;
 import com.varsql.core.db.MetaControlFactory;
 import com.varsql.core.db.servicemenu.ObjectType;
+import com.varsql.core.db.valueobject.DatabaseInfo;
 import com.varsql.core.db.valueobject.DatabaseParamInfo;
 import com.varsql.core.exception.VarsqlRuntimeException;
-import com.varsql.web.app.scheduler.JOBServiceUtils;
 import com.varsql.web.app.scheduler.job.DataBackupJob;
 import com.varsql.web.common.service.AbstractService;
 import com.varsql.web.constants.ResourceConfigConstants;
@@ -37,19 +35,10 @@ import com.vartech.common.utils.VartechUtils;
 import lombok.RequiredArgsConstructor;
 
 /**
- *
- *
-*-----------------------------------------------------------------------------
-* @PROJECT	: varsql
-* @NAME		: ManagerServiceImpl.java
-* @DESC		: manager 서비스
-* @AUTHOR	: ytkim
-*-----------------------------------------------------------------------------
-  DATE			AUTHOR			DESCRIPTION
-*-----------------------------------------------------------------------------
-*2017. 12. 1. 			ytkim			최초작성
-
-*-----------------------------------------------------------------------------
+ * Data backup service
+* 
+* @fileName	: DataBackupMgmtServiceImpl.java
+* @author	: ytkim
  */
 @Service
 @RequiredArgsConstructor
@@ -68,9 +57,6 @@ public class DataBackupMgmtServiceImpl extends AbstractService{
 	final private JobScheduleEntityRepository jobScheduleEntityRepository;
 	
 	final private ScheduleMgmtServiceImpl scheduleMgmtServiceImpl;
-	
-	@Qualifier(ResourceConfigConstants.APP_SCHEDULER) 
-	final private Scheduler scheduler;
 	
 	/**
 	 * 목록보기
@@ -95,19 +81,17 @@ public class DataBackupMgmtServiceImpl extends AbstractService{
 		
 		ResponseResult resultObject = new ResponseResult();
 		
-		DBConnectionEntity dbConnectionEntity = dbConnectionEntityRepository.findByVconnid(vconnid);
+		DatabaseInfo databaseInfo = dbConnectionEntityRepository.findDatabaseInfo(vconnid);
 
-		if(dbConnectionEntity==null){
+		if(databaseInfo==null){
 			resultObject.setResultCode(RequestResultCode.ERROR);
 			resultObject.setMessage("connection info not found : "+ vconnid);
 			return resultObject; 
 		}else{
-			DatabaseParamInfo dpi = DatabaseUtils.dbConnectionEntityToDatabaseParamInfo(dbConnectionEntity);
-			dpi.setSchema(dbConnectionEntity.getVdbschema());
+			DatabaseParamInfo dpi = new DatabaseParamInfo(databaseInfo);
 			dpi.setObjectType(ObjectType.TABLE.getObjectTypeId());
 
-			MetaControlBean dbMetaEnum= MetaControlFactory.getDbInstanceFactory(dbConnectionEntity.getDbTypeDriverProvider().getDbType());
-			resultObject.setItemList(dbMetaEnum.getDBObjectList(ObjectType.TABLE.getObjectTypeId(), dpi));
+			resultObject.setItemList(MetaControlFactory.getDbInstanceFactory(databaseInfo.getType()).getDBObjectList(ObjectType.TABLE.getObjectTypeId(), dpi));
 		}
 
 		return resultObject;

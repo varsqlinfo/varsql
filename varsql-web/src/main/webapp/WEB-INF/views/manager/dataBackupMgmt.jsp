@@ -4,7 +4,7 @@
 <!-- Page Heading -->
 <div class="row">
     <div class="col-lg-12">
-        <h1 class="page-header"><spring:message code="manager.menu.databackgmgmt"/></h1>
+        <h1 class="page-header"><spring:message code="manager.menu.databackupgmgmt"/></h1>
     </div>
     <!-- /.col-lg-12 -->
 </div>
@@ -40,9 +40,9 @@
 							</colgroup>
 							<thead>
 								<tr role="row">
-									<th class="text-center"><spring:message	code="manager.databackupmgmt.connection" text="Connection"/></th>
-									<th class="text-center"><spring:message	code="manager.databackupmgmt.jobname" text="Job Name" /></th>
-									<th class="text-center"><spring:message	code="manager.databackupmgmt.expression" text="Expression" /></th>
+									<th class="text-center"><spring:message	code="manager.backupmgmt.connection" text="Connection"/></th>
+									<th class="text-center"><spring:message	code="manager.backupmgmt.jobname" text="Job Name" /></th>
+									<th class="text-center"><spring:message	code="manager.backupmgmt.expression" text="Expression" /></th>
 									<th class="text-center"><spring:message	code="operation" text="Operation" /></th>
 									<th class="text-center"></th>
 								</tr>
@@ -57,7 +57,7 @@
 									</td>
 									<td :title="item.cronExpression"><div class="text-ellipsis ellipsis0">{{item.cronExpression}}</div></td>
 									<td>
-										<div><button class="btn btn-sm btn-default" @click="jobCtrl(item, 'RUN')">Run</button></div>
+										<div class="margin-bottom5 text-right"><button class="btn btn-sm btn-info" @click="jobCtrl(item, 'RUN')">Run</button></div>
 										<div>
 											<button class="btn btn-sm btn-default" @click="jobCtrl(item, 'PAUSE')">Pause</button>
 											<button class="btn btn-sm btn-default" @click="jobCtrl(item, 'RESUME')">Resume</button>
@@ -84,7 +84,7 @@
 	<!-- /.col-lg-4 -->
 	<div class="col-lg-6" >
 		<div class="panel panel-default detail_area_wrapper" >
-			<div class="panel-heading"><spring:message code="manager.databackupmgmt.form.header" text="Job 관리"/><span style="margin-left:10px;font-weight:bold;">{{detailItem.jobName}}</span></div>
+			<div class="panel-heading"><spring:message code="manager.backupmgmt.form.header" text="Job 관리"/><span style="margin-left:10px;font-weight:bold;">{{detailItem.jobName}}</span></div>
 			
 			<!-- /.panel-heading -->
 			<div class="panel-body">
@@ -109,7 +109,7 @@
 				<form id="addForm" name="addForm" class="form-horizontal" onsubmit="return false;">
 					<div class="view-area" :class="viewMode=='form'?'on':''">
 						<div class="form-group" :class="errors.has('NAME') ? 'has-error' :''">
-							<label class="col-sm-3 control-label"><spring:message code="manager.databackupmgmt.jobname"  /></label>
+							<label class="col-sm-3 control-label"><spring:message code="manager.backupmgmt.jobname"  /></label>
 							<div class="col-sm-9">
 								<input type="text" v-model="detailItem.jobName" v-validate="'required'" name="NAME" class="form-control" />
 								<div v-if="errors.has('NAME')" class="help-block">{{ errors.first('NAME') }}</div>
@@ -117,7 +117,7 @@
 						</div>
 						
 						<div class="form-group" :class="errors.has('EXPRESSION') ? 'has-error' :''">
-							<label class="col-sm-3 control-label"><spring:message code="manager.databackupmgmt.expression"  /></label>
+							<label class="col-sm-3 control-label"><spring:message code="manager.backupmgmt.expression"  /></label>
 							<div class="col-sm-9">
 								<input type="text" v-model="detailItem.cronExpression" v-validate="'required'" name="EXPRESSION" placeholder="0 0 3 * * ? " class="form-control" />
 								<div>
@@ -144,7 +144,7 @@
 								</div>
 								
 								<div class="margin-bottom5">
-									<label><spring:message code="manager.databackupmgmt.connection"  /></label>
+									<label><spring:message code="manager.backupmgmt.connection"  /></label>
 									<div>
 										<select class="form-control" v-model="detailItem.vconnid" @change="getObjectInfo(detailItem.vconnid)">
 											<option value=""><spring:message code="select" text="선택"/></option>
@@ -208,7 +208,6 @@ VarsqlAPP.vueServiceBean( {
 			,'csv' : 'CSV'
 			,'sql' : 'Insert Query'
 		}
-		,typeList : [{name :'Cron', type:'cron'}, {name :'Simple', type:'simple'}]
 		,selectObj : {}
 		,historyItem : {}
 	}
@@ -338,7 +337,7 @@ VarsqlAPP.vueServiceBean( {
 					var item = _this.getParamVal();
 					
 					if(VARSQL.isBlank(item.vconnid)){
-						VARSQLUI.toast.open(VARSQL.messageFormat('item.select.message', '<spring:message code="manager.databackupmgmt.connection"  />'));
+						VARSQLUI.toast.open(VARSQL.messageFormat('item.select.message', '<spring:message code="manager.backupmgmt.connection"  />'));
 						return ;
 					}
 					

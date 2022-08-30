@@ -27,7 +27,11 @@ class ParameterMappingUtilTest extends BaseTest{
 
 		List<ParameterMapping> sqlList = (List<ParameterMapping>) convertResult.getParameterInfo();
 		System.out.println(sqlList);
+		System.out.println("###########cont#############");
+		System.out.println(cont);
+		System.out.println("###########result start#############");
 		System.out.println(convertResult.getCont());
+		System.out.println("###########result end#############");
 		assertTrue(" sql parameter size not equal \n"+sqlList, sqlList.size() == 3);
 
 		assertEquals(sqlList.get(0).getProperty(), "schema");

@@ -15,7 +15,7 @@ import com.varsql.core.configuration.Configuration;
 import com.varsql.core.db.valueobject.DatabaseInfo;
 import com.varsql.core.exception.VarsqlRuntimeException;
 import com.varsql.web.app.database.service.ExportServiceImpl;
-import com.varsql.web.app.scheduler.bean.VarsqlJobBean;
+import com.varsql.web.app.scheduler.bean.JobBean;
 import com.varsql.web.constants.ResourceConfigConstants;
 import com.varsql.web.dto.DataExportVO;
 import com.varsql.web.dto.JobResultVO;
@@ -28,7 +28,7 @@ import com.vartech.common.utils.FileUtils;
 import com.vartech.common.utils.VartechUtils;
 
 @Component
-public class DataBackupJob extends VarsqlJobBean {
+public class DataBackupJob extends JobBean {
 	private final Logger logger = LoggerFactory.getLogger(DataBackupJob.class);
 	private static String DATA_BACKUP_PATH = Configuration.getInstance().getBackupPath()+File.separator+"databackup";
 	
@@ -51,11 +51,12 @@ public class DataBackupJob extends VarsqlJobBean {
 		logger.debug("## data backup start : {}", jsv);
 		
 		DatabaseInfo databaseInfo = dbConnectionEntityRepository.findDatabaseInfo(jsv.getVconnid());
-		databaseInfo.setMaxSelectCount(-1);
 		
 		if(databaseInfo ==null) {
 			throw new VarsqlRuntimeException(VarsqlAppCode.EC_SCHEDULER ,"Data backup connection info not found vconnid : "+jsv.getVconnid());
 		}
+		
+		databaseInfo.setMaxSelectCount(-1);
 		
 		DataExportVO dataExportVO = VartechUtils.jsonStringToObject(jsv.getJobData(), DataExportVO.class);
 		
@@ -70,7 +71,6 @@ public class DataBackupJob extends VarsqlJobBean {
 		File zipFile = new File(dir, VarsqlFileType.ZIP.concatExtension(ValidateUtils.getValidFileName(fileName)));
 		
 		logger.debug("data backup file path : {}", zipFile.getAbsolutePath());
-		
 		
 		FileInfoEntity fie = exportServiceImpl.exportTableData(databaseInfo, dataExportVO, FileUtils.writeFileCheck(zipFile));
 		

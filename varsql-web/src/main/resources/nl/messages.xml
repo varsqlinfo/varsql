@@ -89,7 +89,7 @@
 <entry key="manager.menu.sqllog">SQL 로그</entry>
 <entry key="manager.menu.userlogmgmt">사용자 로그 통계</entry>
 <entry key="manager.menu.backgmgmt">백업 관리</entry>
-<entry key="manager.menu.databackgmgmt">데이터 백업 관리</entry>
+<entry key="manager.menu.databackupgmgmt">데이터 백업 관리</entry>
 <entry key="manager.menu.ddlbackupmgmt">DDL 백업 관리</entry>
 
 <!-- user menu -->
@@ -258,12 +258,12 @@
 <entry key="manager.log.delay">걸린시간</entry>
 
 <!-- data backup -->
-<entry key="manager.databackupmgmt.form.header">Job Info</entry>
-<entry key="manager.databackupmgmt.jobgroup">Job Group</entry>
-<entry key="manager.databackupmgmt.jobname">Job Name</entry>
-<entry key="manager.databackupmgmt.type">Type</entry>
-<entry key="manager.databackupmgmt.expression">Expression</entry>
-<entry key="manager.databackupmgmt.connection">연결 DB</entry>
+<entry key="manager.backupmgmt.form.header">Job Info</entry>
+<entry key="manager.backupmgmt.jobgroup">Job Group</entry>
+<entry key="manager.backupmgmt.jobname">Job Name</entry>
+<entry key="manager.backupmgmt.type">Type</entry>
+<entry key="manager.backupmgmt.expression">Expression</entry>
+<entry key="manager.backupmgmt.connection">연결 DB</entry>
 
 
 <entry key="user.edit.msgtitle">제목</entry>
