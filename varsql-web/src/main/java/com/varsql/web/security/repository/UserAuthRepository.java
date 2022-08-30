@@ -8,15 +8,6 @@ import com.varsql.web.model.entity.user.UserEntity;
 import com.varsql.web.repository.DefaultJpaRepository;
 
 @Repository
-public interface UserRepository extends DefaultJpaRepository, JpaRepository<UserEntity, String>, JpaSpecificationExecutor<UserEntity> {
-	
-	UserEntity findByUemail(String uemail);
-	
+public interface UserAuthRepository extends DefaultJpaRepository, JpaRepository<UserEntity, String>, JpaSpecificationExecutor<UserEntity> {
 	UserEntity findByUid(String uname);
-	
-	UserEntity findByViewid(String viewId);
-
-	long countByUid(String uid);
-	long countByUemail(String email);
-	
 }

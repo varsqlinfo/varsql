@@ -13,6 +13,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import com.varsql.test.BaseJpaTestCase;
 import com.varsql.web.constants.ResourceConfigConstants;
 import com.varsql.web.model.entity.user.UserEntity;
+import com.varsql.web.repository.user.UserRepository;
 import com.vartech.common.crypto.EncryptDecryptException;
 import com.vartech.common.utils.VartechReflectionUtils;
 
