@@ -82,7 +82,6 @@ class BaseExecutorTest extends BaseTest {
 					try {
 						getWriter().addRow(handleParam.getRowObject());
 					} catch (IOException e) {
-						// TODO Auto-generated catch block
 						e.printStackTrace();
 					}
 

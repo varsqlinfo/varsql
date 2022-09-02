@@ -217,6 +217,10 @@ VarsqlAPP.vueServiceBean( {
 			
 			this.selectObj= $.pubMultiselect('#backupList', {
 				duplicateCheck : true
+				,header : {
+					enableSourceLabel : true 	// source header label 보일지 여부
+					,enableTargetLabel : false 	// target header label 보일지 여부
+				}
 				,message :{
 					duplicate: VARSQL.messageFormat('varsql.0018')
 				}
@@ -224,6 +228,9 @@ VarsqlAPP.vueServiceBean( {
 				,labelKey : 'name'
 				,source : {
 					items : []
+					,search :{
+						enable : true
+					}
 				}
 				,target : {
 					items : []

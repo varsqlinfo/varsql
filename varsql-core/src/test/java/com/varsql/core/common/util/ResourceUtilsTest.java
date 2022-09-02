@@ -23,7 +23,6 @@ class ResourceUtilsTest {
 
 			System.out.println(resource.getURI());
 		} catch (IOException e) {
-			// TODO Auto-generated catch block
 			e.printStackTrace();
 		}
 	}

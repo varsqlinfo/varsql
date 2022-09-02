@@ -71,7 +71,6 @@ class SQLWriterTest {
 
 			//System.out.println("complete");
 		} catch (IOException e) {
-			// TODO Auto-generated catch block
 			e.printStackTrace();
 		}
 

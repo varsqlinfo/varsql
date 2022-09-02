@@ -207,7 +207,7 @@ VarsqlAPP.vueServiceBean( {
 				,message :{
 					duplicate: VARSQL.messageFormat('varsql.0018')
 				}
-				,valueKey : 'name'	
+				,valueKey : 'contentid'	
 				,labelKey : 'name'
 				,source : {
 					items : []
@@ -282,7 +282,6 @@ VarsqlAPP.vueServiceBean( {
                     ,jobDescription : ''
                     ,jobData :{
                     	charset : 'utf-8'
-                    	, exportType : 'xml'
                     	, exportItems : []
                     }
 				}
@@ -291,7 +290,6 @@ VarsqlAPP.vueServiceBean( {
 				
 				var jobData = {
                    	charset : 'utf-8'
-                 	, exportType : 'xml'
                  	, exportItems : []
 				};
 				
@@ -336,7 +334,7 @@ VarsqlAPP.vueServiceBean( {
 					}
 					
 					item.jobData.exportItems = backupItems.map(item=>{
-						return {'name' : item.name} 
+						return {"name" : item.name, "contentid": item.contentid} 
 					})
 					
 					item.jobData =  JSON.stringify(item.jobData);

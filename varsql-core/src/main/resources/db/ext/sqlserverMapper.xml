@@ -138,12 +138,11 @@
 			, so.status as "STATUS"
 		FROM        ${databaseName}.sys.sysobjects as so
 		INNER JOIN  ${databaseName}.sys.sysusers as u
-			ON      u.uid = so.uid
+			ON      u.uid = so.uid and so.type='P'
 		LEFT OUTER JOIN ${databaseName}.sys.extended_properties AS prop
 			ON      prop.major_id = so.id
 			AND     prop.minor_id = 0
 			AND     prop.name = 'MS_Description'
-			and so.type='P'
 		ORDER  BY so.name
 	</select>
 
