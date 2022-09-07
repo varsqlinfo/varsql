@@ -302,6 +302,8 @@ public enum DefaultDataType implements DataType {
 				pstmt.setObject(parameterIndex, value);
 			}
 		}).resultSetHandler(new ResultSetHandler() {
+			
+			@Override
 			public Object getValue(DataType dataType, ResultSet rs, int columnIndex, DataExceptionReturnType dert) throws SQLException {
 				try(Reader val = rs.getCharacterStream(columnIndex);){
 					
@@ -453,7 +455,7 @@ public enum DefaultDataType implements DataType {
 		this(code, jdbcDataTypeMetaInfo, null);
 	}
 	private DefaultDataType(int code, DBColumnMetaInfo jdbcDataTypeMetaInfo, DataTypeHandler dataTypeHandler) {
-		this(code, jdbcDataTypeMetaInfo, null, false);
+		this(code, jdbcDataTypeMetaInfo, dataTypeHandler, false);
 	}
 
 	private DefaultDataType(int code, DBColumnMetaInfo jdbcDataTypeMetaInfo, DataTypeHandler dataTypeHandler, boolean excludeImportColumn) {
@@ -461,6 +463,8 @@ public enum DefaultDataType implements DataType {
 		this.jdbcDataTypeMetaInfo = jdbcDataTypeMetaInfo;
 		this.dataTypeHandler = dataTypeHandler != null ? dataTypeHandler : DataTypeHandler.builder().build();
 		this.excludeImportColumn = excludeImportColumn;
+		
+		
 	}
 
 	@Override
