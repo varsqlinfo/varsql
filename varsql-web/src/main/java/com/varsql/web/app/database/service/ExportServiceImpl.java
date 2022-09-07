@@ -574,9 +574,9 @@ public class ExportServiceImpl{
 				String[] objNmArr = null;
 				if(exportItemVO.isAllObjectExport()) {
 					List<BaseObjectInfo> objectList = dbMetaEnum.getDBObjectList(objectType.getObjectTypeId(), dpi);
-					objNmArr = objectList.stream().map(tmp->tmp.getName()).collect(Collectors.toList()).toArray(String[]::new);
+					objNmArr = objectList.stream().map(tmp->tmp.getName()).collect(Collectors.toList()).toArray(new String[0]);
 				}else {
-					objNmArr = exportItemVO.getObjectNameList().toArray(String[]::new);
+					objNmArr = exportItemVO.getObjectNameList().toArray(new String[0]);
 				}
 				
 				List<DDLInfo> ddlList = dbMetaEnum.getDDLScript(objectType.getObjectTypeId(), dpi, ddlOption, objNmArr);
