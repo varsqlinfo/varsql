@@ -772,56 +772,69 @@ _$base.socket ={
 	,isCreate : false
 	,connRetryCount : 0
 	,maxRetry :10
-	,subScripeActive :{}
+	,subscripeActiveMap :{}
+	,subscripeObj :{}
 	//알림 수신
-	,addSubscribe : function (endpoint, opts){
+	,addSubscribe : function (endpoint, headers, callback){
 
-		var subscribeId = '/sub/'+endpoint+'/'+opts.uid;
+		var subscribeId = this.getSubscribeId(endpoint, headers.uid);
 
-		if(this.subScripeActive[subscribeId]===true && this.stompClient.connected ===true){
+		if(this.subscripeActiveMap[subscribeId]===true && this.stompClient.connected ===true){
 			return ;
 		}
 
-		this.subScripeActive[subscribeId] =true;
+		this.subscripeActiveMap[subscribeId] =true;
 
-		this.stompClient.subscribe(subscribeId, function (data) {
-    		if(_$base.isFunction(opts.callback)){
-    			opts.callback.call(null, parseJSON( data.body));
+		this.subscripeObj[subscribeId] = this.stompClient.subscribe(subscribeId, function (data) {
+    		if(_$base.isFunction(callback)){
+    			callback.call(null, parseJSON(data.body));
     		}
     	});
 	}
-	,connect : function(endpoint, opts){
+	,getSubscribeId : function (endpoint, id){
+		return '/user/'+endpoint+'/'+id;
+	}
+	,unSubscribe : function (endpoint, id){
+		var subscribeId = this.getSubscribeId(endpoint, id);
+		try{
+			delete this.subscripeActiveMap[subscribeId];
+			this.subscripeObj[subscribeId].unsubscribe();
+		}catch(e){
+			console.log(e);
+		}
+	}
+	,connect : function(endpoint, headers, callback){
 		var _this = this;
-		opts = opts ||{};
+		headers = headers ||{};
 
 		if(_$base.isUndefined(endpoint))  return ;
 
 		if(_this.stompClient==null){
-			_this.createConnection(endpoint, opts);
+			_this._createConnection(endpoint, headers, callback);
 		}else{
 			if(_this.isCreate){
 				_this.close();
-				_this.createConnection(endpoint, opts);
+				_this._createConnection(endpoint, headers, callback);
 				return ; 
 			}
 
 			if(_this.stompClient.connected === true){
-				_this.addSubscribe(endpoint, opts);
+				_this.addSubscribe(endpoint, headers, callback);
 			}else{
 				
 				var connectTimer = setInterval(function() {
 					if(_this.stompClient.connected === true){
 						clearInterval(connectTimer);
-						_this.addSubscribe(endpoint, opts);
+						_this.addSubscribe(endpoint, headers, callback);
 					}
 				}, 1000);
 			}
 		}
 	}
-	, createConnection : function (endpoint, opts){
+	, _createConnection : function (endpoint, headers, callback){
 		var _this = this;
 
-		this.subScripeActive = {};
+		this.subscripeActiveMap = {};
 
 		var stompClient = Stomp.over(new SockJS(_$base.getContextPathUrl("/ws/"+ endpoint) , null, {transports : ['websocket'] }));
 		stompClient.heartbeat.outgoing = 20000;
@@ -833,7 +846,7 @@ _$base.socket ={
 
 		stompClient.connect({}, function (frame) {
 			_this.isCreate = true; 
-			_this.addSubscribe(endpoint, opts);
+			_this.addSubscribe(endpoint, headers, callback);
 		}, function(err){
 			console.log(err);
 	    });
@@ -846,6 +859,7 @@ _$base.socket ={
 	// 알림 연결 끊기
 	close : function(){
 		if(this.stompClient != null){
+			this.stompClient .reconnect_delay = -1;
 			this.stompClient.disconnect();
 		}
 	}

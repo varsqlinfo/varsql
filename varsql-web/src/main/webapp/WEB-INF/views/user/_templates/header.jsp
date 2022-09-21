@@ -333,19 +333,16 @@ var userTopObj = VarsqlAPP.vueServiceBean( {
 });
 
 function userConnect(){
-	VARSQL.socket.connect('user', {
-		uid : $varsqlConfig.viewId
-		,callback : function (data){
-			var msgType = data.type;
+	VARSQL.socket.connect('user', {uid : $varsqlConfig.viewId}, function (data){
+		var msgType = data.type;
 
-			if(msgType== 'NOTE'){
-				userTopObj.alarmFlag =true;
-			}else if(msgType == 'USER_BLOCK'){
-				location.href=VARSQL.getContextPathUrl("/logout?viewPage=/error/blockingUser");
-			}else if(msgType == 'USER_DB_BLOCK'){
-				userMain.blockTab(data.item);
-				userTopObj.getConnectionInfo(false);
-			}
+		if(msgType== 'NOTE'){
+			userTopObj.alarmFlag =true;
+		}else if(msgType == 'USER_BLOCK'){
+			location.href=VARSQL.getContextPathUrl("/logout?viewPage=/error/blockingUser");
+		}else if(msgType == 'USER_DB_BLOCK'){
+			userMain.blockTab(data.item);
+			userTopObj.getConnectionInfo(false);
 		}
 	});	
 }
