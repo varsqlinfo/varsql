@@ -492,7 +492,7 @@ VarsqlAPP.vueServiceBean( {
 				,tbodyItem : resData.items
 				,height : 520
 				,navigation: {
-					usePaging : true
+					enablePaging : true
 					,callback : function (no){
 						_this.historyView(no);
 					}

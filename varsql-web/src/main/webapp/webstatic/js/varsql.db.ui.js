@@ -5084,6 +5084,8 @@ _ui.sqlDataArea =  {
 				enabled : true
 				,mode :'full'
 				,btnClose : true
+				,width:800
+				,height:230
 			}
 			,autoResize : false
 			,asideOptions :{
@@ -5130,6 +5132,7 @@ _ui.sqlDataArea =  {
 			,navigation : {
 				status :true
 				,height :20
+				,enableSelectionInfo : true
 			}
 			,tColItem : pGridData.column
 			,tbodyItem :pGridData.data
