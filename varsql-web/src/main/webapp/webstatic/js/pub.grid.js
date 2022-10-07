@@ -1,5 +1,5 @@
 /**
- * pubGrid v1.0.4
+ * pubGrid v1.0.5
  * ========================================================================
  * Copyright 2016-2022 ytkim
  * Licensed under MIT
@@ -95,14 +95,14 @@ var _initialized = false
 		}
 	}
 	,setting : {					// 그리드 설정
-		mode :'simple'				// simple (search , fixed) , full(column config , filter) , full-center(screen center)
+		mode :'simple'				// simple (search , fixed) , full(column config , filter)
 		,enabled : false			// 활성여부
 		,enableColumnFix : false	// 고정 컬럼 활성여부
 		,click : false				// 직접 처리 할경우. function 으로 처리.
 		,btnClose : false			// button 으로만 닫기 여부
 		,useRememberValue : false	// 검색어 local storage에 저장 여부
-		,width:520
-		,height:200
+		,width:'auto'
+		,height:'auto'
 		,callback : function (item){
 
 		}
@@ -122,6 +122,9 @@ var _initialized = false
 					return true;
 				}
 				return false;
+			}
+			,isTypeNumber : function (hederInfo){ // column type(string or number) check
+				return hederInfo.type=='number' ? true : false;
 			}
 		}
 	}
@@ -272,8 +275,12 @@ function intValue(val){
 	return parseInt(val , 10);
 }
 
+function isArray(val){
+	return $.isArray(val);
+}
+
 function arrayCopy(orginArray){
-	return $.isArray(orginArray) ? orginArray.slice():null;
+	return isArray(orginArray) ? orginArray.slice():null;
 }
 
 function eventKeyCode (e){
@@ -490,17 +497,15 @@ Plugin.prototype ={
 	 * @description 그리드 초기화.
 	 */
 	_initialize :function(selector,options){
-		// scroll size
-		var _this = this;
-		_this.selector = selector;
+		this.selector = selector;
 
-		_this.prefix = 'pub'+getHashCode(_this.selector);
+		this.prefix = 'pub'+getHashCode(this.selector);
 		
-		_this.gridElement = $(selector);
+		this.gridElement = $(selector);
 
-		_this.element = {};
+		this.element = {};
 
-		_this.config = {
+		this.config = {
 			gridWidth :{aside : 0,left : 0, main:0, total:0, mainOverWidth:0 ,mainInsideWidth:0}
 			, container :{height : 0,width : 0, bodyHeight:0}
 			, header :{height : 0, width : 0}
@@ -513,7 +518,7 @@ Plugin.prototype ={
 			, orginData: []
 			, dataInfo : {colLen : 0, allColLen : 0, rowLen : 0, lastRowIdx : 0, orginTColItem:[], orginTColIdxKeyMap : {}}
 			, rowOpt :{}
-			, sort : {current :''}
+			, sort : {orginData :[], sortMap: new Map()}
 			, pagingInfo : false
 			, selection :{
 				startCell :{}
@@ -529,30 +534,29 @@ Plugin.prototype ={
 			, initHeaderResizer :false
 			, settingConfig :{
 				viewInitFlag :true
-				,changeInfos: {}	// change info
-				,filterTemplate: {}	// filter html template
-				,currentClickItem: {}	// current click item
+				,filterTemplate : ''
+				,filterOperatorTemplate: {}	// filter html template
 				,filterInfo : false // filter info {checkFn, check condition}
 			}
 		};
 
-		_this.eleCache = {};
-		_this._initScrollData();
-		_$util.setSelectionRangeInfo(_this, {}, true);
+		this.eleCache = {};
+		this._initScrollData();
+		_$util.setSelectionRangeInfo(this, {}, true);
 
-		_this.setOptions(options, true);
+		this.setOptions(options, true);
 
 
-		_this.drag ={};
-		_this.addStyleTag();
+		this.drag ={};
+		this.addStyleTag();
 
-		_this._setSearchData('init');
+		this._setSearchData('init');
 
-		_this._setThead();
-		_this.setData(_this.options.tbodyItem , 'init');
+		this._setThead();
+		this.setData(this.options.tbodyItem , 'init');
 
-		_this.config.gridXScrollFlag = false;
-		_this._windowResize();
+		this.config.gridXScrollFlag = false;
+		this._windowResize();
 
 		return this;
 	}
@@ -603,15 +607,18 @@ Plugin.prototype ={
 
 		_this.options =objectMerge({}, _defaults, options)
 		
-		_this.options.tbodyItem = $.isArray(options.tbodyItem) ? options.tbodyItem : (_this.options.tbodyItem ||[]);
+		_this.options.tbodyItem = isArray(options.tbodyItem) ? options.tbodyItem : (_this.options.tbodyItem ||[]);
 
 		_this.config.isValueFilter = isFunction(_this.options.valueFilter);
 
 		_this.config.dataInfo.orginTColItem = arrayCopy(_this.options.tColItem);
 
+		_this.config.settingConfig.operators = objectMerge(gridOperators, _this.options.operators);
+
 		_this.config.dataInfo.orginTColItem.forEach(function (item, idx){
+			item['$$opType'] = _$util.getOpType(_this, item);
 			_this.config.dataInfo.orginTColIdxKeyMap[item.key] = item; 
-		})
+		});
 		
 		_this.config.rowHeight = _this.options.rowOptions.height;
 
@@ -986,7 +993,7 @@ Plugin.prototype ={
 	 * @description 데이터 add
 	 */
 	,addRow : function (pData, opt){
-		if(!$.isArray(pData)){
+		if(!isArray(pData)){
 			pData = [pData];
 		}
 		this.setData(pData, 'addData', opt||{});
@@ -1003,7 +1010,7 @@ Plugin.prototype ={
 		if(idxs =='checked'){
 			removeIdxs = this.getCheckItems('index');
 		}else{
-			if($.isArray(idxs)){
+			if(isArray(idxs)){
 				removeIdxs = idxs;
 			}else{
 				if(idxs =='first'){
@@ -1075,7 +1082,7 @@ Plugin.prototype ={
 	 */
 	,addRowSelections : function (idxs, beforeSelectionClearFlag){
 
-		if(!$.isArray(idxs)){
+		if(!isArray(idxs)){
 			idxs = [idxs];
 		}
 
@@ -1106,7 +1113,7 @@ Plugin.prototype ={
 	 */
 	,clearRowSelections : function (idxs){
 
-		if(!$.isArray(idxs)){
+		if(!isArray(idxs)){
 			idxs = [idxs];
 		}
 
@@ -1133,7 +1140,7 @@ Plugin.prototype ={
 		var settingOpt = this.options.setting;
 
 		if(mode != 'search'){
-			this.config.orginData = this.options.tbodyItem;
+			this.config.orginData = arrayCopy(this.options.tbodyItem);			
 		}
 
 		if(settingOpt.enabled ===true){
@@ -1180,14 +1187,6 @@ Plugin.prototype ={
 			}
 
 			if(mode =='search' && drawFlag !==false){ 
-				var currSortKey = this.config.sort.current;
-
-				// 검색 시 정렬 필드 체크 해서 검색 결과 정렬하기
-				if(currSortKey !=''){ 
-					this.options.tbodyItem = schArr;
-					schArr = this._getSortList(currSortKey,this.config.sort[currSortKey].sortType);
-				}
-
 				this.setData(schArr,'search');
 			}else{
 				this.options.tbodyItem = schArr;
@@ -1214,7 +1213,7 @@ Plugin.prototype ={
 
 		gridMode = gridMode||'reDraw';
 
-		if(!$.isArray(pdata)){
+		if(!isArray(pdata)){
 			data = pdata.items;
 		}
 
@@ -1253,11 +1252,13 @@ Plugin.prototype ={
 
 		if(gridMode =='init'){
 			// sort 값이 있으면 초기 데이터 정렬
-			if(typeof opt.headerOptions.sort ==='object'){
-				var _key = opt.headerOptions.sort.key
-					,_sortType = opt.headerOptions.sort.type=='desc'?'desc':'asc';
-
-				_this.options.tbodyItem = _this._getSortList(_key, _sortType);
+			if(isArray(opt.headerOptions.sort)){
+				_$sorting.setSortInfo(this, opt.headerOptions.sort);
+				_this.options.tbodyItem = _$sorting.getSortData(this, true);
+			}
+		}else{
+			if(gridMode !='sort' && gridMode !='search'){
+				_$sorting.setSortInfo(this, []);
 			}
 		}
 
@@ -2805,7 +2806,7 @@ Plugin.prototype ={
 				tbodyItem[i]['_pubcheckbox']= checkFlag;
 			}
 		}else{
-			if(!$.isArray(idxArr)){
+			if(!isArray(idxArr)){
 				idxArr = [idxArr];
 			}
 
@@ -2916,40 +2917,32 @@ Plugin.prototype ={
 			}
 		}
 
-
-		var beforeClickObj;
 		// sort
 		_this.element.header.on(dataSortEvent,'.pub-header-cont.sort-header',function (e){
 			var selEle = $(this)
 				,col_idx = selEle.attr('col_idx')
-				,sortType = selEle.attr('sort_type');
 
-			if(beforeClickObj){
-				beforeClickObj.closest('.label-wrapper').removeClass('sortasc sortdesc');
-				beforeClickObj.removeAttr('sort_type');
+			var sortKey = _this.config.tColItem[col_idx].key;
+
+			if(!e.shiftKey){
+				if(_this.config.sort.sortMap.size > 1 || !_this.config.sort.sortMap.has(sortKey)){
+					_this.config.sort.sortMap.clear();
+				}
 			}
 
-			sortType = sortType =='asc' ? 'desc' : (sortType =='desc'?'':'asc');
+			var firstSortFlag = _this.config.sort.sortMap.size < 1;
 
-			// col select background col setting
-			if($('#'+_this.prefix+'colbody'+col_idx).attr('data-sort-flag') != 'Y'){
-				$(_this.element.body.find('col[data-sort-flag]')).css('background-color','inherit').removeAttr('data-sort-flag');
-				$('#'+_this.prefix+'colbody'+col_idx).attr('data-sort-flag','Y');
-				$('#'+_this.prefix+'colbody'+col_idx).css('background-color','#b9dfdc !important');
+			if(_this.config.sort.sortMap.has(sortKey)){
+				if(_this.config.sort.sortMap.get(sortKey).sortType ==1){
+					_this.config.sort.sortMap.get(sortKey).sortType = -1;
+				}else{
+					_this.config.sort.sortMap.delete(sortKey);
+				}
+			}else{
+				_this.config.sort.sortMap.set(sortKey, {key : sortKey, sortType : 1});
 			}
 
-			selEle.attr('sort_type', sortType);
-
-			var labelWrapperEle = selEle.closest('.label-wrapper');
-			labelWrapperEle.removeClass('sortasc sortdesc');
-
-			if(sortType !='' ){
-				labelWrapperEle.addClass('sort'+sortType);
-			}
-
-			beforeClickObj = selEle;
-
-			_this.setSorting({key : _this.config.tColItem[col_idx].key, sortType : sortType});
+			_this.setSorting(Array.from(_this.config.sort.sortMap.values()), firstSortFlag);
 		});
 
 		if(headerOpt.contextMenu !== false){
@@ -2971,22 +2964,15 @@ Plugin.prototype ={
 				dt.setData('text/plain',_this.config.tColItem[col_idx].label);
 							
 			}).on('drag.pubGrid.dragitem', '.label-wrapper', function (e){
-				//e.preventDefault();
-				//console.log('111');
-								
-				//console.log('111111111');
+					
 			}).on('dragenter.pubGrid.dragitem', '.label-wrapper', function (e){
-				
 				return false; // mouse  cursor 이상 현상 제거 하기 위해서 처리함. 
-				
 			}).on('dragend.pubGrid.dragitem',  function (e){
 				//var dt = e.originalEvent.dataTransfer;
 				e.originalEvent.dataTransfer.clearData()
 				
 			}).on('drop.pubGrid.dragitem', '.label-wrapper', function (e){
-				//var dt = e.originalEvent.dataTransfer;
-				// column move 
-				// console.log('drop',dt)
+				
 			}).on('dragover.pubGrid.dragitem', function (e){
 				e.preventDefault();
 			})
@@ -4173,7 +4159,7 @@ Plugin.prototype ={
 		var selectItem = [];
 		var addRowFlag;
 
-		if(!$.isArray(itemKeys)){
+		if(!isArray(itemKeys)){
 			itemKeys = [itemKeys];
 		}
 		var keyLen = itemKeys.length;
@@ -4222,76 +4208,20 @@ Plugin.prototype ={
 	}
 	/**
 	 * @method setSorting
-	 * @param  sortInfo {Object} [{key, val, sortType}]column key , value ,sortType ="a" or "d"
+	 * @param  sortInfoArr {Array} [{key : "STATUS", sortType : 1}]  sortType 1, -1
 	 * @description data sorting
 	 */
-	,setSorting : function (sortInfoArr){
+	,setSorting : function (sortInfoArr, firstSortFlag){
 
-		if(!$.isArray(sortInfoArr)){
-			sortInfoArr = [sortInfoArr];
+		if(!isArray(sortInfoArr)){
+			throw 'sort infomation not valid '+ (typeof sortInfoArr);
 		}
 
-		for(var i =0, len = sortInfoArr.length;i < len; i++){
-			var sortInfo = sortInfoArr[i];
-			this.setData(this._getSortList(sortInfo.key, sortInfo.sortType) ,'sort');
-		}
+		_$sorting.setSortInfo(this, sortInfoArr);
+
+		this.setData( _$sorting.getSortData(this, (isUndefined(firstSortFlag) ? false : firstSortFlag)), 'sort');
 	}
-	/**
-	 * @method _getSortList
-	 * @param  idx {Integer} item index
-	 * @param  sortType {String} 정렬 타입 ex(asc,desc)
-	 * @param  val {String,Integer} 정렬값
-	 * @description data sorting 처리.
-	 */
-	,_getSortList :function (key, sortType){
-		var _this = this
-			,tbi = _this.options.tbodyItem;
-
-		var _key = key;
-
-		if(isUndefined(_this.config.sort[_key])){
-			_this.config.sort[_key]= {sortType : sortType};
-		}else{
-			_this.config.sort[_key].sortType=sortType;
-		}
-
-		if(_this.config.sort.current != _key){
-			_this.config.sort.orginData = arrayCopy(tbi);
-		}
-
-		_this.config.sort.current = _key;
-		
-		if(sortType=='asc' || sortType=='desc'){  
-			var direction = (sortType=='asc') ? 1 : -1;
-			 
-			var nullsLast = this.options.sortOptions.nullsLast;
-
-			tbi.sort(function (a,b){
-				var v1 = a[_key]
-					,v2 = b[_key];
-
-				if(v1 === null ||  isUndefined(v1)){
-					return nullsLast ? 1 : direction * -1; 
-				}
-
-				if(v2 === null ||  isUndefined(v2)){
-					return nullsLast ? -1 : direction * 1; 
-				}
-				
-				if(v1 > v2 ) return direction*1;
-				if(v1 < v2 ) return direction*-1;		
-				
-				return 0;				
-			});
-
-			//tbi.forEach(item=>console.log(item));
-		}else{
-			_this.config.sort.current = '';
-			tbi = _this.config.sort.orginData;
-		}
-
-		return tbi;
-	}
+	
 	/**
 	 * @method _headerResize
 	 * @param  flag {Boolean} resize 여부
@@ -4403,7 +4333,7 @@ Plugin.prototype ={
 	,onGripDrag : function(e, _this) {
 		_this._setHeaderResize(e,_this, 'move');
 
-		return false
+		return false;
 	}
 	/**
 	 * @method onGripDragOver
@@ -4482,9 +4412,9 @@ Plugin.prototype ={
 		}
 
 		if(this.drag.isLeftContent){
-			this.config.gridWidth.left = this.config.gridWidth.left-this.config.tColItem[idx].width + w;
+			this.config.gridWidth.left = this.config.gridWidth.left - this.config.tColItem[idx].width + w;
 		}else{
-			this.config.gridWidth.main = this.config.gridWidth.main-this.config.tColItem[idx].width + w;
+			this.config.gridWidth.main = this.config.gridWidth.main - this.config.tColItem[idx].width + w;
 		}
 
 		//_this.config.container.width = drag.gridBodyW+w; // 2018-06-06 불필요 삭제 .
@@ -4913,7 +4843,7 @@ var _$template = {
 			+' 		<div id="'+prefix+'_resizeHelper" class="pubGrid-resize-helper"></div>'
 			+' 	</div>'
 			+' </div>'
-			+' <div style="top:-9999px;left:-9999px;position:fixed;z-index:999999;"><textarea id="'+prefix+'_pubGridPasteArea"></textarea>' // copy 하기위한 textarea 꼭 위치해야함.
+			+' <div style="top:-9999px;left:-9999px;position:fixed;z-index:999999;"><textarea id="'+prefix+'_pubGridPasteArea"></textarea>' // paste 하기위한 textarea 꼭 위치해야함.
 			+' <textarea id="'+prefix+'_pubGridCopyArea"></textarea>' // copy 하기위한 textarea 꼭 위치해야함.
 			+' <pre id="'+prefix+'Measurer" style="font-family: inherit;display:inline-block;white-space: pre;position: relative;padding:0px;margin:0px;"></pre></div>'
 			+' <div id="'+prefix+'_navigation" class="pubGrid-navigation" style="height:'+(_this.options.navigation.height) +'px">'
@@ -4963,7 +4893,7 @@ var _$template = {
 							strHtm.push('  <div class="pub-header-help-wrapper" title="'+_this.options.headerOptions.helpBtn.title+'"><svg class="pub-header-help" viewBox="0 0 100 100"><g><polygon class="pub-header-help-btn" points="0 0,0 100,100 0"></polygon></g></svg> </div>');
 						}
 						strHtm.push('  <div class="label-wrapper">');
-						strHtm.push('   <div class="pub-header-cont outer '+(ghItem.isSort===true?'sort-header':'')+'" col_idx="'+ghItem.resizeIdx+'"><div class="pub-inner"><div class="centered" '+(headerDragEnabled?' draggable="true" ':'')+'>'+ghItem.label+'</div></div>');
+						strHtm.push('   <div class="pub-header-cont '+(ghItem.isSort===true?'sort-header':'')+'" col_idx="'+ghItem.resizeIdx+'"><div class="pub-inner"><div class="centered" '+(headerDragEnabled?' draggable="true" ':'')+'>'+ghItem.label+'</div></div>');
 						if(ghItem.isSort ===true){
 							strHtm.push('<div class="pub-sort-icon pubGrid-sort-up">'+_this.options.icon.sortup+'</div><div class="pub-sort-icon pubGrid-sort-down">'+ _this.options.icon.sortdown+'</div>');
 						}
@@ -5066,6 +4996,16 @@ var _$util = {
 		}
 
 		return reArr;
+	}
+	// get operator type
+	,getOpType : function (gridCtx, item){
+		var type = item.type;
+
+		if(gridCtx.options.setting.util.isTypeNumber(item)) 'number';
+
+		type = (type||'').toLowerCase();
+
+		return hasProperty(gridCtx.config.settingConfig.operators, type) ? type : 'string';
 	}
 	,getCellInfo : function (ctx, cellEle){
 		var posInfo = this.getCellPosition(cellEle);
@@ -5613,7 +5553,6 @@ var gridOperators = {
 	]
 };
 
-
 var _$renderer = {
 	button : function (gridCtx, thiItem, rowItem, mode){
 		var renderer = thiItem.renderer;
@@ -5878,6 +5817,96 @@ var _$renderer = {
 	}
 }
 
+var _$sorting = {
+	/**
+	 * @method setSortInfo
+	 * @param  gridCtx {Object} grid context
+	 * @param  sortInfoArr {Array} 정렬 정보
+	 * @description data sorting 처리.
+	 */
+	 setSortInfo: function (gridCtx, sortInfoArr){
+
+		gridCtx.config.sort.sortMap.clear();
+
+		for(var i =0; i < sortInfoArr.length; i++){
+			var sortInfo = sortInfoArr[i];
+			gridCtx.config.sort.sortMap.set(sortInfo.key, sortInfo);
+		}
+
+		this.setSortIcon(gridCtx);
+	}	
+	,setSortIcon : function (gridCtx){
+		
+		var sortMap = gridCtx.config.sort.sortMap;
+
+		gridCtx.config.tColItem.forEach((item, idx)=>{
+			var labelWrapperEl = gridCtx.element.header.find('.pub-header-cont.sort-header[col_idx="'+idx+'"]').closest('.label-wrapper');
+
+			labelWrapperEl.removeClass('sortasc sortdesc');
+
+			var colKey = item.key; 
+			if(sortMap.has(colKey)){
+				labelWrapperEl.addClass('sort'+(sortMap.get(colKey).sortType == 1 ? 'asc' : 'desc'));
+			}			
+		});
+	}
+	/**
+	 * @method getSortData
+	 * @param  gridCtx {Object} grid context
+	 * @param  sortInfoArr {Array} 정렬 정보
+	 * @description data sorting 처리.
+	 */
+	, getSortData :function (gridCtx, firstSortFlag){
+		var tbi = gridCtx.options.tbodyItem;
+
+		var sortMap = gridCtx.config.sort.sortMap;
+
+		if(firstSortFlag){
+			gridCtx.config.sort.orginData = arrayCopy(tbi);
+		}
+
+		if(sortMap.size > 0){
+			var sortArr = Array.from(sortMap.values());
+			var sortArrLen = sortArr.length;
+
+			var nullsLast = gridCtx.options.sortOptions.nullsLast;
+	
+			tbi.sort(function (a,b){
+				var sortVal = 0;
+				for(var i =0; i < sortArrLen; i++){
+					var sortInfo = sortArr[i];
+					var key = sortInfo.key;
+					var direction = sortInfo.sortType;
+
+					var v1 = a[key]
+						,v2 = b[key];
+		
+					if(v1 === null ||  isUndefined(v1)){
+						sortVal = nullsLast ? 1 : direction * -1; 
+					}
+
+					if(v2 === null ||  isUndefined(v2)){
+						sortVal = nullsLast ? -1 : direction * 1; 
+					}
+
+					if(v1 > v2 ) sortVal = direction*1;
+					if(v1 < v2 ) sortVal = direction*-1;
+
+					if(sortVal ==1 )break;
+				}
+				return sortVal;	
+			});
+	
+			//tbi.forEach(item=>console.log(item));
+		}else{
+			tbi = gridCtx.config.sort.orginData;
+		}
+	
+		return tbi;
+	}
+	
+}
+	
 
 var _$setting = {
 	filterCheckboxIdx : 0
@@ -5904,14 +5933,10 @@ var _$setting = {
 		var settingAreaEle = $('#'+gridCtx.prefix+'_pubGridSettingArea')
 				
 		if(settingAreaEle.length < 1){
-			var template = '<div id="'+gridCtx.prefix+'_pubGridSettingArea" data-pubgrid-layer="'+gridCtx.prefix+'" data-pubgrid-close-btn="'+settingOpt.btnClose+'" class="pubGrid-preferences-wrapper pubGrid-noselect pubGrid-layer '+(settingOpt.mode =='full-center' ? 'full-center' : '')+'">'
-
-			if(settingOpt.mode =='full-center'){
-				template +='	<div class="full-setting-overlay"></div>';
-			}
-			template+='	<div class="pubGrid-setting-panel '+settingOpt.mode+'" style="width:'+settingOpt.width+'px;height:'+settingOpt.height+'px;">'
+			var template = '<div id="'+gridCtx.prefix+'_pubGridSettingArea" data-pubgrid-layer="'+gridCtx.prefix+'" data-pubgrid-close-btn="'+settingOpt.btnClose+'" class="pubGrid-preferences-wrapper pubGrid-noselect pubGrid-layer">'			
+			template+='	<div class="pubGrid-setting-panel '+settingOpt.mode+'" style="'+(settingOpt.width !='auto' ? ('width:'+settingOpt.width +'px;') : '')+(settingOpt.height !='auto' ? ('height:'+settingOpt.height +'px;') : '')+'">'
 			template+='	</div>';
-			template+=+'</div>';
+			template+='</div>';
 
 			pubGridLayoutElement.append(template);
 			settingAreaEle = $('#'+gridCtx.prefix+'_pubGridSettingArea')
@@ -5935,9 +5960,6 @@ var _$setting = {
 		gridCtx.config.settingConfig.currentTColItems = arrayCopy(gridCtx.config.tColItem);
 					
 		if(gridCtx.config.settingConfig.viewInitFlag===true){
-			_this.setViewColTemplate(gridCtx);
-			gridCtx.config.settingConfig.changeInfos = {};
-			gridCtx.config.settingConfig.currentClickItem = {};
 			gridCtx.config.settingConfig.viewInitFlag = false; 
 		}
 		
@@ -5961,52 +5983,46 @@ var _$setting = {
 				settingAreaEle.addClass('open');
 
 				gridCtx.config.settingConfig.currentTColItems = arrayCopy(gridCtx.config.tColItem); // cancel 시 적용 하기 위해서 복사
-
-				// current click item setting
-				if(hasProperty(gridCtx.config.settingConfig.currentClickItem,'key')){
-					settingAreaEle.find('.tcol-view-list [data-key="'+gridCtx.config.settingConfig.currentClickItem.key+'"] .view-col-item').trigger('click.viewitem');
+								
+				var evtPosVal = evtPos(e);					
+				
+				var height = settingAreaEle.find('.pubGrid-setting-panel').height()
+					,evtX = evtPosVal.x
+					,evtY = evtPosVal.y;
+					
+				if(isUndefined(evtX)){  // ctrl + f 로 오픈시
+					var offsetVal = settingBtn.offset();
+					evtX = offsetVal.left + settingBtn.width();
+					evtY = offsetVal.top;
 				}
 				
-				if(settingOpt.mode != 'full-center'){
-					var evtPosVal = evtPos(e);					
+				if(settingAreaEle.hasClass("pub-grid-setting-move")){
+					var wScrollTop = _$win.scrollTop()
+						,wScrollLeft = _$win.scrollLeft();
 					
-					var height = settingAreaEle.find('.pubGrid-setting-panel').height()
-						,evtX = evtPosVal.x
-						,evtY = evtPosVal.y;
-						
-					if(isUndefined(evtX)){  // ctrl + f 로 오픈시
-						var offsetVal = settingBtn.offset();
-						evtX = offsetVal.left + settingBtn.width();
-						evtY = offsetVal.top;
+					var pos = settingAreaEle.position();
+
+					if(wScrollTop > pos.top){
+						settingAreaEle.css({top : wScrollTop});
 					}
-					
-					if(settingAreaEle.hasClass("pub-grid-setting-move")){
-						var wScrollTop = _$win.scrollTop()
-							,wScrollLeft = _$win.scrollLeft();
-						
-						var pos = settingAreaEle.position();
 
-						if(wScrollTop > pos.top){
-							settingAreaEle.css({top : wScrollTop});
-						}
-
-						if(wScrollLeft > pos.left){
-							settingAreaEle.css({left : wScrollLeft});
-						}
-
-						return ;
+					if(wScrollLeft > pos.left){
+						settingAreaEle.css({left : wScrollLeft});
 					}
+
+					return ;
+				}
+		
+				var bottom = _$win.scrollTop() + _$win.height();
 			
-					var bottom = _$win.scrollTop() + _$win.height();
-				
-					var offTop = evtY;
-				
-					offTop = ((offTop+height > bottom )? (bottom- (height)) : offTop);
-					offTop = offTop < 3 ? 3 : offTop;
-											
-					settingAreaEle.css({top : offTop, left : evtX+10});
-				}
+				var offTop = evtY;
+			
+				offTop = ((offTop+height > bottom )? (bottom- (height)) : offTop);
+				offTop = offTop < 3 ? 3 : offTop;
+										
+				settingAreaEle.css({top : offTop, left : evtX+10});
 			}
+			
 			
 			return true;
 		});
@@ -6131,7 +6147,7 @@ var _$setting = {
 		});
 	
 		// all column click
-		settingAreaEle.on('click.add.colItem', '.add-col-item', function (e){
+		settingAreaEle.on('click.add.colItem', '.view-col-check', function (e){
 			var sEle = $(this);
 	
 			var chkIdx= sEle.attr('data-chk-idx');
@@ -6140,25 +6156,20 @@ var _$setting = {
 	
 			if(chkIdx == 'all'){
 				if(isChecked){
-					_this.setViewColTemplate(gridCtx, []);
-					settingAreaEle.find('.add-col-item').removeClass('on');
+					settingAreaEle.find('.view-col-check').removeClass('on');
 				}else{
-					_this.setViewColTemplate(gridCtx, gridCtx.config.dataInfo.orginTColItem);
-					settingAreaEle.find('.add-col-item').addClass('on');
+					settingAreaEle.find('.view-col-check').addClass('on');
 				}
 			}else{
-				var clickItem = gridCtx.config.dataInfo.orginTColItem[parseInt(chkIdx,10)]; 
-	
-				var chkEle = settingAreaEle.find('.tcol-view-list [data-key="'+clickItem.key+'"]');
-	
 				if(sEle.hasClass('on')){
-					chkEle.remove();
+					settingAreaEle.find('[data-chk-idx="all"]').removeClass('on');
 					sEle.removeClass('on');
 				}else{
-					if(chkEle.length < 1){
-						_this.addViewColTemplate(gridCtx, clickItem);
-					}
 					sEle.addClass('on');
+					
+					if(settingAreaEle.find('.tcol-all-list>li').length == settingAreaEle.find('.tcol-all-list>li .view-col-check.on').length) {
+						settingAreaEle.find('[data-chk-idx="all"]').addClass('on');
+					}
 				}
 			}
 		})
@@ -6168,9 +6179,7 @@ var _$setting = {
 			var parentEle = $(this).closest('[data-key]');
 			var dataKey =parentEle.attr('data-key'); 
 
-			delete gridCtx.config.settingConfig.changeInfos[dataKey];
-
-			settingAreaEle.find('.add-col-item[data-key="'+dataKey+'"]').removeClass('on');
+			settingAreaEle.find('.view-col-check[data-key="'+dataKey+'"]').removeClass('on');
 			parentEle.remove();
 		});
 		
@@ -6182,12 +6191,15 @@ var _$setting = {
 			if(mode=='apply' || mode=='a&c'){	// apply , a&c = apply and close
 				var viewColumnKey = [];
 				var fixedColIdx= -1;
-				settingAreaEle.find('.tcol-view-list>li').each(function (idx){
+				settingAreaEle.find('.tcol-all-list>li').each(function (idx){
 					var ele = $(this);
-					viewColumnKey.push(ele.attr('data-key'));
+					
+					if(ele.find('.view-col-check.on').length > 0){
+						viewColumnKey.push(ele.attr('data-key'));	
 
-					if(ele.find('.column-fix-icon.on').length > 0){
-						fixedColIdx = idx;
+						if(ele.find('.column-fix-icon.on').length > 0){
+							fixedColIdx = idx;
+						}
 					}
 				});
 
@@ -6198,43 +6210,27 @@ var _$setting = {
 					settingAreaEle.find('.setting-message').hide();
 				}
 
-				_this.setFilterChangeInfo(gridCtx, settingAreaEle, gridCtx.config.settingConfig.currentClickItem);
-
 				var newViewCols = [];
 				var headRedraw = gridCtx.options.tColItem.length == viewColumnKey.length ? false : true;
-				var changeWidthInfo={};
+				
 				viewColumnKey.forEach(function (itemKey, idx){
 					if(!headRedraw && itemKey != gridCtx.options.tColItem[idx].key){
 						headRedraw = true; 
 					}
-					var item =orginTColIdxKeyMap[itemKey]; 
-					var changeInfo = gridCtx.config.settingConfig.changeInfos[itemKey];
 					
-					if(!isUndefined(changeInfo)){
-						changeInfo.width = isNaN(changeInfo.width)? item.width : Number(changeInfo.width);
-						if(changeInfo.width != item.width){
-							changeWidthInfo[idx] = changeInfo.width;
-						}
-						item.filterInfos=[];
-						item = objectMerge(item, changeInfo);
-					}
-
-					newViewCols.push(item);
+					newViewCols.push(orginTColIdxKeyMap[itemKey]);
 				});
 
 				gridCtx.options.tColItem =newViewCols;
 
-				_this.getFilterCheckLogic(gridCtx, newViewCols);
+				_this.getFilterCheckLogic(gridCtx, newViewCols, settingAreaEle);
 
 				fixedColIdx = fixedColIdx+1;
 
 				if(headRedraw || gridCtx.options.colFixedIndex != fixedColIdx){
 					gridCtx._setSearchData('search', false); // search
-					gridCtx.setColFixedIndex(fixedColIdx, true);
+					gridCtx.setColFixedIndex(fixedColIdx, false);
 				}else{
-					for(var key in changeWidthInfo){	// 변경된 width 적용.
-						gridCtx.setColumnWidth(key, changeWidthInfo[key], null, false);
-					}
 					gridCtx._setSearchData('search'); // search
 				}
 
@@ -6243,19 +6239,11 @@ var _$setting = {
 				if(mode =='apply')	return ; 
 								
 			}else if(mode=='default'){
-				gridCtx.config.dataInfo.orginTColItem.forEach(function (item){
-					item.filterInfos = [];
-				});
 				gridCtx.config.settingConfig.viewInitFlag = true; 
 				gridCtx.config.settingConfig.filterInfo = false; 
-				gridCtx.config.settingConfig.changeInfos = {};
-				_this.viewFilterIcon(settingAreaEle, '$all', false);
 				
-			
-				_this.setViewColumnInfo(gridCtx, settingAreaEle, {}, {filterInfos:[]});
 				gridCtx.options.tColItem = gridCtx.config.dataInfo.orginTColItem;
-				_this.setViewColTemplate(gridCtx, gridCtx.config.dataInfo.orginTColItem);
-
+				
 				dataSearchEle.val('');
 				gridCtx.options.setting.configVal.search = {
 					field : ''
@@ -6263,123 +6251,43 @@ var _$setting = {
 				};
 				
 				gridCtx._setSearchData('search', false); 
-				gridCtx.setColFixedIndex(0, true);
+				gridCtx.setColFixedIndex(0, false);
 				return ; 
 			}else{	 // cancel
-				var changeInfos = gridCtx.config.settingConfig.changeInfos;
-				for(var key in changeInfos){
-					var item = changeInfos[key];
-
-					if(item.filterInfos.length > 0 && !hasProperty(orginTColIdxKeyMap[key],'filterInfos')){
-						_this.viewFilterIcon(settingAreaEle, key, false);
-					}
-				}
-				
-				gridCtx.config.settingConfig.changeInfos = {};
-				gridCtx.config.settingConfig.currentClickItem = {};
 				gridCtx.config.tColItem = gridCtx.config.settingConfig.currentTColItems;
-				_this.setViewColTemplate(gridCtx);
-				_this.setViewColumnInfo(gridCtx, settingAreaEle, {}, {filterInfos:[]});
 			}
 	
 			settingAreaEle.removeClass('open');
 		})
-
-		// view item click
-		var shiftStartIdx = -1;
-		settingAreaEle.on('click.viewitem','.view-col-item', function (e){
-			var sEle = $(this);
-			var dataKeyEle = sEle.closest('[data-key]');
-			var dataKey = sEle.closest('[data-key]').attr('data-key');
-			var selectItem = orginTColIdxKeyMap[dataKey];
-
-			var beforeClickItem = gridCtx.config.settingConfig.currentClickItem;
-			
-			shiftStartIdx = e.shiftKey ? shiftStartIdx : -1;
-			
-			if(e.ctrlKey){
-				if(sEle.hasClass('on')){
-					sEle.removeClass('on');
-				}else{
-					sEle.addClass('on');
-				}
-			}else if(e.shiftKey){
-				var beforeIdx = settingAreaEle.find('.tcol-view-list [data-key="'+beforeClickItem.key+'"]').index();
-
-				if(beforeIdx != -1){
-					shiftStartIdx = shiftStartIdx ==-1 ? beforeIdx : shiftStartIdx;
-					var currentIdx = dataKeyEle.index();
-					var allViewEle = dataKeyEle.closest('.tcol-view-list').children();
-
-					var maxIdx = Math.max(currentIdx, beforeIdx, shiftStartIdx)
-						,minIdx = Math.min(currentIdx, beforeIdx, shiftStartIdx);
-					
-					var downFlag = shiftStartIdx < currentIdx;
-
-					for(var i = minIdx; i <= maxIdx; i++){
-						var item = $(allViewEle[i]); 
-						if(item.is(':visible')){
-
-							if((downFlag && shiftStartIdx <= i && i <= currentIdx)  // down
-								|| (!downFlag && currentIdx <= i && i <= shiftStartIdx) // up
-							){
-								item.find('.view-col-item').addClass('on')
-							}else{
-								item.find('.view-col-item').removeClass('on')	
-							}	
-						}
-					}
-				}else{
-					shiftStartIdx = -1;
-					sEle.addClass('on');
-				}
-			}else{
-				settingAreaEle.find('.view-col-item.on').removeClass('on');
-				sEle.addClass('on');
-			}
-				
-			if(beforeClickItem.key){
-				_this.setFilterChangeInfo(gridCtx, settingAreaEle, beforeClickItem);
-			}
-
-			var changeInfo = _this.getViewItemChangeInfo(gridCtx, dataKey, selectItem);
-			gridCtx.config.settingConfig.changeInfos[dataKey] = changeInfo;
-
-			_this.setViewColumnInfo(gridCtx, settingAreaEle, selectItem, changeInfo);
-		})
-		
+	
 		// add filter item
 		settingAreaEle.on('click.addop.item', '.add-op-btn', function (e){
-			var detailViewCol = gridCtx.config.settingConfig.currentClickItem; 
+			settingAreaEle.find('.filter-item-list').append(_this.replaceOpTemplateHtml(gridCtx, gridCtx.config.tColItem[0]));
+		});
+		// 기본값 추가
+		settingAreaEle.find('.add-op-btn').trigger('click.addop.item');
 
-			if(hasProperty(detailViewCol,'key')){
-				var viewType = _this.getOpType(gridCtx, detailViewCol.type);
-							
-				settingAreaEle.find('.filter-item-list').append(_this.getReplaceCheckId(gridCtx.config.settingConfig.filterTemplate[viewType]));
-				settingAreaEle.find('.filter-area').scrollTop(function (){
-					return this.scrollHeight;
-				});
-			}
-		})
-
-		// remove filter item 
-		settingAreaEle.on('click.filter.remove','.filter-check-status ',function (e){
+		// add filter item
+		settingAreaEle.on('change.filerkey', '[name="filter-key"]', function (e){
 			var sEle = $(this);
-			var filterItemEle = sEle.closest('li');
-			var dataKey = filterItemEle.attr('data-key');
 
-			var selectItem = orginTColIdxKeyMap[dataKey];
-			var changeInfo = _this.getViewItemChangeInfo(gridCtx, dataKey, selectItem);
-			changeInfo.filterInfos = [];  // filter 정보 초기화
-			gridCtx.config.settingConfig.changeInfos[dataKey] = changeInfo;
-
-			if(gridCtx.config.settingConfig.currentClickItem.key == dataKey){
-				_this.setViewColumnInfo(gridCtx, settingAreaEle, selectItem, changeInfo);
-			}
+			var item = gridCtx.config.dataInfo.orginTColIdxKeyMap[sEle.val()];
+			var opType = item.$$opType;
 			
-			sEle.removeClass('on');
-		})
+			var liEl = sEle.closest('li');
+			var filterOPEl = liEl.find('[name="filter-op"]');
+			var currOpType = filterOPEl.attr('data-optype');
 
+			if(opType == currOpType){
+				return ; 
+			}
+		
+			liEl.find('[name="filter-value"]').attr('data-optype', opType);
+
+			filterOPEl.attr('data-optype', opType);
+			filterOPEl.empty().html(gridCtx.config.settingConfig.filterOperatorTemplate[opType]);
+		});
+		
 		// remove filter row item 
 		settingAreaEle.on('click.filterrow.remove','.filter-row-remove',function (e){
 			var sEle = $(this);
@@ -6387,21 +6295,8 @@ var _$setting = {
 			filterItemEle.remove();		
 		})
 
-		// 숫자 필드 숫자만 들어가게 처리. 
-		settingAreaEle.on('keypress.number.field','input[type="number"]',function (e){
-			var sEle = $(this);
-			var maxlen = parseInt(sEle.attr('maxlength'),10);
-			var keyCode = e.keyCode; 
-
-			if((48 <= keyCode && keyCode <=57)  && sEle.val().length < maxlen){
-				return true; 
-			}else{
-				return false; 
-			}
-		})
-
 		// 숫자 컬럼 처리.
-		settingAreaEle.on('input.number.field','[data-type="number"]',function (e){
+		settingAreaEle.on('input.number.field','[data-optype="number"]',function (e){
 			var sEle = $(this);
 			var numVal = sEle.val();
 
@@ -6410,12 +6305,19 @@ var _$setting = {
 			}
 		})
 
+		// 넓이 수정값 반영.
+		settingAreaEle.on('blur.width.field','.view-col-width',function (e){
+			var sEle = $(this);
+			var colKey = sEle.closest('[data-key]').attr('data-key');
+			orginTColIdxKeyMap[colKey].width = sEle.val();
+		})
+		
 		// 전체 컬럼 검색
 		settingAreaEle.find('[name="allTcolSearch"]').on('input.allcol.field', function (e){
 			var schRegExp = _$util.getSearchRegExp($(this).val());
 			
 			gridCtx.config.dataInfo.orginTColItem.forEach(function (item){
-				var liEle =settingAreaEle.find('.add-col-item[data-key="'+item.key+'"]').closest('li'); 
+				var liEle =settingAreaEle.find('.view-col-check[data-key="'+item.key+'"]').closest('li'); 
 
 				if(schRegExp.test(item.label)){
 					liEle.show();
@@ -6424,27 +6326,9 @@ var _$setting = {
 				}
 			});
 		})
-
-		// 선택 컬럼 검색
-		settingAreaEle.find('[name="viewTcolSearch"]').on('input.viewcol.field', function (e){
-			var schRegExp = _$util.getSearchRegExp($(this).val());
-			
-			settingAreaEle.find('.tcol-view-list [data-key]').each(function (item, idx){
-				var sEle = $(this);
-				var dataKey = sEle.attr('data-key');
-
-				var item = gridCtx.config.dataInfo.orginTColIdxKeyMap[dataKey];
-
-				if(schRegExp.test(item.label)){
-					sEle.show();
-				}else{
-					sEle.hide();
-				}
-			})
-		})
-
-		var tColViewListEle = settingAreaEle.find('.view-item-panel .item-list'); 
-		// 선택 컬럼 검색
+		
+		var tColViewListEle = settingAreaEle.find('.all-item-panel .item-list'); 
+		// fixed 컬럼 셋팅
 		tColViewListEle.on('click.viewcol.fixicon', '.column-fix-icon', function (e){
 			var sEle = $(this);
 			if(sEle.hasClass('on')){
@@ -6456,75 +6340,23 @@ var _$setting = {
 		})
 
 		// filter 입력후 enter key 이벤트 처리. 
-		settingAreaEle.find('.filter-area').on('keydown.filter.text','[name="filter-text"]', function (e){
+		settingAreaEle.find('.filter-area').on('keydown.filter.value','[name="filter-value"]', function (e){
 			if(e.keyCode =='13') {
 				settingAreaEle.find('.pubGrid-btn[data-mode="apply"]').trigger('click.setting.btn');
 			};
 		})
-			
-		// column up down btn
-		settingAreaEle.find('.arrow-btn [data-arrow]').on('click', function (e){
-			var sEle =$(this); 
-			
-			var upFlag = sEle.attr('data-arrow')=='up';
-			var selectEles = settingAreaEle.find('.view-col-item.on'); 
-
-			if(selectEles.length < 1) return ; 
-
-			if(upFlag){
-				selectEles.each(function (item, idx){
-					var itemEle = $(this).closest('li');
-					var prevEle = itemEle.prevAll(':visible').first();
-					var prevIdx= prevEle.index()
-						,curridx = itemEle.index();
-
-					if(prevIdx == -1 && curridx != 0){
-						itemEle.closest('.tcol-view-list').prepend(itemEle);
-					}else{
-						if(prevEle.length > 0){
-							var prevOnFlag = prevEle.find('.view-col-item.on').length > 0;
-
-							if(prevOnFlag){
-								if(prevIdx+1 != curridx){
-									prevEle.after(itemEle);
-								}
-							}else{
-								prevEle.before(itemEle);
-							}
-						}
-					}
-				})
-
-				var firstEle= $(selectEles[0]);
-
-				if(firstEle.position().top < 0){
-					tColViewListEle.scrollTop(tColViewListEle.scrollTop() + firstEle.position().top)
-				}
-			}else{
-				var firstEle=false;
-				for(var i =selectEles.length-1; i>=0; i--){
-					var itemEle = $(selectEles[i]).closest('li');
-
-					if(firstEle===false){
-						firstEle = itemEle; 
-					}
-
-					var nextEle = itemEle.nextAll(':visible').first();
-
-					if(nextEle.length > 0){
-						if(nextEle.find('.view-col-item.on').length < 1){
-							nextEle.after(itemEle);
-						}
-					}
-				}
-
-				var scrollTopVal = (firstEle.outerHeight() + firstEle.position().top + tColViewListEle.scrollTop()) - tColViewListEle.height(); 
-
-				if(scrollTopVal > 0){
-					tColViewListEle.scrollTop(scrollTopVal);
-				}
-			}			
-		})
+		
+		if(settingOpt.mode =='full'){
+			try{
+				new Sortable(settingAreaEle.find('.tcol-all-list')[0], {
+					handle: '.view-col-label',
+					multiDrag: true, 
+					selectedClass: 'selected',
+					fallbackTolerance: 3, 
+					animation: 150
+				});
+			}catch(e){console.log(e)};
+		}
 	}
 	,initResizeEvent: function (gridCtx, settingOpt, settingAreaEle){
 		
@@ -6554,56 +6386,45 @@ var _$setting = {
 			});
 		});
 	}
-	,getViewItemChangeInfo : function(gridCtx, dataKey, selectItem) {
-		
-		var changeInfo = gridCtx.config.settingConfig.changeInfos[dataKey]; 
-		if(isUndefined(changeInfo)){
-			changeInfo ={
-				filterInfos : selectItem.filterInfos ||[]
-				, width : selectItem.width
-			}
-		}else{
-			changeInfo.width = selectItem.width;
-		}
-
-		return changeInfo; 
-	}
 	// filter check logic
-	,getFilterCheckLogic : function (gridCtx, tColItemArr){
+	,getFilterCheckLogic : function (gridCtx, tColItemArr, settingAreaEle){
 		var allChkVal = [];
 		var _this = this; 		
 
 		var filterChkFlag = false; 
 		var chkLogicStr = [];
-		
-		tColItemArr.forEach(function (item, tColIdx){
-			var filterInfos = item.filterInfos;
+
+		var filterItem = {};
+		settingAreaEle.find('.filter-item-list').find('li').each(function (){
+			var sEle = $(this);
+			var filterKey = sEle.find('[name="filter-key"]').val(); 
+
+			var item = gridCtx.config.dataInfo.orginTColIdxKeyMap[filterKey]; 
+			var filterText = sEle.find('[name="filter-value"]').val(); 
+
+			if(filterText !=''){
 			
-			if($.isArray(filterInfos) && filterInfos.length > 0){
-				var viewType = _this.getOpType(gridCtx, item.type);
-				var opArr = gridCtx.config.settingConfig.operators[viewType];
+				var opArr = gridCtx.config.settingConfig.operators[item.$$opType];
+				
+				filterItem = {
+					op : sEle.find('[name="filter-op"]').val()
+					,text : filterText
+					,logicOp : sEle.find('[name="filter-op-logical"]').is(':checked')
+				}
 
-				if(filterChkFlag) chkLogicStr.push(defaultLogicalOp.getCode('and'));
+				if(filterChkFlag) chkLogicStr.push(( filterItem.logicOp ? defaultLogicalOp.getCode('and') : defaultLogicalOp.getCode('or')));
 
-				chkLogicStr.push('(');
-				filterInfos.forEach(function (filterItem, idx){
-					var opItem = opArr[filterItem.op];
+				var opItem = opArr[filterItem.op];
 
-					allChkVal.push({
-						chkVal : filterItem.text
-						,chkRegExp : opItem.isRegExp?_$util.getSearchRegExp(filterItem.text, 'all') : false
-					});
-
-					if(idx > 0){
-						chkLogicStr.push(( filterItem.logicOp ? defaultLogicalOp.getCode('and') : defaultLogicalOp.getCode('or')));
-					}
-					
-					chkLogicStr.push(replaceMesasgeFormat(opItem.code , {
-						key : item.key
-						,idx : allChkVal.length -1
-					}));
+				allChkVal.push({
+					chkVal : filterItem.text
+					,chkRegExp : opItem.isRegExp?_$util.getSearchRegExp(filterItem.text, 'all') : false
 				});
-				chkLogicStr.push(')');
+							
+				chkLogicStr.push(replaceMesasgeFormat(opItem.code , {
+					key : item.key
+					,idx : allChkVal.length -1
+				}));
 
 				filterChkFlag = true; 
 			}
@@ -6620,151 +6441,45 @@ var _$setting = {
 			gridCtx.config.settingConfig.filterInfo = false; 
 		}
 	}
-	,viewFilterIcon : function (settingAreaEle, key, visible){
-		var filterIconSelector = (key=='$all'?'':'[data-key="'+key+'"]') +' .filter-check-status';
-		
-		if(visible===true){
-			settingAreaEle.find(filterIconSelector).addClass('on');
-		}else{
-			settingAreaEle.find(filterIconSelector).removeClass('on');
-		}
-	}
-	// get operator type
-	,getOpType : function (gridCtx, type){
-		type = (type||'').toLowerCase();
-		return hasProperty(gridCtx.config.settingConfig.operators, type) ? type : 'string';
-	}
-	// defail info 
-	,setViewColumnInfo : function (gridCtx, settingAreaEle, selectItem, changeInfo){
-		var _this =this; 
-
-		if(changeInfo.filterInfos){
-			var viewType = hasProperty(gridCtx.config.settingConfig.operators, selectItem.type) ?selectItem.type : 'string';
-			var filterRowHtml = gridCtx.config.settingConfig.filterTemplate[viewType]; 
-
-			var filterItemListEle = settingAreaEle.find('.filter-item-list'); 
-			filterItemListEle.empty();
-			if(changeInfo.filterInfos.length > 0){
-				
-				changeInfo.filterInfos.forEach(function (item, idx){
-					var filterRowEle =$(_this.getReplaceCheckId(filterRowHtml)); 
-					
-					filterRowEle.find('[name="filter-op-logical"]').attr('checked',item.logicOp);
-					filterRowEle.find('[name="filter-op"]').val(item.op);
-					filterRowEle.find('[name="filter-text"]').val(item.text);
-					
-					filterItemListEle.append(filterRowEle);
-				})	
-			}else{
-				filterItemListEle.append(_this.getReplaceCheckId(filterRowHtml));
-			}
-		}
-		
-		gridCtx.config.settingConfig.currentClickItem = selectItem;
-		gridCtx.config.settingConfig.detailViewCol = changeInfo; 
-		settingAreaEle.find('.select-item-name').val(selectItem.label);
-		settingAreaEle.find('[name="setting-width-field"]').val(changeInfo.width);
-
-		if(isUndefined(selectItem.key)){
-			settingAreaEle.find('.view-col-item.on').removeClass('on');
-		}
-	}
-	,getReplaceCheckId : function (replaceStr){
-		return replaceStr.replace(/#checkboxid#/g, 'fc_'+ (++this.filterCheckboxIdx));
-	}
-	// filter change Info
-	,setFilterChangeInfo : function (gridCtx, settingAreaEle, changeInfo){
-		if(hasProperty(changeInfo,'key')){
-			
-			var beforeChangeInfo = gridCtx.config.settingConfig.changeInfos[changeInfo.key]; 
-
-			if(!isUndefined(beforeChangeInfo)){
-				var widthVal = parseInt(settingAreaEle.find('[name="setting-width-field"]').val(),10);
-
-				if(!isNaN(widthVal) && widthVal > 0){
-					beforeChangeInfo.width = widthVal;
-				}
-
-				beforeChangeInfo.filterInfos = [];
-				
-				settingAreaEle.find('.filter-item-list').find('li').each(function (){
-					var sEle = $(this);
-					var filterText = sEle.find('[name="filter-text"]').val(); 
-					if(_$util.trim(filterText)){
-						
-						beforeChangeInfo.filterInfos.push({
-							op : sEle.find('[name="filter-op"]').val()
-							,text : filterText
-							,logicOp : sEle.find('[name="filter-op-logical"]').is(':checked')
-						});
-					}
-				})
-
-				if(beforeChangeInfo.filterInfos.length > 0){
-					this.viewFilterIcon(settingAreaEle, changeInfo.key, true);
-				}else{
-					this.viewFilterIcon(settingAreaEle, changeInfo.key, false);
-				}
-			}
-		}
-	}
-	// set view column template
-	,setViewColTemplate : function (gridCtx, tColItems){
-		var _this = this; 
-		if(isUndefined(tColItems)){
-			tColItems= gridCtx.config.tColItem;
-		}
-
-		var settingAreaEle = $('#'+gridCtx.prefix+'_pubGridSettingArea');
-		var strHtm = [];
-		tColItems.forEach(function (item){
-			settingAreaEle.find('.add-col-item[data-key="'+item.key+'"]').addClass('on');
-			strHtm.push(_this.viewColTemplateHtml(item));
-		})
-
-		settingAreaEle.find('.tcol-view-list').empty().html(strHtm.join(''));
-	}
-	,addViewColTemplate : function (gridCtx, addItems){
-		var _this = this; 
-		var tColItems = []
-		if($.isArray(addItems)){
-			tColItems = addItems; 
-		}else{
-			tColItems.push(addItems);
-		}
-
-		var strHtm = [];
-		tColItems.forEach(function (item){
-			strHtm.push(_this.viewColTemplateHtml(item));
-		})
-		
-		$('#'+gridCtx.prefix+'_pubGridSettingArea .tcol-view-list').append(strHtm.join(''));
-	}
-	,viewColTemplateHtml : function (item){
-		return '<li data-key="'+item.key+'"><span class="remove-btn"></span>'
-			+'<span class="view-col-item">'+item.label+'</span>'
-			+'<span class="filter-check-status"></span><span class="column-fix-icon" title="Column fixed"></span></li>';
+	,replaceOpTemplateHtml : function (gridCtx, item){
+		var opType = item.$$opType; 
+		return replaceMesasgeFormat(gridCtx.config.settingConfig.filterTemplate, {
+			checkboxid : 'pubGridFilterCheck_'+ (++this.filterCheckboxIdx)
+			,opType : opType
+			,opTypeOption : gridCtx.config.settingConfig.filterOperatorTemplate[opType]
+        });
 	}
 	,initFilterItemTemplateHtml: function (gridCtx){
 
 		var operators = gridCtx.config.settingConfig.operators;
-
+	
 		for(var key in operators){
-			var  condHtm =[];
-			condHtm.push('<li>');
-			condHtm.push('<span class="filter-op-logical"><input type="checkbox" name="filter-op-logical" id="#checkboxid#"><label for="#checkboxid#"></label></span>');
-			condHtm.push('<select name="filter-op" class="filter-op">');
+			var optHtm = [];
 			operators[key].forEach(function(item, idx){
-				condHtm.push('<option value="'+idx+'">'+item.nm+'</option>');	
+				optHtm.push('<option value="'+idx+'">'+item.nm+'</option>');	
 			});
-			
-			condHtm.push('</select>');
-			condHtm.push('<input type="text" name="filter-text" class="filter-text" autocomplete="off" data-type="'+key+'">');
-			condHtm.push('<button type="button" class="filter-row-remove">-</button>');
-			condHtm.push('</li>');	
 
-			gridCtx.config.settingConfig.filterTemplate[key] = condHtm.join('');
+			gridCtx.config.settingConfig.filterOperatorTemplate[key] = optHtm.join('');
 		}
+
+		var templateHtm = [];
+		templateHtm.push('<li>');
+		templateHtm.push('<span class="filter-op-logical"><input type="checkbox" name="filter-op-logical" id="{{checkboxid}}" checked><label for="{{checkboxid}}"></label></span>');
+
+		templateHtm.push('<select name="filter-key" class="filter-key">');
+		gridCtx.config.dataInfo.orginTColItem.forEach(function (item, idx){
+			templateHtm.push('<option idx="'+idx+'"value="'+item.key+'">'+item.label+'</option>');
+		})
+		templateHtm.push('</select>');
+		templateHtm.push('<select name="filter-op" class="filter-op" data-optype="{{opType}}">');
+		templateHtm.push('{{opTypeOption}}');
+		templateHtm.push('</select>');
+
+		templateHtm.push('<input type="text" name="filter-value" class="filter-value" autocomplete="off" data-optype="{{opType}}">');
+		templateHtm.push('<button type="button" class="filter-row-remove">-</button>');
+		templateHtm.push('</li>');
+
+		gridCtx.config.settingConfig.filterTemplate = templateHtm.join('');
 	}
 	,templateHtml : function (gridCtx, settingOpt){
 		var strHtm = [];
@@ -6793,7 +6508,7 @@ var _$setting = {
 			strHtm.push('</div>');
 		}else{
 
-			gridCtx.config.settingConfig.operators = objectMerge(gridOperators, gridCtx.options.operators);
+			
 			this.initFilterItemTemplateHtml(gridCtx);
 
 			strHtm.push('	<div class="pubGrid-setting-header">All Search : <input class="input-sch" type="text" name="dataSearch" />');
@@ -6802,31 +6517,25 @@ var _$setting = {
 			strHtm.push('	<div class="pubGrid-setting-body">');
 			strHtm.push('		<div class="tcol all-item-panel">');
 			strHtm.push('			<div class="label">All Column</div>');
-			strHtm.push('			<span class="add-col-item" data-chk-idx="all"></span>');
+			strHtm.push('			<span class="view-col-check on" data-chk-idx="all"></span>');
 			strHtm.push('			<input class="input-sch" type="text" name="allTcolSearch" />');
 			strHtm.push('			<div class="item-list">');
 			strHtm.push('				<ul class="tcol-all-list"> ');
 
 			var allColItems = gridCtx.config.dataInfo.orginTColItem;
 			allColItems.forEach(function (item, idx){
-				strHtm.push('<li><span class="add-col-item" data-chk-idx="'+idx+'" data-key="'+item.key+'">'+item.label+'</span></li>');
+				strHtm.push('<li data-key="'+item.key+'">');
+				strHtm.push(' <span class="view-col-check on" data-key="'+item.key+'"></span>');
+				strHtm.push(' <span class="view-col-label">'+item.label+'</span>');
+				strHtm.push(' <input type="number" class="view-col-width" value="'+item.width+'">');
+				strHtm.push(' <span class="column-fix-icon" title="Column fixed"></span>');
+				strHtm.push('</li>');
 			})
 			
 			strHtm.push('				</ul>');
 			strHtm.push('			</div>');
 			strHtm.push('		</div>');
-			strHtm.push('		<div class="tcol view-item-panel">');
-			strHtm.push('			<div class="label">Select Column</div>');
-			strHtm.push('			<input class="input-sch" type="text" name="viewTcolSearch"> ');
-			strHtm.push('			<span class="arrow-btn"><a href="javascript:;" data-arrow="up"></a><a href="javascript:;" data-arrow="down"></a></span>');
-			strHtm.push('			<div class="item-list">');
-			strHtm.push('				<ul class="tcol-view-list"> ');	
-			strHtm.push('				</ul>');
-			strHtm.push('			</div>');
-			strHtm.push('		</div>');
 			strHtm.push('		<div class="tcol setting-panel">');
-			strHtm.push('			<div>name : <input type="text" class="select-item-name" readonly disabled> width : <input type="number" max="99999" min="0" maxlength="5" name="setting-width-field" class="setting-width-field"/>px</div>');
-			strHtm.push('			<div>filter :</div>');
 			strHtm.push('			<div  class="filter-area">');
 			strHtm.push('			  <ul class="filter-item-list"></ul>');
 			strHtm.push('			  <button type="button" class="add-op-btn">+</button>');

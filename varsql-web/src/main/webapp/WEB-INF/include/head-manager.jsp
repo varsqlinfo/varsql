@@ -26,6 +26,7 @@
 <script src="${pageContextPath}/webstatic/js/bootstrapValidator.js" type="text/javascript"></script>
 
 <script src="${pageContextPath}/webstatic/js/jquery-ui.min.js"></script>
+<script src="${pageContextPath}/webstatic/js/plugins/sortable/Sortable.min.js"></script>
 <script src="${pageContextPath}/webstatic/js/jquery.serializeJSON.js"></script>
 <script src="${pageContextPath}/webstatic/js/plugins/toast/jquery.toast.min.js"></script>
 <script src="${pageContextPath}/webstatic/js/pub.multiselect2.js?version=${pubjs_ver}"></script>

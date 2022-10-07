@@ -5084,8 +5084,13 @@ _ui.sqlDataArea =  {
 				enabled : true
 				,mode :'full'
 				,btnClose : true
-				,width:800
+				,width:700
 				,height:230
+				,util : {
+					isTypeNumber : function (hederInfo){ 
+						return hederInfo.number;
+					}
+				}
 			}
 			,autoResize : false
 			,asideOptions :{
