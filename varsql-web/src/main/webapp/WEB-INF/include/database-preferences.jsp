@@ -13,6 +13,7 @@
 <link href="${pageContextPath}/webstatic/css/jquery.toast.min.css" rel="stylesheet" type="text/css">
 
 <script src="${pageContextPath}/webstatic/js/plugins/polyfill/polyfill.min.js"></script>
+<script src="${pageContextPath}/webstatic/js/plugins/filesaver/FileSaver.min.js"></script>
 
 <script src="${pageContextPath}/webstatic/i18n/<varsql:resourceLocaleName name="varsql.lang"/>.js?version=${pubjs_ver}"></script>
 <script src="${pageContextPath}/webstatic/js/jquery-3.3.1.min.js"></script>

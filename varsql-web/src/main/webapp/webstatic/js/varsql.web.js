@@ -559,7 +559,7 @@ _$base.req ={
 	}
 	,validationCheck : function (resData){
 		if(resData.messageCode=='valid'){
-			var items = resData.items;
+			var items = resData.list;
 
 			if(isArray(items)){
 				var objLen = items.length;
@@ -676,41 +676,91 @@ _$base.req ={
 		formObj.ajaxSubmit(opts);
 	}
 	,download :function (opts){
-		var tmpMethod = opts.method?opts.method:'post'
-			,tmpParam = opts.params?opts.params:{}
+		
+		var tmpParam = opts.params?opts.params:{}
 			,urlObj = opts.url;
+			
+		var loadSelector = (opts.loadSelector ? opts.loadSelector :'body');
+		
+		tmpParam[ $$csrf_param] = $$csrf_token
+		
+		try{
+			$.ajax({
+			    type: "POST",
+			    url: (typeof urlObj) ==='string' ? _$base.url(urlObj) :_$base.url(urlObj.type, urlObj.url),
+			    data: tmpParam,
+				xhrFields: {
+			        responseType: "blob"
+			    }
+			    ,beforeSend : function (xhr){
+					xhr.setRequestHeader($$csrf_header, $$csrf_token);
+		
+					if($(loadSelector).length > 0){
+						
+						$(loadSelector).centerLoading({
+							contentClear:false
+						});
+					}
+				}
+			    ,success: function(response, status, xhr) {
+			        // check for a filename
+			        var filename = "";
+			        var disposition = xhr.getResponseHeader('Content-Disposition');
+			        if (disposition && disposition.indexOf('attachment') !== -1) {
+			            var filenameRegex = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/;
+			            var matches = filenameRegex.exec(disposition);
+			            if (matches != null && matches[1]) filename = matches[1].replace(/['"]/g, '');
+			        }
+			
+			        var type = xhr.getResponseHeader('Content-Type');
+			        var blob = new Blob([response], { type: type });
+			        
+			        saveAs(blob, filename)
+			    }
+			}).done(function (xhr){
+				if(loadSelector){
+					$(loadSelector).centerLoadingClose();
+				}
+			}).fail(function (xhr){
+				alert(xhr);
+				if(loadSelector) {
+					$(loadSelector).centerLoadingClose();
+				}
+			})
+		}catch(e){
+			var tmpParam = opts.params?opts.params:{}
+                ,urlObj = opts.url;
 
-		if($('#varsql_hidden_down_area').length < 1){
-			var strHtm = '<div id="varsql_hidden_down_area"style="display:none;">'
-				+'<iframe name="varsql_hidden_down_iframe"  style="width:0px;height:0px;"></iframe><div id="varsql_hidden_down_form_area"></div><div>';
-			$('body').append(strHtm);
+            if($('#varsql_hidden_down_area').length < 1){
+                var strHtm = '<div id="varsql_hidden_down_area"style="display:none;">'
+                    +'<iframe name="varsql_hidden_down_iframe"  style="width:0px;height:0px;"></iframe><div id="varsql_hidden_down_form_area"></div><div>';
+                $('body').append(strHtm);
+            }
+
+            opts.url = (typeof urlObj) ==='string' ? _$base.url(urlObj) :_$base.url(urlObj.type, urlObj.url);
+
+            var contHtm = [];
+            contHtm.push('<form action="'+opts.url+'" method="post" name="varsql_hidden_down_form" target="varsql_hidden_down_iframe">');
+
+            var tmpVal;
+
+            contHtm.push(_$base.util.renderHtml('<input type="hidden" name="{{key}}" value="{{val}}" />', {
+                'key' : $$csrf_param ,val :$$csrf_token
+            }));
+
+            for(var key in tmpParam){
+                tmpVal = tmpParam[key];
+
+                contHtm.push(_$base.util.renderHtml('<input type="hidden" name="{{key}}" value="{{val}}" />', {
+                    'key' : key ,val : (typeof tmpVal==='string' ?tmpVal:JSON.stringify(tmpVal))
+                }));
+            }
+            contHtm.push('</form>');
+
+            $('#varsql_hidden_down_form_area').empty().html(contHtm.join(''));
+
+            document.varsql_hidden_down_form.submit();
 		}
-
-		opts.url = (typeof urlObj) ==='string' ? _$base.url(urlObj) :_$base.url(urlObj.type, urlObj.url);
-
-		var contHtm = [];
-		contHtm.push('<form action="'+opts.url+'" method="post" name="varsql_hidden_down_form" target="varsql_hidden_down_iframe">');
-
-		var tmpVal;
-
-		var token = {};
-		contHtm.push(_$base.util.renderHtml('<input type="hidden" name="{{key}}" value="{{val}}" />', {
-			'key' : $$csrf_param ,val :$$csrf_token
-		}));
-
-		for(var key in tmpParam){
-			tmpVal = tmpParam[key];
-
-			contHtm.push(_$base.util.renderHtml('<input type="hidden" name="{{key}}" value="{{val}}" />', {
-				'key' : key ,val : (typeof tmpVal==='string' ?tmpVal:JSON.stringify(tmpVal))
-			}));
-		}
-		contHtm.push('</form>');
-
-		$('#varsql_hidden_down_form_area').empty().html(contHtm.join(''));
-
-		document.varsql_hidden_down_form.submit();
-
 	}
 };
 

@@ -233,7 +233,7 @@ VarsqlAPP.vueServiceBean( {
 				url : {type:VARSQL.uri.manager, url:'/ddlBackup/list'}
 				,data : param
 				,success: function(resData) {
-					_this.gridData = resData.items;
+					_this.gridData = resData.list;
 					_this.pageInfo = resData.page;
 				}
 			})
@@ -428,7 +428,7 @@ VarsqlAPP.vueServiceBean( {
 				,loadSelector : '#backupList'
 				,data : param
 				,success:function (resData){
-		    		_self.selectObj.setSourceItem(resData.items);
+		    		_self.selectObj.setSourceItem(resData.list);
 				}
 			});
 		}
@@ -465,7 +465,7 @@ VarsqlAPP.vueServiceBean( {
 			if($.pubGrid('#historyList')){
 				$.pubGrid('#historyList').resizeDraw();
 				$.pubGrid('#historyList').setData({
-					items : resData.items
+					items : resData.list
 					,paging : resData.page
 				});
 				return ; 
@@ -489,7 +489,7 @@ VarsqlAPP.vueServiceBean( {
 				,rowOptions:{	// 로우 옵션.
 					height: 30	// cell 높이
 				}
-				,tbodyItem : resData.items
+				,tbodyItem : resData.list
 				,height : 520
 				,navigation: {
 					enablePaging : true

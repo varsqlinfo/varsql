@@ -174,14 +174,14 @@ public final class VarsqlUtils {
 
 	public static ResponseResult getResponseResult(Page<?> result, SearchParameter searchParameter) {
 		ResponseResult responseResult = new ResponseResult();
-		responseResult.setItemList(result.getContent());
+		responseResult.setList(result.getContent());
 		responseResult.setPage(PagingUtil.getPageObject(result.getTotalElements(), searchParameter));
 		return responseResult;
 	}
 
 	public static ResponseResult getResponseResult(List <?> result, long totalCount , SearchParameter searchParameter) {
 		ResponseResult responseResult = new ResponseResult();
-		responseResult.setItemList(result);
+		responseResult.setList(result);
 		responseResult.setPage(PagingUtil.getPageObject(totalCount, searchParameter));
 		return responseResult;
 	}
@@ -203,7 +203,7 @@ public final class VarsqlUtils {
 
 	public static ResponseResult getResponseResultItemList(List<?> list) {
 		ResponseResult responseResult = new ResponseResult();
-		responseResult.setItemList(list);
+		responseResult.setList(list);
 		return responseResult;
 	}
 
@@ -268,14 +268,14 @@ public final class VarsqlUtils {
 	public static ResponseResult getResponseResult(Page<?> result, SearchParameter searchParameter, GenericMapper instance) {
 
 		ResponseResult responseResult = new ResponseResult();
-		responseResult.setItemList(result.stream().map(item -> instance.toDto(item)).collect(Collectors.toList()));
+		responseResult.setList(result.stream().map(item -> instance.toDto(item)).collect(Collectors.toList()));
 		responseResult.setPage(PagingUtil.getPageObject(result.getTotalElements(), searchParameter));
 		return responseResult;
 	}
 
 	public static ResponseResult getResponseResult(List<?> result, GenericMapper instance) {
 		ResponseResult responseResult = new ResponseResult();
-		responseResult.setItemList(result.stream().map(item -> instance.toDto(item)).collect(Collectors.toList()));
+		responseResult.setList(result.stream().map(item -> instance.toDto(item)).collect(Collectors.toList()));
 		return responseResult;
 	}
 }
