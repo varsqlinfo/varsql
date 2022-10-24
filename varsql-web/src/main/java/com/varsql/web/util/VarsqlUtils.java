@@ -64,10 +64,9 @@ public final class VarsqlUtils {
 		res.setContentType("application/octet-stream");
 
 		if (req != null) {
-			res.setHeader("Content-Disposition", String.format("attachment; filename=\"%s\";", FileServiceUtils.getDownloadFileName(req, fileName)));
-		} else {
-			res.setHeader("Content-Disposition", String.format("attachment; filename=\"%s\";", fileName));
+			fileName = FileServiceUtils.getDownloadFileName(req, fileName);
 		}
+		res.setHeader("Content-Disposition", String.format("attachment; filename=\"%s\";", fileName));
 		res.setCharacterEncoding(VarsqlConstants.CHAR_SET);
 		res.setHeader("Content-Transfer-Encoding", "binary;");
 		res.setHeader("Pragma", "no-cache;");

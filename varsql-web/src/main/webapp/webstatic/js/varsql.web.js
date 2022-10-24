@@ -706,12 +706,9 @@ _$base.req ={
 			        // check for a filename
 			        var filename = "";
 			        var disposition = xhr.getResponseHeader('Content-Disposition');
-			        if (disposition && disposition.indexOf('attachment') !== -1) {
-			            var filenameRegex = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/;
-			            var matches = filenameRegex.exec(disposition);
-			            if (matches != null && matches[1]) filename = matches[1].replace(/['"]/g, '');
-			        }
-			
+			        
+					var filenameIdx = disposition.indexOf('filename');
+					filename =  filenameIdx < 0 ? 'filename-empty' : disposition.substring(filenameIdx).replace(/filename[- ]?=[- ]?"/,'').replace(/[-"]?[- ]?;[- ]?$/,'')
 			        var type = xhr.getResponseHeader('Content-Type');
 			        var blob = new Blob([response], { type: type });
 			        
