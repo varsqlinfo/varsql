@@ -33,8 +33,8 @@
 							id="dataTables-example" style="table-layout:fixed;">
 							<colgroup>
 								<col style="width:100px">
-								<col style="width:*;">
-								<col style="width:120px;">
+								<col style="min-width:50px;width:*;">
+								<col style="width:100px;">
 								<col style="width:145px;">
 								<col style="width:75px;">
 							</colgroup>
@@ -52,7 +52,7 @@
 								<tr v-for="(item,index) in gridData" class="gradeA cursor-pointer" :class="(index%2==0?'add':'even')">
 									<td :title="item.vname"><div class="text-ellipsis ellipsis0">{{item.vname}}</div></td>
 									<td :title="item.jobName">
-										<div class="text-ellipsis ellipsis0"><a @click="itemView(item)">{{item.jobName}}</a></div><br/>
+										<div class="text-ellipsis ellipsis0"><a href="javascript:;" @click="itemView(item)">{{item.jobName}}</a></div><br/>
 										<div class="text-ellipsis ellipsis0">{{item.jobDescription}}</div>
 									</td>
 									<td :title="item.cronExpression"><div class="text-ellipsis ellipsis0">{{item.cronExpression}}</div></td>
