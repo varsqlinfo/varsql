@@ -105,6 +105,7 @@ public abstract class AbstractTableReport implements TableReport{
 			columnList.add(ExcelReportVO.builder().key(tableInfo.getKey()).name(title).width(width)
 					.cellStyle(ExcelCellStyle.builder().align(tableInfo.getAlign()).build())
 					.headerCellStyle(ExcelCellStyle.builder().align(ExcelConstants.ALIGN.CENTER).bgColor(ExcelConstants.DEFAULT_LABEL_BG_COLOR).bold(true).build())
+					.cellValueHandler(tableInfo.getCellValueHandler())
 					.build());
 		}
 		

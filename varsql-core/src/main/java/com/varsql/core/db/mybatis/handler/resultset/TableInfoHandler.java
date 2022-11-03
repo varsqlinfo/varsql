@@ -113,7 +113,7 @@ public class TableInfoHandler implements ResultHandler<DataMap> {
 		column.setDataType(dataType);
 		Object lenInfoObj = rowData.get(MetaColumnConstants.COLUMN_SIZE);
 
-		if(lenInfoObj != null) {
+		if(lenInfoObj != null && dataTypeInfo.getJDBCDataTypeMetaInfo().isSize()) {
 			if(lenInfoObj instanceof Integer) {
 				column.setLength(Integer.parseInt(lenInfoObj+""));
 			}else{
@@ -121,7 +121,6 @@ public class TableInfoHandler implements ResultHandler<DataMap> {
 			}
 		}
 		
-		column.setLength(dataTypeInfo.getMetaDataHandler().getColumnLength(columnSize));
 		column.setDefaultVal(rowData.getString(MetaColumnConstants.COLUMN_DEF));
 		column.setNullable(rowData.getString(MetaColumnConstants.IS_NULLABLE));
 		column.setTypeName(dataTypeInfo.getTypeName());
