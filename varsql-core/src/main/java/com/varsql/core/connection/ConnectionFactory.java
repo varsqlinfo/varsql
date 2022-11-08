@@ -3,10 +3,12 @@ package com.varsql.core.connection;
 import java.lang.reflect.InvocationTargetException;
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.util.Map.Entry;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 import org.apache.commons.beanutils.BeanUtils;
+import org.checkerframework.checker.units.qual.K;
 import org.reflections.Reflections;
 import org.reflections.scanners.SubTypesScanner;
 import org.reflections.scanners.TypeAnnotationsScanner;
@@ -173,6 +175,18 @@ public final class ConnectionFactory implements ConnectionContext{
 		}
 		closeMataDataSource(connid);
 		connectionShutdownInfo.put(connid, true);
+	}
+	
+	public synchronized void allPoolShutdown() throws SQLException, ConnectionFactoryException  {
+		for(Entry<String, ConnectionInfo> connEntry: connectionConfig.entrySet()) {
+			String connid = connEntry.getKey();
+			
+			if(connectionConfig.containsKey(connid)){
+				ConnectionFactory.getInstance().getPoolBean().poolShutdown( connectionConfig.get(connid));
+			}
+			closeMataDataSource(connid);
+			connectionShutdownInfo.put(connid, true);
+		}
 	}
 
 	public synchronized void closeMataDataSource(String connid) throws SQLException, ConnectionFactoryException  {

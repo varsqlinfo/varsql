@@ -1,9 +1,14 @@
 package com.varsql.web.configuration;
 
+import java.sql.SQLException;
+
 import javax.servlet.ServletContextEvent;
 import javax.servlet.ServletContextListener;
 
+import com.varsql.core.common.util.JdbcDriverLoader;
 import com.varsql.core.configuration.Configuration;
+import com.varsql.core.connection.ConnectionFactory;
+import com.varsql.core.exception.ConnectionFactoryException;
 
 /**
  * -----------------------------------------------------------------------------
@@ -26,5 +31,13 @@ public class ContextLoaderListener  implements ServletContextListener{
 
 	public void contextDestroyed(ServletContextEvent event){
 		System.out.println("contextDestroyed-------------------------");
+		
+		JdbcDriverLoader.getInstance().allDeregisterDriver();
+		
+		try {
+			ConnectionFactory.getInstance().allPoolShutdown();
+		} catch (Exception e) {
+			System.out.println("pool shutdown error : "+ e.getMessage());
+		}
 	}
 }
