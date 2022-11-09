@@ -146,7 +146,7 @@ public class MariadbDBMeta extends AbstractDBMeta{
 			tableInfoMysqlHandler = new TableInfoMysqlHandler(dbInstanceFactory.getDataTypeImpl(), sqlSession.selectList("tableList" ,dataParamInfo));
 
 			if(tableInfoMysqlHandler.getTableNameList() !=null  && tableInfoMysqlHandler.getTableNameList().size() > 0){
-				dataParamInfo.addCustom("objectNameList", tableInfoMysqlHandler.getTableNameList());
+				dataParamInfo.addCustom(OBJECT_NAME_LIST_KEY, tableInfoMysqlHandler.getTableNameList());
 			}
 		}
 

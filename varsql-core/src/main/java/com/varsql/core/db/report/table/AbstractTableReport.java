@@ -37,7 +37,7 @@ public abstract class AbstractTableReport implements TableReport{
 	public ExcelReport columnsInfo(DatabaseParamInfo dataParamInfo, List<Map> columnInfoList, boolean addTableDefinitionFlag, boolean multiSheetFlag, String... tableNmArr) throws Exception {
 		ExcelReport report;
 		
-		List<TableInfo> tableList= MetaControlFactory.getDbInstanceFactory(dataParamInfo.getDbType()).getDBObjectMeta(ObjectType.TABLE.getObjectTypeId(),dataParamInfo,tableNmArr );
+		List<TableInfo> tableList= MetaControlFactory.getDbInstanceFactory(dataParamInfo.getDbType()).getDBObjectMeta(ObjectType.TABLE.getObjectTypeId(),dataParamInfo, tableNmArr);
 		
 		List<String> tableNames= Arrays.asList(tableNmArr);
 		

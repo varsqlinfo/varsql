@@ -131,7 +131,7 @@ public class MysqlDBMeta extends AbstractDBMeta{
 				indexNameList.add(sb.toString());
 			}
 
-			dataParamInfo.addCustom("objectNameList", indexNameList);
+			dataParamInfo.addCustom(OBJECT_NAME_LIST_KEY, indexNameList);
 		}
 
 		SQLManager.getInstance().sqlSessionTemplate(dataParamInfo.getVconnid()).select("indexMetadata" ,dataParamInfo , handler);
@@ -176,7 +176,7 @@ public class MysqlDBMeta extends AbstractDBMeta{
 				tableInfoList.add(sb.toString());
 			}
 
-			dataParamInfo.addCustom("objectNameList", tableInfoList);
+			dataParamInfo.addCustom(OBJECT_NAME_LIST_KEY, tableInfoList);
 		}
 
 		SqlSession sqlSession = SQLManager.getInstance().sqlSessionTemplate(dataParamInfo.getVconnid());
@@ -191,7 +191,7 @@ public class MysqlDBMeta extends AbstractDBMeta{
 			tableInfoMysqlHandler = new TableInfoMysqlHandler(dbInstanceFactory.getDataTypeImpl(), sqlSession.selectList("tableList" ,dataParamInfo));
 
 			if(tableInfoMysqlHandler.getTableNameList() !=null  && tableInfoMysqlHandler.getTableNameList().size() > 0){
-				dataParamInfo.addCustom("objectNameList", tableInfoMysqlHandler.getTableNameList());
+				dataParamInfo.addCustom(OBJECT_NAME_LIST_KEY, tableInfoMysqlHandler.getTableNameList());
 			}
 		}
 
