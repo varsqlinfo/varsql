@@ -163,14 +163,29 @@ VarsqlAPP.vueServiceBean({
 			var _self = this;
 
 			var info = $("#firstConfigForm").serializeJSON();
-
+			
+			var tableList =[];
+			_self.selectTableObj.getTargetItem().forEach(item=>{
+				tableList.push({name : item.name});
+			}) 
+			
+			var columnList =[];
+			_self.selectColumnObj.getTargetItem().forEach(item=>{
+				var newItem = VARSQL.util.objectMerge({}, item);
+				
+				delete newItem['_CU'];
+				delete newItem['_pageNum'];
+				
+				columnList.push(newItem);
+			}) 
+			
 			var prefVal = {
 				exportName : _self.userSetting.exportName
 				,schema : _self.selectSchema
 				,sheetFlag : _self.userSetting.sheetFlag
 				,addTableDefinitionFlag : _self.userSetting.addTableDefinitionFlag
-				,tables : _self.selectTableObj.getTargetItem()
-				,columns: _self.selectColumnObj.getTargetItem()
+				,tables : tableList
+				,columns: columnList
 			};
 
 			var param = {

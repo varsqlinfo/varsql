@@ -40,9 +40,9 @@ public final class ConnectionFactory implements ConnectionContext{
 
 	private PoolType connectionPoolType = PoolType.DBCP2;
 
-	private ConcurrentHashMap<String, ConnectionInfo> connectionConfig = new ConcurrentHashMap<String, ConnectionInfo>();
+	private final static ConcurrentHashMap<String, ConnectionInfo> connectionConfig = new ConcurrentHashMap<String, ConnectionInfo>();
 
-	private ConcurrentHashMap<String, Boolean> connectionShutdownInfo = new ConcurrentHashMap<String, Boolean>();
+	private final static ConcurrentHashMap<String, Boolean> connectionShutdownInfo = new ConcurrentHashMap<String, Boolean>();
 
 	private ConnectionInfoDao connectionInfoDao;
 
@@ -177,7 +177,14 @@ public final class ConnectionFactory implements ConnectionContext{
 		connectionShutdownInfo.put(connid, true);
 	}
 	
-	public synchronized void allPoolShutdown() throws SQLException, ConnectionFactoryException  {
+	public static void poolShutdown() throws SQLException, ConnectionFactoryException  {
+		if(connectionConfig.size() > 0) {
+			getInstance().allPoolShutdown();
+		}
+		
+	}
+	
+	private synchronized void allPoolShutdown() throws SQLException, ConnectionFactoryException  {
 		for(Entry<String, ConnectionInfo> connEntry: connectionConfig.entrySet()) {
 			String connid = connEntry.getKey();
 			

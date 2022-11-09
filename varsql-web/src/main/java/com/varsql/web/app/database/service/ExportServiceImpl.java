@@ -212,17 +212,20 @@ public class ExportServiceImpl{
 	public void tableSpecExport(PreferencesRequestDTO preferencesInfo, HttpServletRequest req, HttpServletResponse res) throws Exception {
 		
 		DatabaseParamInfo dpi = new DatabaseParamInfo(SecurityUtil.userDBInfo(preferencesInfo.getConuid()));
-
-		preferencesInfo.setPrefKey(PreferencesConstants.PREFKEY.TABLE_EXPORT.key());
-
+		
 		String jsonString = preferencesInfo.getPrefVal();
-
-		logger.debug("tableSpecExport :{}", VartechUtils.reflectionToString(preferencesInfo));
-		logger.debug("settingInfo :{}", jsonString );
-		logger.debug("MetaControlFactory.getDbInstanceFactory(preferencesInfo.getDbType()).getTableReportImpl() :{}", MetaControlFactory.getDbInstanceFactory(dpi.getDbType()).getTableReportImpl() );
-
-		preferencesServiceImpl.savePreferencesInfo(preferencesInfo); // 설정 정보 저장.
-
+		
+		try {
+			preferencesInfo.setPrefKey(PreferencesConstants.PREFKEY.TABLE_EXPORT.key());
+			logger.debug("tableSpecExport :{}", VartechUtils.reflectionToString(preferencesInfo));
+			logger.debug("settingInfo :{}", jsonString);
+			logger.debug("MetaControlFactory.getDbInstanceFactory(preferencesInfo.getDbType()).getTableReportImpl() :{}", MetaControlFactory.getDbInstanceFactory(dpi.getDbType()).getTableReportImpl() );
+	
+			preferencesServiceImpl.savePreferencesInfo(preferencesInfo); // 설정 정보 저장.
+		}catch(Exception e) {
+			logger.error("tableSpecExport : {}", e.getMessage(), e);
+		}
+		
 		DataMap settingInfo = VartechUtils.jsonStringToObject(jsonString, DataMap.class);
 
 		List<Map> tables = (List<Map>)settingInfo.get("tables");
