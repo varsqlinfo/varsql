@@ -187,10 +187,7 @@ public final class ConnectionFactory implements ConnectionContext{
 	private synchronized void allPoolShutdown() throws SQLException, ConnectionFactoryException  {
 		for(Entry<String, ConnectionInfo> connEntry: connectionConfig.entrySet()) {
 			String connid = connEntry.getKey();
-			
-			if(connectionConfig.containsKey(connid)){
-				ConnectionFactory.getInstance().getPoolBean().poolShutdown( connectionConfig.get(connid));
-			}
+			getInstance().getPoolBean().poolShutdown( connectionConfig.get(connid));
 			closeMataDataSource(connid);
 			connectionShutdownInfo.put(connid, true);
 		}
