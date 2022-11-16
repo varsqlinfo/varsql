@@ -106,14 +106,14 @@
 							</div>
 						</div>
 
-						<div class="form-group" v-show="selectJdbcProvider.directYn != 'Y'">
+						<div class="form-group">
 							<label class="col-sm-4 control-label"></label>
 							<div class="col-sm-8">
 								<input type="checkbox" v-model="detailItem.urlDirectYn" true-value="Y" false-value="N" /><spring:message code="admin.form.db.urldirectmsg" />
 							</div>
 						</div>
 
-						<div v-if="detailItem.urlDirectYn != 'Y' && selectJdbcProvider.directYn != 'Y'">
+						<div v-if="detailItem.urlDirectYn != 'Y'">
 							<div class="form-group" :class="errors.has('SERVERIP') ? 'has-error' :''">
 								<label class="col-sm-4 control-label"><spring:message code="admin.form.db.serverip" /></label>
 								<div class="col-sm-8">
@@ -335,19 +335,15 @@ VarsqlAPP.vueServiceBean( {
 			this.setProviderInfo(evt.target.value)
 		}
 		,setProviderInfo : function (selectVal){
+			this.selectJdbcProvider = {};
+			
 			for(var i =0 ;i < this.jdbcProviderList.length; i++){
 				var item = this.jdbcProviderList[i];
 
 				if(item.driverProviderId == selectVal){
 					this.selectJdbcProvider = item;
-					return ;
+					break; 
 				}
-			}
-
-			this.selectJdbcProvider = {};
-
-			if(this.selectJdbcProvider.directYn == 'Y'){
-				this.detailItem.urlDirectYn ='Y';
 			}
 		}
 		// 상세보기

@@ -104,14 +104,16 @@ public final class JdbcDriverLoader {
 		return getInstance().getJdbcDriver(jdbcDriverInfo);
 	}
 	
-	public void allDeregisterDriver() {
+	public static void allDeregister() {
+		getInstance().allDeregisterDriver();
+	}
+	
+	private  void allDeregisterDriver() {
 		for (Entry<String, Driver> entry : DRIVER_CACHE.entrySet()) {
 			try {
-				logger.info("DeregisterDriver driver id: " + entry.getKey());
-				DriverManager.deregisterDriver(entry.getValue());
-
+				deregisterDriver(entry.getKey());
 			} catch (Exception ex) {
-				logger.error("Not deregistering JDBC driver id : " + entry.getKey()+" error message : "+ ex.getMessage());
+				logger.error("Not deregistering JDBC driver id : {} error message : {}", entry.getKey(), ex.getMessage());
 			}
 		}
 	}
@@ -123,10 +125,10 @@ public final class JdbcDriverLoader {
 		
 		Driver driver = DRIVER_CACHE.get(driverId);
 		try {
-			System.out.println("DeregisterDriver driver id: " + driverId);
+			logger.info("DeregisterDriver driver id: {}", driverId);
 			DriverManager.deregisterDriver(driver);
 		} catch (Exception ex) {
-			System.out.println("Not deregistering JDBC driver id : " + driverId+" error message : "+ ex.getMessage());
+			logger.error("Not deregistering JDBC driver id : {} error message : {}", driverId, ex.getMessage());
 		}
 	}
 }

@@ -1,5 +1,6 @@
 package com.varsql.web.dto.db;
 
+import javax.persistence.Transient;
 import javax.validation.constraints.Max;
 import javax.validation.constraints.Min;
 import javax.validation.constraints.NotEmpty;
@@ -61,6 +62,7 @@ public class DBConnectionRequestDTO{
 	@Size(max=100)
 	private String vid;
 
+	@Transient
 	@Size(max=500)
 	private String vpw;
 

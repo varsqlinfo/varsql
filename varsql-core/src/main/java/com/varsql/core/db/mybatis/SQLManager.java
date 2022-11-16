@@ -219,14 +219,15 @@ public final class SQLManager {
 	}
 
 	public synchronized void close(String connid) {
-		logger.info("meta sql mapper datasource close : {} " , connid);
+		
 		if (sqlSessionFactoryMap.containsKey(connid)) {
+			logger.info("meta sql mapper datasource close connid: {} " , connid);
 			try {
 				((BasicDataSource)sqlSessionFactoryMap.get(connid).getConfiguration().getEnvironment().getDataSource()).close();
 				sqlSessionFactoryMap.remove(connid);
 				sqlSessionMap.remove(connid);
 			} catch (SQLException e) {
-				throw new ConnectionException("mybatis datasource close exception : "+e.getMessage() , e);
+				throw new ConnectionException("mybatis datasource close connid:"+connid+", exception : "+e.getMessage() , e);
 			}
 		}
 
