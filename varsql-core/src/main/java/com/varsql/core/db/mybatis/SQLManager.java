@@ -76,6 +76,10 @@ public final class SQLManager {
 	}
 
 	public SqlSession openSession(String connid) throws ConnectionFactoryException {
+		if(ConnectionFactory.getInstance().isShutdown(connid)) {
+			return null;
+		}
+		
 		if (!sqlSessionFactoryMap.containsKey(connid)) {
 			setSQLMapper(ConnectionFactory.getInstance().getConnectionInfo(connid), this);
 		}
@@ -232,12 +236,4 @@ public final class SQLManager {
 		}
 
 	}
-
-	public synchronized void reset(String connid) {
-		logger.info("meta sql mapper datasource reset : {}" , connid);
-		close(connid);
-		//setSQLMapper(ConnectionFactory.getInstance().getConnectionInfo(connid), this);
-
-	}
-
 }

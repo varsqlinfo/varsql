@@ -151,10 +151,9 @@ public final class ConnectionFactory implements ConnectionContext{
 	 * @throws Exception
 	 */
 	public synchronized void resetConnectionPool(String connid) throws SQLException, ConnectionFactoryException  {
-		if(connectionShutdownInfo.containsKey(connid)) connectionShutdownInfo.remove(connid);
-
+		poolShutdown(connid);
+		connectionShutdownInfo.remove(connid);
 		createConnectionInfo(connid);
-		resetMetaDataSource(connid);
 	}
 
 	/**
@@ -195,10 +194,6 @@ public final class ConnectionFactory implements ConnectionContext{
 
 	public synchronized void closeMataDataSource(String connid) throws SQLException, ConnectionFactoryException  {
 		SQLManager.getInstance().close(connid);
-	}
-
-	public synchronized void resetMetaDataSource(String connid) throws SQLException, ConnectionFactoryException  {
-		SQLManager.getInstance().reset(connid);
 	}
 
 	private static class FactoryHolder{
