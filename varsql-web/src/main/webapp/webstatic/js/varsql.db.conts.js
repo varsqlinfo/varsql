@@ -133,6 +133,7 @@ var DEFINE_INFO = {
 	,TIBERO :{
 		type : 'text/x-plsql'
 		,hint : setHints('VARCHAR2,NVARCHAR2,NCHAR2,NUMBER')
+		,formatType : 'plsql'
 		,setDataType :  function (pdto){
 			pdto['VARCHAR2'] = VARSQL.util.objectMerge({},pdto['12'],{name:'VARCHAR2'});
 			pdto['NVARCHAR2'] = VARSQL.util.objectMerge({},pdto['1111'],{name:'NVARCHAR2'});
@@ -143,7 +144,6 @@ var DEFINE_INFO = {
 
 			return pdto;
 		}
-		,formatType : 'plsql'
 	}
 	,H2 : {
 		type : 'text/x-mariadb'
@@ -152,6 +152,16 @@ var DEFINE_INFO = {
 	,POSTGRESQL :{
 		type :'text/x-mariadb'
 		,formatType : 'postgresql'
+		,setDataType :  function (pdto){
+			pdto['character varying'] = VARSQL.util.objectMerge({},pdto['12'],{name:'VARCHAR2'});
+			pdto['character'] = VARSQL.util.objectMerge({},pdto['1']);
+			
+			pdto['double precision'] = VARSQL.util.objectMerge({},pdto['2']);
+			pdto['bigserial'] = VARSQL.util.objectMerge({},pdto['4']);
+			pdto['timestamp without time zone'] = VARSQL.util.objectMerge({},pdto['93']);
+
+			return pdto;
+		}
 	}
 	,DB2  :{
 		type :'text/x-mariadb'
