@@ -153,12 +153,12 @@ var DEFINE_INFO = {
 		type :'text/x-mariadb'
 		,formatType : 'postgresql'
 		,setDataType :  function (pdto){
-			pdto['character varying'] = VARSQL.util.objectMerge({},pdto['12'],{name:'VARCHAR2'});
-			pdto['character'] = VARSQL.util.objectMerge({},pdto['1']);
+			pdto['CHARACTER VARYING'] = VARSQL.util.objectMerge({},pdto['12'],{name:'VARCHAR2'});
+			pdto['CHARACTER'] = VARSQL.util.objectMerge({},pdto['1']);
 			
-			pdto['double precision'] = VARSQL.util.objectMerge({},pdto['2']);
-			pdto['bigserial'] = VARSQL.util.objectMerge({},pdto['4']);
-			pdto['timestamp without time zone'] = VARSQL.util.objectMerge({},pdto['93']);
+			pdto['DOUBLE PRECISION'] = VARSQL.util.objectMerge({},pdto['2']);
+			pdto['BIGSERIAL'] = VARSQL.util.objectMerge({},pdto['4']);
+			pdto['TIMESTAMP WITHOUT TIME ZONE'] = VARSQL.util.objectMerge({},pdto['93']);
 
 			return pdto;
 		}
