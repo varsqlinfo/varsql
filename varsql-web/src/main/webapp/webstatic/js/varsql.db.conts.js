@@ -227,13 +227,13 @@ var DEFINE_INFO = {
 			]
 			,procedureColumn : [
 				{ label: VARSQL.messageFormat('grid.parameter.name'), key: 'name',width:80 },
-				{ label: VARSQL.messageFormat('grid.data.type') , key: 'dataType' },
+				{ label: VARSQL.messageFormat('grid.data.type') , key: 'typeName' },
 				{ label: VARSQL.messageFormat('grid.inout.name'), key: 'columnType',width:45},
 				{ label: VARSQL.messageFormat('grid.desc'), key: 'comment',width:45}
 			]
 			,functionColumn : [
 				{ label: VARSQL.messageFormat('grid.parameter.name'), key: 'name',width:80 }, // 파라미터
-				{ label: VARSQL.messageFormat('grid.data.type') , key: 'dataType' },		// datatype
+				{ label: VARSQL.messageFormat('grid.data.type') , key: 'typeName' },		// datatype
 				{ label: VARSQL.messageFormat('grid.inout.name'), key: 'columnType',width:45},	// in/out
 				{ label: VARSQL.messageFormat('grid.desc'), key: 'comment',width:45}	// 설명
 			]
@@ -269,7 +269,7 @@ VARSQLCont = {
 	,tableColKey : {
 		NAME :'name'
 		,TYPE_NAME :'typeName'
-		,DATA_TYPE :'dataType'
+		,TYPE_CODE :'typeCode'
 		,NULLABLE :'nullable'
 		,PRIMAY_KEY :'primayKey'
 		,CONSTRAINTS :'constraints'

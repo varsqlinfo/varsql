@@ -11,6 +11,7 @@ import com.varsql.web.dto.valid.ValidUrlDirectYn;
 import com.varsql.web.model.entity.db.DBConnectionEntity;
 import com.varsql.web.model.entity.db.DBTypeDriverProviderEntity;
 import com.varsql.web.util.ConvertUtils;
+import com.vartech.common.utils.StringUtils;
 
 import lombok.Getter;
 import lombok.Setter;
@@ -142,7 +143,7 @@ public class DBConnectionRequestDTO{
 				.vserverip(vserverip)
 				.vport(vport)
 				.vdatabasename(vdatabasename)
-				.vurl(vurl)
+				.vurl(StringUtils.trim(vurl) )
 				.dbTypeDriverProvider(DBTypeDriverProviderEntity.builder().driverProviderId(vdriver).build())
 				.vid(vid)
 				.vpw(vpw)

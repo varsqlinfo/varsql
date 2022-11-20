@@ -23,7 +23,7 @@
 			"NULLABLE": "NO",
 			"DATA_PRECISION": null,
 			"DECIMAL_DIGITS": null,
-			"DATA_TYPE": "int",
+			"TYPE_NAME": "int",
 			"COLUMN_SIZE": 4,
 			"COMMENT": null
 		},
@@ -36,7 +36,7 @@
 			"NULLABLE": "NO",
 			"DATA_PRECISION": null,
 			"DECIMAL_DIGITS": null,
-			"DATA_TYPE": "char",
+			"TYPE_NAME": "char",
 			"COLUMN_SIZE": 25,
 			"COMMENT": null
 		},
@@ -49,7 +49,7 @@
 			"NULLABLE": "YES",
 			"DATA_PRECISION": null,
 			"DECIMAL_DIGITS": null,
-			"DATA_TYPE": "varchar",
+			"TYPE_NAME": "varchar",
 			"COLUMN_SIZE": 25,
 			"COMMENT": null
 		},
@@ -62,7 +62,7 @@
 			"NULLABLE": "YES",
 			"DATA_PRECISION": 6,
 			"DECIMAL_DIGITS": 2,
-			"DATA_TYPE": "decimal",
+			"TYPE_NAME": "decimal",
 			"COLUMN_SIZE": 6,
 			"COMMENT": null
 		},
@@ -75,7 +75,7 @@
 			"NULLABLE": "YES",
 			"DATA_PRECISION": null,
 			"DECIMAL_DIGITS": null,
-			"DATA_TYPE": "datetime",
+			"TYPE_NAME": "datetime",
 			"COLUMN_SIZE": 8,
 			"COMMENT": null
 		}

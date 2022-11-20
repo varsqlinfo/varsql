@@ -1,7 +1,7 @@
 SELECT
 			object_name(so.id) as "TABLE_NAME",
 			sc.name as "COLUMN_NAME",
-			st.name as "DATA_TYPE" ,   
+			st.name as "TYPE_NAME" ,   
 			sc.length as "DATA_PRECISION" ,   
 			sc.length as "COLUMN_SIZE" ,   
 			sc.xscale as "DECIMAL_DIGITS" ,   

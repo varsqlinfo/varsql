@@ -27,7 +27,6 @@ public interface VarsqlReportConfig {
 	enum TABLE_COLUMN implements EnumMapperType{
 		NO("no", "NO", 2 ), 	// no 
 		NAME("name", "NAME", 15),	// 컬럼 명.
-		DATATYPE("dataType", "DATATYPE", 6), // 컬럼 타입
 		TYPENAME("typeName", "TYPE", 10),	// 컬럼 타입명
 		TYPEANDLENGTH("typeAndLength", "Type and length", 13),	// 컬럼 타입명
 		LENGTH("length", "Length", 6, ExcelConstants.ALIGN.RIGHT.align(),  new CellValueHandler() {

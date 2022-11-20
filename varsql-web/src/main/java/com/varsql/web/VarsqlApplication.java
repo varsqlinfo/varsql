@@ -14,7 +14,7 @@ import com.varsql.core.configuration.ConfigurationFilePath;
 import com.varsql.web.configuration.ShutdownHookConfiguration;
 
 
-@SpringBootApplication
+@SpringBootApplication 
 @ServletComponentScan
 public class VarsqlApplication extends SpringBootServletInitializer {
 	

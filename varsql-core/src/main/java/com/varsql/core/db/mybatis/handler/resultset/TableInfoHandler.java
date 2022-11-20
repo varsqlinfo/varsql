@@ -106,11 +106,12 @@ public class TableInfoHandler implements ResultHandler<DataMap> {
 		int dataPrecision= rowData.getInt(MetaColumnConstants.DATA_PRECISION, columnSize);
 		int degitsLen= rowData.getInt(MetaColumnConstants.DECIMAL_DIGITS);
 
-		String dataType = rowData.getString(MetaColumnConstants.DATA_TYPE);
+		String dataType = rowData.getString(MetaColumnConstants.TYPE_NAME);
 		DataType dataTypeInfo = dataTypeFactory.getDataType(dataType);
 
 		column.setName(cName);
-		column.setDataType(dataType);
+		column.setTypeCode(dataTypeInfo.getTypeCode());
+		column.setTypeName(dataType);
 		Object lenInfoObj = rowData.get(MetaColumnConstants.COLUMN_SIZE);
 
 		if(lenInfoObj != null && dataTypeInfo.getJDBCDataTypeMetaInfo().isSize()) {

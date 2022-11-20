@@ -32,8 +32,8 @@
 		select
 			col.TABLE_NAME as "TABLE_NAME",
 			col.COLUMN_NAME as "COLUMN_NAME",
-			-- col.DATA_TYPE as "DATA_TYPE" ,
-			col.TYPE_NAME as "DATA_TYPE",
+			-- col.DATA_TYPE as "TYPE_NAME" ,
+			col.TYPE_NAME as "TYPE_NAME",
 			col.CHARACTER_OCTET_LENGTH as "COLUMN_SIZE",
 			col.NUMERIC_PRECISION as "DATA_PRECISION",
 			col.NUMERIC_SCALE as "DECIMAL_DIGITS",
@@ -98,8 +98,8 @@
 		select
 			col.TABLE_NAME as "TABLE_NAME",
 			col.COLUMN_NAME as "COLUMN_NAME",
-			-- col.DATA_TYPE as "DATA_TYPE" ,
-			col.TYPE_NAME as "DATA_TYPE",
+			-- col.DATA_TYPE as "TYPE_NAME" ,
+			col.TYPE_NAME as "TYPE_NAME",
 			col.CHARACTER_OCTET_LENGTH as "COLUMN_SIZE",
 			col.NUMERIC_PRECISION as "DATA_PRECISION",
 			col.NUMERIC_SCALE as "DECIMAL_DIGITS",
@@ -145,7 +145,7 @@
 	<resultMap id="objectColInfoMap" type="objectColumnInfo">
 	    <id property="no" column="SEQUENCE" />
 	    <result property="name" column="ARGUMENT_NAME"/>
-	    <result property="dataType" column="DATA_TYPE"/>
+	    <result property="typeName" column="TYPE_NAME"/>
 	    <result property="columnType" column="IN_OUT"/>
 	</resultMap>
 	<!-- object info info map end  -->
@@ -166,7 +166,7 @@
 			ALIAS_NAME as "OBJECT_NAME"
 			,JAVA_CLASS as "OBJECT_TYPE"
 			,JAVA_METHOD as "ARGUMENT_NAME"
-			,DATA_TYPE as "DATA_TYPE"
+			,DATA_TYPE as "TYPE_NAME"
 			,'' as "COLUMN_SIZE"
 			,'' as "DATA_PRECISION"
 			,'' as "DECIMAL_DIGITS"
