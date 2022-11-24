@@ -129,6 +129,9 @@ public class DBConnectionRequestDTO{
 	@NotEmpty
 	@Size(max=1)
 	private String testWhileIdle;
+	
+	@Size(max=1)
+	private String enableConnectionPool;
 
 	private boolean passwordChange;
 
@@ -161,6 +164,7 @@ public class DBConnectionRequestDTO{
 				.maxSelectCount(maxSelectCount)
 				.useColumnLabel(useColumnLabel)
 				.testWhileIdle(testWhileIdle)
+				.enableConnectionPool(enableConnectionPool)
 				.build();
 	}
 }

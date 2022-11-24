@@ -183,6 +183,14 @@
 								<label><input type="radio" name="useyn" value="N" v-model="detailItem.useYn" >N</label>
 							</div>
 						</div>
+						
+						<div class="form-group">
+							<label class="col-sm-4 control-label"><spring:message code="admin.form.db.enableConnectionPool" /></label>
+							<div class="col-sm-8">
+								<label><input type="radio" name="enableConnectionPool" value="Y" v-model="detailItem.enableConnectionPool" checked>Y</label>
+								<label><input type="radio" name="enableConnectionPool" value="N" v-model="detailItem.enableConnectionPool">N</label>
+							</div>
+						</div>
 
 						<div class="form-group">
 							<label class="col-sm-4 control-label"><spring:message code="admin.form.db.lazyloadyn" /></label>
@@ -433,6 +441,7 @@ VarsqlAPP.vueServiceBean( {
 					,schemaViewYn: 'N'
 					,useColumnLabel: 'Y'
 					,testWhileIdle: 'N'
+					,enableConnectionPool:'Y'
 				}
 			}else{
 				this.detailFlag = true;
