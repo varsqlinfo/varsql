@@ -133,7 +133,7 @@ VarsqlAPP.vueServiceBean({
 	}
 	,methods:{
 		init : function (){
-			this.selectSchema = this.userSetting.schema;
+			this.selectSchema = this.userSetting.schema || '${currentSchemaName}';
 			this.setUserConfigInfo();
 		}
 		,selectStep : function (step){
@@ -261,11 +261,18 @@ VarsqlAPP.vueServiceBean({
 
 			_self.selectTableObj= $.pubMultiselect('#source', {
 				duplicateCheck : true
+				,header : {
+					enableSourceLabel : true 	// source header label 보일지 여부
+					,enableTargetLabel : false 	// target header label 보일지 여부
+				}
 				,valueKey : 'name'	
 				,labelKey : 'name'
 				,source : {
 					emptyMessage : '<spring:message code="msg.export.spec.schema.select" />'
 					,items : paramSourceItem
+					,search :{
+						enable : true
+					}
 				}
 				,target : {
 					items : []

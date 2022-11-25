@@ -471,20 +471,18 @@ VarsqlAPP.vueServiceBean( {
 								if(resData.resultCode != 200){
 									alert(resData.message);
 									return ;
+								}else{
+									VARSQLUI.toast.open(VARSQL.messageFormat('varsql.a.0005'));
 								}
 								_this.search();
 								_this.setDetailItem();
-							}else{
-								//resData.item
 							}
 						}
 					});
 				}else{
 					var errorItem = _this.errors.items[0];
-
-					var viewMode = $('[name="'+errorItem.field+'"]').closest('.view-area').data('view-mode');
-
-					if(_this.viewMode != viewMode){
+					
+					if(!$('[name="'+errorItem.field+'"]').closest('.view-area').hasClass('on')){
 						alert(errorItem.msg);
 						_this.viewMode = _this.viewMode=='opt' ?'view' : 'opt';
 					}
