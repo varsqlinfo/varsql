@@ -113,7 +113,7 @@ public enum DBColumnMetaInfo {
 		return size;
 	}
 	
-	public String getTypeAndLength(String dataType, DataType dataTypeInfo, String typeAndLength, int columnSize, int precision, int scale) {
+	public String getTypeAndLength(String dataType, DataType dataTypeInfo, String typeAndLength, long columnSize, int precision, int scale) {
 		if(!StringUtils.isBlank(typeAndLength)) {
 			return typeAndLength;
 		}else {

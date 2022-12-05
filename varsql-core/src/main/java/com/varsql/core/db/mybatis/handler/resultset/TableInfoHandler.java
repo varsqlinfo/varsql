@@ -1,6 +1,7 @@
 package com.varsql.core.db.mybatis.handler.resultset;
 
 import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -102,8 +103,8 @@ public class TableInfoHandler implements ResultHandler<DataMap> {
 		ColumnInfo column = new ColumnInfo();
 
 		String cName=  rowData.getString(MetaColumnConstants.COLUMN_NAME);
-		int columnSize= rowData.getInt(MetaColumnConstants.COLUMN_SIZE);
-		int dataPrecision= rowData.getInt(MetaColumnConstants.DATA_PRECISION, columnSize);
+		Long columnSize= rowData.getLong(MetaColumnConstants.COLUMN_SIZE);
+		int dataPrecision= rowData.getInt(MetaColumnConstants.DATA_PRECISION);
 		int degitsLen= rowData.getInt(MetaColumnConstants.DECIMAL_DIGITS);
 
 		String dataType = rowData.getString(MetaColumnConstants.TYPE_NAME);
