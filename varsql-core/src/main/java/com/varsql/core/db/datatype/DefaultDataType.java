@@ -1,6 +1,7 @@
 package com.varsql.core.db.datatype;
 
 import java.io.Reader;
+import java.sql.Array;
 import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -277,7 +278,8 @@ public enum DefaultDataType implements DataType {
 			}
 		}).resultSetHandler(new ResultSetHandler() {
 			public Object getValue(DataType dataType, ResultSet rs, int columnIndex, DataExceptionReturnType dert) throws SQLException {
-				return rs.getArray(columnIndex);
+				Array reval = rs.getArray(columnIndex); 
+				return reval==null ? null : reval.getArray();
 			}
 		}).build()
 	),
@@ -507,6 +509,16 @@ public enum DefaultDataType implements DataType {
 				return datatype;
 			}
 		}
+		return DefaultDataType.OTHER;
+	}
+	
+	public static DataType getDataType(int typeCode) {
+		for (DefaultDataType datatype : DefaultDataType.values()) {
+			if(datatype.getTypeCode() == typeCode) {
+				return datatype;
+			}
+		}
+		
 		return DefaultDataType.OTHER;
 	}
 	
