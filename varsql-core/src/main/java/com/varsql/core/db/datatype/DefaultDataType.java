@@ -278,7 +278,7 @@ public enum DefaultDataType implements DataType {
 			}
 		}).resultSetHandler(new ResultSetHandler() {
 			public Object getValue(DataType dataType, ResultSet rs, int columnIndex, DataExceptionReturnType dert) throws SQLException {
-				Array reval = rs.getArray(columnIndex); 
+				Array reval = rs.getArray(columnIndex);
 				return reval==null ? null : reval.getArray();
 			}
 		}).build()
