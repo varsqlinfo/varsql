@@ -17,7 +17,7 @@ class SqlSourceBuilderTest extends BaseTest {
 	void testOracle() {
 		String sql;
 		
-		DBVenderType dbType = DBVenderType.ORACLE;; 
+		DBVenderType dbType = DBVenderType.ORACLE;
 		
 		try {
 			sql = getResourceContent("/query/query.txt");
@@ -39,7 +39,7 @@ class SqlSourceBuilderTest extends BaseTest {
 	void testDruid() {
 		String sql;
 		
-		DBVenderType dbType = DBVenderType.ORACLE;; 
+		DBVenderType dbType = DBVenderType.ORACLE;
 		
 		try {
 			sql = getResourceContent("/query/query.txt");
