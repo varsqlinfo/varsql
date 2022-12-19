@@ -9,6 +9,8 @@ import java.util.List;
 import org.apache.commons.io.FileUtils;
 
 import com.varsql.core.common.beans.FileInfo;
+import com.varsql.core.configuration.prop.ValidationProperty;
+import com.varsql.core.connection.ConnectionContext;
 import com.varsql.core.connection.ConnectionFactory;
 import com.varsql.core.connection.beans.ConnectionInfo;
 import com.varsql.core.connection.beans.JDBCDriverInfo;
@@ -35,25 +37,26 @@ public class BaseTest {
 		fileInfoList.add(fileInfo);
 		
 		
-		ConnectionInfo connInfo  = new ConnectionInfo();
-
-		connInfo.setConnid(TEST_CON_UID);
-
-		connInfo.setAliasName(TEST_CON_UID);
-
-		connInfo.setType(DBVenderType.H2.name());
-		connInfo.setJdbcDriverInfo(JDBCDriverInfo.builder().driverId("testid").driverClass("org.h2.Driver").driverFiles(fileInfoList).build());
-		connInfo.setUrl("jdbc:h2:file:C:/zzz/resources/varsql");
-		connInfo.setUsername("sa");
-		connInfo.setPassword("sa");
-
-		connInfo.setValidationQuery("select 1");
-		connInfo.setPoolOptions("max_idle=5;min_idle=5;");
-		connInfo.setConnectionOptions("sslConnection=true");
-		connInfo.setTimebetweenevictionrunsmillis(60000);
-
-		connInfo.setMaxActive(2);
-		connInfo.setMinIdle(1);
+		ConnectionInfo connInfo = ConnectionInfo.builder()
+			.connid(TEST_CON_UID)
+			.aliasName(TEST_CON_UID)
+			.type(DBVenderType.H2.name().toLowerCase())
+			
+			.url("jdbc:h2:file:C:/zzz/resources/varsql")
+			.username("sa")
+			.password("sa")
+			.initialSize(5)
+			.minIdle(3)
+			.maxIdle(10)
+			.maxActive(10)
+			.connectionOptions("sslConnection=true")
+			.timebetweenevictionrunsmillis(60000)
+			.validationQuery(ValidationProperty.getInstance().validationQuery(DBVenderType.H2.name().toLowerCase()))
+			.jdbcDriverInfo(
+				JDBCDriverInfo.builder().driverId("testid").driverClass("org.h2.Driver").driverFiles(fileInfoList).build()
+			)
+		.build();
+	
 		try {
 			ConnectionFactory.getInstance().createPool(connInfo);
 		}catch(Throwable e) {
@@ -73,7 +76,6 @@ public class BaseTest {
 			.version(1)
 			.schemaViewYn("Y")
 			.maxSelectCount(-1)
-			.useColumnLabel("Y")
 			.databaseName("")
 			.build();
 	}
