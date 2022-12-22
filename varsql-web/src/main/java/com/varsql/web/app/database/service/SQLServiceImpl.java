@@ -66,12 +66,15 @@ import com.varsql.web.util.ValidateUtils;
 import com.varsql.web.util.VarsqlUtils;
 import com.vartech.common.app.beans.DataMap;
 import com.vartech.common.app.beans.ResponseResult;
+import com.vartech.common.excel.ExcelCellMetaInfo;
+import com.vartech.common.excel.ExcelCellStyle;
 import com.vartech.common.io.writer.AbstractWriter;
 import com.vartech.common.io.writer.CSVWriter;
 import com.vartech.common.io.writer.ExcelWriter;
 import com.vartech.common.io.writer.JSONWriter;
 import com.vartech.common.io.writer.WriteMetadataInfo;
 import com.vartech.common.io.writer.XMLWriter;
+import com.vartech.common.report.ExcelConstants;
 import com.vartech.common.utils.FileUtils;
 import com.vartech.common.utils.IOUtils;
 import com.vartech.common.utils.StringUtils;
@@ -474,6 +477,8 @@ public class SQLServiceImpl{
 
 		try (OutputStream outstream = res.getOutputStream()){
 
+			List<GridColumnInfo> columnInfos = VartechUtils.jsonStringToObject(sqlGridDownloadInfo.getHeaderInfo(), new TypeReference<LinkedList<GridColumnInfo>>() {} , true);
+			
 			if(VarsqlFileType.CSV.equals(exportType)){
 				writer = new  CSVWriter(outstream, ',' , exportCharset);
 			}else if(VarsqlFileType.JSON.equals(exportType)){
@@ -481,14 +486,24 @@ public class SQLServiceImpl{
 			}else if(VarsqlFileType.XML.equals(exportType)){
 				writer = new XMLWriter(outstream, "row" , exportCharset);
 			}else if(VarsqlFileType.EXCEL.equals(exportType)){
-				writer = new ExcelWriter(outstream);
+				
+				int columnInfoSize= columnInfos.size(); 
+	        	
+	        	ExcelCellMetaInfo[] excelCellMetaInfo = new ExcelCellMetaInfo[columnInfoSize];
+	        	
+	        	for (int i = 0; i < columnInfoSize; i++) {
+	        		GridColumnInfo item = columnInfos.get(i);
+	        		excelCellMetaInfo[i] = new ExcelCellMetaInfo(item.getLabel(), item.getLabel(), 10, ExcelConstants.ALIGN.getAlign(item.getAlign()));
+				}
+
+				writer = new ExcelWriter(outstream, "data", excelCellMetaInfo);
 			}
 
 			VarsqlUtils.setResponseDownAttr(res, req, exportType.concatExtension(downloadName));
 
-			List<GridColumnInfo> columnInfos = VartechUtils.jsonStringToObject(sqlGridDownloadInfo.getHeaderInfo(), new TypeReference<LinkedList<GridColumnInfo>>() {} , true);
+			
 			logger.debug("grid download : {} " , columnInfos);
-
+			
 			Map<String,GridColumnInfo> gridColumnInfoMap = GridUtils.getKeyMap(columnInfos);
 
 			parser =  new JsonFactory().createParser(sqlGridDownloadInfo.getGridData());
@@ -496,6 +511,7 @@ public class SQLServiceImpl{
 	        Map<String,Object> rowInfo;
 	        GridColumnInfo columnInfo;
 	        JsonToken valueToken;
+	        
 	        while (parser.nextToken() != JsonToken.END_ARRAY) {    //loop until "}"
 	        	rowInfo = new LinkedHashMap<>();
 	        	while (parser.nextToken() != JsonToken.END_OBJECT) {
@@ -520,6 +536,7 @@ public class SQLServiceImpl{
 	        	}
 	        	writer.addRow(rowInfo);
 	        }
+	       
 	        writer.writeAndClose();
 	        parser.close();
 
