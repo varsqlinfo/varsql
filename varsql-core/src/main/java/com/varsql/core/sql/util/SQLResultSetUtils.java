@@ -147,7 +147,7 @@ public final class SQLResultSetUtils {
 		List<Map> rows = new LinkedList<Map>();
 		int totalCnt = 0;
 		try {
-			ResultSetGridInfo[] resultSetGridInfoArr = resultSetGridList.toArray(ResultSetGridInfo[]::new);
+			ResultSetGridInfo[] resultSetGridInfoArr = resultSetGridList.toArray(new ResultSetGridInfo[0]);
 			int columnSize = resultSetGridList.size();
 			Map row = null;
 			ResultSetGridInfo resultSetGridInfo;
@@ -252,7 +252,7 @@ public final class SQLResultSetUtils {
 		columnKeyCheck = null;
 
 		try {
-			ResultSetGridInfo[] resultSetGridInfoArr = resultSetGridList.toArray(ResultSetGridInfo[]::new);
+			ResultSetGridInfo[] resultSetGridInfoArr = resultSetGridList.toArray(new ResultSetGridInfo[0]);
 			int columnSize = resultSetGridList.size();
 			Map row = null;
 			ResultSetGridInfo resultSetGridInfo;
