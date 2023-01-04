@@ -441,7 +441,7 @@ public class ExportServiceImpl{
 					if (VarsqlFileType.CSV.equals(exportType)) {
 						writer = new CSVWriter(outstream, ',', charset);
 					} else if (VarsqlFileType.JSON.equals(exportType)) {
-						writer = new JSONWriter(outstream, "row", charset);
+						writer = new JSONWriter(outstream, charset);
 					} else if (VarsqlFileType.XML.equals(exportType)) {
 						writer = new XMLWriter(outstream, "row", charset);
 					} else if (VarsqlFileType.EXCEL.equals(exportType)) {
