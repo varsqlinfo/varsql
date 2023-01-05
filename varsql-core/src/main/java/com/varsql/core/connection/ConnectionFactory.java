@@ -1,13 +1,11 @@
 package com.varsql.core.connection;
 
-import java.lang.reflect.InvocationTargetException;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.Map.Entry;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
-import org.apache.commons.beanutils.BeanUtils;
 import org.reflections.Reflections;
 import org.reflections.scanners.SubTypesScanner;
 import org.reflections.scanners.TypeAnnotationsScanner;
@@ -18,7 +16,6 @@ import org.slf4j.LoggerFactory;
 
 import com.varsql.core.common.code.VarsqlAppCode;
 import com.varsql.core.common.util.VarsqlSpringBeanUtils;
-import com.varsql.core.configuration.Configuration;
 import com.varsql.core.connection.beans.ConnectionInfo;
 import com.varsql.core.connection.pool.ConnectionPoolInterface;
 import com.varsql.core.connection.pool.PoolType;
@@ -49,24 +46,6 @@ public final class ConnectionFactory implements ConnectionContext{
 
 	private ConnectionFactory() {
 		init();
-	}
-
-	@Override
-	public synchronized Connection getConnection() throws ConnectionFactoryException {
-		if(initFlag==false) {
-			ConnectionInfo baseConInfo = new ConnectionInfo();
-			try {
-				BeanUtils.copyProperties(baseConInfo, Configuration.getInstance().getVarsqlDB());
-				createPool(baseConInfo);
-			} catch (IllegalAccessException |InvocationTargetException e) {
-				logger.error("vsql connection pool error : {} ", e.getMessage(), e);
-			} catch (SQLException e) {
-				logger.error("vsql connection pool error : {} ", e.getMessage(), e);
-			}
-			initFlag = true;
-		}
-
-		return getConnection("varsql");
 	}
 
 	@Override
