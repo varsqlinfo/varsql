@@ -16,6 +16,7 @@ import org.slf4j.LoggerFactory;
 
 import com.varsql.core.common.code.VarsqlAppCode;
 import com.varsql.core.common.util.VarsqlSpringBeanUtils;
+import com.varsql.core.configuration.Configuration;
 import com.varsql.core.connection.beans.ConnectionInfo;
 import com.varsql.core.connection.pool.ConnectionPoolInterface;
 import com.varsql.core.connection.pool.PoolType;
@@ -194,7 +195,7 @@ public final class ConnectionFactory implements ConnectionContext{
 
 	private void init() {
 		try {
-			Reflections reflections = new Reflections(new ConfigurationBuilder().setUrls(ClasspathHelper.forPackage("com.varsql")).setScanners(new TypeAnnotationsScanner(), new SubTypesScanner()));
+			Reflections reflections = new Reflections(new ConfigurationBuilder().setUrls(ClasspathHelper.forPackage(Configuration.getInstance().getConnectiondaoPackage())).setScanners(new TypeAnnotationsScanner(), new SubTypesScanner()));
 
 			Set<Class<?>> types = reflections.getTypesAnnotatedWith(ConnectionInfoConfig.class);
 			StringBuffer sb =new StringBuffer();
