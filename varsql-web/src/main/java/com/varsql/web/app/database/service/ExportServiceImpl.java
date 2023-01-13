@@ -483,9 +483,11 @@ public class ExportServiceImpl{
 								progressInfo.setProgressContentLength(++rowIdx);
 							}
 
+							Object rowObj = handleParam.getRowObject(); 
 							try {
-								getWriter().addRow(handleParam.getRowObject());
+								getWriter().addRow(rowObj);
 							} catch (IOException e) {
+								logger.error("error row idx : {}, info : {}", rowIdx, rowObj);
 								logger.error(e.getMessage(), e);
 								return false;
 							}
