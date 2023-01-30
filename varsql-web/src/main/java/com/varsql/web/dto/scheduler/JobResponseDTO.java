@@ -8,7 +8,7 @@ import lombok.Setter;
 
 @Getter
 @Setter
-public class JobScheduleResponseDTO implements Serializable {
+public class JobResponseDTO implements Serializable {
 	private static final long serialVersionUID = 1L;
 	
 	private String jobUid; 

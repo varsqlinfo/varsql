@@ -24,7 +24,7 @@ import com.varsql.web.app.scheduler.JobType;
 import com.varsql.web.app.scheduler.bean.JobBean;
 import com.varsql.web.dto.DataExportVO;
 import com.varsql.web.dto.JobResultVO;
-import com.varsql.web.dto.scheduler.JobScheduleVO;
+import com.varsql.web.dto.scheduler.JobVO;
 import com.varsql.web.model.entity.app.FileInfoEntity;
 import com.varsql.web.repository.db.DBConnectionEntityRepository;
 import com.varsql.web.util.ValidateUtils;
@@ -43,7 +43,7 @@ public class DataBackupJob extends JobBean {
 	private DBConnectionEntityRepository dbConnectionEntityRepository; 
 
 	@Override
-	public JobResultVO doExecute(JobExecutionContext context, JobScheduleVO jsv) throws Exception {
+	public JobResultVO doExecute(JobExecutionContext context, JobVO jsv) throws Exception {
 		logger.debug("## data backup start : {}", jsv);
 		
 		String vconnid = jsv.getVconnid(); 
