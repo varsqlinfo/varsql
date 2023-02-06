@@ -42,10 +42,6 @@ public class SqlJobServiceImpl extends AbstractService{
 	
 	private String JOB_GROUP = "SQL_EXECUTE_JOB";
 	
-	enum JOB_MODE{
-		RUN, PAUSE, RESUME
-	}
-	
 	final private DBConnectionEntityRepository  dbConnectionEntityRepository;
 
 	final private JobEntityRepository jobEntityRepository;

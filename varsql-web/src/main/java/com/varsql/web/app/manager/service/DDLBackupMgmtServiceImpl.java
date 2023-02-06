@@ -44,10 +44,6 @@ public class DDLBackupMgmtServiceImpl extends AbstractService{
 	
 	private String DDL_BACKUP_JOB_GROUP = "DDL_BACKUP";
 	
-	enum JOB_MODE{
-		RUN, PAUSE, RESUME
-	}
-	
 	final private DBConnectionEntityRepository  dbConnectionEntityRepository;
 
 	final private JobEntityRepository jobEntityRepository;

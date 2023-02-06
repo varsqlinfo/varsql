@@ -3,7 +3,6 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.TimeUnit;
 
 import org.quartz.JobExecutionContext;
 import org.slf4j.Logger;
@@ -34,7 +33,7 @@ import com.vartech.common.utils.VartechUtils;
 @Component
 public class DataBackupJob extends JobBean {
 	private final Logger logger = LoggerFactory.getLogger(DataBackupJob.class);
-	private static String BACKUP_PATH = Configuration.getInstance().getBackupPath();
+	private final static String BACKUP_PATH = Configuration.getInstance().getBackupPath();
 	
 	@Autowired
 	private ExportServiceImpl exportServiceImpl;

@@ -7,7 +7,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.varsql.core.common.code.VarsqlAppCode;
-import com.varsql.core.db.MetaControlBean;
 import com.varsql.core.db.MetaControlFactory;
 import com.varsql.core.db.servicemenu.ObjectType;
 import com.varsql.core.db.valueobject.DatabaseInfo;
@@ -24,7 +23,6 @@ import com.varsql.web.model.entity.scheduler.JobEntity;
 import com.varsql.web.model.mapper.scheduler.JobMapper;
 import com.varsql.web.repository.db.DBConnectionEntityRepository;
 import com.varsql.web.repository.scheduler.JobEntityRepository;
-import com.varsql.web.util.DatabaseUtils;
 import com.varsql.web.util.VarsqlUtils;
 import com.vartech.common.app.beans.ResponseResult;
 import com.vartech.common.app.beans.SearchParameter;
@@ -47,10 +45,6 @@ public class DataBackupMgmtServiceImpl extends AbstractService{
 	private final Logger logger = LoggerFactory.getLogger(DataBackupMgmtServiceImpl.class);
 	
 	private String TABLE_BACKUP_JOB_GROUP = "TABLE_DATA_BACKUP";
-	
-	enum JOB_MODE{
-		RUN, PAUSE, RESUME
-	}
 	
 	final private DBConnectionEntityRepository  dbConnectionEntityRepository;
 

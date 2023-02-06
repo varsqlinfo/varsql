@@ -1,9 +1,5 @@
 package com.varsql.web.app.scheduler.job;
 import java.io.File;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.List;
 
 import org.quartz.JobExecutionContext;
 import org.slf4j.Logger;
@@ -15,7 +11,6 @@ import com.varsql.core.common.code.VarsqlAppCode;
 import com.varsql.core.common.code.VarsqlFileType;
 import com.varsql.core.common.util.VarsqlDateUtils;
 import com.varsql.core.configuration.Configuration;
-import com.varsql.core.db.servicemenu.ObjectType;
 import com.varsql.core.db.valueobject.DatabaseInfo;
 import com.varsql.core.exception.VarsqlRuntimeException;
 import com.varsql.web.app.database.service.ExportServiceImpl;
@@ -36,7 +31,7 @@ public class DDLBackupJob extends JobBean {
 	
 	private final Logger logger = LoggerFactory.getLogger(DDLBackupJob.class);
 	
-	private static String BACKUP_PATH = Configuration.getInstance().getBackupPath();
+	private final static String BACKUP_PATH = Configuration.getInstance().getBackupPath();
 	
 	@Autowired
 	private ExportServiceImpl exportServiceImpl;

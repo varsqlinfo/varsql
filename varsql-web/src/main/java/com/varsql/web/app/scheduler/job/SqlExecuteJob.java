@@ -68,7 +68,6 @@ public class SqlExecuteJob extends JobBean {
 			SqlSource sqlSource = SqlSourceBuilder.getSqlSource(sqlExecuteJobVO.getSql(), sqlExecuteJobVO.getParameter(), DBVenderType.getDBType( databaseInfo.getType() ));
 			
 			sqlSource.setResult(ssrv);
-			ssrv.setStarttime(System.currentTimeMillis());
 			
 			SelectExecutorHandler seh = new SelectExecutorHandler(null) {
 				@Override
