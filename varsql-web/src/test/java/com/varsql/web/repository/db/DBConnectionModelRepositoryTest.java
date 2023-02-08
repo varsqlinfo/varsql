@@ -31,7 +31,7 @@ class DBConnectionModelRepositoryTest extends BaseJpaTestCase{
 			.vid("varsql")
 			.vpw("")
 			.urlDirectYn("Y")
-			.vdbversion(ConvertUtils.longValueOf("1"))
+			.vdbversion("1")
 			.vdbschema("PUBLIC")
 			.useYn("Y")
 			.basetableYn("N")

@@ -34,12 +34,14 @@ public class OracleDBMeta extends AbstractDBMeta{
 
 	public OracleDBMeta(MetaControlBean dbInstanceFactory){
 		super(dbInstanceFactory
-			, new ServiceObject(ObjectType.FUNCTION)
-			, new ServiceObject(ObjectType.INDEX)
-			, new ServiceObject(ObjectType.PROCEDURE)
-			, new ServiceObject(ObjectType.PACKAGE)
-			, new ServiceObject(ObjectType.TRIGGER,false,ObjectTypeTabInfo.MetadataTab.INFO ,ObjectTypeTabInfo.MetadataTab.DDL)
-			, new ServiceObject(ObjectType.SEQUENCE, false,ObjectTypeTabInfo.MetadataTab.INFO ,ObjectTypeTabInfo.MetadataTab.DDL)
+			,new ServiceObject[] { 
+				 new ServiceObject(ObjectType.FUNCTION)
+				, new ServiceObject(ObjectType.INDEX)
+				, new ServiceObject(ObjectType.PROCEDURE)
+				, new ServiceObject(ObjectType.PACKAGE)
+				, new ServiceObject(ObjectType.TRIGGER,false,ObjectTypeTabInfo.MetadataTab.INFO ,ObjectTypeTabInfo.MetadataTab.DDL)
+				, new ServiceObject(ObjectType.SEQUENCE, false,ObjectTypeTabInfo.MetadataTab.INFO ,ObjectTypeTabInfo.MetadataTab.DDL)
+			}
 		);
 	}
 

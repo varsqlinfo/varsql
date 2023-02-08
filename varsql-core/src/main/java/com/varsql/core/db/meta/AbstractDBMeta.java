@@ -48,17 +48,16 @@ public abstract class AbstractDBMeta implements DBMeta{
 
 	private DBMetaDataUtil dBMetaDataUtil = new DBMetaDataUtil();
 
-	protected AbstractDBMeta(MetaControlBean dbInstanceFactory, ServiceObject... serviceObjectArr){
-		this(dbInstanceFactory, true, serviceObjectArr);
-	}
+	protected AbstractDBMeta(MetaControlBean dbInstanceFactory, ServiceObject[] serviceObjectArr){
 
-	protected AbstractDBMeta(MetaControlBean dbInstanceFactory, boolean baseMenuFlag, ServiceObject... serviceObjectArr){
 		this.dbInstanceFactory = dbInstanceFactory;
-		if(baseMenuFlag){
+		if(serviceObjectArr==null){
 			addBaseMenu();
+		}else {
+			addServiceMenu(serviceObjectArr);
 		}
 
-		addServiceMenu(serviceObjectArr);
+		
 	}
 
 	private void addBaseMenu() {
@@ -72,6 +71,11 @@ public abstract class AbstractDBMeta implements DBMeta{
 		for (ServiceObject serviceObj : serviceObjectArr) {
 			serviceMenu.add(serviceObj);
 		}
+	}
+	
+	@SuppressWarnings("unchecked")
+	public List<DBVersionInfo> getVenderVersionInfo() {
+		return Collections.EMPTY_LIST;
 	}
 
 	public List<ServiceObject> getServiceMenu(){
