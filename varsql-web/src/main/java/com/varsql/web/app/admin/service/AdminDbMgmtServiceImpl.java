@@ -38,11 +38,13 @@ import com.varsql.core.connection.ConnectionFactory;
 import com.varsql.core.connection.beans.JDBCDriverInfo;
 import com.varsql.core.connection.beans.JdbcURLFormatParam;
 import com.varsql.core.crypto.DBPasswordCryptionFactory;
+import com.varsql.core.db.valueobject.BaseObjectInfo;
 import com.varsql.core.sql.util.JdbcUtils;
 import com.varsql.web.common.cache.CacheUtils;
 import com.varsql.web.common.service.AbstractService;
 import com.varsql.web.constants.ResourceConfigConstants;
 import com.varsql.web.dto.db.DBConnectionRequestDTO;
+import com.varsql.web.dto.db.DBConnectionResponseDTO;
 import com.varsql.web.dto.db.DBTypeDriverProviderResponseDTO;
 import com.varsql.web.model.entity.db.DBConnectionEntity;
 import com.varsql.web.model.entity.db.DBTypeDriverEntity;
@@ -67,6 +69,7 @@ import com.vartech.common.app.beans.ResponseResult;
 import com.vartech.common.app.beans.SearchParameter;
 import com.vartech.common.constants.RequestResultCode;
 import com.vartech.common.crypto.EncryptDecryptException;
+import com.vartech.common.utils.PagingUtil;
 import com.vartech.common.utils.StringUtils;
 import com.vartech.common.utils.VartechReflectionUtils;
 import com.vartech.common.utils.VartechUtils;
@@ -128,8 +131,17 @@ public class AdminDbMgmtServiceImpl extends AbstractService{
 			DBConnectionSpec.getVnameOrVurl(searchParameter.getKeyword())
 			, VarsqlUtils.convertSearchInfoToPage(searchParameter)
 		);
+		
+		ResponseResult responseResult = new ResponseResult();
+		responseResult.setList(result.stream().map(item->{
+			DBConnectionResponseDTO dto = DBConnectionMapper.INSTANCE.toDto(item);
+			dto.setStatus(ConnectionFactory.getInstance().getStatus(dto.getVconnid()).name());
+			return dto;
+		}).collect(Collectors.toList()));
+		responseResult.setPage(PagingUtil.getPageObject(result.getTotalElements(), searchParameter));
+		
+		return responseResult;
 
-		return VarsqlUtils.getResponseResult(result, searchParameter, DBConnectionMapper.INSTANCE);
 	}
 
 	public ResponseResult selectDbNameSearch(SearchParameter searchParameter) {

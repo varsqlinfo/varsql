@@ -25,6 +25,7 @@
 					<template v-for="(item,index) in gridData">
 						<div class="list-group-item row">
 							<div class="col-sm-5 padding0">
+								<span class="status-circle big" :class="item.statusStyle" :title="item.status"></span>
 								<span class="clickItem" @click="itemView(item)"><a href="javascript:;">{{item.vname}}</a></span>
 							</div>
 							<div class="col-sm-7 padding0">
@@ -282,6 +283,39 @@
 </div>
 <!-- /.row -->
 
+<style>
+
+.status-circle {
+    border-radius: 50%;
+    display: inline-block
+}
+
+.status-circle.big {
+    width: 12px;
+    height: 12px
+}
+
+.status-circle.small {
+    width: 8px;
+    height: 8px
+}
+
+.status-circle.green {
+    background-color: #4FCE67;
+    border: 2px solid #4FCE67
+}
+
+.status-circle.orange {
+    background-color: #F7A443;
+    border: 2px solid #F7A443
+}
+
+.status-circle.red {
+    background-color: #FF5858;
+    border: 2px solid #FF5858
+}
+</style>
+
 
 <script>
 VarsqlAPP.vueServiceBean( {
@@ -331,7 +365,20 @@ VarsqlAPP.vueServiceBean( {
 				url : {type:VARSQL.uri.admin, url:'/databaseMgmt/dblist'}
 				,data : param
 				,success: function(resData) {
-					_this.gridData = resData.list;
+					var list = resData.list;
+					
+					list.forEach(item=>{
+						if(item.status=='STOP'){
+							item.statusStyle = 'red';
+						}else if(item.status=='SHUTDOWN'){
+							item.statusStyle = 'orange';
+						}else{
+							item.statusStyle = 'green';	
+						}
+					})
+					
+					_this.gridData = list;
+					
 					_this.pageInfo = resData.page;
 				}
 			})
@@ -551,6 +598,8 @@ VarsqlAPP.vueServiceBean( {
 				return ;
 			}
 
+			var _this = this;
+			
 			this.$ajax({
 				url : {type:VARSQL.uri.admin, url:'/databaseMgmt/dbConnectionClose'}
 				,loadSelector : 'body'
@@ -561,6 +610,7 @@ VarsqlAPP.vueServiceBean( {
 					if(VARSQL.req.validationCheck(resData)){
 						if(resData.resultCode ==200){
 							alert(VARSQL.messageFormat('varsql.a.0002'));
+							_this.search();
 							return
 						}else{
 							alert(resData.messageCode  +'\n'+ resData.message);
@@ -595,6 +645,8 @@ VarsqlAPP.vueServiceBean( {
 				return ;
 			}
 
+			var _this = this;
+			
 			this.$ajax({
 				url : {type:VARSQL.uri.admin, url:'/databaseMgmt/dbConnectionReset'}
 				,loadSelector : 'body'
@@ -605,6 +657,7 @@ VarsqlAPP.vueServiceBean( {
 					if(VARSQL.req.validationCheck(resData)){
 						if(resData.resultCode ==200){
 							VARSQLUI.toast.open(VARSQL.messageFormat('success'));
+							_this.search();
 							return
 						}else{
 							alert(resData.messageCode  +'\n'+ resData.message);

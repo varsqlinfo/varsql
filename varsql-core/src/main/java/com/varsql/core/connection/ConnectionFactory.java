@@ -19,6 +19,7 @@ import com.varsql.core.common.util.VarsqlSpringBeanUtils;
 import com.varsql.core.configuration.Configuration;
 import com.varsql.core.connection.beans.ConnectionInfo;
 import com.varsql.core.connection.pool.ConnectionPoolInterface;
+import com.varsql.core.connection.pool.PoolStatus;
 import com.varsql.core.connection.pool.PoolType;
 import com.varsql.core.db.mybatis.SQLManager;
 import com.varsql.core.exception.ConnectionFactoryException;
@@ -191,6 +192,17 @@ public final class ConnectionFactory implements ConnectionContext{
 			throw new ConnectionFactoryException(VarsqlAppCode.EC_DB_POOL_CLOSE, "db connection shutdown");
 		}
 		return false;
+	}
+	
+	@Override
+	public PoolStatus getStatus(String connid) {
+		if(connectionShutdownInfo.containsKey(connid)) {
+			return PoolStatus.SHUTDOWN; 
+		}
+		if(connectionConfig.containsKey(connid)){
+			return PoolStatus.START; 
+		}
+		return PoolStatus.STOP;
 	}
 
 	private void init() {
