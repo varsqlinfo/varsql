@@ -49,6 +49,7 @@ public class BackupFileRemoveJob extends JobBean {
 	public void removeExpireFile(File chkFile, LocalDate currentLdt) {
 		if(chkFile.isFile()) {
 			if(ChronoUnit.DAYS.between(currentLdt, new Date( chkFile.lastModified()).toInstant().atZone(ZoneId.systemDefault()).toLocalDate()) < BACKUP_EXPIRE_DAY) {
+				logger.debug("remove file info :{}", chkFile.getAbsolutePath());
 				chkFile.delete();
 			}else {
 				
