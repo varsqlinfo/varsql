@@ -38,13 +38,11 @@ public final class ConnectionFactory implements ConnectionContext{
 
 	private PoolType connectionPoolType = PoolType.DBCP2;
 
-	private final static ConcurrentHashMap<String, ConnectionInfo> connectionConfig = new ConcurrentHashMap<String, ConnectionInfo>();
+	private final ConcurrentHashMap<String, ConnectionInfo> connectionConfig = new ConcurrentHashMap<String, ConnectionInfo>();
 
-	private final static ConcurrentHashMap<String, Boolean> connectionShutdownInfo = new ConcurrentHashMap<String, Boolean>();
+	private final ConcurrentHashMap<String, Boolean> connectionShutdownInfo = new ConcurrentHashMap<String, Boolean>();
 
 	private ConnectionInfoDao connectionInfoDao;
-
-	private boolean initFlag = false;
 
 	private ConnectionFactory() {
 		init();
@@ -159,19 +157,20 @@ public final class ConnectionFactory implements ConnectionContext{
 	}
 	
 	public static void poolShutdown() throws SQLException, ConnectionFactoryException  {
-		if(connectionConfig.size() > 0) {
-			getInstance().allPoolShutdown();
-		}
-		
+		getInstance().allPoolShutdown();
 	}
 	
 	private synchronized void allPoolShutdown() throws SQLException, ConnectionFactoryException  {
-		for(Entry<String, ConnectionInfo> connEntry: connectionConfig.entrySet()) {
-			String connid = connEntry.getKey();
-			getInstance().getPoolBean().poolShutdown( connectionConfig.get(connid));
-			closeMataDataSource(connid);
-			connectionShutdownInfo.put(connid, true);
+		
+		if(connectionConfig.size() > 0) {
+			for(Entry<String, ConnectionInfo> connEntry: connectionConfig.entrySet()) {
+				String connid = connEntry.getKey();
+				getInstance().getPoolBean().poolShutdown( connectionConfig.get(connid));
+				closeMataDataSource(connid);
+				connectionShutdownInfo.put(connid, true);
+			}
 		}
+		
 	}
 
 	public synchronized void closeMataDataSource(String connid) throws SQLException, ConnectionFactoryException  {

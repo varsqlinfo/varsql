@@ -106,6 +106,25 @@
 								</div>
 							</div>
 						</div>
+						
+						<div class="form-group">
+							<label class="col-sm-4 control-label">Version</label>
+							<div class="col-sm-8">
+							
+								<div v-if="selectJdbcProvider.versionList.length > 0">
+									<select class="form-control text required" id="vdbversion" name="vdbversion" v-model="detailItem.vdbversion">
+										<option value="" disabled="disabled">선택</option>
+										<option v-for="(item,index) in selectJdbcProvider.versionList" :value="item.version" selected="{{detailItem.vdbversion==item.version?true:false}}">
+											{{item.version}}
+										</option>
+									</select>
+									<div><a href="<c:url value="/admin/driverMgmt"/>">JDBC Provider 설정 바로가기</a></div>
+								</div>
+								<div v-else>
+									<a href="<c:url value="/admin/driverMgmt"/>">먼저 JDBC Provider를 설정해주세요.</a>
+								</div>
+							</div>
+						</div>
 
 						<div class="form-group">
 							<label class="col-sm-4 control-label"></label>
@@ -333,7 +352,7 @@ VarsqlAPP.vueServiceBean( {
 		,dbPwViewItem :{}
 		,userPw : ''
 		,dbPw : ''
-		,selectJdbcProvider : {}
+		,selectJdbcProvider : {versionList:[]}
 		,jdbcUrlFormat : ${jdbcUrlFormat}
 	}
 	,methods:{
@@ -400,6 +419,15 @@ VarsqlAPP.vueServiceBean( {
 					break; 
 				}
 			}
+			var versionList = this.selectJdbcProvider.versionList ||[];
+			
+			if(versionList.length > 0){
+				if(this.detailItem.vdbversion ==''){
+					this.detailItem.vdbversion = versionList[versionList.length-1].version;
+				}
+			}
+			
+			this.selectJdbcProvider.versionList = versionList;
 		}
 		// 상세보기
 		,itemView : function(item){
@@ -475,6 +503,7 @@ VarsqlAPP.vueServiceBean( {
 					,vdatabasename: ""
 					,vport: 0
 					,vdriver: ""
+					,vdbversion: ""
 					,useYn: "Y"
 					,urlDirectYn:'N'
 					,vid: ""
@@ -679,9 +708,8 @@ VarsqlAPP.vueServiceBean( {
 				,success:function (resData){
 
 					var result = resData.list;
-		    		var resultLen = result.length;
 
-		    		if(resultLen==0){
+		    		if(result.length==0){
 		    			_this.jdbcProviderList = [];
 		    			return ;
 		    		}

@@ -38,7 +38,9 @@ public class MariadbDBMeta extends AbstractDBMeta{
 	public MariadbDBMeta(MetaControlBean dbInstanceFactory){
 		super(dbInstanceFactory
 				,new ServiceObject[] { 
-					new ServiceObject(ObjectType.FUNCTION)
+					 new ServiceObject(ObjectType.TABLE)
+					, new ServiceObject(ObjectType.VIEW)
+					, new ServiceObject(ObjectType.FUNCTION)
 					, new ServiceObject(ObjectType.INDEX)
 					, new ServiceObject(ObjectType.PROCEDURE)
 					, new ServiceObject(ObjectType.TRIGGER,false,ObjectTypeTabInfo.MetadataTab.INFO ,ObjectTypeTabInfo.MetadataTab.DDL)

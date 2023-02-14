@@ -38,6 +38,8 @@ import com.varsql.core.connection.ConnectionFactory;
 import com.varsql.core.connection.beans.JDBCDriverInfo;
 import com.varsql.core.connection.beans.JdbcURLFormatParam;
 import com.varsql.core.crypto.DBPasswordCryptionFactory;
+import com.varsql.core.db.DBVenderType;
+import com.varsql.core.db.MetaControlFactory;
 import com.varsql.core.db.valueobject.BaseObjectInfo;
 import com.varsql.core.sql.util.JdbcUtils;
 import com.varsql.web.common.cache.CacheUtils;
@@ -323,10 +325,15 @@ public class AdminDbMgmtServiceImpl extends AbstractService{
 				VarsqlBeanUtils.copyNonNullProperties(reqEntity, saveEntity, new String[] { DBConnectionEntity.VPW });
 			}
 		}
-		if (!updateFlag)
+		
+		if (!updateFlag) {
 			saveEntity = reqEntity;
-		if (vtConnection.isPasswordChange())
+		}
+		
+		if (vtConnection.isPasswordChange()) {
 			saveEntity.setVpw(vtConnection.getVpw());
+		}
+			
 		logger.debug("saveVtconnectionInfo object param :  {}", VartechUtils.reflectionToString(saveEntity));
 		this.dbConnectionModelRepository.save(saveEntity);
 		if (updateFlag)
@@ -502,6 +509,7 @@ public class AdminDbMgmtServiceImpl extends AbstractService{
 			dto.setDriverProviderId(item.getDriverProviderId());
 			dto.setDriverId(item.getDriverId());
 			dto.setDirectYn(item.getDirectYn());
+			dto.setVersionList(MetaControlFactory.getDbInstanceFactory(DBVenderType.getDBType(item.getDbType())).getVenderVersionInfo());
 			return dto;
 		}).collect(Collectors.toList());
 
