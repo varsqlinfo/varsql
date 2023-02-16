@@ -57,11 +57,7 @@ public class ConnectionInfoComponent implements ConnectionInfoDao {
 		
 		List<DBVersionInfo> versionList = MetaControlFactory.getDbInstanceFactory(DBVenderType.getDBType(type)).getVenderVersionInfo();
 		
-		DBVersionInfo versionInfo = versionList.stream().filter(item->item.getVersion().equals(version)).findFirst().orElseGet(null);
-		
-		if(versionInfo==null && versionList.size() > 0) {
-			versionInfo = versionList.get(versionList.size()-1);
-		}
+		DBVersionInfo versionInfo = versionList.stream().filter(item->item.getVersion().equals(version)).findFirst().orElse(MetaControlFactory.getDbInstanceFactory(DBVenderType.getDBType(type)).getDefaultVenderVersion());
 		
 		ConnectionInfo.ConnectionInfoBuilder builder = ConnectionInfo.builder()
 			.connid(dto.getConnection().getVconnid())
@@ -106,6 +102,7 @@ public class ConnectionInfoComponent implements ConnectionInfoDao {
 		}
 		
 	    builder.jdbcDriverInfo(JDBCDriverInfo.builder()
+	    	.providerId(dto.getProvider().getDriverProviderId())
     		.driverId(dto.getDriver().getDriverId())
     		.driverClass(dto.getDriver().getDbdriver())
     		.driverFiles(driverFileInfos)

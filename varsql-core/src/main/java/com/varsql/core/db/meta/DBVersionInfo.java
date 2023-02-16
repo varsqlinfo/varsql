@@ -14,7 +14,6 @@ import lombok.ToString;
 public class DBVersionInfo {
 	private String version;
 	private boolean defultFlag;
-	private String mapperVersion;
 	
 	private int major;
 	private int minor;

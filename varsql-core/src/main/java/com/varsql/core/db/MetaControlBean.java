@@ -173,6 +173,19 @@ public class MetaControlBean {
 	public List<DBVersionInfo> getVenderVersionInfo() {
 		return this.dbMeta.getVenderVersionInfo();
 	}
+	
+	/**
+	 * 
+	 * Method Name  : getDefaultVenderVersion
+	 * Method 설명 :
+	 * @author   : ytkim
+	 * 작성일   : 2023. 2. 15. 
+	 * 변경이력  :
+	 * @return
+	 */
+	public DBVersionInfo getDefaultVenderVersion() {
+		return this.dbMeta.getDefaultVenderVersion();
+	}
 
 
 	/**

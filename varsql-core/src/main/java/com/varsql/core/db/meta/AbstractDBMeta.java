@@ -82,7 +82,7 @@ public abstract class AbstractDBMeta implements DBMeta{
 				this.defaultVersion = versionArr[versionArr.length -1];
 			}
 		}else {
-			this.defaultVersion = DBVersionInfo.builder(-1, -1, -1).mapperVersion("default").build();
+			this.defaultVersion = DBVersionInfo.builder(-1, -1, -1).defultFlag(true).build();
 		}
 	}
 
@@ -99,9 +99,12 @@ public abstract class AbstractDBMeta implements DBMeta{
 		}
 	}
 	
-	@SuppressWarnings("unchecked")
 	public List<DBVersionInfo> getVenderVersionInfo() {
 		return dbVersionInfo;
+	}
+	
+	public DBVersionInfo getDefaultVenderVersion() {
+		return defaultVersion;
 	}
 
 	public List<ServiceObject> getServiceMenu(){
