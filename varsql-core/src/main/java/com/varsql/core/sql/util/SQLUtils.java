@@ -209,7 +209,7 @@ public final class SQLUtils {
 		        		if(selectExecutorHandler != null) {
 		        			SQLResultSetUtils.resultSetHandler(rs, sqlExecuteInfo, selectExecutorHandler, gridKeyAlias);
 		        		}else {
-		        			SQLResultSetUtils.resultSetHandler(rs, ssrv, sqlExecuteInfo, maxRow, gridKeyAlias);
+		        			SQLResultSetUtils.resultSetHandler(rs, ssrv, sqlExecuteInfo, gridKeyAlias);
 		        		}
 			        	
 			            ssrv.setViewType(SqlDataConstants.VIEWTYPE.GRID.val());
@@ -236,7 +236,7 @@ public final class SQLUtils {
 			
 			if(hasResults) {
 				rs = stmt.getResultSet();
-				SQLResultSetUtils.resultSetHandler(rs, ssrv, sqlExecuteInfo, maxRow, gridKeyAlias);
+				SQLResultSetUtils.resultSetHandler(rs, ssrv, sqlExecuteInfo, gridKeyAlias);
 				ssrv.setViewType(SqlDataConstants.VIEWTYPE.GRID.val());
 				ssrv.setResultMessage(String.format("select count : %s ", ssrv.getResultCnt()));
 			}else{
