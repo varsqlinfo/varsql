@@ -4738,8 +4738,10 @@ _ui.SQL = {
 			});
 			
 		}
-
-		var modalEle = $('#data-export-modal');
+		
+		var dataExportModealElId = '#data-export-modal';
+	
+		var modalEle = $(dataExportModealElId);
 
 		if(modalEle.length > 0){
 			modalEle.dialog( "open" );
@@ -4754,7 +4756,7 @@ _ui.SQL = {
 			return ;
 		}else{
 			$(_g_options.hiddenArea).append($('#dataExportTemplate').html());
-			modalEle = $('#data-export-modal');
+			modalEle = $(dataExportModealElId);
 			$('#exportFileName').val(tmpName);
 			$('#exportObjectName').val(tmpName);
 
@@ -4800,6 +4802,7 @@ _ui.SQL = {
 
 			VARSQL.req.download({
 				type: 'post'
+				,loadSelector : dataExportModealElId
 				,url: {type:VARSQL.uri.sql, url:'/base/dataExport'}
 				,params:params
 			});
