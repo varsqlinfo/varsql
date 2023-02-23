@@ -143,6 +143,8 @@ public final class SQLUtils {
 			if(VarsqlStatementType.STATEMENT.equals(tmpSqlSource.getStatementType())){
 				stmt  = conn.createStatement();
 				
+				JdbcUtils.setStatementFetchSize(stmt, sqlExecuteInfo.getLimit());
+				
 				SqlExecuteManager.getInstance().setStatementInfo(requid, stmt);
 				
 				setMaxRow(stmt, maxRow, tmpSqlSource);
@@ -226,6 +228,7 @@ public final class SQLUtils {
 				PreparedStatement pstmt = conn.prepareStatement(executeQuery);
 				
 				SqlExecuteManager.getInstance().setStatementInfo(requid, pstmt);
+				JdbcUtils.setStatementFetchSize(pstmt, sqlExecuteInfo.getLimit());
 				
  				SQLParamUtils.setSqlParameter(pstmt, tmpSqlSource);
 				setMaxRow(pstmt, maxRow, tmpSqlSource);

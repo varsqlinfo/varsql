@@ -50,7 +50,7 @@ import lombok.Setter;
 *-----------------------------------------------------------------------------
  */
 public final class SQLResultSetUtils {
-	private final static int FETCH_COUNT = 1000;
+	
 	private SQLResultSetUtils(){}
 	/**
 	 * resultSet을  리스트로 만드는 방법
@@ -159,7 +159,6 @@ public final class SQLResultSetUtils {
 			Map row = null;
 			ResultSetGridInfo resultSetGridInfo;
 			
-			setResultFetchCount(rs, sqlExecuteInfo.getLimit(), FETCH_COUNT);
 			while (rs.next()) {
 				row = new LinkedHashMap(count);
 				
@@ -185,16 +184,6 @@ public final class SQLResultSetUtils {
 		ssrv.setResultCnt(totalCnt);
 
 		return ssrv;
-	}
-	/**
-	 * set resultset fetch count
-	 * @param rs
-	 * @param maxRow
-	 * @param fetchCount
-	 * @throws SQLException
-	 */
-	private static void setResultFetchCount(ResultSet rs, int maxRow, int fetchCount) throws SQLException {
-		rs.setFetchSize(maxRow < 0 ? fetchCount : (maxRow > fetchCount ? fetchCount : maxRow));
 	}
 	
 	private static HashMap<String, DataMap> getViewColumnMap(String viewColumnInfo) {
@@ -290,7 +279,6 @@ public final class SQLResultSetUtils {
 			int columnSize = resultSetGridList.size();
 			Map row = null;
 			ResultSetGridInfo resultSetGridInfo;
-			setResultFetchCount(rs, sqlExecuteInfo.getLimit(), FETCH_COUNT);
 			while (rs.next()) {
 				row = new LinkedHashMap(columnSize);
 				for (int colIdx = 0; colIdx < columnSize; colIdx++) {
