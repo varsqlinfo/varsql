@@ -3884,7 +3884,7 @@ _ui.SQL = {
 
 		var rowTemplate = '<div class="sql-param-row">'
 		+'	<span class="key"><input type="text" class="sql-param-key" name="sql-param-key" value="" /></span>'
-		+'	<span class="val"><textarea class="sql-param-value" name="sql-param-value" rows="1"></textarea></span>'
+		+'	<span class="val"><textarea class="sql-param-value" name="sql-param-value" rows="2"></textarea></span>'
 		+'	<span class="remove"><button type="button" class="sql-param-del-btn"><i class="fa fa-minus"></i></button></span>'
 		+'</div>';
 
