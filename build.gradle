@@ -65,7 +65,7 @@ def def_build= [
 ]
 
 ext {
-	varsqlVersion = '1.2.7'
+	varsqlVersion = '1.2.8'
 }
 
 //소스 분석.
