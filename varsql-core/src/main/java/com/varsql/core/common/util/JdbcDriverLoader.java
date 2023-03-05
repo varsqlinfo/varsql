@@ -79,7 +79,7 @@ public final class JdbcDriverLoader {
 			}
 			if (urlList.size() > 0) {
 				
-				URLClassLoader ucl = URLClassLoader.newInstance(urlList.<URL>toArray(new URL[0]), ClassLoader.getPlatformClassLoader());
+				URLClassLoader ucl = URLClassLoader.newInstance(urlList.<URL>toArray(new URL[0]), ClassLoader.getSystemClassLoader().getParent());
 				
 				Class<?> driverClass = Class.forName(jdbcDriverInfo.getDriverClass(), true, ucl);
 				
