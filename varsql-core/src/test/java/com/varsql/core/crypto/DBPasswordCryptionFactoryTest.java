@@ -12,8 +12,8 @@ class DBPasswordCryptionFactoryTest {
 	void test() throws EncryptDecryptException {
 		String inputStr = "passwordIm";
 
-		String enc = DBPasswordCryptionFactory.getInstance().encrypt(inputStr);
-		String dec = DBPasswordCryptionFactory.getInstance().decrypt(enc);
+		String enc = PasswordCryptionFactory.getInstance().encrypt(inputStr);
+		String dec = PasswordCryptionFactory.getInstance().decrypt(enc);
 
 		System.out.println("input : "+ inputStr);
 		System.out.println("enc : "+ enc);
