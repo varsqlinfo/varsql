@@ -1,18 +1,17 @@
 package com.varsql.web.app.manager.service;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.varsql.web.common.service.AbstractService;
 import com.varsql.web.constants.ResourceConfigConstants;
+import com.varsql.web.dto.db.DBConnectionResponseDTO;
 import com.varsql.web.dto.db.DBGroupRequestDTO;
 import com.varsql.web.dto.user.UserResponseDTO;
 import com.varsql.web.model.entity.db.DBConnectionEntity;
@@ -20,11 +19,9 @@ import com.varsql.web.model.entity.db.DBGroupEntity;
 import com.varsql.web.model.entity.db.DBGroupMappingDbEntity;
 import com.varsql.web.model.entity.db.DBGroupMappingUserEntity;
 import com.varsql.web.model.entity.user.UserEntity;
-import com.varsql.web.model.mapper.db.DBConnectionMapper;
 import com.varsql.web.repository.db.DBGroupEntityRepository;
 import com.varsql.web.repository.db.DBGroupMappingDbEntityRepository;
 import com.varsql.web.repository.db.DBGroupMappingUserEntityRepository;
-import com.varsql.web.repository.spec.DBGroupMappingDbSpec;
 import com.varsql.web.repository.spec.DBGroupSpec;
 import com.varsql.web.util.VarsqlUtils;
 import com.vartech.common.app.beans.ResponseResult;
@@ -128,11 +125,9 @@ public class DbGroupServiceImpl extends AbstractService{
 	 */
 	public ResponseResult groupNDbMappingList(String groupId, SearchParameter searchParameter) {
 
-		List<DBGroupMappingDbEntity> result = dbGroupMappingDbEntityRepository.findAll(DBGroupMappingDbSpec.dbGroupConnList(groupId), Sort.by(DBGroupMappingDbEntity.SORT_VNAME));
+		Page<DBConnectionResponseDTO> result = dbGroupMappingDbEntityRepository.findByDbGroupDbList(groupId, searchParameter, VarsqlUtils.convertSearchInfoToPage(searchParameter));
 
-		return VarsqlUtils.getResponseResultItemList(result.stream().map(item -> {
-			return DBConnectionMapper.INSTANCE.toDto(item.getConnInfo());
-		}).collect(Collectors.toList()));
+		return VarsqlUtils.getResponseResult(result.getContent(), result.getTotalElements() ,searchParameter);
 	}
 
 	/**
@@ -153,7 +148,7 @@ public class DbGroupServiceImpl extends AbstractService{
 		DBGroupEntity entity = dbGroupEntityRepository.findByGroupId(groupId);
 		
 		if(entity==null) {
-			return ResponseResult.builder().resultCode(RequestResultCode.NOT_FOUND).message("db group not found [id : "+ groupId+"]").build();
+			return ResponseResult.builder().item(false).resultCode(RequestResultCode.NOT_FOUND).message("db group not found [id : "+ groupId+"]").build();
 		}
 
 		String[] vconnidArr = StringUtils.split(selectItem,",");
@@ -170,14 +165,22 @@ public class DbGroupServiceImpl extends AbstractService{
         }
 
 		if(dbConnList.size() > 0) {
-			if("del".equals(mode)){
-				dbGroupMappingDbEntityRepository.deleteAll(dbConnList);
-			}else{
-				dbGroupMappingDbEntityRepository.saveAll(dbConnList);
+			if(dbConnList.size() ==1) {
+				if("del".equals(mode)){
+					dbGroupMappingDbEntityRepository.delete(dbConnList.get(0));
+				}else{
+					dbGroupMappingDbEntityRepository.save(dbConnList.get(0));
+				}
+			}else {
+				if("del".equals(mode)){
+					dbGroupMappingDbEntityRepository.deleteAll(dbConnList);
+				}else{
+					dbGroupMappingDbEntityRepository.saveAll(dbConnList);
+				}
 			}
 		}
 		
-		return VarsqlUtils.getResponseResultItemOne(1);
+		return VarsqlUtils.getResponseResultItemOne(true);
 	}
 
 	/**
@@ -191,7 +194,7 @@ public class DbGroupServiceImpl extends AbstractService{
 	 */
 	public ResponseResult groupNUserMappingList(String groupId, SearchParameter searchParameter) {
 
-		Page<UserResponseDTO> result  = dbGroupMappingUserEntityRepository.findByDbUserList(groupId, searchParameter, VarsqlUtils.convertSearchInfoToPage(searchParameter));
+		Page<UserResponseDTO> result  = dbGroupMappingUserEntityRepository.findByDbGroupUserList(groupId, searchParameter, VarsqlUtils.convertSearchInfoToPage(searchParameter));
 
 		return VarsqlUtils.getResponseResult(result.getContent(), result.getTotalElements() ,searchParameter);
 
@@ -217,7 +220,8 @@ public class DbGroupServiceImpl extends AbstractService{
 		if(entity==null) {
 			return ResponseResult.builder().item(false).resultCode(RequestResultCode.NOT_FOUND).message("project not found id : "+ groupId).build();
 		}
-
+		entity = null; 
+		
 		String[] vconnidArr = StringUtils.split(selectItem,",");
 
 		List<DBGroupMappingUserEntity> dbGroupUserList = new ArrayList<>();
@@ -231,11 +235,23 @@ public class DbGroupServiceImpl extends AbstractService{
         }
 
 		if(dbGroupUserList.size() > 0) {
-			if("del".equals(mode)){
-				dbGroupMappingUserEntityRepository.deleteAll(dbGroupUserList);
-			}else{
-				dbGroupMappingUserEntityRepository.saveAll(dbGroupUserList);
+			
+			if(dbGroupUserList.size() ==1) {
+				if("del".equals(mode)){
+					dbGroupMappingUserEntityRepository.delete(dbGroupUserList.get(0));
+				}else{
+					dbGroupMappingUserEntityRepository.save(dbGroupUserList.get(0));
+				}
+			}else {
+				if("del".equals(mode)){
+					dbGroupMappingUserEntityRepository.deleteAll(dbGroupUserList);
+				}else{
+					dbGroupMappingUserEntityRepository.saveAll(dbGroupUserList);
+				}
 			}
+			
+			
+			
 		}
 		
 		return VarsqlUtils.getResponseResultItemOne(true);

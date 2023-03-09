@@ -31,7 +31,7 @@ public interface DBGroupMappingUserEntityRepository extends DefaultJpaRepository
 		}
 
 		@Override
-		public Page<UserResponseDTO> findByDbUserList(String projectId, SearchParameter searchParameter, Pageable pageInfo) {
+		public Page<UserResponseDTO> findByDbGroupUserList(String projectId, SearchParameter searchParameter, Pageable pageInfo) {
 			QDBGroupMappingUserEntity qdbgme = QDBGroupMappingUserEntity.dBGroupMappingUserEntity;
 			QUserEntity que = QUserEntity.userEntity;
 			
@@ -92,6 +92,6 @@ public interface DBGroupMappingUserEntityRepository extends DefaultJpaRepository
 }
 
 interface DBGroupMappingUserEntityRepositoryCustom{
-	Page<UserResponseDTO> findByDbUserList(String groupId, SearchParameter searchParameter,
+	Page<UserResponseDTO> findByDbGroupUserList(String groupId, SearchParameter searchParameter,
 			Pageable convertSearchInfoToPage);
 }

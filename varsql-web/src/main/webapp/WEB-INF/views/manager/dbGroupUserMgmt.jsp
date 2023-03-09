@@ -144,7 +144,7 @@ VarsqlAPP.vueServiceBean( {
 							_self.dbGroupUserMappingInfo('add', moveItem);
 						}
 						
-						return false; 
+						return true; 
 					}
 					,paging :{
 						unitPage : _self.unitPage
@@ -167,7 +167,7 @@ VarsqlAPP.vueServiceBean( {
 						if($.isArray(moveItem)){
 							_self.dbGroupUserMappingInfo('del', moveItem);
 						}
-						return false; 
+						return true;
 					}
 					,paging :{
 						unitPage : _self.unitPage
@@ -234,7 +234,7 @@ VarsqlAPP.vueServiceBean( {
 					,groupId : this.detailItem.groupId
 					,searchVal : searchWord
 				}
-				,loadSelector: '#main-content'
+				,loadSelector: '#source [data-item-type="source"]'
 				,success:function (resData){
 		    		_self.selectObj.setTargetItem(resData.list ||[], resData.page);
 				}
@@ -260,6 +260,7 @@ VarsqlAPP.vueServiceBean( {
 			VARSQL.req.ajax({
 				data:param
 				,url : {type:VARSQL.uri.manager, url:'/dbGroup/dbGroupUserMapping'}
+				,loadSelector: '#source'
 				,success:function (res){
 					_self.selectObj.setTargetItem(res.list)
 				}
