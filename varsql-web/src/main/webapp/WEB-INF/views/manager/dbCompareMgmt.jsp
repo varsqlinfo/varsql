@@ -1411,9 +1411,6 @@ VarsqlAPP.vueServiceBean( {
 				targetItem = this.compareItem.targetNameMap[objName]||{};
 			}
 			
-			console.log(sourceItem, targetItem)
-
-
 			this.compareSourceItem = sourceItem;
 			this.compareTargetItem =targetItem;
 
