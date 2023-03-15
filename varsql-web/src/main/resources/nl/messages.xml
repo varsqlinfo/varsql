@@ -205,6 +205,9 @@
 <entry key="admin.form.db.vconnopt">Connection Option</entry>
 <entry key="admin.form.db.vpoolopt">Pool Option</entry>
 
+<entry key="jdbc.provider.shortcuts">JDBC Provider 설정 바로가기</entry>
+<entry key="jdbc.provider.msg">먼저 JDBC Provider를 설정해주세요.</entry>
+
 <entry key="admin.form.db.max_select_count">Limit Select Row</entry>
 <entry key="admin.form.db.test_while_idle">유휴 상태 커넥션 테스트</entry>
 

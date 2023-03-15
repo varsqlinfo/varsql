@@ -70,14 +70,12 @@
 				<form id="addForm" name="addForm" class="form-horizontal" onsubmit="return false;">
 					<div id="warningMsgDiv"></div>
 					<ul class="nav nav-tabs" style="margin-bottom:10px;margin-top:10px;">
-		              <li class="nav-item" :class="viewMode=='view'?'active':''" @click="itemViewMode('view')">
-		                <a class="nav-link" data-toggle="tab"><spring:message code="basic.information"/></a>
-		              </li>
-						<template v-if="detailFlag===true">
-							<li class="nav-item" :class="viewMode=='opt'?'active':''" @click="itemViewMode('opt')">
-			                 <a class="nav-link" data-toggle="tab"><spring:message code="options"/></a>
-			                </li>
-		    			</template>
+						<li class="nav-item" :class="viewMode=='view'?'active':''" @click="itemViewMode('view')">
+							<a class="nav-link" data-toggle="tab"><spring:message code="basic.information"/></a>
+						</li>
+						<li v-if="detailFlag===true" class="nav-item" :class="viewMode=='opt'?'active':''" @click="itemViewMode('opt')">
+							<a class="nav-link" data-toggle="tab"><spring:message code="options"/></a>
+						</li>
 		            </ul>
 
 					<div class="view-area" :class="viewMode=='view'?'on':''">
@@ -99,10 +97,11 @@
 											{{item.dbType}}({{item.providerName}})
 										</option>
 									</select>
-									<div><a href="<c:url value="/admin/driverMgmt"/>">JDBC Provider 설정 바로가기</a></div>
+									
+									<div><a href="<c:url value="/admin/driverMgmt"/>"><spring:message code="jdbc.provider.shortcuts" /></a></div>
 								</div>
 								<div v-else>
-									<a href="<c:url value="/admin/driverMgmt"/>">먼저 JDBC Provider를 설정해주세요.</a>
+									<a href="<c:url value="/admin/driverMgmt"/>"><spring:message code="jdbc.provider.msg" /></a>
 								</div>
 							</div>
 						</div>
@@ -117,9 +116,6 @@
 											{{item.version}}
 										</option>
 									</select>
-								</div>
-								<div v-else>
-									<a href="<c:url value="/admin/driverMgmt"/>">먼저 JDBC Provider를 설정해주세요.</a>
 								</div>
 							</div>
 						</div>
