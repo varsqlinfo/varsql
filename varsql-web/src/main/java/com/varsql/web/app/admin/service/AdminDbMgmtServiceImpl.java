@@ -246,8 +246,6 @@ public class AdminDbMgmtServiceImpl extends AbstractService{
 				.build()
 			);
 		    
-		    System.out.println(dbDriver.getMajorVersion()+" :: " + dbDriver.getMinorVersion());
-
 		    connChk = dbDriver.connect(url, p);
 		    pstmt = connChk.prepareStatement(validation_query);
 
