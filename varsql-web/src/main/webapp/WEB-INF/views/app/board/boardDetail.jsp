@@ -3,15 +3,15 @@
 
 <div class="display-off" id="vueArea">
 	<h1 style="width: 145px;display: inline-block;">
-		<a href="">상세보기</a>
+		<a href=""><spring:message code="detail.view" text="상세보기"/></a>
 	</h1>
-	<a href="#" class="fa fa-edit" target="_blank">새창보기</a>
+	<a href="#" class="fa fa-edit" target="_blank"><spring:message code="newwin.view" text="새창보기"/></a>
 	<div></div>
 	<div class="pull-right">
-		<a href="<varsql-app:boardUrl />" class="btn btn-default">목록</a>
+		<a href="<varsql-app:boardUrl />" class="btn btn-default"><spring:message code="list" text="목록"/></a>
 		<template v-if="articleInfo.modifyAuth">
-			<a @click="modifyInfo()"  class="btn btn-primary">수정</a>
-			<a href="javascript:;" @click="deleteItem()" class="btn btn-warning">삭제</a>
+			<a @click="modifyInfo()"  class="btn btn-primary"><spring:message code="modify" text="수정"/></a>
+			<a href="javascript:;" @click="deleteItem()" class="btn btn-warning"><spring:message code="label.delete" text="삭제"/></a>
 		</template>
 	</div>
 	<div style="clear:both;padding-top: 15px;"></div>
@@ -23,7 +23,7 @@
 			</div>
 		</div>
 		<div class="file-list-area" v-if="articleInfo.fileList.length > 0">
-			<div>첨부파일</div>
+			<div><spring:message code="attach.file" text="첨부파일"/></div>
 			<ul class="file-list">
 				<li v-for="(item, index) in articleInfo.fileList" class="file-list-item">
 					<a href="javascript:;" @click="download(item)" :title="item.fileName" class="text-ellipsis">
@@ -38,7 +38,7 @@
 		</pre>
 	</div>
 
-	<strong class="comment-label">댓글</strong>
+	<strong class="comment-label"><spring:message code="comment" text="댓글"/></strong>
 	<div>
 		<div>
 			<textarea id="commentFileDropArea" v-model="comment.contents" rows="5" style="width:100%"></textarea>
@@ -47,7 +47,7 @@
 			<div id="commentFileUploadPreview" class="file-upload-area"></div>
 		</div>
 		<div class="pull-right">
-			<a @click="commentSave()" class="btn btn-default">저장</a>
+			<a @click="commentSave()" class="btn btn-default"><spring:message code="save" text="저장"/></a>
 		</div>
 		<div style="clear:both;padding-top:5px;"></div>
 	</div>
@@ -58,8 +58,8 @@
 					<div class="comment-meta-info" v-if="!commentItem.delYn">
 						 <span class="text-ellipsis" :title="commentItem.fileName">{{commentItem.authorName}}({{commentItem.regDt}})</span>
 						 <span class="pull-right" v-if="commentItem.modifyAuth">
-							<button @click="commentModify(commentItem)" title="댓글 수정" class="btn btn-sm btn-default"><i class="fa fa-edit"></i>수정</button>
-							<button @click="commentDelete(commentItem)" title="댓글 삭제" class="btn btn-sm btn-warning"><i class="fa fa-trash"></i>삭제</button>
+							<button @click="commentModify(commentItem)" class="btn btn-sm btn-default"><i class="fa fa-edit"></i><spring:message code="modify" text="수정"/></button>
+							<button @click="commentDelete(commentItem)" class="btn btn-sm btn-warning"><i class="fa fa-trash"></i><spring:message code="delete" text="삭제"/></button>
 						</span>
 					</div>
 
@@ -67,7 +67,7 @@
 						<div class="clearboth">
 							<div class="comment-content">
 								<template v-if="commentItem.delYn">
-									삭제된 메시지 입니다.
+									<spring:message code="delete.warning.msg" text="삭제된 메시지 입니다."/>
 								</template>
 								<template v-else>
 									<pre>{{commentItem.contents}}</pre>
@@ -84,14 +84,14 @@
 									</li>
 								</ul>
 								<div style="text-align:right;">
-									<button class="btn btn-sm btn-default" type="button" @click="reComment(commentItem)">대댓글</button>
+									<button class="btn btn-sm btn-default" type="button" @click="reComment(commentItem)"><spring:message code="re.comment" text="대댓글"/></button>
 								</div>
 
 								<div class="form-group re-comment-btn" v-if="reCommentParent == commentItem">
 									<div class="input-group">
-										<input v-model="reCommentParent.reCommentText"  placeholder="입력..." class="form-control">
+										<input v-model="reCommentParent.reCommentText"  placeholder="<spring:message code="input.placeholder" text="입력..."/>" class="form-control">
 										<span class="input-group-btn">
-											<button type="button" class="btn btn-default search-btn" @click="commentSave('re')">저장</button>
+											<button type="button" class="btn btn-default search-btn" @click="commentSave('re')"><spring:message code="save" text="저장"/></button>
 										</span>
 									</div>
 								</div>
@@ -100,18 +100,19 @@
 									<div class="re-comment-meta-info">
 										 <span class="text-ellipsis" :title="commentItem.fileName">{{reCommentItem.authorName}}({{reCommentItem.regDt}})</span>
 										 <span class="pull-right" v-if="reCommentItem.modifyAuth">
-										 	<button @click="reCommentModify(reCommentItem)" title="댓글 수정" class="btn btn-sm btn-default"><i class="fa fa-edit"></i></button>
-											<button @click="commentDelete(reCommentItem)" title="댓글 삭제" class="btn btn-sm btn-warning"><i class="fa fa-trash"></i></button>
+							
+										 	<button @click="reCommentModify(reCommentItem)" title="<spring:message code="modify" text="수정"/>" class="btn btn-sm btn-default"><i class="fa fa-edit"></i></button>
+											<button @click="commentDelete(reCommentItem)" title="<spring:message code="delete" text="삭제"/>" class="btn btn-sm btn-warning"><i class="fa fa-trash"></i></button>
 										</span>
 									</div>
 									<div class="re-comment-modify input-group" v-if="reModifyCommentInfo.commentId == reCommentItem.commentId">
-										<input v-model="reModifyCommentInfo.reCommentText"  placeholder="입력..." class="form-control">
+										<textarea v-model="reModifyCommentInfo.reCommentText" rows="2" placeholder="입력..." class="form-control"></textarea>
 										<span class="input-group-btn">
-											<button type="button" class="btn btn-default" @click="commentSave('re','modify')">저장</button>
-											<button type="button" class="btn btn-default" @click="reCommentModify({})">취소</button>
+											<button type="button" class="btn btn-default" @click="commentSave('re','modify')"><spring:message code="save" text="저장"/></button>
+											<button type="button" class="btn btn-default" @click="reCommentModify({})"><spring:message code="cancel" text="취소"/></button>
 										</span>
 									</div>
-									<div class="re-comment-content" v-else>{{reCommentItem.contents}}</div>
+									<div class="re-comment-content" v-else><pre>{{reCommentItem.contents}}</pre></div>
 								</div>
 							</template>
 						</div>
@@ -124,8 +125,8 @@
 						<div id="modifyCommentFileUploadPreview" class="file-upload-area"></div>
 
 						<div class="pull-right">
-							<a @click="commentModify('cancel')"  class="btn btn-default">취소</a>
-							<a @click="commentSave('modify')"  class="btn btn-default">저장</a>
+							<a @click="commentModify('cancel')"  class="btn btn-default"><spring:message code="cancel" text="취소"/></a>
+							<a @click="commentSave('modify')"  class="btn btn-default"><spring:message code="save" text="저장"/></a>
 						</div>
 						<div style="clear:both;padding-bottom:5px;"></div>
 					</template>
@@ -186,7 +187,7 @@ VarsqlAPP.vueServiceBean({
 		}
 		,deleteItem : function(){
 
-			if(!confirm('게시글이 삭제되면 복구할 수 없습니다. 그래도 삭제하시겠습니까?')) return ;
+			if(!confirm(VARSQL.messageFormat('varsql.0037','게시글이 삭제되면 복구할 수 없습니다. 그래도 삭제하시겠습니까?'))) return ;
 
 			var param = {
 				'articleId' : this.articleInfo.articleId
@@ -229,7 +230,7 @@ VarsqlAPP.vueServiceBean({
 			}
 
 			if(VARSQL.isBlank(saveInfo.contents)){
-				VARSQLUI.toast.open({text : '내용을 입력 하세요.'});
+				VARSQLUI.toast.open({text : VARSQL.messageFormat('varsql.0028','내용을 입력해주세요.')});
 				return ;
 			}
 
@@ -352,7 +353,7 @@ VarsqlAPP.vueServiceBean({
 		,commentDelete : function(item){
 			var _this = this;
 
-			if(!confirm('댓글이 삭제되면 복구할 수 없습니다. 그래도 삭제하시겠습니까?')) return ;
+			if(!confirm(VARSQL.messageFormat('varsql.0036','댓글이 삭제되면 복구할 수 없습니다. 그래도 삭제하시겠습니까?'))) return ;
 
 			var param = {
 				articleId : this.articleInfo.articleId

@@ -7,15 +7,14 @@
 			<table class="wh100">
 				<tr>
 					<td class="text-center" style="text-align: center; font-size: 3em;">
-						다시 시도 해주세요.</br>
-						정상적인 접근이 아닙니다.
+						<spring:message code="retry.bad.request" text="다시 시도 해주세요.</br> 정상적인 접근이 아닙니다."/>
 					</td>
 				</tr>
 			</table>
 		</template>
 		<template v-else>
 			<div class="header-area">
-				<h3>상세보기</h3>
+				<h3><spring:message code="detail.view" /></h3>
 				<div class="view-btn">
 					<ul>
 						<li>

@@ -4,10 +4,7 @@
 
 <comment>label</comment>
 
-
 <entry key="complete">완료</entry>
-
-
 <entry key="title">제목</entry>
 <entry key="content">내용</entry>
 <entry key="reg_user">등록자</entry>
@@ -37,6 +34,7 @@
 <entry key="export.info">내보내기 정보</entry>
 <entry key="restore.default">Restore Defaults</entry>
 <entry key="type">타입</entry>
+<entry key="newwin.view">새창보기</entry>
 
 
 <entry key="regular.expression">정규식</entry>
@@ -219,6 +217,19 @@
 <entry key="empty.count">없는 수</entry>
 
 <entry key="btn.confirm">확인</entry>
+<entry key="attach.file">첨부파일</entry>
+<entry key="comment">댓글</entry>
+<entry key="save">저장</entry>
+<entry key="delete">삭제</entry>
+<entry key="modify">수정</entry>
+<entry key="list">목록</entry>
+<entry key="list.view">목록보기</entry>
+<entry key="delete.warning.msg">삭제된 메시지 입니다.</entry>
+<entry key="re.comment">대댓글</entry>
+<entry key="input.placeholder">입력...</entry>
+
+
+
 
 
 

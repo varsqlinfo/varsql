@@ -3,7 +3,7 @@
 
 <html>
 <head>
-<title>${vname}::<spring:message code="screen.user" /></title>
+<title><spring:message code="detail.view" /></title>
 <%@ include file="/WEB-INF/include/database-extension.jsp"%>
 
 </head>

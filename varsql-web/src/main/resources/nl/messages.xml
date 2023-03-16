@@ -337,5 +337,6 @@
 
 <entry key="msg.lost.password">비밀번호를 잊어버리셨나요?</entry>
 <entry key="password.reset">비밀번호 재설정</entry>
+<entry key="retry.bad.request"><![CDATA[다시 시도 해주세요.</br>정상적인 접근이 아닙니다.]]></entry>
 
 </properties>
