@@ -21,7 +21,7 @@
 <script src="${pageContextPath}/webstatic/js/plugins/sortable/Sortable.min.js"></script>
 <script src="${pageContextPath}/webstatic/js/plugins/toast/jquery.toast.min.js"></script>
 
-<script src="${pageContextPath}/webstatic/i18n/<varsql:resourceLocaleName name="varsql.lang"/>.js?version=${varsqlfn:staticResourceVersion('')}"></script>
+<script src="<varsql:messageResourceUrl/>" type="text/javascript"></script>
 
 <script src="${pageContextPath}/webstatic/js/vue.min.js"></script>
 

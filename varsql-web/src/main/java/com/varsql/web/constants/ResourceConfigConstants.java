@@ -40,4 +40,6 @@ public interface ResourceConfigConstants {
 	final String APP_SECURITY_LOG_SERVICE = "securityLogService";
 	
 	final String APP_USER_COMMON_SERVICE = "userCommonService";
+	
+	final String APP_MESSAGE_SOURCE = "messageSource";
 }

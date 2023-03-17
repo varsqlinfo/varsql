@@ -25,6 +25,12 @@
 			<required>true</required>
 		</attribute>
 	</tag>
+	
+	<tag>
+		<name>messageResourceUrl</name>
+		<tag-class>com.varsql.web.tags.MessageResourceUrl</tag-class>
+		<body-content>empty</body-content>
+	</tag>
 
 	<tag>
 		<name>varsqlInfo</name>

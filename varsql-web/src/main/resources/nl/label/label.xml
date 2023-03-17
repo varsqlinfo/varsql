@@ -237,4 +237,35 @@
 <entry key="language.select">언어선택</entry>
 <entry key="login.page.view">로그인 화면 이동</entry>
 
+
+
+<entry key="btn.ok">Ok</entry>
+<entry key="btn.cancel">Cancel</entry>
+<entry key="btn.close">Close</entry>
+<entry key="btn.copy">Copy</entry>
+<entry key="btn.save">Save</entry>
+<entry key="success">성공</entry>
+<entry key="fail">실패</entry>
+<entry key="remove">삭제</entry>
+<entry key="data">데이터</entry>
+<entry key="dataview">데이터 보기</entry>
+<entry key="count">카운트</entry>
+<entry key="export">내보내기</entry>
+<entry key="refresh">새로고침</entry>
+<entry key="data.export">데이터 내보내기</entry>
+<entry key="item.select.message">{}을(를) 선택하세요.</entry>
+<entry key="up">위</entry>
+<entry key="down">아래</entry>
+<entry key="add">추가</entry>
+<entry key="all.add">전체 추가</entry>
+<entry key="all.remove">전체 삭제</entry>
+<entry key="search">검색</entry>
+<entry key="search.input">검색어를 입력해주세요</entry>
+<entry key="search.message">{searchType} 을(를) 검색해주세요</entry>
+<entry key="empty.data">데이터가 없습니다.</entry>
+<entry key="user">사용자</entry>
+<entry key="sender">보낸사람</entry>
+<entry key="recipient">받는사람</entry>
+<entry key="complete">완료</entry>
+
 </properties>

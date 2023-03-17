@@ -32,6 +32,7 @@ import com.varsql.core.configuration.Constants;
 import com.varsql.web.common.interceptor.DatabaseAuthInterceptor;
 import com.varsql.web.common.interceptor.DatabaseBoardAuthInterceptor;
 import com.varsql.web.common.interceptor.LanguageInterceptor;
+import com.varsql.web.constants.ResourceConfigConstants;
 import com.varsql.web.util.VarsqlUtils;
 import com.vartech.common.constants.ViewResourceConstants;
 
@@ -90,21 +91,19 @@ public class VarsqlWebMvcConfigurer extends VarsqlWebConfigurer {
      * @date   : 2020. 4. 21.
      * @return
      */
-    @Bean(name = "messageSource")
+    @Bean(name = ResourceConfigConstants.APP_MESSAGE_SOURCE)
     public ReloadableResourceBundleMessageSource reloadableResourceBundleMessageSource() {
-    	ReloadableResourceBundleMessageSource messageSource = new ReloadableResourceBundleMessageSource();
-        messageSource.setBasenames("classpath:nl/messages", "classpath:nl/label/label");
+    	AppResourceMessageBundleSource messageSource = new AppResourceMessageBundleSource();
+        messageSource.setBasenames("classpath:nl/messages", "classpath:nl/label/label",  "classpath:nl/client/scriptMessages");
         messageSource.setDefaultEncoding(VarsqlConstants.CHAR_SET);
 
         if(VarsqlUtils.isRuntimelocal()) {
         	messageSource.setCacheSeconds(3);
         }
-        
         messageSource.setFallbackToSystemLocale(false);
         
         // message 없을때 에러 코드 표시 여부.
         //messageSource.setUseCodeAsDefaultMessage(true);
-        
         return messageSource;
     }
 
