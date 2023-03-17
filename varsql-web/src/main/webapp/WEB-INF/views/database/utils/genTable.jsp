@@ -339,12 +339,12 @@ VarsqlAPP.vueServiceBean( {
 			};
 			
 			if(VARSQL.isBlank(tableName)){
-				VARSQLUI.toast.open({text :'테이블명을 입력해주세요.'})
+				VARSQLUI.toast.open({text :VARSQL.messageFormat('varsql.0039','테이블명을 입력해주세요.')})
 				return false; 
 			}
 			
 			if(columnList.length < 1){
-				VARSQLUI.toast.open({text :'컬럼 정보를 입력해주세요.'})
+				VARSQLUI.toast.open({text :VARSQL.messageFormat('varsql.0040','컬럼 정보를 입력해주세요.')})
 				return false; 
 			}
 
@@ -367,7 +367,7 @@ VarsqlAPP.vueServiceBean( {
 			
 			if(ddl==false) return ; 
 			
-			if(!confirm('테이블을 생성하시겠습니까?')){
+			if(!confirm(VARSQL.messageFormat('varsql.0041','테이블을 생성하시겠습니까?'))){
 				return ;
 			}
 			var _this =this;

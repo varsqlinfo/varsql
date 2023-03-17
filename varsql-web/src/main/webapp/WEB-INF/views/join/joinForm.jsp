@@ -15,6 +15,7 @@
 <link href="${pageContextPath}/webstatic/font-awesome/css/font-awesome.min.css" rel="stylesheet" type="text/css">
 
 <script src="${pageContextPath}/webstatic/js/jquery-3.3.1.min.js"></script>
+<script src="${pageContextPath}/webstatic/i18n/<varsql:resourceLocaleName name="varsql.lang"/>.js?version=${pubjs_ver}"></script>
 <script src="${pageContextPath}/webstatic/js/bootstrap.min.js" type="text/javascript"></script>
 <script src="${pageContextPath}/webstatic/js/bootstrapValidator.js" type="text/javascript"></script>
 <script src="${pageContextPath}/webstatic/js/jquery.serializeJSON.js"></script>
@@ -173,8 +174,8 @@ var joinForm = {
 			,fields: {
 				uid: {
 					validators: {
-						notEmpty: { message: '필수 입력사항입니다.'}
-						,stringLength: { min: 3, max: 100, message: '사이즈는 3~100 사이여야 합니다'}
+						notEmpty: { message: VARSQL.messageFormat('varsql.0042','필수 입력사항입니다.')}
+						,stringLength: { min: 3, max: 100, message: VARSQL.messageFormat('varsql.0043',{size:'3~100'})}
 						,callback: {
 		                     message: '이미 존재하는 아이디 입니다.',
 		                     callback: function (value, validator, $field) {
@@ -185,9 +186,9 @@ var joinForm = {
 			  	}
 				,uname: {
 					validators: {
-						notEmpty: { message: '필수 입력사항입니다.'}
+						notEmpty: { message: VARSQL.messageFormat('varsql.0042','필수 입력사항입니다.')}
 						,callback: {
-		                     message: '크기는 2~100 사이여야 합니다',
+		                     message: VARSQL.messageFormat('varsql.0043',{size:'2~100'}),
 		                     callback: function (value, validator, $field) {
 		                   	  	return $.trim(value).length > 1;
 		                     }
@@ -196,13 +197,13 @@ var joinForm = {
 			  	}
 				,uemail: {
 					validators: {
-						notEmpty: { message: '필수 입력사항입니다.'}
-						,stringLength: { min: 0, max: 500, message: '크기는 3~100 사이여야 합니다'}
+						notEmpty: { message: VARSQL.messageFormat('varsql.0042','필수 입력사항입니다.')}
+						,stringLength: { min: 0, max: 250, message: VARSQL.messageFormat('varsql.0043',{size:'3~100'})}
 						,emailAddress: {
 							message: 'The input is not a valid email address'
 						}
 						,callback: {
-		                     message: '이미 존재하는 이메일 입니다.',
+		                     message: VARSQL.messageFormat('varsql.0044','존재하는 이메일 입니다.'),
 		                     callback: function (value, validator, $field) {
 		                   	  	return emailChecVal < 1;
 		                     }
@@ -212,31 +213,31 @@ var joinForm = {
 				,upw: {
 	                validators: {
 	                    notEmpty: {
-	                        message: '필수 입력사항입니다.'
+	                        message: VARSQL.messageFormat('varsql.0042','필수 입력사항입니다.')
 	                    }
 	                    ,different: {
 	                        field: 'uid',
-	                        message: '아이디와 달라야 합니다.'
+	                        message: VARSQL.messageFormat('varsql.0045','아이디와 달라야 합니다.')
 	                    }
 	                    ,identical: {
 	                        field: 'confirmUpw',
-	                        message: '비밀번호가 같아야합니다.'
+	                        message: VARSQL.messageFormat('varsql.0046','비밀번호가 같아야합니다.')
 	                    }
 	                    ,stringLength: {
 	                        min: 4,
-	                        max: 500,
-	                        message: '최소 4글자 이상 이여야 합니다.'
+	                        max: 200,
+	                        message: VARSQL.messageFormat('varsql.0047', {size : 4})
 	                    }
 	                }
 	            }
 	            ,confirmUpw: {
 	                validators: {
 	                    notEmpty: {
-	                        message: '필수 입력사항입니다.'
+	                        message: VARSQL.messageFormat('varsql.0042','필수 입력사항입니다.')
 	                    }
 	                    ,identical: {
 	                        field: 'upw',
-	                        message: '비밀번호가 같아야합니다.'
+	                        message: VARSQL.messageFormat('varsql.0046','비밀번호가 같아야합니다.')
 	                    }
 	                }
 	            }
@@ -260,7 +261,7 @@ var joinForm = {
 					return ;
 				}else{
 					if(resData.code ==409){
-						alert('아이디  중복 입니다.');
+						alert(VARSQL.messageFormat('varsql.0049','아이디 중복 입니다.'));
 						return ;
 					}
 				}

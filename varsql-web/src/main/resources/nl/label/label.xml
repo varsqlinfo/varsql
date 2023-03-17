@@ -227,10 +227,14 @@
 <entry key="delete.warning.msg">삭제된 메시지 입니다.</entry>
 <entry key="re.comment">대댓글</entry>
 <entry key="input.placeholder">입력...</entry>
-
-
-
-
-
+<entry key="search">검색</entry>
+<entry key="writing">글쓰기</entry>
+<entry key="write">쓰기</entry>
+<entry key="registration">등록</entry>
+<entry key="notice">공지사항</entry>
+<entry key="cancel">취소</entry>
+<entry key="language">언어</entry>
+<entry key="language.select">언어선택</entry>
+<entry key="login.page.view">로그인 화면 이동</entry>
 
 </properties>

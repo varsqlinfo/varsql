@@ -34,10 +34,9 @@
 		<div  style="text-align: center;">
 	        <ul style="list-style: none;font-weight: bold;">
 	        	<li v-if="msgView =='error'" style="color: #ff2b2b;">
-	        		메일 발송에 실패했습니다. <br/>
-	        		잘못된 비밀번호 재 설정 요청입니다.
+	        		<spring:message code="send.mail.password.fail.msg" text="메일 발송에 실패했습니다. <br/> 잘못된 비밀번호 재 설정 요청입니다."/>
 	        	</li>
-	        	<li v-else-if="msgView =='success'" style="color: #1eaef7;"> 메일을 발송하였습니다.</li>
+	        	<li v-else-if="msgView =='success'" style="color: #1eaef7;"><spring:message code="send.mail.msg" text="메일을 발송하였습니다."/></li>
 	        </ul>
 		</div>
 		
@@ -90,16 +89,16 @@ VarsqlAPP.vueServiceBean({
 				,fields: {
 					uid: {
 						validators: {
-							notEmpty: { message: '필수 입력사항입니다.'}
-							,stringLength: { min: 3, max: 100, message: '사이즈는 3~100 사이여야 합니다'}
+							notEmpty: { message: VARSQL.messageFormat('varsql.0042','필수 입력사항입니다.')}
+							,stringLength: { min: 3, max: 100, message: VARSQL.messageFormat('varsql.0043',{size:'3~100'})}
 						}
 				  	}
 					,uemail: {
 						validators: {
-							notEmpty: { message: '필수 입력사항입니다.'}
-							,stringLength: { min: 0, max: 500, message: '크기는 3~100 사이여야 합니다'}
+							notEmpty: { message: VARSQL.messageFormat('varsql.0042','필수 입력사항입니다.')}
+							,stringLength: { min: 0, max: 250, message: VARSQL.messageFormat('varsql.0043',{size:'0~250'})}
 							,emailAddress: {
-								message: 'The input is not a valid email address'
+								message: VARSQL.messageFormat('varsql.0051', '유효하지않은 Email입니다.'))
 							}
 					  }
 				  	}

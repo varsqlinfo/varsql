@@ -338,5 +338,15 @@
 <entry key="msg.lost.password">비밀번호를 잊어버리셨나요?</entry>
 <entry key="password.reset">비밀번호 재설정</entry>
 <entry key="retry.bad.request"><![CDATA[다시 시도 해주세요.</br>정상적인 접근이 아닙니다.]]></entry>
+<entry key="data.export.history.msg"><![CDATA[다운로드 항목은 <span style="font-weight: bold;">환경설정 -> 파일 </span> 에서 이력을 조회 할수 있습니다.]]></entry>
+
+<entry key="export.file.sql.msg">SQL 파일로 내보내기</entry>
+<entry key="export.file.xml.msg">XML 파일로 내보내기</entry>
+<entry key="export.file.json.msg">JSON 파일로 내보내기</entry>
+<entry key="export.file.csv.msg">CSV 파일로 내보내기</entry>
+
+<entry key="send.mail.password.fail.msg"><![CDATA[메일 발송에 실패했습니다. <br/> 잘못된 비밀번호 재 설정 요청입니다.]]></entry>
+<entry key="send.mail.msg"><![CDATA[메일을 발송하였습니다.]]></entry>
+<entry key="not.valid.token">유효하지 않은 토근입니다.</entry>
 
 </properties>

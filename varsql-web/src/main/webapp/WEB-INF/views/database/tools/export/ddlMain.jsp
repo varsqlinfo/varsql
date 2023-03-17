@@ -287,5 +287,3 @@ VarsqlAPP.vueServiceBean({
 });
 
 </script>
-
-

@@ -9,7 +9,7 @@
 	<div class="menu-tools-body col-xs-9 scroll-y">
 		<div class="process-step" :class="step==1?'active':''">
 			<div class="col-xs-12">
-				<div class="process-title">내보내기 설정</div>
+				<div class="process-title">{{navItems[0]}}</div>
 			</div>
 			
 			<div style="padding-top: 15px;" class="clearboth">
@@ -42,14 +42,14 @@
 						  <input type="radio" v-model="exportType" value="sql" checked="checked">
 						  <span class="radiomark"></span>
 						</label>
-						<div class="checkbox-container-desc">SQL 파일로 내보내기</div>
+						<div class="checkbox-container-desc"><spring:message code="export.file.xml.msg" text="SQL 파일로 내보내기"/></div>
 					</li>
 					<li>
 						<label class="checkbox-container">XML
 						  <input type="radio" v-model="exportType" value="xml">
 						  <span class="radiomark"></span>
 						</label>
-						<div class="checkbox-container-desc">XML 파일로 내보내기</div>
+						<div class="checkbox-container-desc"><spring:message code="export.file.xml.msg" text="XML 파일로 내보내기"/></div>
 					</li>
 				</ul>
 			</div>
@@ -60,14 +60,14 @@
 						  <input type="radio" v-model="exportType" value="json">
 						  <span class="radiomark"></span>
 						</label>
-						<div class="checkbox-container-desc">JSON 파일로 내보내기</div>
+						<div class="checkbox-container-desc"><spring:message code="export.file.json.msg" text="JSON 파일로 내보내기"/></div>
 					</li>
 					<li>
 						<label class="checkbox-container">CSV
 						  <input type="radio" v-model="exportType" value="csv">
 						  <span class="radiomark"></span>
 						</label>
-						<div class="checkbox-container-desc">CSV 파일로 내보내기</div>
+						<div class="checkbox-container-desc"><spring:message code="export.file.csv.msg" text="CSV 파일로 내보내기"/></div>
 					</li>
 				</ul>
 			</div>
@@ -75,7 +75,7 @@
 		
 		<div class="process-step" :class="step==2?'active':''">
 			<div class="col-xs-12">
-				<div class="process-title"><spring:message code="msg.export.spec.step2" /></div>
+				<div class="process-title">{{navItems[1]}</div>
 
 				<c:if test="${schemaInfo ne ''}">
 					<div style="padding: 5px 0px 0px;">
@@ -99,19 +99,19 @@
 		
 		<div class="process-step" :class="step==3?'active':''">
 			<div class="col-xs-12">
-				<div class="process-title clearboth">내보내기</div>
+				<div class="process-title clearboth"><spring:message code="export" text="내보내기"/></div>
 				<template v-if="downloadStatus != 'complete'">
 					<div id="exportItemEl" style="margin-top: 15px;border: 1px solid #ddd;padding: 10px;height: 200px;width: 100%; overflow:auto;">
 						<template v-for="(item,index) in exportItems">
-							<div style="height:20px;line-height:20px;"><span>{{item.name}}</span><span class="pull-right">{{item.status?'완료':item.exportCount}}</span></div>
+							<div style="height:20px;line-height:20px;"><span>{{item.name}}</span><span class="pull-right">{{item.status?VARSQL.messageFormat('complete'):item.exportCount}}</span></div>
 						</template>
 					</div>
 					
-					<button type="button" class="btn-md varsql-btn-info pull-right" style="margin-top:10px;" @click="exportData();">내보내기</button>
+					<button type="button" class="btn-md varsql-btn-info pull-right" style="margin-top:10px;" @click="exportData();"><spring:message code="export" text="내보내기"/></button>
 				</template>
 				<template v-else>
 					<div style="margin-top: 15px;border: 1px solid #ddd;padding: 10px;height: 200px;width: 100%;">
-						다운로드 항목은 <span style="font-weight: bold;">환경설정 -> 파일 </span> 에서 이력을 조회 할수 있습니다. 
+						<spring:message code="data.export.history.msg" text="다운로드 항목은 환경설정 -> 파일 에서 이력을 조회 할수 있습니다."/> 
 					</div>
 				</template>
 			</div>
@@ -140,7 +140,7 @@ VarsqlAPP.vueServiceBean({
 		, selectTableObj : {}
 		, userSetting : VARSQL.util.objectMerge({schema:'${schemaInfo}', tables:[]},${userSettingInfo})
 		, detailItem :{}
-		, navItems :['내보내기 설정','<spring:message code="msg.export.spec.step2" />', VARSQL.messageFormat('complete')]
+		, navItems :['<spring:message code="msg.export.spec.step1" />','<spring:message code="msg.export.spec.step2" />', VARSQL.messageFormat('complete')]
 		, exportItems : []
 	}
 	,methods:{
@@ -250,21 +250,6 @@ VarsqlAPP.vueServiceBean({
 			});
 			
 			processBar();
-			
-			/*
-			VARSQL.req.ajax({
-				url : {type:VARSQL.uri.database, url:'/tools/export/downloadTableData'}
-				,data: {
-					prefVal : JSON.stringify(prefVal)
-					,schema : _self.selectSchema
-					,conuid : '${param.conuid}'
-				}
-				,loadSelector : '.table-select-area'
-				,success:function (resData){
-					
-				}
-			});
-			*/
 			
 		}
 		,setUserConfigInfo : function (){

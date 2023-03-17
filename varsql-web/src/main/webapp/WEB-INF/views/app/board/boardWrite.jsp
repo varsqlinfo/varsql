@@ -2,11 +2,11 @@
 <%@ include file="/WEB-INF/include/tagLib.jspf"%>
 <div class="display-off" id="vueArea">
 	<h1>
-		작성
+		<spring:message code="writing" text="글쓰기"/>
 	</h1>
 	<div class="pull-right">
-		<a @click="save()" class="btn btn-default">저장</a>
-		<a @click="cancel()" class="btn btn-default">취소</a>
+		<a @click="save()" class="btn btn-default"><spring:message code="save"/></a>
+		<a @click="cancel()" class="btn btn-default"><spring:message code="cancel"/></a>
 	</div>
 	<div style="clear:both;padding-top: 15px;">
 
@@ -15,7 +15,9 @@
 				<input v-model="articleInfo.title" placeholder="제목" class="form-control">
 			</div>
 			<div class="form-group">
-				<label for="noticeId"><input type="checkbox" id="noticeId" v-model="articleInfo.noticeYn" true-value="Y" false-value="N">공지사항</label>
+				<label for="noticeId"><input type="checkbox" id="noticeId" v-model="articleInfo.noticeYn" true-value="Y" false-value="N">
+					<spring:message code="notice" text="공지사항"/>
+				</label>
 			</div>
 			<div class="form-group">
 				<textarea id="fileDropArea" v-model="articleInfo.contents" rows="5" style="width:100%"></textarea>
@@ -83,7 +85,7 @@ VarsqlAPP.vueServiceBean({
 			var saveInfo = VARSQL.util.objectMerge({}, this.articleInfo);
 
 			if(VARSQL.isBlank(saveInfo.title)){
-				VARSQLUI.toast.open({text : '제목을 입력 하세요.'});
+				VARSQLUI.toast.open({text : VARSQL.messageFormat('varsql.0038','제목을 입력 하세요.')});
 				return ;
 			}
 

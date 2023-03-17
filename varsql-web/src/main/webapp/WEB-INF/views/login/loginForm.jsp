@@ -9,8 +9,10 @@
 <link rel="shortcut icon" href="${pageContextPath}/webstatic/favicon.ico" type="image/x-icon">
 <link rel="icon" href="${pageContextPath}/webstatic/favicon.ico" type="image/x-icon">
 <script src="${pageContextPath}/webstatic/js/jquery-3.3.1.min.js"></script>
+<script src="${pageContextPath}/webstatic/i18n/<varsql:resourceLocaleName name="varsql.lang"/>.js?version=${pubjs_ver}"></script>
 <script src="${pageContextPath}/webstatic/js/bootstrap.min.js" type="text/javascript"></script>
 <script src="${pageContextPath}/webstatic/js/bootstrapValidator.js" type="text/javascript"></script>
+<script src="${pageContextPath}/webstatic/js/varsql.web.js"></script>
 
 <!-- Bootstrap Core CSS -->
 <link href="${pageContextPath}/webstatic/css/bootstrap.min.css" rel="stylesheet">
@@ -69,15 +71,15 @@ if(top != window){
 }
 
 $(document).ready(function (){
-
-	$('#id,#password').on('keypress' , function (e){
+	
+	$('#vsql_login_id,#vsql_login_password').on('keypress' , function (e){
 		var keyCode = 0;
 		var shiftKey=false;
 		keyCode=e.keyCode;
 		shiftKey=e.shiftKey;
 
 		if (((keyCode >= 65 && keyCode <= 90)&& !shiftKey)||((keyCode >= 97 && keyCode <= 122)&& shiftKey)){
-			$('.error-msg').empty().html("CapsLock이 켜져 있습니다");
+			$('.error-msg').empty().html(VARSQL.messageFormat('varsql.0050', 'CapsLock이 켜져 있습니다'));
 		}else{
 			$('.error-msg').empty().html("");
 		}
@@ -125,7 +127,7 @@ $(document).ready(function (){
 				</label>
 				<div class="pull-right" style="display:none;">
 					<select name="lang" style="padding:3px;">
-						<option value="">언어 선택</option>
+						<option value=""><spring:message code="language.select" text="언어선택"/></option>
 						<option value="ko">한국어</option>
 						<option value="en">English</option>
 					</select>
