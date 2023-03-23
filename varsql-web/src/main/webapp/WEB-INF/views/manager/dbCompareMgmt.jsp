@@ -246,7 +246,7 @@
 </html>
 </script>
 
-<varsql:editorResource editorHeight="100%" diffMode="true"/>
+<varsql:importResources resoures="codeEditor" editorHeight="100%" diffMode="true"/>
 <script src="${pageContextPath}/webstatic/js/plugins/fuse/fuse.min.js"></script>
 
 <style>

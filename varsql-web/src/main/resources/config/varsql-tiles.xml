@@ -64,7 +64,7 @@
     </definition>
 
     <!-- utility 하위 페이지  -->
-    <definition name="/database/utils/**" template="/WEB-INF/views/database/utils/_templates/generateMain.jsp">
+    <definition name="/database/utils/**" template="/WEB-INF/views/database/utils/_templates/utilMain.jsp">
         <put-attribute name="body" value="/WEB-INF/views/database/utils/{1}.jsp" />
     </definition>
     

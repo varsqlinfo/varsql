@@ -80,7 +80,7 @@
 	</div>
 </div>
 
-<varsql:editorResource editorHeight="100%"/>
+<varsql:importResources resoures="codeEditor" editorHeight="100%"/>
 
 <script>
 VARSQLCont.init('${dbtype}');
@@ -155,10 +155,11 @@ VarsqlAPP.vueServiceBean( {
 				var wordType = sItem.wordType ||'VARCHAR';
 
 				colName = colName.split(' ').join('_');
-
+				
 	        	_this.tableGridObj.addRow({
 	        		COLUMN_NAME : colName
 	        		,DATA_TYPE : wordType
+	        		,TYPE_NAME : wordType
 	        		,COLUMN_SIZE : (sItem.wordLength ||255)
 	        		,NULLABLE : 'Y'
 	        		,COLUMN_DEF : ''

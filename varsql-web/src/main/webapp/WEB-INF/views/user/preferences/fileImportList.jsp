@@ -115,7 +115,7 @@
 	<!-- /.col-lg-8 -->
 </div>
 
-<varsql:editorResource/>
+<varsql:importResources resoures="codeEditor"/>
 
 <style>
 .CodeMirror {

@@ -207,7 +207,7 @@
 </div>
 <!-- /.row -->
 
-<varsql:editorResource editorHeight="200"/>
+<varsql:importResources resoures="codeEditor" editorHeight="200"/>
 
 <script>
 

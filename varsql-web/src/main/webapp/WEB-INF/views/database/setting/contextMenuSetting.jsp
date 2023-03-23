@@ -116,7 +116,7 @@
 	</div>
 </div>
 
-<varsql:editorResource editorHeight="100%"/>
+<varsql:importResources resoures="codeEditor" editorHeight="100%"/>
 
 <script>
 (function (){

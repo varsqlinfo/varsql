@@ -359,6 +359,4 @@ function setLayout(mode, changeFlag){
 }
 
 }());
-
-
 </script>

@@ -19,7 +19,8 @@ public interface PreferencesConstants {
 		,TABLE_EXPORT("tool.table.export")
 		,CONVERT_TEXT("main.converttext.sqleditor")
 		,CONTEXTMENU_SERVICEOBJECT("main.contextmenu.serviceobject")
-		,TABLE_DATA_EXPORT("tool.table_data.export");
+		,TABLE_DATA_EXPORT("tool.table_data.export")
+		,MULTIPLE_DATABASE_SQLEXECUTE("multiple.database.sqlexecute");
 		
 		String prefKey; 
 		

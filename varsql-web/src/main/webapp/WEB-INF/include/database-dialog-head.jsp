@@ -28,7 +28,9 @@
 <script src="${pageContextPath}/webstatic/js/varsql.web.ui.js?version=${pubjs_ver}"></script>
 <script src="${pageContextPath}/webstatic/js/varsql.db.conts.js?version=${pubjs_ver}"></script>
 <script src="${pageContextPath}/webstatic/js/varsql.db.api.js?version=${pubjs_ver}"></script>
+<script src="${pageContextPath}/webstatic/js/varsql.db.util.js?version=${pubjs_ver}"></script>
 <script src="${pageContextPath}/webstatic/js/pub.grid.js?version=${pubjs_ver}"></script>
+<script src="${pageContextPath}/webstatic/js/pub.tab.js?version=${pubjs_ver}"></script>
 <script src="${pageContextPath}/webstatic/js/pub.context.js?version=${pubjs_ver}"></script>
 <script src="${pageContextPath}/webstatic/js/pub.tree.js"></script>
 <script src="${pageContextPath}/webstatic/js/pub.multiselect2.js"></script>

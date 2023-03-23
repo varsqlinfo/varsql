@@ -128,7 +128,7 @@
 </div>
 <!-- /.row -->
 
-<varsql:editorResource/>
+<varsql:importResources resoures="codeEditor"/>
 
 <style>
 .CodeMirror {

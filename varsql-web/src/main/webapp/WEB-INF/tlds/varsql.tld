@@ -99,7 +99,7 @@
 	</tag>
 
 	<tag-file>
-		<name>editorResource</name>
-		<path>/WEB-INF/tags/editorResource.tag</path>
+		<name>importResources</name>
+		<path>/WEB-INF/tags/importResources.tag</path>
 	</tag-file>
 </taglib>
