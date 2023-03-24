@@ -3,7 +3,10 @@
 <!-- Page Heading -->
 <div class="row page-header-area">
     <div class="col-lg-12">
-        <h1 class="page-header"><spring:message code="header.menu.tool.utils.multidbsqlexecute" /></h1>
+        <h1 class="page-header">
+        	<spring:message code="header.menu.tool.utils.multidbsqlexecute" />
+        	<button type="button" class="btn btn-default btn-sm layoutInitBtn">Init Layout</button>
+        </h1>
     </div>
     <!-- /.col-lg-12 -->
 </div>
@@ -18,11 +21,17 @@
 <div id="dbSqlEditorTemplate" style="display:none;margin:0px;padding:0px;" title="DB Info">
 	<div id="dbSqlEditor" class="wh100">
 		<div id="dbConnectionList" class="split-item" style="width:200px; height:100%; overflow:auto;border-right: 1px solid #d5d5d8;">
-			<ul>
-				<li v-for="(dbItem,index) in dbList">
-					<a href="javascript:" class="db-conn-item"  @click="addResultItem(dbItem)">{{dbItem.name}}</a>
-				</li>
-			</ul>
+			<div style="height:20px;"><label><input type="checkbox" :checked="selectAllCheck" @click="selectAll()">전체선택/해제</label></div>
+			<div style="height:calc(100% - 20px);overflow:auto;">
+				<ul>
+					<li v-for="(dbItem,index) in dbList">
+						<a href="javascript:" class="db-conn-item">
+							<input type="checkbox" @click="addResultItem(dbItem)" v-model="selectItem" :id="'chkId'+dbItem.key" :value="dbItem.key">
+							<label :for="'chkId'+dbItem.key">{{dbItem.name}}</label>
+						</a>
+					</li>
+				</ul>
+			</div>
 		</div>
 		<div id="sqlExecuteArea" class="split-item" style="width:calc(100% - 450px); height:100%; overflow:auto;">
 			<div style="height:25px;">
@@ -36,7 +45,12 @@
 					</select>
 				</span>
 				<span>
-					<button class="varsql-btn-info" @click="sqlData()"><i class="fa fa-play"></i></button>
+					<button class="varsql-btn-info" @click="sqlData()" title="<spring:message code="btn.toolbar.execute" /> Ctrl+Enter"><i class="fa fa-play"></i></button>
+				</span>
+				<span>
+					<button type="button" @click="saveSql()" class="sql-edit-btn varsql-btn-trans" title="<spring:message code="btn.toolbar.save" /> Ctrl+S">
+						<i class="fa fa-save"></i>
+					</button>
 				</span>
 			</div>
 			<div id="editor" style="height:calc(100% - 25px);"></div>
@@ -82,6 +96,10 @@ var varsqlLayout;
 (function() {
 VARSQLCont.init('${dbtype}');
 
+$('.layoutInitBtn').on('click',function (){
+	componentCtrl.saveChangeData({layout : {}}, true)	
+})
+
 function getResultTabSelector(conuid, selectorType){
 	if(selectorType){
 		return '[data-result-key="'+conuid+'"] [data-tab-cont-id="'+(selectorType=='grid' ? 'queryData' : 'queryColumn')+'"]';
@@ -92,11 +110,32 @@ function getResultTabSelector(conuid, selectorType){
 
 var componentCtrl = {
 	preferencesData : <c:out value="${settingInfo}" escapeXml="false"></c:out>
+	,dbConInfo : ${varsqlfn:objectToJson(dblist)}
+	,conuid : '<c:out value="${param.conuid}" escapeXml="true"></c:out>'
 	,initAddComponent: function (componentState){
 		componentState.initFlag = true; 
 		
+		var componentId = componentState.key;
+		
+		if(VARSQL.isUndefined(this.dbConInfo[componentId])){
+			$(getResultTabSelector(componentId)).html('<table class="wh100"><tr><td style="text-align: center;"><a href="javascript:;" class="delete-component">삭제하기</a><br/>삭제된 컴포넌트 정보 입니다.</td></tr></table>');
+			return ; 
+		}
+		
+		if(viewObj){
+			viewObj.selectItem = viewObj.selectItem||[];
+		
+			var idx = viewObj.selectItem.findIndex(function (id){
+				return componentId == id;
+			});
+			
+			if(idx<0){
+				viewObj.selectItem.push(componentId);
+			}
+		}
+		
 		var _this =this; 
-		$.pubTab(getResultTabSelector(componentState.key), {
+		$.pubTab(getResultTabSelector(componentId), {
 			items : [
 				{id :'queryData', name : 'Result'}
 				,{id :'queryColumn', name : 'Column'}
@@ -160,7 +199,7 @@ var componentCtrl = {
 			,tbodyItem: ((viewObj.allResultData[conuid]||{}).column||[])
 		});
 	}
-	,saveChangeData : function (data){
+	,saveChangeData : function (data, reloadFlag){
 		var _this = this;
 		
 		this.preferencesData = {
@@ -169,11 +208,13 @@ var componentCtrl = {
 		}
 		
 		VARSQLApi.preferences.save({
-			conuid : viewObj.conuid
+			conuid : this.conuid
 			,prefKey : 'multiple.database.sqlexecute'
 			,prefVal : JSON.stringify(this.preferencesData)
 		}, function (data){
-			console.log(data);
+			if(reloadFlag){
+				location.href =location.href; 
+			}
 		});
 		
 	}
@@ -189,6 +230,55 @@ var componentCtrl = {
 			//console.log(e)
 		}
 	}
+	,destroyed : function (conuid, componentInfo){
+		
+		var contentItem = varsqlLayout.root.contentItems[0].contentItems[1];
+		if(contentItem != 'row'){
+			varsqlLayout.root.contentItems[0].contentItems[1] = contentItem;
+		}
+		
+		var idx = viewObj.selectItem.findIndex(function (id){
+			return conuid == id;
+		});
+		
+		if(idx > -1){
+			viewObj.selectItem.splice(idx,1);
+		}
+	}
+	,addComponent : function(dbItem){
+		var key = dbItem.key; 
+		
+		var items = varsqlLayout.root.getItemsById(key);
+		if(items.length > 0){
+			var contentItem= items[0];
+			
+			if(contentItem.isInitialised ===false && contentItem.tab && !contentItem.tab.isActive){
+				contentItem.tab.header.parent.setActiveContentItem(contentItem);
+				contentItem.setSize();
+			}
+			return true;
+		}
+		
+		var contentItem = {};
+		if(varsqlLayout.root.contentItems[0].contentItems[1]){
+			contentItem = varsqlLayout.root.contentItems[0].contentItems[1];	
+			if(contentItem.config.type != 'row'){
+				contentItem = varsqlLayout.root.contentItems[0];	
+			} 
+		}else{
+			contentItem = varsqlLayout.root.contentItems[0];
+		}
+		
+		contentItem.addChild({
+			title: dbItem.name
+		    ,type: 'component'
+		    ,id : key
+		    ,componentName: 'Result'
+		    ,componentState: dbItem
+		},1);
+		
+		this.initAddComponent(dbItem);
+	}
 }
 
 var viewObj = {};
@@ -197,14 +287,21 @@ function initVue(){
 		el: '#dbSqlEditor'
 		,data: {
 			dbList : []
+			,selectItem :[]
 			,paramList:[]
-			,conuid : '<c:out value="${param.conuid}" escapeXml="true"></c:out>'
+			,conuid : componentCtrl.conuid
 			,limitRowCnt : 100
 			,editor : {}
 			,allResultData : {}
 		}
+		,computed :{
+			selectAllCheck : function (){
+				var dbListLen = Object.keys(this.dbList).length; 
+				return dbListLen > 0 && dbListLen == this.selectItem.length;
+			}
+		}
 		,created : function (){
-			var dbConInfo = ${varsqlfn:objectToJson(dblist)};
+			var dbConInfo = componentCtrl.dbConInfo;
 			for(var key in dbConInfo){
 				var item = dbConInfo[key];
 				item.key =key; 
@@ -230,7 +327,7 @@ function initVue(){
 						"Ctrl-Space": "autocomplete"
 						,"Ctrl-F": function (){}
 						,"Ctrl-S": function (){
-							componentCtrl.saveChangeData({sql : _this.editor.getValue()})
+							_this.saveSql();
 						}
 						,"Ctrl-Enter": function (){
 							_this.sqlData();
@@ -262,6 +359,21 @@ function initVue(){
 				
 				this.addResultItem(this.dbList[this.conuid])
 				this.loadObject();
+			}
+			,selectAll : function (){
+				if(this.selectAllCheck){
+					this.selectItem = [];
+				}else{
+					this.selectItem = [];
+					
+					for(var key in this.dbList){
+						this.selectItem.push(key); 
+						this.addResultItem(this.dbList[key])
+					}
+				}
+			}
+			,saveSql: function (){
+				componentCtrl.saveChangeData({sql : this.editor.getValue()})
 			}
 			// table 명 힌트추가.
 			,loadObject : function (){
@@ -412,13 +524,6 @@ function initVue(){
 					sqlParamValue[item.key] = item.value;
 				})
 				
-				
-				var conuidArr =[];
-				$('[data-result-key]').each(function (){
-					var sEle = $(this);
-					conuidArr.push(sEle.attr('data-result-key'));
-				})
-				
 				var params = {
 					'sql' : sql
 					,'limit' : this.limitRowCnt
@@ -426,8 +531,19 @@ function initVue(){
 					,conuid : ''
 				};
 				
-				conuidArr.forEach(function (conuid){
+				this.selectItem.forEach(function (conuid){
 					params.conuid = conuid;
+					
+					var items = varsqlLayout.root.getItemsById(conuid);
+
+					if(items.length > 0){
+						var contentItem= items[0];
+
+						if(!contentItem.tab.isActive){
+							contentItem.tab.header.parent.setActiveContentItem(contentItem);
+							contentItem.setSize();
+						}
+					}
 					
 					VARSQL.req.ajax({
 					    loadSelector : getResultTabSelector(conuid)
@@ -553,39 +669,7 @@ function initVue(){
 				});
 			}
 			,addResultItem: function (dbItem){
-				
-				var key = dbItem.key; 
-				
-				var items = varsqlLayout.root.getItemsById(key);
-				if(items.length > 0){
-					var contentItem= items[0];
-					
-					if(contentItem.isInitialised ===false && contentItem.tab && !contentItem.tab.isActive){
-						contentItem.tab.header.parent.setActiveContentItem(contentItem);
-						contentItem.setSize();
-					}
-					return true;
-				}
-				
-				var contentItem = {};
-				if(varsqlLayout.root.contentItems[0].contentItems[1]){
-					
-					contentItem = varsqlLayout.root.contentItems[0].contentItems[1];
-					contentItem.config.type = 'row'; 
-					console.log(1111, contentItem);
-				}else{
-					contentItem = varsqlLayout.root.contentItems[0];
-				}
-				
-				contentItem.addChild({
-					title: dbItem.name
-				    ,type: 'component'
-				    ,id : key
-				    ,componentName: 'Result'
-				    ,componentState: dbItem
-				});
-				
-				componentCtrl.initAddComponent(dbItem);
+				componentCtrl.addComponent(dbItem);
 			}
 			,addParam: function (){
 				this.paramList.push({key:'',value:''})
@@ -638,6 +722,7 @@ function setLayout(){
 			},
 			{
 				type: 'row'
+				,isClosable:false
 				,content:[]
 			}
 		]
@@ -649,13 +734,17 @@ function setLayout(){
 	}
 	
 	try{
-		if(!VARSQL.isUndefined(componentCtrl.preferencesData.layout)){
-			config =componentCtrl.preferencesData.layout;
+		if(!VARSQL.isUndefined(componentCtrl.preferencesData.layout) && Object.keys(componentCtrl.preferencesData.layout).length > 0){
+			varsqlLayout = new GoldenLayout( componentCtrl.preferencesData.layout, $('#layoutArea'));
 		}
-	}catch(e){}
+	}catch(e){
+		console.log(e);
+	}
 	
-	varsqlLayout = new GoldenLayout( config, $('#layoutArea'));
-
+	if(VARSQL.isUndefined(varsqlLayout)){
+		varsqlLayout = new GoldenLayout( config, $('#layoutArea'));
+	}
+	
 	varsqlLayout.registerComponent( 'Sql', function( container, componentState ){
 		container.getElement().html($('#dbSqlEditorTemplate').html());
 	});
@@ -677,11 +766,18 @@ function setLayout(){
 	varsqlLayout.on('componentCreated', function( component ){
 		var componentName = component.componentName; 
 		if(componentName == 'Sql'){
+			component.isClosable = false
 			component.container.tab.closeElement.remove();
 			initVue();
 		}else if(componentName == 'Result'){
+			var componentState = component.config.componentState;
+			
+			if(componentState.key == componentCtrl.conuid){
+				component.isClosable = false
+				component.container.tab.closeElement.remove();	
+			}
+			
 			if(component.tab && component.tab.isActive){
-				var componentState = component.config.componentState;
 				componentCtrl.initAddComponent(componentState)
 			}
 		}
@@ -707,6 +803,15 @@ function setLayout(){
 		});
     });
 	
+	// item destroy
+	varsqlLayout.on('itemDestroyed', function( component ){
+		if(component.type=='component'){
+			var componentInfo = component.config.componentState;
+
+			componentCtrl.destroyed(componentInfo.key, componentInfo);
+		}
+	})
+	
 	varsqlLayout.on('stackCreated', function( stack ){
 		var items = stack.contentItems;
 		for(var i =0 ;i < items.length; i++){
@@ -717,10 +822,12 @@ function setLayout(){
 	varsqlLayout.on('activeContentItemChanged', function( contentItem ){
 
     	var componentName = contentItem.componentName;
-    	var componentInfo = contentItem.config.componentState;
+    	var componentState = contentItem.config.componentState;
     	
-    	if(componentInfo.initFlag !== true && contentItem.isInitialised ===true){
-    		componentCtrl.initAddComponent(componentInfo);
+    	if(componentState.initFlag !== true && contentItem.isInitialised ===true){
+    		componentCtrl.initAddComponent(componentState);
+    	}else{
+    		componentCtrl.resize(componentState.key);
     	}
     });
 

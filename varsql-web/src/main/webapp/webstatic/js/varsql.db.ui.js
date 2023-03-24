@@ -1029,7 +1029,7 @@ _ui.layout = {
 				}
 
 				if(!a1 || varsqlLayout._maximisedItem) return ;
-
+				
 				clearTimeout(layoutSaveTimer);
 
 				layoutSaveTimer = setTimeout(function() {
