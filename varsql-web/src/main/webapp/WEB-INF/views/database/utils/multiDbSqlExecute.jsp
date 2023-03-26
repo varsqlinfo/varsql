@@ -92,10 +92,10 @@
 }
 </style>
 <script>
-var varsqlLayout;
+
 (function() {
 VARSQLCont.init('${dbtype}');
-
+var varsqlLayout;
 $('.layoutInitBtn').on('click',function (){
 	componentCtrl.saveChangeData({layout : {}}, true)	
 })
@@ -275,7 +275,7 @@ var componentCtrl = {
 		    ,id : key
 		    ,componentName: 'Result'
 		    ,componentState: dbItem
-		},1);
+		});
 		
 		this.initAddComponent(dbItem);
 	}
@@ -766,14 +766,12 @@ function setLayout(){
 	varsqlLayout.on('componentCreated', function( component ){
 		var componentName = component.componentName; 
 		if(componentName == 'Sql'){
-			component.isClosable = false
 			component.container.tab.closeElement.remove();
 			initVue();
 		}else if(componentName == 'Result'){
 			var componentState = component.config.componentState;
 			
 			if(componentState.key == componentCtrl.conuid){
-				component.isClosable = false
 				component.container.tab.closeElement.remove();	
 			}
 			
@@ -790,12 +788,16 @@ function setLayout(){
 		var layoutSaveTimer;
 		var firstFlag = true;
 
-		varsqlLayout.on( 'stateChanged', function(){
+		varsqlLayout.on( 'stateChanged', function(a1){
 			if(firstFlag){
 				firstFlag = false;
 				return ;
 			}
 			clearTimeout(layoutSaveTimer);
+			
+			console.log(a1);
+			
+			if(!a1 || varsqlLayout._maximisedItem) return ;
 
 			layoutSaveTimer = setTimeout(function() {
 				componentCtrl.saveChangeData({layout : varsqlLayout.toConfig()});
