@@ -58,7 +58,7 @@ public class BaseTest {
 		.build();
 	
 		try {
-			ConnectionFactory.getInstance().createPool(connInfo);
+			ConnectionFactory.getInstance().getPoolBean().createDataSource(connInfo);
 		}catch(Throwable e) {
 			throw new RuntimeException(e);
 		}
