@@ -76,7 +76,7 @@ public final class JdbcUtils {
 			
 			Executor executor= null; 
 			if (dbType.equals("mysql")) {
-				executor = new SynchronousExecutor();
+				executor = new MysqlExecutor();
 			} else {
 				executor = Executors.newSingleThreadExecutor();
 			}
@@ -96,14 +96,13 @@ public final class JdbcUtils {
 
 	}
 	
-	private static class SynchronousExecutor implements Executor {
-		/** {@inheritDoc} */
+	private static class MysqlExecutor implements Executor {
 		@Override
 		public void execute(Runnable command) {
 			try {
 				command.run();
 			} catch (Exception ex) {
-				LoggerFactory.getLogger(JdbcUtils.class).debug("Failed to execute: {}", command, ex);
+				LoggerFactory.getLogger(JdbcUtils.class).error("Failed to execute: {}", command, ex);
 			}
 		}
 	}
