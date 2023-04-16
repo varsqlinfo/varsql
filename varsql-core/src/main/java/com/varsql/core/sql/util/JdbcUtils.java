@@ -75,7 +75,7 @@ public final class JdbcUtils {
 					.driverClass(driverClass).driverFiles(driverJarFiles).build());
 			
 			Executor executor= null; 
-			if (dbType.equals("mysql")) {
+			if (dbType.equalsIgnoreCase("mysql")) {
 				executor = new MysqlExecutor();
 			} else {
 				executor = Executors.newSingleThreadExecutor();
