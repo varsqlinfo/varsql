@@ -308,7 +308,8 @@ public class AdminDbMgmtServiceImpl extends AbstractService{
 			
 		logger.debug("saveVtconnectionInfo object param :  {}", VartechUtils.reflectionToString(saveEntity));
 		this.dbConnectionModelRepository.save(saveEntity);
-		if (updateFlag)
+		
+		if (updateFlag) {
 			if (!reqEntity.getVdbschema().equalsIgnoreCase(currentEntity.getVdbschema())) {
 				CacheUtils.removeObjectCache(this.cacheManager, currentEntity);
 			} else if (!reqEntity.getVdatabasename().equalsIgnoreCase(currentEntity.getVdatabasename())) {
@@ -319,6 +320,8 @@ public class AdminDbMgmtServiceImpl extends AbstractService{
 					|| reqEntity.getVport() != currentEntity.getVport()) {
 				CacheUtils.removeObjectCache(this.cacheManager, currentEntity);
 			}
+		}
+		
 		resultObject.setItemOne(Integer.valueOf(1));
 		return resultObject;
 	}
