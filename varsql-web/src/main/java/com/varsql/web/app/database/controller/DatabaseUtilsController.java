@@ -99,4 +99,20 @@ public class DatabaseUtilsController extends AbstractController  {
 		
 		return getModelAndView("/multiDbSqlExecute", VIEW_PAGE.DATABASE_UTILS, model);
 	}
+	
+	/**
+	 * 테이블 DDL 변경
+	 * @param preferencesInfo
+	 * @param mav
+	 * @param req
+	 * @return
+	 * @throws Exception
+	 */
+	@RequestMapping(value="/tableDDLConvert", method = RequestMethod.GET)
+	public ModelAndView tableDDLConvert(PreferencesRequestDTO preferencesInfo, ModelAndView mav, HttpServletRequest req) throws Exception {
+		ModelMap model = mav.getModelMap();
+		model.addAttribute("dblist", userCommonService.reloadDatabaseList());
+		
+		return getModelAndView("/tableDDLConvert", VIEW_PAGE.DATABASE_UTILS, model);
+	}
 }

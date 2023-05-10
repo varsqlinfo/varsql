@@ -604,6 +604,22 @@ _ui.headerMenu ={
 
 								return ;
 							}
+							
+							if(menu_mode3 =='tableddlconvert'){
+								var popt = 'width=1280,height=700,scrollbars=1,resizable=1,status=0,toolbar=0,menubar=0,location=0';
+								
+								
+								_self.openMenuDialog(VARSQL.messageFormat('menu.file.export'),'tableDDLConvert',{type:VARSQL.uri.database, url:'/utils/tableDDLConvert?conuid='+_g_options.param.conuid}, {'width':600,'height' : 400});
+								
+								/*
+								VARSQLUI.popup.open(VARSQL.getContextPathUrl('/database/utils/tableDDLConvert?conuid='+_g_options.param.conuid), {
+									name : 'multidbsqlexecute'+_g_options.param.conuid
+									,viewOption : popt
+								})
+								*/
+
+								return ;
+							}
 
 							break;
 						default:
