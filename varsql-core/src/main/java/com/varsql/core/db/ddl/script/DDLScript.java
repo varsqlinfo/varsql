@@ -5,6 +5,7 @@ import java.util.List;
 import com.varsql.core.db.valueobject.DatabaseParamInfo;
 import com.varsql.core.db.valueobject.ddl.DDLCreateOption;
 import com.varsql.core.db.valueobject.ddl.DDLInfo;
+import com.varsql.core.db.valueobject.ddl.DDLTemplateParam;
 
 
 public interface DDLScript{
@@ -20,7 +21,7 @@ public interface DDLScript{
 	 * @return
 	 * @throws Exception
 	 */
-	public List<DDLInfo> getTables(DatabaseParamInfo dataParamInfo,DDLCreateOption ddlOption,String ...objNm) throws Exception;
+	public List<DDLInfo> getTables(DatabaseParamInfo dataParamInfo,DDLCreateOption ddlOption,String ...objNames) throws Exception;
 	/**
 	 * 
 	 * @Method Name  : getView
@@ -33,7 +34,7 @@ public interface DDLScript{
 	 * @return
 	 * @throws Exception
 	 */
-	public List<DDLInfo> getViews(DatabaseParamInfo dataParamInfo, DDLCreateOption ddlOption, String ...objNm) throws Exception;
+	public List<DDLInfo> getViews(DatabaseParamInfo dataParamInfo, DDLCreateOption ddlOption, String ...objNames) throws Exception;
 	
 	/**
 	 * 
@@ -47,7 +48,7 @@ public interface DDLScript{
 	 * @return
 	 * @throws Exception
 	 */
-	public List<DDLInfo> getIndexs(DatabaseParamInfo dataParamInfo,DDLCreateOption ddlOption, String ...objNm) throws Exception;
+	public List<DDLInfo> getIndexs(DatabaseParamInfo dataParamInfo,DDLCreateOption ddlOption, String ...objNames) throws Exception;
 	
 	/**
 	 * 
@@ -61,7 +62,7 @@ public interface DDLScript{
 	 * @return
 	 * @throws Exception
 	 */
-	public List<DDLInfo> getFunctions(DatabaseParamInfo dataParamInfo,DDLCreateOption ddlOption, String ...objNm) throws Exception;
+	public List<DDLInfo> getFunctions(DatabaseParamInfo dataParamInfo,DDLCreateOption ddlOption, String ...objNames) throws Exception;
 	/**
 	 * 
 	 * @Method Name  : getProcedure
@@ -74,7 +75,7 @@ public interface DDLScript{
 	 * @return
 	 * @throws Exception
 	 */
-	public List<DDLInfo> getProcedures(DatabaseParamInfo dataParamInfo,DDLCreateOption ddlOption, String ...objNm) throws Exception;
+	public List<DDLInfo> getProcedures(DatabaseParamInfo dataParamInfo,DDLCreateOption ddlOption, String ...objNames) throws Exception;
 	
 	/**
 	 * 
@@ -88,7 +89,7 @@ public interface DDLScript{
 	 * @return
 	 * @throws Exception
 	 */
-	public List<DDLInfo> getTriggers(DatabaseParamInfo dataParamInfo,DDLCreateOption ddlOption, String ...objNm) throws Exception;
+	public List<DDLInfo> getTriggers(DatabaseParamInfo dataParamInfo,DDLCreateOption ddlOption, String ...objNames) throws Exception;
 	
 	/**
 	 * 
@@ -101,6 +102,18 @@ public interface DDLScript{
 	 * @return
 	 * @throws Exception
 	 */
-	public List<DDLInfo> getSequences(DatabaseParamInfo dataParamInfo,DDLCreateOption ddlOption, String ...objNm) throws Exception;
+	public List<DDLInfo> getSequences(DatabaseParamInfo dataParamInfo,DDLCreateOption ddlOption, String ...objNames) throws Exception;
+	
+	
+	/**
+	 * DB 테이블 변환 데이터 구하기
+	 * 
+	 * @param dataParamInfo
+	 * @param ddlOption
+	 * @param objNames
+	 * @return
+	 * @throws Exception
+	 */
+	public List<DDLTemplateParam> getTableConvertParam(DatabaseParamInfo dataParamInfo,DDLCreateOption ddlOption,String ...objNames) throws Exception;
 	
 }

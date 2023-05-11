@@ -45,12 +45,11 @@ VarsqlAPP.vueServiceBean({
 		,selectSchema : ''
 		,selectTableObj : {}
 		,selectColumnObj : {}
-		,userSetting : VARSQL.util.objectMerge({exportName:'table_spec',sheetFlag:'false', schema:'${schemaInfo}', tables:[]},${userSettingInfo})
 		,detailItem :{}
 	}
 	,methods:{
 		init : function (){
-			this.selectSchema = this.userSetting.schema || '${currentSchemaName}';
+			this.selectSchema = '${currentSchemaName}';
 			this.setUserConfigInfo();
 		}
 		
@@ -60,11 +59,6 @@ VarsqlAPP.vueServiceBean({
 			if(_self.selectTableObj.getTargetItem().length < 1){
 				this.step=2;
     			alert('<spring:message code="msg.table.select" />');
-    			return ;
-    		}
-
-			if(_self.selectColumnObj.getTargetItem().length < 1){
-    			alert('<spring:message code="msg.column.select" />');
     			return ;
     		}
 
@@ -91,6 +85,10 @@ VarsqlAPP.vueServiceBean({
 				,conuid : '${param.conuid}'
 				,databaseName : this.selectSchema
 			};
+			
+			console.log(param);
+			
+			return ;
 
 			VARSQL.req.download({
 				type: 'post'
@@ -122,30 +120,7 @@ VarsqlAPP.vueServiceBean({
 					var list = resData.list;
 
 					_self.selectTableObj.setSourceItem(list);
-
-					var beforeTableList = [];
-					if(_self.selectSchema == _self.userSetting.schema){
-						var beforeTables = _self.userSetting.tables;
-						var beforeTablelen = beforeTables.length;
-						if(beforeTablelen > 0){
-							var tableNameObj ={};
-							for(var i =0; i <beforeTablelen; i++){
-								var item = beforeTables[i];
-								tableNameObj[item.name] = i;
-							}
-
-							for(var i =0,len = list.length; i <len; i++){
-								var item = list[i];
-								var beforeTableIdx = tableNameObj[item.name];
-								if(!VARSQL.isUndefined(beforeTableIdx)){
-									beforeTableList.push(beforeTables[beforeTableIdx]);
-								}
-							}
-						}
-						_self.selectTableObj.setTargetItem(beforeTableList);
-					}else{
-						_self.selectTableObj.setTargetItem([]);
-					}
+					_self.selectTableObj.setTargetItem([]);
 				}
 			});
 		}

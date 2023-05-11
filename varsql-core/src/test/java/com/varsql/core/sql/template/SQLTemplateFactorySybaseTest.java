@@ -16,7 +16,7 @@ import com.vartech.common.utils.VartechUtils;
 
 class SQLTemplateFactorySybaseTest extends BaseTest{
 
-	@Test
+	//@Test
 	void testIndexRender() {
 		Map param =  new HashMap();
 		//param.put("ddlOption", new DDLCreateOption());
@@ -55,7 +55,7 @@ class SQLTemplateFactorySybaseTest extends BaseTest{
 
 		assertNotNull(tempateSource);
 	}
-	//@Test
+	@Test
 	void testTableRender() {
 
 		String columnListStr = getResourceContent("/db/ddl/table-ddl-data.json");

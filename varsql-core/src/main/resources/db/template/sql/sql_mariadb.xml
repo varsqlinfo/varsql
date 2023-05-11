@@ -12,26 +12,26 @@
 
 CREATE TABLE {{objectName}}(
 {{#columnList}}
-    {{addChar @index "" ","}} {{COLUMN_NAME}} {{ddlTableValue 'typeAndLength' this dbType}} {{{ddlTableValue 'default' this dbType}}} {{{ddlTableValue 'nullable' this dbType}}}
+    {{addChar @index "" ","}} {{name}} {{ddlTableValue 'typeAndLength' this dbType}} {{{ddlTableValue 'default' this dbType}}} {{{ddlTableValue 'nullable' this dbType}}}
 {{/columnList}}
-)
+);
 
 {{#ddlTableKey keyList objectName dbType}}
     {{#xif type '==' 'PK'}}
     {{#each constList}}
-ALTER TABLE {{../objectName}} ADD CONSTRAINT {{@key}} PRIMARY KEY ({{~#this}}{{addChar @index "" ","}}{{COLUMN_NAME}}{{/this}});
+ALTER TABLE {{../objectName}} ADD CONSTRAINT {{@key}} PRIMARY KEY ({{~#this}}{{addChar @index "" ","}}{{columnName}}{{/this}});
     {{/each}}
     {{/xif}}
     {{#xif type '==' 'UQ'}}
     {{#each constList}}
-CREATE UNIQUE INDEX {{@key}} ON {{../objectName}} ({{~#this}}{{addChar @index "" ","}}{{COLUMN_NAME}}{{/this}});
+CREATE UNIQUE INDEX {{@key}} ON {{../objectName}} ({{~#this}}{{addChar @index "" ","}}{{columnName}}{{/this}});
     {{/each}}
     {{/xif}}
 {{/ddlTableKey}}
 
 {{#commentsList}}
-{{#xif TYPE '==' 'TBL'}}ALTER TABLE {{../objectName}} COMMENT = '{{COMMENT}}';{{/xif}}
-{{~#xif TYPE '==' 'COL'}}ALTER TABLE {{../objectName}} MODIFY COLUMN {{NAME}} {{TYPE_NAME}} {{#equals true ddlOption.isNotNull}} not null {{/equals}} COMMENT '{{COMMENT}}';{{/xif}}
+{{#xif type '==' 'TBL'}}ALTER TABLE {{../objectName}} COMMENT '{{comment}}';{{/xif}}
+{{~#xif type '==' 'COL'}}ALTER TABLE {{../objectName}} MODIFY {{name}} {{item.typeName}} {{#equals true ddlOption.isNotNull}} not null {{/equals}} COMMENT '{{comment}}';{{/xif}}
 {{/commentsList}}
 		]]>
 		</create>

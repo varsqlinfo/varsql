@@ -74,10 +74,6 @@ public class SQLTemplateFactory {
 		}
 	}
 	
-	public static void main(String[] args) {
-		System.out.println(SQLTemplateFactory.getInstance().getTemplate(DBVenderType.OTHER, SQLTemplateCode.TABLE.create));
-	}
-
 	private void initConfig() throws IOException {
 
 		logger.debug("default sql template file path : {} ", TEMPLATE_PACKAGE);
@@ -138,7 +134,7 @@ public class SQLTemplateFactory {
 	 * @param param
 	 * @return
 	 */
-	public String sqlRender(DBVenderType dbType, SQLTemplateEnum code, Map param){
+	public String sqlRender(DBVenderType dbType, SQLTemplateEnum code, Object param){
 		String dbVender= dbType.getDbVenderName();
 		
 		String templateId = code.getTemplateId(); 
@@ -149,7 +145,7 @@ public class SQLTemplateFactory {
 		}
 
 		try {
-			return template.apply(param);
+			return StringUtils.trim(template.apply(param));
 		} catch (IOException e) {
 			logger.error("sqlRender IOException : {} ",e.getMessage() , e);
 

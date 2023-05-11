@@ -5,7 +5,7 @@ import java.sql.DatabaseMetaData;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -20,13 +20,19 @@ import com.varsql.core.db.mybatis.SQLManager;
 import com.varsql.core.db.servicemenu.ObjectType;
 import com.varsql.core.db.util.DbMetaUtils;
 import com.varsql.core.db.valueobject.ColumnInfo;
+import com.varsql.core.db.valueobject.CommentInfo;
+import com.varsql.core.db.valueobject.ConstraintInfo;
 import com.varsql.core.db.valueobject.DatabaseParamInfo;
 import com.varsql.core.db.valueobject.TableInfo;
 import com.varsql.core.db.valueobject.ddl.DDLCreateOption;
 import com.varsql.core.db.valueobject.ddl.DDLInfo;
+import com.varsql.core.db.valueobject.ddl.DDLTemplateParam;
+import com.varsql.core.sql.CommentType;
+import com.varsql.core.sql.ConstraintType;
 import com.varsql.core.sql.SQLTemplateCode;
 import com.varsql.core.sql.template.SQLTemplateFactory;
 import com.varsql.core.sql.util.JdbcUtils;
+import com.vartech.common.utils.StringUtils;
 
 /**
  *
@@ -83,28 +89,26 @@ public abstract class AbstractDDLScript implements DDLScript{
 		return DbMetaUtils.getNotNullValue(nullable);
 	}
 
-	protected Map getDefaultTemplateParam(DDLCreateOption ddlOption, DatabaseParamInfo dataParamInfo, List listMap) {
-		Map param =  new HashMap();
-		param.put("ddlOpt", ddlOption);
-		param.put("dbType", dataParamInfo.getDbType());
-		param.put("schema", dataParamInfo.getSchema());
-		param.put("objectName", dataParamInfo.getObjectName());
-		param.put("items", listMap);
-
-		return param;
+	protected DDLTemplateParam getDefaultTemplateParam(DDLCreateOption ddlOption, DatabaseParamInfo dataParamInfo, List listMap) {
+		return DDLTemplateParam.builder()
+			.dbType(dataParamInfo.getDbType())
+			.ddlOpt(ddlOption)
+			.schema(dataParamInfo.getSchema())
+			.objectName(dataParamInfo.getObjectName())
+			.items(listMap)
+			.build();
 	}
 
-	protected Map getDefaultTableTemplateParam(DDLCreateOption ddlOption, DatabaseParamInfo dataParamInfo, List columnList, List keyList, List commentsList) {
-		Map param =  new HashMap();
-		param.put("ddlOpt", ddlOption);
-		param.put("dbType", dataParamInfo.getDbType());
-		param.put("schema", dataParamInfo.getSchema());
-		param.put("objectName", dataParamInfo.getObjectName());
-		param.put("columnList", columnList);
-		param.put("keyList", keyList);
-		param.put("commentsList", commentsList);
-
-		return param;
+	protected DDLTemplateParam getDefaultTableTemplateParam(DDLCreateOption ddlOption, DatabaseParamInfo dataParamInfo, List columnList, List keyList, List commentsList) {
+		return DDLTemplateParam.builder()
+			.dbType(dataParamInfo.getDbType())
+			.schema(dataParamInfo.getSchema())
+			.objectName(dataParamInfo.getObjectName())
+			.ddlOpt(ddlOption)
+			.columnList(columnList)
+			.keyList(keyList)
+			.commentsList(commentsList)
+		.build();
 	}
 
 	/**
@@ -116,18 +120,18 @@ public abstract class AbstractDDLScript implements DDLScript{
 	 * @작성일   : 2015. 6. 18.
 	 * @변경이력  :
 	 * @param dataParamInfo
-	 * @param objNm
+	 * @param objNames
 	 * @return
 	 * @throws Exception
 	 */
-	public List<DDLInfo> getTables(DatabaseParamInfo dataParamInfo, DDLCreateOption ddlOption, String ...objNmArr) throws Exception {
+	public List<DDLInfo> getTables(DatabaseParamInfo dataParamInfo, DDLCreateOption ddlOption, String ...objNames) throws Exception {
 
-		List<TableInfo> tableInfoList = dbInstanceFactory.getDBObjectMeta(ObjectType.TABLE.getObjectTypeId(),dataParamInfo,objNmArr );
+		List<TableInfo> tableInfoList = dbInstanceFactory.getDBObjectMeta(ObjectType.TABLE.getObjectTypeId(), dataParamInfo,objNames);
 
 		StringBuilder ddlStrBuf;
 
 		List<DDLInfo> reval = new ArrayList<DDLInfo>();
-
+		
 		DDLInfo ddlInfo;
 		for(TableInfo tableInfo: tableInfoList){
 
@@ -137,54 +141,34 @@ public abstract class AbstractDDLScript implements DDLScript{
 			ddlInfo  = new DDLInfo();
 			ddlInfo.setName(name);
 			ddlStrBuf = new StringBuilder();
-
-			if(ddlOption.isAddDropClause()){
-				ddlStrBuf.append("/* DROP TABLE " + name+ " CASCADE CONSTRAINT; */ ").append(BlankConstants.NEW_LINE_TWO);
+			
+			List<CommentInfo> commentsList = new LinkedList<>();
+			
+			if(!StringUtils.isBlank(tableInfo.getRemarks())) {
+				commentsList.add(CommentInfo.builder().type(CommentType.TABLE.getType()).name(name).item(tableInfo).comment(tableInfo.getRemarks()).build());
 			}
-
+			
 			List<ColumnInfo> columnList =tableInfo.getColList();
-
-			ddlStrBuf.append("CREATE TABLE " + name + "(").append( BlankConstants.NEW_LINE);
-
-			DataType dataTypeInfo;
-			ColumnInfo columnInfo;
-			for (int i = 0; i < columnList.size(); i++) {
-				columnInfo =  columnList.get(i);
-
-				dataTypeInfo = dbInstanceFactory.getDataTypeImpl().getDataType(columnInfo.getTypeName());
-
-				ddlStrBuf.append(BlankConstants.TAB);
-				if (i > 0){
-					ddlStrBuf.append(",");
+			
+			columnList.forEach(item->{
+				if(!StringUtils.isBlank(item.getComment())) {
+					commentsList.add(CommentInfo.builder().type(CommentType.COLUMN.getType()).name(item.getName()).item(item).comment(item.getComment()).build());
 				}
+			});
+			
+			DDLTemplateParam param = DDLTemplateParam.builder()
+				.dbType(dataParamInfo.getDbType())
+				.schema(dataParamInfo.getSchema())
+				.objectName(name)
+				.ddlOpt(ddlOption)
+				.columnList(columnList)
+				.keyList(getTablePrimaryKeyInfo(dataParamInfo, name))
+				.commentsList(commentsList)
+			.build();
+			
+			ddlStrBuf.append(SQLTemplateFactory.getInstance().sqlRender(DBVenderType.OTHER, SQLTemplateCode.TABLE.create, param));
 
-				ddlStrBuf.append(columnInfo.getName()).append(" ");
-
-				ddlStrBuf.append(columnInfo.getTypeAndLength());
-
-				ddlStrBuf.append(getDefaultValue(columnInfo.getDefaultVal(), dataTypeInfo));
-
-				ddlStrBuf.append(getNotNullValue(columnInfo.getNullable()));
-
-				ddlStrBuf.append(BlankConstants.NEW_LINE);
-			}
-
-			List<Map> keyInfo = getTablePrimaryKeyInfo(dataParamInfo, name);
-
-			if(keyInfo.size() > 0){
-				Map source;
-
-				ddlStrBuf.append(BlankConstants.TAB).append(",CONSTRAINT ")
-				.append(keyInfo.get(0).get(MetaColumnConstants.PK_NAME))
-				.append(" PRIMARY KEY  ( ");
-				for (int i = 0; i < keyInfo.size(); i++) {
-					source =  keyInfo.get(i);
-					ddlStrBuf.append(i==0?"":", ").append(source.get(MetaColumnConstants.COLUMN_NAME));
-				}
-				ddlStrBuf.append(")").append(BlankConstants.NEW_LINE);
-			}
-
-			ddlStrBuf.append(")").append(ddlOption.isAddLastSemicolon()?";":"").append(BlankConstants.NEW_LINE_TWO);
+			ddlStrBuf.append(BlankConstants.NEW_LINE_TWO);
 
 			ddlInfo.setCreateScript(ddlStrBuf.toString());
 
@@ -203,19 +187,19 @@ public abstract class AbstractDDLScript implements DDLScript{
 	 * @작성일   : 2015. 6. 18.
 	 * @변경이력  :
 	 * @param dataParamInfo
-	 * @param objNm
+	 * @param objNames
 	 * @return
 	 * @throws Exception
 	 */
 	@Override
-	public List<DDLInfo> getViews(DatabaseParamInfo dataParamInfo, DDLCreateOption ddlOption, String ...objNmArr) throws Exception {
+	public List<DDLInfo> getViews(DatabaseParamInfo dataParamInfo, DDLCreateOption ddlOption, String ...objNames) throws Exception {
 
 		StringBuilder ddlStrBuf;
 
 		List<DDLInfo> reval = new ArrayList<DDLInfo>();
 		DDLInfo ddlInfo;
 		SqlSession sqlSesseion = SQLManager.getInstance().sqlSessionTemplate(dataParamInfo.getVconnid());
-		for (String viewNm : objNmArr) {
+		for (String viewNm : objNames) {
 
 			ddlInfo = new DDLInfo();
 			ddlInfo.setName(viewNm);
@@ -252,18 +236,18 @@ public abstract class AbstractDDLScript implements DDLScript{
 	 * @작성일   : 2015. 6. 18.
 	 * @변경이력  :
 	 * @param dataParamInfo
-	 * @param objNm
+	 * @param objNames
 	 * @return
 	 * @throws Exception
 	 */
 	@Override
-	public List<DDLInfo> getIndexs(DatabaseParamInfo dataParamInfo, DDLCreateOption ddlOption, String ...objNmArr)	throws Exception {
+	public List<DDLInfo> getIndexs(DatabaseParamInfo dataParamInfo, DDLCreateOption ddlOption, String ...objNames)	throws Exception {
 		StringBuilder ddlStrBuf;
 
 		List<DDLInfo> reval = new ArrayList<DDLInfo>();
 		DDLInfo ddlInfo;
 		SqlSession sqlSesseion = SQLManager.getInstance().sqlSessionTemplate(dataParamInfo.getVconnid());
-		for (String viewNm : objNmArr) {
+		for (String viewNm : objNames) {
 
 			ddlInfo = new DDLInfo();
 			ddlInfo.setName(viewNm);
@@ -299,19 +283,19 @@ public abstract class AbstractDDLScript implements DDLScript{
 	 * @작성일   : 2015. 6. 18.
 	 * @변경이력  :
 	 * @param dataParamInfo
-	 * @param objNm
+	 * @param objNames
 	 * @return
 	 * @throws Exception
 	 */
 	@Override
-	public List<DDLInfo> getFunctions(DatabaseParamInfo dataParamInfo, DDLCreateOption ddlOption, String ...objNmArr) throws Exception {
+	public List<DDLInfo> getFunctions(DatabaseParamInfo dataParamInfo, DDLCreateOption ddlOption, String ...objNames) throws Exception {
 
 		StringBuilder ddlStrBuf;
 
 		List<DDLInfo> reval = new ArrayList<DDLInfo>();
 		DDLInfo ddlInfo;
 		SqlSession sqlSesseion = SQLManager.getInstance().sqlSessionTemplate(dataParamInfo.getVconnid());
-		for (String objNm : objNmArr) {
+		for (String objNm : objNames) {
 
 			ddlInfo = new DDLInfo();
 			ddlInfo.setName(objNm);
@@ -344,19 +328,19 @@ public abstract class AbstractDDLScript implements DDLScript{
 	 * @작성일   : 2015. 6. 18.
 	 * @변경이력  :
 	 * @param dataParamInfo
-	 * @param objNm
+	 * @param objNames
 	 * @return
 	 * @throws Exception
 	 */
 	@Override
-	public List<DDLInfo> getProcedures(DatabaseParamInfo dataParamInfo, DDLCreateOption ddlOption, String ...objNmArr)	throws Exception {
+	public List<DDLInfo> getProcedures(DatabaseParamInfo dataParamInfo, DDLCreateOption ddlOption, String ...objNames)	throws Exception {
 
 		StringBuilder ddlStrBuf;
 
 		List<DDLInfo> reval = new ArrayList<DDLInfo>();
 		DDLInfo ddlInfo;
 		SqlSession sqlSesseion = SQLManager.getInstance().sqlSessionTemplate(dataParamInfo.getVconnid());
-		for (String objNm : objNmArr) {
+		for (String objNm : objNames) {
 
 			ddlInfo = new DDLInfo();
 			ddlInfo.setName(objNm);
@@ -390,19 +374,19 @@ public abstract class AbstractDDLScript implements DDLScript{
 	 * @작성일   : 2015. 6. 18.
 	 * @변경이력  :
 	 * @param dataParamInfo
-	 * @param objNm
+	 * @param objNames
 	 * @return
 	 * @throws Exception
 	 */
 	@Override
-	public List<DDLInfo> getTriggers(DatabaseParamInfo dataParamInfo, DDLCreateOption ddlOption, String ...objNmArr) throws Exception {
+	public List<DDLInfo> getTriggers(DatabaseParamInfo dataParamInfo, DDLCreateOption ddlOption, String ...objNames) throws Exception {
 
 		StringBuilder ddlStrBuf;
 
 		List<DDLInfo> reval = new ArrayList<DDLInfo>();
 		DDLInfo ddlInfo;
 		SqlSession sqlSesseion = SQLManager.getInstance().sqlSessionTemplate(dataParamInfo.getVconnid());
-		for (String objNm : objNmArr) {
+		for (String objNm : objNames) {
 
 			ddlInfo = new DDLInfo();
 			ddlInfo.setName(objNm);
@@ -436,28 +420,24 @@ public abstract class AbstractDDLScript implements DDLScript{
 	 * @작성일   : 2015. 6. 18.
 	 * @변경이력  :
 	 * @param dataParamInfo
-	 * @param objNm
+	 * @param objNames
 	 * @return
 	 * @throws Exception
 	 */
 	@Override
-	public List<DDLInfo> getSequences(DatabaseParamInfo dataParamInfo, DDLCreateOption ddlOption, String ...objNmArr) throws Exception {
+	public List<DDLInfo> getSequences(DatabaseParamInfo dataParamInfo, DDLCreateOption ddlOption, String ...objNames) throws Exception {
 		StringBuilder ddlStrBuf;
 
 		List<DDLInfo> reval = new ArrayList<DDLInfo>();
 		DDLInfo ddlInfo;
 		SqlSession sqlSesseion = SQLManager.getInstance().sqlSessionTemplate(dataParamInfo.getVconnid());
-		for (String objNm : objNmArr) {
+		for (String objNm : objNames) {
 
 			ddlInfo = new DDLInfo();
 			ddlInfo.setName(objNm);
 			ddlStrBuf = new StringBuilder();
 
 			dataParamInfo.setObjectName(objNm);
-
-			if(ddlOption.isAddDropClause()){
-				ddlStrBuf.append("/* DROP SEQUENCE " + objNm + "; */").append(BlankConstants.NEW_LINE_TWO);
-			}
 
 			Map param = sqlSesseion.selectOne("sequenceScript", dataParamInfo);
 
@@ -476,10 +456,10 @@ public abstract class AbstractDDLScript implements DDLScript{
 		return reval;
 	}
 
-	private List<Map> getTablePrimaryKeyInfo(DatabaseParamInfo dataParamInfo, String tableNm) throws Exception {
+	private List<ConstraintInfo> getTablePrimaryKeyInfo(DatabaseParamInfo dataParamInfo, String tableNm) throws Exception {
 		Connection conn = null;
 		ResultSet rs = null;
-		List<Map> keyColumn = new ArrayList<Map>();
+		List<ConstraintInfo> keyColumn = new LinkedList<ConstraintInfo>();
 		String dbAlias =  dataParamInfo.getVconnid();
 		String schema = dataParamInfo.getSchema();
 
@@ -491,13 +471,13 @@ public abstract class AbstractDDLScript implements DDLScript{
 
 			rs = dbmd.getPrimaryKeys(null, schema, tableNm);
 
-			Map tc = null;
 			while(rs.next()){
-				tc =new HashMap();
-				tc.put(MetaColumnConstants.COLUMN_NAME, rs.getString(MetaColumnConstants.COLUMN_NAME));
-				tc.put(MetaColumnConstants.PK_NAME, rs.getString(MetaColumnConstants.PK_NAME));
-				tc.put(MetaColumnConstants.KEY_SEQ, rs.getString(MetaColumnConstants.KEY_SEQ));
-				keyColumn.add(tc);
+				keyColumn.add(ConstraintInfo.builder()
+				.type(ConstraintType.PRIMARY.getType())
+				.columnName(rs.getString(MetaColumnConstants.COLUMN_NAME))
+				.constraintName(rs.getString(MetaColumnConstants.PK_NAME))
+				.seq(rs.getInt(MetaColumnConstants.KEY_SEQ))
+				.build());
 			}
 		} catch (SQLException e) {
 			throw e;
@@ -506,6 +486,62 @@ public abstract class AbstractDDLScript implements DDLScript{
 			JdbcUtils.close(conn, null ,rs);
 		}
 		return keyColumn;
+	}
+	
+	
+	
+	/**
+	 *
+	 * @Method Name  : getTable
+	 * @Method 설명 : table ddl
+	 * @Method override : @see com.varsql.core.db.ddl.script.DDLScript#getTable(com.varsql.core.db.valueobject.DatabaseParamInfo, java.lang.String[])
+	 * @작성자   : ytkim
+	 * @작성일   : 2015. 6. 18.
+	 * @변경이력  :
+	 * @param dataParamInfo
+	 * @param objNames
+	 * @return
+	 * @throws Exception
+	 */
+	public List<DDLTemplateParam> getTableConvertParam(DatabaseParamInfo dataParamInfo, DDLCreateOption ddlOption, String ...objNames) throws Exception {
+
+		List<TableInfo> tableInfoList = dbInstanceFactory.getDBObjectMeta(ObjectType.TABLE.getObjectTypeId(), dataParamInfo,objNames);
+
+		List<DDLTemplateParam> reval = new ArrayList<DDLTemplateParam>();
+		
+		for(TableInfo tableInfo: tableInfoList){
+
+			String name = tableInfo.getName();
+			dataParamInfo.setObjectName(name);
+
+			List<CommentInfo> commentsList = new LinkedList<>();
+			
+			if(!StringUtils.isBlank(tableInfo.getRemarks())) {
+				commentsList.add(CommentInfo.builder().type(CommentType.TABLE.getType()).name(name).item(tableInfo).comment(tableInfo.getRemarks()).build());
+			}
+			
+			List<ColumnInfo> columnList =tableInfo.getColList();
+			
+			columnList.forEach(item->{
+				if(!StringUtils.isBlank(item.getComment())) {
+					commentsList.add(CommentInfo.builder().type(CommentType.COLUMN.getType()).name(item.getName()).item(item).comment(item.getComment()).build());
+				}
+			});
+			
+			DDLTemplateParam param = DDLTemplateParam.builder()
+				.dbType(dataParamInfo.getDbType())
+				.schema(dataParamInfo.getSchema())
+				.objectName(name)
+				.ddlOpt(ddlOption)
+				.columnList(columnList)
+				.keyList(getTablePrimaryKeyInfo(dataParamInfo, name))
+				.commentsList(commentsList)
+			.build();
+			
+			reval.add(param);
+		}
+
+		return reval;
 	}
 
 }

@@ -609,7 +609,9 @@ _ui.headerMenu ={
 								var popt = 'width=1280,height=700,scrollbars=1,resizable=1,status=0,toolbar=0,menubar=0,location=0';
 								
 								
-								_self.openMenuDialog(VARSQL.messageFormat('menu.file.export'),'tableDDLConvert',{type:VARSQL.uri.database, url:'/utils/tableDDLConvert?conuid='+_g_options.param.conuid}, {'width':600,'height' : 400});
+								_self.openPreferences('Table DDL Convert',VARSQL.getContextPathUrl('/database/utils/tableDDLConvert?conuid='+_g_options.param.conuid));
+								
+								//_self.openMenuDialog(VARSQL.messageFormat('menu.file.export'),'tableDDLConvert',{type:VARSQL.uri.database, url:'/utils/tableDDLConvert?conuid='+_g_options.param.conuid}, {'width':600,'height' : 400});
 								
 								/*
 								VARSQLUI.popup.open(VARSQL.getContextPathUrl('/database/utils/tableDDLConvert?conuid='+_g_options.param.conuid), {

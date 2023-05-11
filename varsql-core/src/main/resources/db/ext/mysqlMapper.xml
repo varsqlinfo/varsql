@@ -163,7 +163,7 @@
 			, a.created as "CREATED"
 			,'' as "STATUS"
 			,p.PARAMETER_NAME  as ARGUMENT_NAME
-			,p.DATA_TYPE as DATA_TYPE
+			,p.DATA_TYPE as TYPE_NAME
 			,p.parameter_mode as "IN_OUT"
 			,p.ORDINAL_POSITION as "SEQUENCE"
 		from

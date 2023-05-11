@@ -2,7 +2,6 @@ package com.varsql.db.ext.mariadb;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 import org.apache.ibatis.session.SqlSession;
 import org.slf4j.Logger;
@@ -16,6 +15,7 @@ import com.varsql.core.db.mybatis.SQLManager;
 import com.varsql.core.db.valueobject.DatabaseParamInfo;
 import com.varsql.core.db.valueobject.ddl.DDLCreateOption;
 import com.varsql.core.db.valueobject.ddl.DDLInfo;
+import com.varsql.core.db.valueobject.ddl.DDLTemplateParam;
 import com.varsql.core.sql.SQLTemplateCode;
 import com.varsql.core.sql.format.VarsqlFormatterUtil;
 import com.varsql.core.sql.template.SQLTemplateFactory;
@@ -121,7 +121,7 @@ public class MariadbDDLScript extends AbstractDDLScript {
 			dataParamInfo.setObjectName(name);
 
 
-			Map param = getDefaultTemplateParam(ddlOption, dataParamInfo, sqlSesseion.selectList("indexScript", dataParamInfo));
+			DDLTemplateParam param = getDefaultTemplateParam(ddlOption, dataParamInfo, sqlSesseion.selectList("indexScript", dataParamInfo));
 
 			String ddl = SQLTemplateFactory.getInstance().sqlRender(dbType, SQLTemplateCode.INDEX.create, param);
 			ddlInfo.setChangeFormat(false);

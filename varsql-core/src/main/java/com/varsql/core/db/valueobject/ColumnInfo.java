@@ -30,6 +30,10 @@ public class ColumnInfo {
 	// 사이즈
 	private BigDecimal length;
 	
+	private int dataPrecision; 
+	
+	private int decimalDigits; 
+	
 	// null 여부.
 	private String nullable;
 	
@@ -137,6 +141,22 @@ public class ColumnInfo {
 		this.constraints = constraints;
 	}
 	
+	public int getDataPrecision() {
+		return dataPrecision;
+	}
+
+	public void setDataPrecision(int dataPrecision) {
+		this.dataPrecision = dataPrecision;
+	}
+
+	public int getDecimalDigits() {
+		return decimalDigits;
+	}
+
+	public void setDecimalDigits(int decimalDigits) {
+		this.decimalDigits = decimalDigits;
+	}
+
 	@Override
 	public String toString() {
 		return new StringBuilder()

@@ -1,5 +1,8 @@
 package com.varsql.web.app.database.controller;
 
+import java.util.Arrays;
+import java.util.stream.Collectors;
+
 import javax.servlet.http.HttpServletRequest;
 
 import org.slf4j.Logger;
@@ -13,7 +16,12 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.ModelAndView;
 
+import com.varsql.core.common.util.SecurityUtil;
 import com.varsql.core.db.DBVenderType;
+import com.varsql.core.db.MetaControlBean;
+import com.varsql.core.db.MetaControlFactory;
+import com.varsql.core.db.report.VarsqlReportConfig;
+import com.varsql.core.db.valueobject.DatabaseParamInfo;
 import com.varsql.core.sql.SQLTemplateCode;
 import com.varsql.core.sql.template.SQLTemplateFactory;
 import com.varsql.web.app.database.service.PreferencesServiceImpl;
@@ -24,6 +32,7 @@ import com.varsql.web.constants.VIEW_PAGE;
 import com.varsql.web.constants.VarsqlParamConstants;
 import com.varsql.web.dto.user.PreferencesRequestDTO;
 import com.varsql.web.util.VarsqlUtils;
+import com.vartech.common.app.beans.EnumMapperValue;
 import com.vartech.common.app.beans.ResponseResult;
 
 /**
@@ -111,7 +120,25 @@ public class DatabaseUtilsController extends AbstractController  {
 	@RequestMapping(value="/tableDDLConvert", method = RequestMethod.GET)
 	public ModelAndView tableDDLConvert(PreferencesRequestDTO preferencesInfo, ModelAndView mav, HttpServletRequest req) throws Exception {
 		ModelMap model = mav.getModelMap();
-		model.addAttribute("dblist", userCommonService.reloadDatabaseList());
+		
+		DatabaseParamInfo dpi = new DatabaseParamInfo(SecurityUtil.userDBInfo(preferencesInfo.getConuid()));
+		
+		MetaControlBean dbMetaEnum= MetaControlFactory.getDbInstanceFactory(dpi.getDbType());
+
+		model.addAttribute("currentSchemaName", dpi.getSchema());
+
+		if(SecurityUtil.isSchemaView(dpi)) {
+			
+			DBVenderType venderType = DBVenderType.getDBType(dpi.getType());
+
+			if(venderType.isUseDatabaseName()) {
+				model.addAttribute("schemaList", dbMetaEnum.getDatabases(dpi));
+			}else {
+				model.addAttribute("schemaList", dbMetaEnum.getSchemas(dpi));
+			}
+		}else {
+			model.addAttribute("schemaInfo", "");
+		}
 		
 		return getModelAndView("/tableDDLConvert", VIEW_PAGE.DATABASE_UTILS, model);
 	}
