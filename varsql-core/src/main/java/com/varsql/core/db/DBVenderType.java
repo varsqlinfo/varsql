@@ -41,6 +41,10 @@ public enum DBVenderType {
 	public String getDbVenderName() {
 		return dbVenderName;
 	}
+	
+	public String getName() {
+		return name();
+	}
 
 	public static DBVenderType getDBType(String db) {
 		if(db != null) {

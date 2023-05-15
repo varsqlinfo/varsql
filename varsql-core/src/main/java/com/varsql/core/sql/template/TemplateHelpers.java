@@ -63,10 +63,9 @@ public enum TemplateHelpers implements Helper<Object> {
 			String mode = (String)context;
 			ColumnInfo item =options.param(0, new ColumnInfo());
 
-			String dbType = options.param(2, "OTHER");
+			String dbType = options.param(1, "OTHER");
 
 			String typeName = item.getTypeName();
-			
 			
 			DataType dataTypeInfo;
 			
@@ -85,7 +84,7 @@ public enum TemplateHelpers implements Helper<Object> {
 				}
 				
 				BigDecimal columnSize = item.getLength(); 
-				return dataTypeInfo.getJDBCDataTypeMetaInfo().getTypeAndLength(typeName, dataTypeInfo, null, columnSize.longValue(),
+				return dataTypeInfo.getJDBCDataTypeMetaInfo().getTypeAndLength(typeName, dataTypeInfo, null, (columnSize == null? -1 : columnSize.longValue()),
 						item.getDataPrecision(), item.getDecimalDigits());
 			}
 

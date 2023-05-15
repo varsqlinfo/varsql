@@ -1,9 +1,7 @@
 package com.varsql.web.app.database.controller;
 
-import java.util.Arrays;
-import java.util.stream.Collectors;
-
 import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,19 +18,17 @@ import com.varsql.core.common.util.SecurityUtil;
 import com.varsql.core.db.DBVenderType;
 import com.varsql.core.db.MetaControlBean;
 import com.varsql.core.db.MetaControlFactory;
-import com.varsql.core.db.report.VarsqlReportConfig;
 import com.varsql.core.db.valueobject.DatabaseParamInfo;
 import com.varsql.core.sql.SQLTemplateCode;
 import com.varsql.core.sql.template.SQLTemplateFactory;
+import com.varsql.web.app.database.service.DatabaseSourceGenImpl;
 import com.varsql.web.app.database.service.PreferencesServiceImpl;
 import com.varsql.web.common.controller.AbstractController;
 import com.varsql.web.common.service.UserCommonService;
 import com.varsql.web.constants.PreferencesConstants;
 import com.varsql.web.constants.VIEW_PAGE;
-import com.varsql.web.constants.VarsqlParamConstants;
 import com.varsql.web.dto.user.PreferencesRequestDTO;
 import com.varsql.web.util.VarsqlUtils;
-import com.vartech.common.app.beans.EnumMapperValue;
 import com.vartech.common.app.beans.ResponseResult;
 
 /**
@@ -59,6 +55,9 @@ public class DatabaseUtilsController extends AbstractController  {
 	
 	@Autowired
 	private PreferencesServiceImpl preferencesServiceImpl;
+	
+	@Autowired
+	private DatabaseSourceGenImpl databaseSourceGenImpl;
 
 	/**
 	 * excel -> ddl 변환
@@ -126,6 +125,7 @@ public class DatabaseUtilsController extends AbstractController  {
 		MetaControlBean dbMetaEnum= MetaControlFactory.getDbInstanceFactory(dpi.getDbType());
 
 		model.addAttribute("currentSchemaName", dpi.getSchema());
+		model.addAttribute("dbTypeList", DBVenderType.values());
 
 		if(SecurityUtil.isSchemaView(dpi)) {
 			
@@ -142,4 +142,16 @@ public class DatabaseUtilsController extends AbstractController  {
 		
 		return getModelAndView("/tableDDLConvert", VIEW_PAGE.DATABASE_UTILS, model);
 	}
+	
+	@RequestMapping(value="/gen/convertDbDDL", method = RequestMethod.POST)
+	public @ResponseBody ResponseResult convertDbDDL(PreferencesRequestDTO preferencesInfo, 
+			@RequestParam(value = "schema", required = true) String schema,
+			@RequestParam(value = "databaseName", required = true) String databaseName,
+			@RequestParam(value = "convertDb", required = true) String convertDb,
+			HttpServletRequest req,  HttpServletResponse res) throws Exception {
+		
+		return VarsqlUtils.getResponseResultItemList(databaseSourceGenImpl.tableSpecExport(preferencesInfo, schema, databaseName, convertDb));
+	}
+	
+	
 }

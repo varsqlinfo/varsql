@@ -1,9 +1,5 @@
 package com.varsql.core.db.ddl.script;
 
-import java.sql.Connection;
-import java.sql.DatabaseMetaData;
-import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
@@ -15,23 +11,21 @@ import com.varsql.core.common.constants.BlankConstants;
 import com.varsql.core.db.DBVenderType;
 import com.varsql.core.db.MetaControlBean;
 import com.varsql.core.db.datatype.DataType;
-import com.varsql.core.db.meta.column.MetaColumnConstants;
+import com.varsql.core.db.datatype.DataTypeFactory;
+import com.varsql.core.db.datatype.DefaultDataType;
 import com.varsql.core.db.mybatis.SQLManager;
 import com.varsql.core.db.servicemenu.ObjectType;
 import com.varsql.core.db.util.DbMetaUtils;
 import com.varsql.core.db.valueobject.ColumnInfo;
 import com.varsql.core.db.valueobject.CommentInfo;
-import com.varsql.core.db.valueobject.ConstraintInfo;
 import com.varsql.core.db.valueobject.DatabaseParamInfo;
 import com.varsql.core.db.valueobject.TableInfo;
 import com.varsql.core.db.valueobject.ddl.DDLCreateOption;
 import com.varsql.core.db.valueobject.ddl.DDLInfo;
 import com.varsql.core.db.valueobject.ddl.DDLTemplateParam;
 import com.varsql.core.sql.CommentType;
-import com.varsql.core.sql.ConstraintType;
 import com.varsql.core.sql.SQLTemplateCode;
 import com.varsql.core.sql.template.SQLTemplateFactory;
-import com.varsql.core.sql.util.JdbcUtils;
 import com.vartech.common.utils.StringUtils;
 
 /**
@@ -133,6 +127,7 @@ public abstract class AbstractDDLScript implements DDLScript{
 		List<DDLInfo> reval = new ArrayList<DDLInfo>();
 		
 		DDLInfo ddlInfo;
+		
 		for(TableInfo tableInfo: tableInfoList){
 
 			String name = tableInfo.getName();
@@ -162,11 +157,11 @@ public abstract class AbstractDDLScript implements DDLScript{
 				.objectName(name)
 				.ddlOpt(ddlOption)
 				.columnList(columnList)
-				.keyList(getTablePrimaryKeyInfo(dataParamInfo, name))
+				.keyList(dbInstanceFactory.getConstraintsKeys(dataParamInfo,name))
 				.commentsList(commentsList)
 			.build();
 			
-			ddlStrBuf.append(SQLTemplateFactory.getInstance().sqlRender(DBVenderType.OTHER, SQLTemplateCode.TABLE.create, param));
+			ddlStrBuf.append(SQLTemplateFactory.getInstance().sqlRender(this.dbType, SQLTemplateCode.TABLE.create, param));
 
 			ddlStrBuf.append(BlankConstants.NEW_LINE_TWO);
 
@@ -431,6 +426,7 @@ public abstract class AbstractDDLScript implements DDLScript{
 		List<DDLInfo> reval = new ArrayList<DDLInfo>();
 		DDLInfo ddlInfo;
 		SqlSession sqlSesseion = SQLManager.getInstance().sqlSessionTemplate(dataParamInfo.getVconnid());
+		
 		for (String objNm : objNames) {
 
 			ddlInfo = new DDLInfo();
@@ -445,9 +441,7 @@ public abstract class AbstractDDLScript implements DDLScript{
 
 			param.put("ddlOption", ddlOption);
 
-			ddlStrBuf.append(SQLTemplateFactory.getInstance().sqlRender(DBVenderType.OTHER, SQLTemplateCode.SEQUENCE.create, param));
-
-			ddlStrBuf.append(ddlOption.isAddLastSemicolon()?";":"").append(BlankConstants.NEW_LINE_TWO);
+			ddlStrBuf.append(SQLTemplateFactory.getInstance().sqlRender(this.dbType, SQLTemplateCode.SEQUENCE.create, param));
 
 			ddlInfo.setCreateScript(ddlStrBuf.toString());
 			reval.add(ddlInfo);
@@ -456,40 +450,6 @@ public abstract class AbstractDDLScript implements DDLScript{
 		return reval;
 	}
 
-	private List<ConstraintInfo> getTablePrimaryKeyInfo(DatabaseParamInfo dataParamInfo, String tableNm) throws Exception {
-		Connection conn = null;
-		ResultSet rs = null;
-		List<ConstraintInfo> keyColumn = new LinkedList<ConstraintInfo>();
-		String dbAlias =  dataParamInfo.getVconnid();
-		String schema = dataParamInfo.getSchema();
-
-		SqlSession session  = SQLManager.getInstance().openSession(dbAlias);
-
-		try {
-			conn = session.getConnection();
-			DatabaseMetaData dbmd = conn.getMetaData();
-
-			rs = dbmd.getPrimaryKeys(null, schema, tableNm);
-
-			while(rs.next()){
-				keyColumn.add(ConstraintInfo.builder()
-				.type(ConstraintType.PRIMARY.getType())
-				.columnName(rs.getString(MetaColumnConstants.COLUMN_NAME))
-				.constraintName(rs.getString(MetaColumnConstants.PK_NAME))
-				.seq(rs.getInt(MetaColumnConstants.KEY_SEQ))
-				.build());
-			}
-		} catch (SQLException e) {
-			throw e;
-		}finally{
-			SQLManager.getInstance().closeSession(dbAlias, session);
-			JdbcUtils.close(conn, null ,rs);
-		}
-		return keyColumn;
-	}
-	
-	
-	
 	/**
 	 *
 	 * @Method Name  : getTable
@@ -503,16 +463,27 @@ public abstract class AbstractDDLScript implements DDLScript{
 	 * @return
 	 * @throws Exception
 	 */
-	public List<DDLTemplateParam> getTableConvertParam(DatabaseParamInfo dataParamInfo, DDLCreateOption ddlOption, String ...objNames) throws Exception {
+	public List<DDLInfo> tableDdlConvertDB(DatabaseParamInfo dataParamInfo, DDLCreateOption ddlOption, DBVenderType convertDb ,String ...objNames) throws Exception {
 
+		List<DDLInfo> reval = new ArrayList<DDLInfo>();
+		
 		List<TableInfo> tableInfoList = dbInstanceFactory.getDBObjectMeta(ObjectType.TABLE.getObjectTypeId(), dataParamInfo,objNames);
 
-		List<DDLTemplateParam> reval = new ArrayList<DDLTemplateParam>();
+		DDLInfo ddlInfo;
+		
+		StringBuilder ddlStrBuf;
+		
+		DataTypeFactory dataTypeFactory = dbInstanceFactory.getDataTypeImpl();
 		
 		for(TableInfo tableInfo: tableInfoList){
 
 			String name = tableInfo.getName();
 			dataParamInfo.setObjectName(name);
+			
+			ddlInfo = new DDLInfo();
+			ddlInfo.setName(name);
+			
+			ddlStrBuf = new StringBuilder();
 
 			List<CommentInfo> commentsList = new LinkedList<>();
 			
@@ -523,22 +494,33 @@ public abstract class AbstractDDLScript implements DDLScript{
 			List<ColumnInfo> columnList =tableInfo.getColList();
 			
 			columnList.forEach(item->{
+				DataType dataType = dataTypeFactory.getDataType(item.getTypeName());
+				dataType = (dataType== DefaultDataType.OTHER ? dataTypeFactory.getDataType(item.getTypeCode()) : dataType);
+				
+				item.setTypeName(null);
+				item.setTypeAndLength(null);
+				
+				item.setTypeCode(dataType.getTypeCode());
+				
 				if(!StringUtils.isBlank(item.getComment())) {
 					commentsList.add(CommentInfo.builder().type(CommentType.COLUMN.getType()).name(item.getName()).item(item).comment(item.getComment()).build());
 				}
 			});
 			
 			DDLTemplateParam param = DDLTemplateParam.builder()
-				.dbType(dataParamInfo.getDbType())
+				.dbType(convertDb.getDbVenderName())
 				.schema(dataParamInfo.getSchema())
 				.objectName(name)
 				.ddlOpt(ddlOption)
 				.columnList(columnList)
-				.keyList(getTablePrimaryKeyInfo(dataParamInfo, name))
+				.keyList(dbInstanceFactory.getConstraintsKeys(dataParamInfo,name))
 				.commentsList(commentsList)
 			.build();
 			
-			reval.add(param);
+			ddlStrBuf.append(SQLTemplateFactory.getInstance().sqlRender(convertDb, SQLTemplateCode.TABLE.create, param));
+			
+			ddlInfo.setCreateScript(ddlStrBuf.toString());
+			reval.add(ddlInfo);
 		}
 
 		return reval;

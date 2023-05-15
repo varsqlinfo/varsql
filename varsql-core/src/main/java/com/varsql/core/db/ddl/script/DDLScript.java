@@ -2,6 +2,7 @@ package com.varsql.core.db.ddl.script;
 
 import java.util.List;
 
+import com.varsql.core.db.DBVenderType;
 import com.varsql.core.db.valueobject.DatabaseParamInfo;
 import com.varsql.core.db.valueobject.ddl.DDLCreateOption;
 import com.varsql.core.db.valueobject.ddl.DDLInfo;
@@ -114,6 +115,6 @@ public interface DDLScript{
 	 * @return
 	 * @throws Exception
 	 */
-	public List<DDLTemplateParam> getTableConvertParam(DatabaseParamInfo dataParamInfo,DDLCreateOption ddlOption,String ...objNames) throws Exception;
+	public List<DDLInfo> tableDdlConvertDB(DatabaseParamInfo dataParamInfo,DDLCreateOption ddlOption, DBVenderType convertDB ,String ...objNames) throws Exception;
 	
 }

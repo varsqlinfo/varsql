@@ -39,9 +39,9 @@ public class PostgresqlDataTypeFactory extends AbstractDataTypeFactory{
 		addDataType(new VenderDataType("tsvector", DefaultDataType.OTHER.getTypeCode() , DBColumnMetaInfo.OTHER));
 		addDataType(new VenderDataType("txid_snapshot", DefaultDataType.OTHER.getTypeCode() , DBColumnMetaInfo.OTHER));
 		addDataType(new VenderDataType("uuid", DefaultDataType.OTHER.getTypeCode() , DBColumnMetaInfo.OTHER));
-		addDataType(new VenderDataType("text", DefaultDataType.VARCHAR.getTypeCode() , DBColumnMetaInfo.STRING));
+		addDataType(new VenderDataType("text", DefaultDataType.CLOB.getTypeCode() , DBColumnMetaInfo.TEXT));
 		addDataType(new VenderDataType("timestamp without time zone", DefaultDataType.TIMESTAMP_WITH_TIMEZONE.getTypeCode() , DBColumnMetaInfo.DATE));
-		addDataType(new VenderDataType("json", DefaultDataType.OTHER.getTypeCode() , DBColumnMetaInfo.STRING));
-		addDataType(new VenderDataType("jsonb", DefaultDataType.OTHER.getTypeCode() , DBColumnMetaInfo.STRING));
+		addDataType(new VenderDataType("json", DefaultDataType.OTHER.getTypeCode() , DBColumnMetaInfo.TEXT));
+		addDataType(new VenderDataType("jsonb", DefaultDataType.OTHER.getTypeCode() , DBColumnMetaInfo.TEXT));
 	}
 }
