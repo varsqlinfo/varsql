@@ -2,13 +2,17 @@ package com.varsql.core.db.valueobject;
 
 import org.apache.ibatis.type.Alias;
 
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Getter
 @Setter
 @Builder
+@AllArgsConstructor
+@NoArgsConstructor
 @Alias("constraintInfo")
 public class ConstraintInfo {
 	private int seq;

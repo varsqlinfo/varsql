@@ -142,16 +142,4 @@ public class DatabaseUtilsController extends AbstractController  {
 		
 		return getModelAndView("/tableDDLConvert", VIEW_PAGE.DATABASE_UTILS, model);
 	}
-	
-	@RequestMapping(value="/gen/convertDbDDL", method = RequestMethod.POST)
-	public @ResponseBody ResponseResult convertDbDDL(PreferencesRequestDTO preferencesInfo, 
-			@RequestParam(value = "schema", required = true) String schema,
-			@RequestParam(value = "databaseName", required = true) String databaseName,
-			@RequestParam(value = "convertDb", required = true) String convertDb,
-			HttpServletRequest req,  HttpServletResponse res) throws Exception {
-		
-		return VarsqlUtils.getResponseResultItemList(databaseSourceGenImpl.tableSpecExport(preferencesInfo, schema, databaseName, convertDb));
-	}
-	
-	
 }
