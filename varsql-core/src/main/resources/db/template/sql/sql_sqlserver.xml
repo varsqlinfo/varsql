@@ -128,8 +128,14 @@ CREATE OR REPLACE
 	<!-- index 생성-->
 	<index>
 		<create>
-/* DROP TRIGGER ; */
-CREATE OR REPLACE
+{{#if ddlOpt.addDropClause}}/*DROP INDEX {{objectName}}; */{{/if}}
+
+{{#with items.[0]}}
+create {{ddlIndexKeyword 'unique' this}} index {{objectName}}
+on
+{{../schema}}.{{tableName}}
+{{/with~}}
+({{~#items}}{{addChar @index "" ","}}{{columnName}} {{ddlIndexKeyword 'ascDesc' this}}{{/items}})
 		</create>
 	</index>
 	
@@ -137,14 +143,13 @@ CREATE OR REPLACE
 	<!-- sequence 생성-->
 	<sequence>
 		<create>
-{{#equals true ddlOption.addDropClause}}/* DROP SEQUENCE {{OBJECT_NAME}}; */
-{{/equals}}
+{{#if ddlOpt.addDropClause}}/* DROP SEQUENCE {{objectName}}; */{{/if}}
 
-CREATE SEQUENCE {{OBJECT_NAME}}
+CREATE SEQUENCE {{objectName}}
 START WITH 1
-INCREMENT BY {{INCREMENT_BY}}
-MINVALUE {{MIN_VALUE}}
-MAXVALUE {{MAX_VALUE}}
+INCREMENT BY {{item.increment}}
+MINVALUE {{item.minValue}}
+MAXVALUE {{item.maxValue}}
 		</create>
 	</sequence>
 	

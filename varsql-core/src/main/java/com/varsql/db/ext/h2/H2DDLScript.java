@@ -16,7 +16,6 @@ import com.varsql.core.db.valueobject.ddl.DDLCreateOption;
 import com.varsql.core.db.valueobject.ddl.DDLInfo;
 import com.varsql.core.db.valueobject.ddl.DDLTemplateParam;
 import com.varsql.core.sql.SQLTemplateCode;
-import com.varsql.core.sql.format.VarsqlFormatterUtil;
 import com.varsql.core.sql.template.SQLTemplateFactory;
 import com.vartech.common.utils.StringUtils;
 
@@ -50,7 +49,6 @@ public class H2DDLScript extends AbstractDDLScript {
 
 			ddlInfo = new DDLInfo();
 			ddlInfo.setName(name);
-
 			dataParamInfo.setObjectName(name);
 
 			DDLTemplateParam param = getDefaultTemplateParam(ddlOption, dataParamInfo, null);
@@ -82,12 +80,9 @@ public class H2DDLScript extends AbstractDDLScript {
 			ddlInfo.setName(name);
 			dataParamInfo.setObjectName(name);
 
-
 			DDLTemplateParam param = getDefaultTemplateParam(ddlOption, dataParamInfo, sqlSesseion.selectList("indexScript", dataParamInfo));
-
-			String ddl = SQLTemplateFactory.getInstance().sqlRender(dbType, SQLTemplateCode.INDEX.create, param);
-			ddlInfo.setChangeFormat(false);
-			ddlInfo.setCreateScript(VarsqlFormatterUtil.addLastSemicolon(ddl, ddlOption));
+			ddlInfo.setCreateScript(SQLTemplateFactory.getInstance().sqlRender(dbType, SQLTemplateCode.INDEX.create, param));
+			
 			reval.add(ddlInfo);
 		}
 

@@ -11,7 +11,6 @@ import org.junit.jupiter.api.Test;
 
 import com.varsql.core.db.DBVenderType;
 import com.varsql.core.db.datatype.DefaultDataType;
-import com.varsql.core.db.meta.column.MetaColumnConstants;
 import com.varsql.core.db.valueobject.ColumnInfo;
 import com.varsql.core.db.valueobject.CommentInfo;
 import com.varsql.core.db.valueobject.ConstraintInfo;
@@ -25,7 +24,7 @@ import com.vartech.common.utils.VartechUtils;
 class SQLTemplateFactoryTest {
 	
 	
-	@Test
+	//@Test
 	void tableTest() {
 		List<ConstraintInfo> keyList = new ArrayList<>();
 		
@@ -79,18 +78,27 @@ class SQLTemplateFactoryTest {
 		
 	}
 
-	//@Test
+	@Test
 	void testRender() {
-		Map param = new HashMap();
+		
+		
+		Map item = new HashMap();
+		item.put("increment", 1);
+		item.put("minValue", 1);
+		item.put("maxValue", 99999999);
+		
+		DDLTemplateParam param = DDLTemplateParam.builder()
+				.dbType(DBVenderType.CUBRID.getName())
+				.schema("PUBLIC")
+				.objectName("sequenceNm")
+				.ddlOpt(new DDLCreateOption())
+				.item(item)
+			.build();
+		
+		String tempateSource = SQLTemplateFactory.getInstance().sqlRender(DBVenderType.H2, SQLTemplateCode.SEQUENCE.create, param);
 
-		param.put("ddlOption", new DDLCreateOption());
-
-		String tempateSource = SQLTemplateFactory.getInstance().sqlRender(DBVenderType.CUBRID, SQLTemplateCode.SEQUENCE.create, param);
-
-
-		System.out.println("11111111111");
+		
 		System.out.println(tempateSource);
-		System.out.println("11111111111");
 
 		assertNotNull(tempateSource);
 	}

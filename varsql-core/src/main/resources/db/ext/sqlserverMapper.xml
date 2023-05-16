@@ -394,13 +394,13 @@
 	 -->
 	<select id="sequenceScript" parameterType="databaseParamInfo" resultType="hashmap">
 		SELECT
-			name as "OBJECT_NAME"
-			,CREATE_DATE as "CREATED"
-			,MINIMUM_VALUE as "MIN_VALUE"
-			,MAXIMUM_VALUE as "MAX_VALUE"
-			,INCREMENT as "INCREMENT_BY"
-			,CACHE_SIZE as "CACHE_SIZE"
-			,IS_CYCLING as "CYCLE_FLAG"
+			name as "objectName"
+			,CREATE_DATE as "created"
+			,MINIMUM_VALUE as "minValue"
+			,MAXIMUM_VALUE as "maxValue"
+			,INCREMENT as "increment"
+			,CACHE_SIZE as "cacheSize"
+			,IS_CYCLING as "cycleFlag"
 		FROM ${databaseName}.sys.sequences
 		where name = #{objectName}
 	</select>

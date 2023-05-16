@@ -142,7 +142,7 @@ ALTER TABLE {{TABLE_NAME}} MODIFY {{COLUMN_NAME}} {{TYPE_NAME}} COMMENT '{{{comm
 /*DROP VIEW {{objectName}}; */
 {{/if}}
 
-{{#items}} {{{SOURCE_TEXT}}} {{/items}}
+{{{sourceText}}}
         </create>
     </view>
 
@@ -153,7 +153,7 @@ ALTER TABLE {{TABLE_NAME}} MODIFY {{COLUMN_NAME}} {{TYPE_NAME}} COMMENT '{{{comm
 /*DROP FUNCTION {{objectName}}; */
 {{/if}}
 
-{{#items}} {{{SOURCE_TEXT}}} {{/items}}
+{{{sourceText}}}
         </create>
     </function>
 
@@ -164,7 +164,7 @@ ALTER TABLE {{TABLE_NAME}} MODIFY {{COLUMN_NAME}} {{TYPE_NAME}} COMMENT '{{{comm
 /*DROP PROCEDURE {{objectName}}; */
 {{/if}}
 
-{{#items}} {{{SOURCE_TEXT}}} {{/items}}
+{{{sourceText}}}
         </create>
     </procedure>
 
@@ -174,7 +174,7 @@ ALTER TABLE {{TABLE_NAME}} MODIFY {{COLUMN_NAME}} {{TYPE_NAME}} COMMENT '{{{comm
 {{#if ddlOpt.addDropClause}}
 /*DROP TRIGGER {{objectName}}; */
 {{/if}}
-{{#items}} {{{SOURCE_TEXT}}} {{/items}}
+{{{sourceText}}}
         </create>
     </trigger>
 
@@ -182,29 +182,27 @@ ALTER TABLE {{TABLE_NAME}} MODIFY {{COLUMN_NAME}} {{TYPE_NAME}} COMMENT '{{{comm
 	<!-- index 생성-->
 	<index>
 		<create>
-{{#if ddlOpt.addDropClause}}
-/*DROP INDEX {{objectName}}; */
-{{/if}}
+{{#if ddlOpt.addDropClause}}/*DROP INDEX {{objectName}}; */{{/if}}
 
 {{#with items.[0]}}
-create {{ddlIndexKeyword 'unique' this}} index {{INDEX_NAME}}
-on {{TABLE_NAME}}
+create {{ddlIndexKeyword 'unique' this}} index {{objectName}}
+on
+{{../schema}}.{{tableName}}
 {{/with~}}
-({{~#items}}{{addChar @index "" ", "}}{{COLUMN_NAME}}{{ddlIndexKeyword 'ascDesc' this}}{{/items}})
+({{~#items}}{{addChar @index "" ","}}{{columnName}} {{ddlIndexKeyword 'ascDesc' this}}{{/items}})
 		</create>
 	</index>
 
     <!-- sequence 생성-->
 	<sequence>
 		<create>
-{{#equals true ddlOption.addDropClause}}/* DROP SEQUENCE {{OBJECT_NAME}}; */
-{{/equals}}
+{{#if ddlOpt.addDropClause}}/* DROP SEQUENCE {{objectName}}; */{{/if}}
 
-CREATE SEQUENCE {{OBJECT_NAME}}
+CREATE SEQUENCE {{objectName}}
 START WITH 1
-INCREMENT BY {{INCREMENT_BY}}
-MINVALUE {{MIN_VALUE}}
-MAXVALUE {{MAX_VALUE}}
+INCREMENT BY {{item.increment}}
+MINVALUE {{item.minValue}}
+MAXVALUE {{item.maxValue}}
 		</create>
 	</sequence>
 	

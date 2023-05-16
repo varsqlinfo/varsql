@@ -19,10 +19,10 @@ import com.varsql.core.db.ddl.script.AbstractDDLScript;
 import com.varsql.core.db.meta.column.MetaColumnConstants;
 import com.varsql.core.db.mybatis.SQLManager;
 import com.varsql.core.db.servicemenu.ObjectType;
-import com.varsql.core.db.util.DbMetaUtils;
 import com.varsql.core.db.valueobject.DatabaseParamInfo;
 import com.varsql.core.db.valueobject.ddl.DDLCreateOption;
 import com.varsql.core.db.valueobject.ddl.DDLInfo;
+import com.varsql.core.db.valueobject.ddl.DDLTemplateParam;
 import com.varsql.core.sql.SQLTemplateCode;
 import com.varsql.core.sql.format.VarsqlFormatterUtil;
 import com.varsql.core.sql.template.SQLTemplateFactory;
@@ -266,30 +266,30 @@ public class TiberoDDLScript extends AbstractDDLScript {
 
 		List<DDLInfo> reval = new ArrayList<DDLInfo>();
 		DDLInfo ddlInfo;
-		StringBuilder ddlStr;
 
 		dataParamInfo.setObjectType(ObjectType.FUNCTION.name());
 
-		for (String name : objNmArr) {
+		for (String objNm : objNmArr) {
 
 			ddlInfo = new DDLInfo();
-			ddlInfo.setName(name);
-			ddlStr = new StringBuilder();
+			ddlInfo.setName(objNm);
+			dataParamInfo.setObjectName(objNm);
 
-			dataParamInfo.setObjectName(name);
-
-			if(ddlOption.isAddDropClause()){
-				ddlStr.append("/* DROP FUNCTION " + dataParamInfo.getObjectName() + "; */").append(BlankConstants.NEW_LINE_TWO);
+			StringBuilder sourceSb = new StringBuilder();
+			List<String> srcProcList = sqlSesseion.selectList("objectScriptSource", dataParamInfo);
+			for (int j = 0; j < srcProcList.size(); j++) {
+				sourceSb.append( srcProcList.get(j));
 			}
 
-			//ddlStr.append("CREATE OR REPLACE ");
+			DDLTemplateParam param = DDLTemplateParam.builder()
+					.dbType(dataParamInfo.getDbType())
+					.schema(dataParamInfo.getSchema())
+					.objectName(objNm)
+					.ddlOpt(ddlOption)
+					.sourceText(sourceSb.toString())
+				.build();
 
-			List srcList = sqlSesseion.selectList("objectScriptSource", dataParamInfo);
-			for (int i = 0; i < srcList.size(); i++) {
-				ddlStr.append( srcList.get(i));
-			}
-
-			ddlInfo.setCreateScript(VarsqlFormatterUtil.ddlFormat(VarsqlFormatterUtil.addLastSemicolon(ddlStr, ddlOption), dbType));
+			ddlInfo.setCreateScript(SQLTemplateFactory.getInstance().sqlRender(this.dbType, SQLTemplateCode.FUNCTION.create, param));
 			reval.add(ddlInfo);
 		}
 
@@ -375,70 +375,28 @@ public class TiberoDDLScript extends AbstractDDLScript {
 
 		List<DDLInfo> reval = new ArrayList<DDLInfo>();
 		DDLInfo ddlInfo;
-		StringBuilder ddlStr;
-		for (String name : objNmArr) {
+		for (String objNm : objNmArr) {
 
 			ddlInfo = new DDLInfo();
-			ddlInfo.setName(name);
-			ddlStr = new StringBuilder();
-			dataParamInfo.setObjectName(name);
-
-			if(ddlOption.isAddDropClause()){
-				ddlStr.append("/* DROP TRIGGER " + dataParamInfo.getObjectName() + "; */").append(BlankConstants.NEW_LINE_TWO);
-			}
-			//ddlStr.append("CREATE OR REPLACE ");
-
-			List scrList = sqlSesseion.selectList("objectScriptSource", dataParamInfo);
-
-			for (int i = 0; i < scrList.size(); i++) {
-				ddlStr.append( scrList.get(i));
+			ddlInfo.setName(objNm);
+			dataParamInfo.setObjectName(objNm);
+			
+			StringBuilder sourceSb = new StringBuilder();
+			List<String> srcProcList = sqlSesseion.selectList("objectScriptSource", dataParamInfo);
+			for (int j = 0; j < srcProcList.size(); j++) {
+				sourceSb.append( srcProcList.get(j));
 			}
 
-			ddlInfo.setCreateScript(VarsqlFormatterUtil.ddlFormat(VarsqlFormatterUtil.addLastSemicolon(ddlStr, ddlOption), dbType));
-			reval.add(ddlInfo);
-		}
+			DDLTemplateParam param = DDLTemplateParam.builder()
+					.dbType(dataParamInfo.getDbType())
+					.schema(dataParamInfo.getSchema())
+					.objectName(objNm)
+					.ddlOpt(ddlOption)
+					.sourceText(sourceSb.toString())
+				.build();
 
-		return reval;
-	}
-
-	/**
-	 *
-	 * @Method Name  : getSequence
-	 * @Method 설명 : Sequence 구하기.
-	 * @Method override : @see com.varsql.core.db.ddl.script.DDLScriptImpl#getSequence(com.varsql.core.db.valueobject.DatabaseParamInfo, java.lang.String[])
-	 * @작성자   : ytkim
-	 * @작성일   : 2018. 9. 19.
-	 * @변경이력  :
-	 * @param dataParamInfo
-	 * @param objNmArr
-	 * @return
-	 * @throws Exception
-	 */
-	@Override
-	public List<DDLInfo> getSequences(DatabaseParamInfo dataParamInfo, DDLCreateOption ddlOption, String ...objNmArr) throws Exception {
-		logger.debug("Sequence DDL Generation...");
-
-		SqlSession sqlSesseion = SQLManager.getInstance().sqlSessionTemplate(dataParamInfo.getVconnid());
-
-		List<DDLInfo> reval = new ArrayList<DDLInfo>();
-		DDLInfo ddlInfo;
-		StringBuilder ddlStr;
-		for (String name : objNmArr) {
-
-			ddlInfo = new DDLInfo();
-			ddlInfo.setName(name);
-			ddlStr = new StringBuilder();
-
-			dataParamInfo.setObjectName(name);
-
-			Map param =  sqlSesseion.selectOne("sequenceScript",  dataParamInfo);
-			param.put("schema", dataParamInfo.getSchema());
-
-			param.put("ddlOption", ddlOption);
-
-			ddlStr.append(SQLTemplateFactory.getInstance().sqlRender(dbType, SQLTemplateCode.SEQUENCE.create, param));
-
-			ddlInfo.setCreateScript(VarsqlFormatterUtil.ddlFormat(VarsqlFormatterUtil.addLastSemicolon(ddlStr, ddlOption), dbType));
+			ddlInfo.setCreateScript(SQLTemplateFactory.getInstance().sqlRender(this.dbType, SQLTemplateCode.TRIGGER.create, param));
+			
 			reval.add(ddlInfo);
 		}
 

@@ -2,7 +2,6 @@ package com.varsql.db.ext.sybase;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 import org.apache.ibatis.session.SqlSession;
 import org.slf4j.Logger;
@@ -53,7 +52,15 @@ public class SybaseDDLScript extends AbstractDDLScript {
 			ddlInfo.setName(name);
 			dataParamInfo.setObjectName(name);
 
-			DDLTemplateParam param = getDefaultTableTemplateParam(ddlOption, dataParamInfo, client.selectList("tableScript", dataParamInfo), client.selectList("tableScriptPk", dataParamInfo), client.selectList("tableScriptComments",dataParamInfo));
+			DDLTemplateParam param = DDLTemplateParam.builder()
+				.dbType(dataParamInfo.getDbType())
+				.schema(dataParamInfo.getSchema())
+				.objectName(dataParamInfo.getObjectName())
+				.ddlOpt(ddlOption)
+				.columnList(client.selectList("tableScript", dataParamInfo))
+				.keyList(client.selectList("tableScriptPk", dataParamInfo))
+				.commentsList(client.selectList("tableScriptComments",dataParamInfo))
+			.build();
 
 			ddlStr.append(SQLTemplateFactory.getInstance().sqlRender(dbType, SQLTemplateCode.TABLE.create, param));
 
@@ -219,48 +226,4 @@ public class SybaseDDLScript extends AbstractDDLScript {
 
 		return reval;
 	}
-
-	/**
-	 *
-	 * @Method Name  : getSequence
-	 * @Method 설명 : Sequence 구하기.
-	 * @Method override : @see com.varsql.core.db.ddl.script.DDLScriptImpl#getSequence(com.varsql.core.db.valueobject.DatabaseParamInfo, java.lang.String[])
-	 * @작성자   : ytkim
-	 * @작성일   : 2018. 9. 19.
-	 * @변경이력  :
-	 * @param dataParamInfo
-	 * @param objNmArr
-	 * @return
-	 * @throws Exception
-	 */
-	@Override
-	public List<DDLInfo> getSequences(DatabaseParamInfo dataParamInfo, DDLCreateOption ddlOption, String ...objNmArr) throws Exception {
-		logger.debug("Sequence DDL Generation...");
-		SqlSession sqlSesseion = SQLManager.getInstance().sqlSessionTemplate(dataParamInfo.getVconnid());
-
-		List<DDLInfo> reval = new ArrayList<DDLInfo>();
-		DDLInfo ddlInfo;
-		StringBuilder ddlStr;
-		for (String name : objNmArr) {
-
-			ddlInfo = new DDLInfo();
-			ddlInfo.setName(name);
-			ddlStr = new StringBuilder();
-
-			dataParamInfo.setObjectName(name);
-
-			Map param =  sqlSesseion.selectOne("sequenceScript",  dataParamInfo);
-			param.put("schema", dataParamInfo.getSchema());
-
-			param.put("ddlOption", ddlOption);
-
-			ddlStr.append(SQLTemplateFactory.getInstance().sqlRender(dbType, SQLTemplateCode.SEQUENCE.create, param));
-
-			ddlInfo.setCreateScript(VarsqlFormatterUtil.ddlFormat(VarsqlFormatterUtil.addLastSemicolon(ddlStr, ddlOption), dbType));
-			reval.add(ddlInfo);
-		}
-
-		return reval;
-	}
-
 }

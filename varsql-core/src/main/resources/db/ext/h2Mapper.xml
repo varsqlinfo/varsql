@@ -327,12 +327,12 @@
 	 -->
 	<select id="sequenceScript" parameterType="databaseParamInfo" resultType="hashmap">
 		select
-			SEQUENCE_NAME as "OBJECT_NAME"
+			SEQUENCE_NAME as "objectName"
 			,'' as CREATED
-			,MINIMUM_VALUE as "MIN_VALUE"
-			,MAXIMUM_VALUE as "MAX_VALUE"
-			,INCREMENT as "INCREMENT_BY"
-			,BASE_VALUE as "LAST_NUMBER"
+			,MINIMUM_VALUE as "minValue"
+			,MAXIMUM_VALUE as "maxValue"
+			,INCREMENT as "increment"
+			,BASE_VALUE as "lastNumber"
 		from information_schema.SEQUENCES seq
 		WHERE seq.SEQUENCE_SCHEMA = #{schema}
 		and seq.SEQUENCE_NAME = #{objectName}
@@ -353,12 +353,12 @@
 	 -->
 	<select id="indexScript" resultType="dataMap" parameterType="databaseParamInfo">
 		select
-			indc.TABLE_NAME as "TABLE_NAME",
-			indc.INDEX_NAME as "INDEX_NAME",
-			indc.INDEX_SCHEMA as "SCHEMA",
-			indc.COLUMN_NAME as "COLUMN_NAME",
-			indc.ORDINAL_POSITION as "ORDINAL_POSITION",
-			ORDERING_SPECIFICATION as  "ASC_OR_DESC"
+			indc.TABLE_NAME as "tableName",
+			indc.INDEX_NAME as "objectName",
+			indc.INDEX_SCHEMA as "schema",
+			indc.COLUMN_NAME as "columnName",
+			indc.ORDINAL_POSITION as "ordinalPosition",
+			ORDERING_SPECIFICATION as  "ascOrDesc"
 		from information_schema.INDEX_COLUMNS indc
 		where  indc.INDEX_SCHEMA = #{schema}
 		and INDEX_NAME =#{objectName}

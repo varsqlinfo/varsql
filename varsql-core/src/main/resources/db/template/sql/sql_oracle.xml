@@ -70,18 +70,37 @@ COMMENT ON COLUMN {{TABLE_NAME}}.{{COLUMN_NAME}} IS '{{{comment}}}';
 	
 		
 	</table>
+	
+	<!-- function 생성-->
+    <function>
+        <create>
+{{#if ddlOpt.addDropClause}}/*DROP FUNCTION {{objectName}}; */{{/if}}
+
+CREATE OR REPLACE 
+{{{sourceText}}}
+        </create>
+    </function>
+    
+    <!-- trigger 생성-->
+    <trigger>
+        <create>
+{{#if ddlOpt.addDropClause}}/*DROP TRIGGER {{objectName}}; */{{/if}}
+
+CREATE OR REPLACE 
+{{{sourceText}}}
+        </create>
+    </trigger>
 
 	<!-- sequence 생성-->
 	<sequence>
 		<create>
-{{#equals true ddlOption.addDropClause}}/* DROP SERIAL {{OBJECT_NAME}}; */
-{{/equals}}
+{{#if ddlOpt.addDropClause}}/* DROP SEQUENCE {{objectName}}; */{{/if}}
 
-CREATE SERIAL {{OBJECT_NAME}}
+CREATE SEQUENCE {{objectName}}
 START WITH 1
-INCREMENT BY {{INCREMENT_BY}}
-MINVALUE {{MIN_VALUE}}
-MAXVALUE {{MAX_VALUE}}
+INCREMENT BY {{item.increment}}
+MINVALUE {{item.minValue}}
+MAXVALUE {{item.maxValue}}
 		</create>
 	</sequence>
 	

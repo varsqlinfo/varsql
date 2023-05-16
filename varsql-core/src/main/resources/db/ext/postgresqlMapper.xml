@@ -350,13 +350,13 @@
 		시퀸스 script
 	 -->
 	<select id="sequenceScript" parameterType="databaseParamInfo" resultType="hashmap">
-		SELECT a.sequence_name as  "OBJECT_NAME"
-			,REGEXP_REPLACE(xpath('/row/last_value/text()',(query_to_xml(format('select last_value from %I.%I', sequence_schema, sequence_name), false, true, '')))::text,'[{}]','','gi') as "LAST_NUMBER"
-			,increment as  "INCREMENT_BY"
-			,minimum_value as  "MIN_VALUE"
-			, maximum_value as  "MAX_VALUE"
-			, start_value as  "START_VALUE"
-			,cycle_option as "CYCLE_OPTION"
+		SELECT a.sequence_name as  "objectName"
+			, REGEXP_REPLACE(xpath('/row/last_value/text()',(query_to_xml(format('select last_value from %I.%I', sequence_schema, sequence_name), false, true, '')))::text,'[{}]','','gi') as "lastNumber"
+			, increment as  "increment"
+			, minimum_value as  "minValue"
+			, maximum_value as  "maxValue"
+			, start_value as  "startValue"
+			, cycle_option as "cycleOption"
 		FROM information_schema.sequences a
 		where sequence_schema =#{schema}
 		and	a.sequence_name = #{objectName}

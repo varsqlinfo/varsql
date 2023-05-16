@@ -15,6 +15,7 @@ import com.varsql.core.db.datatype.DataType;
 import com.varsql.core.db.util.DbMetaUtils;
 import com.varsql.core.db.valueobject.ColumnInfo;
 import com.varsql.core.db.valueobject.ConstraintInfo;
+import com.varsql.core.sql.ConstraintType;
 import com.vartech.common.utils.StringUtils;
 
 public enum TemplateHelpers implements Helper<Object> {
@@ -26,12 +27,13 @@ public enum TemplateHelpers implements Helper<Object> {
 			Map item =options.param(0, new HashMap());
 
 			if("unique".equalsIgnoreCase(mode)) {
-				return "UQ".equals(item.get("TYPE"))?"unique" :"";
+				return ConstraintType.UNIQUE.typeEquals(String.valueOf(item.get("type")))?"unique" :"";
 			}
 
 			if("ascDesc".equalsIgnoreCase(mode)) {
-				return "ASC".equals(item.get("ASC_OR_DESC"))?"" :"desc";
+				return "ASC".equalsIgnoreCase(String.valueOf(item.get("ascOrDesc")))?"" :"desc";
 			}
+			
 			return "";
 		}
 	}

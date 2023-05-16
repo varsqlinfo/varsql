@@ -12,4 +12,8 @@ public enum ConstraintType {
 	public String getType() {
 		return type;
 	}
+	
+	public boolean typeEquals(String type) {
+		return this.type.equalsIgnoreCase(type); 
+	}
 }

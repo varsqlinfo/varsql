@@ -67,22 +67,67 @@ alter table {{TABLE_NAME}} drop  {{COLUMN_NAME}}
 		<columnAddComment>
 COMMENT ON COLUMN {{TABLE_NAME}}.{{COLUMN_NAME}} IS '{{{comment}}}';
 		</columnAddComment>
-	
-		
 	</table>
+	
+	
+	<!-- view 생성-->
+    <view>
+        <create>
+{{~#if ddlOpt.addDropClause}}/*DROP VIEW {{objectName}}; */{{/if}}
+
+CREATE OR REPLACE VIEW {{objectName}} AS
+{{{sourceText}}}
+        </create>
+    </view>
+
+    <!-- function 생성-->
+    <function>
+        <create>
+{{#if ddlOpt.addDropClause}}/*DROP FUNCTION {{objectName}}; */{{/if}}
+
+{{{sourceText}}}
+        </create>
+    </function>
+
+    <!-- procedure 생성-->
+    <procedure>
+        <create>
+{{#if ddlOpt.addDropClause}}/*DROP PROCEDURE {{objectName}}; */{{/if}}
+
+{{{sourceText}}}
+        </create>
+    </procedure>
+
+    <!-- trigger 생성-->
+    <trigger>
+        <create>
+{{#if ddlOpt.addDropClause}}/*DROP TRIGGER {{objectName}}; */{{/if}}
+
+{{{sourceText}}}
+        </create>
+    </trigger>
+
+
+	<!-- index 생성-->
+	<index>
+		<create>
+{{#if ddlOpt.addDropClause}}/*DROP INDEX {{objectName}}; */{{/if}}
+
+{{{sourceText}}}
+		</create>
+	</index>
 
 	<!-- sequence 생성-->
 	<sequence>
 		<create>
-{{#equals true ddlOption.addDropClause}}/* DROP SEQUENCE {{OBJECT_NAME}}; */
-{{/equals}}
-CREATE SEQUENCE {{OBJECT_NAME}}
-INCREMENT {{INCREMENT_BY}}
-MINVALUE {{MIN_VALUE}}
-MAXVALUE {{MAX_VALUE}}
-START {{START_VALUE}}
-{{#equals YES CYCLE_OPTION}}CYCLE
-{{/equals}}
+{{#if ddlOpt.addDropClause}}/* DROP SEQUENCE {{objectName}}; */{{/if}}
+
+CREATE SEQUENCE {{objectName}}
+INCREMENT {{item.increment}}
+MINVALUE {{item.minValue}}
+MAXVALUE {{item.maxValue}}
+START {{startValue}}
+{{#equals YES cycleOption}}CYCLE{{/equals}}
 		</create>
 	</sequence>
 	

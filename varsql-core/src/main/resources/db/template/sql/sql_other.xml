@@ -130,50 +130,42 @@ alter table {{TABLE_NAME}} drop  {{COLUMN_NAME}}
 		<columnAddComment>
 ALTER TABLE {{TABLE_NAME}} MODIFY {{COLUMN_NAME}} {{TYPE_NAME}} COMMENT '{{{comment}}}';
 		</columnAddComment>
-	
-		
 	</table>
 
     <!-- view 생성-->
     <view>
         <create>
-{{#if ddlOpt.addDropClause}}
-/*DROP VIEW {{objectName}}; */
-{{/if}}
+{{~#if ddlOpt.addDropClause}}/*DROP VIEW {{objectName}}; */{{/if}}
 
-{{#items}} {{{SOURCE_TEXT}}} {{/items}}
+CREATE VIEW {{objectName}} as
+{{{sourceText}}}
         </create>
     </view>
 
     <!-- function 생성-->
     <function>
         <create>
-{{#if ddlOpt.addDropClause}}
-/*DROP FUNCTION {{objectName}}; */
-{{/if}}
+{{#if ddlOpt.addDropClause}}/*DROP FUNCTION {{objectName}}; */{{/if}}
 
-{{#items}} {{{SOURCE_TEXT}}} {{/items}}
+{{{sourceText}}}
         </create>
     </function>
 
     <!-- procedure 생성-->
     <procedure>
         <create>
-{{#if ddlOpt.addDropClause}}
-/*DROP PROCEDURE {{objectName}}; */
-{{/if}}
+{{#if ddlOpt.addDropClause}}/*DROP PROCEDURE {{objectName}}; */{{/if}}
 
-{{#items}} {{{SOURCE_TEXT}}} {{/items}}
+{{{sourceText}}}
         </create>
     </procedure>
 
     <!-- trigger 생성-->
     <trigger>
         <create>
-{{#if ddlOpt.addDropClause}}
-/*DROP TRIGGER {{objectName}}; */
-{{/if}}
-{{#items}} {{{SOURCE_TEXT}}} {{/items}}
+{{#if ddlOpt.addDropClause}}/*DROP TRIGGER {{objectName}}; */{{/if}}
+
+{{{sourceText}}}
         </create>
     </trigger>
 
@@ -181,30 +173,27 @@ ALTER TABLE {{TABLE_NAME}} MODIFY {{COLUMN_NAME}} {{TYPE_NAME}} COMMENT '{{{comm
 	<!-- index 생성-->
 	<index>
 		<create>
-{{#if ddlOpt.addDropClause}}
-/*DROP INDEX {{objectName}}; */
-{{/if}}
+{{#if ddlOpt.addDropClause}}/*DROP INDEX {{objectName}}; */{{/if}}
 
 {{#with items.[0]}}
-create {{ddlIndexKeyword 'unique' this}} index {{INDEX_NAME}}
+create {{ddlIndexKeyword 'unique' this}} index {{objectName}}
 on
-{{../schema}}.{{TABLE_NAME}}
+{{../schema}}.{{tableName}}
 {{/with~}}
-({{~#items}}{{addChar @index "" ","}}{{COLUMN_NAME}} {{ddlIndexKeyword 'ascDesc' this}}{{/items}})
+({{~#items}}{{addChar @index "" ","}}{{columnName}} {{ddlIndexKeyword 'ascDesc' this}}{{/items}})
 		</create>
 	</index>
 
     <!-- sequence 생성-->
 	<sequence>
 		<create>
-{{#equals true ddlOption.addDropClause}}/* DROP SERIAL {{OBJECT_NAME}}; */
-{{/equals}}
+{{#if ddlOpt.addDropClause}}/* DROP SEQUENCE {{objectName}}; */{{/if}}
 
-CREATE SERIAL {{OBJECT_NAME}}
+CREATE SEQUENCE {{objectName}}
 START WITH 1
-INCREMENT BY {{INCREMENT_BY}}
-MINVALUE {{MIN_VALUE}}
-MAXVALUE {{MAX_VALUE}}
+INCREMENT BY {{item.increment}}
+MINVALUE {{item.minValue}}
+MAXVALUE {{item.maxValue}}
 		</create>
 	</sequence>
 	

@@ -27,4 +27,5 @@ public class DDLTemplateParam {
 	private List<ConstraintInfo> keyList;
 	private List<CommentInfo> commentsList;
 	private List<?> items;
+	private Object item;
 }

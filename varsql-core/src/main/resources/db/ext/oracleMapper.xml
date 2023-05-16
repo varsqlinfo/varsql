@@ -603,17 +603,17 @@
 	 -->
 	<select id="sequenceScript" parameterType="databaseParamInfo" resultType="hashmap">
 		SELECT 
-			ao.OBJECT_NAME
-			,ao.CREATED
-			,ao.LAST_DDL_TIME
-			,ao.STATUS
-			,alls.MIN_VALUE
-			,alls.MAX_VALUE
-			,alls.INCREMENT_BY
-			,alls.CACHE_SIZE
-			,alls.CYCLE_FLAG
-			,alls.ORDER_FLAG
-			,alls.LAST_NUMBER
+			ao.OBJECT_NAME as "objectName"
+			,ao.CREATED as "created"
+			,ao.LAST_DDL_TIME as "lastDdlTime"
+			,ao.STATUS as "status"
+			,alls.MIN_VALUE as "minValue"
+			,alls.MAX_VALUE as "maxValue"
+			,alls.INCREMENT_BY as "increment"
+			,alls.CACHE_SIZE as "cacheSize"
+			,alls.CYCLE_FLAG as "cycleFlag"
+			,alls.ORDER_FLAG as "orderFlag"
+			,alls.LAST_NUMBER as "lastNumber"
 <choose>
 	<when test="baseSchemaFlag">
 		FROM USER_OBJECTS ao INNER JOIN USER_SEQUENCES  alls

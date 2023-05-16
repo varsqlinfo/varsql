@@ -93,18 +93,6 @@ public abstract class AbstractDDLScript implements DDLScript{
 			.build();
 	}
 
-	protected DDLTemplateParam getDefaultTableTemplateParam(DDLCreateOption ddlOption, DatabaseParamInfo dataParamInfo, List columnList, List keyList, List commentsList) {
-		return DDLTemplateParam.builder()
-			.dbType(dataParamInfo.getDbType())
-			.schema(dataParamInfo.getSchema())
-			.objectName(dataParamInfo.getObjectName())
-			.ddlOpt(ddlOption)
-			.columnList(columnList)
-			.keyList(keyList)
-			.commentsList(commentsList)
-		.build();
-	}
-
 	/**
 	 *
 	 * @Method Name  : getTable
@@ -189,8 +177,6 @@ public abstract class AbstractDDLScript implements DDLScript{
 	@Override
 	public List<DDLInfo> getViews(DatabaseParamInfo dataParamInfo, DDLCreateOption ddlOption, String ...objNames) throws Exception {
 
-		StringBuilder ddlStrBuf;
-
 		List<DDLInfo> reval = new ArrayList<DDLInfo>();
 		DDLInfo ddlInfo;
 		SqlSession sqlSesseion = SQLManager.getInstance().sqlSessionTemplate(dataParamInfo.getVconnid());
@@ -199,23 +185,23 @@ public abstract class AbstractDDLScript implements DDLScript{
 			ddlInfo = new DDLInfo();
 			ddlInfo.setName(viewNm);
 
-			ddlStrBuf = new StringBuilder();
-
 			dataParamInfo.setObjectName(viewNm);
 
-			if(ddlOption.isAddDropClause()){
-				ddlStrBuf.append("/* DROP VIEW " + dataParamInfo.getObjectName() + "; */").append(BlankConstants.NEW_LINE_TWO);
-			}
-			ddlStrBuf.append("CREATE TABLE " + viewNm + " as ").append( BlankConstants.NEW_LINE);
-
+			StringBuilder sourceSb = new StringBuilder();
 			List<String> srcProcList = sqlSesseion.selectList("viewScript", dataParamInfo);
 			for (int j = 0; j < srcProcList.size(); j++) {
-				ddlStrBuf.append( srcProcList.get(j));
+				sourceSb.append( srcProcList.get(j));
 			}
 
-			ddlStrBuf.append(ddlOption.isAddLastSemicolon()?";":"").append(BlankConstants.NEW_LINE_TWO);
+			DDLTemplateParam param = DDLTemplateParam.builder()
+					.dbType(dataParamInfo.getDbType())
+					.schema(dataParamInfo.getSchema())
+					.objectName(viewNm)
+					.ddlOpt(ddlOption)
+					.sourceText(sourceSb.toString())
+				.build();
 
-			ddlInfo.setCreateScript(ddlStrBuf.toString());
+			ddlInfo.setCreateScript(SQLTemplateFactory.getInstance().sqlRender(this.dbType, SQLTemplateCode.VIEW.create, param));
 			reval.add(ddlInfo);
 		}
 
@@ -237,32 +223,31 @@ public abstract class AbstractDDLScript implements DDLScript{
 	 */
 	@Override
 	public List<DDLInfo> getIndexs(DatabaseParamInfo dataParamInfo, DDLCreateOption ddlOption, String ...objNames)	throws Exception {
-		StringBuilder ddlStrBuf;
-
 		List<DDLInfo> reval = new ArrayList<DDLInfo>();
 		DDLInfo ddlInfo;
 		SqlSession sqlSesseion = SQLManager.getInstance().sqlSessionTemplate(dataParamInfo.getVconnid());
-		for (String viewNm : objNames) {
+		for (String objNm : objNames) {
 
 			ddlInfo = new DDLInfo();
-			ddlInfo.setName(viewNm);
+			ddlInfo.setName(objNm);
+			dataParamInfo.setObjectName(objNm);
 
-			ddlStrBuf = new StringBuilder();
-
-			dataParamInfo.setObjectName(viewNm);
-
-			if(ddlOption.isAddDropClause()){
-				ddlStrBuf.append("/* DROP INDEX " + dataParamInfo.getObjectName() + "; */").append(BlankConstants.NEW_LINE_TWO);
+			StringBuilder sourceSb = new StringBuilder();
+			List<String> srcList = sqlSesseion.selectList("indexScript", dataParamInfo);
+			
+			for (int j = 0; j < srcList.size(); j++) {
+				sourceSb.append( srcList.get(j));
 			}
 
-			List<String> srcProcList = sqlSesseion.selectList("indexScript", dataParamInfo);
-			for (int j = 0; j < srcProcList.size(); j++) {
-				ddlStrBuf.append( srcProcList.get(j));
-			}
+			DDLTemplateParam param = DDLTemplateParam.builder()
+					.dbType(dataParamInfo.getDbType())
+					.schema(dataParamInfo.getSchema())
+					.objectName(objNm)
+					.ddlOpt(ddlOption)
+					.sourceText(sourceSb.toString())
+				.build();
 
-			ddlStrBuf.append(ddlOption.isAddLastSemicolon()?";":"").append(BlankConstants.NEW_LINE_TWO);
-
-			ddlInfo.setCreateScript(ddlStrBuf.toString());
+			ddlInfo.setCreateScript(SQLTemplateFactory.getInstance().sqlRender(this.dbType, SQLTemplateCode.INDEX.create, param));
 			reval.add(ddlInfo);
 		}
 
@@ -285,8 +270,6 @@ public abstract class AbstractDDLScript implements DDLScript{
 	@Override
 	public List<DDLInfo> getFunctions(DatabaseParamInfo dataParamInfo, DDLCreateOption ddlOption, String ...objNames) throws Exception {
 
-		StringBuilder ddlStrBuf;
-
 		List<DDLInfo> reval = new ArrayList<DDLInfo>();
 		DDLInfo ddlInfo;
 		SqlSession sqlSesseion = SQLManager.getInstance().sqlSessionTemplate(dataParamInfo.getVconnid());
@@ -294,20 +277,24 @@ public abstract class AbstractDDLScript implements DDLScript{
 
 			ddlInfo = new DDLInfo();
 			ddlInfo.setName(objNm);
-			ddlStrBuf = new StringBuilder();
-
 			dataParamInfo.setObjectName(objNm);
-			if(ddlOption.isAddDropClause()){
-				ddlStrBuf.append("/* DROP FUNCTION " + objNm + "; */").append(BlankConstants.NEW_LINE_TWO);
-			}
-
+			
+			StringBuilder sourceSb = new StringBuilder();
 			List<String> srcProcList = sqlSesseion.selectList("functionScript", dataParamInfo);
 			for (int j = 0; j < srcProcList.size(); j++) {
-				ddlStrBuf.append(srcProcList.get(j));
+				sourceSb.append( srcProcList.get(j));
 			}
-			ddlStrBuf.append(ddlOption.isAddLastSemicolon()?";":"").append(BlankConstants.NEW_LINE_TWO);
 
-			ddlInfo.setCreateScript(ddlStrBuf.toString());
+			DDLTemplateParam param = DDLTemplateParam.builder()
+					.dbType(dataParamInfo.getDbType())
+					.schema(dataParamInfo.getSchema())
+					.objectName(objNm)
+					.ddlOpt(ddlOption)
+					.sourceText(sourceSb.toString())
+				.build();
+
+			ddlInfo.setCreateScript(SQLTemplateFactory.getInstance().sqlRender(this.dbType, SQLTemplateCode.FUNCTION.create, param));
+			
 			reval.add(ddlInfo);
 		}
 
@@ -330,8 +317,6 @@ public abstract class AbstractDDLScript implements DDLScript{
 	@Override
 	public List<DDLInfo> getProcedures(DatabaseParamInfo dataParamInfo, DDLCreateOption ddlOption, String ...objNames)	throws Exception {
 
-		StringBuilder ddlStrBuf;
-
 		List<DDLInfo> reval = new ArrayList<DDLInfo>();
 		DDLInfo ddlInfo;
 		SqlSession sqlSesseion = SQLManager.getInstance().sqlSessionTemplate(dataParamInfo.getVconnid());
@@ -339,21 +324,23 @@ public abstract class AbstractDDLScript implements DDLScript{
 
 			ddlInfo = new DDLInfo();
 			ddlInfo.setName(objNm);
-			ddlStrBuf = new StringBuilder();
-
 			dataParamInfo.setObjectName(objNm);
-
-			if(ddlOption.isAddDropClause()){
-				ddlStrBuf.append("/* DROP PROCEDURE " + objNm+ "; */").append(BlankConstants.NEW_LINE_TWO);
-			}
-
+			
+			StringBuilder sourceSb = new StringBuilder();
 			List<String> srcProcList = sqlSesseion.selectList("procedureScript", dataParamInfo);
 			for (int j = 0; j < srcProcList.size(); j++) {
-				ddlStrBuf.append(srcProcList.get(j));
+				sourceSb.append( srcProcList.get(j));
 			}
-			ddlStrBuf.append(ddlOption.isAddLastSemicolon()?";":"").append(BlankConstants.NEW_LINE_TWO);
 
-			ddlInfo.setCreateScript(ddlStrBuf.toString());
+			DDLTemplateParam param = DDLTemplateParam.builder()
+					.dbType(dataParamInfo.getDbType())
+					.schema(dataParamInfo.getSchema())
+					.objectName(objNm)
+					.ddlOpt(ddlOption)
+					.sourceText(sourceSb.toString())
+				.build();
+
+			ddlInfo.setCreateScript(SQLTemplateFactory.getInstance().sqlRender(this.dbType, SQLTemplateCode.PROCEDURE.create, param));
 			reval.add(ddlInfo);
 		}
 
@@ -375,9 +362,6 @@ public abstract class AbstractDDLScript implements DDLScript{
 	 */
 	@Override
 	public List<DDLInfo> getTriggers(DatabaseParamInfo dataParamInfo, DDLCreateOption ddlOption, String ...objNames) throws Exception {
-
-		StringBuilder ddlStrBuf;
-
 		List<DDLInfo> reval = new ArrayList<DDLInfo>();
 		DDLInfo ddlInfo;
 		SqlSession sqlSesseion = SQLManager.getInstance().sqlSessionTemplate(dataParamInfo.getVconnid());
@@ -385,21 +369,23 @@ public abstract class AbstractDDLScript implements DDLScript{
 
 			ddlInfo = new DDLInfo();
 			ddlInfo.setName(objNm);
-			ddlStrBuf = new StringBuilder();
-
 			dataParamInfo.setObjectName(objNm);
-
-			if(ddlOption.isAddDropClause()){
-				ddlStrBuf.append("/* DROP TRIGGER " + objNm + "; */").append(BlankConstants.NEW_LINE_TWO);
-			}
-
+			
+			StringBuilder sourceSb = new StringBuilder();
 			List<String> srcProcList = sqlSesseion.selectList("triggerScript", dataParamInfo);
 			for (int j = 0; j < srcProcList.size(); j++) {
-				ddlStrBuf.append(srcProcList.get(j));
+				sourceSb.append( srcProcList.get(j));
 			}
-			ddlStrBuf.append(ddlOption.isAddLastSemicolon()?";":"").append(BlankConstants.NEW_LINE_TWO);
 
-			ddlInfo.setCreateScript(ddlStrBuf.toString());
+			DDLTemplateParam param = DDLTemplateParam.builder()
+					.dbType(dataParamInfo.getDbType())
+					.schema(dataParamInfo.getSchema())
+					.objectName(objNm)
+					.ddlOpt(ddlOption)
+					.sourceText(sourceSb.toString())
+				.build();
+
+			ddlInfo.setCreateScript(SQLTemplateFactory.getInstance().sqlRender(this.dbType, SQLTemplateCode.TRIGGER.create, param));
 			reval.add(ddlInfo);
 		}
 
@@ -421,7 +407,6 @@ public abstract class AbstractDDLScript implements DDLScript{
 	 */
 	@Override
 	public List<DDLInfo> getSequences(DatabaseParamInfo dataParamInfo, DDLCreateOption ddlOption, String ...objNames) throws Exception {
-		StringBuilder ddlStrBuf;
 
 		List<DDLInfo> reval = new ArrayList<DDLInfo>();
 		DDLInfo ddlInfo;
@@ -431,19 +416,17 @@ public abstract class AbstractDDLScript implements DDLScript{
 
 			ddlInfo = new DDLInfo();
 			ddlInfo.setName(objNm);
-			ddlStrBuf = new StringBuilder();
-
 			dataParamInfo.setObjectName(objNm);
+			
+			DDLTemplateParam param = DDLTemplateParam.builder()
+				.dbType(dataParamInfo.getDbType())
+				.schema(dataParamInfo.getSchema())
+				.objectName(objNm)
+				.ddlOpt(ddlOption)
+				.item(sqlSesseion.selectOne("sequenceScript", dataParamInfo))
+			.build();
 
-			Map param = sqlSesseion.selectOne("sequenceScript", dataParamInfo);
-
-			param.put("schema", dataParamInfo.getSchema());
-
-			param.put("ddlOption", ddlOption);
-
-			ddlStrBuf.append(SQLTemplateFactory.getInstance().sqlRender(this.dbType, SQLTemplateCode.SEQUENCE.create, param));
-
-			ddlInfo.setCreateScript(ddlStrBuf.toString());
+			ddlInfo.setCreateScript(SQLTemplateFactory.getInstance().sqlRender(this.dbType, SQLTemplateCode.SEQUENCE.create, param));
 			reval.add(ddlInfo);
 		}
 
@@ -463,7 +446,7 @@ public abstract class AbstractDDLScript implements DDLScript{
 	 * @return
 	 * @throws Exception
 	 */
-	public List<DDLInfo> tableDdlConvertDB(DatabaseParamInfo dataParamInfo, DDLCreateOption ddlOption, DBVenderType convertDb ,String ...objNames) throws Exception {
+	public List<DDLInfo> tableDdlConvertDB(DatabaseParamInfo dataParamInfo, DDLCreateOption ddlOption, DBVenderType convertDb, String ...objNames) throws Exception {
 
 		List<DDLInfo> reval = new ArrayList<DDLInfo>();
 		
@@ -478,10 +461,10 @@ public abstract class AbstractDDLScript implements DDLScript{
 		for(TableInfo tableInfo: tableInfoList){
 
 			String name = tableInfo.getName();
-			dataParamInfo.setObjectName(name);
 			
 			ddlInfo = new DDLInfo();
 			ddlInfo.setName(name);
+			dataParamInfo.setObjectName(name);
 			
 			ddlStrBuf = new StringBuilder();
 

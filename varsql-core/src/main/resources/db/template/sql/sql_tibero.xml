@@ -74,13 +74,15 @@ COMMENT ON COLUMN {{TABLE_NAME}}.{{COLUMN_NAME}} IS '{{{comment}}}';
 	<!-- sequence 생성-->
 	<sequence>
 		<create>
-{{#equals true ddlOption.addDropClause}}/* DROP SEQUENCE {{OBJECT_NAME}}; */
-{{/equals}}
-CREATE SEQUENCE "{{schema}}"."{{OBJECT_NAME}}"
-MINVALUE {{MIN_VALUE}}
-MAXVALUE {{MAX_VALUE}}
-INCREMENT BY {{INCREMENT_BY}} START WITH {{LAST_NUMBER}}
-CACHE {{CACHE_SIZE}} {{#equals 'Y' ORDER_FLAG}}ORDER{{else}}NOORDER{{/equals}} {{#equals 'Y' CYCLE_FLAG}}CYCLE{{else}}NOCYCLE{{/equals}};
+{{#if ddlOpt.addDropClause}}/* DROP SEQUENCE {{objectName}}; */{{/if}}
+
+CREATE SEQUENCE {{objectName}}
+START WITH 1
+INCREMENT BY {{item.increment}}
+MINVALUE {{item.minValue}}
+MAXVALUE {{item.maxValue}}
+CACHE {{cacheSize}} {{#equals 'Y' orderFlag}}ORDER{{else}}NOORDER{{/equals}} {{#equals 'Y' cycleFlag}}CYCLE{{else}}NOCYCLE{{/equals}};
+
 		</create>
 	</sequence>
 	

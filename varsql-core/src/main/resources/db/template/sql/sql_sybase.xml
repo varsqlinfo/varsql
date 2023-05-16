@@ -78,7 +78,7 @@ COMMENT ON COLUMN {{TABLE_NAME}}.{{COLUMN_NAME}} IS '{{{comment}}}';
 /*DROP VIEW {{objectName}}; */
 {{/if}}
 
-{{#items}} {{{SOURCE_TEXT}}} {{/items}}
+{{{sourceText}}}
         </create>
     </view>
 
@@ -89,7 +89,7 @@ COMMENT ON COLUMN {{TABLE_NAME}}.{{COLUMN_NAME}} IS '{{{comment}}}';
 /*DROP FUNCTION {{objectName}}; */
 {{/if}}
 
-{{#items}} {{{SOURCE_TEXT}}} {{/items}}
+{{{sourceText}}}
         </create>
     </function>
 
@@ -100,7 +100,7 @@ COMMENT ON COLUMN {{TABLE_NAME}}.{{COLUMN_NAME}} IS '{{{comment}}}';
 /*DROP PROCEDURE {{objectName}}; */
 {{/if}}
 
-{{#items}} {{{SOURCE_TEXT}}} {{/items}}
+{{{sourceText}}}
         </create>
     </procedure>
 
@@ -110,7 +110,7 @@ COMMENT ON COLUMN {{TABLE_NAME}}.{{COLUMN_NAME}} IS '{{{comment}}}';
 {{#if ddlOpt.addDropClause}}
 /*DROP TRIGGER {{objectName}}; */
 {{/if}}
-{{#items}} {{{SOURCE_TEXT}}} {{/items}}
+{{{sourceText}}}
         </create>
     </trigger>
 
@@ -118,16 +118,14 @@ COMMENT ON COLUMN {{TABLE_NAME}}.{{COLUMN_NAME}} IS '{{{comment}}}';
 	<!-- index 생성-->
 	<index>
 		<create>
-{{#if ddlOpt.addDropClause}}
-/*DROP INDEX {{objectName}}; */
-{{/if}}
+{{#if ddlOpt.addDropClause}}/*DROP INDEX {{objectName}}; */{{/if}}
 
 {{#with items.[0]}}
-create {{ddlIndexKeyword 'unique' this}} index {{INDEX_NAME}}
+create {{ddlIndexKeyword 'unique' this}} index {{objectName}}
 on
-{{../schema}}.{{TABLE_NAME}}
+{{../schema}}.{{tableName}}
 {{/with~}}
-({{~#items}}{{addChar @index "" ","}}{{COLUMN_NAME}} {{ddlIndexKeyword 'ascDesc' this}}{{/items}})
+({{~#items}}{{addChar @index "" ","}}{{columnName}} {{ddlIndexKeyword 'ascDesc' this}}{{/items}})
 		</create>
 	</index>
 	

@@ -300,12 +300,12 @@
 	 -->
 	<select id="sequenceScript" parameterType="databaseParamInfo" resultType="hashmap">
 		select
-			SEQUENCE_NAME as "OBJECT_NAME"
+			SEQUENCE_NAME as "objectName"
 			,'' as CREATED
-			,MIN_VALUE as "MIN_VALUE"
-			,MAX_VALUE as "MAX_VALUE"
-			,INCREMENT as "INCREMENT_BY"
-			,CURRENT_VALUE as "LAST_NUMBER"
+			,MIN_VALUE as "minValue"
+			,MAX_VALUE as "maxValue"
+			,INCREMENT as "increment"
+			,CURRENT_VALUE as "lastNumber"
 		from information_schema.SEQUENCES seq
 		WHERE seq.SEQUENCE_SCHEMA = #{schema}
 		and seq.SEQUENCE_NAME = #{objectName}
