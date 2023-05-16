@@ -502,8 +502,14 @@ public abstract class AbstractDDLScript implements DDLScript{
 				
 				item.setTypeCode(dataType.getTypeCode());
 				
-				if(!StringUtils.isBlank(item.getComment())) {
-					commentsList.add(CommentInfo.builder().type(CommentType.COLUMN.getType()).name(item.getName()).item(item).comment(item.getComment()).build());
+				String defaultVal = item.getDefaultVal(); 
+				if(!StringUtils.isBlank(defaultVal)) {
+					item.setDefaultVal(getStandardDefaultValue(defaultVal, dataType));
+				}
+				
+				String comment = item.getComment(); 
+				if(!StringUtils.isBlank(comment)) {
+					commentsList.add(CommentInfo.builder().type(CommentType.COLUMN.getType()).name(item.getName()).item(item).comment(comment).build());
 				}
 			});
 			
@@ -526,4 +532,8 @@ public abstract class AbstractDDLScript implements DDLScript{
 		return reval;
 	}
 
+	@Override
+	public String getStandardDefaultValue(String comment, DataType type) {
+		return comment;
+	}
 }

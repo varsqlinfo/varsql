@@ -12,12 +12,14 @@ import org.slf4j.LoggerFactory;
 import com.varsql.core.common.constants.BlankConstants;
 import com.varsql.core.db.DBVenderType;
 import com.varsql.core.db.MetaControlBean;
+import com.varsql.core.db.datatype.DataType;
 import com.varsql.core.db.ddl.script.AbstractDDLScript;
 import com.varsql.core.db.meta.column.MetaColumnConstants;
 import com.varsql.core.db.mybatis.SQLManager;
 import com.varsql.core.db.valueobject.DatabaseParamInfo;
 import com.varsql.core.db.valueobject.ddl.DDLCreateOption;
 import com.varsql.core.db.valueobject.ddl.DDLInfo;
+import com.varsql.core.sql.CommentType;
 import com.varsql.core.sql.SQLTemplateCode;
 import com.varsql.core.sql.format.VarsqlFormatterUtil;
 import com.varsql.core.sql.template.SQLTemplateFactory;
@@ -326,6 +328,12 @@ public class PostgresqlDDLScript extends AbstractDDLScript {
 		}
 
 		return reval;
+	}
+	
+	@Override
+	public String getStandardDefaultValue(String val, DataType type) {
+		int lastIdx = val.lastIndexOf("::");
+		return lastIdx > -1 ? val.substring(0,lastIdx): val;
 	}
 
 }

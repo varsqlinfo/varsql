@@ -124,7 +124,7 @@ VarsqlAPP.vueServiceBean({
 			VARSQL.req.ajax({
 				url: {type:VARSQL.uri.database, url:'/utils/gen/convertTableDDL'}
 				,data: param
-				,loadSelector : '.table-select-area'
+				,loadSelector : 'body'
 				,success:function (resData){
 					var list = resData.list||[];
 					
