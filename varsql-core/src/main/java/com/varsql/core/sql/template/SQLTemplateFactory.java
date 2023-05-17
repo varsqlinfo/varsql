@@ -138,7 +138,7 @@ public class SQLTemplateFactory {
 		String dbVender= dbType.getDbVenderName();
 		
 		String templateId = code.getTemplateId(); 
-		Template template = getDDLTemplate( dbVender, templateId);
+		Template template = getDDLTemplate(dbVender, templateId);
 
 		if(template ==null){
 			throw new VarsqlRuntimeException(VarsqlAppCode.EC_TEMPLATE_CONFIGURATION ,new StringBuilder().append("sqlRender template ").append("dbVender : [").append(dbVender).append("] templateId : [").append(templateId).append("] template : [").append(template).append("]").toString());
@@ -176,9 +176,11 @@ public class SQLTemplateFactory {
 	 */
 	private Template getDDLTemplate(String dbVender ,String templateId){
 		if(sqlTemplateInfo.containsKey(dbVender)){
-			return sqlTemplateInfo.get(dbVender).get(templateId);
+			if(sqlTemplateInfo.get(dbVender).containsKey(templateId)) {
+				return sqlTemplateInfo.get(dbVender).get(templateId);
+			}
+			return sqlTemplateInfo.get(DEFAULT_FILE).get(templateId);
 		}
-
 		return sqlTemplateInfo.get(DEFAULT_FILE).get(templateId);
 	}
 

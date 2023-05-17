@@ -21,6 +21,7 @@ import com.varsql.core.db.mybatis.SQLManager;
 import com.varsql.core.db.valueobject.DatabaseParamInfo;
 import com.varsql.core.db.valueobject.ddl.DDLCreateOption;
 import com.varsql.core.db.valueobject.ddl.DDLInfo;
+import com.varsql.core.db.valueobject.ddl.DDLTemplateParam;
 import com.varsql.core.sql.SQLTemplateCode;
 import com.varsql.core.sql.format.VarsqlFormatterUtil;
 import com.varsql.core.sql.template.SQLTemplateFactory;
@@ -50,70 +51,27 @@ public class SqlserverDDLScript extends AbstractDDLScript {
 		DDLInfo ddlInfo;
 		StringBuilder ddlStr;
 
-		for(String name : objNmArr){
+		for(String objNm : objNmArr){
 
 			ddlStr = new StringBuilder();
 
 			ddlInfo = new DDLInfo();
-			ddlInfo.setName(name);
-			dataParamInfo.setObjectName(name);
-
-			if(ddlOption.isAddDropClause()){
-				ddlStr.append("/* DROP TABLE " + name + "; */").append(BlankConstants.NEW_LINE_TWO);
-			}
-
-			List<DataMap> srcList = client.selectList("tableScript", dataParamInfo);
-
-			ddlStr.append("CREATE TABLE " + name + "(\n");
-
-			String typeName = "";
-
-			dataParamInfo.setObjectName(name);
-
-			DataTypeFactory dataTypeImpl = dbInstanceFactory.getDataTypeImpl();
-			DataMap source;
-			for (int i = 0; i < srcList.size(); i++) {
-				source = srcList.get(i);
-				typeName = String.valueOf(source.get(MetaColumnConstants.TYPE_NAME));
-
-				DataType dataTypeInfo = dataTypeImpl.getDataType(typeName);
-
-				ddlStr.append("\t");
-				if (i > 0){
-					ddlStr.append(",");
-				}
-				ddlStr.append(source.get(MetaColumnConstants.COLUMN_NAME)).append(" ");
-
-				ddlStr.append(dataTypeInfo.getJDBCDataTypeMetaInfo().getTypeAndLength(typeName, dataTypeInfo, "", source.getInt(MetaColumnConstants.COLUMN_SIZE), source.getInt(MetaColumnConstants.DATA_PRECISION), source.getInt(MetaColumnConstants.DECIMAL_DIGITS)));
-				
-				ddlStr.append(getDefaultValue(source.getString(MetaColumnConstants.DATA_DEFAULT), dataTypeInfo , true));
-
-				ddlStr.append(getNotNullValue(source.getString(MetaColumnConstants.NULLABLE)));
-
-				ddlStr.append(BlankConstants.NEW_LINE);
-			}
+			ddlInfo.setName(objNm);
+			dataParamInfo.setObjectName(objNm);
 			
-			ddlStr.append(");").append(BlankConstants.NEW_LINE_TWO);
-
-			List constraintKeys= client.selectList("tableConstraintKey", dataParamInfo);
+			DDLTemplateParam param = DDLTemplateParam.builder()
+				.dbType(dataParamInfo.getDbType())
+				.schema(dataParamInfo.getSchema())
+				.objectName(objNm)
+				.ddlOpt(ddlOption)
+				.columnList(client.selectList("tableScriptColumn", dataParamInfo))
+				.keyList(client.selectList("tableConstraints", dataParamInfo))
+				.commentsList(client.selectList("tableColumnComments",dataParamInfo))
+			.build();
 			
-			if(constraintKeys.size() > 0) {
-				Map param = new HashMap();
-				param.put("keyList", constraintKeys);
-				param.put("objectName",dataParamInfo.getObjectName());
-				
-				ddlStr.append(SQLTemplateFactory.getInstance().sqlRender(DBVenderType.SQLSERVER, SQLTemplateCode.TABLE.constraintKey, param)).append(BlankConstants.NEW_LINE);
-			}
-
-			List srcCommentList = client.selectList("tableScriptComments",dataParamInfo);
-			for (int i = 0; i < srcCommentList.size(); i++) {
-				ddlStr.append((String) srcCommentList.get(i)).append(BlankConstants.NEW_LINE);
-			}
-			if(srcCommentList.size() > 0){
-				ddlStr.append(BlankConstants.NEW_LINE);
-			}
-
-			ddlInfo.setCreateScript(ddlStr.toString());
+			param.setSourceText(SQLTemplateFactory.getInstance().sqlRender(DBVenderType.SQLSERVER, SQLTemplateCode.TABLE.constraintKey, param));
+			
+			ddlInfo.setCreateScript(SQLTemplateFactory.getInstance().sqlRender(this.dbType, SQLTemplateCode.TABLE.create, param));
 			reval.add(ddlInfo);
 		}
 
@@ -123,26 +81,20 @@ public class SqlserverDDLScript extends AbstractDDLScript {
 	@Override
 	public List<DDLInfo> getViews(DatabaseParamInfo dataParamInfo, DDLCreateOption ddlOption, String ...objNmArr) throws Exception {
 
-		StringBuilder ddlStr;
 
 		SqlSession sqlSesseion = SQLManager.getInstance().sqlSessionTemplate(dataParamInfo.getVconnid());
 		List<DDLInfo> reval = new ArrayList<DDLInfo>();
 		DDLInfo ddlInfo;
 
 		boolean addFlag;
-		for (String name : objNmArr) {
-
-			ddlStr = new StringBuilder();
+		for (String objNm : objNmArr) {
 
 			ddlInfo = new DDLInfo();
-			ddlInfo.setName(name);
+			ddlInfo.setName(objNm);
 
-			dataParamInfo.setObjectName(name);
+			dataParamInfo.setObjectName(objNm);
 
-			if(ddlOption.isAddDropClause()){
-				ddlStr.append("/* DROP ViEW " + dataParamInfo.getObjectName() + "; */").append(BlankConstants.NEW_LINE_TWO);
-			}
-
+			StringBuilder sourceSb = new StringBuilder();
 			List<String> scrList = sqlSesseion.selectList("objectScriptSource", dataParamInfo);
 			addFlag = false;
 			for (int i = 0; i < scrList.size(); i++) {
@@ -151,11 +103,19 @@ public class SqlserverDDLScript extends AbstractDDLScript {
 				}
 
 				if(addFlag){
-					ddlStr.append(scrList.get(i));
+					sourceSb.append(scrList.get(i));
 				}
 			}
 
-			ddlInfo.setCreateScript(VarsqlFormatterUtil.ddlFormat(VarsqlFormatterUtil.addLastSemicolon(ddlStr, ddlOption), dbType));
+			DDLTemplateParam param = DDLTemplateParam.builder()
+					.dbType(dataParamInfo.getDbType())
+					.schema(dataParamInfo.getSchema())
+					.objectName(objNm)
+					.ddlOpt(ddlOption)
+					.sourceText(sourceSb.toString())
+				.build();
+
+			ddlInfo.setCreateScript(VarsqlFormatterUtil.ddlFormat(SQLTemplateFactory.getInstance().sqlRender(this.dbType, SQLTemplateCode.VIEW.create, param), dbType));
 			reval.add(ddlInfo);
 		}
 
@@ -169,30 +129,34 @@ public class SqlserverDDLScript extends AbstractDDLScript {
 
 		List<DDLInfo> reval = new ArrayList<DDLInfo>();
 		DDLInfo ddlInfo;
-		StringBuilder ddlStr;
-		for (String name : objNmArr) {
+		for (String objNm : objNmArr) {
 
 			ddlInfo = new DDLInfo();
-			ddlInfo.setName(name);
-			dataParamInfo.setObjectName(name);
-
-			ddlStr = new StringBuilder();
-			List srcScriptList = sqlSesseion.selectList("indexScriptSource", dataParamInfo);
+			ddlInfo.setName(objNm);
+			dataParamInfo.setObjectName(objNm);
+			
+			List srcList = sqlSesseion.selectList("indexScriptSource", dataParamInfo);
 
 			Map indexMap;
-			if (srcScriptList.size() > 0) {
-				if(ddlOption.isAddDropClause()){
-					ddlStr.append("/* DROP INDEX " + dataParamInfo.getObjectName() + "; */").append(BlankConstants.NEW_LINE_TWO);
-				}
+			if (srcList.size() > 0) {
+				StringBuilder sourceSb = new StringBuilder();
+				for (int i = 0; i < srcList.size(); i++) {
+					indexMap = (Map) srcList.get(i);
 
-				for (int i = 0; i < srcScriptList.size(); i++) {
-					indexMap = (Map) srcScriptList.get(i);
-
-					ddlStr.append(indexMap.get("SOURCES"));
+					sourceSb.append(indexMap.get("SOURCES"));
 				}
+				
+				DDLTemplateParam param = DDLTemplateParam.builder()
+						.dbType(dataParamInfo.getDbType())
+						.schema(dataParamInfo.getSchema())
+						.objectName(objNm)
+						.ddlOpt(ddlOption)
+						.sourceText(sourceSb.toString())
+					.build();
+
+				ddlInfo.setCreateScript(VarsqlFormatterUtil.ddlFormat(SQLTemplateFactory.getInstance().sqlRender(this.dbType, SQLTemplateCode.INDEX.create, param), dbType));
 			}
 
-			ddlInfo.setCreateScript(VarsqlFormatterUtil.ddlFormat(VarsqlFormatterUtil.addLastSemicolon(ddlStr, ddlOption), dbType));
 			reval.add(ddlInfo);
 		}
 
@@ -207,33 +171,36 @@ public class SqlserverDDLScript extends AbstractDDLScript {
 
 		List<DDLInfo> reval = new ArrayList<DDLInfo>();
 		DDLInfo ddlInfo;
-		StringBuilder ddlStr;
-		boolean addFlag;
-		for (String name : objNmArr) {
+		
+		for (String objNm : objNmArr) {
 
 			ddlInfo = new DDLInfo();
-			ddlInfo.setName(name);
-			ddlStr = new StringBuilder();
+			ddlInfo.setName(objNm);
 
-			dataParamInfo.setObjectName(name);
-
-			if(ddlOption.isAddDropClause()){
-				ddlStr.append("/* DROP FUNCTION " + dataParamInfo.getObjectName() + "; */").append(BlankConstants.NEW_LINE_TWO);
-			}
-
-			List<String> scrList = sqlSesseion.selectList("objectScriptSource", dataParamInfo);
-			addFlag = false;
-			for (int i = 0; i < scrList.size(); i++) {
-				if(addFlag==false && !"".equals(StringUtils.trim(scrList.get(i)))){
+			dataParamInfo.setObjectName(objNm);
+			boolean addFlag = false;
+			
+			StringBuilder sourceSb = new StringBuilder();
+			List<String> srcList = sqlSesseion.selectList("objectScriptSource", dataParamInfo);
+			for (int j = 0; j < srcList.size(); j++) {
+				if(addFlag==false && !"".equals(StringUtils.trim(srcList.get(j)))){
 					addFlag = true;
 				}
 
 				if(addFlag){
-					ddlStr.append(scrList.get(i));
+					sourceSb.append(srcList.get(j));
 				}
 			}
 
-			ddlInfo.setCreateScript(VarsqlFormatterUtil.ddlFormat(VarsqlFormatterUtil.addLastSemicolon(ddlStr, ddlOption), dbType));
+			DDLTemplateParam param = DDLTemplateParam.builder()
+					.dbType(dataParamInfo.getDbType())
+					.schema(dataParamInfo.getSchema())
+					.objectName(objNm)
+					.ddlOpt(ddlOption)
+					.sourceText(sourceSb.toString())
+				.build();
+
+			ddlInfo.setCreateScript(SQLTemplateFactory.getInstance().sqlRender(this.dbType, SQLTemplateCode.FUNCTION.create, param));
 			reval.add(ddlInfo);
 		}
 
@@ -249,32 +216,37 @@ public class SqlserverDDLScript extends AbstractDDLScript {
 
 		List<DDLInfo> reval = new ArrayList<DDLInfo>();
 		DDLInfo ddlInfo;
-		StringBuilder ddlStr;
-		boolean addFlag;
-		for (String name : objNmArr) {
+		for (String objNm : objNmArr) {
 
 			ddlInfo = new DDLInfo();
-			ddlInfo.setName(name);
-			ddlStr = new StringBuilder();
-			dataParamInfo.setObjectName(name);
-
-			if(ddlOption.isAddDropClause()){
-				ddlStr.append("/* DROP PROCEDURE " + dataParamInfo.getObjectName() + "; */").append(BlankConstants.NEW_LINE_TWO);
-			}
-
-			List<String> scrList = sqlSesseion.selectList("objectScriptSource", dataParamInfo);
-			addFlag = false;
-			for (int i = 0; i < scrList.size(); i++) {
-				if(addFlag==false && !"".equals(StringUtils.trim(scrList.get(i)))){
+			ddlInfo.setName(objNm);
+			dataParamInfo.setObjectName(objNm);
+			
+			boolean addFlag = false;
+			
+			StringBuilder sourceSb = new StringBuilder();
+			List<String> srcList = sqlSesseion.selectList("objectScriptSource", dataParamInfo);
+			for (int j = 0; j < srcList.size(); j++) {
+				if(addFlag==false && !"".equals(StringUtils.trim(srcList.get(j)))){
 					addFlag = true;
 				}
 
 				if(addFlag){
-					ddlStr.append(scrList.get(i));
+					sourceSb.append(srcList.get(j));
 				}
 			}
 
-			ddlInfo.setCreateScript(VarsqlFormatterUtil.ddlFormat(VarsqlFormatterUtil.addLastSemicolon(ddlStr, ddlOption), dbType));
+			DDLTemplateParam param = DDLTemplateParam.builder()
+					.dbType(dataParamInfo.getDbType())
+					.schema(dataParamInfo.getSchema())
+					.objectName(objNm)
+					.ddlOpt(ddlOption)
+					.sourceText(sourceSb.toString())
+				.build();
+
+			ddlInfo.setCreateScript(SQLTemplateFactory.getInstance().sqlRender(this.dbType, SQLTemplateCode.PROCEDURE.create, param));
+			
+			
 			reval.add(ddlInfo);
 		}
 
@@ -303,31 +275,36 @@ public class SqlserverDDLScript extends AbstractDDLScript {
 		List<DDLInfo> reval = new ArrayList<DDLInfo>();
 		DDLInfo ddlInfo;
 		StringBuilder ddlStr;
-		boolean addFlag;
-		for (String name : objNmArr) {
+		for (String objNm : objNmArr) {
 
 			ddlInfo = new DDLInfo();
-			ddlInfo.setName(name);
+			ddlInfo.setName(objNm);
 			ddlStr = new StringBuilder();
-			dataParamInfo.setObjectName(name);
+			dataParamInfo.setObjectName(objNm);
 
-			if(ddlOption.isAddDropClause()){
-				ddlStr.append("/* DROP Trigger " + dataParamInfo.getObjectName() + "; */").append(BlankConstants.NEW_LINE_TWO);
-			}
-
-			List<String> scrList = sqlSesseion.selectList("objectScriptSource", dataParamInfo);
-			addFlag = false;
-			for (int i = 0; i < scrList.size(); i++) {
-				if(addFlag==false && !"".equals(StringUtils.trim(scrList.get(i)))){
+			boolean addFlag = false;
+			
+			StringBuilder sourceSb = new StringBuilder();
+			List<String> srcList = sqlSesseion.selectList("objectScriptSource", dataParamInfo);
+			for (int j = 0; j < srcList.size(); j++) {
+				if(addFlag==false && !"".equals(StringUtils.trim(srcList.get(j)))){
 					addFlag = true;
 				}
 
 				if(addFlag){
-					ddlStr.append(scrList.get(i));
+					sourceSb.append(srcList.get(j));
 				}
 			}
 
-			ddlInfo.setCreateScript(VarsqlFormatterUtil.ddlFormat(VarsqlFormatterUtil.addLastSemicolon(ddlStr, ddlOption), dbType));
+			DDLTemplateParam param = DDLTemplateParam.builder()
+					.dbType(dataParamInfo.getDbType())
+					.schema(dataParamInfo.getSchema())
+					.objectName(objNm)
+					.ddlOpt(ddlOption)
+					.sourceText(sourceSb.toString())
+				.build();
+
+			ddlInfo.setCreateScript(SQLTemplateFactory.getInstance().sqlRender(this.dbType, SQLTemplateCode.TRIGGER.create, param));
 			reval.add(ddlInfo);
 		}
 

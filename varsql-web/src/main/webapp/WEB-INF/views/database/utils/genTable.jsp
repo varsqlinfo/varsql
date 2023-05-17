@@ -271,7 +271,9 @@ VarsqlAPP.vueServiceBean( {
 	        			,valueField : 'name'
 			        	,list : VARSQLCont.allDataType()
 					}}
-		        	, {label: '길이', key: 'length'}
+		        	, {label: '길이', key: 'length', renderer :{
+		        		type : 'number'
+			        }}
 		        	, {label: 'Nullable', key: 'nullable', renderer :{
 		        		type : 'dropdown'
 		        		,list : [

@@ -4,6 +4,8 @@ import java.math.BigDecimal;
 
 import org.apache.ibatis.type.Alias;
 
+import lombok.ToString;
+
 /**
  * 
  * @FileName  : ColumnInfo.java
@@ -13,6 +15,7 @@ import org.apache.ibatis.type.Alias;
  * @변경이력 :
  */
 @Alias("columnInfo")
+@ToString
 public class ColumnInfo {
 	private int no;  
 	// 컬럼 명. 
@@ -157,15 +160,5 @@ public class ColumnInfo {
 		this.decimalDigits = decimalDigits;
 	}
 
-	@Override
-	public String toString() {
-		return new StringBuilder()
-				.append("name : ").append(name)
-				.append(" dataType : ").append(typeCode)
-				.append(" typeAndLength : ").append(typeAndLength)
-				.append(" comment : ").append(comment)
-				.append(" constraints : ").append(constraints)
-				.toString();
-	}
 }
 

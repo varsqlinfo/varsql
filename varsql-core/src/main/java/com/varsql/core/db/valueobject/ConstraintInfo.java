@@ -16,10 +16,11 @@ import lombok.Setter;
 @Alias("constraintInfo")
 public class ConstraintInfo {
 	private int seq;
+	private String tableName;
 	private String constraintName;
 	private String type;
 	private String columnName;
-	private String sortOrder;
+	private String ascOrDesc;
 	
 	// 참조 테이블
 	private String referencedTableName;

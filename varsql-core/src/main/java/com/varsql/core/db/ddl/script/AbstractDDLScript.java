@@ -506,6 +506,8 @@ public abstract class AbstractDDLScript implements DDLScript{
 				.commentsList(commentsList)
 			.build();
 			
+			param.setSourceText(SQLTemplateFactory.getInstance().sqlRender(convertDb, SQLTemplateCode.TABLE.constraintKey, param));
+			
 			ddlStrBuf.append(SQLTemplateFactory.getInstance().sqlRender(convertDb, SQLTemplateCode.TABLE.create, param));
 			
 			ddlInfo.setCreateScript(ddlStrBuf.toString());

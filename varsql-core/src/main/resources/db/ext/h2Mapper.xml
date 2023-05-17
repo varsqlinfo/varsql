@@ -49,12 +49,11 @@
 			INFORMATION_SCHEMA.TABLES tbl inner join information_schema.columns col 
 			on tbl.TABLE_NAME = col.TABLE_NAME	and tbl.TABLE_TYPE in ('TABLE','BASE TABLE')
 			left outer join (
-				select a.TABLE_NAME , b.COLUMN_NAME, case when MAX(a.INDEX_TYPE_NAME) = 'PRIMARY KEY' then 'PK'
-					WHEN MAX(a.INDEX_TYPE_NAME) = 'UNIQUE INDEX' then 'UQ'
-					else null end as "CONSTRAINTS"
+				select a.TABLE_NAME , b.COLUMN_NAME, 'PK' as "CONSTRAINTS"
 				from  information_schema.INDEXES a inner join information_schema.INDEX_COLUMNS b
 				on a.INDEX_NAME = b.INDEX_NAME 
 				where a.TABLE_SCHEMA = #{schema}
+				and a.INDEX_TYPE_NAME = 'PRIMARY KEY'
 				<if test="custom != null and custom.objectNameList != null">
 					and
 					<foreach item="item" index="index" collection="custom.objectNameList" open="(" close=")" separator="or">

@@ -13,18 +13,7 @@ CREATE TABLE {{objectName}}(
 {{/columnList}}
 );
 
-{{#ddlTableKey keyList objectName dbType}}
-    {{#xif type '==' 'PK'}}
-    {{#each constList}}
-ALTER TABLE {{../objectName}} ADD CONSTRAINT {{@key}} PRIMARY KEY ({{~#this}}{{addChar @index "" ","}}{{columnName}}{{/this}});
-    {{/each}}
-    {{/xif}}
-    {{#xif type '==' 'UQ'}}
-    {{#each constList}}
-CREATE UNIQUE INDEX {{@key}} ON {{../objectName}} ({{~#this}}{{addChar @index "" ","}}{{columnName}}{{/this}});
-    {{/each}}
-    {{/xif}}
-{{/ddlTableKey}}
+{{sourceText}}
 
 {{#commentsList}}
 {{#xif type '==' 'TBL'}}COMMENT ON TABLE {{../objectName}} IS '{{{comment}}}';{{/xif}}
@@ -130,6 +119,29 @@ alter table {{TABLE_NAME}} drop  {{COLUMN_NAME}}
 		<columnAddComment>
 ALTER TABLE {{TABLE_NAME}} MODIFY {{COLUMN_NAME}} {{TYPE_NAME}} COMMENT '{{{comment}}}';
 		</columnAddComment>
+		
+		<constraintKey>
+{{#ddlTableKey keyList objectName dbType}}
+  {{~#xif type '==' 'PK'}}
+	{{~#each constList}}
+ALTER TABLE {{../objectName}} ADD CONSTRAINT {{@key}} PRIMARY KEY ({{~#this}}{{addChar @index "" ", "}}{{columnName}}{{/this}});
+	{{/each~}}
+  {{/xif~}}
+  
+  {{~#xif type '==' 'FK'}}
+	{{~#each constList}}
+ALTER TABLE {{../objectName}} ADD CONSTRAINT {{@key}} FOREIGN KEY ({{~#this}}{{addChar @index "" ", "}}{{columnName}}{{/this}}) REFERENCES {{#this}}{{#if @first}}{{referencedTableName}}{{/if}}{{/this}}({{~#this}}{{addChar @index "" ", "}}{{referencedColumnName}}{{/this}});
+	{{/each~}}
+  {{/xif~}}
+  
+  {{~#xif type '==' 'UQ'}}
+	{{~#each constList}}
+CREATE UNIQUE INDEX {{@key}} ON {{../objectName}} ({{~#this}}{{addChar @index "" ", "}}{{columnName}}{{/this}});
+	{{/each~}}
+  {{/xif~}}
+  
+{{/ddlTableKey}}
+		</constraintKey>
 	</table>
 
     <!-- view 생성-->

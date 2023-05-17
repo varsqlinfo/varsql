@@ -47,64 +47,26 @@ public class PostgresqlDDLScript extends AbstractDDLScript {
 
 		List<DDLInfo> reval = new ArrayList<DDLInfo>();
 		DDLInfo ddlInfo;
-		StringBuilder ddlStr;
 
-		for(String name : objNmArr){
-
-			ddlStr = new StringBuilder();
+		for(String objNm : objNmArr){
 
 			ddlInfo = new DDLInfo();
-			ddlInfo.setName(name);
-			dataParamInfo.setObjectName(name);
-			if(ddlOption.isAddDropClause()){
-				ddlStr.append("/* DROP TABLE " + name + "; */").append(BlankConstants.NEW_LINE_TWO);
-			}
-
-			List<DataMap> srcList = client.selectList("tableScript", dataParamInfo);
-
-			ddlStr.append("CREATE TABLE " + name + "(\n");
-
-			dataParamInfo.setObjectName(name);
-
-			DataMap source;
-			for (int i = 0; i < srcList.size(); i++) {
-				source = srcList.get(i);
-
-				ddlStr.append(BlankConstants.TAB);
-				if (i > 0){
-					ddlStr.append(",");
-				}
-				ddlStr.append(source.get(MetaColumnConstants.COLUMN_NAME)).append(" ");
-
-				ddlStr.append(source.get(MetaColumnConstants.TYPE_NAME)).append(" ");
-
-				ddlStr.append(source.getString(MetaColumnConstants.COLUMN_DEF)).append(" ");
-
-				ddlStr.append(getNotNullValue(source.getString(MetaColumnConstants.NULLABLE)));
-
-				ddlStr.append(BlankConstants.NEW_LINE);
-			}
-
-			List srcPkList = client.selectList("tableScriptPk", dataParamInfo);
-			Map pkMap;
-			for (int i = 0; i < srcPkList.size(); i++) {
-				pkMap = (HashMap) srcPkList.get(i);
-				ddlStr.append(BlankConstants.TAB).append(",CONSTRAINT ")
-				.append(pkMap.get("CONSTRAINT_NAME")).append(" ").append(pkMap.get("CONSTRAINDDEF"));
-			}
-
-			ddlStr.append(");").append(BlankConstants.NEW_LINE_TWO);
-
-			List srcCommentList = client.selectList("tableScriptComments",dataParamInfo);
-			for (int i = 0; i < srcCommentList.size(); i++) {
-				ddlStr.append( srcCommentList.get(i)).append(BlankConstants.NEW_LINE);
-			}
-
-			if(srcCommentList.size() > 0){
-				ddlStr.append(BlankConstants.NEW_LINE);
-			}
-
-			ddlInfo.setCreateScript(VarsqlFormatterUtil.ddlFormat(ddlStr.toString(),dbType));
+			ddlInfo.setName(objNm);
+			dataParamInfo.setObjectName(objNm);
+			
+			DDLTemplateParam param = DDLTemplateParam.builder()
+				.dbType(dataParamInfo.getDbType())
+				.schema(dataParamInfo.getSchema())
+				.objectName(objNm)
+				.ddlOpt(ddlOption)
+				.columnList(client.selectList("tableScriptColumn", dataParamInfo))
+				.keyList(client.selectList("tableConstraints", dataParamInfo))
+				.commentsList(client.selectList("tableColumnComments",dataParamInfo))
+			.build();
+			
+			param.setSourceText(SQLTemplateFactory.getInstance().sqlRender(this.dbType, SQLTemplateCode.TABLE.constraintKey, param));
+			
+			ddlInfo.setCreateScript(SQLTemplateFactory.getInstance().sqlRender(this.dbType, SQLTemplateCode.TABLE.create, param));
 			reval.add(ddlInfo);
 		}
 
@@ -166,7 +128,7 @@ public class PostgresqlDDLScript extends AbstractDDLScript {
 				.sourceText(source.getString(MetaColumnConstants.CREATE_SOURCE))
 			.build();
 
-			ddlInfo.setCreateScript(SQLTemplateFactory.getInstance().sqlRender(this.dbType, SQLTemplateCode.INDEX.create, param));
+			ddlInfo.setCreateScript(VarsqlFormatterUtil.ddlFormat(SQLTemplateFactory.getInstance().sqlRender(this.dbType, SQLTemplateCode.INDEX.create, param), dbType));
 			ddlInfo.setChangeFormat(false);
 			reval.add(ddlInfo);
 		}

@@ -12,6 +12,7 @@ import com.github.jknack.handlebars.Helper;
 import com.github.jknack.handlebars.Options;
 import com.varsql.core.db.MetaControlFactory;
 import com.varsql.core.db.datatype.DataType;
+import com.varsql.core.db.datatype.DefaultDataType;
 import com.varsql.core.db.util.DbMetaUtils;
 import com.varsql.core.db.valueobject.ColumnInfo;
 import com.varsql.core.db.valueobject.ConstraintInfo;
@@ -69,12 +70,18 @@ public enum TemplateHelpers implements Helper<Object> {
 
 			String typeName = item.getTypeName();
 			
-			DataType dataTypeInfo;
+			DataType dataTypeInfo = null;
 			
-			if(StringUtils.isBlank(typeName) && !StringUtils.isBlank(item.getTypeAndLength())) {
+			if(!StringUtils.isBlank(typeName)) {
+				dataTypeInfo = MetaControlFactory.getDbInstanceFactory(dbType).getDataTypeImpl().getDataType(typeName);
+			}
+			
+			if((dataTypeInfo == null || DefaultDataType.OTHER.equals(dataTypeInfo)) && !StringUtils.isBlank(item.getTypeAndLength())) {
 				typeName = typeName.replaceAll("\\((.*?)\\)", "");
 				dataTypeInfo = MetaControlFactory.getDbInstanceFactory(dbType).getDataTypeImpl().getDataType(typeName);
-			}else {
+			}
+			
+			if((dataTypeInfo == null || DefaultDataType.OTHER.equals(dataTypeInfo))){
 				dataTypeInfo = MetaControlFactory.getDbInstanceFactory(dbType).getDataTypeImpl().getDataType(item.getTypeCode());
 				typeName = dataTypeInfo.getTypeName();
 			}

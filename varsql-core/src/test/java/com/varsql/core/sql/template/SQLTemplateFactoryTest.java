@@ -28,10 +28,10 @@ class SQLTemplateFactoryTest {
 	void tableTest() {
 		List<ConstraintInfo> keyList = new ArrayList<>();
 		
-		keyList.add(ConstraintInfo.builder().type(ConstraintType.PRIMARY.getType()).constraintName("TB_USER_PK").columnName("col1").sortOrder("A").build());
-		keyList.add(ConstraintInfo.builder().type(ConstraintType.PRIMARY.getType()).constraintName("TB_USER_PK").columnName("col2").sortOrder("A").build());
-		keyList.add(ConstraintInfo.builder().type(ConstraintType.UNIQUE.getType()).constraintName("TB_USER_UQ").columnName("col1").sortOrder("A").build());
-		keyList.add(ConstraintInfo.builder().type(ConstraintType.UNIQUE.getType()).constraintName("TB_USER_UQ").columnName("col2").sortOrder("A").build());
+		keyList.add(ConstraintInfo.builder().type(ConstraintType.PRIMARY.getType()).constraintName("TB_USER_PK").columnName("col1").ascOrDesc("A").build());
+		keyList.add(ConstraintInfo.builder().type(ConstraintType.PRIMARY.getType()).constraintName("TB_USER_PK").columnName("col2").ascOrDesc("A").build());
+		keyList.add(ConstraintInfo.builder().type(ConstraintType.UNIQUE.getType()).constraintName("TB_USER_UQ").columnName("col1").ascOrDesc("A").build());
+		keyList.add(ConstraintInfo.builder().type(ConstraintType.UNIQUE.getType()).constraintName("TB_USER_UQ").columnName("col2").ascOrDesc("A").build());
 		
 		String tableName ="TB_USER"; 
 		List<ColumnInfo> columnList = new ArrayList<>();

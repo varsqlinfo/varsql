@@ -55,7 +55,7 @@ public class DatabaseSourceGenImpl{
 		dpi.setDatabaseName(databaseName);
 		
 		String jsonString = preferencesInfo.getPrefVal();
-		DataMap settingInfo = VartechUtils.jsonStringToObject(jsonString, DataMap.class);
+		DataMap settingInfo = VartechUtils.jsonStringToObject(jsonString, DataMap.class, true);
 
 		List<Map> tables = (List<Map>)settingInfo.get("tables");
 
@@ -74,7 +74,7 @@ public class DatabaseSourceGenImpl{
 	 * @return
 	 */
 	public List<DDLInfo> createTableDDL(PreferencesRequestDTO preferencesInfo, String schema, String convertDb, String templateParam) {
-		DDLTemplateParam ddlTemplateParam = VartechUtils.jsonStringToObject(templateParam, DDLTemplateParam.class);
+		DDLTemplateParam ddlTemplateParam = VartechUtils.jsonStringToObject(templateParam, DDLTemplateParam.class, true);
 		
 		List<DDLInfo> reval = new ArrayList<DDLInfo>();
 		

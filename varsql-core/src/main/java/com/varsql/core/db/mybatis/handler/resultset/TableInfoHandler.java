@@ -114,6 +114,8 @@ public class TableInfoHandler implements ResultHandler<DataMap> {
 		column.setTypeCode(dataTypeInfo.getTypeCode());
 		column.setTypeName(dataType);
 		Object lenInfoObj = rowData.get(MetaColumnConstants.COLUMN_SIZE);
+		column.setDataPrecision(dataPrecision);
+		column.setDecimalDigits(degitsLen);
 
 		if(lenInfoObj != null && dataTypeInfo.getJDBCDataTypeMetaInfo().isSize()) {
 			if(lenInfoObj instanceof Integer) {
@@ -132,7 +134,6 @@ public class TableInfoHandler implements ResultHandler<DataMap> {
 		column.setTypeAndLength(dataTypeInfo.getJDBCDataTypeMetaInfo().getTypeAndLength(dataType, dataTypeInfo, typeAndLength, columnSize, dataPrecision, degitsLen));
 
 		column.setComment(rowData.getString(MetaColumnConstants.COMMENT,""));
-
 		column.setConstraints(rowData.getString(MetaColumnConstants.CONSTRAINTS,""));
 
 		currentTableInfo.addColInfo(column);

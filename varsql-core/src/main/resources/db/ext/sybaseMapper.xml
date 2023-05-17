@@ -72,9 +72,7 @@
 			, sk.KEYCONST as "CONSTRAINTS"
 		from sys.systable so inner join sys.syscolumns sc on so.table_name = sc.tname
 			left outer join (
-				select t.table_name, c.column_name,  (case WHEN min(ix.index_category) =1  THEN 'PK'
-							when min(ix.index_category) =2 then 'FK'
-							else ''	end) as  KEYCONST
+				select t.table_name, c.column_name, 'PK' as  KEYCONST
 				from sysidx ix, systable t, sysidxcol ixc , syscolumn c
 				where ix.table_id = t.table_id 
 				and ixc.table_id = t.table_id 
@@ -82,6 +80,7 @@
 				and ixc.table_id = c.table_id
 				and ixc.column_id = c.column_id 
 				and t.creator = user_id (#{schema})
+				and ix.index_category = 1
 				<if test="custom != null and custom.objectNameList != null">
 					and
 					<foreach item="item" index="index" collection="custom.objectNameList" open="(" close=")" separator="or">
@@ -137,28 +136,8 @@
 			, sc.default_value AS "COLUMN_DEF"
 			, sc.colno as  "ORDINAL_POSITION"
 			, sc.remarks as "COMMENT"
-			, sk.KEYCONST as "CONSTRAINTS"
+			, '' as "CONSTRAINTS"
 		from sys.systable so inner join sys.syscolumns sc on so.table_name = sc.tname
-			left outer join (
-				select t.table_name, c.column_name,  (case WHEN min(ix.index_category) =1  THEN 'PK'
-							when min(ix.index_category) =2 then 'FK'
-							else ''	end) as  KEYCONST
-				from sysidx ix, systable t, sysidxcol ixc , syscolumn c
-				where ix.table_id = t.table_id 
-				and ixc.table_id = t.table_id 
-				and ixc.index_id = ix.index_id 
-				and ixc.table_id = c.table_id
-				and ixc.column_id = c.column_id 
-				and t.creator = user_id (#{schema})
-				<if test="custom != null and custom.objectNameList != null">
-					and
-					<foreach item="item" index="index" collection="custom.objectNameList" open="(" close=")" separator="or">
-						t.table_name in (${item})
-					</foreach>
-				</if>
-				and ix.index_category =1
-				group by t.table_name, c.column_name
-			) sk on (so.table_name = sk.table_name and sc.cname = sk.column_name)
 		where so.creator = user_id (#{schema})
 		and so.table_type = 'VIEW'
 		and sc.creator = #{schema}

@@ -71,24 +71,20 @@
 	</choose>
 		left outer join (
 			SELECT 
-				 D.TABLE_NAME , D.COLUMN_NAME , CASE WHEN MAX(P.CONSTRAINT_TYPE) != MIN(P.CONSTRAINT_TYPE) THEN 'MUL' 
-					WHEN MAX(P.CONSTRAINT_TYPE) = 'P' THEN 'PK' 
-					WHEN MIN(P.CONSTRAINT_TYPE) = 'R' THEN 'FK' 
-					WHEN MIN(P.CONSTRAINT_TYPE) = 'U' THEN 'UQ' 
-				ELSE '' END as CONSTRAINTS
+				 D.TABLE_NAME , D.COLUMN_NAME , 'PK' as CONSTRAINTS
 		<choose>
 			<when test="baseSchemaFlag">
 				FROM USER_CONS_COLUMNS D JOIN USER_CONSTRAINTS P 
 				ON D.TABLE_NAME = P.TABLE_NAME 
 				AND D.CONSTRAINT_NAME = P.CONSTRAINT_NAME
-				AND  P.CONSTRAINT_TYPE IN ('P', 'R', 'U')
+				AND  P.CONSTRAINT_TYPE ('P')
 				where 1=1
 			</when>
 			<otherwise>
 				FROM ALL_CONS_COLUMNS D JOIN ALL_CONSTRAINTS P ON D.owner = P.owner 
 				and D.TABLE_NAME = P.TABLE_NAME 
 				AND D.CONSTRAINT_NAME = P.CONSTRAINT_NAME
-				AND  P.CONSTRAINT_TYPE IN ('P', 'R', 'U')
+				AND  P.CONSTRAINT_TYPE IN ('P')
 				where D.owner =  #{schema} 
 			</otherwise>
 		</choose>

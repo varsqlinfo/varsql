@@ -13,18 +13,7 @@ CREATE TABLE {{objectName}}(
 {{/columnList}}
 );
 
-{{#ddlTableKey keyList objectName dbType}}
-  {{#xif type '==' 'PK'}}
-	{{#each constList}}
-ALTER TABLE {{../objectName}} ADD CONSTRAINT {{@key}} PRIMARY KEY ({{~#this}}{{addChar @index "" ","}}{{columnName}}{{/this}});
-	{{/each}}
-  {{/xif}}
-  {{#xif type '==' 'UQ'}}
-	{{#each constList}}
-CREATE UNIQUE INDEX {{@key}} ON {{../objectName}} ({{~#this}}{{addChar @index "" ","}}{{columnName}}{{/this}});
-	{{/each}}
-  {{/xif}}
-{{/ddlTableKey}}
+{{sourceText}}
 
 {{#commentsList}}
 {{#xif type '==' 'TBL'}}EXEC sp_addextendedproperty 'MS_Description', '{{{comment}}}', 'SCHEMA', {{../schema}}, 'TABLE', {{../objectName}};{{/xif}}
