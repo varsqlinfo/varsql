@@ -253,7 +253,7 @@
 			, procsb.CREATED   
 			, procsb.STATUS   
 		    , nvl(argsb.ARGUMENT_NAME ,'null') as ARGUMENT_NAME
-		    , argsb.DATA_TYPE as TYPE_NAME
+		    , argsb.TYPE_NAME as TYPE_NAME
 		    , argsb.IN_OUT 
 		    , argsb.SEQUENCE
 		from       
@@ -630,19 +630,20 @@
 	<!-- 
 		Table DDL Script
 	 -->
-	<select id="tableScript"  parameterType="databaseParamInfo" resultType="dataMap">
-		SELECT atc.TABLE_NAME
-			, atc.COLUMN_NAME
-			, atc.DATA_TYPE as TYPE_NAME
+	<select id="tableScriptColumn"  parameterType="databaseParamInfo" resultType="columnInfo">
+		SELECT atc.TABLE_NAME as "tableName"
+			, atc.COLUMN_NAME as "name"
+			, atc.DATA_TYPE as "typeName"
 			, atc.DATA_TYPE_MOD
 			, atc.DATA_TYPE_OWNER
-			, atc.CHAR_LENGTH as COLUMN_SIZE
-			, atc.DATA_PRECISION as DATA_PRECISION
-			, atc.DATA_SCALE as DECIMAL_DIGITS
-			, atc.NULLABLE
+			, atc.CHAR_LENGTH as "length"
+			, atc.DATA_PRECISION as "dataPrecision"
+			, atc.DATA_SCALE as "decimalDigits"
+			, atc.NULLABLE  as "nullable" 
 			, atc.CHAR_USED
 			, USER OWNER
-			, atc.DATA_DEFAULT
+			, atc.DATA_DEFAULT AS "defaultVal"
+			, atc.COLUMN_ID as "no"
 <choose>
 	<when test="baseSchemaFlag">
 		from USER_TAB_COLUMNS atc
@@ -660,8 +661,16 @@
 	<!-- 
 		Table DDL Script => Primary key list
 	 -->
-	<select id="tableScriptPk" resultType="hashmap" parameterType="databaseParamInfo">
-		SELECT acc.CONSTRAINT_NAME, acc.COLUMN_NAME
+	<select id="tableConstraints" parameterType="databaseParamInfo" resultType="constraintInfo">
+		SELECT 
+			acc.CONSTRAINT_NAME  as "constraintName"
+			, acc.TABLE_NAME  as "tableName"
+			, acc.COLUMN_NAME as "columnName"
+			, (case when ac.CONSTRAINT_TYPE='P' then 'PK'
+					WHEN ac.CONSTRAINT_TYPE='U' then 'UQ'
+					else '' end
+				) as  "type"
+			,acc.POSITION as ORDINAL
 <choose>
 	<when test="baseSchemaFlag">
 		FROM USER_CONS_COLUMNS acc , USER_CONSTRAINTS ac 
@@ -684,15 +693,13 @@
 	<!-- 
 		Table DDL Script => Table, Column Comment Script
 	 -->
-	<select id="tableScriptComments" resultType="string" parameterType="databaseParamInfo">
-		SELECT    'COMMENT ON TABLE '
-		       || '${schema}'
-		       || '.'
-		       || C.TABLE_NAME
-		       || ' IS '''
-		       || C.COMMENTS
-		       || ''';'
-		          AS COMMENT_TEXT
+	<select id="tableColumnComments" parameterType="databaseParamInfo" resultType="commentInfo" >
+		SELECT
+			'TBL' as "type"
+			, '${schema}' as "schema"
+			, C.TABLE_NAME as "name"
+			, C.COMMENTS as "comment"
+			, 0 as sort_order
 <choose>
 	<when test="baseSchemaFlag">
 		from USER_TAB_COMMENTS c
@@ -706,15 +713,12 @@
 		AND C.COMMENTS IS NOT NULL
 		AND C.TABLE_NAME = #{objectName}
 		UNION ALL
-		SELECT    'COMMENT ON COLUMN '
-		       || '${schema}'
-		       || '.'
-		       || C.TABLE_NAME
-		       || '.'
-		       || C.COLUMN_NAME
-		       || ' IS '''
-		       || C.COMMENTS
-		       || ''';'
+		SELECT
+			'COL' as "type"
+			, '${schema}' as "schema"
+			, C.COLUMN_NAME as "name"
+			, C.COMMENTS as "comment"
+			, 0 as sort_order 
 <choose>
 	<when test="baseSchemaFlag">
 		from USER_COL_COMMENTS c
@@ -732,7 +736,7 @@
 	<!-- 
 	 view script 생성  create 문	
 	 -->
-	<select id="viewScript" resultType="string" parameterType="databaseParamInfo">
+	<select id="viewHeaderScript" parameterType="databaseParamInfo" resultType="string" >
 		select COLUMN_NAME
 <choose>
 	<when test="baseSchemaFlag">
@@ -751,7 +755,7 @@
 	<!-- 
 		 view script source
 	 -->
-	<select id="viewScriptSource" resultType="string" parameterType="databaseParamInfo">
+	<select id="viewBodyScript"  parameterType="databaseParamInfo" resultType="string">
 		select TEXT as SOURCE_TEXT
 	<choose>
 		<when test="baseSchemaFlag">
@@ -817,12 +821,13 @@
 	<!-- 
 		create index  Script 
 	 -->
-	<select id="indexScriptSource" resultType="hashmap" parameterType="databaseParamInfo">
+	<select id="indexScriptSource" parameterType="databaseParamInfo" resultType="hashmap" >
 		SELECT 
-			  aic.COLUMN_POSITION
-			, ai.INDEX_NAME
-			, ai.TABLE_NAME
+			  aic.COLUMN_POSITION as ORDINAL
+			, ai.INDEX_NAME as "indexName"
+			, ai.TABLE_NAME as "tableName"
 			, ai.INDEX_TYPE
+			, case when UNIQUENESS ='UNIQUE' then 'UQ' else '' end as "type"
 			, ai.TABLE_OWNER
 			, ai.UNIQUENESS
 			, ai.COMPRESSION
@@ -836,8 +841,8 @@
 			, ai.MAX_EXTENTS
 			, NVL(ai.PCT_INCREASE,0) AS PCT_INCREASE
 			, ai.BUFFER_POOL
-			, aic.DESCEND
-			, aic.COLUMN_NAME
+			, aic.DESCEND as "ascOrDesc"
+			, aic.COLUMN_NAME as "columnName"
 			, aie.COLUMN_EXPRESSION
 	<choose>
 		<when test="baseSchemaFlag">

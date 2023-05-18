@@ -7,7 +7,6 @@ import org.apache.ibatis.session.SqlSession;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.varsql.core.common.constants.BlankConstants;
 import com.varsql.core.db.DBVenderType;
 import com.varsql.core.db.MetaControlBean;
 import com.varsql.core.db.ddl.script.AbstractDDLScript;
@@ -17,9 +16,9 @@ import com.varsql.core.db.valueobject.ddl.DDLCreateOption;
 import com.varsql.core.db.valueobject.ddl.DDLInfo;
 import com.varsql.core.db.valueobject.ddl.DDLTemplateParam;
 import com.varsql.core.sql.SQLTemplateCode;
-import com.varsql.core.sql.format.VarsqlFormatterUtil;
 import com.varsql.core.sql.template.SQLTemplateFactory;
 import com.vartech.common.app.beans.DataMap;
+import com.vartech.common.utils.StringUtils;
 
 /**
  *
@@ -46,24 +45,23 @@ public class MysqlDDLScript extends AbstractDDLScript {
 
 		List<DDLInfo> reval = new ArrayList<DDLInfo>();
 		DDLInfo ddlInfo;
-		StringBuilder ddlStr;
 
-		for(String name : objNmArr){
-
-			ddlStr = new StringBuilder();
-
+		for(String objNm : objNmArr){
 			ddlInfo = new DDLInfo();
-			ddlInfo.setName(name);
-			dataParamInfo.setObjectName(name);
-			if(ddlOption.isAddDropClause()){
-				ddlStr.append("/* DROP TABLE " + name + "; */").append(BlankConstants.NEW_LINE_TWO);
-			}
-
+			ddlInfo.setName(objNm);
+			dataParamInfo.setObjectName(objNm);
+			
 			DataMap source = client.selectOne("tableScript", dataParamInfo);
+			
+			DDLTemplateParam param = DDLTemplateParam.builder()
+				.dbType(dataParamInfo.getDbType())
+				.schema(dataParamInfo.getSchema())
+				.objectName(objNm)
+				.ddlOpt(ddlOption)
+				.sourceText(StringUtils.trim(source.getString("Create Table")))
+			.build();
 
-			ddlStr.append(source.getString("Create Table"));
-			ddlInfo.setChangeFormat(false);
-			ddlInfo.setCreateScript(VarsqlFormatterUtil.ddlFormat(VarsqlFormatterUtil.addLastSemicolon(ddlStr, ddlOption), dbType));
+			ddlInfo.setCreateScript(SQLTemplateFactory.getInstance().sqlRender(this.dbType, SQLTemplateCode.TABLE.create, param));
 
 			reval.add(ddlInfo);
 		}
@@ -90,14 +88,13 @@ public class MysqlDDLScript extends AbstractDDLScript {
 			DataMap source = sqlSesseion.selectOne("viewScript", dataParamInfo);
 
 			DDLTemplateParam param = DDLTemplateParam.builder()
-					.dbType(dataParamInfo.getDbType())
-					.schema(dataParamInfo.getSchema())
-					.objectName(objNm)
-					.ddlOpt(ddlOption)
-					.sourceText(source.getString("Create View"))
-				.build();
+				.dbType(dataParamInfo.getDbType())
+				.schema(dataParamInfo.getSchema())
+				.objectName(objNm)
+				.ddlOpt(ddlOption)
+				.sourceText(source.getString("Create View"))
+			.build();
 
-			ddlInfo.setChangeFormat(false);
 			ddlInfo.setCreateScript(SQLTemplateFactory.getInstance().sqlRender(this.dbType, SQLTemplateCode.VIEW.create, param));
 			reval.add(ddlInfo);
 		}
@@ -114,13 +111,20 @@ public class MysqlDDLScript extends AbstractDDLScript {
 
 		List<DDLInfo> reval = new ArrayList<DDLInfo>();
 		DDLInfo ddlInfo;
-		for (String name : objNmArr) {
+		for (String objNm : objNmArr) {
 
 			ddlInfo = new DDLInfo();
-			ddlInfo.setName(name);
-			dataParamInfo.setObjectName(name);
+			ddlInfo.setName(objNm);
+			dataParamInfo.setObjectName(objNm);
+			
+			DDLTemplateParam param = DDLTemplateParam.builder()
+				.dbType(dataParamInfo.getDbType())
+				.schema(dataParamInfo.getSchema())
+				.objectName(objNm)
+				.ddlOpt(ddlOption)
+				.items(sqlSesseion.selectList("indexScript", dataParamInfo))
+			.build();
 
-			DDLTemplateParam param = getDefaultTemplateParam(ddlOption, dataParamInfo, sqlSesseion.selectList("indexScript", dataParamInfo));
 			ddlInfo.setCreateScript(SQLTemplateFactory.getInstance().sqlRender(dbType, SQLTemplateCode.INDEX.create, param));
 			
 			reval.add(ddlInfo);
@@ -150,12 +154,12 @@ public class MysqlDDLScript extends AbstractDDLScript {
 			DataMap source = sqlSesseion.selectOne("functionScript", dataParamInfo);
 			
 			DDLTemplateParam param = DDLTemplateParam.builder()
-					.dbType(dataParamInfo.getDbType())
-					.schema(dataParamInfo.getSchema())
-					.objectName(objNm)
-					.ddlOpt(ddlOption)
-					.sourceText(source.getString("Create Function"))
-				.build();
+				.dbType(dataParamInfo.getDbType())
+				.schema(dataParamInfo.getSchema())
+				.objectName(objNm)
+				.ddlOpt(ddlOption)
+				.sourceText(source.getString("Create Function"))
+			.build();
 
 			ddlInfo.setCreateScript(SQLTemplateFactory.getInstance().sqlRender(this.dbType, SQLTemplateCode.FUNCTION.create, param));
 			ddlInfo.setChangeFormat(false);
@@ -194,7 +198,7 @@ public class MysqlDDLScript extends AbstractDDLScript {
 				.sourceText(source.getString("Create Procedure"))
 			.build();
 
-			ddlInfo.setCreateScript(SQLTemplateFactory.getInstance().sqlRender(this.dbType, SQLTemplateCode.FUNCTION.create, param));
+			ddlInfo.setCreateScript(SQLTemplateFactory.getInstance().sqlRender(this.dbType, SQLTemplateCode.PROCEDURE.create, param));
 			ddlInfo.setChangeFormat(false);
 			
 			reval.add(ddlInfo);
@@ -243,8 +247,7 @@ public class MysqlDDLScript extends AbstractDDLScript {
 				.sourceText(source.getString("SQL Original Statement"))
 			.build();
 
-			ddlInfo.setCreateScript(SQLTemplateFactory.getInstance().sqlRender(this.dbType, SQLTemplateCode.FUNCTION.create, param));
-			ddlInfo.setChangeFormat(false);
+			ddlInfo.setCreateScript(SQLTemplateFactory.getInstance().sqlRender(this.dbType, SQLTemplateCode.TRIGGER.create, param));
 
 			reval.add(ddlInfo);
 		}

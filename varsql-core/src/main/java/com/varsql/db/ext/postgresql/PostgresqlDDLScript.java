@@ -129,7 +129,6 @@ public class PostgresqlDDLScript extends AbstractDDLScript {
 			.build();
 
 			ddlInfo.setCreateScript(VarsqlFormatterUtil.ddlFormat(SQLTemplateFactory.getInstance().sqlRender(this.dbType, SQLTemplateCode.INDEX.create, param), dbType));
-			ddlInfo.setChangeFormat(false);
 			reval.add(ddlInfo);
 		}
 
@@ -163,7 +162,6 @@ public class PostgresqlDDLScript extends AbstractDDLScript {
 			.build();
 
 			ddlInfo.setCreateScript(SQLTemplateFactory.getInstance().sqlRender(this.dbType, SQLTemplateCode.FUNCTION.create, param));
-			ddlInfo.setChangeFormat(false);
 			reval.add(ddlInfo);
 		}
 
@@ -196,7 +194,6 @@ public class PostgresqlDDLScript extends AbstractDDLScript {
 			.build();
 
 			ddlInfo.setCreateScript(SQLTemplateFactory.getInstance().sqlRender(this.dbType, SQLTemplateCode.PROCEDURE.create, param));
-			ddlInfo.setChangeFormat(false);
 			reval.add(ddlInfo);
 		}
 
@@ -242,7 +239,6 @@ public class PostgresqlDDLScript extends AbstractDDLScript {
 			.build();
 
 			ddlInfo.setCreateScript(SQLTemplateFactory.getInstance().sqlRender(this.dbType, SQLTemplateCode.TRIGGER.create, param));
-			ddlInfo.setChangeFormat(false);
 			reval.add(ddlInfo);
 		}
 

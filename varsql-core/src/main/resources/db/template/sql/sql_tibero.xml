@@ -6,14 +6,14 @@
 	<table>
 		<create>
 		<![CDATA[
-{{~#if ddlOpt.addDropClause}}/*DROP TABLE {{objectName}}; */{{/if}}
+{{~#if ddlOpt.addDropClause}}/* DROP TABLE {{objectName}}; */{{/if}}
 CREATE TABLE {{objectName}}(
 {{#columnList}}
     {{addChar @index "" ","}} {{name}} {{ddlTableValue 'typeAndLength' this dbType}} {{{ddlTableValue 'default' this dbType}}} {{{ddlTableValue 'nullable' this dbType}}}
 {{/columnList}}
 );
 
-{{sourceText}}
+{{{sourceText}}}
 
 {{#commentsList}}
 {{#xif type '==' 'TBL'}}COMMENT ON TABLE {{../objectName}} IS '{{{comment}}}';{{/xif}}

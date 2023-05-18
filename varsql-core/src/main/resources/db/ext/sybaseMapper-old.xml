@@ -485,7 +485,7 @@
 	<!--
 		object function  , procedure 소스
 	 -->
-	<select id="objectScriptSource" parameterType="databaseParamInfo" resultType="hashmap">
+	<select id="objectScriptSource" parameterType="databaseParamInfo" resultType="dataMap">
 		select * from
 		(
 			select o.name as "OBJECT_NAME", c.text as "SOURCE_TEXT", c.colid as "IDX"

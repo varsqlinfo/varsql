@@ -6,14 +6,14 @@
 	<table>
 		<create>
 		<![CDATA[
-{{~#if ddlOpt.addDropClause}}/*DROP TABLE {{objectName}}; */{{/if}}
+{{~#if ddlOpt.addDropClause}}/* DROP TABLE {{objectName}}; */{{/if}}
 CREATE TABLE {{objectName}}(
 {{#columnList}}
     {{addChar @index "" ","}} {{name}} {{ddlTableValue 'typeAndLength' this dbType}} {{{ddlTableValue 'default' this dbType}}} {{{ddlTableValue 'nullable' this dbType}}}
 {{/columnList}}
 );
 
-{{sourceText}}
+{{{sourceText}}}
 
 {{#commentsList}}
 {{#xif type '==' 'TBL'}}COMMENT ON TABLE {{../objectName}} IS '{{{comment}}}';{{/xif}}
@@ -127,7 +127,7 @@ ALTER TABLE {{TABLE_NAME}} MODIFY {{COLUMN_NAME}} {{TYPE_NAME}} COMMENT '{{{comm
     <view>
         <create>
 {{#if ddlOpt.addDropClause}}
-/*DROP VIEW {{objectName}}; */
+/* DROP VIEW {{objectName}}; */
 {{/if}}
 
 {{{sourceText}}}
@@ -138,11 +138,11 @@ ALTER TABLE {{TABLE_NAME}} MODIFY {{COLUMN_NAME}} {{TYPE_NAME}} COMMENT '{{{comm
     <function>
         <create>
 {{#if ddlOpt.addDropClause}}
-/*DROP ALIAS {{objectName}}; */
+/* DROP ALIAS {{objectName}}; */
 {{/if}}
 
 CREATE ALIAS {{objectName}} as '
-{{sourceText}}
+{{{sourceText}}}
 ';
         </create>
     </function>
@@ -151,7 +151,7 @@ CREATE ALIAS {{objectName}} as '
     <procedure>
         <create>
 {{#if ddlOpt.addDropClause}}
-/*DROP PROCEDURE {{objectName}}; */
+/* DROP PROCEDURE {{objectName}}; */
 {{/if}}
 
 {{{sourceText}}}
@@ -162,7 +162,7 @@ CREATE ALIAS {{objectName}} as '
     <trigger>
         <create>
 {{#if ddlOpt.addDropClause}}
-/*DROP TRIGGER {{objectName}}; */
+/* DROP TRIGGER {{objectName}}; */
 {{/if}}
 
 {{{sourceText}}}
@@ -173,7 +173,7 @@ CREATE ALIAS {{objectName}} as '
 	<!-- index 생성-->
 	<index>
 		<create>
-{{#if ddlOpt.addDropClause}}/*DROP INDEX {{objectName}}; */{{/if}}
+{{#if ddlOpt.addDropClause}}/* DROP INDEX {{objectName}}; */{{/if}}
 
 {{#with items.[0]}}
 create {{ddlIndexKeyword 'unique' this}} index {{objectName}}

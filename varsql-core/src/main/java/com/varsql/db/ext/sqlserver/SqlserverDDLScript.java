@@ -1,22 +1,16 @@
 package com.varsql.db.ext.sqlserver;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.ibatis.session.SqlSession;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.varsql.core.common.constants.BlankConstants;
 import com.varsql.core.db.DBVenderType;
 import com.varsql.core.db.MetaControlBean;
-import com.varsql.core.db.datatype.DataType;
-import com.varsql.core.db.datatype.DataTypeFactory;
 import com.varsql.core.db.ddl.script.AbstractDDLScript;
-import com.varsql.core.db.meta.column.MetaColumnConstants;
 import com.varsql.core.db.mybatis.SQLManager;
 import com.varsql.core.db.valueobject.DatabaseParamInfo;
 import com.varsql.core.db.valueobject.ddl.DDLCreateOption;
@@ -25,7 +19,6 @@ import com.varsql.core.db.valueobject.ddl.DDLTemplateParam;
 import com.varsql.core.sql.SQLTemplateCode;
 import com.varsql.core.sql.format.VarsqlFormatterUtil;
 import com.varsql.core.sql.template.SQLTemplateFactory;
-import com.vartech.common.app.beans.DataMap;
 
 /**
  *
@@ -49,11 +42,8 @@ public class SqlserverDDLScript extends AbstractDDLScript {
 
 		List<DDLInfo> reval = new ArrayList<DDLInfo>();
 		DDLInfo ddlInfo;
-		StringBuilder ddlStr;
 
 		for(String objNm : objNmArr){
-
-			ddlStr = new StringBuilder();
 
 			ddlInfo = new DDLInfo();
 			ddlInfo.setName(objNm);
@@ -80,13 +70,10 @@ public class SqlserverDDLScript extends AbstractDDLScript {
 
 	@Override
 	public List<DDLInfo> getViews(DatabaseParamInfo dataParamInfo, DDLCreateOption ddlOption, String ...objNmArr) throws Exception {
-
-
 		SqlSession sqlSesseion = SQLManager.getInstance().sqlSessionTemplate(dataParamInfo.getVconnid());
 		List<DDLInfo> reval = new ArrayList<DDLInfo>();
 		DDLInfo ddlInfo;
 
-		boolean addFlag;
 		for (String objNm : objNmArr) {
 
 			ddlInfo = new DDLInfo();
@@ -96,15 +83,8 @@ public class SqlserverDDLScript extends AbstractDDLScript {
 
 			StringBuilder sourceSb = new StringBuilder();
 			List<String> scrList = sqlSesseion.selectList("objectScriptSource", dataParamInfo);
-			addFlag = false;
 			for (int i = 0; i < scrList.size(); i++) {
-				if(addFlag==false && !"".equals(StringUtils.trim(scrList.get(i)))){
-					addFlag = true;
-				}
-
-				if(addFlag){
-					sourceSb.append(scrList.get(i));
-				}
+				sourceSb.append(scrList.get(i));
 			}
 
 			DDLTemplateParam param = DDLTemplateParam.builder()
@@ -112,7 +92,7 @@ public class SqlserverDDLScript extends AbstractDDLScript {
 					.schema(dataParamInfo.getSchema())
 					.objectName(objNm)
 					.ddlOpt(ddlOption)
-					.sourceText(sourceSb.toString())
+					.sourceText(StringUtils.trim(sourceSb.toString()))
 				.build();
 
 			ddlInfo.setCreateScript(VarsqlFormatterUtil.ddlFormat(SQLTemplateFactory.getInstance().sqlRender(this.dbType, SQLTemplateCode.VIEW.create, param), dbType));
@@ -134,28 +114,16 @@ public class SqlserverDDLScript extends AbstractDDLScript {
 			ddlInfo = new DDLInfo();
 			ddlInfo.setName(objNm);
 			dataParamInfo.setObjectName(objNm);
-			
-			List srcList = sqlSesseion.selectList("indexScriptSource", dataParamInfo);
 
-			Map indexMap;
-			if (srcList.size() > 0) {
-				StringBuilder sourceSb = new StringBuilder();
-				for (int i = 0; i < srcList.size(); i++) {
-					indexMap = (Map) srcList.get(i);
+			DDLTemplateParam param = DDLTemplateParam.builder()
+				.dbType(dataParamInfo.getDbType())
+				.schema(dataParamInfo.getSchema())
+				.objectName(objNm)
+				.ddlOpt(ddlOption)
+				.items(sqlSesseion.selectList("indexScriptSource", dataParamInfo))
+			.build();
 
-					sourceSb.append(indexMap.get("SOURCES"));
-				}
-				
-				DDLTemplateParam param = DDLTemplateParam.builder()
-						.dbType(dataParamInfo.getDbType())
-						.schema(dataParamInfo.getSchema())
-						.objectName(objNm)
-						.ddlOpt(ddlOption)
-						.sourceText(sourceSb.toString())
-					.build();
-
-				ddlInfo.setCreateScript(VarsqlFormatterUtil.ddlFormat(SQLTemplateFactory.getInstance().sqlRender(this.dbType, SQLTemplateCode.INDEX.create, param), dbType));
-			}
+			ddlInfo.setCreateScript(VarsqlFormatterUtil.ddlFormat(SQLTemplateFactory.getInstance().sqlRender(this.dbType, SQLTemplateCode.INDEX.create, param), dbType));
 
 			reval.add(ddlInfo);
 		}
@@ -178,27 +146,20 @@ public class SqlserverDDLScript extends AbstractDDLScript {
 			ddlInfo.setName(objNm);
 
 			dataParamInfo.setObjectName(objNm);
-			boolean addFlag = false;
 			
 			StringBuilder sourceSb = new StringBuilder();
 			List<String> srcList = sqlSesseion.selectList("objectScriptSource", dataParamInfo);
 			for (int j = 0; j < srcList.size(); j++) {
-				if(addFlag==false && !"".equals(StringUtils.trim(srcList.get(j)))){
-					addFlag = true;
-				}
-
-				if(addFlag){
-					sourceSb.append(srcList.get(j));
-				}
+				sourceSb.append(srcList.get(j));
 			}
 
 			DDLTemplateParam param = DDLTemplateParam.builder()
-					.dbType(dataParamInfo.getDbType())
-					.schema(dataParamInfo.getSchema())
-					.objectName(objNm)
-					.ddlOpt(ddlOption)
-					.sourceText(sourceSb.toString())
-				.build();
+				.dbType(dataParamInfo.getDbType())
+				.schema(dataParamInfo.getSchema())
+				.objectName(objNm)
+				.ddlOpt(ddlOption)
+				.sourceText(StringUtils.trim(sourceSb.toString()))
+			.build();
 
 			ddlInfo.setCreateScript(SQLTemplateFactory.getInstance().sqlRender(this.dbType, SQLTemplateCode.FUNCTION.create, param));
 			reval.add(ddlInfo);
@@ -222,18 +183,10 @@ public class SqlserverDDLScript extends AbstractDDLScript {
 			ddlInfo.setName(objNm);
 			dataParamInfo.setObjectName(objNm);
 			
-			boolean addFlag = false;
-			
 			StringBuilder sourceSb = new StringBuilder();
 			List<String> srcList = sqlSesseion.selectList("objectScriptSource", dataParamInfo);
 			for (int j = 0; j < srcList.size(); j++) {
-				if(addFlag==false && !"".equals(StringUtils.trim(srcList.get(j)))){
-					addFlag = true;
-				}
-
-				if(addFlag){
-					sourceSb.append(srcList.get(j));
-				}
+				sourceSb.append(srcList.get(j));
 			}
 
 			DDLTemplateParam param = DDLTemplateParam.builder()
@@ -241,7 +194,7 @@ public class SqlserverDDLScript extends AbstractDDLScript {
 					.schema(dataParamInfo.getSchema())
 					.objectName(objNm)
 					.ddlOpt(ddlOption)
-					.sourceText(sourceSb.toString())
+					.sourceText(StringUtils.trim(sourceSb.toString()))
 				.build();
 
 			ddlInfo.setCreateScript(SQLTemplateFactory.getInstance().sqlRender(this.dbType, SQLTemplateCode.PROCEDURE.create, param));
@@ -274,35 +227,25 @@ public class SqlserverDDLScript extends AbstractDDLScript {
 
 		List<DDLInfo> reval = new ArrayList<DDLInfo>();
 		DDLInfo ddlInfo;
-		StringBuilder ddlStr;
 		for (String objNm : objNmArr) {
 
 			ddlInfo = new DDLInfo();
 			ddlInfo.setName(objNm);
-			ddlStr = new StringBuilder();
 			dataParamInfo.setObjectName(objNm);
 
-			boolean addFlag = false;
-			
 			StringBuilder sourceSb = new StringBuilder();
 			List<String> srcList = sqlSesseion.selectList("objectScriptSource", dataParamInfo);
 			for (int j = 0; j < srcList.size(); j++) {
-				if(addFlag==false && !"".equals(StringUtils.trim(srcList.get(j)))){
-					addFlag = true;
-				}
-
-				if(addFlag){
-					sourceSb.append(srcList.get(j));
-				}
+				sourceSb.append(srcList.get(j));
 			}
 
 			DDLTemplateParam param = DDLTemplateParam.builder()
-					.dbType(dataParamInfo.getDbType())
-					.schema(dataParamInfo.getSchema())
-					.objectName(objNm)
-					.ddlOpt(ddlOption)
-					.sourceText(sourceSb.toString())
-				.build();
+				.dbType(dataParamInfo.getDbType())
+				.schema(dataParamInfo.getSchema())
+				.objectName(objNm)
+				.ddlOpt(ddlOption)
+				.sourceText(StringUtils.trim(sourceSb.toString()))
+			.build();
 
 			ddlInfo.setCreateScript(SQLTemplateFactory.getInstance().sqlRender(this.dbType, SQLTemplateCode.TRIGGER.create, param));
 			reval.add(ddlInfo);

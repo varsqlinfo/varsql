@@ -6,7 +6,7 @@
 	<table>
 		<create>
 		<![CDATA[
-{{~#if ddlOpt.addDropClause}}/*DROP TABLE {{objectName}}; */{{/if}}
+{{~#if ddlOpt.addDropClause}}/* DROP TABLE {{objectName}}; */{{/if}}
 CREATE TABLE {{objectName}}(
 {{#columnList}}
     {{addChar @index "" ","}} {{name}} {{ddlTableValue 'typeAndLength' this dbType}} {{{ddlTableValue 'default' this dbType}}} {{{ddlTableValue 'nullable' this dbType}}}
@@ -63,9 +63,7 @@ COMMENT ON COLUMN {{TABLE_NAME}}.{{COLUMN_NAME}} IS '{{{comment}}}';
     <!-- view 생성-->
     <view>
         <create>
-{{#if ddlOpt.addDropClause}}
-/*DROP VIEW {{objectName}}; */
-{{/if}}
+{{#if ddlOpt.addDropClause}}/* DROP VIEW {{objectName}}; */{{/if}}
 
 {{{sourceText}}}
         </create>
@@ -74,9 +72,7 @@ COMMENT ON COLUMN {{TABLE_NAME}}.{{COLUMN_NAME}} IS '{{{comment}}}';
     <!-- function 생성-->
     <function>
         <create>
-{{#if ddlOpt.addDropClause}}
-/*DROP FUNCTION {{objectName}}; */
-{{/if}}
+{{#if ddlOpt.addDropClause}}/* DROP FUNCTION {{objectName}}; */{{/if}}
 
 {{{sourceText}}}
         </create>
@@ -85,9 +81,7 @@ COMMENT ON COLUMN {{TABLE_NAME}}.{{COLUMN_NAME}} IS '{{{comment}}}';
     <!-- procedure 생성-->
     <procedure>
         <create>
-{{#if ddlOpt.addDropClause}}
-/*DROP PROCEDURE {{objectName}}; */
-{{/if}}
+{{#if ddlOpt.addDropClause}}/* DROP PROCEDURE {{objectName}}; */{{/if}}
 
 {{{sourceText}}}
         </create>
@@ -96,9 +90,7 @@ COMMENT ON COLUMN {{TABLE_NAME}}.{{COLUMN_NAME}} IS '{{{comment}}}';
     <!-- trigger 생성-->
     <trigger>
         <create>
-{{#if ddlOpt.addDropClause}}
-/*DROP TRIGGER {{objectName}}; */
-{{/if}}
+{{#if ddlOpt.addDropClause}}/* DROP TRIGGER {{objectName}}; */{{/if}}
 {{{sourceText}}}
         </create>
     </trigger>
@@ -107,7 +99,7 @@ COMMENT ON COLUMN {{TABLE_NAME}}.{{COLUMN_NAME}} IS '{{{comment}}}';
 	<!-- index 생성-->
 	<index>
 		<create>
-{{#if ddlOpt.addDropClause}}/*DROP INDEX {{objectName}}; */{{/if}}
+{{#if ddlOpt.addDropClause}}/* DROP INDEX {{objectName}}; */{{/if}}
 
 {{#with items.[0]}}
 create {{ddlIndexKeyword 'unique' this}} index {{objectName}}

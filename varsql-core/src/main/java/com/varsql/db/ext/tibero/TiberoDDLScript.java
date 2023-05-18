@@ -51,82 +51,27 @@ public class TiberoDDLScript extends AbstractDDLScript {
 
 		List<DDLInfo> reval = new ArrayList<DDLInfo>();
 		DDLInfo ddlInfo;
-		StringBuilder ddlStr;
 
-		for(String name : objNmArr){
-
-			ddlStr = new StringBuilder();
+		for(String objNm : objNmArr){
 
 			ddlInfo = new DDLInfo();
-			ddlInfo.setName(name);
+			ddlInfo.setName(objNm);
 
-			dataParamInfo.setObjectName(name);
+			dataParamInfo.setObjectName(objNm);
 
-			if(ddlOption.isAddDropClause()){
-				ddlStr.append("/* DROP TABLE " + name + "; */").append(BlankConstants.NEW_LINE_TWO);
-			}
-
-			List<DataMap> srcList = client.selectList("tableScript", dataParamInfo);
-
-			ddlStr.append("CREATE TABLE " + name + "(\n");
-
-			String typeName = "";
-
-			dataParamInfo.setObjectName(name);
-
-			DataTypeFactory dataTypeImpl = dbInstanceFactory.getDataTypeImpl();
-			DataMap source;
-			for (int i = 0; i < srcList.size(); i++) {
-				source = srcList.get(i);
-				typeName = String.valueOf(source.get(MetaColumnConstants.TYPE_NAME));
-
-				DataType dataTypeInfo = dataTypeImpl.getDataType(typeName);
-
-				ddlStr.append("\t");
-				if (i > 0){
-					ddlStr.append(",");
-				}
-				ddlStr.append(source.get(MetaColumnConstants.COLUMN_NAME)).append(" ");
+			DDLTemplateParam param = DDLTemplateParam.builder()
+					.dbType(dataParamInfo.getDbType())
+					.schema(dataParamInfo.getSchema())
+					.objectName(objNm)
+					.ddlOpt(ddlOption)
+					.columnList(client.selectList("tableScriptColumn", dataParamInfo))
+					.keyList(client.selectList("tableConstraints", dataParamInfo))
+					.commentsList(client.selectList("tableColumnComments",dataParamInfo))
+				.build();
 				
-				ddlStr.append(dataTypeInfo.getJDBCDataTypeMetaInfo().getTypeAndLength(typeName, dataTypeInfo, "", source.getInt(MetaColumnConstants.COLUMN_SIZE), source.getInt(MetaColumnConstants.COLUMN_SIZE), source.getInt(MetaColumnConstants.DECIMAL_DIGITS)));
-
-				ddlStr.append(getDefaultValue(source.getString(MetaColumnConstants.DATA_DEFAULT), dataTypeInfo , true));
-
-				ddlStr.append(getNotNullValue(source.getString(MetaColumnConstants.NULLABLE)));
-
-				ddlStr.append(BlankConstants.NEW_LINE);
-			}
-
-			List srcPkList = client.selectList("tableScriptPk", dataParamInfo);
-			Map pkMap;
-			for (int i = 0; i < srcPkList.size(); i++) {
-				pkMap = (HashMap) srcPkList.get(i);
-				if (i == 0)
-					ddlStr.append(BlankConstants.TAB).append(",CONSTRAINT ")
-							.append(pkMap.get("CONSTRAINT_NAME"))
-							.append(" PRIMARY KEY ( ")
-							.append(pkMap.get("COLUMN_NAME"));
-				else {
-					ddlStr.append(", " + pkMap.get("COLUMN_NAME"));
-				}
-
-				if (i == srcPkList.size() - 1) {
-					ddlStr.append(")").append(BlankConstants.NEW_LINE);
-				}
-			}
-
-			ddlStr.append(");").append(BlankConstants.NEW_LINE_TWO);
-
-			List srcCommentList = client.selectList("tableScriptComments",dataParamInfo);
-			for (int i = 0; i < srcCommentList.size(); i++) {
-				ddlStr.append( srcCommentList.get(i)).append(BlankConstants.NEW_LINE);
-			}
-
-			if(srcCommentList.size() > 0){
-				ddlStr.append(BlankConstants.NEW_LINE);
-			}
-
-			ddlInfo.setCreateScript(VarsqlFormatterUtil.ddlFormat(ddlStr.toString(),dbType));
+				param.setSourceText(SQLTemplateFactory.getInstance().sqlRender(this.dbType, SQLTemplateCode.TABLE.constraintKey, param));
+				
+				ddlInfo.setCreateScript(SQLTemplateFactory.getInstance().sqlRender(this.dbType, SQLTemplateCode.TABLE.create, param));
 			reval.add(ddlInfo);
 		}
 
@@ -140,38 +85,41 @@ public class TiberoDDLScript extends AbstractDDLScript {
 
 		List<DDLInfo> reval = new ArrayList<DDLInfo>();
 		DDLInfo ddlInfo;
-		StringBuilder ddlStr;
-		for (String name : objNmArr) {
+		for (String objNm : objNmArr) {
 			ddlInfo = new DDLInfo();
-			ddlInfo.setName(name);
+			ddlInfo.setName(objNm);
 
-			dataParamInfo.setObjectName(name);
-			ddlStr = new StringBuilder();
-
-			if(ddlOption.isAddDropClause()){
-				ddlStr.append("/* DROP ViEW " + dataParamInfo.getObjectName() + "; */").append(BlankConstants.NEW_LINE_TWO);
-			}
-
-			List<String> srcViewHeadList = sqlSesseion.selectList("viewScript", dataParamInfo);
-
-			ddlStr.append("CREATE OR REPLACE FORCE VIEW ").append(name).append("(");
-
+			dataParamInfo.setObjectName(objNm);
+			
+			DataMap sourceInfo = new DataMap();
+			
+			StringBuilder sourceSb = new StringBuilder();
+			List<String> viewHeaderList = sqlSesseion.selectList("viewHeaderScript", dataParamInfo);
 			boolean firstCheck = true;
-			for (String source :srcViewHeadList) {
-				ddlStr.append(firstCheck ? "" :", ").append(source);
+			for (String source :viewHeaderList) {
+				sourceSb.append(firstCheck ? "" :", ").append(source);
 				firstCheck = false;
 			}
-			ddlStr.append(" )").append(BlankConstants.NEW_LINE).append("AS ");
+			
+			sourceInfo.put("header", sourceSb.toString());
 
-			ddlStr.append(BlankConstants.NEW_LINE);
 
-			List<String> srcViewBodyList = sqlSesseion.selectList("viewScriptSource", dataParamInfo);
-
+			List<String> srcViewBodyList = sqlSesseion.selectList("viewBodyScript", dataParamInfo);
+			sourceSb = new StringBuilder();
 			for (String source :srcViewBodyList) {
-				ddlStr.append(source).append(BlankConstants.NEW_LINE);
+				sourceSb.append(source).append(BlankConstants.NEW_LINE);
 			}
+			sourceInfo.put("body", sourceSb.toString());
+			
+			DDLTemplateParam param = DDLTemplateParam.builder()
+					.dbType(dataParamInfo.getDbType())
+					.schema(dataParamInfo.getSchema())
+					.objectName(objNm)
+					.ddlOpt(ddlOption)
+					.item(sourceInfo)
+				.build();
 
-			ddlInfo.setCreateScript(VarsqlFormatterUtil.ddlFormat(VarsqlFormatterUtil.addLastSemicolon(ddlStr, ddlOption), dbType));
+			ddlInfo.setCreateScript(VarsqlFormatterUtil.ddlFormat(SQLTemplateFactory.getInstance().sqlRender(this.dbType, SQLTemplateCode.VIEW.create, param), dbType));
 			reval.add(ddlInfo);
 		}
 
@@ -185,74 +133,22 @@ public class TiberoDDLScript extends AbstractDDLScript {
 
 		List<DDLInfo> reval = new ArrayList<DDLInfo>();
 		DDLInfo ddlInfo;
-		StringBuilder ddlStr;
 
-		for (String name : objNmArr) {
+		for (String objNm : objNmArr) {
 
 			ddlInfo = new DDLInfo();
-			ddlInfo.setName(name);
-			dataParamInfo.setObjectName(name);
+			ddlInfo.setName(objNm);
+			dataParamInfo.setObjectName(objNm);
 
-			ddlStr = new StringBuilder();
+			DDLTemplateParam param = DDLTemplateParam.builder()
+				.dbType(dataParamInfo.getDbType())
+				.schema(dataParamInfo.getSchema())
+				.objectName(objNm)
+				.ddlOpt(ddlOption)
+				.items(sqlSesseion.selectList("indexScriptSource", dataParamInfo))
+			.build();
 
-			if(ddlOption.isAddDropClause()){
-				ddlStr.append("/* DROP INDEX " + dataParamInfo.getObjectName() + "; */").append(BlankConstants.NEW_LINE_TWO);
-			}
-
-			List srcScriptList = sqlSesseion.selectList("indexScriptSource", dataParamInfo);
-			ddlStr.append("CREATE ");
-
-			Map indexMap;
-			if (srcScriptList.size() > 0) {
-				indexMap = (Map) srcScriptList.get(0);
-				if ("UNIQUE".equals(indexMap.get("UNIQUENESS")))
-					ddlStr.append(" UNIQUE INDEX ");
-				else {
-					ddlStr.append(" INDEX ");
-				}
-
-				ddlStr.append( indexMap.get("TABLE_OWNER") + ".");
-				ddlStr.append( indexMap.get("INDEX_NAME") + " ON ");
-				ddlStr.append( indexMap.get("TABLE_OWNER") + ".");
-				ddlStr.append( indexMap.get("TABLE_NAME") + "\n ( ");
-
-				for (int i = 0; i < srcScriptList.size(); i++) {
-					indexMap = (Map) srcScriptList.get(i);
-
-					if (("NORMAL".equals(indexMap.get("INDEX_TYPE")))
-							&& (indexMap.get("COLUMN_EXPRESSION") == null)) {
-						if (i > 0)
-							ddlStr.append(",");
-						ddlStr.append( indexMap.get("COLUMN_NAME"));
-					} else {
-						if (i > 0)
-							ddlStr.append(",");
-						ddlStr.append( indexMap.get("COLUMN_EXPRESSION"));
-					}
-				}
-				ddlStr.append(" ) ").append(BlankConstants.NEW_LINE);;
-
-				if ("YES".equals(indexMap.get("LOGGING")))
-					ddlStr.append(" LOGGING ").append(BlankConstants.NEW_LINE);
-				else {
-					ddlStr.append(" NO LOGGING ").append(BlankConstants.NEW_LINE);
-				}
-				ddlStr.append(" TABLESPACE " +  indexMap.get("TABLESPACE_NAME") + BlankConstants.NEW_LINE);
-
-				ddlStr.append(" PCTFREE " + String.valueOf(indexMap.get("PCT_FREE")) + BlankConstants.NEW_LINE);
-				ddlStr.append(" INITRANS " + String.valueOf(indexMap.get("INI_TRANS")) +BlankConstants.NEW_LINE);
-				ddlStr.append(" MAXTRANS " + String.valueOf(indexMap.get("MAX_TRANS")) + BlankConstants.NEW_LINE);
-				ddlStr.append(" STORAGE ( \n ");
-				ddlStr.append(BlankConstants.TAB+" INITIAL " + String.valueOf(indexMap.get("INITIAL_EXTENT")) + BlankConstants.NEW_LINE);
-				ddlStr.append(BlankConstants.TAB+" MINEXTENTS " + String.valueOf(indexMap.get("MIN_EXTENTS")) + BlankConstants.NEW_LINE);
-				ddlStr.append(BlankConstants.TAB+" MAXEXTENTS " + String.valueOf(indexMap.get("MAX_EXTENTS")) + BlankConstants.NEW_LINE);
-				ddlStr.append(BlankConstants.TAB+" PCTINCREASE " + String.valueOf(indexMap.get("PCT_INCREASE")) + BlankConstants.NEW_LINE);
-				ddlStr.append(BlankConstants.TAB+" BUFFER_POOL " + String.valueOf(indexMap.get("BUFFER_POOL")) + BlankConstants.NEW_LINE);
-				ddlStr.append("\t ) \n ");
-
-			}
-
-			ddlInfo.setCreateScript(VarsqlFormatterUtil.ddlFormat(VarsqlFormatterUtil.addLastSemicolon(ddlStr, ddlOption), dbType));
+			ddlInfo.setCreateScript(VarsqlFormatterUtil.ddlFormat(SQLTemplateFactory.getInstance().sqlRender(this.dbType, SQLTemplateCode.INDEX.create, param), dbType));
 			reval.add(ddlInfo);
 		}
 

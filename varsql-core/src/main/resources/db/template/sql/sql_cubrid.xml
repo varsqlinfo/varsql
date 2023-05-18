@@ -6,19 +6,9 @@
 	<table>
 		<create>
 		<![CDATA[
-{{~#if ddlOpt.addDropClause}}/*DROP TABLE {{objectName}}; */{{/if}}
-CREATE TABLE {{objectName}}(
-{{#columnList}}
-    {{addChar @index "" ","}} {{name}} {{ddlTableValue 'typeAndLength' this dbType}} {{{ddlTableValue 'default' this dbType}}} {{{ddlTableValue 'nullable' this dbType}}}
-{{/columnList}}
-);
+{{~#if ddlOpt.addDropClause}}/* DROP TABLE {{objectName}}; */{{/if}}
 
-{{sourceText}}
-
-{{#commentsList}}
-{{#xif type '==' 'TBL'}}COMMENT ON TABLE {{../objectName}} IS '{{{comment}}}';{{/xif}}
-{{~#xif type '==' 'COL'}}COMMENT ON COLUMN {{../objectName}}.{{name}} is '{{{comment}}}';{{/xif}}
-{{/commentsList}}
+{{{sourceText}}}
 		]]>
 		</create>
 		
@@ -57,32 +47,62 @@ alter table {{TABLE_NAME}} drop  {{COLUMN_NAME}}
 ALTER TABLE {{TABLE_NAME}} MODIFY COLUMN {{COLUMN_NAME}} {{TYPE_NAME}} COMMENT '{{{comment}}}'
 		</columnAddComment>
 	</table>
+	
+	<!-- view 생성-->
+    <view>
+        <create>
+{{~#if ddlOpt.addDropClause}}/* DROP VIEW {{objectName}}; */{{/if}}
+
+CREATE OR REPLACE VIEW {{objectName}} as
+{{{sourceText}}}
+        </create>
+    </view>
 
 	<!-- function 생성-->
 	<function>
 		<create>
-CREATE FUNCTION {{OBJECT_NAME}} ({{ARGUMENTS}}) RETURN {{RETURN_TYPE}}
-AS LANGUAGE {{LANG}}
-NAME {{SOURCE}};
+{{~#if ddlOpt.addDropClause}}/* DROP FUNCTION {{objectName}}; */{{/if}}
+
+CREATE FUNCTION {{objectName}} ({{item.arguments}}) RETURN {{item.returnType}}
+AS LANGUAGE {{item.lang}}
+NAME {{item.source}};
 		</create>
 	</function>
 
 	<!-- procedure 생성-->
 	<procedure>
 		<create>
-CREATE FUNCTION {{OBJECT_NAME}} ({{ARGUMENTS}}) RETURN {{RETURN_TYPE}}
-AS LANGUAGE {{LANG}}
-NAME {{SOURCE}};
+{{~#if ddlOpt.addDropClause}}/* DROP PROCEDURE {{objectName}}; */{{/if}}
+
+CREATE PROCEDURE {{objectName}} ({{item.arguments}}) RETURN {{item.returnType}}
+AS LANGUAGE {{item.lang}}
+NAME {{item.source}};
 		</create>
 	</procedure>
 
 	<!-- trigger 생성-->
 	<trigger>
 		<create>
-/* DROP TRIGGER ; */
-CREATE OR REPLACE
+{{~#if ddlOpt.addDropClause}}/* DROP TRIGGER {{objectName}}; */{{/if}}
+
+CREATE OR REPLACE  TRIGGER {{objectName}}
+{{{sourceText}}}
 		</create>
 	</trigger>
+	
+	<!-- index 생성-->
+	<index>
+		<create>
+{{#if ddlOpt.addDropClause}}/*DROP INDEX {{objectName}}; */{{/if}}
+
+{{#with items.[0]}}
+create {{ddlIndexKeyword 'unique' this}} index {{objectName}}
+on
+{{../schema}}.{{tableName}}
+{{/with~}}
+({{~#items}}{{addChar @index "" ","}}{{columnName}} {{ddlIndexKeyword 'ascDesc' this}}{{/items}})
+		</create>
+	</index>
 	
 
 	<!-- sequence 생성-->

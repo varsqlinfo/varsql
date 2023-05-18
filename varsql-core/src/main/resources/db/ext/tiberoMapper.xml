@@ -610,17 +610,20 @@
 	<!-- 
 		Table DDL Script
 	 -->
-	<select id="tableScript"  parameterType="databaseParamInfo" resultType="dataMap">
-		SELECT atc.TABLE_NAME
-			, atc.COLUMN_NAME
-			, atc.DATA_TYPE as TYPE_NAME
-			, atc.CHAR_LENGTH as COLUMN_SIZE
-	        , atc.DATA_PRECISION as DATA_PRECISION
-			, atc.DATA_SCALE as DECIMAL_DIGITS
-			, atc.NULLABLE
+	<select id="tableScriptColumn"  parameterType="databaseParamInfo" resultType="columnInfo">
+		SELECT atc.TABLE_NAME as "tableName"
+			, atc.COLUMN_NAME as "name"
+			, atc.DATA_TYPE as "typeName"
+			, atc.DATA_TYPE_MOD
+			, atc.DATA_TYPE_OWNER
+			, atc.CHAR_LENGTH as "length"
+			, atc.DATA_PRECISION as "dataPrecision"
+			, atc.DATA_SCALE as "decimalDigits"
+			, atc.NULLABLE  as "nullable" 
 			, atc.CHAR_USED
 			, USER OWNER
-			, atc.DATA_DEFAULT
+			, atc.DATA_DEFAULT AS "defaultVal"
+			, acc.POSITION as "no"
 <choose>
 	<when test="baseSchemaFlag">
 		from USER_TAB_COLUMNS atc
@@ -628,7 +631,7 @@
 	</when>
 	<otherwise>
 		from ALL_TAB_COLUMNS atc 
-		where	atc.OWNER = upper(#{schema}) 
+		where	atc.OWNER = #{schema} 
 	</otherwise>
 </choose>		
 		AND atc.TABLE_NAME = #{objectName}
@@ -638,8 +641,16 @@
 	<!-- 
 		Table DDL Script => Primary key list
 	 -->
-	<select id="tableScriptPk" resultType="hashmap" parameterType="databaseParamInfo">
-		SELECT acc.CONSTRAINT_NAME, acc.COLUMN_NAME
+	<select id="tableConstraints" parameterType="databaseParamInfo" resultType="constraintInfo">
+		SELECT 
+			acc.CONSTRAINT_NAME  as "constraintName"
+			, acc.TABLE_NAME  as "tableName"
+			, acc.COLUMN_NAME as "columnName"
+			, (case when ac.CONSTRAINT_TYPE='P' then 'PK'
+					WHEN ac.CONSTRAINT_TYPE='U' then 'UQ'
+					else '' end
+				) as  "type"
+			,acc.POSITION as ORDINAL
 <choose>
 	<when test="baseSchemaFlag">
 		FROM USER_CONS_COLUMNS acc , USER_CONSTRAINTS ac 
@@ -651,7 +662,7 @@
 		WHERE	acc.OWNER = ac.OWNER 
 		AND acc.TABLE_NAME = ac.TABLE_NAME 
 		AND acc.CONSTRAINT_NAME = ac.CONSTRAINT_NAME
-		AND acc.OWNER = upper(#{schema})
+		AND acc.OWNER = #{schema}
 	</otherwise>
 </choose>
 		AND acc.TABLE_NAME = #{objectName}
@@ -662,15 +673,13 @@
 	<!-- 
 		Table DDL Script => Table, Column Comment Script
 	 -->
-	<select id="tableScriptComments" resultType="string" parameterType="databaseParamInfo">
-		SELECT    'COMMENT ON TABLE '
-		       || '${schema}'
-		       || '.'
-		       || C.TABLE_NAME
-		       || ' IS '''
-		       || C.COMMENTS
-		       || ''';'
-		          AS COMMENT_TEXT
+	<select id="tableColumnComments" parameterType="databaseParamInfo" resultType="commentInfo" >
+		SELECT
+			'TBL' as "type"
+			, '${schema}' as "schema"
+			, C.TABLE_NAME as "name"
+			, C.COMMENTS as "comment"
+			, 0 as sort_order
 <choose>
 	<when test="baseSchemaFlag">
 		from USER_TAB_COMMENTS c
@@ -678,21 +687,18 @@
 	</when>
 	<otherwise>
 		FROM ALL_TAB_COMMENTS c
-		where c.OWNER = upper(#{schema})
+		where c.OWNER = #{schema}
 	</otherwise>
 </choose>
 		AND C.COMMENTS IS NOT NULL
 		AND C.TABLE_NAME = #{objectName}
 		UNION ALL
-		SELECT    'COMMENT ON COLUMN '
-		       || '${schema}'
-		       || '.'
-		       || C.TABLE_NAME
-		       || '.'
-		       || C.COLUMN_NAME
-		       || ' IS '''
-		       || C.COMMENTS
-		       || ''';'
+		SELECT
+			'COL' as "type"
+			, '${schema}' as "schema"
+			, C.COLUMN_NAME as "name"
+			, C.COMMENTS as "comment"
+			, 0 as sort_order 
 <choose>
 	<when test="baseSchemaFlag">
 		from USER_COL_COMMENTS c
@@ -700,7 +706,7 @@
 	</when>
 	<otherwise>
 		FROM ALL_COL_COMMENTS c
-		where c.OWNER = upper(#{schema})
+		where c.OWNER = #{schema}
 	</otherwise>
 </choose>
 		AND C.COMMENTS IS NOT NULL
@@ -710,7 +716,7 @@
 	<!-- 
 	 view script 생성  create 문	
 	 -->
-	<select id="viewScript" resultType="string" parameterType="databaseParamInfo">
+	<select id="viewHeaderScript" parameterType="databaseParamInfo" resultType="string" >
 		select COLUMN_NAME
 <choose>
 	<when test="baseSchemaFlag">
@@ -719,7 +725,7 @@
 	</when>
 	<otherwise>
 		FROM ALL_TAB_COLUMNS c
-		where OWNER = upper(#{schema})
+		where OWNER = #{schema}
 	</otherwise>
 </choose>
 		AND TABLE_NAME = #{objectName}
@@ -729,7 +735,7 @@
 	<!-- 
 		 view script source
 	 -->
-	<select id="viewScriptSource" resultType="string" parameterType="databaseParamInfo">
+	<select id="viewBodyScript"  parameterType="databaseParamInfo" resultType="string">
 		select TEXT as SOURCE_TEXT
 	<choose>
 		<when test="baseSchemaFlag">
@@ -738,12 +744,13 @@
 		</when>
 		<otherwise>
 		from ALL_VIEWS
-		where OWNER = upper(#{schema})
+		where OWNER = #{schema}
 		</otherwise>
 	</choose>
 		AND VIEW_NAME = #{objectName}
 		order by VIEW_NAME
 	</select>
+
 
 	<!-- 
 		object function  , procedure 소스 
@@ -794,17 +801,28 @@
 	<!-- 
 		create index  Script 
 	 -->
-	<select id="indexScriptSource" resultType="hashmap" parameterType="databaseParamInfo">
+	<select id="indexScriptSource" parameterType="databaseParamInfo" resultType="hashmap" >
 		SELECT 
-			  aic.COLUMN_POSITION
-			, ai.INDEX_NAME
-			, ai.TABLE_NAME
+			  aic.COLUMN_POSITION as ORDINAL
+			, ai.INDEX_NAME as "indexName"
+			, ai.TABLE_NAME as "tableName"
 			, ai.INDEX_TYPE
+			, case when UNIQUENESS ='UNIQUE' then 'UQ' else '' end as "type"
 			, ai.TABLE_OWNER
 			, ai.UNIQUENESS
+			, ai.COMPRESSION
+			, ai.TABLESPACE_NAME
+			, ai.LOGGING
+			, ai.PCT_FREE
+			, ai.INI_TRANS
+			, ai.MAX_TRANS
+			, ai.INITIAL_EXTENT
+			, ai.MIN_EXTENTS
+			, ai.MAX_EXTENTS
+			, NVL(ai.PCT_INCREASE,0) AS PCT_INCREASE
 			, ai.BUFFER_POOL
-			, aic.DESCEND
-			, aic.COLUMN_NAME
+			, aic.DESCEND as "ascOrDesc"
+			, aic.COLUMN_NAME as "columnName"
 			, aie.COLUMN_EXPRESSION
 	<choose>
 		<when test="baseSchemaFlag">
@@ -829,7 +847,7 @@
 		AND aie.INDEX_NAME      = aic.INDEX_NAME
 		AND aie.TABLE_NAME      = aic.TABLE_NAME
 		AND aie.COLUMN_POSITION = aic.COLUMN_POSITION
-		where ai.OWNER = upper(#{schema})
+		where ai.OWNER = #{schema}
 		</otherwise>
 	</choose>	  
 		AND aic.INDEX_NAME      = UPPER( #{objectName})

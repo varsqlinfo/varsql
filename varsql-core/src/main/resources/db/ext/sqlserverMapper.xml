@@ -8,7 +8,11 @@
 	<select id="dbSystemView" parameterType="databaseParamInfo" resultType="hashmap">
 		SELECT @@VERSION as INFO_VAL
 	</select>
-
+	<select id="schemaList" parameterType="databaseParamInfo" resultType="string">
+		select name from sys.schemas
+		where name not in ('guest','INFORMATION_SCHEMA','sys','db_owner','db_accessadmin','db_securityadmin','db_ddladmin','db_backupoperator','db_datareader','db_datawriter','db_denydatareader','db_denydatawriter')
+	</select>
+	
 	<!-- ================= table start ================= -->
 	<!--  tableList 목록 보기. -->
 	<select id="tableList" parameterType="databaseParamInfo" resultType="tableInfo">
@@ -19,6 +23,7 @@
 		LEFT JOIN   ${databaseName}.SYS.EXTENDED_PROPERTIES prop 
 		ON prop.MAJOR_ID = OBJECT_ID(tb.TABLE_CATALOG +'.'+tb.TABLE_SCHEMA +'.'+tb.TABLE_NAME ) AND prop.MINOR_ID= 0 AND prop.class = 1 AND prop.name = 'MS_Description'
 		where 1=1 
+		and tb.TABLE_SCHEMA = #{schema}
 		and tb.TABLE_TYPE = 'BASE TABLE'
 		<if test="custom != null and custom.objectNameList != null">
 			and
@@ -42,22 +47,15 @@
 			, (CASE WHEN col.IS_NULLABLE  = 'NO'  then 'N' ELSE 'Y' END) as "IS_NULLABLE" 
 			, col.COLUMN_DEFAULT AS "COLUMN_DEF"
 			, prop.value as "COMMENT"
-			, d.CONSTRAINTS as "CONSTRAINTS"
+			,(case when f.COLUMN_NAME is not null then 'PK' else '' end)as "CONSTRAINTS"
 		from ${databaseName}.INFORMATION_SCHEMA.tables tb inner join ${databaseName}.INFORMATION_SCHEMA.columns col on tb.TABLE_SCHEMA = col.TABLE_SCHEMA and  tb.TABLE_NAME = col.TABLE_NAME
-		LEFT JOIN ${databaseName}.SYS.EXTENDED_PROPERTIES prop ON prop.MAJOR_ID = OBJECT_ID(tb.TABLE_CATALOG +'.'+tb.TABLE_SCHEMA +'.'+tb.TABLE_NAME )	AND prop.MINOR_ID = COLUMNPROPERTY(prop.MAJOR_ID, col.COLUMN_NAME, 'COLUMNID') AND prop.class = 1 AND prop.name = 'MS_Description'
-		LEFT JOIN   (SELECT k2.TABLE_NAME, k2.COLUMN_NAME, 'PK' as "CONSTRAINTS"
-					 FROM ${databaseName}.sys.objects k1  LEFT JOIN ${databaseName}.INFORMATION_SCHEMA.KEY_COLUMN_USAGE k2
-		                ON k1.name = k2.CONSTRAINT_NAME
-		                WHERE k1.type = 'PK'
-		                <if test="custom != null and custom.objectNameList != null">
-						and
-						<foreach item="item" index="index" collection="custom.objectNameList" open="(" close=")" separator="or">
-							k2.TABLE_NAME in (${item})
-						</foreach>
-					</if>
-					group by k2.TABLE_NAME, k2.COLUMN_NAME
-		) D ON   col.TABLE_NAME = d.TABLE_NAME	AND  col.COLUMN_NAME = d.COLUMN_NAME
+		LEFT JOIN ${databaseName}.SYS.EXTENDED_PROPERTIES prop WITH(NOLOCK) ON prop.MAJOR_ID = OBJECT_ID(tb.TABLE_CATALOG +'.'+tb.TABLE_SCHEMA +'.'+tb.TABLE_NAME )	AND prop.MINOR_ID = COLUMNPROPERTY(prop.MAJOR_ID, col.COLUMN_NAME, 'COLUMNID') AND prop.class = 1 AND prop.name = 'MS_Description'
+		LEFT JOIN INFORMATION_SCHEMA.TABLE_CONSTRAINTS E WITH(NOLOCK) 
+		ON	tb.TABLE_SCHEMA = e.TABLE_SCHEMA and col.TABLE_NAME = E.TABLE_NAME AND	E.CONSTRAINT_TYPE = 'PRIMARY KEY'
+		LEFT JOIN INFORMATION_SCHEMA.CONSTRAINT_COLUMN_USAGE F WITH(NOLOCK)
+		ON	tb.TABLE_SCHEMA = e.TABLE_SCHEMA and F.TABLE_NAME = E.TABLE_NAME AND F.CONSTRAINT_NAME = E.CONSTRAINT_NAME	AND	F.COLUMN_NAME = Col.COLUMN_NAME
 		where 1=1 
+		and tb.TABLE_SCHEMA = #{schema}
 		and tb.TABLE_TYPE = 'BASE TABLE'
 		<if test="custom != null and custom.objectNameList != null">
 			and
@@ -66,6 +64,7 @@
 			</foreach>
 		</if>
 		ORDER BY tb.TABLE_NAME, col.ORDINAL_POSITION 
+		OPTION (MERGE JOIN)
 	</select>
 
 	<!-- ================= table end ================= -->
@@ -81,6 +80,7 @@
 		LEFT JOIN   ${databaseName}.SYS.EXTENDED_PROPERTIES prop 
 		ON prop.MAJOR_ID = OBJECT_ID(tb.TABLE_CATALOG +'.'+tb.TABLE_SCHEMA +'.'+tb.TABLE_NAME ) AND prop.MINOR_ID= 0 AND prop.class = 1 AND prop.name = 'MS_Description'
 		where 1=1 
+		and tb.TABLE_SCHEMA = #{schema}
 		and tb.TABLE_TYPE = 'VIEW'
 		<if test="custom != null and custom.objectNameList != null">
 			and
@@ -110,6 +110,7 @@
 		AND prop.MINOR_ID= COLUMNPROPERTY(prop.MAJOR_ID, col.COLUMN_NAME, 'COLUMNID') 
 		AND prop.class = 1 AND prop.name = 'MS_Description'
 		where 1=1 
+		and tb.TABLE_SCHEMA = #{schema}
 		and tb.TABLE_TYPE = 'VIEW'
 		<if test="custom != null and custom.objectNameList != null">
 			and
@@ -118,6 +119,7 @@
 			</foreach>
 		</if>
 		ORDER BY tb.TABLE_NAME, col.ORDINAL_POSITION 
+		OPTION (MERGE JOIN)
 	</select>
 
 	<!-- ================= view end ================= -->
@@ -158,69 +160,67 @@
 
 	<!-- procedure arguments list -->
 	<select id="objectMetadataList" parameterType="databaseParamInfo" resultMap="objectInfoMap">
-		SELECT
-			so.NAME as "OBJECT_NAME",
-			so.STATUS as "STATUS",
-			so.type as "OBJECT_TYPE",
-			sc.name as "ARGUMENT_NAME",
-			st.name as "TYPE_NAME" ,
-			sc.length as "COLUMN_SIZE" ,
-			sc.length as "DATA_PRECISION" ,
-			sc.xscale as "DECIMAL_DIGITS" ,
-			prop.value as "COMMENT",
-			isoutparam as "IN_OUT"
-		FROM ${databaseName}.sys.sysobjects so INNER JOIN ${databaseName}.sys.syscolumns sc ON (
-			so.id = sc.id and
-			<choose>
-				<when test='"procedure".equalsIgnoreCase(objectType)'>
-					so.type='P'
-				</when>
-				<when test='"function".equalsIgnoreCase(objectType)'>
-					so.type in ('FN','TF')
-				</when>
-				<otherwise>
-					so.type=#{objectType}
-				</otherwise>
-			</choose>
-		)
-			INNER JOIN ${databaseName}.sys.systypes st ON (sc.xusertype = st.xusertype)
-			LEFT JOIN ${databaseName}.sys.extended_properties AS prop ON prop.major_id = so.id
-			AND prop.minor_id = sc.colid
-			AND prop.class = 1
-			AND prop.name = 'MS_Description'
-		WHERE 1 = 1
-			<if test="custom != null and custom.objectNameList != null">
-				and
-				<foreach item="item" index="index" collection="custom.objectNameList" open="(" close=")" separator="or">
-					so.name in (${item})
-				</foreach>
-			</if>
-		ORDER BY so.name, isoutparam, sc.colid
+		select
+			a.routine_name as "OBJECT_NAME"
+			, prop.value AS  "COMMENT"
+			,CREATED
+			,'' as "STATUS"
+			,p.PARAMETER_NAME  as "ARGUMENT_NAME"
+			,p.DATA_TYPE as "DATA_TYPE"
+			,p.parameter_mode as "IN_OUT"
+			,p.ORDINAL_POSITION as "SEQUENCE"
+			,p.CHARACTER_MAXIMUM_LENGTH as "COLUMN_SIZE"
+			,p.NUMERIC_PRECISION as "DATA_PRECISION"
+			,p.NUMERIC_SCALE as "DECIMAL_DIGITS"
+		from
+			${databaseName}.information_schema.ROUTINES a left outer join ${databaseName}.information_schema.parameters p
+		on a.ROUTINE_SCHEMA =p.SPECIFIC_SCHEMA
+		and a.specific_name = p.specific_name
+		left join   ${databaseName}.SYS.EXTENDED_PROPERTIES prop 
+		ON prop.MAJOR_ID = OBJECT_ID(a.ROUTINE_CATALOG +'.'+ a.ROUTINE_SCHEMA +'.'+a.routine_name ) AND prop.MINOR_ID= 0 AND prop.class = 1 AND prop.name = 'MS_Description'
+		where 1=1
+		and upper(a.ROUTINE_SCHEMA) =#{schema}
+		<choose>
+			<when test='"procedure".equalsIgnoreCase(objectType)'>
+				and a.ROUTINE_TYPE = 'PROCEDURE'
+			</when>
+			<when test='"function".equalsIgnoreCase(objectType)'>
+				and a.ROUTINE_TYPE = 'FUNCTION'
+			</when>
+			<otherwise>
+				and a.ROUTINE_TYPE = #{objectType}
+			</otherwise>
+		</choose>
+		
+		<if test="custom != null and custom.objectNameList != null">
+			and
+			<foreach item="item" index="index" collection="custom.objectNameList" open="(" close=")" separator="or">
+				 a.routine_name in (${item})
+			</foreach>
+		</if>
+		ORDER BY a.routine_name, p.parameter_mode, p.ORDINAL_POSITION
 	</select>
 
 	<!-- function list -->
 	<select id="functionList" parameterType="databaseParamInfo" resultType="objectInfo">
-		select so.name  AS "NAME"
+		select
+			a.routine_name as "NAME"
 			,'FUNCTION' as "TYPE"
-			, ISNULL(prop.value,'')  AS "REMARKS"
-			, so.crdate as "CREATED"
-			, so.status as "STATUS"
-		FROM        ${databaseName}.sys.sysobjects as so
-		INNER JOIN  ${databaseName}.sys.sysusers as u
-			ON      u.uid = so.uid
-		LEFT OUTER JOIN ${databaseName}.sys.extended_properties AS prop
-			ON      prop.major_id = so.id
-			AND     prop.minor_id = 0
-			AND     prop.name = 'MS_Description'
-			where  1=1
-			and so.type in ('FN','TF')
+			, prop.value AS  "REMARKS"
+			,CREATED
+			,'' as "STATUS"
+		from
+			information_schema.ROUTINES a left join   ${databaseName}.SYS.EXTENDED_PROPERTIES prop 
+		ON prop.MAJOR_ID = OBJECT_ID(a.ROUTINE_CATALOG +'.'+ a.ROUTINE_SCHEMA +'.'+a.routine_name ) AND prop.MINOR_ID= 0 AND prop.class = 1 AND prop.name = 'MS_Description'
+		where 1=1
+		and ROUTINE_TYPE = 'FUNCTION'
 		<if test="custom != null and custom.objectNameList != null">
 			and
 			<foreach item="item" index="index" collection="custom.objectNameList" open="(" close=")" separator="or">
-				so.name in (${item})
+				a.routine_name in (${item})
 			</foreach>
 		</if>
-		ORDER  BY so.name
+		ORDER  BY a.routine_name
 	</select>
 
 	<!-- index list -->
@@ -492,7 +492,7 @@
 			WHERE 1=1
 				AND a.id = object_id(#{databaseName}+'.'+schema_name(a.uid)+'.'+#{objectName})
 				AND p.value > ''
-		) a order by sort_order
+		  ) a order by sort_order
 	</select>
 
 	<!--
@@ -500,7 +500,7 @@
 	 -->
 	<select id="viewScript" resultType="string" parameterType="databaseParamInfo">
 		select definition from ${databaseName}.sys.sql_modules 
-		where object_id = object_id(#{databaseName}+'.dbo.'+#{objectName})
+		where object_id = object_id(#{databaseName}+'.'+#{schema}+'.'+#{objectName})
 	</select>
 
 	<!--
@@ -508,142 +508,32 @@
 	 -->
 	<select id="objectScriptSource" resultType="string" parameterType="databaseParamInfo">
 		select definition from ${databaseName}.sys.sql_modules 
-		where object_id = object_id(#{databaseName}+'.dbo.'+#{objectName})
+		where object_id = object_id(#{databaseName}+'.'+#{schema}+'.'+#{objectName})
 	</select>
 
 	<!--
 		create index  Script
 	 -->
-	<select id="indexScriptSource" resultType="hashmap" parameterType="databaseParamInfo">
-		SELECT ' CREATE ' +
-		       CASE
-		            WHEN I.is_unique = 1 THEN ' UNIQUE '
-		            ELSE ''
-		       END +
-		       I.type_desc COLLATE DATABASE_DEFAULT + ' INDEX ' +
-		       I.name + ' ON ' +
-		       SCHEMA_NAME(T.schema_id) + '.' + T.name + ' ( ' +
-		       KeyColumns + ' )  ' +
-		       ISNULL(' INCLUDE (' + IncludedColumns + ' ) ', '') +
-		       ISNULL(' WHERE  ' + I.filter_definition, '') + ' WITH ( ' +
-		       CASE
-		            WHEN I.is_padded = 1 THEN ' PAD_INDEX = ON '
-		            ELSE ' PAD_INDEX = OFF '
-		       END + ',' +
-		       'FILLFACTOR = ' + CONVERT(
-		           CHAR(5),
-		           CASE
-		                WHEN I.fill_factor = 0 THEN 100
-		                ELSE I.fill_factor
-		           END
-		       ) + ',' +
-		       'SORT_IN_TEMPDB = OFF ' + ',' +
-		       CASE
-		            WHEN I.ignore_dup_key = 1 THEN ' IGNORE_DUP_KEY = ON '
-		            ELSE ' IGNORE_DUP_KEY = OFF '
-		       END + ',' +
-		       CASE
-		            WHEN ST.no_recompute = 0 THEN ' STATISTICS_NORECOMPUTE = OFF '
-		            ELSE ' STATISTICS_NORECOMPUTE = ON '
-		       END + ',' +
-		       ' ONLINE = OFF ' + ',' +
-		       CASE
-		            WHEN I.allow_row_locks = 1 THEN ' ALLOW_ROW_LOCKS = ON '
-		            ELSE ' ALLOW_ROW_LOCKS = OFF '
-		       END + ',' +
-		       CASE
-		            WHEN I.allow_page_locks = 1 THEN ' ALLOW_PAGE_LOCKS = ON '
-		            ELSE ' ALLOW_PAGE_LOCKS = OFF '
-		       END + ' ) ON [' +
-		       DS.name + ' ] ' +  CHAR(13) + CHAR(10) + ' GO' as SOURCES
-		FROM   ${databaseName}.sys.indexes I
-		       JOIN ${databaseName}.sys.tables T
-		            ON  T.object_id = I.object_id
-		       JOIN ${databaseName}.sys.sysindexes SI
-		            ON  I.object_id = SI.id
-		            AND I.index_id = SI.indid
-		       JOIN (
-		                SELECT *
-		                FROM   (
-		                           SELECT IC2.object_id,
-		                                  IC2.index_id,
-		                                  STUFF(
-		                                      (
-		                                          SELECT ' , ' + C.name + CASE
-		                                                                       WHEN MAX(CONVERT(INT, IC1.is_descending_key))
-		                                                                            = 1 THEN
-		                                                                            ' DESC '
-		                                                                       ELSE
-		                                                                            ' ASC '
-		                                                                  END
-		                                          FROM   ${databaseName}.sys.index_columns IC1
-		                                                 JOIN ${databaseName}.sys.columns C
-		                                                      ON  C.object_id = IC1.object_id
-		                                                      AND C.column_id = IC1.column_id
-		                                                      AND IC1.is_included_column =
-		                                                          0
-		                                          WHERE  IC1.object_id = IC2.object_id
-		                                                 AND IC1.index_id = IC2.index_id
-		                                          GROUP BY
-		                                                 IC1.object_id,
-		                                                 C.name,
-		                                                 index_id
-		                                          ORDER BY
-		                                                 MAX(IC1.key_ordinal)
-		                                                 FOR XML PATH('')
-		                                      ),
-		                                      1,
-		                                      2,
-		                                      ''
-		                                  ) KeyColumns
-		                           FROM   ${databaseName}.sys.index_columns IC2
-		                           GROUP BY
-		                                  IC2.object_id,
-		                                  IC2.index_id
-		                       ) tmp3
-		            )tmp4
-		            ON  I.object_id = tmp4.object_id
-		            AND I.Index_id = tmp4.index_id
-		       JOIN ${databaseName}.sys.stats ST ON  ST.object_id = I.object_id AND ST.stats_id = I.index_id
-		       JOIN ${databaseName}.sys.data_spaces DS ON  I.data_space_id = DS.data_space_id
-		       JOIN ${databaseName}.sys.filegroups FG ON  I.data_space_id = FG.data_space_id
-		       LEFT JOIN (
-		                SELECT *
-		                FROM   (
-		                           SELECT IC2.object_id,
-		                                  IC2.index_id,
-		                                  STUFF(
-		                                      (
-		                                          SELECT ' , ' + C.name
-		                                          FROM   ${databaseName}.sys.index_columns IC1
-		                                                 JOIN ${databaseName}.sys.columns C
-		                                                      ON  C.object_id = IC1.object_id
-		                                                      AND C.column_id = IC1.column_id
-		                                                      AND IC1.is_included_column =
-		                                                          1
-		                                          WHERE  IC1.object_id = IC2.object_id
-		                                                 AND IC1.index_id = IC2.index_id
-		                                          GROUP BY
-		                                                 IC1.object_id,
-		                                                 C.name,
-		                                                 index_id
-		                                                 FOR XML PATH('')
-		                                      ),
-		                                      1,
-		                                      2,
-		                                      ''
-		                                  ) IncludedColumns
-		                           FROM   ${databaseName}.sys.index_columns IC2
-		                           GROUP BY
-		                                  IC2.object_id,
-		                                  IC2.index_id
-		                       ) tmp1
-		                WHERE  IncludedColumns IS NOT NULL
-		            ) tmp2
-		            ON  tmp2.object_id = I.object_id
-		            AND tmp2.index_id = I.index_id
-		WHERE  I.is_primary_key = 0
-	       AND I.name =#{objectName}
+	<select id="indexScriptSource" parameterType="databaseParamInfo" resultType="hashmap">
+		SELECT
+			 ind.name as "indexName"
+			,OBJECT_NAME(ic.object_id, db_id(#{databaseName})) as "tableName"
+			, col.name as "columnName"
+			, (case when ind.is_primary_key=1 then 'PK'
+				WHEN ind.is_unique=1 then 'UQ'
+				else '' end
+			) "type"
+			, (case when ic.is_descending_key = 0 then 'ASC' else 'DESC' end) ascOrDesc
+			,ic.key_ordinal as ORDINAL
+			,'' as "referencedTableName"
+			,'' as "referencedColumnName"
+		FROM ${databaseName}.sys.indexes ind
+		INNER JOIN ${databaseName}.sys.index_columns ic ON  ind.object_id = ic.object_id and ind.index_id = ic.index_id
+		INNER JOIN ${databaseName}.sys.columns col ON ic.object_id = col.object_id and ic.column_id = col.column_id
+		INNER JOIN ${databaseName}.sys.tables t ON ind.object_id = t.object_id
+		where 1=1
+		and ind.is_primary_key = 0
+		and ind.name = #{objectName}
 	</select>
 
 </mapper>

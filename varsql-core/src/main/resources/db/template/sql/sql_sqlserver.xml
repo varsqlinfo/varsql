@@ -87,32 +87,43 @@ CREATE UNIQUE INDEX {{@key}} ON {{../objectName}} ({{~#this}}{{addChar @index ""
 		
 	</table>
 
-	<!-- function 생성-->
-	<function>
-		<create>
-CREATE FUNCTION {{OBJECT_NAME}} ({{ARGUMENTS}}) RETURN {{RETURN_TYPE}}
-AS LANGUAGE {{LANG}}
-NAME {{SOURCE}};
-		</create>
-	</function>
-
-	<!-- procedure 생성-->
-	<procedure>
-		<create>
-CREATE FUNCTION {{OBJECT_NAME}} ({{ARGUMENTS}}) RETURN {{RETURN_TYPE}}
-AS LANGUAGE {{LANG}}
-NAME {{SOURCE}};
-		</create>
-	</procedure>
-
-	<!-- trigger 생성-->
-	<trigger>
-		<create>
-/* DROP TRIGGER ; */
-CREATE OR REPLACE
-		</create>
-	</trigger>
 	
+	<!-- view 생성-->
+    <view>
+        <create>
+{{~#if ddlOpt.addDropClause}}/*DROP VIEW {{objectName}}; */{{/if}}
+
+{{{sourceText}}}
+        </create>
+    </view>
+
+    <!-- function 생성-->
+    <function>
+        <create>
+{{#if ddlOpt.addDropClause}}/*DROP FUNCTION {{objectName}}; */{{/if}}
+
+{{{sourceText}}}
+        </create>
+    </function>
+
+    <!-- procedure 생성-->
+    <procedure>
+        <create>
+{{#if ddlOpt.addDropClause}}/*DROP PROCEDURE {{objectName}}; */{{/if}}
+
+{{{sourceText}}}
+        </create>
+    </procedure>
+
+    <!-- trigger 생성-->
+    <trigger>
+        <create>
+{{#if ddlOpt.addDropClause}}/*DROP TRIGGER {{objectName}}; */{{/if}}
+
+{{{sourceText}}}
+        </create>
+    </trigger>
+    
 
 	<!-- index 생성-->
 	<index>

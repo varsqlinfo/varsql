@@ -771,11 +771,11 @@ _ui.headerMenu ={
 		var _self = this;
 
 		if(type=='spec'){
-			_self.openPreferences('명세서 내보내기',VARSQL.getContextPathUrl('/database/tools/export/specMain?conuid='+_g_options.param.conuid));
+			_self.openPreferences('Table Spec Export',VARSQL.getContextPathUrl('/database/tools/export/specMain?conuid='+_g_options.param.conuid));
 		}else if(type=='ddl'){
-			_self.openPreferences('DDL 내보내기',VARSQL.getContextPathUrl('/database/tools/export/ddlMain?conuid='+_g_options.param.conuid));
+			_self.openPreferences('DDL Export',VARSQL.getContextPathUrl('/database/tools/export/ddlMain?conuid='+_g_options.param.conuid));
 		}else if(type=='tableData'){
-			_self.openPreferences('DDL 내보내기',VARSQL.getContextPathUrl('/database/tools/export/tableDataExport?conuid='+_g_options.param.conuid));
+			_self.openPreferences('Table Data Export',VARSQL.getContextPathUrl('/database/tools/export/tableDataExport?conuid='+_g_options.param.conuid));
 		}
 	}
 	//header 메뉴 환경설정처리.
@@ -1216,7 +1216,6 @@ _ui.dbSchemaObject ={
 			varsqlLayerClear();
 			var objNm =sEle.attr('obj_nm'); 
 			_g_options.param.schema = objNm;
-			_g_options.param.databaseName = objNm;
 
 			$('#varsqlSschemaName').val(_g_options.param.schema);
 
@@ -2074,6 +2073,7 @@ _ui.dbObjectMetadata= {
 				,click : function (item){
 
 					var objectName = _self.selectMetadata[objType].name;
+					var selectSchema = _self.selectMetadata[objType].schema;
 
 					var metaTabKey = item.tabid;
 
@@ -2182,7 +2182,7 @@ _ui.dbObjectMetadata= {
 	,_createDDL :function (sObj, callbackFn){
 		var _self = this;
 
-		var param =_getParam({'objectType':sObj.objectType ,objectName:sObj.objectName});
+		var param =_getParam({'objectType':sObj.objectType, objectName:sObj.objectName});
 
 		VARSQL.req.ajax({
 			url:{type:VARSQL.uri.database, url:'/createDDL'}
