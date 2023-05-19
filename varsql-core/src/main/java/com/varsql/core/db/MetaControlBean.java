@@ -9,6 +9,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.varsql.core.common.code.VarsqlAppCode;
+import com.varsql.core.db.datatype.DataType;
 import com.varsql.core.db.datatype.DataTypeFactory;
 import com.varsql.core.db.datatype.DataTypeFactoryOTHER;
 import com.varsql.core.db.ddl.script.DDLScript;
@@ -285,6 +286,10 @@ public class MetaControlBean {
 			logger.error("msg : {}, objArr : {}", e.getMessage(), StringUtils.join(objNm), e);
 		}
 		return Collections.EMPTY_LIST;
+	}
+	
+	public String getDefaultValueToVenderValue(String val, DataType dataType){
+		return this.ddlScript.getDefaultValueToVenderValue(val, dataType);
 	}
 
 	public DataTypeFactory getDataTypeImpl(){

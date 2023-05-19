@@ -67,11 +67,10 @@ public class DatabaseSourceGenerateController extends AbstractController  {
 	@RequestMapping(value="/convertTableDDL", method = RequestMethod.POST)
 	public @ResponseBody ResponseResult convertTableDDL(PreferencesRequestDTO preferencesInfo, 
 			@RequestParam(value = "schema", required = true) String schema,
-			@RequestParam(value = "databaseName", required = true) String databaseName,
 			@RequestParam(value = "convertDb", required = true) String convertDb,
 			HttpServletRequest req,  HttpServletResponse res) throws Exception {
 		
-		return VarsqlUtils.getResponseResultItemList(databaseSourceGenImpl.convertTableDDL(preferencesInfo, schema, databaseName, convertDb));
+		return VarsqlUtils.getResponseResultItemList(databaseSourceGenImpl.convertTableDDL(preferencesInfo, schema, convertDb));
 	}
 	
 	/**

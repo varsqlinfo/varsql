@@ -11,9 +11,9 @@ CREATE TABLE {{objectName}}(
 {{#columnList}}
     {{addChar @index "" ","}} {{name}} {{ddlTableValue 'typeAndLength' this dbType}} {{{ddlTableValue 'default' this dbType}}} {{{ddlTableValue 'nullable' this dbType}}}
 {{/columnList}}
-);
+)
 
-{{{sourceText}}}
+{{#xif sourceText '!=' ''}}{{{sourceText}}}{{/xif}}
 
 {{#commentsList}}
 {{#xif type '==' 'TBL'}}COMMENT ON TABLE {{../objectName}} IS '{{{comment}}}';{{/xif}}
@@ -79,14 +79,30 @@ CREATE OR REPLACE {{{sourceText}}}
         </create>
     </function>
     
-     <!-- procedure 생성-->
+    <!-- procedure 생성-->
     <procedure>
         <create>
 {{#if ddlOpt.addDropClause}}/* DROP PROCEDURE {{objectName}}; */{{/if}}
 
-CREATE OR REPLACE PROCEDURE {{{sourceText}}}
+CREATE OR REPLACE {{{sourceText}}}
         </create>
     </procedure>
+    
+     <!-- package 생성-->
+    <package>
+        <create>
+{{#if ddlOpt.addDropClause}}
+/* 
+DROP PACKAGE BODY {{objectName}}; 
+DROP PACKAGE {{objectName}};
+*/
+{{/if}}
+
+CREATE OR REPLACE {{{item.package}}}
+
+CREATE OR REPLACE {{{item.packageBody}}}
+        </create>
+    </package>
     
     <!-- trigger 생성-->
     <trigger>

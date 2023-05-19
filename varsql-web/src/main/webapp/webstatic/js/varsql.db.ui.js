@@ -5676,7 +5676,11 @@ _ui.text={
 function getTableName(tblName){
 
 	if(typeof tblName ==='object'){
-		tblName = !VARSQL.isBlank(tblName.schema) ? tblName.schema+'.'+tblName.name : tblName.name;
+		if(!VARSQL.isBlank(tblName.schema)){
+			return tblName.schema+'.'+tblName.name; 
+		}
+		
+		tblName = tblName.name;
 	}
 	
 	if(_g_options.schema != _g_options.param.schema){

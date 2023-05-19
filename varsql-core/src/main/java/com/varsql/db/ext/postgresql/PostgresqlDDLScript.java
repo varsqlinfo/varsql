@@ -248,7 +248,10 @@ public class PostgresqlDDLScript extends AbstractDDLScript {
 	@Override
 	public String getStandardDefaultValue(String val, DataType type) {
 		int lastIdx = val.lastIndexOf("::");
-		return lastIdx > -1 ? val.substring(0,lastIdx): val;
+		
+		if(lastIdx > -1) {
+			return super.getStandardDefaultValue(val.substring(0,lastIdx), type);
+		}
+		return super.getStandardDefaultValue(val, type);
 	}
-
 }

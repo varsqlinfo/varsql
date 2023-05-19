@@ -1,6 +1,8 @@
 package com.varsql.core.db.ddl.script;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
@@ -10,6 +12,7 @@ import org.apache.ibatis.session.SqlSession;
 import com.varsql.core.common.constants.BlankConstants;
 import com.varsql.core.db.DBVenderType;
 import com.varsql.core.db.MetaControlBean;
+import com.varsql.core.db.MetaControlFactory;
 import com.varsql.core.db.datatype.DataType;
 import com.varsql.core.db.datatype.DataTypeFactory;
 import com.varsql.core.db.datatype.DefaultDataType;
@@ -41,12 +44,31 @@ public abstract class AbstractDDLScript implements DDLScript{
 	protected MetaControlBean dbInstanceFactory;
 
 	protected DBVenderType dbType;
+	
+	// db 별 기본값을 표준 값으로 지정
+	protected Map<String,String> STANDARD_DEFAULT_VALUE = new HashMap<String,String>(){
+		private static final long serialVersionUID = 1L;
+	{
+		put("sysdate", "CURRENT_TIMESTAMP");
+		put("getdate()", "CURRENT_TIMESTAMP");
+		put("now()", "CURRENT_TIMESTAMP");
+	}};
+	
+	// 기본 값을 db vender 값으로 지정
+	protected Map<String,String> DEFAULT_VALUE_TO_VENDER_VALUE = new HashMap<String,String>();
 
 	protected AbstractDDLScript(MetaControlBean dbInstanceFactory, DBVenderType dbType){
 		this.dbInstanceFactory =  dbInstanceFactory;
 		this.dbType =  dbType;
 	}
 	
+	protected void addStandardDefaultValue(String key, String value) {
+		STANDARD_DEFAULT_VALUE.put(key, value);
+	}
+	
+	protected void addDefaultValueToVenderValue(String key, String value) {
+		DEFAULT_VALUE_TO_VENDER_VALUE.put(key, value);
+	}
 	
 	/**
 	 *
@@ -458,6 +480,8 @@ public abstract class AbstractDDLScript implements DDLScript{
 		
 		DataTypeFactory dataTypeFactory = dbInstanceFactory.getDataTypeImpl();
 		
+		MetaControlBean convertDbDataTypeFactory = MetaControlFactory.getDbInstanceFactory(convertDb);
+		
 		for(TableInfo tableInfo: tableInfoList){
 
 			String name = tableInfo.getName();
@@ -476,8 +500,13 @@ public abstract class AbstractDDLScript implements DDLScript{
 			
 			List<ColumnInfo> columnList =tableInfo.getColList();
 			
+			
+			
 			columnList.forEach(item->{
-				DataType dataType = dataTypeFactory.getDataType(item.getTypeName());
+				
+				String typeName = DbMetaUtils.getTypeName(item.getTypeName()); 
+				
+				DataType dataType = dataTypeFactory.getDataType(typeName);
 				dataType = (dataType== DefaultDataType.OTHER ? dataTypeFactory.getDataType(item.getTypeCode()) : dataType);
 				
 				item.setTypeName(null);
@@ -485,9 +514,14 @@ public abstract class AbstractDDLScript implements DDLScript{
 				
 				item.setTypeCode(dataType.getTypeCode());
 				
+				// Postgresql의 varchar 같은경우 사이즈 가 없을 경우 default size로 셋팅
+				if(dataType.getJDBCDataTypeMetaInfo().isSize() && dataType.getDefaultSize() > -1 && ( item.getLength()== null || item.getLength().compareTo(BigDecimal.ZERO) < 0)) {
+					item.setLength(dataType.getDefaultSize());
+				}
+				
 				String defaultVal = item.getDefaultVal(); 
 				if(!StringUtils.isBlank(defaultVal)) {
-					item.setDefaultVal(getStandardDefaultValue(defaultVal, dataType));
+					item.setDefaultVal(convertDbDataTypeFactory.getDefaultValueToVenderValue(getStandardDefaultValue(defaultVal, dataType), dataType));
 				}
 				
 				String comment = item.getComment(); 
@@ -518,7 +552,21 @@ public abstract class AbstractDDLScript implements DDLScript{
 	}
 
 	@Override
-	public String getStandardDefaultValue(String comment, DataType type) {
-		return comment;
+	public String getStandardDefaultValue(String val, DataType type) {
+		if(com.vartech.common.utils.StringUtils.isBlank(val)) {
+			return val ;
+		}
+		String lowerVal = val.toLowerCase().trim();
+		
+		if(STANDARD_DEFAULT_VALUE.containsKey(lowerVal)) {
+			return STANDARD_DEFAULT_VALUE.get(lowerVal); 
+		}
+		
+		return val;
+	}
+	
+	@Override
+	public String getDefaultValueToVenderValue(String val, DataType type) {
+		return DEFAULT_VALUE_TO_VENDER_VALUE.containsKey(val) ? DEFAULT_VALUE_TO_VENDER_VALUE.get(val) : val; 
 	}
 }

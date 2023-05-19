@@ -10,6 +10,7 @@ import org.slf4j.LoggerFactory;
 
 import com.varsql.core.db.DBVenderType;
 import com.varsql.core.db.MetaControlBean;
+import com.varsql.core.db.datatype.DataType;
 import com.varsql.core.db.ddl.script.AbstractDDLScript;
 import com.varsql.core.db.mybatis.SQLManager;
 import com.varsql.core.db.valueobject.DatabaseParamInfo;
@@ -33,6 +34,8 @@ public class SqlserverDDLScript extends AbstractDDLScript {
 
 	public SqlserverDDLScript(MetaControlBean dbInstanceFactory){
 		super(dbInstanceFactory, DBVenderType.SQLSERVER);
+		
+		addDefaultValueToVenderValue("CURRENT_TIMESTAMP", "getdate()");
 	}
 
 	@Override
@@ -252,5 +255,29 @@ public class SqlserverDDLScript extends AbstractDDLScript {
 		}
 
 		return reval;
+	}
+	
+	@Override
+	public String getStandardDefaultValue(String val, DataType type) {
+		if(val.startsWith("((")) {
+			val = val.replaceFirst("\\(\\(", "");
+			val = val.substring(0,val.length()-2);
+		}else if(val.startsWith("(")) {
+			
+			val = val.replaceFirst("\\(", "");
+			val = val.substring(0,val.length()-1);
+			
+			String strLower = val.toLowerCase();
+			if(strLower.startsWith("convert")) {
+				int firstCommaIdx = val.indexOf(",");
+				val = val.substring(firstCommaIdx+1, val.length()-1);
+				int secondCommaIdx = val.indexOf(",");
+				if(secondCommaIdx > -1) {
+					val = val.substring(0, secondCommaIdx);
+				}
+			}
+		}
+		
+		return super.getStandardDefaultValue(val, type);
 	}
 }

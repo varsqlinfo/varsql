@@ -48,11 +48,9 @@ public class DatabaseSourceGenImpl{
 	 * @param convertDb	변경 DB Type
 	 * @return 변경 DDL 정보.
 	 */
-	public List<DDLInfo> convertTableDDL(PreferencesRequestDTO preferencesInfo, String schema, String databaseName,
-			String convertDb) {
+	public List<DDLInfo> convertTableDDL(PreferencesRequestDTO preferencesInfo, String schema, String convertDb) {
 		DatabaseParamInfo dpi = new DatabaseParamInfo(SecurityUtil.userDBInfo(preferencesInfo.getConuid()));
 		dpi.setSchema(schema);
-		dpi.setDatabaseName(databaseName);
 		
 		String jsonString = preferencesInfo.getPrefVal();
 		DataMap settingInfo = VartechUtils.jsonStringToObject(jsonString, DataMap.class, true);

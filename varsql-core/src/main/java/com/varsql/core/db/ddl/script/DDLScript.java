@@ -123,4 +123,12 @@ public interface DDLScript{
 	 * @return
 	 */
 	public String getStandardDefaultValue(String val, DataType type);
+	
+	/**
+	 * 표준 기본값 -> db 별 값 얻기
+	 * @param val
+	 * @param type
+	 * @return
+	 */
+	public String getDefaultValueToVenderValue(String val, DataType type);
 }

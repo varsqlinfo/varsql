@@ -72,20 +72,21 @@ public enum TemplateHelpers implements Helper<Object> {
 			
 			DataType dataTypeInfo = null;
 			
-			if(!StringUtils.isBlank(typeName)) {
-				dataTypeInfo = MetaControlFactory.getDbInstanceFactory(dbType).getDataTypeImpl().getDataType(typeName);
-			}
-			
-			if((dataTypeInfo == null || DefaultDataType.OTHER.equals(dataTypeInfo)) && !StringUtils.isBlank(item.getTypeAndLength())) {
-				typeName = typeName.replaceAll("\\((.*?)\\)", "");
-				dataTypeInfo = MetaControlFactory.getDbInstanceFactory(dbType).getDataTypeImpl().getDataType(typeName);
-			}
-			
-			if((dataTypeInfo == null || DefaultDataType.OTHER.equals(dataTypeInfo))){
+			if(StringUtils.isBlank(typeName)) {
 				dataTypeInfo = MetaControlFactory.getDbInstanceFactory(dbType).getDataTypeImpl().getDataType(item.getTypeCode());
 				typeName = dataTypeInfo.getTypeName();
+			}else {
+				String standardTypeName = DbMetaUtils.getTypeName(item.getTypeName());
+				
+				if(!StringUtils.isBlank(standardTypeName)) {
+					dataTypeInfo = MetaControlFactory.getDbInstanceFactory(dbType).getDataTypeImpl().getDataType(standardTypeName);
+				}
+				
+				if((dataTypeInfo == null || DefaultDataType.OTHER.equals(dataTypeInfo)) && !StringUtils.isBlank(item.getTypeAndLength())) {
+					dataTypeInfo = MetaControlFactory.getDbInstanceFactory(dbType).getDataTypeImpl().getDataType(DbMetaUtils.getTypeName(item.getTypeAndLength()));
+				}
 			}
-
+				
 			if("typeAndLength".equals(mode)){
 
 				if(!StringUtils.isBlank(item.getTypeAndLength())){
