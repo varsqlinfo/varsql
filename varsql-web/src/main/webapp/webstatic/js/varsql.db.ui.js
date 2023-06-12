@@ -4156,7 +4156,7 @@ _ui.SQL = {
 				}
 				,source : {
 					items : []
-					,emptyMessage : VARSQL.message('search.message',{searchType : VARSQL.messageFormat('user')})
+					,emptyMessage : VARSQL.message('search.message',{searchType : VARSQL.message('user')})
 				}
 				,target : {
 					label : VARSQL.message('recipient')
@@ -6228,7 +6228,7 @@ function addTextChangeFormat(queryInfo, colInfo){
 			 }
 		}
 
-		revalStr.push(VARSQL.messageFormat(formatStr,{
+		revalStr.push(VARSQL.message(formatStr,{
 			col : (headerItem.column||headerItem.label)
 			,val : addVal
 		})+' ');
