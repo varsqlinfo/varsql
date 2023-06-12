@@ -52,7 +52,7 @@ var _g_cache = {
 		tabKey =tabKey||'column';
 
 		var objectCacheKey = this.getObjectTypeKey(objectType);
-
+		
 		var cacheObj = _g_cache_obj_meta_store[objectCacheKey][objecName];
 
 		if(VARSQL.isUndefined(cacheObj)){
@@ -1541,7 +1541,7 @@ _ui.addDbServiceObject({
 								return ;
 							}
 
-							var cacheData = _g_cache.getSOMetaCache($$objectType,tmpName, 'column');
+							var cacheData = _g_cache.getSOMetaCache($$objectType,tmpName, 'column') || {items:sItem.colList};
 
 							var params ={
 								objectType : $$objectType
