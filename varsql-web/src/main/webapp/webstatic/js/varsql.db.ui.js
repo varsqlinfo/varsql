@@ -1517,7 +1517,7 @@ _ui.addDbServiceObject({
 						,callback: function(key,sObj) {
 							var sItem = this.gridItem;
 							var tmpName = sItem.name;
-
+							
 							if(key=='dataview_all'){
 								_ui.SQL._sqlData('select * from '+getTableName(sItem),false);
 								return ;
@@ -1541,7 +1541,12 @@ _ui.addDbServiceObject({
 								return ;
 							}
 
-							var cacheData = _g_cache.getSOMetaCache($$objectType,tmpName, 'column') || {items:sItem.colList};
+							var cacheData = _g_cache.getSOMetaCache($$objectType,tmpName, 'column');
+							
+							if(sItem.colList){
+								_g_cache.setSOMetaCache($$objectType, tmpName, 'column', sItem.colList);
+								cacheData = {items:sItem.colList};
+							}
 
 							var params ={
 								objectType : $$objectType
