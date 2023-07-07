@@ -1543,7 +1543,7 @@ _ui.addDbServiceObject({
 
 							var cacheData = _g_cache.getSOMetaCache($$objectType,tmpName, 'column');
 							
-							if(sItem.colList){
+							if(VARSQL.isUndefined(cacheData) && sItem.colList){
 								_g_cache.setSOMetaCache($$objectType, tmpName, 'column', sItem.colList);
 								cacheData = {items:sItem.colList};
 							}
