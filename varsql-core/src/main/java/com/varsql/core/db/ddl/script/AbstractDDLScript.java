@@ -16,6 +16,7 @@ import com.varsql.core.db.MetaControlFactory;
 import com.varsql.core.db.datatype.DataType;
 import com.varsql.core.db.datatype.DataTypeFactory;
 import com.varsql.core.db.datatype.DefaultDataType;
+import com.varsql.core.db.ddl.conversion.DDLConversionFactory;
 import com.varsql.core.db.mybatis.SQLManager;
 import com.varsql.core.db.servicemenu.ObjectType;
 import com.varsql.core.db.util.DbMetaUtils;
@@ -504,17 +505,33 @@ public abstract class AbstractDDLScript implements DDLScript{
 				
 				String typeName = DbMetaUtils.getTypeName(item.getTypeName()); 
 				
+				
+				String conversionTypeName = DDLConversionFactory.getInstance().getConversionType(this.dbType, convertDb, typeName);
+				
 				DataType dataType = dataTypeFactory.getDataType(item.getTypeCode(), typeName);
-				
-				item.setTypeName(null);
-				item.setTypeAndLength(null);
-				
-				item.setTypeCode(dataType.getTypeCode());
 				
 				// Postgresql의 varchar 같은경우 사이즈 가 없을 경우 default size로 셋팅
 				if(dataType.getJDBCDataTypeMetaInfo().isSize() && dataType.getDefaultSize() > -1 && ( item.getLength()== null || item.getLength().compareTo(BigDecimal.ZERO) < 0)) {
 					item.setLength(dataType.getDefaultSize());
 				}
+				
+				if(conversionTypeName != null) {
+					item.setTypeName(conversionTypeName);
+					
+					BigDecimal columnSize = item.getLength(); 
+					return convertDbDataTypeFactory.getDataTypeImpl() .getJDBCDataTypeMetaInfo().getTypeAndLength(typeName, dataTypeInfo, null, (columnSize == null? -1 : columnSize.longValue()),
+							item.getDataPrecision(), item.getDecimalDigits());
+					
+					
+					item.setTypeAndLength(null);
+					item.setTypeCode(dataType.getTypeCode());
+				}else {
+					item.setTypeName(null);
+					item.setTypeAndLength(null);
+					item.setTypeCode(dataType.getTypeCode());
+				}
+				
+				
 				
 				String defaultVal = item.getDefaultVal(); 
 				if(!StringUtils.isBlank(defaultVal)) {

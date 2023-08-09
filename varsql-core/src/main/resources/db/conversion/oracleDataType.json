@@ -1,0 +1,132 @@
+{
+    "BFILE": {
+        "sqlserver": {
+            "type": "VARBINARY(MAX)"
+        }
+    },
+    "BLOB": {
+        "sqlserver": {
+            "type": "VARBINARY(MAX)"
+        }
+    },
+    "CHAR": {
+        "sqlserver": {
+            "type": "CHAR"
+        }
+    },
+    "CLOB": {
+        "sqlserver": {
+            "type": "VARCHAR(MAX)"
+        }
+    },
+    "DATE": {
+        "sqlserver": {
+            "type": "DATETIME"
+        }
+    },
+    "FLOAT": {
+        "sqlserver": {
+            "type": "FLOAT"
+        }
+    },
+    "INT": {
+        "sqlserver": {
+            "type": "NUMERIC(38)"
+        }
+    },
+    "INTERVAL": {
+        "sqlserver": {
+            "type": "DATETIME"
+        }
+    },
+    "LONG": {
+        "sqlserver": {
+            "type": "VARCHAR(MAX)"
+        }
+    },
+    "LONG RAW": {
+        "sqlserver": {
+            "type": "IMAGE"
+        }
+    },
+    "NCHAR": {
+        "sqlserver": {
+            "type": "NCHAR"
+        }
+    },
+    "NCLOB": {
+        "sqlserver": {
+            "type": "NVARCHAR(MAX)"
+        }
+    },
+    "NUMBER": {
+        "sqlserver": {
+            "type": "NUMERIC"
+        }
+    },
+    "NVARCHAR2": {
+        "sqlserver": {
+            "type": "NVARCHAR"
+        }
+    },
+    "RAW": {
+        "sqlserver": {
+            "type": "VARBINARY"
+        }
+    },
+    "REAL": {
+        "sqlserver": {
+            "type": "FLOAT"
+        }
+    },
+    "ROWID": {
+        "sqlserver": {
+            "type": "CHAR(18)"
+        }
+    },
+    "TIMESTAMP": {
+        "sqlserver": {
+            "type": "DATETIME"
+        }
+    },
+    "TIMESTAMP(0-7)": {
+        "sqlserver": {
+            "type": "DATETIME"
+        }
+    },
+    "TIMESTAMP(8-9)": {
+        "sqlserver": {
+            "type": "DATETIME"
+        }
+    },
+    "TIMESTAMP(0-7) WITH TIME ZONE": {
+        "sqlserver": {
+            "type": "VARCHAR(37)"
+        }
+    },
+    "TIMESTAMP(8-9) WITH TIME ZONE": {
+        "sqlserver": {
+            "type": "VARCHAR(37)"
+        }
+    },
+    "TIMESTAMP(0-7) WITH LOCAL TIME ZONE": {
+        "sqlserver": {
+            "type": "VARCHAR(37)"
+        }
+    },
+    "TIMESTAMP(8-9) WITH LOCAL TIME ZONE": {
+        "sqlserver": {
+            "type": "VARCHAR(37)"
+        }
+    },
+    "UROWID": {
+        "sqlserver": {
+            "type": "CHAR(18)"
+        }
+    },
+    "VARCHAR2": {
+        "sqlserver": {
+            "type": "VARCHAR"
+        }
+    }
+}

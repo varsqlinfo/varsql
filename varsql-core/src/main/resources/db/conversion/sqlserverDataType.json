@@ -1,0 +1,122 @@
+{
+    "BIGINT": {
+        "oracle": {
+            "type": "NUMBER(19)"
+        }
+    },
+    "BINARY": {
+        "oracle": {
+            "type": "RAW"
+        }
+    },
+    "BIT": {
+        "oracle": {
+            "type": "NUMBER(3)"
+        }
+    },
+    "CHAR": {
+        "oracle": {
+            "type": "CHAR"
+        }
+    },
+    "DATETIME": {
+        "oracle": {
+            "type": "DATE"
+        }
+    },
+    "DECIMAL": {
+        "oracle": {
+            "type": "NUMBER"
+        }
+    },
+    "FLOAT": {
+        "oracle": {
+            "type": "FLOAT(49)"
+        }
+    },
+    "IMAGE": {
+        "oracle": {
+            "type": "LONG RAW"
+        }
+    },
+    "INTEGER": {
+        "oracle": {
+            "type": "NUMBER(10)"
+        }
+    },
+    "MONEY": {
+        "oracle": {
+            "type": "NUMBER(19,4)"
+        }
+    },
+    "NCHAR": {
+        "oracle": {
+            "type": "NCHAR"
+        }
+    },
+    "NTEXT": {
+        "oracle": {
+            "type": "LONG"
+        }
+    },
+    "NVARCHAR": {
+        "oracle": {
+            "type": "NCHAR"
+        }
+    },
+    "NUMERIC": {
+        "oracle": {
+            "type": "NUMBER"
+        }
+    },
+    "REAL": {
+        "oracle": {
+            "type": "FLOAT(23)"
+        }
+    },
+    "SMALL DATETIME": {
+        "oracle": {
+            "type": "DATE"
+        }
+    },
+    "SMALL MONEY": {
+        "oracle": {
+            "type": "NUMBER(10,4)"
+        }
+    },
+    "SMALLINT": {
+        "oracle": {
+            "type": "NUMBER(5)"
+        }
+    },
+    "TEXT": {
+        "oracle": {
+            "type": "LONG"
+        }
+    },
+    "TIMESTAMP": {
+        "oracle": {
+            "type": "RAW"
+        }
+    },
+    "TINYINT": {
+        "oracle": {
+            "type": "NUMBER(3)"
+        }
+    },
+    "UNIQUEIDENTIFIER": {
+        "oracle": {
+            "type": "CHAR(36)"
+        }
+    },
+    "VARBINARY": {
+        "oracle": {
+            "type": "RAW"
+        }
+    },
+    "VARCHAR": {
+        "oracle": {
+            "type": "VARCHAR2"
+        }
+    }
+}
