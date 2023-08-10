@@ -30,6 +30,7 @@ import com.varsql.core.db.valueobject.ddl.DDLTemplateParam;
 import com.varsql.core.sql.CommentType;
 import com.varsql.core.sql.SQLTemplateCode;
 import com.varsql.core.sql.template.SQLTemplateFactory;
+import com.varsql.core.sql.util.DataTypeUtils;
 import com.vartech.common.utils.StringUtils;
 
 /**
@@ -505,7 +506,6 @@ public abstract class AbstractDDLScript implements DDLScript{
 				
 				String typeName = DbMetaUtils.getTypeName(item.getTypeName()); 
 				
-				
 				String conversionTypeName = DDLConversionFactory.getInstance().getConversionType(this.dbType, convertDb, typeName);
 				
 				DataType dataType = dataTypeFactory.getDataType(item.getTypeCode(), typeName);
@@ -518,20 +518,19 @@ public abstract class AbstractDDLScript implements DDLScript{
 				if(conversionTypeName != null) {
 					item.setTypeName(conversionTypeName);
 					
-					BigDecimal columnSize = item.getLength(); 
-					return convertDbDataTypeFactory.getDataTypeImpl() .getJDBCDataTypeMetaInfo().getTypeAndLength(typeName, dataTypeInfo, null, (columnSize == null? -1 : columnSize.longValue()),
-							item.getDataPrecision(), item.getDecimalDigits());
+					BigDecimal columnSize = item.getLength();
 					
+					DataType dataTypeInfo = DataTypeUtils.getDataType(conversionTypeName, convertDb, item);
 					
-					item.setTypeAndLength(null);
-					item.setTypeCode(dataType.getTypeCode());
+					item.setTypeAndLength(dataTypeInfo.getJDBCDataTypeMetaInfo().getTypeAndLength(conversionTypeName, dataTypeInfo, null, (columnSize == null? -1 : columnSize.longValue()),
+							item.getDataPrecision(), item.getDecimalDigits()));
+					
+					item.setTypeCode(dataTypeInfo.getTypeCode());
 				}else {
 					item.setTypeName(null);
 					item.setTypeAndLength(null);
 					item.setTypeCode(dataType.getTypeCode());
 				}
-				
-				
 				
 				String defaultVal = item.getDefaultVal(); 
 				if(!StringUtils.isBlank(defaultVal)) {
