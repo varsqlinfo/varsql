@@ -13,11 +13,11 @@ import com.github.jknack.handlebars.Options;
 import com.varsql.core.db.MetaControlFactory;
 import com.varsql.core.db.datatype.DataType;
 import com.varsql.core.db.datatype.DefaultDataType;
+import com.varsql.core.db.util.DataTypeUtils;
 import com.varsql.core.db.util.DbMetaUtils;
 import com.varsql.core.db.valueobject.ColumnInfo;
 import com.varsql.core.db.valueobject.ConstraintInfo;
 import com.varsql.core.sql.ConstraintType;
-import com.varsql.core.sql.util.DataTypeUtils;
 import com.vartech.common.utils.StringUtils;
 
 public enum TemplateHelpers implements Helper<Object> {

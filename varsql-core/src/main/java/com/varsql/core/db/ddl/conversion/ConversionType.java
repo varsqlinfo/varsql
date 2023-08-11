@@ -9,4 +9,5 @@ import lombok.ToString;
 @ToString
 public class ConversionType{
 	private String type;
+	private String max;
 }

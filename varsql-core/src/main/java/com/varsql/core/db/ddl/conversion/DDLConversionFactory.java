@@ -13,16 +13,10 @@ import com.varsql.core.db.DBVenderType;
 import com.vartech.common.utils.VartechUtils;
 
 /**
- * -----------------------------------------------------------------------------
-* @fileName		: SQLTemplateFactory.java
-* @desc		: sql template load factory
-* @author	: ytkim
-*-----------------------------------------------------------------------------
-  DATE			AUTHOR			DESCRIPTION
-*-----------------------------------------------------------------------------
-*2020. 9. 20. 			ytkim			최초작성
-
-*-----------------------------------------------------------------------------
+ * DDL conversion factory
+ * 
+ * @author ytkim
+ *
  */
 public class DDLConversionFactory {
 	private final Logger logger = LoggerFactory.getLogger(DDLConversionFactory.class);
@@ -46,11 +40,11 @@ public class DDLConversionFactory {
 	
 	private void initConfig() throws IOException {
 
-		logger.debug("default sql template file path : {} ", TEMPLATE_PACKAGE);
+		logger.debug("default conversion file path : {} ", TEMPLATE_PACKAGE);
 		Resource[] resources = ResourceUtils.getPackageResources(TEMPLATE_PACKAGE);
 
 		for (Resource resource: resources){
-
+			logger.debug("conversion resource : {} ", resource);
 			String fileName = resource.getFilename();
 
 			String dbVender = fileName.replace("DataType.json", "");
@@ -72,7 +66,7 @@ public class DDLConversionFactory {
     }
 	
 	
-	public String getConversionType(DBVenderType source, DBVenderType target, String typeName) {
+	public ConversionType getConversionType(DBVenderType source, DBVenderType target, String typeName) {
 		typeName = typeName.toUpperCase();
 		
 		if(!ddlConversionTypeMap.containsKey(source.getDbVenderName())){
@@ -83,18 +77,13 @@ public class DDLConversionFactory {
 			return null;
 		}
 		
-		if(!ddlConversionTypeMap.get(source.getDbVenderName()).get(typeName).containsKey(target.getDbVenderName())) {
-			return null; 
+		ConversionType conversionType = null;
+		if(ddlConversionTypeMap.get(source.getDbVenderName()).get(typeName).containsKey(target.getDbVenderName())) {
+			conversionType = ddlConversionTypeMap.get(source.getDbVenderName()).get(typeName).get(target.getDbVenderName());
+		}else {
+			conversionType = ddlConversionTypeMap.get(source.getDbVenderName()).get(typeName).get("default");
 		}
 		
-		ConversionType conversionType = ddlConversionTypeMap.get(source.getDbVenderName()).get(typeName).get(target.getDbVenderName());
-		
-		return conversionType.getType(); 
+		return conversionType == null ?  null : conversionType; 
 	}
-	
-	public static void main(String[] args) {
-		System.out.println(DDLConversionFactory.getInstance().getConversionType(DBVenderType.SQLSERVER, DBVenderType.ORACLE, "bigint"));
-	}
-
-	
 }

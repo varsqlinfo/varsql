@@ -1,10 +1,11 @@
-package com.varsql.core.sql.util;
+package com.varsql.core.db.util;
+
+import java.util.regex.Pattern;
 
 import com.varsql.core.db.DBVenderType;
 import com.varsql.core.db.MetaControlFactory;
 import com.varsql.core.db.datatype.DataType;
 import com.varsql.core.db.datatype.DefaultDataType;
-import com.varsql.core.db.util.DbMetaUtils;
 import com.varsql.core.db.valueobject.ColumnInfo;
 import com.vartech.common.utils.StringUtils;
 
@@ -34,6 +35,11 @@ public final class DataTypeUtils {
 		}
 		
 		return dataTypeInfo; 
+	}
+	
+	
+	public static boolean isTypeAndLengthPattern(String typeName) {
+		return Pattern.matches(".+\\(.+\\).*", typeName);
 	}
 
 	

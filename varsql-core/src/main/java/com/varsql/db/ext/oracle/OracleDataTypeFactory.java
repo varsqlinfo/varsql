@@ -21,8 +21,5 @@ public class OracleDataTypeFactory extends AbstractDataTypeFactory{
 		addDataType(new VenderDataType("CLOB", DefaultDataType.CLOB.getTypeCode(), DBColumnMetaInfo.CLOB));
 		addDataType(new VenderDataType("VARCHAR2", DefaultDataType.VARCHAR.getTypeCode(), DBColumnMetaInfo.STRING));
 		addDataType(new VenderDataType("NUMBER", DefaultDataType.DECIMAL.getTypeCode(), DBColumnMetaInfo.BIGDECIMAL));
-		addDataType(new VenderDataType("NUMBER", DefaultDataType.NUMERIC.getTypeCode(), DBColumnMetaInfo.BIGDECIMAL));
-		addDataType(new VenderDataType("NUMBER", DefaultDataType.BIGINT.getTypeCode(), DBColumnMetaInfo.BIGDECIMAL));
-		addDataType(new VenderDataType("RAW", DefaultDataType.VARBINARY.getTypeCode(), DBColumnMetaInfo.BIGDECIMAL));
 	}
 }

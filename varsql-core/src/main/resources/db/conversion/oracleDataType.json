@@ -228,21 +228,13 @@
     },
     "NUMBER": {
         "postgresql": {
-            "type": "SMALLINT"
-        },
-        "mysql": {
-            "type": "TINYINT"
-        },
-        "sqlserver": {
-            "type": "NUMERIC"
-        }
-    },
-    "NUMBER, NUMBER": {
-        "postgresql": {
             "type": "DOUBLE PRECISION"
         },
         "mysql": {
             "type": "DOUBLE"
+        },
+        "sqlserver": {
+            "type": "NUMERIC"
         }
     },
     "NUMERIC": {

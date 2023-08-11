@@ -6,7 +6,9 @@
         "oracle": {
             "type": "NUMBER(19)"
         },
-        "mariadb": "BIGINT"
+        "mariadb": {
+            "type": "BIGINT"
+        }
     },
     "BINARY": {
         "sqlserver": {
@@ -15,7 +17,9 @@
         "oracle": {
             "type": "RAW"
         },
-        "mariadb": "BINARY"
+        "mariadb": {
+            "type": "BINARY"
+        }
     },
     "BIT": {
         "sqlserver": {
@@ -24,7 +28,9 @@
         "oracle": {
             "type": "RAW"
         },
-        "mariadb": "BIT"
+        "mariadb": {
+            "type": "BIT"
+        }
     },
     "BLOB": {
         "sqlserver": {
@@ -33,7 +39,9 @@
         "oracle": {
             "type": "BLOB"
         },
-        "mariadb": "BLOB"
+        "mariadb": {
+            "type": "BLOB"
+        }
     },
     "BOOL": {
         "sqlserver": {
@@ -42,7 +50,9 @@
         "oracle": {
             "type": "CHAR(1)"
         },
-        "mariadb": "BOOL"
+        "mariadb": {
+            "type": "BOOL"
+        }
     },
     "BOOLEAN": {
         "sqlserver": {
@@ -51,7 +61,9 @@
         "oracle": {
             "type": "CHAR(1)"
         },
-        "mariadb": "BOOLEAN"
+        "mariadb": {
+            "type": "BOOLEAN"
+        }
     },
     "CHAR": {
         "sqlserver": {
@@ -60,7 +72,9 @@
         "oracle": {
             "type": "CHAR"
         },
-        "mariadb": "CHAR"
+        "mariadb": {
+            "type": "CHAR"
+        }
     },
     "CHARACTER": {
         "sqlserver": {
@@ -69,7 +83,9 @@
         "oracle": {
             "type": "CHAR"
         },
-        "mariadb": "CHARACTER"
+        "mariadb": {
+            "type": "CHARACTER"
+        }
     },
     "CHARACTER VARYING": {
         "sqlserver": {
@@ -78,7 +94,9 @@
         "oracle": {
             "type": "VARCHAR2"
         },
-        "mariadb": "CHARACTER VARYING"
+        "mariadb": {
+            "type": "CHARACTER VARYING"
+        }
     },
     "DATE": {
         "sqlserver": {
@@ -87,7 +105,9 @@
         "oracle": {
             "type": "DATE"
         },
-        "mariadb": "DATE"
+        "mariadb": {
+            "type": "DATE"
+        }
     },
     "DATETIME": {
         "postgresql": {
@@ -99,7 +119,9 @@
         "oracle": {
             "type": "TIMESTAMP"
         },
-        "mariadb": "DATETIME"
+        "mariadb": {
+            "type": "DATETIME"
+        }
     },
     "DEC": {
         "sqlserver": {
@@ -108,7 +130,9 @@
         "oracle": {
             "type": "NUMBER"
         },
-        "mariadb": "DEC"
+        "mariadb": {
+            "type": "DEC"
+        }
     },
     "DECIMAL": {
         "postgresql": {
@@ -120,7 +144,9 @@
         "oracle": {
             "type": "NUMBER"
         },
-        "mariadb": "DECIMAL"
+        "mariadb": {
+            "type": "DECIMAL"
+        }
     },
     "DOUBLE": {
         "sqlserver": {
@@ -129,7 +155,9 @@
         "oracle": {
             "type": "BINARY_DOUBLE"
         },
-        "mariadb": "DOUBLE"
+        "mariadb": {
+            "type": "DOUBLE"
+        }
     },
     "FIXED": {
         "sqlserver": {
@@ -138,7 +166,9 @@
         "oracle": {
             "type": "NUMBER"
         },
-        "mariadb": "FIXED"
+        "mariadb": {
+            "type": "FIXED"
+        }
     },
     "FLOAT": {
         "postgresql": {
@@ -150,7 +180,9 @@
         "oracle": {
             "type": "BINARY_DOUBLE"
         },
-        "mariadb": "FLOAT"
+        "mariadb": {
+            "type": "FLOAT"
+        }
     },
     "FLOAT4": {
         "sqlserver": {
@@ -159,7 +191,9 @@
         "oracle": {
             "type": "BINARY_DOUBLE"
         },
-        "mariadb": "FLOAT4"
+        "mariadb": {
+            "type": "FLOAT4"
+        }
     },
     "FLOAT8": {
         "sqlserver": {
@@ -168,7 +202,9 @@
         "oracle": {
             "type": "BINARY_DOUBLE"
         },
-        "mariadb": "FLOAT8"
+        "mariadb": {
+            "type": "FLOAT8"
+        }
     },
     "INT": {
         "postgresql": {
@@ -180,7 +216,9 @@
         "oracle": {
             "type": "NUMBER(10)"
         },
-        "mariadb": "INT"
+        "mariadb": {
+            "type": "INT"
+        }
     },
     "INT1": {
         "sqlserver": {
@@ -189,7 +227,9 @@
         "oracle": {
             "type": "NUMBER(3)"
         },
-        "mariadb": "INT1"
+        "mariadb": {
+            "type": "INT1"
+        }
     },
     "INT2": {
         "sqlserver": {
@@ -198,7 +238,9 @@
         "oracle": {
             "type": "NUMBER(5)"
         },
-        "mariadb": "INT2"
+        "mariadb": {
+            "type": "INT2"
+        }
     },
     "INT3": {
         "sqlserver": {
@@ -207,7 +249,9 @@
         "oracle": {
             "type": "NUMBER(7)"
         },
-        "mariadb": "INT3"
+        "mariadb": {
+            "type": "INT3"
+        }
     },
     "INT4": {
         "sqlserver": {
@@ -216,7 +260,9 @@
         "oracle": {
             "type": "NUMBER(10)"
         },
-        "mariadb": "INT4"
+        "mariadb": {
+            "type": "INT4"
+        }
     },
     "INT8": {
         "sqlserver": {
@@ -225,7 +271,9 @@
         "oracle": {
             "type": "NUMBER(19)"
         },
-        "mariadb": "INT8"
+        "mariadb": {
+            "type": "INT8"
+        }
     },
     "INTEGER": {
         "sqlserver": {
@@ -234,7 +282,9 @@
         "oracle": {
             "type": "NUMBER(10)"
         },
-        "mariadb": "INTEGER"
+        "mariadb": {
+            "type": "INTEGER"
+        }
     },
     "LONG": {
         "sqlserver": {
@@ -243,7 +293,9 @@
         "oracle": {
             "type": "CLOB"
         },
-        "mariadb": "LONG"
+        "mariadb": {
+            "type": "LONG"
+        }
     },
     "LONG VARBINARY": {
         "sqlserver": {
@@ -252,7 +304,9 @@
         "oracle": {
             "type": "BLOB"
         },
-        "mariadb": "LONG VARBINARY"
+        "mariadb": {
+            "type": "LONG VARBINARY"
+        }
     },
     "LONG VARCHAR": {
         "sqlserver": {
@@ -261,7 +315,9 @@
         "oracle": {
             "type": "CLOB"
         },
-        "mariadb": "LONG VARCHAR"
+        "mariadb": {
+            "type": "LONG VARCHAR"
+        }
     },
     "LONGBLOB": {
         "postgresql": {
@@ -273,7 +329,9 @@
         "oracle": {
             "type": "BLOB"
         },
-        "mariadb": "LONGBLOB"
+        "mariadb": {
+            "type": "LONGBLOB"
+        }
     },
     "LONGTEXT": {
         "postgresql": {
@@ -285,7 +343,9 @@
         "oracle": {
             "type": "CLOB"
         },
-        "mariadb": "LONGTEXT"
+        "mariadb": {
+            "type": "LONGTEXT"
+        }
     },
     "MEDIUMBLOB": {
         "sqlserver": {
@@ -294,7 +354,9 @@
         "oracle": {
             "type": "BLOB"
         },
-        "mariadb": "MEDIUMBLOB"
+        "mariadb": {
+            "type": "MEDIUMBLOB"
+        }
     },
     "MEDIUMINT": {
         "sqlserver": {
@@ -303,7 +365,9 @@
         "oracle": {
             "type": "NUMBER(7)"
         },
-        "mariadb": "MEDIUMINT"
+        "mariadb": {
+            "type": "MEDIUMINT"
+        }
     },
     "MEDIUMTEXT": {
         "sqlserver": {
@@ -312,7 +376,9 @@
         "oracle": {
             "type": "CLOB"
         },
-        "mariadb": "MEDIUMTEXT"
+        "mariadb": {
+            "type": "MEDIUMTEXT"
+        }
     },
     "MIDDLEINT": {
         "sqlserver": {
@@ -321,7 +387,9 @@
         "oracle": {
             "type": "NUMBER(7)"
         },
-        "mariadb": "MIDDLEINT"
+        "mariadb": {
+            "type": "MIDDLEINT"
+        }
     },
     "NCHAR": {
         "sqlserver": {
@@ -330,7 +398,9 @@
         "oracle": {
             "type": "NCHAR"
         },
-        "mariadb": "NCHAR"
+        "mariadb": {
+            "type": "NCHAR"
+        }
     },
     "NUMERIC": {
         "postgresql": {
@@ -342,7 +412,9 @@
         "oracle": {
             "type": "NUMBER"
         },
-        "mariadb": "NUMERIC"
+        "mariadb": {
+            "type": "NUMERIC"
+        }
     },
     "NVARCHAR": {
         "sqlserver": {
@@ -351,7 +423,9 @@
         "oracle": {
             "type": "NVARCHAR2"
         },
-        "mariadb": "NVARCHAR"
+        "mariadb": {
+            "type": "NVARCHAR"
+        }
     },
     "REAL": {
         "sqlserver": {
@@ -360,7 +434,9 @@
         "oracle": {
             "type": "BINARY_DOUBLE"
         },
-        "mariadb": "REAL"
+        "mariadb": {
+            "type": "REAL"
+        }
     },
     "SERIAL": {
         "sqlserver": {
@@ -369,7 +445,9 @@
         "oracle": {
             "type": "Sequence and trigger"
         },
-        "mariadb": "SERIAL"
+        "mariadb": {
+            "type": "SERIAL"
+        }
     },
     "SMALLINT": {
         "sqlserver": {
@@ -378,7 +456,9 @@
         "oracle": {
             "type": "NUMBER(5)"
         },
-        "mariadb": "SMALLINT"
+        "mariadb": {
+            "type": "SMALLINT"
+        }
     },
     "TEXT": {
         "sqlserver": {
@@ -387,7 +467,9 @@
         "oracle": {
             "type": "CLOB"
         },
-        "mariadb": "TEXT"
+        "mariadb": {
+            "type": "TEXT"
+        }
     },
     "TIME": {
         "sqlserver": {
@@ -396,7 +478,9 @@
         "oracle": {
             "type": "TIMESTAMP"
         },
-        "mariadb": "TIME"
+        "mariadb": {
+            "type": "TIME"
+        }
     },
     "TIMESTAMP": {
         "postgresql": {
@@ -408,7 +492,9 @@
         "oracle": {
             "type": "TIMESTAMP"
         },
-        "mariadb": "TIMESTAMP"
+        "mariadb": {
+            "type": "TIMESTAMP"
+        }
     },
     "TINYBLOB": {
         "postgresql": {
@@ -420,7 +506,9 @@
         "oracle": {
             "type": "RAW(255)"
         },
-        "mariadb": "TINYBLOB"
+        "mariadb": {
+            "type": "TINYBLOB"
+        }
     },
     "TINYINT": {
         "sqlserver": {
@@ -429,7 +517,9 @@
         "oracle": {
             "type": "NUMBER(3)"
         },
-        "mariadb": "TINYINT"
+        "mariadb": {
+            "type": "TINYINT"
+        }
     },
     "TINYTEXT": {
         "sqlserver": {
@@ -438,7 +528,9 @@
         "oracle": {
             "type": "VARCHAR2(255)"
         },
-        "mariadb": "TINYTEXT"
+        "mariadb": {
+            "type": "TINYTEXT"
+        }
     },
     "VARBINARY": {
         "sqlserver": {
@@ -447,7 +539,9 @@
         "oracle": {
             "type": "RAW"
         },
-        "mariadb": "VARBINARY"
+        "mariadb": {
+            "type": "VARBINARY"
+        }
     },
     "VARCHAR": {
         "sqlserver": {
@@ -456,7 +550,9 @@
         "oracle": {
             "type": "VARCHAR2"
         },
-        "mariadb": "VARCHAR"
+        "mariadb": {
+            "type": "VARCHAR"
+        }
     },
     "YEAR": {
         "sqlserver": {
@@ -465,6 +561,13 @@
         "oracle": {
             "type": "NUMBER(4)"
         },
-        "mariadb": "YEAR"
+        "mariadb": {
+            "type": "YEAR"
+        }
+    },
+    "JSON": {
+        "mariadb": {
+            "type": "LONGTEXT"
+        }
     }
 }

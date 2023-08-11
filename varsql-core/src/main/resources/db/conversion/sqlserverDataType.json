@@ -88,6 +88,9 @@
         "mysql": {
             "type": "DATETIME"
         }
+        ,"oracle": {
+            "type": "TIMESTAMP WITH TIME ZONE"
+        }
     },
     "DEC": {
         "postgresql": {
@@ -206,22 +209,17 @@
     },
     "NVARCHAR": {
         "postgresql": {
-            "type": "VARCHAR"
+            "type": "VARCHAR", "max": "TEXT"
         },
         "mysql": {
-            "type": "NVARCHAR"
+            "type": "NVARCHAR", "max": "LONGTEXT"
         },
         "oracle": {
-            "type": "NCHAR"
+            "type": "NCHAR", "max": "CLOB"
         }
-    },
-    "NVARCHAR(max)": {
-        "postgresql": {
-            "type": "TEXT"
-        },
-        "mysql": {
-            "type": "LONGTEXT"
-        }
+        ,"default": {
+		    "type": "VARCHAR", "max":"CLOB"
+		}
     },
     "REAL": {
         "postgresql": {
@@ -347,38 +345,25 @@
             "type": "BYTEA"
         },
         "mysql": {
-            "type": "VARBINARY"
+            "type": "VARBINARY" , "max" : "LONGBLOB"
         },
         "oracle": {
             "type": "RAW"
         }
     },
-    "VARBINARY(max)": {
-        "postgresql": {
-            "type": "BYTEA"
-        },
-        "mysql": {
-            "type": "LONGBLOB"
-        }
-    },
     "VARCHAR": {
         "postgresql": {
-            "type": "VARCHAR"
+            "type": "VARCHAR", "max": "TEXT"
         },
         "mysql": {
-            "type": "VARCHAR"
+            "type": "VARCHAR", "max": "LONGTEXT"
         },
         "oracle": {
-            "type": "VARCHAR2"
+            "type": "VARCHAR2", "max": "CLOB"
         }
-    },
-    "VARCHAR(max)": {
-        "postgresql": {
-            "type": "TEXT"
-        },
-        "mysql": {
-            "type": "LONGTEXT"
-        }
+        ,"default": {
+		    "type": "VARCHAR", "max":"CLOB"
+		}
     },
     "XML": {
         "postgresql": {
