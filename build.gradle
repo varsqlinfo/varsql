@@ -220,6 +220,9 @@ subprojects {
 			// dataformat
 			,[ group: 'com.fasterxml.jackson.dataformat' , name: 'jackson-dataformat-xml' , version: def_version.jackson ]
 			,[ group: 'com.fasterxml.jackson.dataformat' , name: 'jackson-dataformat-csv' , version: def_version.jackson ]
+			
+			//module
+			,[ group: 'com.fasterxml.jackson.module' , name: 'jackson-module-parameter-names' , version: def_version.jackson ]
 		)
 		
 		implementation group: 'com.zaxxer', name: 'HikariCP', version: '3.4.1'
