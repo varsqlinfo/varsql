@@ -947,8 +947,9 @@ if (typeof window != "undefined") {
 			var _this = this;
 
 			this.subscripeActiveMap = {};
-
-			var url = location.protocol + '//' + location.host + _$base.getContextPathUrl("/ws/" + endpoint);
+			
+			//var url = location.protocol + '//' + location.host + _$base.getContextPathUrl("/ws/" + endpoint);
+			var url = _$base.getContextPathUrl("/ws/" + endpoint);
 
 			var sockJSConn = new SockJS(url, null, { transports: ['websocket'], timeout: 60000 });
 			//sockJSConn._transportTimeout = function() { console.log('gotcha!!!'); };
