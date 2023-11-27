@@ -258,11 +258,12 @@ Handlebars.registerHelper('xif', function (v1,o1,v2,options) {
       }
     var isTrue = operators[o1](v1,v2);
     
-	if(options.inverse){
-		return isTrue ? options.fn(this) : options.inverse(this);
-	}else{
+	if(VARSQL.isUndefined(options.fn) || VARSQL.isUndefined(options.inverse)){
 		return isTrue;
 	}
+	
+	return isTrue ? options.fn(this) : options.inverse(this);
+	
 });
 
 Handlebars.registerHelper({

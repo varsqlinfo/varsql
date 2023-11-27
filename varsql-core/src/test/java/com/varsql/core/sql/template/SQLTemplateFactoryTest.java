@@ -24,7 +24,7 @@ import com.vartech.common.utils.VartechUtils;
 class SQLTemplateFactoryTest {
 	
 	
-	//@Test
+	@Test
 	void tableTest() {
 		List<ConstraintInfo> keyList = new ArrayList<>();
 		
@@ -47,6 +47,15 @@ class SQLTemplateFactoryTest {
 		
 		ci = new ColumnInfo();
 		ci.setName("col2");
+		ci.setTypeCode(DefaultDataType.VARCHAR.getTypeCode());
+		ci.setLength(50);
+		ci.setNullable("Y");
+		ci.setDefaultVal("test");;
+		
+		columnList.add(ci);
+		
+		ci = new ColumnInfo();
+		ci.setName("REG_ID");
 		ci.setTypeCode(DefaultDataType.VARCHAR.getTypeCode());
 		ci.setLength(50);
 		ci.setNullable("Y");
@@ -78,7 +87,7 @@ class SQLTemplateFactoryTest {
 		
 	}
 
-	@Test
+	//@Test
 	void testRender() {
 		
 		
