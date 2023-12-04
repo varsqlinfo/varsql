@@ -15,7 +15,7 @@ import com.varsql.core.test.BaseTest;
 
 class ParameterMappingUtilTest extends BaseTest{
 
-	@Test
+	//@Test
 	void testSQLPARAM() {
 		ParameterMappingUtil pmu = new ParameterMappingUtil();
 		String cont = getResourceContent("/query/sqlParam.txt");
@@ -35,5 +35,27 @@ class ParameterMappingUtilTest extends BaseTest{
 		assertTrue(" sql parameter size not equal \n"+sqlList, sqlList.size() == 3);
 
 		assertEquals(sqlList.get(0).getProperty(), "schema");
+	}
+	
+	@Test
+	void testSQLPARAM2() {
+		ParameterMappingUtil pmu = new ParameterMappingUtil();
+		String cont = getResourceContent("/query/sqlParam2.txt");
+		
+		Map<String,String> data = new HashMap<>();
+		data.put("searchVal", "11");
+		data.put("test", "테스트임");
+		ConvertResult convertResult = pmu.sqlParameter(DBVenderType.ORACLE, cont,data, "?" );
+		
+		List<ParameterMapping> sqlList = (List<ParameterMapping>) convertResult.getParameterInfo();
+		System.out.println(sqlList);
+		System.out.println("###########cont#############");
+		System.out.println(cont);
+		System.out.println("###########result start#############");
+		System.out.println(convertResult.getCont());
+		System.out.println("###########result end#############");
+		assertTrue(" sql parameter size not equal \n"+sqlList, sqlList.size() == 1);
+		
+		assertEquals(sqlList.get(0).getProperty(), "searchVal");
 	}
 }

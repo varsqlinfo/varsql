@@ -1,0 +1,10 @@
+select
+  --count(1) as totalcnt
+  *
+from
+  test_tbl
+where
+  1 = 1
+  and ID = 'id'
+  and test = '${test} #{awefawef} testsss ${test}'
+  and REGEXP_LIKE(PAGE_PARAMETER, '.*"'||#{searchVal}||'.*"');
