@@ -62,10 +62,9 @@ public class ParameterMappingUtil extends AbstractConverter {
 						findFlag = true; 
 						String paramKey = matcher.group(1);
 						ParameterMapping parameterMapping = new ParameterMapping.Builder(dbType, paramKey).build();
-						
 						matcher.appendReplacement(result, parameter ==null ? "" : (parameter.containsKey(parameterMapping.getProperty()) ? parameter.get(parameterMapping.getProperty()).toString() : ""));
-						
 			        }
+					
 					if(findFlag) {
 						matcher.appendTail(result);
 						return converter.getStartDelimiter()+result.toString() + converter.getEndDelimiter()[0];
