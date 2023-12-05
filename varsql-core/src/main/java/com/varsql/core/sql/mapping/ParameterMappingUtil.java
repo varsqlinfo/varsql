@@ -34,9 +34,6 @@ public class ParameterMappingUtil extends AbstractConverter {
     // 패턴 컴파일
     final static Pattern pattern = Pattern.compile(regex);
 
-//    // 매칭 객체 생성
-//    final Matcher matcher = pattern.matcher(inputStr);
-
 	public ConvertResult sqlParameter(DBVenderType dbType, String cont) {
 		return sqlParameter(dbType, cont, null);
 	}
