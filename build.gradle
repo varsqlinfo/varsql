@@ -231,7 +231,7 @@ subprojects {
 		implementation group: 'org.mybatis' , name: 'mybatis-spring' , version: '2.0.5'
 
 		//varsql 
-		implementation group: 'com.varsql', name: 'varsql-token-converter', version: '0.0.2'
+		implementation group: 'com.varsql', name: 'varsql-token-converter', version: '0.0.3'
 
 		//Reflections
 		implementation group: 'org.reflections', name: 'reflections', version: '0.9.9'

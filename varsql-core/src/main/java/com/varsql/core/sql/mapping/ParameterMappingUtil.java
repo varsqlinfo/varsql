@@ -17,7 +17,7 @@ public class ParameterMappingUtil extends AbstractConverter {
 	final static TokenInfo DOUBLEQUOTE = new TokenInfo.Builder("\"", new String[] { "\"" }).setValueReturn(true).build();
 
 	final static TokenInfo SINGLEQUOTE = new TokenInfo.Builder("'", new String[] { "'" }).setValueReturn(true).build();
-
+	
 	// line commment
 	final static TokenInfo LINE = new TokenInfo.Builder("--", new String[] { "\n", "\r\n" }).setValueReturn(true).build();
 

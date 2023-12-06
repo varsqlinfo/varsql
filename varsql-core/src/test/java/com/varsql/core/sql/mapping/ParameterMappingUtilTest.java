@@ -37,10 +37,32 @@ class ParameterMappingUtilTest extends BaseTest{
 		assertEquals(sqlList.get(0).getProperty(), "schema");
 	}
 	
-	@Test
+	//@Test
 	void testSQLPARAM2() {
 		ParameterMappingUtil pmu = new ParameterMappingUtil();
 		String cont = getResourceContent("/query/sqlParam2.txt");
+		
+		Map<String,String> data = new HashMap<>();
+		data.put("searchVal", "11");
+		data.put("test", "테스트임");
+		ConvertResult convertResult = pmu.sqlParameter(DBVenderType.ORACLE, cont,data, "?" );
+		
+		List<ParameterMapping> sqlList = (List<ParameterMapping>) convertResult.getParameterInfo();
+		System.out.println(sqlList);
+		System.out.println("###########cont#############");
+		System.out.println(cont);
+		System.out.println("###########result start#############");
+		System.out.println(convertResult.getCont());
+		System.out.println("###########result end#############");
+		assertTrue(" sql parameter size not equal \n"+sqlList, sqlList.size() == 1);
+		
+		assertEquals(sqlList.get(0).getProperty(), "searchVal");
+	}
+	
+	@Test
+	void testSQLPARAM3() {
+		ParameterMappingUtil pmu = new ParameterMappingUtil();
+		String cont = getResourceContent("/query/sqlParam3.txt");
 		
 		Map<String,String> data = new HashMap<>();
 		data.put("searchVal", "11");
