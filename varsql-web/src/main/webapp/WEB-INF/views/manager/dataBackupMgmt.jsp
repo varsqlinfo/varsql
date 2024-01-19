@@ -154,12 +154,19 @@
 								</div>
 								
 								<div class="margin-bottom5">
-									<label><spring:message code="schema" text="Schema" /></label>
+									<label>
+										<spring:message code="schema" text="Schema" />
+										
+										<input type="checkbox" v-model="detailItem.jobData.isAllData" /> <spring:message code="all.table" text="All Table" />
+									</label>
 									<select id="schemaList" class="form-control" v-model="detailItem.jobData.schema" @change="getObjectInfo(detailItem.vconnid, detailItem.jobData.schema)">
 										<option v-for="(val,key) in schemaList" :value="val">{{val}}</option>
 									</select>
 									
-									<div id="backupList" style="height: 200px;padding:10px 0px;"></div>
+									<div id="backupList" style="height: 200px;padding:10px 0px;" v-show="!detailItem.jobData.isAllData"></div>
+									<div v-show="detailItem.jobData.isAllData" style="height: 35px;padding: 10px 0px;text-align: center;vertical-align: middle;background: #ededed;margin: 10px 0px;">
+										<spring:message code="all.table" text="All Data" />
+									</div>
 								</div>
 							</div>
 						</div>
@@ -312,6 +319,7 @@ VarsqlAPP.vueServiceBean( {
                     	charset : 'utf-8'
                     	, exportType : 'xml'
                     	, schema : ''
+                    	, isAllData : false
                     	, exportItems : []
                     }
 				}
@@ -329,6 +337,8 @@ VarsqlAPP.vueServiceBean( {
 				}catch(e){
 					console.log(e);
 				}
+				
+				jobData.isAllData = VARSQL.isUndefined(jobData.isAllData) ? false : jobData.isAllData; 
 				
 				item.jobData = jobData;
 					
@@ -358,16 +368,20 @@ VarsqlAPP.vueServiceBean( {
 						return ;
 					}
 					
-					var backupItems = _this.selectObj.getTargetItem(); 
-					
-					if(backupItems.length < 1){
-						VARSQL.toastMessage('varsql.0034', 'Data Backup');
-						return ;
+					if(item.jobData.isAllData){
+						item.jobData.exportItems = [];
+					}else{
+						var backupItems = _this.selectObj.getTargetItem(); 
+						
+						if(backupItems.length < 1){
+							VARSQL.toastMessage('varsql.0034', 'Data Backup');
+							return ;
+						}
+						
+						item.jobData.exportItems = backupItems.map(item=>{
+							return {'name' : item.name} 
+						})
 					}
-					
-					item.jobData.exportItems = backupItems.map(item=>{
-						return {'name' : item.name} 
-					})
 					
 					item.jobData =  JSON.stringify(item.jobData);
 					

@@ -60,7 +60,7 @@ public class DataBackupJob extends JobBean {
 		
 		databaseInfo.setMaxSelectCount(-1);
 		
-		DataExportVO dataExportVO = VartechUtils.jsonStringToObject(jsv.getJobData(), DataExportVO.class);
+		DataExportVO dataExportVO = VartechUtils.jsonStringToObject(jsv.getJobData(), DataExportVO.class, true);
 		
 		String fileName = "(DATA)"+jsv.getJobName()+"-"+VarsqlDateUtils.currentDateFormat();
 		
