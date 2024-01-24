@@ -1,0 +1,8 @@
+/* name
+test query 
+ */
+select * into testaaa from testbbb;
+
+
+insert into testaaa
+select *  from testbbb;

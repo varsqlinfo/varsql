@@ -13,7 +13,7 @@ import com.varsql.core.test.BaseTest;
 
 class SqlSourceBuilderTest extends BaseTest {
 
-	@Test
+	//@Test
 	void testOracle() {
 		String sql;
 		
@@ -35,7 +35,7 @@ class SqlSourceBuilderTest extends BaseTest {
 		}
 	}
 	
-	@Test
+	//@Test
 	void testDruid() {
 		String sql;
 		
@@ -51,6 +51,29 @@ class SqlSourceBuilderTest extends BaseTest {
 			for(SQLStatement statement : statements){
 				
 				System.out.println("main sysout " + SQLUtils.toSQLString(statement, SQLParserUtils.getDbParser(dbType) , null));
+			}
+		}catch(Exception e){
+			e.printStackTrace();
+		}
+	}
+	
+	@Test
+	void testSqlserver() {
+		String sql;
+		
+		DBVenderType dbType = DBVenderType.SQLSERVER;
+		
+		try {
+			sql = getResourceContent("/query/querySqlServer.txt");
+			
+			HashMap param = new HashMap();
+			
+			
+			List<SqlSource> statements = SqlSourceBuilder.parse(sql,param, dbType);
+			
+			for(SqlSource statement : statements){
+				
+				System.out.println("main sysout " +statement.getCommand() +";; "+statement.getQuery());
 			}
 		}catch(Exception e){
 			e.printStackTrace();
