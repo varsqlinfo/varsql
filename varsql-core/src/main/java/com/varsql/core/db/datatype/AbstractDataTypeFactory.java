@@ -64,7 +64,11 @@ public abstract class AbstractDataTypeFactory implements DataTypeFactory {
 		int typeCode =dataType.getTypeCode(); 
 		if(typeCodeDataType.containsKey(typeCode)) {
 			typeCodeSeq += 1000000;
-			typeCodeDataType.put(typeCodeSeq + typeCode, dataType);
+			if(typeCode < 0) { // 타입 코드가 minus 인경우  이걸 구분하기 위해서 90000 으로 값을 넣고 typecode를 양수로 변경한다.  
+				typeCodeDataType.put(typeCodeSeq + 90000 + Math.abs(typeCode), dataType);
+			}else {
+				typeCodeDataType.put(typeCodeSeq + typeCode, dataType);
+			}
 		}else {
 			typeCodeDataType.put(dataType.getTypeCode(), dataType);
 		}
