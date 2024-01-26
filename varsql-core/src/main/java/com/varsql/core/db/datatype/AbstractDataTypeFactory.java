@@ -8,6 +8,8 @@ import com.vartech.common.utils.StringUtils;
 public abstract class AbstractDataTypeFactory implements DataTypeFactory {
 	public static final int VARCHAR_DEFAULT_SIZE = 512;
 	
+	private int typeCodeSeq = 1000000;
+	
 	protected AbstractDataTypeFactory() {};
 	
 	private ConcurrentMap<Integer , DataType> typeCodeDataType = new ConcurrentHashMap<Integer, DataType>();
@@ -42,7 +44,7 @@ public abstract class AbstractDataTypeFactory implements DataTypeFactory {
 	public DataType getDataType(int typeCode, String typeName) {
 		
 		DataType typeNameDataType = null; 
-		if(typeCode != 0 && !StringUtils.isBlank(typeName)) {
+		if(typeCode == 0 && !StringUtils.isBlank(typeName)) {
 			typeNameDataType = getDataType(typeName);
 			if(typeNameDataType.getTypeCode() == typeCode) {
 				return typeNameDataType;
@@ -59,6 +61,13 @@ public abstract class AbstractDataTypeFactory implements DataTypeFactory {
 	}
 	
 	public void addDataType(DataType dataType) {
-		typeCodeDataType.put(dataType.getTypeCode(), dataType);
+		int typeCode =dataType.getTypeCode(); 
+		if(typeCodeDataType.containsKey(typeCode)) {
+			typeCodeSeq += 1000000;
+			typeCodeDataType.put(typeCodeSeq + typeCode, dataType);
+		}else {
+			typeCodeDataType.put(dataType.getTypeCode(), dataType);
+		}
+		
 	};
 }
