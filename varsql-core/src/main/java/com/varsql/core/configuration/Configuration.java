@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
+import java.time.ZoneId;
 import java.util.Properties;
 
 import org.slf4j.Logger;
@@ -233,6 +234,7 @@ public class Configuration extends AbstractConfiguration{
 		parseXml(connectionResource);
 
 		logger.info("varsql Connection Info : {}" , this.vConInfo);
+		logger.info("varsql.timezone info : {}" , getTimeZoneId());
 	}
 
 	/**
@@ -399,6 +401,10 @@ public class Configuration extends AbstractConfiguration{
 
 	public String getConnectiondaoPackage() {
 		return connectiondaoPackage;
+	}
+	
+	public String getTimeZoneId() {
+		return getProperties().getProperty("varsql.timezone","");
 	}
 
 }
