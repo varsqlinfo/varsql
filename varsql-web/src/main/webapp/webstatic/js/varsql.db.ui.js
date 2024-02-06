@@ -4813,17 +4813,12 @@ _ui.SQL = {
 		}
 
 		modalEle.dialog({
-			height: 430
+			height: 460
 			,width: 730
 			,modal: true
 			,show : false
 			,buttons: {
-				"Export & Close":function (){
-					if(exportData() ===false) return ;
-
-					$( this ).dialog( "close" );
-				}
-				,"Export":function (){
+				"Export":function (){
 					exportData();
 				}
 				,Cancel: function() {
