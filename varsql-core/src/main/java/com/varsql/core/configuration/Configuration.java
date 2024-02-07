@@ -291,7 +291,7 @@ public class Configuration extends AbstractConfiguration{
 	}
 
 	public String getDbType() {
-		return props.getProperty(TYPE , "h2");
+		return this.vConInfo.getType();
 	}
 
 	public boolean useConnUID() {
