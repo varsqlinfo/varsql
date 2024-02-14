@@ -23,7 +23,7 @@ ENV JAVA_OPTS="-Xms512m -Xmx1024m"
 ENV CATALINA_OPTS="-Dfile.encoding=UTF8"
 
 #추후 간단한 파일 편집을 위해 컨테이너 내부에 vim 설치
-RUN ["apt-get", "update"]
+#RUN ["apt-get", "update"]
 
 #컨테이너 내부에 필요한 파일을 복사한다. 예를들어 war, 위 타임존 세팅할 때 사용할 setenv.sh 파일
 #COPY {복사할 파일} {복사하여 붙여넣을 컨테이너 내 위치}

@@ -5,7 +5,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
-import java.time.ZoneId;
 import java.util.Properties;
 
 import org.slf4j.Logger;
@@ -40,8 +39,6 @@ public class Configuration extends AbstractConfiguration{
 
 	private ConnectionInfo vConInfo;
 	private MailConfigBean mailConfigBean;
-
-	private final String TYPE = "varsql.type";
 
 	private final String USE_CONNID_KEY = "varsql.connid.uuid.use";
 	private final String PASSWORD_INIT_TYPE = "varsql.password.init.type";
@@ -161,7 +158,7 @@ public class Configuration extends AbstractConfiguration{
 		// varsql server config
 		protocol = props.getProperty("varsql.protocol", "http");
 		hostname = props.getProperty("varsql.hostname", "localhost");
-		port = Integer.parseInt(props.getProperty("varsql.port", "12312"));
+		port = Integer.parseInt(props.getProperty("varsql.port", "12345"));
 		contextPath = props.getProperty("varsql.contextpath", "/vsql");
 		connectiondaoPackage = props.getProperty("varsql.connectiondao.package", "com.varsql");
 		
