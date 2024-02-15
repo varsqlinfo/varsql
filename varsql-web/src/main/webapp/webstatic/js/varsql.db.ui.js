@@ -466,7 +466,7 @@ _ui.headerMenu ={
 						case 'import': // 가져오기
 
 							var dimension = VARSQL.util.browserSize();
-							var popt = 'width=800px,height=500px,scrollbars=1,resizable=1,status=0,toolbar=0,menubar=0,location=0';
+							var popt = 'width=800px,height=550px,scrollbars=1,resizable=1,status=0,toolbar=0,menubar=0,location=0';
 
 							VARSQLUI.popup.open(VARSQL.url(VARSQL.uri.database, '/menu/fileImport?conuid='+_g_options.param.conuid), {
 								name : 'import_win'+_g_options.conuid
@@ -4808,6 +4808,7 @@ _ui.SQL = {
 				type: 'post'
 				,loadSelector : dataExportModealElId
 				,url: {type:VARSQL.uri.sql, url:'/base/dataExport'}
+				,progressBar : true
 				,params:params
 			});
 		}
