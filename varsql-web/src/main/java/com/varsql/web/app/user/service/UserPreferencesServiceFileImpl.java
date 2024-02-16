@@ -107,7 +107,7 @@ public class UserPreferencesServiceFileImpl extends AbstractService {
 			
 			StringBuffer sb = new StringBuffer();
 			
-			try(InputStreamReader isr = new InputStreamReader(new FileInputStream(new File(entity.getFilePath())));
+			try(InputStreamReader isr = new InputStreamReader(new FileInputStream(new File(entity.getFilePath())), VarsqlConstants.CHAR_SET);
 				BufferedReader	br = new BufferedReader(isr);){
 							
 				String read_data ="";
@@ -134,7 +134,7 @@ public class UserPreferencesServiceFileImpl extends AbstractService {
 			
 			Map item = new HashMap();
 			
-			try(InputStreamReader isr = new InputStreamReader(new FileInputStream(FileServiceUtils.getFileInfoToFile(entity)));
+			try(InputStreamReader isr = new InputStreamReader(new FileInputStream(FileServiceUtils.getFileInfoToFile(entity)), VarsqlConstants.CHAR_SET);
 				BufferedReader	br = new BufferedReader(isr);){
 							
 				String read_data ="";
@@ -179,7 +179,7 @@ public class UserPreferencesServiceFileImpl extends AbstractService {
 			
 			if(entry.getName().equals(fileName)) {
 			
-				try(InputStreamReader isr = new InputStreamReader(zipFile.getInputStream(entry));
+				try(InputStreamReader isr = new InputStreamReader(zipFile.getInputStream(entry), VarsqlConstants.CHAR_SET);
 					BufferedReader	br = new BufferedReader(isr);){
 								
 					String read_data ="";
