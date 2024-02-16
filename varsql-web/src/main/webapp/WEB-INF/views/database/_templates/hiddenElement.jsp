@@ -185,7 +185,8 @@
 <%--data export template --%>
 <script id="dataExportTemplate" type="text/varsql-template">
 <div id="data-export-modal" title="<spring:message code="data.export" />">
-	<div class="export-dialog-area">
+	<div style="padding-bottom: 6px;"><spring:message code="data.export.history.msg" text="다운로드 항목은 환경설정 -> 파일 에서 이력을 조회 할수 있습니다."/></div> 
+	<div class="export-dialog-area" style="height:calc(100% - 25px);">
 		<div id="data-export-column-list" class="export-column-area">
 
 		</div>

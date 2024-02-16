@@ -252,13 +252,15 @@ VarsqlAPP.vueServiceBean({
 						progressEle.text('complete');
 					}else{
 						if(item != null){
-							var progressText = item.name+ '('+item.progressContentLength+'';
+							var progressText = VARSQL.util.numberFormat(item.progressContentLength)+'';
 							
 							if(item.totalContentLength && item.totalContentLength > 0){
-								progressText += ' / ' + item.totalContentLength;
+								progressText += ' / ' + VARSQL.util.numberFormat(item.totalContentLength);
 							}
 							
-							progressText += ')';
+							if(item.name){
+								progressText = item.name + '('+progressText + ')';
+							}
 							
 							progressEle.text(progressText);
 						}

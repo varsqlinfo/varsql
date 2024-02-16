@@ -812,10 +812,14 @@ if (typeof window != "undefined") {
 								$(loadSelector +' .center-loading-centent').text('complete');
 							}else{
 								if(item != null){
-									var progressText = item.progressContentLength+'';
-									
+									var progressText = VARSQL.util.numberFormat(item.progressContentLength)+'';
+							
 									if(item.totalContentLength && item.totalContentLength > 0){
-										progressText += ' / ' + item.totalContentLength;
+										progressText += ' / ' + VARSQL.util.numberFormat(item.totalContentLength);
+									}
+									
+									if(item.name){
+										progressText = item.name + '('+progressText + ')';
 									}
 									
 									$(loadSelector +' .center-loading-centent').text(progressText);
@@ -1827,6 +1831,27 @@ if (typeof window != "undefined") {
 			}
 
 			return str;
+		}
+		/**
+		 * number format
+		 */
+		,numberFormat:function(num){
+			return num.toLocaleString();
+		}
+		/**
+		 * number format
+		 */
+		,fileDisplaySize :function(fileSize) {
+		    if (fileSize <= 1) {
+		        return fileSize + " bytes";
+		    }
+		
+		    var units = ["bytes", "KB", "MB", "GB", "TB", "PB", "EB", "ZB", "YB"];
+		    var digitGroups = Math.floor(Math.log(fileSize) / Math.log(1024));
+		    if(digitGroups ==0){
+				return fileSize +' '+ units[digitGroups];
+			}
+		    return (fileSize / Math.pow(1024, digitGroups)).toFixed(2) + " " + units[digitGroups];
 		}
 	}
 

@@ -1543,11 +1543,11 @@ _ui.addDbServiceObject({
 
 							var cacheData = _g_cache.getSOMetaCache($$objectType,tmpName, 'column');
 							
-							if(VARSQL.isUndefined(cacheData) && sItem.colList){
+							if(VARSQL.isBlank(cacheData) && sItem.colList){
 								_g_cache.setSOMetaCache($$objectType, tmpName, 'column', sItem.colList);
 								cacheData = {items:sItem.colList};
 							}
-
+							
 							var params ={
 								objectType : $$objectType
 								,gubunKey :key
@@ -4814,7 +4814,7 @@ _ui.SQL = {
 		}
 
 		modalEle.dialog({
-			height: 460
+			height: 480
 			,width: 730
 			,modal: true
 			,show : false

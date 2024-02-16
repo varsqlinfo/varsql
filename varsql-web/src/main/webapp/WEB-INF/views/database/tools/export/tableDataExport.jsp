@@ -103,7 +103,7 @@
 				<template v-if="downloadStatus != 'complete'">
 					<div id="exportItemEl" style="margin-top: 15px;border: 1px solid #ddd;padding: 10px;height: 200px;width: 100%; overflow:auto;">
 						<template v-for="(item,index) in exportItems">
-							<div style="height:20px;line-height:20px;"><span>{{item.name}}</span><span class="pull-right">{{item.status?VARSQL.message('complete'):item.exportCount}}</span></div>
+							<div style="height:20px;line-height:20px;"><span>{{item.name}}</span><span class="pull-right">{{item.status?VARSQL.message('complete'):VARSQL.util.numberFormat(item.exportCount)}}</span></div>
 						</template>
 					</div>
 					
