@@ -770,7 +770,6 @@ if (typeof window != "undefined") {
 						}
 					}
 				}).done(function (xhr) {
-					PROGRESS_BAR_STATUS = false; 
 					if (loadSelector) {
 						$(loadSelector).centerLoadingClose();
 					}
