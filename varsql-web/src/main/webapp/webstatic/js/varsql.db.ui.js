@@ -4809,6 +4809,7 @@ _ui.SQL = {
 				,loadSelector : dataExportModealElId
 				,url: {type:VARSQL.uri.sql, url:'/base/dataExport'}
 				,progressBar : true
+				,mode : 2
 				,params:params
 			});
 		}

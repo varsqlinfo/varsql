@@ -232,7 +232,9 @@ VarsqlAPP.vueServiceBean({
 			VARSQL.req.download({
 				type: 'post'
 				,url: {type:VARSQL.uri.database, url:'/tools/export/ddl/export'}
+				,mode :true
 				,params : param
+				,mode : 3
 			});
 
 			//_self.exportInfo();

@@ -187,13 +187,13 @@ public class ExportController extends AbstractController  {
 	}
 	  
 	@PostMapping(value = { "/downloadTableData" })
-	public void downloadTableData(PreferencesRequestDTO preferencesInfo, HttpServletRequest req,
+	public @ResponseBody ResponseResult downloadTableData(PreferencesRequestDTO preferencesInfo, HttpServletRequest req,
 			HttpServletResponse response) throws Exception {
 
 		this.logger.debug("downloadTableData data export : {} ", preferencesInfo);
 
 		preferencesInfo.setPrefKey(PreferencesConstants.PREFKEY.TABLE_DATA_EXPORT.key());
 
-		exportServiceImpl.downloadTableData(preferencesInfo, req, response);
+		return exportServiceImpl.downloadTableData(preferencesInfo, req, response);
 	}
 }
