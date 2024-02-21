@@ -263,10 +263,11 @@ public class ExportServiceImpl{
 	 * @param res
 	 * @throws Exception
 	 */
-	public void ddlExport(PreferencesRequestDTO preferencesInfo, HttpServletRequest req, HttpServletResponse res) throws Exception {
+	public void ddlExport(PreferencesRequestDTO preferencesInfo, String schema, HttpServletRequest req, HttpServletResponse res) throws Exception {
 		String jsonString = preferencesInfo.getPrefVal();
 		
 		DatabaseParamInfo dpi = new DatabaseParamInfo(SecurityUtil.userDBInfo(preferencesInfo.getConuid()));
+		dpi.setSchema(schema);
 
 		logger.debug("ddlExport PreferencesInfo :{}", VartechUtils.reflectionToString(preferencesInfo));
 		logger.debug("settingInfo :{}", jsonString );
@@ -295,10 +296,17 @@ public class ExportServiceImpl{
 			dpi.setObjectType(objectType.name());
 
 			List<DDLInfo> ddlList = dbMetaEnum.getDDLScript(objectType.getObjectTypeId(), dpi, ddlOption, objNmArr);
-
-			for (DDLInfo ddlInfo : ddlList) {
-				allDDLScript.append(ddlInfo.getCreateScript()).append(BlankConstants.NEW_LINE_TWO);
+			
+			if(ddlList==null) {
+				allDDLScript.append("!!!!!# system check #!!!!!");
+				allDDLScript.append(BlankConstants.NEW_LINE).append("--------- // "+objectName+" end----------").append(BlankConstants.NEW_LINE_THREE);
+			}else {
+				for (DDLInfo ddlInfo : ddlList) {
+					allDDLScript.append(ddlInfo.getCreateScript()).append(BlankConstants.NEW_LINE_TWO);
+				}
 			}
+
+			
 
 			allDDLScript.append(BlankConstants.NEW_LINE).append("--------- // "+objectName+" end----------").append(BlankConstants.NEW_LINE_THREE);
 

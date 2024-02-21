@@ -158,8 +158,8 @@ public class ExportController extends AbstractController  {
 	 * @throws Exception
 	 */
 	@RequestMapping(value="/ddl/export", method = RequestMethod.POST)
-	public void ddlExport(PreferencesRequestDTO preferencesInfo, HttpServletRequest req, HttpServletResponse res) throws Exception {
-		exportServiceImpl.ddlExport(preferencesInfo, req, res);
+	public void ddlExport(PreferencesRequestDTO preferencesInfo, @RequestParam(value = "schema", required = true) String schema, HttpServletRequest req, HttpServletResponse res) throws Exception {
+		exportServiceImpl.ddlExport(preferencesInfo, schema, req, res);
 	}
 	
 	/**
