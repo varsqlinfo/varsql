@@ -150,7 +150,6 @@ VarsqlAPP.vueServiceBean({
 			var selectObjectItems = _self.selectObjectItems;
 			
 			if(_self.objectLoadSchema != _self.selectSchema){
-				console.log('11111111111111')
 				_self.objExportInfo= {};
 				_self.selectExportInfo = {};
 			}

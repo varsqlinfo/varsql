@@ -1,9 +1,11 @@
 package com.varsql.db.ext.oracle;
 
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
 import org.apache.commons.lang3.StringUtils;
+import org.apache.ibatis.exceptions.PersistenceException;
 import org.apache.ibatis.session.SqlSession;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -135,13 +137,25 @@ public class OracleDDLScript extends AbstractDDLScript {
 			ddlInfo = new DDLInfo();
 			ddlInfo.setName(objNm);
 			dataParamInfo.setObjectName(objNm);
+			
+			String sql = "";
+			try {
+				sql = StringUtils.trim(sqlSesseion.selectOne("indexScriptSource", dataParamInfo));
+			}catch(Exception e) {
+				logger.error("index ddl error : ", e.getMessage());
+				if(e instanceof PersistenceException) {
+					sql = "/*Error Reading Source;\n" +e.getCause().getMessage()+"\n*/";
+				}else {
+					sql = "/*Error Reading Source;\n" +e.getMessage()+"\n*/";
+				}
+			}
 
 			DDLTemplateParam param = DDLTemplateParam.builder()
 				.dbType(dataParamInfo.getDbType())
 				.schema(dataParamInfo.getSchema())
 				.objectName(objNm)
 				.ddlOpt(ddlOption)
-				.sourceText(StringUtils.trim(sqlSesseion.selectOne("indexScriptSource", dataParamInfo)))
+				.sourceText(sql)
 			.build();
 
 			ddlInfo.setCreateScript(VarsqlFormatterUtil.ddlFormat(SQLTemplateFactory.getInstance().sqlRender(this.dbType, SQLTemplateCode.INDEX.create, param), dbType));
