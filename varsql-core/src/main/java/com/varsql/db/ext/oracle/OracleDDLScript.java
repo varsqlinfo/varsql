@@ -131,17 +131,31 @@ public class OracleDDLScript extends AbstractDDLScript {
 
 		List<DDLInfo> reval = new ArrayList<DDLInfo>();
 		DDLInfo ddlInfo;
-
+		
+		DDLTemplateParam param = DDLTemplateParam.builder()
+			.dbType(dataParamInfo.getDbType())
+			.schema(dataParamInfo.getSchema())
+			.ddlOpt(ddlOption)
+		.build();
+		
+		boolean dbmsAuthError = false; 
 		for (String objNm : objNmArr) {
 
 			ddlInfo = new DDLInfo();
 			ddlInfo.setName(objNm);
 			dataParamInfo.setObjectName(objNm);
 			
+			param.setObjectName(objNm);
+			List items = null;
 			String sql = "";
 			try {
-				sql = StringUtils.trim(sqlSesseion.selectOne("indexScriptSource", dataParamInfo));
+				if(dbmsAuthError) {
+					items =sqlSesseion.selectList("indexScript", dataParamInfo);
+				}else {
+					sql = StringUtils.trim(sqlSesseion.selectOne("indexScriptSource", dataParamInfo));
+				}
 			}catch(Exception e) {
+				dbmsAuthError = true; 
 				logger.error("index ddl error : ", e.getMessage());
 				if(e instanceof PersistenceException) {
 					sql = "/*Error Reading Source;\n" +e.getCause().getMessage()+"\n*/";
@@ -149,15 +163,16 @@ public class OracleDDLScript extends AbstractDDLScript {
 					sql = "/*Error Reading Source;\n" +e.getMessage()+"\n*/";
 				}
 			}
-
-			DDLTemplateParam param = DDLTemplateParam.builder()
-				.dbType(dataParamInfo.getDbType())
-				.schema(dataParamInfo.getSchema())
-				.objectName(objNm)
-				.ddlOpt(ddlOption)
-				.sourceText(sql)
-			.build();
-
+			
+			if(dbmsAuthError) {
+				param.setSourceText("");
+				if(items == null) {
+					items =sqlSesseion.selectList("indexScript", dataParamInfo);
+				}
+				param.setItems(items);
+			}else {
+				param.setSourceText(sql);
+			}
 			ddlInfo.setCreateScript(VarsqlFormatterUtil.ddlFormat(SQLTemplateFactory.getInstance().sqlRender(this.dbType, SQLTemplateCode.INDEX.create, param), dbType));
 			reval.add(ddlInfo);
 		}
