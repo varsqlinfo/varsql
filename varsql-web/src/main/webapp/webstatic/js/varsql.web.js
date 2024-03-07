@@ -880,21 +880,20 @@ if (typeof window != "undefined") {
 
 		var tmpVal;
 
-		contHtm.push(_$base.util.renderHtml('<input type="hidden" name="{{key}}" value="{{val}}" />', {
-			'key': $$csrf_param, val: $$csrf_token
-		}));
-
 		for (var key in tmpParam) {
-			tmpVal = tmpParam[key];
-
-			contHtm.push(_$base.util.renderHtml('<input type="hidden" name="{{key}}" value="{{val}}" />', {
-				'key': key, val: (typeof tmpVal === 'string' ? tmpVal : JSON.stringify(tmpVal))
+			contHtm.push(_$base.util.renderHtml('<input type="hidden" name="{{key}}" value="" />', {
+				'key': key
 			}));
 		}
 		contHtm.push('</form>');
 
 		$('#varsql_hidden_down_form_area').empty().html(contHtm.join(''));
-
+		
+		for (var key in tmpParam) {
+			tmpVal = tmpParam[key];
+			$('#varsql_hidden_down_form_area [name="'+key+'"]').val((typeof tmpVal === 'string' ? tmpVal : JSON.stringify(tmpVal)))
+		}
+		
 		document.varsql_hidden_down_form.submit();
 	}
 	

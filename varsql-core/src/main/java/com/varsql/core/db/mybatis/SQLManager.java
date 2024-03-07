@@ -21,13 +21,13 @@ import org.mybatis.spring.SqlSessionUtils;
 import org.mybatis.spring.transaction.SpringManagedTransactionFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.jdbc.datasource.SimpleDriverDataSource;
 
 import com.varsql.core.common.code.VarsqlAppCode;
 import com.varsql.core.common.util.JdbcDriverLoader;
 import com.varsql.core.common.util.ResourceUtils;
 import com.varsql.core.connection.ConnectionFactory;
 import com.varsql.core.connection.beans.ConnectionInfo;
+import com.varsql.core.db.datasource.SimpleDataSource;
 import com.varsql.core.db.meta.DBVersionInfo;
 import com.varsql.core.db.mybatis.handler.type.LONGVARCHARHandler;
 import com.varsql.core.db.valueobject.CommentInfo;
@@ -169,7 +169,7 @@ public final class SQLManager {
 	    } 
 	    
 		if(!connInfo.isEnableConnectionPool()) {
-			return new SimpleDriverDataSource(dbDriver, connInfo.getUrl(), connInfo.getUsername(), connInfo.getPassword());
+			return new SimpleDataSource(dbDriver, connInfo.getUrl(), connInfo.getUsername(), connInfo.getPassword());
 		}
 		
 		BasicDataSource dataSource = new BasicDataSource();
