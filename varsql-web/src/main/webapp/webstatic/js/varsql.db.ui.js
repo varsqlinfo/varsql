@@ -1177,10 +1177,27 @@ _ui.dbSchemaObject ={
 		_g_cache.initSOMetaCacheObject();
 
 		VARSQL.util.objectMerge(_self.options, _opts);
-
+		
+		_self.initSchema();
 		_self._initObjectTypeTab();
 		_self.initEvt();
 
+	}
+	// 사용자가 선택한 스키마 셋팅
+	,initSchema : function (){
+		var selectSchema =_g_options.screenSetting.selectSchema; 
+		
+		var schemaEle = $(this.selector.schemaObject+' .db-schema-item[obj_nm="'+selectSchema+'"]');
+		 
+		if(schemaEle.length > 0){
+			if(!schemaEle.hasClass('active')){
+				$(this.selector.schemaObject+' .db-schema-item.active').removeClass('active');
+				schemaEle.addClass('active');	
+				$('#varsqlSchemaName').val(selectSchema);
+			}
+			
+			_g_options.param.schema = selectSchema;
+		}
 	}
 	// init left event
 	,initEvt : function (){
@@ -1217,7 +1234,9 @@ _ui.dbSchemaObject ={
 			var objNm =sEle.attr('obj_nm'); 
 			_g_options.param.schema = objNm;
 
-			$('#varsqlSschemaName').val(_g_options.param.schema);
+			$('#varsqlSchemaName').val(_g_options.param.schema);
+			
+			_ui.preferences.save({selectSchema :  objNm});
 
 			_g_cache.initSOMetaCacheObject();
 			_self.selectObjectMenu = {};
