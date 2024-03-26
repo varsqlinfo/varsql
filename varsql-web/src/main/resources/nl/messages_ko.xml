@@ -329,4 +329,11 @@
 <entry key="msg.lost.password">비밀번호를 잊어버리셨나요?</entry>
 <entry key="password.reset">비밀번호 재설정</entry>
 
+
+<!-- setup -->
+<entry key="admim.account.settings">관리자 계정 설정</entry>
+<entry key="admim.default.name">관리자</entry>
+<entry key="app.settings">사이트 설정</entry>
+<entry key="file backup period">파일 백업일</entry>
+
 </properties>

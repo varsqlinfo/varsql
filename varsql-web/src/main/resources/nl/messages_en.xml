@@ -236,4 +236,11 @@
 <entry key="msg.lost.password">Forgot password?</entry>
 <entry key="password.reset">Password reset</entry>
 
+
+<!-- setup -->
+<entry key="admim.account.settings">Administrator account settings</entry>
+<entry key="admim.default.name">Administrator</entry>
+<entry key="app.settings">Site Setting</entry>
+<entry key="file backup period">File backup period</entry>
+
 </properties>

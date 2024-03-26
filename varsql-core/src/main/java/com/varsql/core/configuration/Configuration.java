@@ -85,6 +85,8 @@ public class Configuration extends AbstractConfiguration{
 
 	private int fileUploadMaxInMemorySize=0;
 	
+	private boolean isInit;
+	
 	private VarsqlConstants.PASSWORD_RESET_MODE passwordResetMode;
 	
 	private static class ConfigurationHolder{
@@ -124,11 +126,21 @@ public class Configuration extends AbstractConfiguration{
 		logger.info("Configuration file : {}",file);
 		
 		if(!file.exists()) {
+			isInit = false;
 			try(InputStream is= ResourceUtils.getResource(ResourceUtils.CLASS_PREFIX+VARSQL_PROPERTIES_FILE).getInputStream();){
+				if(!new File(file.getParent()).exists()) {
+					new File(file.getParent()).mkdirs();
+				}
+				
+				System.out.println("file.getParent() : "+ file.getParent());
+				
+				
 				IOUtils.write(is, file);
 			}catch(Exception e) {
 				logger.error("properties init error : {}", e.getMessage(), e);
 			}
+		}else {
+			isInit = true;
 		}
 
 		Resource configResource = getResourceFile(VARSQL_PROPERTIES_FILE);
@@ -142,6 +154,8 @@ public class Configuration extends AbstractConfiguration{
 		}catch(IOException e) {
 			throw new ConfigurationException(e);
 		}
+		
+		
 
 		setConfigProperty();
 		
@@ -420,6 +434,10 @@ public class Configuration extends AbstractConfiguration{
 	
 	public String getTimeZoneId() {
 		return getProperties().getProperty("varsql.timezone","");
+	}
+
+	public boolean isInit() {
+		return isInit;
 	}
 
 }

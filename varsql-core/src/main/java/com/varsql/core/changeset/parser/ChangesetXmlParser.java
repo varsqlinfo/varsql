@@ -36,6 +36,9 @@ public class ChangesetXmlParser {
 			JsonNode sql = apply.get("sql");
 			
 			if(sql instanceof ObjectNode) {
+				
+				//CDATA 처리 할것. 
+				
 				System.out.println(sql.textValue()+" :: "+ sql.get(""));
 				result.add(ChangeSql.builder()
 						.description(sql.get("description").asText(""))

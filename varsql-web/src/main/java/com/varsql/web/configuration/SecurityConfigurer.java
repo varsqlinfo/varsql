@@ -37,7 +37,9 @@ import org.springframework.security.web.util.matcher.RequestMatcher;
 
 import com.varsql.core.auth.AuthorityTypeImpl;
 import com.varsql.core.common.code.VarsqlSsoType;
+import com.varsql.core.configuration.Configuration;
 import com.varsql.core.configuration.VarsqlWebConfig;
+import com.varsql.web.common.filter.AppInitFilter;
 import com.varsql.web.common.filter.VarsqlSsoFilter;
 import com.varsql.web.common.sso.SsoBeanFactory;
 import com.varsql.web.common.sso.SsoComponent;
@@ -134,6 +136,12 @@ public class SecurityConfigurer extends WebSecurityConfigurerAdapter {
 
 	@Override
     protected void configure(HttpSecurity http) throws Exception {
+		
+		if(!Configuration.getInstance().isInit()) {
+			http.addFilterBefore(new AppInitFilter(), BasicAuthenticationFilter.class);
+			return ;
+		}
+		
 		configureRememberMe(http);
 		configureHttpSecurity(http);
     }

@@ -353,4 +353,11 @@
 <entry key="send.mail.msg"><![CDATA[메일을 발송하였습니다.]]></entry>
 <entry key="not.valid.token">유효하지 않은 토근입니다.</entry>
 
+<!-- setup -->
+<entry key="admim.account.settings">관리자 계정 설정</entry>
+<entry key="admim.default.name">관리자</entry>
+<entry key="app.settings">사이트 설정</entry>
+<entry key="file backup period">파일 백업일</entry>
+
+
 </properties>
