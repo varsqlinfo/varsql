@@ -6,7 +6,7 @@
 
 		<c:if test="${schemaInfo ne ''}">
 			<div style="padding: 5px 0px 0px;">
-				<span class="control-label" style="width:100px;font-weight: bold;margin-right:5px;"><spring:message code="label.schema" /> : </span>
+				<span class="control-label" style="width:100px;font-weight: bold;margin-right:5px;"><spring:message code="db.schema" /> : </span>
 				<select v-model="selectSchema" @change="loadColumns()" style="width: calc(100% - 100px);">
 					<c:forEach var="item" items="${schemaList}" begin="0" varStatus="status">
 						<option value="${item}">${item}</option>

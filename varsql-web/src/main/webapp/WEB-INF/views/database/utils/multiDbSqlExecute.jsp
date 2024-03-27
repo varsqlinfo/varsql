@@ -44,10 +44,10 @@
 					</select>
 				</span>
 				<span>
-					<button class="varsql-btn-info" @click="sqlData()" title="<spring:message code="btn.toolbar.execute" /> Ctrl+Enter"><i class="fa fa-play"></i></button>
+					<button class="varsql-btn-info" @click="sqlData()" title="<spring:message code="toolbar.execute" /> Ctrl+Enter"><i class="fa fa-play"></i></button>
 				</span>
 				<span>
-					<button type="button" @click="saveSql()" class="sql-edit-btn varsql-btn-trans" title="<spring:message code="btn.toolbar.save" /> Ctrl+S">
+					<button type="button" @click="saveSql()" class="sql-edit-btn varsql-btn-trans" title="<spring:message code="toolbar.save" /> Ctrl+S">
 						<i class="fa fa-save"></i>
 					</button>
 				</span>
@@ -91,13 +91,13 @@
 			<div><spring:message code="options" /></div>
 			<ul class="find-text-option-area">
 				<li>
-					<label class="checkbox-container"><spring:message code="label.case.sensitive" />
+					<label class="checkbox-container"><spring:message code="case.sensitive" />
 					  <input type="checkbox" name="find-text-option" value="caseSearch">
 					  <span class="checkmark"></span>
 					</label>
 				</li>
 				<li>
-					<label class="checkbox-container"><spring:message code="label.wrap.search" />
+					<label class="checkbox-container"><spring:message code="wrap.search" />
 					  <input type="checkbox" name="find-text-option" value="wrapSearch" checked="checked">
 					  <span class="checkmark"></span>
 					</label>

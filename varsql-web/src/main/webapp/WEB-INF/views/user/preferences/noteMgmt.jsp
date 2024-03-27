@@ -13,10 +13,10 @@
 		<div class="panel panel-default">
 			<div class="panel-heading">
 				<label>
-					<input type="radio" value="recv" v-model="message_type" @change="search()"><spring:message code="label.recv.msg" text="받은메시지" />
+					<input type="radio" value="recv" v-model="message_type" @change="search()"><spring:message code="recv.msg" text="받은메시지" />
 				</label>
 				<label>
-					<input type="radio" value="send" v-model="message_type" @change="search()"><spring:message code="label.send.msg" text="보낸메시지"/>
+					<input type="radio" value="send" v-model="message_type" @change="search()"><spring:message code="send.msg" text="보낸메시지"/>
 				</label>
 			</div>
 			<!-- /.panel-heading -->
@@ -30,7 +30,7 @@
 				<div class="row search-area">
 					<div class="col-sm-6">
 						<label>
-							<button type="button" class="btn btn-sm btn-primary" @click="deleteMsg()"><spring:message code="label.delete" /></button>
+							<button type="button" class="btn btn-sm btn-primary" @click="deleteMsg()"><spring:message code="delete" /></button>
 						</label>
 					</div>
 					<div class="col-sm-6">
@@ -65,10 +65,10 @@
 										<!-- <div class="text-center"><input type="checkbox" @click="allCheck(this)"></div> -->
 									</th>
 									<th style="width: 195px;">
-										<spring:message	code="user.edit.msgtitle" />
+										<spring:message	code="title" />
 									</th>
 									<th style="width: 150px;">
-										<spring:message	code="user.edit.send_id" />
+										<spring:message	code="send.user" />
 									</th>
 									<th style="width: 150px;">
 										<spring:message	code="reg_dt" />
@@ -146,7 +146,7 @@
 					</div>
 
 					<div v-if="message_type=='send'">
-					 	<div><spring:message code="label.recv.user" text="받는사람"/></div>
+					 	<div><spring:message code="recv.user" text="받는사람"/></div>
 						<div class="form-group">
 							<div class="col-sm-12">
 								<div style="height:100px;overflow:auto;border:1px solid #ddd;">

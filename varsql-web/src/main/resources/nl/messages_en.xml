@@ -65,7 +65,6 @@
 <entry key="header.menu.help.dbinfo">DB Infomation</entry>
 <entry key="header.menu.help.info">About Varsql</entry>
 
-<entry key="screen">Screen</entry>
 <entry key="screen.user">User</entry>
 <entry key="screen.manager">App Management</entry>
 <entry key="screen.admin">Administration Console</entry>
@@ -116,7 +115,6 @@
 <entry key="guest.title">Welcome Varsql.</entry>
 <entry key="guest.message"><![CDATA[Sir, your authority has not been processed yet.Please contact your <br/> administrator.]]></entry>
 <entry key="btn.contact">Question</entry>
-<entry key="btn.login.screen">Login</entry>
 <entry key="guest.form.title">Title</entry>
 <entry key="guest.form.question">Questions</entry>
 <entry key="guest.form.answer">Answer</entry>
@@ -194,18 +192,18 @@
 <entry key="admin.form.db.exportcount">Export Count</entry>
 <entry key="admin.form.db.usecolumnlabel">ResultSet ColumnLabel use</entry>
 
-<entry key="admin.userlist.search.head">사용자 검색</entry>
+<entry key="admin.userlist.search.head">User search</entry>
 <entry key="admin.managerlist.head">관리자 목록</entry>
 
-<entry key="admin.managerlist.dbuser">매니저 </entry>
+<entry key="admin.managerlist.dbuser">Manager</entry>
 
 <entry key="admin.databaseUserMgmt.adduser.confirm">사용자를 추가하시겠습니까?</entry>
 
 <entry key="manager.userlist.head">사용자 목록</entry>
-<entry key="manager.userlist.name">이름</entry>
-<entry key="manager.userlist.id">아이디</entry>
+<entry key="manager.userlist.name">Name</entry>
+<entry key="manager.userlist.id">Id</entry>
 <entry key="manager.userlist.dept">소속</entry>
-<entry key="manager.userlist.init.password">패스워드 초기화</entry>
+<entry key="manager.userlist.init.password">Init Password</entry>
 <entry key="manager.userlist.date">등록일</entry>
 <entry key="manager.userlist.access">수락여부</entry>
 <entry key="manager.userlist.useyn">사용여부</entry>
@@ -241,6 +239,6 @@
 <entry key="admim.account.settings">Administrator account settings</entry>
 <entry key="admim.default.name">Administrator</entry>
 <entry key="app.settings">Site Setting</entry>
-<entry key="file backup period">File backup period</entry>
+<entry key="file.retention.period">File retention period</entry>
 
 </properties>

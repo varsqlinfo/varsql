@@ -55,13 +55,13 @@
 				<div class="form-group" style="height: 34px;margin-bottom:10px;">
 					<div class="col-sm-12">
 						<div class="pull-right">
-							<button type="button" class="btn btn-default" @click="setDetailItem()"><spring:message code="btn.add"/></button>
-							<button type="button" class="btn btn-default" @click="save()"><spring:message code="btn.save"/></button>
+							<button type="button" class="btn btn-default" @click="setDetailItem()"><spring:message code="new"/></button>
+							<button type="button" class="btn btn-default" @click="save()"><spring:message code="save"/></button>
 
 							<template v-if="detailFlag===true">
-								<button type="button" class="btn btn-default" @click="copy()"><spring:message code="btn.copy"/></button>
+								<button type="button" class="btn btn-default" @click="copy()"><spring:message code="copy"/></button>
 								<button type="button" class="btn btn-primary" @click="connectionCheck()"><spring:message code="btn.connnection.check"/></button>
-								<button type="button" class="btn btn-danger"  @click="deleteInfo()"><spring:message code="btn.delete"/></button>
+								<button type="button" class="btn btn-danger"  @click="deleteInfo()"><spring:message code="delete"/></button>
 							</template>
 						</div>
 					</div>

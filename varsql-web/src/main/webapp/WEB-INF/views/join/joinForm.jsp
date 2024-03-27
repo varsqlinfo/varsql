@@ -26,57 +26,57 @@
 <body>
 
 <div class="container">
-    <h3 class="page-header"><spring:message code="page.title.varsql"/> <spring:message code="join.form.title"/></h3>
+    <h3 class="page-header"><spring:message code="page.title.varsql"/> <spring:message code="user.join"/></h3>
     <!-- form start -->
     <form name="joinForm" id="joinForm" method="POST" action="<c:url value='/join/join' />"  class="form-horizontal well" role="form" onsubmit="return false;">
 
         <div class="form-group">
-            <label for="inputEmail3" class="col-sm-3 control-label"><spring:message code="join.form.uid"/></label>
+            <label for="inputEmail3" class="col-sm-3 control-label"><spring:message code="user.id"/></label>
 
             <div class="col-sm-6 col-md-6">
-                <input type="text" class="form-control required" id="uid" name="uid" placeholder="<spring:message code="join.form.uid" />" />
+                <input type="text" class="form-control required" id="uid" name="uid" placeholder="<spring:message code="user.id" />" />
             </div>
         </div>
          <div class="form-group">
-            <label class="col-sm-3 control-label"><spring:message code="join.form.name"/></label>
+            <label class="col-sm-3 control-label"><spring:message code="user.name"/></label>
 
             <div class="col-sm-6 col-md-6">
-                <input type="text" class="form-control" id="uname" name="uname" placeholder="<spring:message code="join.form.name"/>"/>
+                <input type="text" class="form-control" id="uname" name="uname" placeholder="<spring:message code="user.name"/>"/>
             </div>
         </div>
         <div class="form-group">
-            <label class="col-sm-3 control-label"><spring:message code="join.form.email"/></label>
+            <label class="col-sm-3 control-label"><spring:message code="email"/></label>
 
             <div class="col-sm-6 col-md-6">
-                <input type="email" class="form-control" id="uemail" name="uemail" placeholder="<spring:message code="join.form.email" />"/>
+                <input type="email" class="form-control" id="uemail" name="uemail" placeholder="<spring:message code="email" />"/>
             </div>
         </div>
         <div class="form-group">
-            <label class="col-sm-3 control-label"><spring:message code="join.form.organization"/></label>
+            <label class="col-sm-3 control-label"><spring:message code="user.orgnm"/></label>
 
             <div class="col-sm-6 col-md-6">
-                <input type="text" class="form-control" id="orgNm" name="orgNm" placeholder="<spring:message code="join.form.organization"/>"/>
+                <input type="text" class="form-control" id="orgNm" name="orgNm" placeholder="<spring:message code="user.orgnm"/>"/>
             </div>
         </div>
         <div class="form-group">
-            <label class="col-sm-3 control-label"><spring:message code="join.form.password"/></label>
+            <label class="col-sm-3 control-label"><spring:message code="user.password"/></label>
 
             <div class="col-sm-6 col-md-6">
-                <input type="password" class="form-control" id="upw" name="upw" placeholder="<spring:message code="join.form.password"/>" />
+                <input type="password" class="form-control" id="upw" name="upw" placeholder="<spring:message code="user.password"/>" />
             </div>
         </div>
         <div class="form-group">
-            <label class="col-sm-3 control-label"><spring:message code="join.form.password.confirm"/></label>
+            <label class="col-sm-3 control-label"><spring:message code="user.password.confirm"/></label>
 
             <div class="col-sm-6 col-md-6">
-                <input type="password" class="form-control" id="confirmUpw" name="confirmUpw" placeholder="<spring:message code="join.form.password.confirm" />" />
+                <input type="password" class="form-control" id="confirmUpw" name="confirmUpw" placeholder="<spring:message code="user.password.confirm" />" />
             </div>
         </div>
     </form>
     <div class="form-group">
           <div class="col-sm-12 text-center">
-              <button type="button" class="btn btn-info btn-join"><spring:message code="btn.join"/></button>
-              <button type="button" class="btn btn-default btnMain"><spring:message code="btn.main"/></button>
+              <button type="button" class="btn btn-info btn-join"><spring:message code="join"/></button>
+              <button type="button" class="btn btn-default btnMain"><spring:message code="screen.login"/></button>
           </div>
       </div>
 

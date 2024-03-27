@@ -41,25 +41,25 @@
 		</div>
 		
         <div class="form-group">
-            <label for="inputEmail3" class="col-sm-3 control-label"><spring:message code="join.form.uid"/></label>
+            <label for="inputEmail3" class="col-sm-3 control-label"><spring:message code="email"/></label>
 
             <div class="col-sm-6 col-md-6">
-                <input type="text" class="form-control required" id="uid" name="uid" placeholder="<spring:message code="join.form.uid" />" />
+                <input type="text" class="form-control required" id="uid" name="uid" placeholder="<spring:message code="email" />" />
             </div>
         </div>
         
         <div class="form-group">
-            <label class="col-sm-3 control-label"><spring:message code="join.form.email"/></label>
+            <label class="col-sm-3 control-label"><spring:message code="user.email"/></label>
 
             <div class="col-sm-6 col-md-6">
-                <input type="email" class="form-control" id="uemail" name="uemail" placeholder="<spring:message code="join.form.email" />"/>
+                <input type="email" class="form-control" id="uemail" name="uemail" placeholder="<spring:message code="user.email" />"/>
             </div>
         </div>
     </form>
     <div class="form-group">
           <div class="col-sm-12 text-center">
               <button type="button" @click="submit()" class="btn btn-info"><spring:message code="btn.confirm"/></button>
-              <button type="button" @click="goCancel()" class="btn btn-default"><spring:message code="label.cancel"/></button>
+              <button type="button" @click="goCancel()" class="btn btn-default"><spring:message code="cancel"/></button>
           </div>
       </div>
     <!--/form-->

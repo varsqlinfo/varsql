@@ -77,12 +77,12 @@
 				<div class="form-group" style="height: 34px;margin-bottom:10px;">
 					<div class="col-sm-12">
 						<div class="pull-right">
-							<button type="button" class="btn btn-default" @click="setDetailItem()"><spring:message code="btn.add"/></button>
-							<button type="button" class="btn btn-default" @click="save()"><spring:message code="btn.save"/></button>
+							<button type="button" class="btn btn-default" @click="setDetailItem()"><spring:message code="new"/></button>
+							<button type="button" class="btn btn-default" @click="save()"><spring:message code="save"/></button>
 
 							<template v-if="detailFlag===true">
-								<button type="button" class="btn btn-primary" @click="driverCheck()"><spring:message code="btn.driverclass.check"/></button>
-								<button type="button" class="btn btn-danger"  @click="deleteInfo()"><spring:message code="btn.delete"/></button>
+								<button type="button" class="btn btn-primary" @click="driverCheck()"><spring:message code="driverclass.check"/></button>
+								<button type="button" class="btn btn-danger"  @click="deleteInfo()"><spring:message code="delete"/></button>
 							</template>
 						</div>
 					</div>
@@ -113,7 +113,7 @@
 						<div class="form-group" :class="errors.has('driverclass') ? 'has-error' :''">
 							<label class="col-sm-4 control-label"><spring:message code="admin.drivermgmt.driver_class" /></label>
 							<div class="col-sm-8">
-								<div><input type="checkbox" id="directYn" v-model="detailItem.directYn" true-value="Y" false-value="N" /><label for="directYn"><spring:message code="label.direct.input" /></label></div>
+								<div><input type="checkbox" id="directYn" v-model="detailItem.directYn" true-value="Y" false-value="N" /><label for="directYn"><spring:message code="direct.input" /></label></div>
 								<template v-if="detailItem.directYn != 'Y'">
 									<select class="form-control text required" name="driverId" @change="changeDriverInfo($event)" v-model="detailItem.driverId">
 										<option v-for="(item,index) in driverList" :value="item.driverId" :data-driver="item.dbdriver" selected="{{detailItem.driverId==item.driverId?true:(detailItem.driverId==''&& index==0?true:false)}}">
@@ -134,7 +134,7 @@
 							<div class="col-sm-8">
 								<div>
 									<label><input type="radio" name="pathtype" value="file" v-model="detailItem.pathType" checked>File Upload</label>
-									<label><input type="radio" name="pathtype" value="path" v-model="detailItem.pathType" ><spring:message code="label.direct.input" /></label>
+									<label><input type="radio" name="pathtype" value="path" v-model="detailItem.pathType" ><spring:message code="direct.input" /></label>
 								</div>
 								
 								<div v-if="detailItem.pathType == 'file'">

@@ -102,7 +102,7 @@
 										
 										<label for="caseSensitive" style="margin-bottom:0px;">
 											<input style="margin:0px;" id="caseSensitive" @click="changeCaseSensitive($event)" type="checkbox" v-model="caseSensitive" value="Y">
-											<spring:message code="label.case.sensitive" text="대소문자"/>
+											<spring:message code="case.sensitive" text="대소문자"/>
 										</label>
 										
 										<span>

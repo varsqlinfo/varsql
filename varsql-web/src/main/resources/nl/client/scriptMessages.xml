@@ -110,15 +110,9 @@ error -> error.
 <entry key="error.80001">연결[80001]이 닫혀 있습니다.\n관리자에게 문의하세요.</entry>
 <entry key="error.80002">error code : {errorCode}\n연결이 유효하지 않습니다.\n관리자에게 문의하세요.</entry>
 <entry key="error.default">error code : {errorCode}\n에러가 발생하였습니다\n관리자에게 문의하세요.</entry>
-<entry key="btn.ok">Ok</entry>
-<entry key="btn.cancel">Cancel</entry>
-<entry key="btn.close">Close</entry>
-<entry key="btn.copy">Copy</entry>
-<entry key="btn.save">Save</entry>
 <entry key="copy">복사</entry>
 <entry key="success">성공</entry>
 <entry key="fail">실패</entry>
-<entry key="remove">삭제</entry>
 <entry key="data">데이터</entry>
 <entry key="dataview">데이터 보기</entry>
 <entry key="count">카운트</entry>

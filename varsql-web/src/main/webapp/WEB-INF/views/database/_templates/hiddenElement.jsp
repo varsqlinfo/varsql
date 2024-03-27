@@ -84,13 +84,13 @@
 			<div><spring:message code="options" /></div>
 			<ul class="find-text-option-area">
 				<li>
-					<label class="checkbox-container"><spring:message code="label.case.sensitive" />
+					<label class="checkbox-container"><spring:message code="case.sensitive" />
 					  <input type="checkbox" name="find-text-option" value="caseSearch">
 					  <span class="checkmark"></span>
 					</label>
 				</li>
 				<li>
-					<label class="checkbox-container"><spring:message code="label.wrap.search" />
+					<label class="checkbox-container"><spring:message code="wrap.search" />
 					  <input type="checkbox" name="find-text-option" value="wrapSearch" checked="checked">
 					  <span class="checkmark"></span>
 					</label>

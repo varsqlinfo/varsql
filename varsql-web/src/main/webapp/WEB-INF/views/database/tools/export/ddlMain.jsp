@@ -56,7 +56,7 @@
 				
 				<c:if test="${schemaInfo ne ''}">
 					<div style="padding: 5px 0px 0px;">
-						<label class="control-label" style="font-weight: bold;margin-right:5px;"><spring:message code="label.schema" /> : </label>
+						<label class="control-label" style="font-weight: bold;margin-right:5px;"><spring:message code="db.schema" /> : </label>
 						<select v-model="selectSchema" @change="loadObjectInfo()" style="width: calc(100% - 80px);">
 							<c:forEach var="item" items="${schemaList}" begin="0" varStatus="status">
 								<option value="${item}">${item}</option>

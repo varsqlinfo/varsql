@@ -43,7 +43,7 @@
 					</jsp:include>
 
 					<li>
-						<a href="<c:url value="/user/preferences" />" target="_blank" class="preferences"><i class="fa fa-fw fa-user"></i> <spring:message code="label.user.preferences"/></a>
+						<a href="<c:url value="/user/preferences" />" target="_blank" class="preferences"><i class="fa fa-fw fa-user"></i> <spring:message code="user.preferences"/></a>
 					</li>
 					<li class="divider"></li>
 					<li>
@@ -80,7 +80,7 @@
 		    <div class="col-xs-7 h100">
 		        <div style="height: 50%;" :style="tabInfo=='old'?'height:100%':'height:50%'">
 		        	<div style="padding: 0px 0px 5px;">
-			        	<div style="width: calc(50% - 5px);display: inline-block;"><spring:message code="label.send.user" text="보낸사람"/> : {{detailItem.regInfo.uname}} </div>
+			        	<div style="width: calc(50% - 5px);display: inline-block;"><spring:message code="send.user" text="보낸사람"/> : {{detailItem.regInfo.uname}} </div>
 			        </div>
 		        	<textarea style="height: calc(100% - 21px);" :value="detailItem.noteCont" disabled="disabled"></textarea>
 		        </div>

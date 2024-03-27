@@ -11,7 +11,7 @@
 		<a href="<varsql-app:boardUrl />" class="btn btn-default"><spring:message code="list" text="목록"/></a>
 		<template v-if="articleInfo.modifyAuth">
 			<a @click="modifyInfo()"  class="btn btn-primary"><spring:message code="modify" text="수정"/></a>
-			<a href="javascript:;" @click="deleteItem()" class="btn btn-warning"><spring:message code="label.delete" text="삭제"/></a>
+			<a href="javascript:;" @click="deleteItem()" class="btn btn-warning"><spring:message code="delete" text="삭제"/></a>
 		</template>
 	</div>
 	<div style="clear:both;padding-top: 15px;"></div>

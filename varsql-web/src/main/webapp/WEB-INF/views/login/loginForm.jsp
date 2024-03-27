@@ -119,8 +119,8 @@ $(document).ready(function (){
 			<h2 class="form-signin-heading" style="text-align:center;"><spring:message code="msg.please.sign.in" /></h2>
 			<sec:csrfInput/>
 
-			<input class="form-control" id="vsql_login_id" name="vsql_login_id" type="text" placeholder="<spring:message code="login.form.id"/>" style="margin-bottom:5px;"	autofocus autocomplete="off">
-			<input class="form-control" id="vsql_login_password" name="vsql_login_password" type="password" placeholder="<spring:message code="login.form.pw"/>" value="">
+			<input class="form-control" id="vsql_login_id" name="vsql_login_id" type="text" placeholder="<spring:message code="user.id"/>" style="margin-bottom:5px;"	autofocus autocomplete="off">
+			<input class="form-control" id="vsql_login_password" name="vsql_login_password" type="password" placeholder="<spring:message code="user.password"/>" value="">
 			<div class="checkbox" style="margin-bottom:13px;">
 				<label style="padding-top:5px;">
 					<input type="checkbox" id="varsqlRememberMe" name="varsqlRememberMe" value="on"> Remember me

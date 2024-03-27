@@ -92,15 +92,15 @@
 					<div class="col-sm-12">
 						<div class="pull-right">
 							<template v-if="viewMode=='form'">
-								<button type="button" class="btn btn-default" @click="setDetailItem()"><spring:message code="btn.add"/></button>
-								<button type="button" class="btn btn-default" @click="save()"><spring:message code="btn.save"/></button>
+								<button type="button" class="btn btn-default" @click="setDetailItem()"><spring:message code="new"/></button>
+								<button type="button" class="btn btn-default" @click="save()"><spring:message code="save"/></button>
 	
 								<template v-if="detailFlag===true">
-									<button type="button" class="btn btn-danger"  @click="deleteInfo()"><spring:message code="btn.delete"/></button>
+									<button type="button" class="btn btn-danger"  @click="deleteInfo()"><spring:message code="delete"/></button>
 								</template>
 							</template>
 							<template v-else>
-								<button type="button" class="btn btn-default"  @click="viewArea('form')"><spring:message code="btn.close"/></button>
+								<button type="button" class="btn btn-default"  @click="viewArea('form')"><spring:message code="close"/></button>
 							</template>
 						</div>
 					</div>

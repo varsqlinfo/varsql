@@ -31,24 +31,24 @@
    <form name="resetForm" id="resetForm" class="form-horizontal well" role="form" onsubmit="return false;">
 		<input type="hidden" name="token" value="<c:out value='${param.token}' />">
         <div class="form-group">
-            <label class="col-sm-3 control-label"><spring:message code="join.form.password"/></label>
+            <label class="col-sm-3 control-label"><spring:message code="user.password"/></label>
 
             <div class="col-sm-6 col-md-6">
-                <input type="password" class="form-control" id="upw" name="upw" placeholder="<spring:message code="join.form.password"/>" />
+                <input type="password" class="form-control" id="upw" name="upw" placeholder="<spring:message code="user.password"/>" />
             </div>
         </div>
         <div class="form-group">
-            <label class="col-sm-3 control-label"><spring:message code="join.form.password.confirm"/></label>
+            <label class="col-sm-3 control-label"><spring:message code="user.password.confirm"/></label>
 
             <div class="col-sm-6 col-md-6">
-                <input type="password" class="form-control" id="confirmUpw" name="confirmUpw" placeholder="<spring:message code="join.form.password.confirm" />" />
+                <input type="password" class="form-control" id="confirmUpw" name="confirmUpw" placeholder="<spring:message code="user.password.confirm" />" />
             </div>
         </div>
     </form>
     <div class="form-group">
           <div class="col-sm-12 text-center">
               <button type="button" @click="submit()" class="btn btn-info btn-reset"><spring:message code="btn.confirm"/></button>
-              <button type="button" @click="goCancel()" class="btn btn-default btnMain"><spring:message code="label.cancel"/></button>
+              <button type="button" @click="goCancel()" class="btn btn-default btnMain"><spring:message code="cancel"/></button>
           </div>
       </div>
     <!--/form-->

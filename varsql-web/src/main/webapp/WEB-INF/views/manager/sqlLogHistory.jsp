@@ -55,12 +55,12 @@
 							</colgroup>
 							<thead>
 								<tr role="row">
-									<th class="text-center"><spring:message	code="manager.log.query" /></th>
+									<th class="text-center"><spring:message	code="query" /></th>
 									<th class="text-center"><spring:message	code="id" /></th>
 									<th class="text-center"><spring:message	code="ip" /></th>
 									<th class="text-center"><spring:message	code="std_time" /><br><spring:message code="end_time" /></th>
 									<th class="text-center"><spring:message code="result" /></th>
-									<th class="text-center"><spring:message	code="manager.log.delay" /></th>
+									<th class="text-center"><spring:message	code="delay.time" /></th>
 								</tr>
 							</thead>
 							<tbody class="dataTableContent">

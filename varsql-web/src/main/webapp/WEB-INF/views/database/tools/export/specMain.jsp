@@ -57,7 +57,7 @@
 
 				<c:if test="${schemaInfo ne ''}">
 					<div style="padding: 5px 0px 0px;">
-						<label class="control-label" style="font-weight: bold;margin-right:5px;"><spring:message code="label.schema" /> : </label>
+						<label class="control-label" style="font-weight: bold;margin-right:5px;"><spring:message code="db.schema" /> : </label>
 						<select v-model="selectSchema" @change="getTableList()" style="width: calc(100% - 80px);">
 							<c:forEach var="item" items="${schemaList}" begin="0" varStatus="status">
 								<option value="${item}">${item}</option>
@@ -69,7 +69,7 @@
 			</div>
 			<div class="wh100-relative table-select-area" style="float: left;">
 				<div class="col-xs-12">
-					<div class="top-select mbottom-10 fb tl mRight-20"><spring:message code="label.table" /></div>
+					<div class="top-select mbottom-10 fb tl mRight-20"><spring:message code="db.table" /></div>
 					<div id="source" style="height: 200px;width: 100%;"></div>
 				</div>
 				
