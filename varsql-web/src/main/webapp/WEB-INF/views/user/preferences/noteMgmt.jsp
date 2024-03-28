@@ -227,11 +227,11 @@ VarsqlAPP.vueServiceBean( {
 			var selectItem = _self.selectItem;
 
 			if(VARSQL.isDataEmpty(selectItem)){
-				VARSQL.alertMessage('varsql.0006');
+				VARSQL.alertMessage('msg.item.select');
 				return ;
 			}
 
-			if(!VARSQL.confirmMessage('varsql.0016')){
+			if(!VARSQL.confirmMessage('msg.delete.confirm')){
 				return ;
 			}
 
@@ -275,7 +275,7 @@ VarsqlAPP.vueServiceBean( {
 			    url:{type:VARSQL.uri.user, url:'/resendNote'}
 			    ,data:params
 			    ,success:function (resData){
-			    	VARSQL.toastMessage('varsql.0002');
+			    	VARSQL.toastMessage('msg.save.success');
 
 			    	_this.viewItem(_this.detailItem)
 				}

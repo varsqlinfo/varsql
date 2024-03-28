@@ -312,7 +312,7 @@ VarsqlAPP.vueServiceBean( {
 			var _self = this;
 			var clickItem = _self.clickItem;
 
-			if(!confirm(mode=='Y'?VARSQL.message('varsql.m.0003'):VARSQL.message('varsql.m.0004'))){
+			if(!confirm(mode=='Y'?VARSQL.message('msg.block.confirm'):VARSQL.message('msg.release.confirm'))){
 				return ;
 			}
 
@@ -358,7 +358,7 @@ VarsqlAPP.vueServiceBean( {
 				,groupId : item.groupId
 			};
 
-			if(!VARSQL.confirmMessage('varsql.m.0005', {itemName : item.groupName})){
+			if(!VARSQL.confirmMessage('msg.user.group.remove.confirm', {itemName : item.groupName})){
 				return ;;
 			}
 
@@ -392,7 +392,7 @@ VarsqlAPP.vueServiceBean( {
 		,initPassword :function(sItem){
 			var _self = this;
 
-			if(!VARSQL.confirmMessage('varsql.m.0009', {userName : sItem.uname})){
+			if(!VARSQL.confirmMessage('msg.user.password.init', {userName : sItem.uname})){
 				return ;
 			}
 
@@ -414,9 +414,9 @@ VarsqlAPP.vueServiceBean( {
 			var confirmMsg =this.clickItem.uname +' ['+item.vname+']';
 
 			if(mode=='block'){
-				confirmMsg += VARSQL.message('varsql.m.0003');
+				confirmMsg += VARSQL.message('msg.block.confirm');
 			}else{
-				confirmMsg += VARSQL.message('varsql.m.0004');
+				confirmMsg += VARSQL.message('msg.release.confirm');
 			}
 
 			if(!confirm(confirmMsg)){

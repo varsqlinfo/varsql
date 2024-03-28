@@ -43,7 +43,7 @@
 		        </div>
 		        <template v-if="dbTypes.length > 1">
 			        <div class="form-group">
-			            <label class="col-sm-3 control-label"><spring:message code="admin.drivermgmt.db_type"/></label>
+			            <label class="col-sm-3 control-label"><spring:message code="db.type"/></label>
 			
 			            <div class="col-sm-6 col-md-6">
 							<select v-model="appInfo.dbType" class="form-control">
@@ -248,7 +248,7 @@ VarsqlAPP.vueServiceBean({
 		}
 		,userInfoValidation : function (){
 			if(VARSQL.isBlank(this.userInfo.id)){
-				VARSQL.toastMessage('varsql.0004');
+				VARSQL.toastMessage('msg.del.item.select');
 				return ; 
 			}
 		}

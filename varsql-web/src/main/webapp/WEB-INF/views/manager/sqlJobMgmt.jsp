@@ -367,14 +367,14 @@ VarsqlAPP.vueServiceBean( {
 					var item = _this.getParamVal();
 					
 					if(VARSQL.isBlank(item.vconnid)){
-						VARSQL.toastMessage('item.select.message', '<spring:message code="manager.backupmgmt.connection"  />');
+						VARSQL.toastMessage('msg.select.param', '<spring:message code="manager.backupmgmt.connection"  />');
 						return ;
 					}
 					
 					item.jobData.sql = _this.sqlEditor.getValue();
 					
 					if(item.jobData.sql == ''){
-						VARSQL.toastMessage('varsql.0034', 'Sql not empty');
+						VARSQL.toastMessage('msg.content.enter.param','SQL');
 						return ;
 					}
 					
@@ -390,7 +390,7 @@ VarsqlAPP.vueServiceBean( {
 					item.jobData.parameter = param;
 					item.jobData =  JSON.stringify(item.jobData);
 					
-					if(!VARSQL.confirmMessage('varsql.0019')){
+					if(!VARSQL.confirmMessage('msg.save.confirm')){
 						return ;
 					}
 					
@@ -420,11 +420,11 @@ VarsqlAPP.vueServiceBean( {
 			var _this = this;
 
 			if(typeof this.detailItem.jobUid ==='undefined'){
-				VARSQL.toastMessage('varsql.0004');
+				VARSQL.toastMessage('msg.del.item.select');
 				return ;
 			}
 
-			if(!VARSQL.confirmMessage('varsql.0016')){
+			if(!VARSQL.confirmMessage('msg.delete.confirm')){
 				return ;
 			}
 
@@ -475,11 +475,11 @@ VarsqlAPP.vueServiceBean( {
 			};
 			
 			if(VARSQL.isBlank(param.jobUid)){
-				VARSQLUI.toast.open(mode + ' '+VARSQL.message('varsql.0006'));
+				VARSQLUI.toast.open(mode + ' '+VARSQL.message('msg.item.select'));
 				return ;
 			}
 			
-			if(!VARSQL.confirmMessage('varsql.0035', mode)){
+			if(!VARSQL.confirmMessage('msg.confirm.param', mode)){
 				return ; 
 			}
 			

@@ -205,7 +205,7 @@ VarsqlAPP.vueServiceBean( {
 			this.selectObj= $.pubMultiselect('#backupList', {
 				duplicateCheck : true
 				,message :{
-					duplicate: VARSQL.message('varsql.0018')
+					duplicate: VARSQL.message('comm.0018')
 				}
 				,valueKey : 'contentid'	
 				,labelKey : 'name'
@@ -322,14 +322,14 @@ VarsqlAPP.vueServiceBean( {
 					var item = _this.getParamVal();
 					
 					if(VARSQL.isBlank(item.vconnid)){
-						VARSQL.toastMessage('item.select.message', '<spring:message code="manager.backupmgmt.connection"  />');
+						VARSQL.toastMessage('msg.select.param', '<spring:message code="manager.backupmgmt.connection"  />');
 						return ;
 					}
 					
 					var backupItems = _this.selectObj.getTargetItem(); 
 					
 					if(backupItems.length < 1){
-						VARSQL.toastMessage('varsql.0034', 'Data Backup');
+						VARSQL.toastMessage('msg.item.select.param', 'DDL Backup');
 						return ;
 					}
 					
@@ -339,7 +339,7 @@ VarsqlAPP.vueServiceBean( {
 					
 					item.jobData =  JSON.stringify(item.jobData);
 					
-					if(!VARSQL.confirmMessage('varsql.0019')){
+					if(!VARSQL.confirmMessage('msg.save.confirm')){
 						return ;
 					}
 
@@ -369,11 +369,11 @@ VarsqlAPP.vueServiceBean( {
 			var _this = this;
 
 			if(typeof this.detailItem.jobUid ==='undefined'){
-				VARSQL.toastMessage('varsql.0004');
+				VARSQL.toastMessage('msg.del.item.select');
 				return ;
 			}
 
-			if(!VARSQL.confirmMessage('varsql.0016')){
+			if(!VARSQL.confirmMessage('msg.delete.confirm')){
 				return ;
 			}
 
@@ -447,11 +447,11 @@ VarsqlAPP.vueServiceBean( {
 			};
 			
 			if(VARSQL.isBlank(param.jobUid)){
-				VARSQLUI.toast.open(mode + ' '+VARSQL.message('varsql.0006'));
+				VARSQLUI.toast.open(mode + ' '+VARSQL.message('msg.item.select'));
 				return ;
 			}
 			
-			if(!VARSQL.confirmMessage('varsql.0035', mode)){
+			if(!VARSQL.confirmMessage('msg.confirm.param', mode)){
 				return ; 
 			}
 			

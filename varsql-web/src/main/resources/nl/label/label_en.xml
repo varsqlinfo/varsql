@@ -18,7 +18,7 @@
 <entry key="end_day">End Date</entry>
 <entry key="std_time">Start Time</entry>
 <entry key="end_time">End Time</entry>
-<entry key="file_name">File Name</entry>
+<entry key="file.name">File Name</entry>
 <entry key="sql.file.name">SQL File Name</entry>
 <entry key="preferences">Preferences</entry>
 <entry key="object">Object</entry>
@@ -47,7 +47,6 @@
 <entry key="dataview">Data View</entry>
 <entry key="count">Count</entry>
 <entry key="refresh">Refresh</entry>
-<entry key="item.select.message">Please select {}.</entry>
 <entry key="up">Up</entry>
 <entry key="down">Down</entry>
 <entry key="more">More</entry>
@@ -55,9 +54,6 @@
 <entry key="add">Add</entry>
 <entry key="all.add">Add All</entry>
 <entry key="all.remove">Remove All</entry>
-<entry key="search.input">Please enter search term</entry>
-<entry key="search.message">Please search for {searchType}</entry>
-<entry key="empty.data">No data available.</entry>
 <entry key="sender">Sender</entry>
 <entry key="recipient">Recipient</entry>
 <entry key="download">Download</entry>
@@ -90,7 +86,6 @@
 <entry key="addflag">Add Flag</entry>
 <entry key="delflag">Delete Flag</entry>
 <entry key="column">Column</entry>
-<entry key="column_name">Column Name</entry>
 <entry key="id">ID</entry>
 <entry key="ip">IP</entry>
 <entry key="size">Size</entry>
@@ -256,5 +251,40 @@
 <entry key="query">Query</entry>
 <entry key="delay.time">Elapsed Time</entry>
 
+<!-- setup -->
+<entry key="admim.account.settings">Admin Account Settings</entry>
+<entry key="admim.default.name">Administrator</entry>
+<entry key="app.settings">Site Settings</entry>
+<entry key="file.retention.period">File Retention Period</entry>
+
+<entry key="file.export">Export File</entry>
+
+<entry key="error.message">Error Message</entry>
+<entry key="error.type">Error Type</entry>
+<entry key="error.cont">Error Content</entry>
+<entry key="error.server">Host</entry>
+
+<entry key="user.list">User List</entry>
+<entry key="manager.list">Manager List</entry>
+<entry key="administrator.list">Administrator List</entry>
+
+<entry key="screen.user">User</entry>
+<entry key="screen.manager">App Management</entry>
+<entry key="screen.admin">Admin Console</entry>
+<entry key="screen.login">Login Screen</entry>
+
+<entry key="group.name">Group Name</entry>
+<entry key="group.mapping">Group Mapping</entry>
+<entry key="group.usermapping">Group User Mapping</entry>
+
+
+<entry key="db.type">DB Type</entry>
+<entry key="provider.name">Name</entry>
+<entry key="driver.class">Driver Class</entry>
+<entry key="jdbc.driver">JDBC Driver</entry>
+<entry key="path.type">Path Type</entry>
+<entry key="validation.query">Validation Query</entry>
+<entry key="path">Path</entry>
+<entry key="direct.input">Direct Input</entry>
 
 </properties>

@@ -457,7 +457,7 @@ VarsqlAPP.vueServiceBean( {
 			this.userPw = VARSQL.str.trim(this.userPw);
 
 			if(this.userPw == ''){
-				VARSQL.toastMessage('varsql.0023');
+				VARSQL.toastMessage('comm.0023');
 				return ;
 			}
 
@@ -529,7 +529,7 @@ VarsqlAPP.vueServiceBean( {
 				if(result){
 					var param = _this.getParamVal();
 
-					if(param.passwordChange==true && !VARSQL.confirmMessage('varsql.a.0004')){
+					if(param.passwordChange==true && !VARSQL.confirmMessage('msg.password.change.confirm')){
 						return ;
 					}
 
@@ -542,7 +542,7 @@ VarsqlAPP.vueServiceBean( {
 									VARSQL.alertMessage(resData.message);
 									return ;
 								}else{
-									VARSQL.toastMessage('varsql.a.0005');
+									VARSQL.toastMessage('msg.db.pool.init.warning');
 								}
 								_this.search();
 								_this.setDetailItem();
@@ -574,11 +574,11 @@ VarsqlAPP.vueServiceBean( {
 			var _this = this;
 
 			if(typeof this.detailItem.vconnid ==='undefined'){
-				$('#warningMsgDiv').html(VARSQL.message('varsql.0004'));
+				$('#warningMsgDiv').html(VARSQL.message('msg.del.item.select'));
 				return ;
 			}
 
-			if(!VARSQL.confirmMessage('varsql.0016')){
+			if(!VARSQL.confirmMessage('msg.delete.confirm')){
 				return ;
 			}
 
@@ -617,7 +617,7 @@ VarsqlAPP.vueServiceBean( {
 			});
 		}
 		,connectionClose : function (item){
-			if(!VARSQL.confirmMessage('varsql.a.0001')){
+			if(!VARSQL.confirmMessage('msg.db.pool.close.confirm')){
 				return ;
 			}
 
@@ -632,7 +632,7 @@ VarsqlAPP.vueServiceBean( {
 				,success:function (resData){
 					if(VARSQL.req.validationCheck(resData)){
 						if(resData.resultCode ==200){
-							VARSQL.alertMessage('varsql.a.0002');
+							VARSQL.alertMessage('msg.db.pool.init');
 							_this.search();
 							return
 						}else{
@@ -652,7 +652,7 @@ VarsqlAPP.vueServiceBean( {
 				,data:param
 				,success:function (resData){
 					if(resData.resultCode ==200){
-						VARSQL.toastMessage('varsql.0027');
+						VARSQL.toastMessage('msg.copy.success');
 						_this.search();
 
 						_this.itemView({vconnid : resData.item});
@@ -664,7 +664,7 @@ VarsqlAPP.vueServiceBean( {
 			});
 		}
 		,connectionReset : function (item){
-			if(!VARSQL.confirmMessage('varsql.a.0003')){
+			if(!VARSQL.confirmMessage('msg.db.pool.init.confirm')){
 				return ;
 			}
 

@@ -478,7 +478,7 @@ _ui.headerMenu ={
 
 							//openMenuDialog : function (title,type ,loadUrl, dialogOpt){
 
-							_self.openMenuDialog(VARSQL.message('menu.file.export'),'fileExport',{type:VARSQL.uri.database, url:'/menu/fileExport'}, {'width':600,'height' : 400});
+							_self.openMenuDialog(VARSQL.message('export'),'fileExport',{type:VARSQL.uri.database, url:'/menu/fileExport'}, {'width':600,'height' : 400});
 							break;
 						case 'newwin': // 새창 보기.
 							var dimension = VARSQL.util.browserSize();
@@ -574,7 +574,7 @@ _ui.headerMenu ={
 
 							break;
 						case 'layout':	//레이아웃 초기화
-							if(VARSQL.confirmMessage('varsql.0013')){
+							if(VARSQL.confirmMessage('comm.0013')){
 								_ui.preferences.save('init', function (){
 									location.href = location.href;
 									return ;
@@ -1588,7 +1588,7 @@ _ui.addDbServiceObject({
 					            });
 
 								if(result.isError){
-									VARSQL.toastMessage('varsql.0025');
+									VARSQL.toastMessage('comm.0025');
 					            	return ;
 					    		}
 
@@ -2435,7 +2435,7 @@ _ui.addODbServiceObjectMetadata({
 				            });
 
 							if(result.isError){
-								VARSQL.toastMessage('varsql.0025');
+								VARSQL.toastMessage('comm.0025');
 				            	return ;
 				    		}
 
@@ -3196,7 +3196,7 @@ _ui.SQL = {
 		var nameTxt = $('#editorSqlFileNameText').val();
 		if(VARSQL.str.trim(nameTxt)==''){
 			$('#editorSqlFileNameText').focus();
-			VARSQLUI.alert.open({key:'varsql.0010'});
+			VARSQL.alertMessage('msg.content.enter.param',VARSQL.message('sql.file.name'));
 			return ;
 		}
 
@@ -3846,7 +3846,7 @@ _ui.SQL = {
 			    cursor.replace(replaceTxt)
 			}
 
-			_self.findTextEle.find('.find-result').empty().html(VARSQL.message('varsql.0011', { count: replaceCount}))
+			_self.findTextEle.find('.find-result').empty().html(VARSQL.message('comm.0011', { count: replaceCount}))
 
 			return ;
 		}
@@ -3854,19 +3854,19 @@ _ui.SQL = {
 		var isNext = cursor.find(isReverseFlag);
 
 		if(wrapSearch===true && isNext===false){
-			_self.findTextEle.find('.find-result').empty().html(VARSQL.message('varsql.0012', { findText: orginTxt}));
+			_self.findTextEle.find('.find-result').empty().html(VARSQL.message('comm.0012', { findText: orginTxt}));
 			return ;
 		}
 
 		if(isNext){
 			var cursorFrom = cursor.from();
-			_self.findTextEle.find('.find-result').empty().html(VARSQL.message('varsql.0030', {line : cursorFrom.line+1, ch : cursorFrom.ch+1 }));
+			_self.findTextEle.find('.find-result').empty().html(VARSQL.message('comm.0030', {line : cursorFrom.line+1, ch : cursorFrom.ch+1 }));
 			_self.getSqlEditorObj().setSelection(cursorFrom, cursor.to());
 		}else{
 			if(findOpt.wrapSearch===true){
 				_self.searchFindText(mode, orginTxt, replaceTxt, replaceFlag, replaceAllFlag, true);
 			}else{
-				_self.findTextEle.find('.find-result').empty().html(VARSQL.message('varsql.0012', { findText: orginTxt}));
+				_self.findTextEle.find('.find-result').empty().html(VARSQL.message('comm.0012', { findText: orginTxt}));
 				return ;
 			}
 		}
@@ -4128,11 +4128,11 @@ _ui.SQL = {
 						var recvList = _self.recvIdMultiSelectObj.getTargetItem();
 
 						if(recvList.length < 1) {
-							VARSQLUI.alert.open({key:'varsql.0007'});
+							VARSQLUI.alert.open({key:'comm.0007'});
 							return ;
 						}
 
-						if(!VARSQL.confirmMessage('varsql.0014')) return ;
+						if(!VARSQL.confirmMessage('comm.0014')) return ;
 
 						var recv_id = [];
 						
@@ -4177,7 +4177,7 @@ _ui.SQL = {
 					,enableItemEvtBtn : true 
 				}
 				,message :{
-					duplicate: VARSQL.message('varsql.0018')
+					duplicate: VARSQL.message('comm.0018')
 				}
 				,source : {
 					items : []
@@ -4306,7 +4306,7 @@ _ui.SQL = {
 
 						_self.sqlFileNameDialogEle.dialog("open");
 		    		}else{
-		    			if(!VARSQL.confirmMessage('varsql.0015', {itemText : sItem.sqlTitle})){
+		    			if(!VARSQL.confirmMessage('comm.0015', {itemText : sItem.sqlTitle})){
 		    				return ;
 		    			}
 
@@ -4798,11 +4798,11 @@ _ui.SQL = {
 			var chkItems =$.pubGrid('#data-export-column-list').getCheckItems();
 			var chkItemLen = chkItems.length;
 			if(chkItemLen < 1){
-				VARSQLUI.alert.open({key:'varsql.0006'});
+				VARSQLUI.alert.open({key:'msg.item.select'});
 				return ;
 			}
 
-			if(!VARSQL.confirmMessage('varsql.0008')) return false;
+			if(!VARSQL.confirmMessage('comm.0008')) return false;
 
 			var columnNameArr = [];
 			for(var i =0 ;i < chkItemLen;i++){
@@ -4917,7 +4917,7 @@ _ui.SQL = {
 		var editObj =_self.getSqlEditorObj();
 
 		if(!editObj){
-			VARSQLUI.alert.open({key:'varsql.0009'});
+			VARSQLUI.alert.open({key:'comm.0009'});
 			return ;
 		}
 		

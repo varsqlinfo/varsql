@@ -101,7 +101,7 @@ var $userMain = {
 							return ;
 						}
 
-						if(!VARSQL.confirmMessage('varsql.0033', {name : item.name})) return ;
+						if(!VARSQL.confirmMessage('comm.0033', {name : item.name})) return ;
 
 						_self.tabObj.removeItem(item);
 

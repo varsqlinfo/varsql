@@ -79,27 +79,27 @@ VarsqlAPP.vueServiceBean({
 					upw: {
 		                validators: {
 		                    notEmpty: {
-		                        message: VARSQL.message('varsql.0042','필수 입력사항입니다.')
+		                        message: VARSQL.message('msg.valid.required','필수 입력사항입니다.')
 		                    }
 		                    ,identical: {
 		                        field: 'confirmUpw',
-		                        message: VARSQL.message('varsql.0046','비밀번호가 같아야합니다.')
+		                        message: VARSQL.message('msg.valid.password.identical','비밀번호가 같아야합니다.')
 		                    }
 		                    ,stringLength: {
 		                        min: 4,
 		                        max: 200,
-		                        message: VARSQL.message('varsql.0047', {size : 4})
+		                        message: VARSQL.message('msg.valid.min.size.param', {size : 4})
 		                    }
 		                }
 		            }
 		            ,confirmUpw: {
 		                validators: {
 		                    notEmpty: {
-		                        message: VARSQL.message('varsql.0042','필수 입력사항입니다.')
+		                        message: VARSQL.message('msg.valid.required','필수 입력사항입니다.')
 		                    }
 		                    ,identical: {
 		                        field: 'upw',
-		                        message: VARSQL.message('varsql.0046','비밀번호가 같아야합니다.')
+		                        message: VARSQL.message('msg.valid.password.identical','비밀번호가 같아야합니다.')
 		                    }
 		                }
 		            }
@@ -130,16 +130,16 @@ VarsqlAPP.vueServiceBean({
 	                    
                     if(item != 'success'){
                         if(item=='token'){
-                            VARSQL.alertMessage('varsql.0052','유효하지 않은 토근입니다.');
+                            VARSQL.alertMessage('invalid.token','유효하지 않은 토근입니다.');
                         }else if(item=='password'){
-                            VARSQL.alertMessage('varsql.0053', '패스워드를 정확히 입력해주세요.');
+                            VARSQL.alertMessage('msg.valid.id.diffrent', '비밀번호가 같아야합니다.');
                         }else{
                             VARSQL.alertMessage(item);
                         }
                         
                         return ;
                     }else{
-                        VARSQL.alertMessage('varsql.0054', '변경되었습니다.');
+                        VARSQL.alertMessage('msg.change.success', '변경되었습니다.');
                         location.href='<c:url value="/" />';
                     }
 				},

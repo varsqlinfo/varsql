@@ -42,14 +42,14 @@
 						  <input type="radio" v-model="exportType" value="sql" checked="checked">
 						  <span class="radiomark"></span>
 						</label>
-						<div class="checkbox-container-desc"><spring:message code="export.file.xml.msg" text="SQL 파일로 내보내기"/></div>
+						<div class="checkbox-container-desc">SQL <spring:message code="file.export" text="File Export"/></div>
 					</li>
 					<li>
 						<label class="checkbox-container">XML
 						  <input type="radio" v-model="exportType" value="xml">
 						  <span class="radiomark"></span>
 						</label>
-						<div class="checkbox-container-desc"><spring:message code="export.file.xml.msg" text="XML 파일로 내보내기"/></div>
+						<div class="checkbox-container-desc">XML <spring:message code="file.export" text="File Export"/></div>
 					</li>
 				</ul>
 			</div>
@@ -60,14 +60,14 @@
 						  <input type="radio" v-model="exportType" value="json">
 						  <span class="radiomark"></span>
 						</label>
-						<div class="checkbox-container-desc"><spring:message code="export.file.json.msg" text="JSON 파일로 내보내기"/></div>
+						<div class="checkbox-container-desc">JSON <spring:message code="file.export" text="File Export"/></div>
 					</li>
 					<li>
 						<label class="checkbox-container">CSV
 						  <input type="radio" v-model="exportType" value="csv">
 						  <span class="radiomark"></span>
 						</label>
-						<div class="checkbox-container-desc"><spring:message code="export.file.csv.msg" text="CSV 파일로 내보내기"/></div>
+						<div class="checkbox-container-desc">CSV <spring:message code="file.export" text="File Export"/></div>
 					</li>
 				</ul>
 			</div>

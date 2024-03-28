@@ -532,7 +532,7 @@ function initVue(){
 					    cursor.replace(replaceTxt)
 					}
 	
-					_this.findTextEle.find('.find-result').empty().html(VARSQL.message('varsql.0011', { count: replaceCount}))
+					_this.findTextEle.find('.find-result').empty().html(VARSQL.message('comm.0011', { count: replaceCount}))
 	
 					return ;
 				}
@@ -540,19 +540,19 @@ function initVue(){
 				var isNext = cursor.find(isReverseFlag);
 	
 				if(wrapSearch===true && isNext===false){
-					_this.findTextEle.find('.find-result').empty().html(VARSQL.message('varsql.0012', { findText: orginTxt}));
+					_this.findTextEle.find('.find-result').empty().html(VARSQL.message('comm.0012', { findText: orginTxt}));
 					return ;
 				}
 	
 				if(isNext){
 					var cursorFrom = cursor.from();
-					_this.findTextEle.find('.find-result').empty().html(VARSQL.message('varsql.0030', {line : cursorFrom.line+1, ch : cursorFrom.ch+1 }));
+					_this.findTextEle.find('.find-result').empty().html(VARSQL.message('comm.0030', {line : cursorFrom.line+1, ch : cursorFrom.ch+1 }));
 					_this.editor.setSelection(cursorFrom, cursor.to());
 				}else{
 					if(findOpt.wrapSearch===true){
 						_this.searchFindText(mode, orginTxt, replaceTxt, replaceFlag, replaceAllFlag, true);
 					}else{
-						_this.findTextEle.find('.find-result').empty().html(VARSQL.message('varsql.0012', { findText: orginTxt}));
+						_this.findTextEle.find('.find-result').empty().html(VARSQL.message('comm.0012', { findText: orginTxt}));
 						return ;
 					}
 				}

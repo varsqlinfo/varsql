@@ -23,7 +23,7 @@
 			<div class="col-xs-12">
 				<form id="firstConfigForm" name="firstConfigForm" class="form-horizontal bv-form eportalForm">
 					<div class="field-group">
-						<label class="col-xs-3 control-label"><spring:message code="file_name" /></label>
+						<label class="col-xs-3 control-label"><spring:message code="file.name" /></label>
 						<div class="col-xs-9 padding0">
 							<input class="form-control text required input-sm" name="exportName" v-model="userSetting.exportName" value="table_spec">
 						</div>
@@ -98,7 +98,7 @@
 							</div>
 						</div>
 						<div class="field-group">
-							<label class="col-xs-3 control-label padding0"><spring:message code="column_name" /></label>
+							<label class="col-xs-3 control-label padding0"><spring:message code="column.name" /></label>
 							<div class="col-xs-9">
 								<input class="form-control text required input-sm" v-model="detailItem.title" >
 							</div>

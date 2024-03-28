@@ -44,7 +44,7 @@
 							</colgroup>
 							<thead>
 								<tr role="row">
-									<th class="text-center"><spring:message	code="manager.dbgroup.nm" /></th>
+									<th class="text-center"><spring:message	code="group.name" /></th>
 								</tr>
 							</thead>
 							<tbody class="dataTableContent">
@@ -69,7 +69,7 @@
 	<div class="col-xs-8">
 		<div class="panel panel-default">
 			<div class="panel-heading">
-				<spring:message code="manager.dbgroup.usermapping" />
+				<spring:message code="group.usermapping" />
 				<template v-if="detailItem.groupName">
 					[<b>{{detailItem.groupName}}</b>]
 				</template>
@@ -245,7 +245,7 @@ VarsqlAPP.vueServiceBean( {
 			var _self = this;
 
 			if(!_self.detailItem.groupId){
-				VARSQL.alertMessage('varsql.0003');
+				VARSQL.alertMessage('msg.add.item.select');
 				return false;
 			}
 

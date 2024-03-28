@@ -287,14 +287,14 @@ var userTopObj = VarsqlAPP.vueServiceBean( {
 			var _this =this;
 
 			if(VARSQL.isBlank(this.detailItem.noteId)){
-				VARSQL.toastMessage('varsql.0006');
+				VARSQL.toastMessage('msg.item.select');
 				return ;
 			}else if(VARSQL.isBlank(this.detailItem.reNoteCont)){
-				VARSQL.toastMessage('varsql.0028');
+				VARSQL.toastMessage('msg.content.enter.param',VARSQL.message('content'));
 				return ;
 			}
 
-			if(!VARSQL.confirmMessage('varsql.0014')){
+			if(!VARSQL.confirmMessage('comm.0014')){
 				return ;
 			}
 
@@ -306,7 +306,7 @@ var userTopObj = VarsqlAPP.vueServiceBean( {
 			    url:{type:VARSQL.uri.user, url:'/resendNote'}
 			    ,data:params
 			    ,success:function (resData){
-			    	VARSQL.toastMessage('varsql.0002');
+			    	VARSQL.toastMessage('msg.save.success');
 				}
 			});
 		}

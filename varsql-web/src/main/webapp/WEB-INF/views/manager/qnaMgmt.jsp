@@ -134,10 +134,10 @@ VarsqlAPP.vueServiceBean({
 						}
 
 						if(resData.item > 0){
-							VARSQL.toastMessage('varsql.0002');
+							VARSQL.toastMessage('msg.save.success');
 							return ;
 						}else{
-							VARSQL.toastMessage('varsql.0002');
+							VARSQL.toastMessage('msg.save.success');
 							return ;
 						}
 					}

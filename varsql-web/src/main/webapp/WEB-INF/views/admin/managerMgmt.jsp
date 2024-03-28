@@ -10,7 +10,7 @@
 <div class="row display-off" id="varsqlVueArea">
 	<div class="col-sm-6">
 		<div class="panel panel-default">
-			<div class="panel-heading"><spring:message code="admin.userlist.search.head" /></div>
+			<div class="panel-heading"><spring:message code="user.list" /></div>
 			<!-- /.panel-heading -->
 			<div class="panel-body">
 				<div class="row search-area">
@@ -58,7 +58,7 @@
 
 	<div class="col-sm-6">
 		<div class="panel panel-default">
-			<div class="panel-heading"><spring:message code="admin.managerlist.head" /></div>
+			<div class="panel-heading"><spring:message code="manager.list" /></div>
 			<!-- /.panel-heading -->
 			<div class="panel-body">
 				<div class="row search-area">

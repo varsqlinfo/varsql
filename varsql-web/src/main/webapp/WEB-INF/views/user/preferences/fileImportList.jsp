@@ -240,11 +240,11 @@ VarsqlAPP.vueServiceBean({
 			var selectItem = _this.selectItem;
 
 			if(VARSQL.isDataEmpty(selectItem)){
-				VARSQL.alertMessage('varsql.0006');
+				VARSQL.alertMessage('msg.item.select');
 				return ;
 			}
 
-			if(!VARSQL.confirmMessage('varsql.0016')){
+			if(!VARSQL.confirmMessage('msg.delete.confirm')){
 				return ;
 			}
 
@@ -254,7 +254,7 @@ VarsqlAPP.vueServiceBean({
 					selectItem : selectItem.join(',')
 				}
 				,success:function (resData){
-					VARSQL.toastMessage('varsql.0017');
+					VARSQL.toastMessage('msg.delete.success');
 					_this.search();
 				}
 			});

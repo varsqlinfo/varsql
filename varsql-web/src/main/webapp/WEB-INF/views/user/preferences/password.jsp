@@ -82,27 +82,27 @@ response.setDateHeader ("Expires", -1);
 				fields: {
 					currPw: {
 		                validators: {
-		                    notEmpty: { message: VARSQL.message('varsql.form.0001') }
+		                    notEmpty: { message: VARSQL.message('msg.valid.required') }
 		                }
 		            }
 					,upw : {
 		                validators: {
-		                	 notEmpty: { message: VARSQL.message('varsql.form.0001')}
-	                    	,stringLength: {min: 4, max: 500, message:  VARSQL.message('varsql.form.0002' , {len:4}) }
+		                	 notEmpty: { message: VARSQL.message('msg.valid.required')}
+	                    	,stringLength: {min: 4, max: 500, message:  VARSQL.message('msg.valid.min.size.param' , {len:4}) }
 		                    ,identical: {
 		                        field: 'confirmUpw',
-		                        message: VARSQL.message('varsql.form.0003')
+		                        message: VARSQL.message('msg.valid.password.identical')
 		                    }
 		                }
 		            }
 		            ,confirmUpw : {
 		                validators: {
 		                    notEmpty: {
-		                        message: VARSQL.message('varsql.form.0001')
+		                        message: VARSQL.message('msg.valid.required')
 		                    }
 		                    ,identical: {
 		                        field: 'upw',
-		                        message: VARSQL.message('varsql.form.0003')
+		                        message: VARSQL.message('msg.valid.password.identical')
 		                    }
 		                }
 		            }
@@ -129,7 +129,7 @@ response.setDateHeader ("Expires", -1);
 					}
 
 					if(resData.resultCode == 50001){
-						VARSQL.alertMessage('varsql.m.0007');
+						VARSQL.alertMessage('msg.valid.password.identical');
 						return ;
 					}else{
 						if(resData.resultCode != 200){
@@ -138,7 +138,7 @@ response.setDateHeader ("Expires", -1);
 						}
 					}
 
-					VARSQL.alertMessage('varsql.m.0008');
+					VARSQL.alertMessage('msg.password.change.success');
 
 					location.href= location.href;
 				}

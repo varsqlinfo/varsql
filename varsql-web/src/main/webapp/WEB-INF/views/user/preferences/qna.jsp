@@ -166,7 +166,7 @@ VarsqlAPP.vueServiceBean({
 
 			var item = this.detailItem;
 
-			if(!VARSQL.confirmMessage('varsql.0016')){
+			if(!VARSQL.confirmMessage('msg.delete.confirm')){
 				return ;
 			}
 

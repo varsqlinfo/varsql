@@ -1336,7 +1336,7 @@ if (typeof window != "undefined") {
 					return false;
 				}
 
-				if (!confirm(_$base.message('varsql.0001'))) {
+				if (!confirm(_$base.message('page.leave.confirm'))) {
 					return false;
 				} else {
 					e.preventDefault()

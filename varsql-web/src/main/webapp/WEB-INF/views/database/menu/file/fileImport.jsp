@@ -202,7 +202,7 @@ VarsqlAPP.vueServiceBean({
 					}
 				}
 				if(importFileIds.length < 1){
-					VARSQL.toastMessage('varsql.0029');
+					VARSQL.toastMessage('comm.0029');
 					return false;
 				}
 

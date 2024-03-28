@@ -18,7 +18,7 @@
 <entry key="end_day">종료일</entry>
 <entry key="std_time">시작시간</entry>
 <entry key="end_time">종료시간</entry>
-<entry key="file_name">파일명</entry>
+
 <entry key="sql.file.name">SQL 파일명</entry>
 <entry key="preferences">환경설정</entry>
 <entry key="object">오브젝트</entry>
@@ -47,7 +47,6 @@
 <entry key="dataview">데이터 보기</entry>
 <entry key="count">카운트</entry>
 <entry key="refresh">새로고침</entry>
-<entry key="item.select.message">{}을(를) 선택하세요.</entry>
 <entry key="up">위</entry>
 <entry key="down">아래</entry>
 <entry key="more">더보기</entry>
@@ -55,9 +54,6 @@
 <entry key="add">추가</entry>
 <entry key="all.add">전체 추가</entry>
 <entry key="all.remove">전체 삭제</entry>
-<entry key="search.input">검색어를 입력해주세요</entry>
-<entry key="search.message">{searchType} 을(를) 검색해주세요</entry>
-<entry key="empty.data">데이터가 없습니다.</entry>
 <entry key="sender">보낸사람</entry>
 <entry key="recipient">받는사람</entry>
 <entry key="download">다운로드</entry>
@@ -79,6 +75,7 @@
 <entry key="data.export">데이터 내보내기</entry>
 <entry key="data.import">데이터 가져오기</entry>
 <entry key="block">차단</entry>
+<entry key="release">해제</entry>
 <entry key="convert">변환</entry>
 <entry key="release">출시</entry>
 <entry key="options">옵션</entry>
@@ -90,15 +87,14 @@
 <entry key="addflag">추가여부</entry>
 <entry key="delflag">삭제여부</entry>
 <entry key="column">컬럼</entry>
-<entry key="column_name">컬럼명</entry>
 <entry key="id">ID</entry>
 <entry key="ip">IP</entry>
 <entry key="size">크기</entry>
 <entry key="loading">로딩중 입니다.</entry>
 <entry key="upload">업로드</entry>
 <entry key="select">선택</entry>
-<entry key="source">대상</entry>
-<entry key="target">타켓</entry>
+<entry key="source">원천</entry>
+<entry key="target">대상</entry>
 <entry key="result">결과</entry>
 <entry key="result.download">결과 다운로드</entry>
 <entry key="new.note">신규 쪽지</entry>
@@ -119,7 +115,7 @@
 
 <entry key="email">이메일</entry>
 <entry key="category">카테고리</entry>
-<entry key="file.import_export">가져오기 및 내보내기...</entry>
+
 
 <entry key="db.table">테이블</entry>
 <entry key="db.view">뷰</entry>
@@ -255,5 +251,61 @@
 <entry key="command">Command</entry>
 <entry key="query">쿼리</entry>
 <entry key="delay.time">걸린시간</entry>
+
+<!-- setup -->
+<entry key="admim.account.settings">관리자 계정 설정</entry>
+<entry key="admim.default.name">관리자</entry>
+<entry key="app.settings">사이트 설정</entry>
+
+<!-- file -->
+<entry key="file.name">파일명</entry>
+<entry key="file.import_export">가져오기 및 내보내기...</entry>
+<entry key="file.retention.period">파일 보관 기간</entry>
+<entry key="file.export">파일 내보내기</entry>
+<entry key="file.select">파일 선택</entry>
+<entry key="file.add">파일 추가</entry>
+<entry key="file.upload">업로드</entry>
+<entry key="file.remove">모두삭제</entry>
+
+<entry key="step.prev">이전</entry>
+<entry key="step.next">다음</entry>
+<entry key="step.complete">완료</entry>
+<entry key="step.close">닫기</entry>
+
+<entry key="error.message">에러 메시지</entry>
+<entry key="error.type">에러 타입</entry>
+<entry key="error.cont">에러 내용</entry>
+<entry key="error.server">host</entry>
+
+<entry key="user.list">사용자 목록</entry>
+<entry key="manager.list">매니저 목록</entry>
+<entry key="administrator.list">관리자목록</entry>
+
+<entry key="screen.user">사용자</entry>
+<entry key="screen.manager">App 관리</entry>
+<entry key="screen.admin">관리 콘솔</entry>
+<entry key="screen.login">로그인 화면</entry>
+
+<entry key="group.name">그룹명</entry>
+<entry key="group.mapping">그룹맵핑</entry>
+<entry key="group.usermapping">그룹 사용자 맵핑</entry>
+
+
+<entry key="db.type">DB 타입</entry>
+<entry key="provider.name">이름</entry>
+<entry key="driver.class">Driver Class</entry>
+<entry key="jdbc.driver">Jdbc Driver</entry>
+<entry key="path.type">경로 타입</entry>
+<entry key="validation.query">Validation Query</entry>
+<entry key="path">경로</entry>
+<entry key="direct.input">직접입력</entry>
+
+<entry key="column.name">컬럼명</entry>
+<entry key="column.comment">설명</entry>
+<entry key="nullable">널여부</entry>
+<entry key="constraints.key">Key</entry>
+<entry key="default.value">기본값</entry>
+<entry key="parameter.name">파라미터명</entry>
+<entry key="parameter.inout">IN/OUT</entry>
 
 </properties>
