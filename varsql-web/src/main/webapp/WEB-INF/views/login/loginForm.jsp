@@ -125,7 +125,7 @@ $(document).ready(function (){
 				<label style="padding-top:5px;">
 					<input type="checkbox" id="varsqlRememberMe" name="varsqlRememberMe" value="on"> Remember me
 				</label>
-				<div class="pull-right" style="display:none;">
+				<div class="pull-right">
 					<select name="lang" style="padding:3px;">
 						<option value=""><spring:message code="language.select" text="언어선택"/></option>
 						<option value="ko"><spring:message code="lang.ko" text="한국어"/></option>

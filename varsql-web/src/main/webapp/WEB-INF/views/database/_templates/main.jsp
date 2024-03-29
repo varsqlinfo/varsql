@@ -186,7 +186,7 @@ $(document).ready(function(){
 			<div class="sql-editor-item active" data-editor-id="empty">
 	 			<p class="msg-text">
 					<a href="javascript:;" class="sql_new_file">
-						<button type="button" class=""><span class="fa fa-file-o"></span></button><spring:message code="newfile" />
+						<button type="button" class=""><span class="fa fa-file-o"></span></button><spring:message code="file.new" />
 					</a>
 					<br><spring:message code="msg.editor.info" />
 				</p>

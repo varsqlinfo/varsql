@@ -22,7 +22,7 @@
 					<input type="text" id="noteTitle" name="noteTitle" value="" class="form-control" placeholder="<spring:message code="title" />">
 				</div>
 				<div>
-					<textarea id="noteContent" name="noteContent" class="form-control" style="height: 230px;" placeholder="<spring:message code="content" />"></textarea>
+					<textarea id="noteContent" name="noteContent" class="form-control" style="height: 245px;" placeholder="<spring:message code="content" />"></textarea>
 				</div>
 			</div>
 		</div>
@@ -135,20 +135,19 @@
 	</div>
 </div>
 
-<div id="queryConvertDialog" class="query-convert-dialog" style="display:none;margin:0px;padding:0px;overflow: hidden;" title="Text Convert">
+<div id="queryConvertDialog" class="query-convert-dialog" style="display:none;margin:0px;padding:0px;overflow: hidden;" title="<spring:message code="text.convert" text="텍스트 변환"/>">
 	<div class="query-convert-header col-xs-12"> 
-		Template
+		<spring:message code="template" text="템플릿" />
 		<select id="queryConvertType">
-			
 		</select>
-		Split Char
+		<spring:message code="split.char" text="분리 문자" />
 		<select id="queryConvertSplitChar">
 			<option value="newline" selected>New Line(\n)</option>
 			<option value="tab">Tab(\t)</option>
 			<option value="comma">Comma(,)</option>
 			<option value="space">Space(\s)</option>
 		</select>
-		<button class="query_convert_text_btn">변환</button>
+		<button class="query_convert_text_btn"><spring:message code="convert" text="변환" /></button>
 	</div>
 	<div class="query-convert-body">
 		<div class="col-xs-6 padding5 h100">

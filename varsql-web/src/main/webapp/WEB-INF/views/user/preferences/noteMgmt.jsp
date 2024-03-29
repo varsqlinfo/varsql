@@ -101,7 +101,7 @@
 										<!-- <div class="text-center"><input type="checkbox" @click="allCheck(this)"></div> -->
 									</th>
 									<th style="width: 195px;">
-										<spring:message	code="user.edit.msgtitle" />
+										<spring:message	code="title" />
 									</th>
 									<th style="width: 150px;">
 										<spring:message	code="reg_dt" />

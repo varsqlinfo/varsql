@@ -77,11 +77,11 @@
 				<div class="form-group" style="height: 34px;margin-bottom:10px;">
 					<div class="col-sm-12">
 						<div class="pull-right">
-							<button type="button" class="btn btn-default" @click="setDetailItem()"><spring:message code="btn.new"/></button>
+							<button type="button" class="btn btn-default" @click="setDetailItem()"><spring:message code="new"/></button>
 							<button type="button" class="btn btn-default" @click="save()"><spring:message code="save"/></button>
 
 							<template v-if="detailFlag===true">
-								<button type="button" class="btn btn-primary" @click="driverCheck()"><spring:message code="btn.driverclass.check"/></button>
+								<button type="button" class="btn btn-primary" @click="driverCheck()"><spring:message code="driverclass.check"/></button>
 								<button type="button" class="btn btn-danger"  @click="deleteInfo()"><spring:message code="delete"/></button>
 							</template>
 						</div>

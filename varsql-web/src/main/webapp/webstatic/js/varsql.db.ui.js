@@ -3723,11 +3723,10 @@ _ui.SQL = {
 	,sqlConvertText : function (){
 		var _self = this; 
 		
-		
 		if(this.convertTextDialog==null){
 			_self.convertTextDialog = $('#queryConvertDialog').dialog({
-				height: 350
-				,width: 640
+				height: 370
+				,width: 700
 				,modal: true
 				,buttons: {
 					"Apply":function (){
@@ -4126,15 +4125,15 @@ _ui.SQL = {
 
 		if(_self.noteDialog==null){
 			_self.noteDialog = $('#noteTemplate').dialog({
-				height: 350
-				,width: 640
+				height: 370
+				,width: 700
 				,modal: true
 				,buttons: {
 					"Send":function (){
 						var recvList = _self.recvIdMultiSelectObj.getTargetItem();
 
 						if(recvList.length < 1) {
-							VARSQL.alertMessage('msg.add.param', vARSQL.message('recipient'));
+							VARSQL.alertMessage('msg.add.param', VARSQL.message('recipient'));
 							return ;
 						}
 

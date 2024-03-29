@@ -22,13 +22,13 @@ import com.varsql.web.configuration.ShutdownHookConfiguration;
 public class VarsqlApplication extends SpringBootServletInitializer {
 	
 	static {
-		try {
-			org.apache.commons.io.FileUtils.deleteDirectory(new File("c:/zzz/aavarsql/config"));
-		} catch (IOException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
-		}
-		System.setProperty("com.varsql.resource.root", "c:/zzz/aavarsql");
+//		try {
+//			org.apache.commons.io.FileUtils.deleteDirectory(new File("c:/zzz/aavarsql/config"));
+//		} catch (IOException e) {
+//			// TODO Auto-generated catch block
+//			e.printStackTrace();
+//		}
+//		System.setProperty("com.varsql.resource.root", "c:/zzz/aavarsql");
 		ConfigurationFilePath.getInstance().setSystemProperties();
 	}
 

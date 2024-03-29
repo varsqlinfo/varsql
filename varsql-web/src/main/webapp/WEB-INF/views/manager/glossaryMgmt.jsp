@@ -49,9 +49,9 @@
 							<thead>
 								<tr role="row">
 									<th class="text-center"><spring:message	code="glossary" /></th>
-									<th class="text-center"><spring:message	code="glossary_en" /></th>
-									<th class="text-center"><spring:message	code="glossary_abbr" /></th>
-									<th class="text-center"><spring:message	code="glossary.desc" /></th>
+									<th class="text-center"><spring:message	code="glossary.en" /></th>
+									<th class="text-center"><spring:message	code="glossary.abbr" /></th>
+									<th class="text-center"><spring:message	code="desc" /></th>
 									<th class="text-center"><spring:message	code="reg_dt" /></th>
 								</tr>
 							</thead>

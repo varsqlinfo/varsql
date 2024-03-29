@@ -8,6 +8,7 @@
 <entry key="varsql.info">Varsql Information</entry>
 <entry key="sign.in.header">Sign in to Varsql</entry>
 
+<entry key="name">Name</entry>
 <entry key="complete">Complete</entry>
 <entry key="title">Title</entry>
 <entry key="content">Content</entry>
@@ -265,6 +266,7 @@
 <entry key="app.settings">App Settings</entry>
 
 <!-- file -->
+<entry key="file.new">New File</entry>
 <entry key="file.name">File Name</entry>
 <entry key="file.import_export">Import and Export...</entry>
 <entry key="file.retention.period">File Retention Period</entry>
@@ -349,6 +351,14 @@
 <!-- data backup -->
 <entry key="cron.expression">Cron Expression</entry>
 <entry key="connection.db">Connected DB</entry>
+
+<entry key="text.convert">Text conversion</entry>
+<entry key="template">Template</entry>
+<entry key="split.char">Split character</entry>
+<entry key="view">View</entry>
+<entry key="content.view">View Content</entry>
+<entry key="compressed">Compression</entry>
+<entry key="compressed.size">Compression Size</entry>
 
 
 </properties>

@@ -94,10 +94,10 @@
 			<div class="panel-body">
 				<form id="addForm" name="addForm" class="form-horizontal" onsubmit="return false;">
 					<div class="col-xs-12">
-						최대 5000라인 까지 보이며 더 많은 내용은 다운로드 후 확인 바랍니다.
+						<spring:message	code="msg.sqlfile.limit.view" text="최대 5000라인 까지 보이며 더 많은 내용은 다운로드 후 확인 바랍니다." />
 					</div>
 					<div class="pull-right" v-if="detailItem.fileId" @click="download(detailItem)">
-						<button type="button" class="btn btn-sm btn-default">다운로드</button>
+						<button type="button" class="btn btn-sm btn-default"><spring:message code="download" /></button>
 					</div>
 					<div class="form-group">
 						<div class="col-xs-12"><label class="control-label"><spring:message code="content" /></label></div>
@@ -153,14 +153,14 @@ VarsqlAPP.vueServiceBean({
 			this.fileListGridObj = $.pubGrid('#fileList', {
 				asideOptions :{lineNumber : {enabled : true	,width : 30}}
 				,tColItem : [
-					{ label: 'Name', key: 'fileName',width:80},
-					{ label: 'Size', key: 'fileSize', align:'right', width:45},
-					{ label: 'Compress Size', key: 'compressFileSize', align:'right', width:45},
-					{ label: 'UPD DT', key: 'updDt',width:50},
-					{ label: '보기', key: 'viewCont',width:85, align:'center' 
+					{ label: VARSQL.message('file.name'), key: 'fileName',width:80},
+					{ label: VARSQL.message('size'), key: 'fileSize', align:'right', width:45},
+					{ label: VARSQL.message('compressed.size'), key: 'compressFileSize', align:'right', width:45},
+					{ label: VARSQL.message('upd_dt'), key: 'updDt',width:50},
+					{ label: VARSQL.message('view'), key: 'viewCont',width:85, align:'center' 
 						,"renderer": { 
 							type : "button" 
-							,label : '내용보기'
+							,label : VARSQL.message('view')
 							,click : function (info){
 								_this.$ajax({
 									url : {type:VARSQL.uri.user, url:'/preferences/file/zipDetail'}

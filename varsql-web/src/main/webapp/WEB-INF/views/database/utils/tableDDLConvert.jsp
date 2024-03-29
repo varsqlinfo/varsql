@@ -19,7 +19,7 @@
 				</c:if>
 				
 				<div style="padding: 5px 0px 0px;">
-					<span class="control-label" style="width:100px;font-weight: bold;margin-right:5px;"><spring:message code="label.db" /> : </span>
+					<span class="control-label" style="width:100px;font-weight: bold;margin-right:5px;"><spring:message code="database" /> : </span>
 					<select v-model="selectConvertDB" style="width: calc(100% - 100px);">
 						<c:forEach var="item" items="${dbTypeList}" begin="0" varStatus="status">
 							<c:if test="${item.dbVenderName ne 'other'}">
