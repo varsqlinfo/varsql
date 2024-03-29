@@ -88,12 +88,12 @@ VarsqlAPP.vueServiceBean({
 		,convert : function (){
 			var _self = this;
 			if(_self.selectTableObj.getTargetItem().length < 1){
-    			VARSQL.alertMessage('<spring:message code="msg.table.select" />');
+				VARSQL.alertMessage('msg.select.param', VARSQL.message('table'));
     			return ;
     		}
 			
 			if(VARSQL.isBlank(_self.selectConvertDB)){
-    			VARSQL.alertMessage('<spring:message code="db.select" />');
+				VARSQL.alertMessage('msg.select.param', VARSQL.message('db'));
     			return ;
     		}
 

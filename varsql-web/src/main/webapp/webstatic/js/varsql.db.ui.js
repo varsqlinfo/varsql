@@ -574,7 +574,7 @@ _ui.headerMenu ={
 
 							break;
 						case 'layout':	//레이아웃 초기화
-							if(VARSQL.confirmMessage('comm.0013')){
+							if(VARSQL.confirmMessage('msg.layout.restore.confirm')){
 								_ui.preferences.save('init', function (){
 									location.href = location.href;
 									return ;
@@ -1588,16 +1588,19 @@ _ui.addDbServiceObject({
 					            });
 
 								if(result.isError){
-									VARSQL.toastMessage('comm.0025');
+									VARSQL.toastMessage('msg.setting.fail.check');
 					            	return ;
 					    		}
 
-								var resultCode = result.value;
-					            if(sObj.viewMode=='editor'){
-					            	_ui.SQL.addSqlEditContent(resultCode, false);
-					            }else{
-					            	_ui.text.copy(resultCode, 'java');
-					            }
+								var resultValue = result.value;
+								
+								if(!_ui.SQL.getSqlEditorObj() || sObj.viewMode != 'editor'){
+									_ui.text.copy(resultValue, 'java');
+									return ;
+								}else{
+									_ui.SQL.addSqlEditContent(resultValue, false);	
+								}
+					            
 								return ;
 							}
 
@@ -2435,16 +2438,19 @@ _ui.addODbServiceObjectMetadata({
 				            });
 
 							if(result.isError){
-								VARSQL.toastMessage('comm.0025');
+								VARSQL.toastMessage('msg.setting.fail.check');
 				            	return ;
 				    		}
 
-							var resultCode = result.value;
-				            if(sObj.viewMode=='editor'){
-				            	_ui.SQL.addSqlEditContent(resultCode, false);
-				            }else{
-				            	_ui.text.copy(resultCode, 'java');
-				            }
+							var resultValue = result.value;
+							
+							if(!_ui.SQL.getSqlEditorObj() || sObj.viewMode != 'editor'){
+								_ui.text.copy(resultValue, 'java');
+								return ;
+							}else{
+								_ui.SQL.addSqlEditContent(resultValue, false);	
+							}
+								
 							return ;
 						}
 					}
@@ -3846,7 +3852,7 @@ _ui.SQL = {
 			    cursor.replace(replaceTxt)
 			}
 
-			_self.findTextEle.find('.find-result').empty().html(VARSQL.message('comm.0011', { count: replaceCount}))
+			_self.findTextEle.find('.find-result').empty().html(VARSQL.message('msg.editor.change.count.param', { count: replaceCount}))
 
 			return ;
 		}
@@ -3854,19 +3860,19 @@ _ui.SQL = {
 		var isNext = cursor.find(isReverseFlag);
 
 		if(wrapSearch===true && isNext===false){
-			_self.findTextEle.find('.find-result').empty().html(VARSQL.message('comm.0012', { findText: orginTxt}));
+			_self.findTextEle.find('.find-result').empty().html(VARSQL.message('msg.editor.not.found', { findText: orginTxt}));
 			return ;
 		}
 
 		if(isNext){
 			var cursorFrom = cursor.from();
-			_self.findTextEle.find('.find-result').empty().html(VARSQL.message('comm.0030', {line : cursorFrom.line+1, ch : cursorFrom.ch+1 }));
+			_self.findTextEle.find('.find-result').empty().html(VARSQL.message('msg.editor.find.line', {line : cursorFrom.line+1, ch : cursorFrom.ch+1 }));
 			_self.getSqlEditorObj().setSelection(cursorFrom, cursor.to());
 		}else{
 			if(findOpt.wrapSearch===true){
 				_self.searchFindText(mode, orginTxt, replaceTxt, replaceFlag, replaceAllFlag, true);
 			}else{
-				_self.findTextEle.find('.find-result').empty().html(VARSQL.message('comm.0012', { findText: orginTxt}));
+				_self.findTextEle.find('.find-result').empty().html(VARSQL.message('msg.editor.not.found', { findText: orginTxt}));
 				return ;
 			}
 		}
@@ -4128,11 +4134,11 @@ _ui.SQL = {
 						var recvList = _self.recvIdMultiSelectObj.getTargetItem();
 
 						if(recvList.length < 1) {
-							VARSQLUI.alert.open({key:'comm.0007'});
+							VARSQL.alertMessage('msg.add.param', vARSQL.message('recipient'));
 							return ;
 						}
 
-						if(!VARSQL.confirmMessage('comm.0014')) return ;
+						if(!VARSQL.confirmMessage('msg.send.confirm')) return ;
 
 						var recv_id = [];
 						
@@ -4177,11 +4183,11 @@ _ui.SQL = {
 					,enableItemEvtBtn : true 
 				}
 				,message :{
-					duplicate: VARSQL.message('comm.0018')
+					duplicate: VARSQL.message('msg.item.added')
 				}
 				,source : {
 					items : []
-					,emptyMessage : VARSQL.message('search.message',{searchType : VARSQL.message('user')})
+					,emptyMessage : VARSQL.message('msg.valid.search.param',{item : VARSQL.message('user')})
 				}
 				,target : {
 					label : VARSQL.message('recipient')
@@ -4306,7 +4312,7 @@ _ui.SQL = {
 
 						_self.sqlFileNameDialogEle.dialog("open");
 		    		}else{
-		    			if(!VARSQL.confirmMessage('comm.0015', {itemText : sItem.sqlTitle})){
+		    			if(!VARSQL.confirmMessage('msg.delete.confirm.param', {item : sItem.sqlTitle})){
 		    				return ;
 		    			}
 
@@ -4802,7 +4808,7 @@ _ui.SQL = {
 				return ;
 			}
 
-			if(!VARSQL.confirmMessage('comm.0008')) return false;
+			if(!VARSQL.confirmMessage('msg.export.confirm')) return false;
 
 			var columnNameArr = [];
 			for(var i =0 ;i < chkItemLen;i++){
@@ -4917,7 +4923,7 @@ _ui.SQL = {
 		var editObj =_self.getSqlEditorObj();
 
 		if(!editObj){
-			VARSQLUI.alert.open({key:'comm.0009'});
+			VARSQLUI.alert.open({key:'msg.editor.empty.warning'});
 			return ;
 		}
 		

@@ -187,7 +187,7 @@ VarsqlAPP.vueServiceBean({
 		}
 		,deleteItem : function(){
 
-			if(!VARSQL.confirmMessage('comm.0037','게시글이 삭제되면 복구할 수 없습니다. 그래도 삭제하시겠습니까?')) return ;
+			if(!VARSQL.confirmMessage('msg.brd.article.delete','게시글이 삭제되면 복구할 수 없습니다. 그래도 삭제하시겠습니까?')) return ;
 
 			var param = {
 				'articleId' : this.articleInfo.articleId
@@ -353,7 +353,7 @@ VarsqlAPP.vueServiceBean({
 		,commentDelete : function(item){
 			var _this = this;
 
-			if(!VARSQL.confirmMessage('comm.0036','댓글이 삭제되면 복구할 수 없습니다. 그래도 삭제하시겠습니까?')) return ;
+			if(!VARSQL.confirmMessage('msg.brd.comment.delete','댓글이 삭제되면 복구할 수 없습니다. 그래도 삭제하시겠습니까?')) return ;
 
 			var param = {
 				articleId : this.articleInfo.articleId

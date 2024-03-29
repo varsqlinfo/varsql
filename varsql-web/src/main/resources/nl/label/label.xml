@@ -4,6 +4,10 @@
 
 <comment>label</comment>
 
+<entry key="varsql.title">Varsql</entry>
+<entry key="varsql.info">Varsql정보</entry>
+<entry key="sign.in.header">VARSQL 로그인</entry>
+
 <entry key="complete">완료</entry>
 <entry key="title">제목</entry>
 <entry key="content">내용</entry>
@@ -86,13 +90,16 @@
 <entry key="multiple">다중</entry>
 <entry key="addflag">추가여부</entry>
 <entry key="delflag">삭제여부</entry>
+<entry key="table">테이블</entry>
 <entry key="column">컬럼</entry>
 <entry key="id">ID</entry>
 <entry key="ip">IP</entry>
 <entry key="size">크기</entry>
 <entry key="loading">로딩중 입니다.</entry>
 <entry key="upload">업로드</entry>
+<entry key="uploaded.file">업로드된 파일</entry>
 <entry key="select">선택</entry>
+<entry key="select.format">형식 선택</entry>
 <entry key="source">원천</entry>
 <entry key="target">대상</entry>
 <entry key="result">결과</entry>
@@ -115,7 +122,6 @@
 
 <entry key="email">이메일</entry>
 <entry key="category">카테고리</entry>
-
 
 <entry key="db.table">테이블</entry>
 <entry key="db.view">뷰</entry>
@@ -202,6 +208,7 @@
 <entry key="delete.warning.msg">삭제된 메시지 입니다.</entry>
 <entry key="re.comment">대댓글</entry>
 <entry key="input.placeholder">입력...</entry>
+<entry key="search.word">검색어</entry>
 <entry key="search">검색</entry>
 <entry key="writing">글쓰기</entry>
 <entry key="write">쓰기</entry>
@@ -211,6 +218,9 @@
 <entry key="language">언어</entry>
 <entry key="language.select">언어선택</entry>
 <entry key="login.page.view">로그인 화면 이동</entry>
+<entry key="lang.ko">한국어</entry>
+<entry key="lang.en">English</entry>
+
 
 <entry key="screen">화면</entry>
 <entry key="user">사용자</entry>
@@ -294,12 +304,12 @@
 <entry key="db.type">DB 타입</entry>
 <entry key="provider.name">이름</entry>
 <entry key="driver.class">Driver Class</entry>
-<entry key="jdbc.driver">Jdbc Driver</entry>
 <entry key="path.type">경로 타입</entry>
 <entry key="validation.query">Validation Query</entry>
 <entry key="path">경로</entry>
 <entry key="direct.input">직접입력</entry>
 
+<entry key="table.name">테이블명</entry>
 <entry key="column.name">컬럼명</entry>
 <entry key="column.comment">설명</entry>
 <entry key="nullable">널여부</entry>
@@ -307,5 +317,40 @@
 <entry key="default.value">기본값</entry>
 <entry key="parameter.name">파라미터명</entry>
 <entry key="parameter.inout">IN/OUT</entry>
+
+<!-- db -->
+<entry key="db.info">Database info</entry>
+<entry key="db.vname">연결명</entry>
+<entry key="db.vurl">Url</entry>
+<entry key="db.serverip">Server IP</entry>
+<entry key="db.port">Port</entry>
+<entry key="db.urldirectmsg">Url 직접 입력</entry>
+<entry key="db.databasename">DB Name(SID)</entry>
+<entry key="db.vdriver">Driver</entry>
+<entry key="db.useyn">사용여부</entry>
+<entry key="db.schemaviewyn">스키마 전체 보기</entry>
+<entry key="db.vid">Id</entry>
+<entry key="db.vpw">Password</entry>
+<entry key="db.enableConnectionPool">DB Metadata Pool 활성</entry>
+<entry key="db.lazyloadyn">Async 로드</entry>
+<entry key="db.basetableyn">Base 테이블 사용여부</entry>
+<entry key="db.vconnopt">Connection Option</entry>
+<entry key="db.vpoolopt">Pool Option</entry>
+<entry key="db.max_select_count">Limit Select Row</entry>
+<entry key="db.test_while_idle">유휴 상태 커넥션 테스트</entry>
+<entry key="db.maxactive">Max Active</entry>
+<entry key="db.minidle">Min Idle</entry>
+<entry key="db.timeout">Timeout</entry>
+<entry key="db.exportcount">내보내기 카운트</entry>
+<entry key="db.usecolumnlabel">ResultSet 칼럼라벨 사용 여부</entry>
+
+<!-- jdbc -->
+<entry key="jdbc.provider.shortcuts">JDBC Provider 설정 바로가기</entry>
+<entry key="jdbc.provider.msg">먼저 JDBC Provider를 설정해주세요.</entry>
+<entry key="jdbc.driver">Jdbc Driver</entry>
+
+<!-- data backup -->
+<entry key="cron.expression">Cron Expression</entry>
+<entry key="connection.db">연결 DB</entry>
 
 </properties>

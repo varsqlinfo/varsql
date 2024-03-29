@@ -149,7 +149,7 @@
 	    		this.contextItems = allContextInfo;
 
 	    		if(!VARSQL.isArray(this.contextItems)){
-	    			if(VARSQL.confirmMessage('comm.0022')){
+	    			if(VARSQL.confirmMessage('msg.setting.fail.restore')){
 	    				this.restoreDefault(false);
 	    			}
 	    		}
@@ -221,7 +221,7 @@
 	    				var result =VARSQLTemplate.render.generateSource(templateInfo, defaultTableColumnInfo);
 
 	    				if(result.isError){
-	    	    			VARSQL.toastMessage('comm.0026');
+	    	    			VARSQL.toastMessage('msg.setting.invalid');
 	    	    			this.viewItem(templateInfo, 'child');
 	    	    			return null;
 	    	    		}
@@ -238,7 +238,7 @@
 					return ;
 				}
 
-	    		if(!VARSQL.confirmMessage('comm.0024')){
+	    		if(!VARSQL.confirmMessage('msg.saveandreload')){
 	    			return ;
 	    		}
 
@@ -273,7 +273,7 @@
 	    	,restoreDefault :function (messageView){
 
 	    		if(messageView !== false){
-		    		if(!VARSQL.confirmMessage('comm.0021')){
+		    		if(!VARSQL.confirmMessage('msg.init.restore.confirm')){
 		    			return ;
 		    		}
 	    		}

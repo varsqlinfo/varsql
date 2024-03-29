@@ -245,7 +245,7 @@ VarsqlAPP.vueServiceBean( {
 			var _self = this;
 
 			if(!_self.detailItem.groupId){
-				VARSQL.alertMessage('msg.add.item.select');
+				VARSQL.alertMessage('msg.item.select', VARSQL.message('add'));
 				return false;
 			}
 

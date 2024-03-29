@@ -54,7 +54,7 @@
 			        
 	       			<template v-if="appInfo.dbType != 'H2'">
 						<div class="form-group">
-							<label class="col-sm-3 control-label"><spring:message code="admin.form.db.vurl" /></label>
+							<label class="col-sm-3 control-label"><spring:message code="db.vurl" /></label>
 							<div class="col-sm-6 col-md-6">
 								<input type="text" v-model="dbInfo.url" name="URL" class="form-control" />
 								<div>ex : <span class=""></span> </div>
@@ -62,14 +62,14 @@
 						</div>
 		
 						<div class="form-group">
-							<label class="col-sm-3 control-label"><spring:message code="admin.form.db.vid" /></label>
+							<label class="col-sm-3 control-label"><spring:message code="db.vid" /></label>
 							<div class="col-sm-6 col-md-6">
 								<input class="form-control text required" value="" autocomplete="off" v-model="dbInfo.id" placeholder="id">
 							</div>
 						</div>
 		
 						<div class="form-group">
-							<label class="col-sm-3 control-label"><spring:message code="admin.form.db.vpw" /></label>
+							<label class="col-sm-3 control-label"><spring:message code="db.vpw" /></label>
 							<div class="col-sm-6 col-md-6">
 								<input type="password" name="password_fake" value="" style="display:none;" autocomplete="new-password"/>
 								<input v-model="dbInfo.pw" name="password" type="password" autocomplete="new-password" class="form-control" placeholder="Password" ref="password"  style="margin-bottom:5px;">
@@ -248,7 +248,7 @@ VarsqlAPP.vueServiceBean({
 		}
 		,userInfoValidation : function (){
 			if(VARSQL.isBlank(this.userInfo.id)){
-				VARSQL.toastMessage('msg.del.item.select');
+				VARSQL.toastMessage('msg.item.select', VARSQL.message('delete'));
 				return ; 
 			}
 		}

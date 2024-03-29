@@ -77,7 +77,7 @@ VarsqlAPP.vueServiceBean( {
 				orientation : 'y'
 				,duplicateCheck : true
 				,message :{
-					duplicate: VARSQL.message('comm.0018')
+					duplicate: VARSQL.message('msg.item.added')
 				}
 				,valueKey : 'viewid'	
 				,labelKey : 'name'
@@ -167,7 +167,7 @@ VarsqlAPP.vueServiceBean( {
 			var _self = this;
 
 			if(!_self.detailItem.vconnid){
-				VARSQL.alertMessage('msg.add.item.select');
+				VARSQL.alertMessage('msg.item.select', VARSQL.message('add'));
 				return false;
 			}
 

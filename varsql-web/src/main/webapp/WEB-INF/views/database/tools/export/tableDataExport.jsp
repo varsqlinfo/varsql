@@ -111,7 +111,7 @@
 				</template>
 				<template v-else>
 					<div style="margin-top: 15px;border: 1px solid #ddd;padding: 10px;height: 200px;width: 100%;">
-						<spring:message code="data.export.history.msg" text="다운로드 항목은 환경설정 -> 파일 에서 이력을 조회 할수 있습니다."/> 
+						<spring:message code="msg.download.history.help" text="다운로드 항목은 환경설정 -> 파일 에서 이력을 조회 할수 있습니다."/> 
 					</div>
 				</template>
 			</div>
@@ -158,7 +158,7 @@ VarsqlAPP.vueServiceBean({
 			this.step = step;
 			if(this.step == 3 && this.selectTableObj.getTargetItem().length < 1){
 				this.step=2;
-    			VARSQL.alertMessage('<spring:message code="msg.table.select" />');
+				VARSQL.alertMessage('msg.select.param', VARSQL.message('table'));
     			return false;
     		}
 			

@@ -421,7 +421,7 @@ Vue.component('file-upload', {
 				
 				if(VARSQL.inArray(_this.accept.split(','), ext) < 0){
 					this.removeFile(file);
-					VARSQL.toastMessage('comm.0031',{accept : _this.accept});
+					VARSQL.toastMessage('"msg.file.allowed.param',{accept : _this.accept});
 					return '';
 				}
 			}

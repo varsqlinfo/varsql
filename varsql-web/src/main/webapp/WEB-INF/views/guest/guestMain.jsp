@@ -42,7 +42,7 @@
 	<div class="container" id="varsqlVueArea">
 		<h3 class="page-header">
 			<sec:authentication property="principal.fullname" />
-			<spring:message code="guest.message" />
+			<spring:message code="msg.guest.permission" />
 		</h3>
 		<!-- form start -->
 		<form class="form-horizontal" onsubmit="return false; ">

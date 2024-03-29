@@ -3,7 +3,7 @@
 
 <div id="userTopArea" class="display-off">
 	<div class="user-connection-list-area">
-		<label @click="getConnectionInfo()" class="main-logo-area" title="<spring:message code="refresh.connnection.info"/>">
+		<label @click="getConnectionInfo()" class="main-logo-area" title="<spring:message code="msg.refresh.connnection.info"/>">
 		    <img src="${pageContextPath}/webstatic/vt/vt32.png" class="user-main-logo">
 		    <span>Connect : </span>
 		</label>
@@ -197,7 +197,7 @@ var userTopObj = VarsqlAPP.vueServiceBean( {
 		,getConnectionInfo : function (msgFlag){
 
 			if(msgFlag !== false){
-				if(!confirm('커넥션 정보를 새로고침 하시겠습니까?')){
+				if(!VARSQL.confirmMessage('msg.refresh.connnection.info.confirm')){
 					return ;
 				}
 			}
@@ -294,7 +294,7 @@ var userTopObj = VarsqlAPP.vueServiceBean( {
 				return ;
 			}
 
-			if(!VARSQL.confirmMessage('comm.0014')){
+			if(!VARSQL.confirmMessage('msg.send.confirm')){
 				return ;
 			}
 

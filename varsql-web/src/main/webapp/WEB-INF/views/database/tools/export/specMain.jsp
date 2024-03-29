@@ -18,7 +18,7 @@
 	<div class="menu-tools-body col-xs-9 scroll-y">
 		<div class="process-step" :class="step==1?'active':''">
 			<div class="col-xs-12">
-				<div class="process-title"><spring:message code="msg.table.export.info" /></div>
+				<div class="process-title"><spring:message code="basic.information" text="기본정보" /></div>
 			</div>
 			<div class="col-xs-12">
 				<form id="firstConfigForm" name="firstConfigForm" class="form-horizontal bv-form eportalForm">
@@ -148,12 +148,12 @@ VarsqlAPP.vueServiceBean({
 			var _self = this;
 			if(_self.selectTableObj.getTargetItem().length < 1){
 				this.step=2;
-    			VARSQL.alertMessage('<spring:message code="msg.table.select" />');
+				VARSQL.alertMessage('msg.select.param', VARSQL.message('table'));
     			return ;
     		}
 
 			if(_self.selectColumnObj.getTargetItem().length < 1){
-    			VARSQL.alertMessage('<spring:message code="msg.column.select" />');
+				VARSQL.alertMessage('msg.select.param', VARSQL.message('column'));
     			return ;
     		}
 

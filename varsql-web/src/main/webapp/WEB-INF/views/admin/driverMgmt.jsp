@@ -70,7 +70,7 @@
 	<!-- /.col-lg-4 -->
 	<div class="col-xs-7" >
 		<div class="panel panel-default detail_area_wrapper" >
-			<div class="panel-heading"><spring:message code="admin.form.header" /><span id="selectDbInfo" style="margin-left:10px;font-weight:bold;">{{detailItem.providerName}}</span></div>
+			<div class="panel-heading"><spring:message code="db.info" /><span id="selectDbInfo" style="margin-left:10px;font-weight:bold;">{{detailItem.providerName}}</span></div>
 			
 			<!-- /.panel-heading -->
 			<div class="panel-body">
@@ -140,11 +140,11 @@
 								<div v-if="detailItem.pathType == 'file'">
 									<div id="fileDropArea" class="add-file-upload-area" style="width: 100%;height: 36px;border: 1px solid #ccc;text-align: center;vertical-align: middle;line-height: 36px;cursor:pointer;">파일을 첨부 해주세요.</div>
 									<div id="fileUploadPreview" class="file-upload-area"></div>
-									<div><spring:message code="limit.file.msg" arguments="5" /></div>
+									<div><spring:message code="msg.limit.file.msg" arguments="5" /></div>
 								</div>
 								<div v-else>
 									<input type="text" v-model="detailItem.driverPath" class="form-control" />
-									<div><spring:message code="driver.path.desc" /></div>
+									<div><spring:message code="msg.driver.path.desc" /></div>
 								</div>
 							</div>
 						</div>
@@ -378,7 +378,7 @@ VarsqlAPP.vueServiceBean( {
 			var _this = this;
 
 			if(typeof this.detailItem.driverProviderId ==='undefined'){
-				VARSQL.toastMessage('msg.del.item.select');
+				VARSQL.toastMessage('msg.item.select', VARSQL.message('delete'));
 				return ;
 			}
 

@@ -1336,7 +1336,7 @@ if (typeof window != "undefined") {
 					return false;
 				}
 
-				if (!confirm(_$base.message('page.leave.confirm'))) {
+				if (!confirm(_$base.message('msg.leave.confirm'))) {
 					return false;
 				} else {
 					e.preventDefault()

@@ -116,7 +116,7 @@ $(document).ready(function (){
 	<div class="container">
 		<form name="f" action="${varsqlfn:loginUrl(pageContext.request)}" method="post"
 			class="form-signin" role="form" onsubmit="return false;">
-			<h2 class="form-signin-heading" style="text-align:center;"><spring:message code="msg.please.sign.in" /></h2>
+			<h2 class="form-signin-heading" style="text-align:center;"><spring:message code="sign.in.header" /></h2>
 			<sec:csrfInput/>
 
 			<input class="form-control" id="vsql_login_id" name="vsql_login_id" type="text" placeholder="<spring:message code="user.id"/>" style="margin-bottom:5px;"	autofocus autocomplete="off">
@@ -128,8 +128,8 @@ $(document).ready(function (){
 				<div class="pull-right" style="display:none;">
 					<select name="lang" style="padding:3px;">
 						<option value=""><spring:message code="language.select" text="언어선택"/></option>
-						<option value="ko">한국어</option>
-						<option value="en">English</option>
+						<option value="ko"><spring:message code="lang.ko" text="한국어"/></option>
+						<option value="en"><spring:message code="lang.en" text="English"/></option>
 					</select>
 				</div>
 			</div>
@@ -149,7 +149,7 @@ $(document).ready(function (){
 				
 				<c:if test="${varsqlfn:isPasswordResetModeEmail()}">
 					<span style="float:right;margin-top:10px;">
-						<a href="<c:url value="/lostPassword" />"><spring:message code="msg.lost.password" /></a>
+						<a href="<c:url value="/lostPassword" />"><spring:message code="msg.password.lost" /></a>
 					</span>
 				</c:if>
 			</div>

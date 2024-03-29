@@ -148,7 +148,7 @@ VarsqlAPP.vueServiceBean( {
 			_self.selectObj= $.pubMultiselect('#source', {
 				duplicateCheck : true
 				,message :{
-					duplicate: VARSQL.message('comm.0018')
+					duplicate: VARSQL.message('msg.item.added')
 				}
 				,valueKey : 'vconnid'	
 				,labelKey : 'vname'

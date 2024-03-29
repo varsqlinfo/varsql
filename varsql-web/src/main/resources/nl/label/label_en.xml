@@ -4,12 +4,16 @@
 
 <comment>label</comment>
 
+<entry key="varsql.title">Varsql</entry>
+<entry key="varsql.info">Varsql Information</entry>
+<entry key="sign.in.header">Sign in to Varsql</entry>
+
 <entry key="complete">Complete</entry>
 <entry key="title">Title</entry>
 <entry key="content">Content</entry>
 <entry key="question">Question</entry>
 <entry key="answer">Answer</entry>
-<entry key="reg_user">Registrant</entry>
+<entry key="reg_user">Registered User</entry>
 <entry key="reg_dt">Registration Date</entry>
 <entry key="view_dt">Viewing Date</entry>
 <entry key="upd_dt">Update Date</entry>
@@ -18,7 +22,7 @@
 <entry key="end_day">End Date</entry>
 <entry key="std_time">Start Time</entry>
 <entry key="end_time">End Time</entry>
-<entry key="file.name">File Name</entry>
+
 <entry key="sql.file.name">SQL File Name</entry>
 <entry key="preferences">Preferences</entry>
 <entry key="object">Object</entry>
@@ -32,11 +36,11 @@
 <entry key="remarks">Remarks</entry>
 <entry key="apply">Apply</entry>
 <entry key="charset">Charset</entry>
-<entry key="export.filetype">Export File Type</entry>
+<entry key="export.filetype">Export Type</entry>
 <entry key="export.info">Export Information</entry>
 <entry key="restore.default">Restore Defaults</entry>
 <entry key="type">Type</entry>
-<entry key="newwin.view">View in New Window</entry>
+<entry key="newwin.view">New Window View</entry>
 
 <entry key="ok">Ok</entry>
 <entry key="success">Success</entry>
@@ -72,9 +76,10 @@
 <entry key="all.replace">Replace All</entry>
 <entry key="find">Find</entry>
 <entry key="close">Close</entry>
-<entry key="data.export">Export Data</entry>
-<entry key="data.import">Import Data</entry>
+<entry key="data.export">Data Export</entry>
+<entry key="data.import">Data Import</entry>
 <entry key="block">Block</entry>
+<entry key="release">Release</entry>
 <entry key="convert">Convert</entry>
 <entry key="release">Release</entry>
 <entry key="options">Options</entry>
@@ -85,13 +90,16 @@
 <entry key="multiple">Multiple</entry>
 <entry key="addflag">Add Flag</entry>
 <entry key="delflag">Delete Flag</entry>
+<entry key="table">Table</entry>
 <entry key="column">Column</entry>
 <entry key="id">ID</entry>
 <entry key="ip">IP</entry>
 <entry key="size">Size</entry>
 <entry key="loading">Loading...</entry>
 <entry key="upload">Upload</entry>
+<entry key="uploaded.file">Uploaded File</entry>
 <entry key="select">Select</entry>
+<entry key="select.format">Select Format</entry>
 <entry key="source">Source</entry>
 <entry key="target">Target</entry>
 <entry key="result">Result</entry>
@@ -101,7 +109,7 @@
 <entry key="contact">Contact</entry>
 <entry key="tool">Tool</entry>
 <entry key="detail">Detail</entry>
-<entry key="detail.view">View Detail</entry>
+<entry key="detail.view">Detail View</entry>
 
 <entry key="compare.result">Comparison Result</entry>
 <entry key="compare.detail">Comparison Detail</entry>
@@ -114,7 +122,6 @@
 
 <entry key="email">Email</entry>
 <entry key="category">Category</entry>
-<entry key="file.import_export">Import and Export...</entry>
 
 <entry key="db.table">Table</entry>
 <entry key="db.view">View</entry>
@@ -144,15 +151,12 @@
 <entry key="back.page">Previous Page</entry>
 <entry key="main.page">Main Page</entry>
 
-<entry key="ko.lang">한국어</entry>
-<entry key="en.lang">English</entry>
-
 <!-- button message -->
 <entry key="btn.compare">Compare</entry>
 
 <entry key="sub.add">Add Sub</entry>
-<entry key="save.andpoolnit"><![CDATA[ Save & Initialize Pool]]></entry>
-<entry key="btn.connnection.check">Connection Test</entry>
+<entry key="save.andpoolnit"><![CDATA[Save & Initialize DB Pool]]></entry>
+<entry key="btn.connnection.check">Check Connection</entry>
 <entry key="btn.connnection.close">Close Connection</entry>
 <entry key="btn.login">Login</entry>
 <entry key="btn.accept">Accept</entry>
@@ -175,7 +179,7 @@
 
 <entry key="toolbar.undo">Undo</entry>
 <entry key="toolbar.redo">Redo</entry>
-<entry key="toolbar.linewrapper">Auto Line Wrap</entry>
+<entry key="toolbar.linewrapper">Line Wrapper</entry>
 <entry key="toolbar.convertext">Convert Text</entry>
 <entry key="toolbar.format">Format Query</entry>
 <entry key="toolbar.send">Send Message</entry>
@@ -197,10 +201,11 @@
 <entry key="delete">Delete</entry>
 <entry key="modify">Modify</entry>
 <entry key="list">List</entry>
-<entry key="list.view">List View</entry>
-<entry key="delete.warning.msg">This message has been deleted.</entry>
+<entry key="list.view">View List</entry>
+<entry key="delete.warning.msg">Deleted Message</entry>
 <entry key="re.comment">Reply Comment</entry>
 <entry key="input.placeholder">Input...</entry>
+<entry key="search.word">Search Word</entry>
 <entry key="search">Search</entry>
 <entry key="writing">Writing</entry>
 <entry key="write">Write</entry>
@@ -209,7 +214,10 @@
 <entry key="cancel">Cancel</entry>
 <entry key="language">Language</entry>
 <entry key="language.select">Select Language</entry>
-<entry key="login.page.view">Go to Login Page</entry>
+<entry key="login.page.view">Move to Login Page</entry>
+<entry key="lang.ko">한국어</entry>
+<entry key="lang.en">English</entry>
+
 
 <entry key="screen">Screen</entry>
 <entry key="user">User</entry>
@@ -239,7 +247,7 @@
 <entry key="validation.check">Validation Check</entry>
 <entry key="driverclass.check">Driver Check</entry>
 
-<entry key="accept.yn">Acceptance Status</entry>
+<entry key="accept.yn">Acceptance</entry>
 <entry key="data.type">Data Type</entry>
 <entry key="length">Length</entry>
 
@@ -249,15 +257,27 @@
 
 <entry key="command">Command</entry>
 <entry key="query">Query</entry>
-<entry key="delay.time">Elapsed Time</entry>
+<entry key="delay.time">Delay Time</entry>
 
 <!-- setup -->
-<entry key="admim.account.settings">Admin Account Settings</entry>
+<entry key="admim.account.settings">Administrator Account Settings</entry>
 <entry key="admim.default.name">Administrator</entry>
-<entry key="app.settings">Site Settings</entry>
-<entry key="file.retention.period">File Retention Period</entry>
+<entry key="app.settings">App Settings</entry>
 
+<!-- file -->
+<entry key="file.name">File Name</entry>
+<entry key="file.import_export">Import and Export...</entry>
+<entry key="file.retention.period">File Retention Period</entry>
 <entry key="file.export">Export File</entry>
+<entry key="file.select">Select File</entry>
+<entry key="file.add">Add File</entry>
+<entry key="file.upload">Upload</entry>
+<entry key="file.remove">Remove All</entry>
+
+<entry key="step.prev">Previous</entry>
+<entry key="step.next">Next</entry>
+<entry key="step.complete">Complete</entry>
+<entry key="step.close">Close</entry>
 
 <entry key="error.message">Error Message</entry>
 <entry key="error.type">Error Type</entry>
@@ -269,7 +289,7 @@
 <entry key="administrator.list">Administrator List</entry>
 
 <entry key="screen.user">User</entry>
-<entry key="screen.manager">App Management</entry>
+<entry key="screen.manager">App Manager</entry>
 <entry key="screen.admin">Admin Console</entry>
 <entry key="screen.login">Login Screen</entry>
 
@@ -281,10 +301,54 @@
 <entry key="db.type">DB Type</entry>
 <entry key="provider.name">Name</entry>
 <entry key="driver.class">Driver Class</entry>
-<entry key="jdbc.driver">JDBC Driver</entry>
 <entry key="path.type">Path Type</entry>
 <entry key="validation.query">Validation Query</entry>
 <entry key="path">Path</entry>
 <entry key="direct.input">Direct Input</entry>
+
+<entry key="table.name">Table Name</entry>
+<entry key="column.name">Column Name</entry>
+<entry key="column.comment">Comment</entry>
+<entry key="nullable">Nullable</entry>
+<entry key="constraints.key">Key</entry>
+<entry key="default.value">Default Value</entry>
+<entry key="parameter.name">Parameter Name</entry>
+<entry key="parameter.inout">IN/OUT</entry>
+
+<!-- db -->
+<entry key="db.info">Database Info</entry>
+<entry key="db.vname">Connection Name</entry>
+<entry key="db.vurl">URL</entry>
+<entry key="db.serverip">Server IP</entry>
+<entry key="db.port">Port</entry>
+<entry key="db.urldirectmsg">Direct URL Input</entry>
+<entry key="db.databasename">DB Name(SID)</entry>
+<entry key="db.vdriver">Driver</entry>
+<entry key="db.useyn">Use</entry>
+<entry key="db.schemaviewyn">View All Schemas</entry>
+<entry key="db.vid">ID</entry>
+<entry key="db.vpw">Password</entry>
+<entry key="db.enableConnectionPool">Enable DB Metadata Pool</entry>
+<entry key="db.lazyloadyn">Async Load</entry>
+<entry key="db.basetableyn">Use Base Table</entry>
+<entry key="db.vconnopt">Connection Option</entry>
+<entry key="db.vpoolopt">Pool Option</entry>
+<entry key="db.max_select_count">Limit Select Row</entry>
+<entry key="db.test_while_idle">Test Idle Connection</entry>
+<entry key="db.maxactive">Max Active</entry>
+<entry key="db.minidle">Min Idle</entry>
+<entry key="db.timeout">Timeout</entry>
+<entry key="db.exportcount">Export Count</entry>
+<entry key="db.usecolumnlabel">Use ResultSet Column Label</entry>
+
+<!-- jdbc -->
+<entry key="jdbc.provider.shortcuts">JDBC Provider Settings Shortcut</entry>
+<entry key="jdbc.provider.msg">Please set up JDBC Provider first.</entry>
+<entry key="jdbc.driver">JDBC Driver</entry>
+
+<!-- data backup -->
+<entry key="cron.expression">Cron Expression</entry>
+<entry key="connection.db">Connected DB</entry>
+
 
 </properties>

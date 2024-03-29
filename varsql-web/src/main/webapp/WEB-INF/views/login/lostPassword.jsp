@@ -34,9 +34,9 @@
 		<div  style="text-align: center;">
 	        <ul style="list-style: none;font-weight: bold;">
 	        	<li v-if="msgView =='error'" style="color: #ff2b2b;">
-	        		<spring:message code="send.mail.password.fail.msg" text="메일 발송에 실패했습니다. <br/> 잘못된 비밀번호 재 설정 요청입니다."/>
+	        		<spring:message code="msg.send.mail.password.fail" text="메일 발송에 실패했습니다. <br/> 잘못된 비밀번호 재 설정 요청입니다."/>
 	        	</li>
-	        	<li v-else-if="msgView =='success'" style="color: #1eaef7;"><spring:message code="send.mail.msg" text="메일을 발송하였습니다."/></li>
+	        	<li v-else-if="msgView =='success'" style="color: #1eaef7;"><spring:message code="msg.send.mail" text="메일을 발송하였습니다."/></li>
 	        </ul>
 		</div>
 		

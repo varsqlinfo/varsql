@@ -187,7 +187,7 @@
 												</colgroup>
 												<thead>
 													<tr>
-														<th style="width: 100%" colspan="2"><div class="th-text text-center"><spring:message code="msg.auth_db_list" text="db list"/></div></th>
+														<th style="width: 100%" colspan="2"><div class="th-text text-center"><spring:message code="msg.auth.db.list" text="db list"/></div></th>
 													</tr>
 												</thead>
 												<tbody>
