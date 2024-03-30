@@ -16,7 +16,7 @@
 			</div>
 		</div>
 		<div style="float:right;">
-			<a href="<varsql-app:boardUrl addUrl="write"/>" class="btn btn-default"><spring:message code="writing" text="글쓰기"/></a>
+			<a href="<varsql-app:boardUrl addUrl="write"/>" class="btn btn-default"><spring:message code="write" text="작성"/></a>
 		</div>
 		<div style="clear:both;"></div>
 	</div>

@@ -4955,9 +4955,9 @@ _ui.sqlDataArea =  {
 
 		_self.resultTab = $.pubTab(_selector.plugin.sqlResult, {
 			items : [
-				{id :'queryData', name : 'Result'}
-				,{id :'queryColumn', name : 'Column'}
-				,{id :'queryLog', name : 'Log'}
+				{id :'queryData', name : VARSQL.message('result')}
+				,{id :'queryColumn', name : VARSQL.message('column')}
+				,{id :'queryLog', name : VARSQL.message('log')}
 			]
 			,itemKey :{							// item key mapping
 				title :'name'

@@ -162,15 +162,15 @@ VarsqlAPP.vueServiceBean( {
 	        	});
 				return ;
 			}
-
+			
 			_this.glossaryGridObj = $.pubGrid('#glossaryInfo', {
 				asideOptions :{lineNumber : {enabled : false	,width : 30}}
 				,tColItem : [
-					{ label: 'WORD', key: 'word',width:80 },
-					{ label: 'EN', key: 'wordEn' },
-					{ label: 'ABBR', key: 'wordAbbr', width:45},
-					{ label: 'TYPE', key: 'wordType',width:45},
-					{ label: 'DESC', key: 'wordDesc',width:45},
+					{ label: VARSQL.message('glossary'), key: 'word',width:80 },
+					{ label: VARSQL.message('glossary.en'), key: 'wordEn' },
+					{ label: VARSQL.message('glossary.abbr'), key: 'wordAbbr', width:45},
+					{ label: VARSQL.message('type'), key: 'wordType',width:45},
+					{ label: VARSQL.message('desc'), key: 'wordDesc',width:45},
 				]
 				,tbodyItem :[]
 				,rowOptions :{
@@ -183,7 +183,7 @@ VarsqlAPP.vueServiceBean( {
 							}
 						},
 						items: [
-							{key : "addItem", "name": "추가"	}
+							{key : "addItem", "name": VARSQL.message('add')	}
 						]
 					}
 				}
@@ -258,31 +258,31 @@ VarsqlAPP.vueServiceBean( {
 							}
 						},
 						items: [
-							{key : "selectionDelete", "name": "선택 삭제"	}
+							{key : "selectionDelete", "name":  VARSQL.message('select.delete')}
 						]
 					}
 		        }
 		        ,editable: true
 		        , tColItem: [
-		        	{label: '컬럼명', key: 'name', width: 80}
-		        	, {label: '데이터타입', key: 'typeName', width: 80, renderer :{
+		        	{label: VARSQL.message('column.name'), key: 'name', width: 80}
+		        	, {label: VARSQL.message('date.type'), key: 'typeName', width: 80, renderer :{
 		        		type : 'dropdown'
 	        			,labelField : 'name'
 	        			,valueField : 'name'
 			        	,list : VARSQLCont.allDataType()
 					}}
-		        	, {label: '길이', key: 'length', renderer :{
+		        	, {label: VARSQL.message('length'), key: 'length', renderer :{
 		        		type : 'number'
 			        }}
-		        	, {label: 'Nullable', key: 'nullable', renderer :{
+		        	, {label: VARSQL.message('nullable'), key: 'nullable', renderer :{
 		        		type : 'dropdown'
 		        		,list : [
 							'Y'
 							,'N'
 						]
 		        	}}
-		        	, {label: '기본값', key: 'defaultVal', width: 45}
-		        	, {label: '설명', key: 'comment', width: 45}
+		        	, {label: VARSQL.message('default.value'), key: 'defaultVal', width: 45}
+		        	, {label: VARSQL.message('column.comment'), key: 'comment', width: 45}
 		        ]
 		        , tbodyItem: tbodyItems
 		    });

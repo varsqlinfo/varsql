@@ -2,7 +2,7 @@
 <%@ include file="/WEB-INF/include/tagLib.jspf"%>
 
 <div class="display-off" id="vueArea">
-	<h1 style="width: 145px;display: inline-block;">
+	<h1 style="display: inline-block;">
 		<a href=""><spring:message code="detail.view" text="상세보기"/></a>
 	</h1>
 	<a href="#" class="fa fa-edit" target="_blank"><spring:message code="newwin.view" text="새창보기"/></a>

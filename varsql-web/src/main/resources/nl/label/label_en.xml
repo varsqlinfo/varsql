@@ -372,5 +372,20 @@
 <entry key="month">Month</entry>
 <entry key="quarter">Quarter</entry>
 <entry key="year">Year</entry>
+<entry key="select.delete">Select Delete</entry>
+<entry key="select.all">Select All</entry>
+<entry key="log">Log</entry>
+<entry key="component">Component</entry>
+<entry key="init">Initialize</entry>
+<entry key="layout">Layout</entry>
+<entry key="init.layout">Initialize Layout</entry>
+<entry key="board">Board</entry>
+<entry key="key">Key</entry>
+<entry key="value">Value</entry>
+<entry key="asc">Ascending</entry>
+<entry key="desc">Descending</entry>
+<entry key="asc.desc">Ascending/Descending</entry>
+<entry key="sort.order">Sort Order</entry>
+<entry key="sort.type">Sort Type</entry>
 
 </properties>

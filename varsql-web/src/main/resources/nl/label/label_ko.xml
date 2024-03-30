@@ -375,6 +375,21 @@
 <entry key="month">월</entry>
 <entry key="quarter">분기</entry>
 <entry key="year">년</entry>
+<entry key="select.delete">선택 삭제</entry>
+<entry key="select.all">전체 선택</entry>
+<entry key="log">로그</entry>
+<entry key="component">컴포넌트</entry>
+<entry key="init">초기화</entry>
+<entry key="layout">레이아웃</entry>
+<entry key="init.layout">레이아웃 초기화</entry>
+<entry key="board">게시판</entry>
+<entry key="key">키</entry>
+<entry key="value">값</entry>
+<entry key="asc">오름차순</entry>
+<entry key="desc">내림차순</entry>
+<entry key="asc.desc">오름/내림차순</entry>
+<entry key="sort.order">정렬순서</entry>
+<entry key="sort.type">정렬형식</entry>
 
 
 </properties>

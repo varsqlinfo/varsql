@@ -206,5 +206,7 @@
 
 <entry key="msg.sqlfile.limit.view">최대 5000라인 까지 보이며 더 많은 내용은 다운로드 후 확인 바랍니다.</entry>
 <entry key="msg.file.add">파일을 추가 해주세요.</entry>
+<entry key="msg.deleted.info">삭제된 정보 입니댜.</entry>
+<entry key="msg.deleted.param">삭제된 {item} 입니댜.</entry>
 
 </properties>
