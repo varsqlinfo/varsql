@@ -204,5 +204,7 @@
 <entry key="error.default">Error code: {errorCode}\nAn error has occurred. Please contact the administrator.</entry>
 
 <entry key="msg.sqlfile.limit.view">Up to 5000 lines are visible, please download for further content.</entry>
+<entry key="msg.file.add">Please add file.</entry>
+
 
 </properties>

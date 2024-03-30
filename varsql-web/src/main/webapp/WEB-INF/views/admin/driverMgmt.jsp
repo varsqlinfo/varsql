@@ -16,7 +16,7 @@
 				<div class="pull-right search-area">
 					<div class="dataTables_filter">
 						<div class="input-group floatright">
-							<input type="text" v-model="searchVal" class="form-control " @keyup.enter="search()" autofocus="autofocus" placeholder="Search...">
+							<input type="text" v-model="searchVal" class="form-control " @keyup.enter="search()" autofocus="autofocus" placeholder="<spring:message code="search.placeholder" />">
 							<span class="input-group-btn">
 								<button class="btn btn-default" @click="search()" type="button">
 									<span class="glyphicon glyphicon-search"></span>
@@ -70,7 +70,7 @@
 	<!-- /.col-lg-4 -->
 	<div class="col-xs-7" >
 		<div class="panel panel-default detail_area_wrapper" >
-			<div class="panel-heading"><spring:message code="db.info" /><span id="selectDbInfo" style="margin-left:10px;font-weight:bold;">{{detailItem.providerName}}</span></div>
+			<div class="panel-heading"><spring:message code="detail" /><span id="selectDbInfo" style="margin-left:10px;font-weight:bold;">{{detailItem.providerName}}</span></div>
 			
 			<!-- /.panel-heading -->
 			<div class="panel-body">
@@ -138,7 +138,9 @@
 								</div>
 								
 								<div v-if="detailItem.pathType == 'file'">
-									<div id="fileDropArea" class="add-file-upload-area" style="width: 100%;height: 36px;border: 1px solid #ccc;text-align: center;vertical-align: middle;line-height: 36px;cursor:pointer;">파일을 첨부 해주세요.</div>
+									<div id="fileDropArea" class="add-file-upload-area" style="width: 100%;height: 36px;border: 1px solid #ccc;text-align: center;vertical-align: middle;line-height: 36px;cursor:pointer;">
+										<spring:message code="msg.file.add" text="파일을 추가 해주세요."/>
+									</div>
 									<div id="fileUploadPreview" class="file-upload-area"></div>
 									<div><spring:message code="msg.limit.file.msg" arguments="5" /></div>
 								</div>

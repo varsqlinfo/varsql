@@ -12,7 +12,7 @@
 		<div class="panel panel-default">
 			<div class="panel-heading">
 				<div class="input-group">
-					<input type="text" value="" v-model="searchVal" class="form-control" @keydown.enter="search()">
+					<input type="text" v-model="searchVal" class="form-control" @keydown.enter="search()" placeholder="<spring:message code="search.placeholder" />">
 					<span class="input-group-btn">
 						<button class="btn btn-default searchBtn" type="button" @click="search()"> <span class="glyphicon glyphicon-search"></span></button>
 					</span>

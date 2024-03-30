@@ -5,7 +5,7 @@ rmdir /s /q resources
 mkdir resources
 
 @rem "resources 디렉토리 복사하기"
-xcopy C:\zzz\varsql-app-1.3.12\resources resources /E /Y
+xcopy E:\09.deploy\varsql\resources resources /E /Y
 
 @rem "도커 만들기"
 docker build -t varsql/app:latest --no-cache .

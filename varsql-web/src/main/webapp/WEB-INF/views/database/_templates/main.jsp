@@ -217,7 +217,7 @@ $(document).ready(function(){
 	<div id="pluginGlossary" class="varsql-plugin-wrapper">
 		<div class="glossary-search-area-wrapper">
 			<div class="glossary-search-area">
-				<input type="text" id="glossarySearchTxt" class="input-text" placeholder="Search...">
+				<input type="text" id="glossarySearchTxt" class="input-text" placeholder="<spring:message code="search.placeholder" />">
 				<button type="button" class="varsql-btn-default glossary-search-btn" title="<spring:message code="search"/>"><span class="fa fa-search"></span></button>
 			</div>
 			<div class="glossary-convert-area">
@@ -238,7 +238,7 @@ $(document).ready(function(){
 	<div id="pluginHistory" class="varsql-plugin-wrapper">
 		<div class="history-search-area-wrapper">
 			<div class="history-search-area">
-				<input type="text" id="historySearchTxt" class="input-text" placeholder="Search..." autocomplete="off">
+				<input type="text" id="historySearchTxt" class="input-text" placeholder="<spring:message code="search.placeholder" />" autocomplete="off">
 				<button type="button" class="varsql-btn-default history-search-btn" title="<spring:message code="search"/>"><span class="fa fa-search"></span></button>
 			</div>
 		</div>

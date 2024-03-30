@@ -14,6 +14,7 @@
 <entry key="content">내용</entry>
 <entry key="question">문의사항</entry>
 <entry key="answer">답변</entry>
+<entry key="answer.yn">답변여부</entry>
 <entry key="reg_user">등록자</entry>
 <entry key="reg_dt">등록일</entry>
 <entry key="view_dt">확인일</entry>
@@ -211,6 +212,7 @@
 <entry key="input.placeholder">입력...</entry>
 <entry key="search.word">검색어</entry>
 <entry key="search">검색</entry>
+<entry key="search.placeholder">Search...</entry>
 <entry key="writing">글쓰기</entry>
 <entry key="write">쓰기</entry>
 <entry key="registration">등록</entry>
@@ -297,6 +299,7 @@
 <entry key="screen.manager">App 관리</entry>
 <entry key="screen.admin">관리 콘솔</entry>
 <entry key="screen.login">로그인 화면</entry>
+<entry key="screen.main">메인화면</entry>
 
 <entry key="group.name">그룹명</entry>
 <entry key="group.mapping">그룹맵핑</entry>
@@ -363,6 +366,14 @@
 <entry key="compressed">압축</entry>
 <entry key="compressed.size">압축크기</entry>
 
+<entry key="date">날짜</entry>
+<entry key="period">기간</entry>
+<entry key="schedule">일정</entry>
+<entry key="calendar">달력</entry>
 
+<entry key="week">주</entry>
+<entry key="month">월</entry>
+<entry key="quarter">분기</entry>
+<entry key="year">년</entry>
 
 </properties>

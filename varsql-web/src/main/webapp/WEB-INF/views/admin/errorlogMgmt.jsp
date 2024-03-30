@@ -31,7 +31,7 @@
 							</select>
 						</label>
 						<div class="input-group floatright">
-							<input type="text" v-model="searchVal" class="form-control " @keyup.enter="search()" autofocus="autofocus" placeholder="Search...">
+							<input type="text" v-model="searchVal" class="form-control " @keyup.enter="search()" autofocus="autofocus" placeholder="<spring:message code="search.placeholder" />">
 							<span class="input-group-btn">
 								<button class="btn btn-default" @click="search()" type="button">
 									<span class="glyphicon glyphicon-search"></span>
@@ -84,7 +84,7 @@
 	<!-- /.col-lg-4 -->
 	<div class="col-lg-7">
 		<div class="panel panel-default" >
-			<div class="panel-heading"><spring:message code="manager.menu.glossary" /><span id="selectItemInfo" style="margin:left:10px;font-weight:bold;"></span></div>
+			<div class="panel-heading"><spring:message code="detail" /><span id="selectItemInfo" style="margin:left:10px;font-weight:bold;"></span></div>
 			<!-- /.panel-heading -->
 			<div class="panel-body">
 				<form id="addForm" name="addForm" class="form-horizontal" >

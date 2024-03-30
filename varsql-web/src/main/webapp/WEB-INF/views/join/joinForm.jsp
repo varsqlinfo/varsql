@@ -4,7 +4,7 @@
 <HTML>
 
 <head>
-<title><spring:message code="page.title.varsql"/></title>
+<title><spring:message code="varsql.title"/></title>
 <%@ include file="/WEB-INF/include/head-meta.jspf"%>
 <%@ include file="/WEB-INF/include/headInitvariable.jspf"%>
 
@@ -26,7 +26,7 @@
 <body>
 
 <div class="container">
-    <h3 class="page-header"><spring:message code="page.title.varsql"/> <spring:message code="user.join"/></h3>
+    <h3 class="page-header"><spring:message code="varsql.title"/> <spring:message code="user.join"/></h3>
     <!-- form start -->
     <form name="joinForm" id="joinForm" method="POST" action="<c:url value='/join/join' />"  class="form-horizontal well" role="form" onsubmit="return false;">
 

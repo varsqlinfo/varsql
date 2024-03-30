@@ -205,5 +205,6 @@
 <entry key="error.default">에러코드 : {errorCode}\n에러가 발생하였습니다\n관리자에게 문의해주세요.</entry>
 
 <entry key="msg.sqlfile.limit.view">최대 5000라인 까지 보이며 더 많은 내용은 다운로드 후 확인 바랍니다.</entry>
+<entry key="msg.file.add">파일을 추가 해주세요.</entry>
 
 </properties>

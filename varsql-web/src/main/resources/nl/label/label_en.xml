@@ -14,6 +14,7 @@
 <entry key="content">Content</entry>
 <entry key="question">Question</entry>
 <entry key="answer">Answer</entry>
+<entry key="answer.yn">Answer</entry>
 <entry key="reg_user">Registered User</entry>
 <entry key="reg_dt">Registration Date</entry>
 <entry key="view_dt">Viewing Date</entry>
@@ -208,6 +209,7 @@
 <entry key="input.placeholder">Input...</entry>
 <entry key="search.word">Search Word</entry>
 <entry key="search">Search</entry>
+<entry key="search.placeholder">Search...</entry>
 <entry key="writing">Writing</entry>
 <entry key="write">Write</entry>
 <entry key="registration">Registration</entry>
@@ -294,6 +296,7 @@
 <entry key="screen.manager">App Manager</entry>
 <entry key="screen.admin">Admin Console</entry>
 <entry key="screen.login">Login Screen</entry>
+<entry key="screen.main">Main</entry>
 
 <entry key="group.name">Group Name</entry>
 <entry key="group.mapping">Group Mapping</entry>
@@ -360,5 +363,14 @@
 <entry key="compressed">Compression</entry>
 <entry key="compressed.size">Compression Size</entry>
 
+<entry key="date">Date</entry>
+<entry key="period">Period</entry>
+<entry key="schedule">Schedule</entry>
+<entry key="calendar">Calendar</entry>
+
+<entry key="week">Week</entry>
+<entry key="month">Month</entry>
+<entry key="quarter">Quarter</entry>
+<entry key="year">Year</entry>
 
 </properties>

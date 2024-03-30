@@ -29,7 +29,7 @@
 								</select>
 							</label>
 							<div class="input-group floatright">
-								<input type="text" value="" v-model="searchVal" class=" form-control" @keydown.enter="search()">
+								<input type="text" value="" v-model="searchVal" class="form-control" @keydown.enter="search()" placeholder="<spring:message code="search.placeholder" />">
 								<span class="input-group-btn">
 									<button class="btn btn-default searchBtn" type="button" @click="search()"> <span class="glyphicon glyphicon-search"></span></button>
 								</span>
@@ -95,7 +95,7 @@
 			<div class="panel-body">
 				<form id="addForm" name="addForm" class="form-horizontal" onsubmit="return false;">
 					<div class="col-xs-12">
-						최대 5000 라인 까지 보이며 더 많은 내용은 다운로드 후 확인 바랍니다.
+						<spring:message	code="msg.sqlfile.limit.view" text="최대 5000라인 까지 보이며 더 많은 내용은 다운로드 후 확인 바랍니다." />
 					</div>
 					<div class="pull-right" v-if="detailItem.content" @click="download(currentItem)">
 						<button type="button" class="btn btn-sm btn-default">다운로드</button>

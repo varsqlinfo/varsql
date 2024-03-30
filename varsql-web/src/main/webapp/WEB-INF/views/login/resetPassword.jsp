@@ -4,7 +4,7 @@
 <HTML>
 
 <head>
-<title><spring:message code="page.title.varsql"/></title>
+<title><spring:message code="varsql.title"/></title>
 <%@ include file="/WEB-INF/include/head-meta.jspf"%>
 <%@ include file="/WEB-INF/include/headInitvariable.jspf"%>
 
@@ -27,7 +27,7 @@
 <body>
 
 <div id="vueArea" class="container">
-    <h3 class="page-header" style="text-align:center;"><spring:message code="page.title.varsql"/> <spring:message code="password.reset"/></h3>
+    <h3 class="page-header" style="text-align:center;"><spring:message code="varsql.title"/> <spring:message code="password.reset"/></h3>
    <form name="resetForm" id="resetForm" class="form-horizontal well" role="form" onsubmit="return false;">
 		<input type="hidden" name="token" value="<c:out value='${param.token}' />">
         <div class="form-group">

@@ -23,7 +23,7 @@
 								<option value="100">100</option></select>
 							</label>
 							<div class="input-group floatright">
-								<input type="text" v-model="searchVal" class=" form-control" @keyup.enter="search()" autofocus="autofocus" placeholder="Search...">
+								<input type="text" v-model="searchVal" class=" form-control" @keyup.enter="search()" autofocus="autofocus" placeholder="<spring:message code="search.placeholder" />">
 								<span class="input-group-btn">
 									<button class="btn btn-default" @click="search()" type="button">
 										<span class="glyphicon glyphicon-search"></span>
@@ -155,7 +155,7 @@ VarsqlAPP.vueServiceBean( {
 				}
 				,target : {
 					items : []
-					,emptyMessage :'데이터가 존재하지 않습니다.'
+					,emptyMessage :VARSQL.message('msg.nodata')
 					,search :{
 						enable : true
 						,callback : function (searchWord){

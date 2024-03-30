@@ -92,7 +92,7 @@
 							<div class="col-sm-8">
 								<div v-if="jdbcProviderList.length > 0">
 									<select class="form-control text required" id="vdriver" name="vdriver" v-model="detailItem.vdriver" @change="changeProvider($event)">
-										<option value="" disabled="disabled">선택</option>
+										<option value="" disabled="disabled"><spring:message code="select" /></option>
 										<option v-for="(item,index) in jdbcProviderList" :value="item.driverProviderId" :data-driver="item.driverProviderId" selected="{{detailItem.vdriver==item.driverProviderId?true:(detailItem.vdriver==''&& index==0?true:false)}}">
 											{{item.dbType}}({{item.providerName}})
 										</option>

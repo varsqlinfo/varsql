@@ -6,7 +6,7 @@
 
 <!-- guest  -->
 <entry key="msg.welcome">환영합니다.</entry>
-<entry key="guest.message"><![CDATA[님 아직 권한이 처리 되지 않았습니다<br/> 관리자에게 문의하시기 바랍니다.]]></entry>
+<entry key="msg.guest.permission"><![CDATA[님 아직 권한이 처리 되지 않았습니다<br/> 관리자에게 문의하시기 바랍니다.]]></entry>
 
 <entry key="msg.analyzing">분석 중입니다.</entry>
 <entry key="msg.auth.db.list">권한 있는 DB 목록</entry>
@@ -17,7 +17,6 @@
 <entry key="msg.editor.change.count.param">일치하는 내용이 {count}회 변경되었습니다.</entry>
 <entry key="msg.editor.not.found">다음 문자열을 찾을수 없습니다.\n{findText}</entry>
 <entry key="msg.editor.find.line">find line:{line}, ch:{ch}</entry>
-
 
 <entry key="msg.email.empty">이메일을 입력해주세요</entry>
 <entry key="msg.title.empty">제목을 입력해주세요</entry>
@@ -202,8 +201,10 @@
 <entry key="error.0004">연결이 거부 되었습니다.관리자에게 문의해주세요.</entry>
 <entry key="error.80000">연결[80000]이 거부되었습니다.\n관리자에게 문의해주세요.</entry>
 <entry key="error.80001">연결[80001]이 닫혀 있습니다.\n관리자에게 문의해주세요.</entry>
-<entry key="error.80002">error code : {errorCode}\n연결이 유효하지 않습니다.\n관리자에게 문의해주세요.</entry>
-<entry key="error.default">error code : {errorCode}\n에러가 발생하였습니다\n관리자에게 문의해주세요.</entry>
+<entry key="error.80002">에러코드 : {errorCode}\n연결이 유효하지 않습니다.\n관리자에게 문의해주세요.</entry>
+<entry key="error.default">에러코드 : {errorCode}\n에러가 발생하였습니다\n관리자에게 문의해주세요.</entry>
 
+<entry key="msg.sqlfile.limit.view">최대 5000라인 까지 보이며 더 많은 내용은 다운로드 후 확인 바랍니다.</entry>
+<entry key="msg.file.add">파일을 추가 해주세요.</entry>
 
 </properties>
