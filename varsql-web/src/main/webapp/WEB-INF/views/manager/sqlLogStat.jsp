@@ -75,7 +75,6 @@
 <script>
 VARSQL.loadResource(['juiChart','datepicker']);
 
-
 VarsqlAPP.vueServiceBean( {
 	el: '#varsqlVueArea'
 	,validateCheck : true
@@ -125,7 +124,7 @@ VarsqlAPP.vueServiceBean( {
 			// main chart;
 			VARSQL.pluginUI.chart.bar("#sqlDateChart", {
 
-				axis : [{
+				axis : {
 			        x : {
 			            type : "block",
 			            domain : "xCol",
@@ -138,12 +137,12 @@ VarsqlAPP.vueServiceBean( {
 						line : true
 			        },
 			        data : []
-			    }],
-			    brush : [{
+			    },
+			    brush : {
 			        type : "column",
 			        outerPadding : 20,
 			        target : "yCol"
-			    }],
+			    },
 				 event : {
 			        click : function(obj, e) {
 			            if (obj) {
@@ -152,24 +151,23 @@ VarsqlAPP.vueServiceBean( {
 			        }
 			    }
 				,widget : [{
-			        type : "tooltip"
-			    },
-				{
-			        type : "title",
-			        text : "COUNT",
-			        align : "start",
-			        orient : "center",
-			        dx : -120,
-			        dy : -10
-			    }
-
+				        type : "tooltip"
+				    },
+					{
+				        type : "title",
+				        text : "COUNT",
+				        align : "start",
+				        orient : "center",
+				        dx : -120,
+				        dy : -10
+				    }
 				]
 			});
-
+			
 			// 상세차트.
 			VARSQL.pluginUI.chart.bar("#dateDetailStatsChart", {
 
-				axis : [{
+				axis : {
 			        x : {
 			            type : "block",
 			            domain : "xCol",
@@ -182,14 +180,13 @@ VarsqlAPP.vueServiceBean( {
 						line : true
 			        },
 			        data : []
-			    }],
-			    brush : [{
+			    },
+			    brush : {
 			        type : "column",
 			        outerPadding : 20,
 			        target : "yCol",
-			        animate : true
-			    }],
-				 event : {
+			    },
+				event : {
 			        click : function(obj, e) {
 			            if (obj) {
 							_self.sqlUserRank(obj.data.xCol);
@@ -199,7 +196,6 @@ VarsqlAPP.vueServiceBean( {
 				,widget : [
 					{ type : "title", text : "Query 구문별" },
 			        { type : "tooltip", orient: "center" },
-
 				]
 			});
 		}
@@ -221,9 +217,9 @@ VarsqlAPP.vueServiceBean( {
 					var items = response.list ||[];
 
 					VARSQL.pluginUI.chart.bar("#sqlDateChart", {
-						axis : [{
+						axis : {
 					        data :items
-					    }]
+					    }
 					});
 
 					if(items.length > 0){
@@ -258,9 +254,9 @@ VarsqlAPP.vueServiceBean( {
 
 					if(items.length > 0){
 						VARSQL.pluginUI.chart.bar("#dateDetailStatsChart", {
-							axis : [{
+							axis : {
 						        data :items
-						    }]
+						    }
 						});
 						_self.sqlUserRank('all');
 					}else{
