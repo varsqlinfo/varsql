@@ -153,9 +153,6 @@
 <entry key="back.page">이전 페이지</entry>
 <entry key="main.page">메인 페이지</entry>
 
-<entry key="ko.lang">한국어</entry>
-<entry key="en.lang">English</entry>
-
 <!-- button message -->
 <entry key="btn.compare">비교</entry>
 

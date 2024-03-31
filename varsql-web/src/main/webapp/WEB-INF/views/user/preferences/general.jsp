@@ -51,6 +51,7 @@
 							<label class="col-lg-2 control-label"><spring:message code="language"/></label>
 
 				            <div class="col-lg-10">
+				            	<varsql:supportLocale var="localeInfo"/>
 				            	<select class="form-control" id="lang" name="lang">
 				            		<option value=""><spring:message code="language.select"/></option>
 				            		<c:forEach var="item" items="${localeInfo}" begin="0" varStatus="status">

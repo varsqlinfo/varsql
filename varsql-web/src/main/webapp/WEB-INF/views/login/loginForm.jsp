@@ -109,6 +109,15 @@ $(document).ready(function (){
 		}
 		document.f.submit();
 	});
+	
+	$('#lang').on('change',function (){
+		var lang = $(this).val();
+		var localeParam = '';
+		if(!VARSQL.isBlank(lang)){
+			localeParam = '?locale='+lang;
+		}
+		location.href=VARSQL.getContextPathUrl()+"/login"+localeParam;
+	})
 })
 </script>
 </head>
@@ -126,11 +135,13 @@ $(document).ready(function (){
 					<input type="checkbox" id="varsqlRememberMe" name="varsqlRememberMe" value="on"> Remember me
 				</label>
 				<div class="pull-right">
-					<select name="lang" style="padding:3px;">
-						<option value=""><spring:message code="language.select" text="언어선택"/></option>
-						<option value="ko"><spring:message code="lang.ko" text="한국어"/></option>
-						<option value="en"><spring:message code="lang.en" text="English"/></option>
-					</select>
+					<varsql:supportLocale var="localeInfo"/>
+					<select class="input-sm" id="lang" name="lang" style="padding:3px;" >
+	            		<option value=""><spring:message code="language.select" text="언어선택"/></option>
+	            		<c:forEach var="item" items="${localeInfo}" begin="0" varStatus="status">
+							<option value="${item.locale}" ${item.locale == detailInfo.lang ? 'selected="selected"' : '' }><spring:message code="${item.i18n}"/></option>
+						</c:forEach>
+	            	</select>
 				</div>
 			</div>
 			<div class="error">
