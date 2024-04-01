@@ -161,7 +161,7 @@ public class UserCommonService {
 		System.out.println("########### lang : "+ lang);
 		System.out.println("entity.getLang() : " + entity.getLang());
 		
-		entity.setLang(LocaleConstants.getLocaleConstantsVal(lang).getLocale());
+		entity.setLang(LocaleConstants.getLocaleConstantsVal(lang).getLocaleCode());
 		entity = userInfoRepository.save(entity);
 		
 		return VarsqlUtils.getResponseResultItemOne("success");

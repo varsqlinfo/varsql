@@ -14,16 +14,16 @@ import java.util.Locale;
 public enum LocaleConstants  {
 	KO("ko") , EN ("en");
 
-	private String locale;
+	private String localeCode;
 	private String i18n;
 	
 	LocaleConstants(String locale){
-		this.locale = locale;
+		this.localeCode = locale;
 		this.i18n = "lang."+locale ;
 	}
 
-	public String getLocale() {
-		return locale;
+	public String getLocaleCode() {
+		return localeCode;
 	}
 
 	public String getI18n() {
@@ -31,7 +31,11 @@ public enum LocaleConstants  {
 	}
 
 	public static Locale parseLocaleString(String locale) {
-		return new Locale(getLocaleConstantsVal(locale).getLocale());
+		return new Locale(getLocaleConstantsVal(locale).getLocaleCode());
+	}
+	
+	public static String localeToLocaleCode(Locale locale) {
+		return getLocaleConstantsVal(locale.getLanguage()).getLocaleCode();
 	}
 
 	/**
@@ -57,10 +61,9 @@ public enum LocaleConstants  {
 				return localeConstant;
 			}			
 		}
-		return LocaleConstants.KO;
+		
+		return LocaleConstants.EN;
 	}
-	
-	
 
 }
 

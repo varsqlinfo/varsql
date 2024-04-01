@@ -34,7 +34,7 @@ import com.varsql.web.common.cache.CacheUtils;
 import com.varsql.web.common.controller.AbstractController;
 import com.varsql.web.constants.ResourceConfigConstants;
 import com.varsql.web.constants.VIEW_PAGE;
-import com.varsql.web.constants.VarsqlParamConstants;
+import com.varsql.web.constants.RequestParamConstants;
 import com.varsql.web.dto.db.DBConnTabRequestDTO;
 import com.varsql.web.dto.db.DBMetadataRequestDTO;
 import com.varsql.web.dto.user.PreferencesRequestDTO;
@@ -108,11 +108,11 @@ public class DatabaseController extends AbstractController {
 		}
 
 		databaseServiceImpl.insertDbConnectionHistory(preferencesInfo); // 접속 로그.
-		model.addAttribute(VarsqlParamConstants.SCREEN_CONFIG_INFO, databaseServiceImpl.schemas(preferencesInfo));
+		model.addAttribute(RequestParamConstants.SCREEN_CONFIG_INFO, databaseServiceImpl.schemas(preferencesInfo));
 		model.addAttribute("vname", vname);
 		model.addAttribute("limitSelectRow", databaseinfo.getMaxSelectCount());
 
-		model.addAttribute(VarsqlParamConstants.DATABASE_SCREEN_SETTING, VarsqlUtils.mapToJsonObjectString(preferencesServiceImpl.findMainSettingInfo(preferencesInfo)));
+		model.addAttribute(RequestParamConstants.DATABASE_SCREEN_SETTING, VarsqlUtils.mapToJsonObjectString(preferencesServiceImpl.findMainSettingInfo(preferencesInfo)));
 
 		return getModelAndView("/main",VIEW_PAGE.DATABASE , model);
 	}

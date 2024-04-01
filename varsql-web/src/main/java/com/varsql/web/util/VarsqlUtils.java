@@ -6,6 +6,7 @@ import java.io.OutputStream;
 import java.io.OutputStreamWriter;
 import java.io.UnsupportedEncodingException;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -19,10 +20,15 @@ import org.springframework.data.domain.Sort;
 import org.springframework.validation.BindingResult;
 import org.springframework.validation.FieldError;
 import org.springframework.validation.ObjectError;
+import org.springframework.web.servlet.LocaleResolver;
+import org.springframework.web.servlet.i18n.SessionLocaleResolver;
+import org.springframework.web.servlet.support.RequestContextUtils;
 
+import com.varsql.core.common.constants.LocaleConstants;
 import com.varsql.core.common.constants.VarsqlConstants;
 import com.varsql.core.common.util.SecurityUtil;
-import com.varsql.web.constants.VarsqlParamConstants;
+import com.varsql.web.constants.HttpSessionConstants;
+import com.varsql.web.constants.RequestParamConstants;
 import com.varsql.web.model.mapper.GenericMapper;
 import com.vartech.common.app.beans.DataMap;
 import com.vartech.common.app.beans.ResponseResult;
@@ -93,7 +99,7 @@ public final class VarsqlUtils {
 	}
 
 	public static String getVonnid (HttpServletRequest req) {
-		return (String)req.getAttribute(VarsqlParamConstants.VCONNID);
+		return (String)req.getAttribute(RequestParamConstants.VCONNID);
 	}
 
 	public static String getClientIp(HttpServletRequest request) {
@@ -277,4 +283,25 @@ public final class VarsqlUtils {
 		responseResult.setList(result.stream().map(item -> instance.toDto(item)).collect(Collectors.toList()));
 		return responseResult;
 	}
+	
+	/**
+	 * 언어 변경. 
+	 * 
+	 * @param request HttpServletRequest
+	 * @param response HttpServletResponse
+	 * @param changeLocale 변경할 locale
+	 */
+	public static void changeLocale(HttpServletRequest request, HttpServletResponse response, Locale changeLocale) {
+		LocaleResolver localeResolver = RequestContextUtils.getLocaleResolver(request);
+		
+		request.getSession().setAttribute(HttpSessionConstants.USER_LOCALE, LocaleConstants.localeToLocaleCode(changeLocale));
+		
+		if(localeResolver != null) {
+			localeResolver.setLocale(request, response, changeLocale);
+		}else {
+			request.getSession().setAttribute(SessionLocaleResolver.LOCALE_SESSION_ATTRIBUTE_NAME, changeLocale);
+		}
+		
+	} 
+	
 }

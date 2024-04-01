@@ -1,7 +1,10 @@
 package com.varsql.web.tags;
 
+import java.util.Locale;
+
 import javax.servlet.http.HttpServletRequest;
 
+import com.varsql.core.common.constants.LocaleConstants;
 import com.varsql.core.common.constants.VarsqlConstants;
 import com.varsql.core.common.util.SecurityUtil;
 import com.varsql.core.common.util.VarsqlDateUtils;
@@ -90,5 +93,19 @@ public final class VarsqlFn{
 	
 	public static boolean isAdmin() {
 		return SecurityUtil.isAdmin();
+	}
+	
+	/**
+	 * app support locale 
+	 * 
+	 * @param locale locale
+	 * @return "ko_kr" -> ko, en_us -> en
+	 */
+	public static String requestLocaleCode(HttpServletRequest request) {
+		String locale = request.getParameter("locale");
+		if(locale==null) {
+			return LocaleConstants.localeToLocaleCode(request.getLocale());
+		}
+		return LocaleConstants.getLocaleConstantsVal(locale).getLocaleCode();
 	}
 }

@@ -15,4 +15,12 @@ public class InitCondition {
 			return Configuration.getInstance().isInit();
 		}
 	}
+	
+	public static class AppNotInitCondition implements Condition {
+		
+		@Override
+		public boolean matches(ConditionContext context, AnnotatedTypeMetadata metadata) {
+			return !Configuration.getInstance().isInit();
+		}
+	}
 }
