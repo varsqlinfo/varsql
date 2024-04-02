@@ -17,7 +17,7 @@ import org.springframework.web.servlet.support.RequestContextUtils;
 import com.varsql.core.common.constants.LocaleConstants;
 import com.varsql.core.common.util.SecurityUtil;
 import com.varsql.web.constants.HttpSessionConstants;
-import com.varsql.web.constants.RequestParamConstants;
+import com.varsql.web.constants.HttpParamConstants;
 import com.varsql.web.util.VarsqlUtils;
 
 public class LanguageInterceptor implements HandlerInterceptor  {
@@ -25,6 +25,10 @@ public class LanguageInterceptor implements HandlerInterceptor  {
 	@Override
 	public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler)
 			throws ServletException {
+		
+		if("post".equalsIgnoreCase(request.getMethod())) {
+			return true; 
+		}
 		
 		Locale locale;
 		if(SecurityUtil.isAuthenticated()) {
@@ -46,10 +50,10 @@ public class LanguageInterceptor implements HandlerInterceptor  {
 		String newLocale = null;
 		
 		if (MapUtils.isNotEmpty(pathVariables)) {
-			newLocale = (String) pathVariables.get(RequestParamConstants.LANG_LOCALE);
+			newLocale = (String) pathVariables.get(HttpParamConstants.LANG_LOCALE);
 		}
 		if (!StringUtils.hasText(newLocale)) {
-			newLocale = request.getParameter(RequestParamConstants.LANG_LOCALE);
+			newLocale = request.getParameter(HttpParamConstants.LANG_LOCALE);
 		}
 		return newLocale != null ? newLocale : request.getLocale().getLanguage();
 	}

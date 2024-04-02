@@ -1,6 +1,6 @@
 package com.varsql.web.constants;
 
-public interface RequestParamConstants {
+public interface HttpParamConstants {
 
 	final public String VCONNID ="vconnid";
 	final public String CONN_UUID ="conuid";

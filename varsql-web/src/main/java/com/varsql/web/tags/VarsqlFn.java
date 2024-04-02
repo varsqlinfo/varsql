@@ -103,9 +103,17 @@ public final class VarsqlFn{
 	 */
 	public static String requestLocaleCode(HttpServletRequest request) {
 		String locale = request.getParameter("locale");
-		if(locale==null) {
-			return LocaleConstants.localeToLocaleCode(request.getLocale());
+		if(locale != null) {
+			return LocaleConstants.getLocaleConstantsVal(locale).getLocaleCode();
 		}
-		return LocaleConstants.getLocaleConstantsVal(locale).getLocaleCode();
+		
+		Locale appLocale = VarsqlUtils.getAppLocale(request);
+		
+		if(appLocale != null) {
+			return LocaleConstants.localeToLocaleCode(appLocale); 
+		}
+		
+		return LocaleConstants.localeToLocaleCode(request.getLocale());
+		
 	}
 }

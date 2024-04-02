@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import com.varsql.core.common.util.SecurityUtil;
 import com.varsql.web.app.plugin.service.PluginServiceImpl;
 import com.varsql.web.common.controller.AbstractController;
-import com.varsql.web.constants.RequestParamConstants;
+import com.varsql.web.constants.HttpParamConstants;
 import com.vartech.common.app.beans.ResponseResult;
 import com.vartech.common.app.beans.SearchParameter;
 import com.vartech.common.utils.HttpUtils;
@@ -75,8 +75,8 @@ public class PluginController extends AbstractController{
 	public @ResponseBody ResponseResult historySearch(HttpServletRequest req) throws Exception {
 		SearchParameter param = HttpUtils.getSearchParameter(req);
 
-		param.addCustomParam(RequestParamConstants.CONN_UUID, SecurityUtil.getVconnid(String.valueOf(param.getCustomParam().get(RequestParamConstants.CONN_UUID))));
-		param.addCustomParam(RequestParamConstants.UID, SecurityUtil.userViewId());
+		param.addCustomParam(HttpParamConstants.CONN_UUID, SecurityUtil.getVconnid(String.valueOf(param.getCustomParam().get(HttpParamConstants.CONN_UUID))));
+		param.addCustomParam(HttpParamConstants.UID, SecurityUtil.userViewId());
 
 		return pluginServiceImpl.historySearch(param);
 	}

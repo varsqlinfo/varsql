@@ -28,7 +28,7 @@ import com.varsql.core.common.constants.LocaleConstants;
 import com.varsql.core.common.constants.VarsqlConstants;
 import com.varsql.core.common.util.SecurityUtil;
 import com.varsql.web.constants.HttpSessionConstants;
-import com.varsql.web.constants.RequestParamConstants;
+import com.varsql.web.constants.HttpParamConstants;
 import com.varsql.web.model.mapper.GenericMapper;
 import com.vartech.common.app.beans.DataMap;
 import com.vartech.common.app.beans.ResponseResult;
@@ -99,7 +99,7 @@ public final class VarsqlUtils {
 	}
 
 	public static String getVonnid (HttpServletRequest req) {
-		return (String)req.getAttribute(RequestParamConstants.VCONNID);
+		return (String)req.getAttribute(HttpParamConstants.VCONNID);
 	}
 
 	public static String getClientIp(HttpServletRequest request) {
@@ -301,7 +301,27 @@ public final class VarsqlUtils {
 		}else {
 			request.getSession().setAttribute(SessionLocaleResolver.LOCALE_SESSION_ATTRIBUTE_NAME, changeLocale);
 		}
+	}
+	
+	/**
+	 * 현재 다국어 locale
+	 *  
+	 * @param request HttpServletRequest
+	 * @return locale 	app locale 정보
+	 */
+	public static Locale getAppLocale(HttpServletRequest request) {
+		LocaleResolver localeResolver = RequestContextUtils.getLocaleResolver(request);
 		
-	} 
+		if(localeResolver != null) {
+			return localeResolver.resolveLocale(request);
+		}else {
+			Object locale = request.getSession().getAttribute(SessionLocaleResolver.LOCALE_SESSION_ATTRIBUTE_NAME); 
+			if(locale instanceof Locale) {
+				return (Locale)locale;
+			}
+			
+			return null;
+		}
+	}
 	
 }
