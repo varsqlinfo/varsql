@@ -12,7 +12,7 @@ import java.util.Locale;
  * @변경이력 :
  */
 public enum LocaleConstants  {
-	KO("ko") , EN ("en");
+	KOREAN("ko") , ENGLISH ("en"), JAPANESE ("ja"), CHINESE ("zh");
 
 	private String localeCode;
 	private String i18n;
@@ -47,7 +47,7 @@ public enum LocaleConstants  {
 		if(locale==null) {
 			locale = "";
 		}else {
-			locale = locale.toUpperCase();
+			locale = locale.toLowerCase();
 		}
 		
 		String secondLocale = null;
@@ -56,13 +56,13 @@ public enum LocaleConstants  {
 		}
 
 		for(LocaleConstants localeConstant : LocaleConstants.values()) {
-			String localeCodeName = localeConstant.name(); 
-			if(localeCodeName.equals(locale) || localeCodeName.equals(secondLocale)) {
+			String localeCode = localeConstant.localeCode;
+			if(localeCode.equals(locale) || localeCode.equals(secondLocale)) {
 				return localeConstant;
 			}			
 		}
 		
-		return LocaleConstants.EN;
+		return LocaleConstants.ENGLISH;
 	}
 
 }

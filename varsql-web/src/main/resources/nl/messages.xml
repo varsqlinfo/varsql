@@ -209,4 +209,7 @@
 <entry key="msg.deleted.info">삭제된 정보 입니댜.</entry>
 <entry key="msg.deleted.param">삭제된 {item} 입니댜.</entry>
 
+<!-- setting menu -->
+<entry key="msg.setting.code.template.desc">DB table 의 컬럼정보를 가지고 코드를 자동 으로 생성할수있게 템플릿을 작성</entry>
+
 </properties>

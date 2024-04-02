@@ -83,7 +83,6 @@
 <entry key="block">차단</entry>
 <entry key="release">해제</entry>
 <entry key="convert">변환</entry>
-<entry key="release">출시</entry>
 <entry key="options">옵션</entry>
 <entry key="direction">방향</entry>
 <entry key="information">정보</entry>
@@ -125,12 +124,12 @@
 <entry key="email">이메일</entry>
 <entry key="category">카테고리</entry>
 
-<entry key="db.table">테이블</entry>
-<entry key="db.view">뷰</entry>
-<entry key="db.schema">스키마</entry>
+<entry key="db.table">Table</entry>
+<entry key="db.view">View</entry>
+<entry key="db.schema">Schema</entry>
 <entry key="db.function">Function</entry>
-<entry key="db.procedure">프로시저</entry>
-<entry key="db.sequence">시퀀스</entry>
+<entry key="db.procedure">Procedure</entry>
+<entry key="db.sequence">Sequence</entry>
 
 <entry key="recv.msg">받은 메시지</entry>
 <entry key="send.msg">보낸 메시지</entry>
@@ -218,8 +217,10 @@
 <entry key="language">언어</entry>
 <entry key="language.select">언어선택</entry>
 <entry key="login.page.view">로그인 화면 이동</entry>
-<entry key="lang.ko">한국어</entry>
-<entry key="lang.en">English</entry>
+<entry key="lang.ko">한국어(KR)</entry>
+<entry key="lang.en">English(EN)</entry>
+<entry key="lang.ja">日本語(JP)</entry>
+<entry key="lang.zh">繁體中文(CN)</entry>
 
 
 <entry key="screen">화면</entry>
@@ -388,5 +389,7 @@
 <entry key="asc.desc">오름/내림차순</entry>
 <entry key="sort.order">정렬순서</entry>
 <entry key="sort.type">정렬형식</entry>
-				
+
+<entry key="help">도움말</entry>
+
 </properties>
