@@ -19,6 +19,7 @@ import com.varsql.core.configuration.prop.ValidationProperty;
 import com.varsql.core.connection.ConnectionContext;
 import com.varsql.core.connection.beans.ConnectionInfo;
 import com.varsql.core.connection.beans.JDBCDriverInfo;
+import com.varsql.core.db.meta.DBVersionInfo;
 import com.varsql.core.exception.ConfigurationException;
 import com.vartech.common.crypto.password.PasswordType;
 import com.vartech.common.utils.IOUtils;
@@ -280,7 +281,6 @@ public class Configuration extends AbstractConfiguration{
 				.connid(ConnectionContext.DEFAULT_CONN_ID)
 				.aliasName(jsonInfo.get("name").asText(""))
 				.type(type)
-				
 				.url(jsonInfo.get("url").asText("jdbc:h2:file:#resourePath#/varsql;MV_STORE=FALSE;CACHE_SIZE=131072;").replace("#resourePath#", getInstallRoot()))
 				.username(jsonInfo.get("username").asText(""))
 				.password(jsonInfo.get("password").asText(""))

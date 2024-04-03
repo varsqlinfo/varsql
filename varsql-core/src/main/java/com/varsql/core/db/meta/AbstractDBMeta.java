@@ -16,11 +16,11 @@ import org.apache.ibatis.session.SqlSession;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.varsql.core.common.util.SecurityUtil;
 import com.varsql.core.db.MetaControlBean;
 import com.varsql.core.db.meta.column.MetaColumnConstants;
 import com.varsql.core.db.mybatis.SQLManager;
 import com.varsql.core.db.servicemenu.ObjectType;
+import com.varsql.core.db.util.DbMetaUtils;
 import com.varsql.core.db.valueobject.ConstraintInfo;
 import com.varsql.core.db.valueobject.DatabaseParamInfo;
 import com.varsql.core.db.valueobject.IndexInfo;
@@ -166,7 +166,7 @@ public abstract class AbstractDBMeta implements DBMeta{
 					uSchema = dbmd.getUserName();
 				}catch(Throwable e3) {};
 			}
-			if(SecurityUtil.isSchemaView(dataParamInfo)) {
+			if(DbMetaUtils.isSchemaView(dataParamInfo)) {
 
 				rs =dbmd.getSchemas();
 
@@ -208,7 +208,7 @@ public abstract class AbstractDBMeta implements DBMeta{
 				
 			}
 			
-			if(SecurityUtil.isSchemaView(dataParamInfo)) {
+			if(DbMetaUtils.isSchemaView(dataParamInfo)) {
 
 				rs =dbmd.getCatalogs();
 				if(rs!=null) {

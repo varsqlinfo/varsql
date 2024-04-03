@@ -9,10 +9,10 @@ import javax.servlet.http.HttpServletResponse;
 
 import org.springframework.web.servlet.HandlerInterceptor;
 
-import com.varsql.core.common.util.SecurityUtil;
 import com.varsql.core.db.valueobject.DatabaseInfo;
 import com.varsql.web.constants.HttpParamConstants;
 import com.varsql.web.exception.DatabaseInvalidException;
+import com.varsql.web.util.SecurityUtil;
 import com.varsql.web.util.VarsqlUtils;
 import com.vartech.common.utils.StringUtils;
 

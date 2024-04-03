@@ -4,7 +4,6 @@ import java.util.HashMap;
 import java.util.Map;
 
 import com.varsql.core.common.code.VarsqlFileType;
-import com.varsql.core.common.constants.SqlDataConstants;
 
 /**
  *
@@ -21,7 +20,8 @@ import com.varsql.core.common.constants.SqlDataConstants;
 *-----------------------------------------------------------------------------
  */
 public class SqlStatementInfo{
-
+	private String _requid_;
+	
 	// sql
 	private String sql;
 	
@@ -52,6 +52,14 @@ public class SqlStatementInfo{
 
 	public SqlStatementInfo(){
 		super();
+	}
+	
+	public String get_requid_() {
+		return _requid_;
+	}
+
+	public void set_requid_(String _requid_) {
+		this._requid_ = _requid_;
 	}
 
 	public String getSql() {

@@ -10,11 +10,10 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.web.authentication.logout.LogoutHandler;
 import org.springframework.stereotype.Component;
 
-import com.varsql.core.auth.User;
 import com.varsql.core.common.constants.LocaleConstants;
-import com.varsql.core.common.util.SecurityUtil;
 import com.varsql.web.constants.HttpHeaderConstants;
 import com.varsql.web.constants.HttpSessionConstants;
+import com.varsql.web.util.SecurityUtil;
 import com.vartech.common.utils.CommUtils;
 
 /**

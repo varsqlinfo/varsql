@@ -10,42 +10,29 @@ import org.junit.jupiter.api.Test;
 
 import com.varsql.core.db.DBVenderType;
 import com.varsql.core.db.valueobject.ddl.DDLCreateOption;
+import com.varsql.core.db.valueobject.ddl.DDLTemplateParam;
 import com.varsql.core.sql.SQLTemplateCode;
 import com.varsql.core.test.BaseTest;
 import com.vartech.common.utils.VartechUtils;
 
 class SQLTemplateFactorySybaseTest extends BaseTest{
 
-	//@Test
+	@Test
 	void testIndexRender() {
-		Map param =  new HashMap();
-		//param.put("ddlOption", new DDLCreateOption());
-
-		DDLCreateOption ddlOption = new DDLCreateOption();
-
-		param.put("ddlOpt", ddlOption);
-		param.put("schema", "schemaTest");
-		param.put("objectName", "test_table_21085315141");
-
 
 		String columnListStr = getResourceContent("/db/ddl/index-ddl-data.json");
 
-		List listMap = VartechUtils.jsonStringToObject(columnListStr, List.class);
-
-		param.put("items", listMap);
+		DDLTemplateParam param = VartechUtils.jsonStringToObject(columnListStr, DDLTemplateParam.class);
 
 		String tempateSource = SQLTemplateFactory.getInstance().sqlRender(DBVenderType.SYBASE, SQLTemplateCode.INDEX.create, param);
 
-
-		System.out.println("-----index ddl start------");
-		System.out.println(SQLTemplateFactory.getInstance().getTemplate(DBVenderType.SYBASE, SQLTemplateCode.INDEX.create));
-		System.out.println(tempateSource);
-		System.out.println("-----index ddl end------");
+//		System.out.println("-----index ddl start------");
+//		System.out.println(SQLTemplateFactory.getInstance().getTemplate(DBVenderType.SYBASE, SQLTemplateCode.INDEX.create));
+//		System.out.println(tempateSource);
+//		System.out.println("-----index ddl end------");
 
 		assertNotNull(tempateSource);
 	}
-
-
 
 	//@Test
 	void testTemplate() {
@@ -60,7 +47,7 @@ class SQLTemplateFactorySybaseTest extends BaseTest{
 
 		String columnListStr = getResourceContent("/db/ddl/table-ddl-data.json");
 
-		Map param = VartechUtils.jsonStringToObject(columnListStr, HashMap.class);
+		DDLTemplateParam param = VartechUtils.jsonStringToObject(columnListStr,DDLTemplateParam.class);
 
 		String tempateSource = SQLTemplateFactory.getInstance().sqlRender(DBVenderType.SYBASE, SQLTemplateCode.TABLE.create, param);
 

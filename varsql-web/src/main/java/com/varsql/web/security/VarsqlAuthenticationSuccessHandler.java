@@ -26,12 +26,11 @@ import org.springframework.web.servlet.support.RequestContextUtils;
 
 import com.varsql.core.auth.AuthorityType;
 import com.varsql.core.auth.AuthorityTypeImpl;
-import com.varsql.core.auth.User;
 import com.varsql.core.common.constants.LocaleConstants;
-import com.varsql.core.common.util.SecurityUtil;
 import com.varsql.web.common.service.UserCommonService;
 import com.varsql.web.constants.HttpSessionConstants;
 import com.varsql.web.security.rememberme.RememberMeHttpServletRequestWapper;
+import com.varsql.web.util.SecurityUtil;
 import com.varsql.web.util.VarsqlUtils;
 import com.vartech.common.utils.CommUtils;
 import com.vartech.common.utils.HttpUtils;

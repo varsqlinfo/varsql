@@ -10,9 +10,9 @@ import org.springframework.security.web.authentication.AuthenticationFailureHand
 import org.springframework.stereotype.Component;
 
 import com.varsql.core.common.constants.LocaleConstants;
-import com.varsql.core.exception.BlockingUserException;
 import com.varsql.web.constants.HttpHeaderConstants;
 import com.varsql.web.constants.HttpParamConstants;
+import com.varsql.web.exception.BlockingUserException;
 import com.vartech.common.utils.StringUtils;
 
 @Component

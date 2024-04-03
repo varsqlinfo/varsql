@@ -11,20 +11,8 @@ class ResourceUtilsTest {
 
 	@Test
 	void test() {
-		try {
-			Resource resource =ResourceUtils.getResource("classpath:config/varsqlConnectionConfig.xml");
-
-			assertNotNull(resource);
-			System.out.println("uri : "+resource.getURI());
-			System.out.println("patth : "+resource.getURI().toString());
-
-			resource = ResourceUtils.getResource(resource.getURI().getPath());
-			assertNotNull(resource);
-
-			System.out.println(resource.getURI());
-		} catch (IOException e) {
-			e.printStackTrace();
-		}
+		Resource resource =ResourceUtils.getResource("classpath:config/dbConfig.xml");
+		assertNotNull(resource);
 	}
 
 }

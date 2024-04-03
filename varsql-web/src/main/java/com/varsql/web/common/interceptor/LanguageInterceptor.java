@@ -15,9 +15,9 @@ import org.springframework.web.servlet.LocaleResolver;
 import org.springframework.web.servlet.support.RequestContextUtils;
 
 import com.varsql.core.common.constants.LocaleConstants;
-import com.varsql.core.common.util.SecurityUtil;
 import com.varsql.web.constants.HttpSessionConstants;
 import com.varsql.web.constants.HttpParamConstants;
+import com.varsql.web.util.SecurityUtil;
 import com.varsql.web.util.VarsqlUtils;
 
 public class LanguageInterceptor implements HandlerInterceptor  {

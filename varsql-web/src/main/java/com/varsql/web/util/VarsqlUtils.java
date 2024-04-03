@@ -26,7 +26,6 @@ import org.springframework.web.servlet.support.RequestContextUtils;
 
 import com.varsql.core.common.constants.LocaleConstants;
 import com.varsql.core.common.constants.VarsqlConstants;
-import com.varsql.core.common.util.SecurityUtil;
 import com.varsql.web.constants.HttpSessionConstants;
 import com.varsql.web.constants.HttpParamConstants;
 import com.varsql.web.model.mapper.GenericMapper;

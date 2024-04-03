@@ -10,10 +10,10 @@ import javax.servlet.http.HttpServletResponse;
 import org.springframework.web.servlet.HandlerInterceptor;
 import org.springframework.web.servlet.HandlerMapping;
 
-import com.varsql.core.common.util.SecurityUtil;
 import com.varsql.core.db.valueobject.DatabaseInfo;
 import com.varsql.web.constants.HttpParamConstants;
 import com.varsql.web.exception.BoardInvalidException;
+import com.varsql.web.util.SecurityUtil;
 import com.vartech.common.utils.StringUtils;
 
 public class DatabaseBoardAuthInterceptor implements HandlerInterceptor {

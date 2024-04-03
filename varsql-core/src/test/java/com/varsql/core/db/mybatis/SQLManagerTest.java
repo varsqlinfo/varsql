@@ -1,5 +1,7 @@
 package com.varsql.core.db.mybatis;
 
+import static org.junit.Assert.assertTrue;
+
 import java.util.List;
 
 import org.junit.Ignore;
@@ -24,24 +26,14 @@ class SQLManagerTest extends BaseTest {
 		try {
 			DatabaseInfo di= getDatabaseInfo(connInfo);
 			DatabaseParamInfo dpi = new DatabaseParamInfo(di);
+			
+			
+			List<TableInfo> tblList=MetaControlFactory.getDbInstanceFactory(DBVenderType.H2).getDBObjectMeta("table", dpi);
 
 
-			for (int i = 0; i < 10; i++) {
-				//System.out.println(MetaControlFactory.getDbInstanceFactory(DBType.H2).getSchemas(dpi) + "  :: " +MetaControlFactory.getDbInstanceFactory(DBType.OTHER).getSchemas(dpi));
-				
-				List<TableInfo> tblList=MetaControlFactory.getDbInstanceFactory(DBVenderType.OTHER).getDBObjectMeta("table", dpi);
-				
-				
-				System.out.println(i+" : tblList.size() : "+ tblList.size());
-				
-//				for (TableInfo info :  tblList) {
-//					System.out.println(VartechReflectionUtils.reflectionToString(info));
-//				}
-
-				if(i%1000==0) {
-					System.out.println("111111111111");
-				}
-			}
+			assertTrue("table empty", tblList.size() > 0);
+			
+			
 
 		} catch (Exception e) {
 			e.printStackTrace();

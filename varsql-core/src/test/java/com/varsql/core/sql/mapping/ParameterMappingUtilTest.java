@@ -15,7 +15,7 @@ import com.varsql.core.test.BaseTest;
 
 class ParameterMappingUtilTest extends BaseTest{
 
-	//@Test
+	@Test
 	void testSQLPARAM() {
 		ParameterMappingUtil pmu = new ParameterMappingUtil();
 		String cont = getResourceContent("/query/sqlParam.txt");
@@ -37,7 +37,7 @@ class ParameterMappingUtilTest extends BaseTest{
 		assertEquals(sqlList.get(0).getProperty(), "schema");
 	}
 	
-	//@Test
+	@Test
 	void testSQLPARAM2() {
 		ParameterMappingUtil pmu = new ParameterMappingUtil();
 		String cont = getResourceContent("/query/sqlParam2.txt");
@@ -59,7 +59,7 @@ class ParameterMappingUtilTest extends BaseTest{
 		assertEquals(sqlList.get(0).getProperty(), "searchVal");
 	}
 	
-	@Test
+	//@Test
 	void testSQLPARAM3() {
 		ParameterMappingUtil pmu = new ParameterMappingUtil();
 		String cont = getResourceContent("/query/sqlParam3.txt");

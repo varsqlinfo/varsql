@@ -27,7 +27,8 @@ import com.varsql.core.common.util.JdbcDriverLoader;
 import com.varsql.core.common.util.ResourceUtils;
 import com.varsql.core.connection.ConnectionFactory;
 import com.varsql.core.connection.beans.ConnectionInfo;
-import com.varsql.core.db.datasource.SimpleDataSource;
+import com.varsql.core.db.datasource.SingleConnectionDataSource;
+import com.varsql.core.db.datasource.SingleDriverDataSource;
 import com.varsql.core.db.meta.DBVersionInfo;
 import com.varsql.core.db.mybatis.handler.type.LONGVARCHARHandler;
 import com.varsql.core.db.valueobject.CommentInfo;
@@ -135,7 +136,7 @@ public final class SQLManager {
 
 		DBVersionInfo dbVersionInfo=connInfo.getVersion();
 		
-		if(dbVersionInfo.isDefultFlag() || dbVersionInfo.getMajor()==-1) {
+		if(dbVersionInfo == null|| dbVersionInfo.isDefultFlag() || dbVersionInfo.getMajor()==-1) {
 			sqlSessionFactory.setMapperLocations(ResourceUtils.getResources(String.format("classpath*:db/ext/%sMapper.xml",connInfo.getType())));
 		}else {
 			sqlSessionFactory.setMapperLocations(ResourceUtils.getResources(String.format("classpath*:db/ext/%sMapper-%s.xml",connInfo.getType(), dbVersionInfo.getVersion())));
@@ -159,19 +160,29 @@ public final class SQLManager {
 	 * @throws InstantiationException
 	 */
 	private DataSource dataSource(ConnectionInfo connInfo) throws InstantiationException, IllegalAccessException, ClassNotFoundException, IOException {
+		Driver dbDriver = null;
 		
-		Driver dbDriver = JdbcDriverLoader.getInstance().load(connInfo.getJdbcDriverInfo());
-	    if (dbDriver != null) {
-	      logger.info("jdbc driver load success driver class : {},majorVersion:{}, minorVersion: {}", dbDriver, dbDriver.getMajorVersion(), dbDriver.getMinorVersion());
-	    } else {
-	      logger.info("jdbc driver load fail : {}", connInfo.getJdbcDriverInfo().getDriverFiles());
-	      throw new ConnectionException("jdbc driver load fail : " + connInfo.getJdbcDriverInfo().getDriverFiles());
-	    } 
-	    
-		if(!connInfo.isEnableConnectionPool()) {
-			return new SimpleDataSource(dbDriver, connInfo.getUrl(), connInfo.getUsername(), connInfo.getPassword());
+		if (connInfo.getJdbcDriverInfo() != null) {
+			dbDriver = JdbcDriverLoader.getInstance().load(connInfo.getJdbcDriverInfo());
+			if (dbDriver != null) {
+				logger.info("jdbc driver load success driver class : {},majorVersion:{}, minorVersion: {}", dbDriver, dbDriver.getMajorVersion(), dbDriver.getMinorVersion());
+			} else {
+				logger.error("jdbc driver load fail : {}", connInfo.getJdbcDriverInfo().getDriverFiles());
+							
+				if(connInfo.getJdbcDriverInfo().getDriverFiles() != null  && connInfo.getJdbcDriverInfo().getDriverFiles().size() > 0) {
+					throw new ConnectionException("jdbc driver load fail : " + connInfo.getJdbcDriverInfo().getDriverFiles());
+				}
+			}
 		}
 		
+		if(!connInfo.isEnableConnectionPool()) {
+	    	if(dbDriver != null) {
+	    		return new SingleDriverDataSource(dbDriver, connInfo.getUrl(), connInfo.getUsername(), connInfo.getPassword());
+	    	}else {
+				return new SingleConnectionDataSource(connInfo.getJdbcDriverInfo().getDriverClass(), connInfo.getUrl(), connInfo.getUsername(), connInfo.getPassword());
+	    	}
+		}
+			
 		BasicDataSource dataSource = new BasicDataSource();
 
 		dataSource.setUrl(connInfo.getUrl());
@@ -196,7 +207,12 @@ public final class SQLManager {
 		dataSource.setNumTestsPerEvictionRun(5);
 		dataSource.setMinEvictableIdleTimeMillis(-1);
 		dataSource.setPoolPreparedStatements(true);
-		dataSource.setDriver(dbDriver);
+		
+		if(dbDriver != null) {
+			dataSource.setDriver(dbDriver);
+		}else {
+			dataSource.setDriverClassName(connInfo.getJdbcDriverInfo().getDriverClass());
+		}
 
 		return dataSource;
 	}
@@ -211,7 +227,7 @@ public final class SQLManager {
 	 * @return
 	 */
 	private Configuration getConfiguration() {
-		org.apache.ibatis.session.Configuration configuration = new org.apache.ibatis.session.Configuration();
+		Configuration configuration = new Configuration();
 		configuration.setCallSettersOnNulls(true);
 		configuration.setJdbcTypeForNull(JdbcType.NULL);
 		configuration.setCacheEnabled(true);
