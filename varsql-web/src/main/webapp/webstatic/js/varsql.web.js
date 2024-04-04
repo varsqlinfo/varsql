@@ -1185,7 +1185,7 @@ if (typeof window != "undefined") {
 
 	jQuery.fn.centerLoadingClose = function(options) {
 
-		this.find('.centerLoading').remove();
+		this.find('>.centerLoading').remove();
 		var posVal = (this.attr('var-css-key') || '');
 		if (posVal.indexOf('relative') > -1) {
 			this.css('position', '');

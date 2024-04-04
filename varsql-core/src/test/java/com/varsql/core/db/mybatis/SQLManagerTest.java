@@ -27,14 +27,10 @@ class SQLManagerTest extends BaseTest {
 			DatabaseInfo di= getDatabaseInfo(connInfo);
 			DatabaseParamInfo dpi = new DatabaseParamInfo(di);
 			
-			
 			List<TableInfo> tblList=MetaControlFactory.getDbInstanceFactory(DBVenderType.H2).getDBObjectMeta("table", dpi);
-
 
 			assertTrue("table empty", tblList.size() > 0);
 			
-			
-
 		} catch (Exception e) {
 			e.printStackTrace();
 		} 

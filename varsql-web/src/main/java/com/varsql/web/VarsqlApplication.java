@@ -1,8 +1,5 @@
 package com.varsql.web;
 
-import java.io.File;
-import java.io.IOException;
-
 import javax.servlet.ServletContext;
 import javax.servlet.ServletException;
 
@@ -23,8 +20,8 @@ public class VarsqlApplication extends SpringBootServletInitializer {
 	
 	static {
 //		try {
-//			org.apache.commons.io.FileUtils.deleteDirectory(new File("c:/zzz/aavarsql/config"));
-//		} catch (IOException e) {
+//			org.apache.commons.io.FileUtils.deleteDirectory(new java.io.File("c:/zzz/aavarsql/config"));
+//		} catch (java.io.IOException e) {
 //			// TODO Auto-generated catch block
 //			e.printStackTrace();
 //		}
