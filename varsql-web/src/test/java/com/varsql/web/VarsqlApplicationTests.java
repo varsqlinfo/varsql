@@ -1,17 +1,18 @@
 package com.varsql.web;
 
+import javax.transaction.Transactional;
+
 import org.junit.Test;
-import org.junit.runner.RunWith;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.junit4.SpringRunner;
-
-@RunWith(SpringRunner.class)
+import org.springframework.test.context.ActiveProfiles;
 @SpringBootTest(
-	webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT
+	classes = VarsqlApplication.class
 )
+
+@Transactional
 @AutoConfigureMockMvc
-public class VarsqlApplicationTest {
+public class VarsqlApplicationTests {
 	@Test
 	public void contextLoads() {
 	}

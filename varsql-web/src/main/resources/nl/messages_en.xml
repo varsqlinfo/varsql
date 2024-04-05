@@ -210,5 +210,6 @@
 
 <!-- setting menu -->
 <entry key="msg.setting.code.template.desc">Create a template to automatically generate code with the column information of the DB table.</entry>
+<entry key="msg.install.end">Please restart the server after installation is complete.</entry>
 
 </properties>

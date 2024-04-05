@@ -6,6 +6,7 @@ import javax.sql.DataSource;
 import org.apache.commons.dbcp2.BasicDataSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
@@ -30,6 +31,7 @@ import com.varsql.web.constants.ResourceConfigConstants;
 
 *-----------------------------------------------------------------------------
  */
+@ConditionalOnProperty(value = "spring.profile.active", havingValue = "test", matchIfMissing = false)
 @EnableTransactionManagement
 @Import(value = {
    JPAConfigurer.class,

@@ -205,5 +205,6 @@
 
 <!-- setting menu -->
 <entry key="msg.setting.code.template.desc">创建模板以使用数据库表中的列信息自动生成代码</entry>
+<entry key="msg.install.end">安装完成后，请重新启动服务器.</entry>
 
 </properties>

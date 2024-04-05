@@ -211,5 +211,6 @@
 
 <!-- setting menu -->
 <entry key="msg.setting.code.template.desc">DB table 의 컬럼정보를 가지고 코드를 자동 으로 생성할수있게 템플릿을 작성</entry>
+<entry key="msg.install.end">설치 완료 후 서버를 재기동 해주세요.</entry>
 
 </properties>

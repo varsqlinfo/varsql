@@ -481,9 +481,21 @@ if (typeof window != "undefined") {
 			var ajaxUid = _$base.generateUUID();
 
 			_currentAjaxUid = ajaxUid;
-
-			var ajaxOpt = _$base.util.objectMerge({}, _defaultAjaxOption, option, (option.ignoreUid !== true ? { data: { _requid_: ajaxUid } } : {}));
-
+			
+			var ajaxOpt = _$base.util.objectMerge({}, _defaultAjaxOption, option);
+			
+			if(VARSQL.isString(option.data)){
+				ajaxOpt.contentType = 'application/json';
+			}else{
+				if(option.ignoreUid !==true){
+					if(VARSQL.isUndefined(ajaxOpt.data)){
+						ajaxOpt.data = { _requid_: ajaxUid };
+					}else{
+						ajaxOpt.data['_requid'] = ajaxUid;
+					}	
+				}
+			}
+			
 			var cancelFlag = false;
 
 			ajaxOpt.beforeSend = function(xhr) {

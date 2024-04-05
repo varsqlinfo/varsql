@@ -211,5 +211,6 @@
 
 <!-- setting menu -->
 <entry key="msg.setting.code.template.desc">DBテーブルの列情報を使用してコードを自動的に生成できるようにテンプレートを作成する</entry>
+<entry key="msg.install.end">インストールが完了したら、サーバーを再起動してください。</entry>
 
 </properties>

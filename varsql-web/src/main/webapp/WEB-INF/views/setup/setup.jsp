@@ -64,7 +64,7 @@
 						<div class="form-group">
 							<label class="col-sm-3 control-label"><spring:message code="db.vid" /></label>
 							<div class="col-sm-6 col-md-6">
-								<input class="form-control text required" value="" autocomplete="off" v-model="dbInfo.id" placeholder="id">
+								<input class="form-control text required" value="" autocomplete="off" v-model="dbInfo.username" placeholder="id">
 							</div>
 						</div>
 		
@@ -86,6 +86,8 @@
 	<div class="process-step" :class="currentStep == 3 ? 'active':'hide'">
 		<div class="row">
 	        <div class="col-xs-12 text-center"><spring:message code="app.settings" /></div>
+	        
+	        <h2 class="col-xs-12 text-center"><spring:message code="msg.install.end" /></h2>
 	    </div>
    </div>
    
@@ -95,7 +97,7 @@
     	 <div class="col-xs-12 text-center">
     	 	<button v-if="currentStep > step" class="btn btn-default" @click="moveStep(-1)"><spring:message code="step.prev"/></button>
     	 	<button v-if="endStep > currentStep" class="btn btn-default" @click="moveStep(1)"><spring:message code="step.next"/></button>
-    	 	<button v-if="endStep == currentStep" class="btn btn-default" @click="complete()"><spring:message code="step.complete"/></button>
+    	 	<button v-if="endStep == currentStep" class="btn btn-default" @click="complete()"><spring:message code="install"/></button>
     	 </div>
     </div>
 </div>
@@ -166,9 +168,9 @@ VarsqlAPP.vueServiceBean({
 		}
 		,dbInfo : {
 			url: 'UTF-8'
-			,id : 30
-			,pw : 'H2'
-			,confirmPw : 'H2'
+			,username : ''
+			,pw : ''
+			,confirmPw : ''
 		}
 	}
 	,mounted : function (){
@@ -176,7 +178,7 @@ VarsqlAPP.vueServiceBean({
 	}
 	,methods:{
 		init : function (){
-			var form = new DaraForm("#accountForm", {
+			new DaraForm("#accountForm", {
 				message : "This value is not valid",
 				style : {
 					position : 'left-right',
@@ -201,8 +203,8 @@ VarsqlAPP.vueServiceBean({
 					{ name : "id", label : VARSQL.message('user.id'), renderType : "text", required :true}
 					, {	name : "name", label : VARSQL.message('user.name'), renderType : "text", required :true}
 					, { name : "email", label : VARSQL.message('email'), renderType : "text", required :true, regexpType : "email",}
-					, {	label : VARSQL.message('user.pw'), orientation : 'vertical' , children : [ 
-						{name : 'pw', label : 'Passowrd',	required :true, renderType : 'password', regexpType : 'number-char'
+					, {	label : VARSQL.message('user.password'), orientation : 'vertical' , children : [ 
+						{name : 'pw', label : 'Passowrd', required :true, renderType : 'password', regexpType : 'number-char'
 							, style : {
 								labelHide : true
 							},
@@ -211,7 +213,7 @@ VarsqlAPP.vueServiceBean({
 							},
 							different : {
 								field : 'id',
-								message : '아이디와 달라야 합니다.'
+								message : VARSQL.message('msg.valid.id.diffrent')
 							}
 						}
 						, { name : 'confirmPw', label : 'Confirm password', required :true, renderType : 'password'
@@ -220,12 +222,13 @@ VarsqlAPP.vueServiceBean({
 							},
 							identical : {
 								field : 'pw',
-								message : '비밀번호가 같아야합니다.'
+								message : VARSQL.message('msg.valid.password.identical')
 							}
 						} 
 					]
 				} ]
 			});
+			
 		}
 		//step 선택
 		,moveStep : function (step){
@@ -258,19 +261,20 @@ VarsqlAPP.vueServiceBean({
 			var _self = this;
 
 			var param = {
-				userInfo : this.userInfo
+				userInfo : DaraForm.instance('#accountForm').getValue()
+				,appInfo : this.appInfo
+				,dbInfo :  this.dbInfo
 			};
 			
-			console.log(param)
+			console.log(JSON.stringify(param, null, 2))
 			
-			return; 
-
 			VARSQL.req.ajax({
-				url : 'setup'
-				,data: param
+				url : '/setup/install'
+				,ignoreUid : true
+				,data: JSON.stringify( param)
 				,loadSelector : '.table-select-area'
 				,success:function (resData){
-					var list = resData.list;
+					console.log(resData);
 
 					
 				}
