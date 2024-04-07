@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 import com.varsql.test.BaseControllerTestCase;
 import com.varsql.web.dto.setup.AdminVO;
@@ -26,11 +27,11 @@ class AppSetupControllerTest extends BaseControllerTestCase{
 		
 		SetupConfigDTO dto = new SetupConfigDTO();
 		
-		dto.setUserInfo(AdminVO.builder().name("admin").name("varsql admin").email("admin@varsql.com").pw("a1234").confirmPw("a1234").build());
+		dto.setUserInfo(AdminVO.builder().id("adminid").name("admin name").name("varsql admin").email("admin@varsql.com").pw("a1234").confirmPw("a1234").build());
 		dto.setAppInfo(AppVO.builder().charset("utf-8").fileRetentionPeriod(30).build());
 		dto.setDbInfo(DatabaseVO.builder().build());
 		
-		mockMvc.perform(post("/setup/install").with(user(user)).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+		mockMvc.perform(postCsrfAuth("/setup/install").contentType(MediaType.APPLICATION_JSON)
 				.content(VartechUtils.objectToJsonString(dto))).andDo(print())
 				.andExpect(status().is2xxSuccessful());
 	}
@@ -44,7 +45,7 @@ class AppSetupControllerTest extends BaseControllerTestCase{
 		dto.setAppInfo(AppVO.builder().charset("utf-8").fileRetentionPeriod(30).build());
 		dto.setDbInfo(DatabaseVO.builder().build());
 		
-		mockMvc.perform(get("/asdf").with(user(user)).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+		mockMvc.perform(getCsrfAuth("/asdf").contentType(MediaType.APPLICATION_JSON)
 				.content(VartechUtils.objectToJsonString(dto))).andDo(print())
 		.andExpect(status().is2xxSuccessful());
 	}

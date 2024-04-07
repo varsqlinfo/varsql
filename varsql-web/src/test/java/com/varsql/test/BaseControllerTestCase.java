@@ -7,11 +7,13 @@ import java.util.List;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.TestInstance;
+import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
+import org.springframework.boot.autoconfigure.jdbc.DataSourceTransactionManagerAutoConfiguration;
+import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.CsrfRequestPostProcessor;
-import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.UserRequestPostProcessor;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.ResultHandler;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
@@ -22,11 +24,22 @@ import com.varsql.core.auth.AuthorityTypeImpl;
 import com.varsql.web.security.Authority;
 import com.varsql.web.security.User;
 
-@SpringBootTest
-@AutoConfigureMockMvc
 @ActiveProfiles("test")
+@SpringBootTest(properties = "classpath:application-test.properties")
+@AutoConfigureMockMvc
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
+@EnableAutoConfiguration(exclude = { 
+//	DataSourceAutoConfiguration.class,
+	DataSourceTransactionManagerAutoConfiguration.class, 
+//	HibernateJpaAutoConfiguration.class 
+})
+
+@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 public abstract class BaseControllerTestCase {
+	
+	static {
+		System.setProperty("varsql.quartz.config.disable", "Y");
+	}
 	
 	protected User user;
 	
@@ -86,5 +99,12 @@ public abstract class BaseControllerTestCase {
 		return org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user(user);
 	}
 
+	public MockHttpServletRequestBuilder getCsrfAuth(String url, Object ...uriVars) {
+		return get(url,uriVars).with(csrf()).with(user(user));		
+	}
+	
+	public MockHttpServletRequestBuilder postCsrfAuth(String url, Object ...uriVars) {
+		return post(url,uriVars).with(csrf()).with(user(user));		
+	}
 
 }

@@ -27,7 +27,7 @@ class AppSetupController2Test extends BaseControllerTestCase{
 		dto.setAppInfo(AppVO.builder().charset("utf-8").fileRetentionPeriod(30).build());
 		dto.setDbInfo(DatabaseVO.builder().build());
 		
-		mockMvc.perform(get("/asdf").with(csrf()).with(user(user)).contentType(MediaType.APPLICATION_JSON)
+		mockMvc.perform(getCsrfAuth("/asdf").contentType(MediaType.APPLICATION_JSON)
 				.content(VartechUtils.objectToJsonString(dto))).andDo(print())
 				.andExpect(status().is2xxSuccessful());
 	}
