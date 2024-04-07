@@ -1,7 +1,7 @@
 package com.varsql.web.repository.user;
 
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -81,7 +81,7 @@ class UserInfoRepositoryTest extends BaseJpaTestCase{
 	void test() {
 		List<UserPermissionInfoDTO> permissionList = userInfoRepository.findPermissionInfo(saveEntity1.getViewid());
 		
-		assertTrue("size : "+ permissionList.size(), permissionList.size() > 0);
+		assertTrue(permissionList.size() > 0, "size : "+ permissionList.size() );
 	}
 	
 	@Test

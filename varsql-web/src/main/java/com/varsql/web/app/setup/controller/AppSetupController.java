@@ -14,6 +14,7 @@ import javax.validation.ValidatorFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Conditional;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Controller;
@@ -45,7 +46,6 @@ import com.vartech.common.app.beans.ResponseResult;
  */
 @Controller
 @RequestMapping("/setup")
-@Conditional(InitCondition.AppNotInitCondition.class)
 public class AppSetupController extends AbstractController {
 
 	private final Logger logger = LoggerFactory.getLogger(AppSetupController.class);

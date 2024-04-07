@@ -1,7 +1,7 @@
 package com.varsql.core.sql.mapping;
 
-import static org.junit.Assert.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.HashMap;
 import java.util.List;
@@ -32,7 +32,7 @@ class ParameterMappingUtilTest extends BaseTest{
 		System.out.println("###########result start#############");
 		System.out.println(convertResult.getCont());
 		System.out.println("###########result end#############");
-		assertTrue(" sql parameter size not equal \n"+sqlList, sqlList.size() == 3);
+		assertTrue(sqlList.size() == 3, " sql parameter size not equal \n"+sqlList);
 
 		assertEquals(sqlList.get(0).getProperty(), "schema");
 	}
@@ -54,7 +54,7 @@ class ParameterMappingUtilTest extends BaseTest{
 		System.out.println("###########result start#############");
 		System.out.println(convertResult.getCont());
 		System.out.println("###########result end#############");
-		assertTrue(" sql parameter size not equal \n"+sqlList, sqlList.size() == 1);
+		assertTrue(sqlList.size() == 1, " sql parameter size not equal \n"+sqlList);
 		
 		assertEquals(sqlList.get(0).getProperty(), "searchVal");
 	}
@@ -76,7 +76,7 @@ class ParameterMappingUtilTest extends BaseTest{
 		System.out.println("###########result start#############");
 		System.out.println(convertResult.getCont());
 		System.out.println("###########result end#############");
-		assertTrue(" sql parameter size not equal \n"+sqlList, sqlList.size() == 1);
+		assertTrue(sqlList.size() == 1, " sql parameter size not equal \n"+sqlList);
 		
 		assertEquals(sqlList.get(0).getProperty(), "searchVal");
 	}

@@ -31,7 +31,7 @@ import com.varsql.web.constants.ResourceConfigConstants;
 
 *-----------------------------------------------------------------------------
  */
-@ConditionalOnProperty(value = "spring.profile.active", havingValue = "test", matchIfMissing = false)
+@ConditionalOnProperty(value = "spring.profiles.active", havingValue = "test", matchIfMissing = false)
 @EnableTransactionManagement
 @Import(value = {
    JPAConfigurer.class,

@@ -1,8 +1,5 @@
 package com.varsql.web.repository.db;
 
-import static org.junit.Assert.assertTrue;
-
-import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,9 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import com.varsql.test.BaseJpaTestCase;
 import com.varsql.web.model.entity.db.DBConnectionEntity;
 import com.varsql.web.model.entity.db.DBGroupEntity;
-import com.varsql.web.model.entity.db.DBGroupMappingDbEntity;
 import com.varsql.web.model.entity.db.DBTypeDriverProviderEntity;
-import com.varsql.web.util.DefaultValueUtils;
 
 class DBGroupMappingDbEntityRepositoryTest extends BaseJpaTestCase {
 	

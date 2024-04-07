@@ -1,8 +1,8 @@
 package com.varsql.web.repository.db;
 
 
-import static org.junit.Assert.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,7 +11,6 @@ import com.varsql.test.BaseJpaTestCase;
 import com.varsql.web.model.entity.db.DBConnectionEntity;
 import com.varsql.web.model.entity.db.DBTypeDriverProviderEntity;
 import com.varsql.web.repository.spec.DBConnectionSpec;
-import com.varsql.web.util.ConvertUtils;
 
 class DBConnectionModelRepositoryTest extends BaseJpaTestCase{
 

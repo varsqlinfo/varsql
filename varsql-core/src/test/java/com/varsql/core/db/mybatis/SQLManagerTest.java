@@ -1,10 +1,10 @@
 package com.varsql.core.db.mybatis;
 
-import static org.junit.Assert.assertTrue;
+
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 
-import org.junit.Ignore;
 import org.junit.jupiter.api.Test;
 
 import com.varsql.core.connection.beans.ConnectionInfo;
@@ -17,7 +17,6 @@ import com.varsql.core.test.BaseTest;
 
 class SQLManagerTest extends BaseTest {
 	
-	@Ignore
 	@Test
 	void test() {
 
@@ -29,7 +28,7 @@ class SQLManagerTest extends BaseTest {
 			
 			List<TableInfo> tblList=MetaControlFactory.getDbInstanceFactory(DBVenderType.H2).getDBObjectMeta("table", dpi);
 
-			assertTrue("table empty", tblList.size() > 0);
+			assertTrue(tblList.size() > 0, "table empty" );
 			
 		} catch (Exception e) {
 			e.printStackTrace();
