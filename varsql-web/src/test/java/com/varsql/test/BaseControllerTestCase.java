@@ -8,8 +8,7 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.TestInstance;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
-import org.springframework.boot.autoconfigure.jdbc.DataSourceTransactionManagerAutoConfiguration;
-import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
+import org.springframework.boot.autoconfigure.quartz.QuartzAutoConfiguration;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
@@ -25,20 +24,26 @@ import com.varsql.web.security.Authority;
 import com.varsql.web.security.User;
 
 @ActiveProfiles("test")
-@SpringBootTest(properties = "classpath:application-test.properties")
+@SpringBootTest(properties = "classpath:application-test.properties", classes= {
+		VarsqlWebMvcTestConfigurer.class, JPATestConfigurer.class
+})
 @AutoConfigureMockMvc
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @EnableAutoConfiguration(exclude = { 
 //	DataSourceAutoConfiguration.class,
-	DataSourceTransactionManagerAutoConfiguration.class, 
+//	DataSourceTransactionManagerAutoConfiguration.class, 
+	QuartzAutoConfiguration.class,
+//	DelegatingWebSocketMessageBrokerConfiguration.class,
 //	HibernateJpaAutoConfiguration.class 
 })
 
-@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
+//@AutoConfigureTestDatabase(replace = Replace.NONE)
 public abstract class BaseControllerTestCase {
 	
 	static {
 		System.setProperty("varsql.quartz.config.disable", "Y");
+		System.setProperty("javax.persistence.validation.mode ", "none");
+		//System.setProperty("hibernate.integration.envers.enabled", "false");
 	}
 	
 	protected User user;

@@ -176,7 +176,7 @@ subprojects {
 			,[ group: 'org.springframework.security' , name: 'spring-security-taglibs' , version: def_version.springSecurity ]
 			
 			// jpa model history
-			,[ group: 'org.springframework.data' , name: 'spring-data-envers' , version: def_version.springData ]
+			,[ group: 'org.springframework.data' , name: 'spring-data-envers' ]
 		)
 
 		implementation( // apache.commons

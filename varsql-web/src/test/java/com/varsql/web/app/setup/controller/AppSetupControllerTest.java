@@ -1,13 +1,12 @@
 package com.varsql.web.app.setup.controller;
 
-
-
-
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 import com.varsql.test.BaseControllerTestCase;
 import com.varsql.web.dto.setup.AdminVO;
@@ -16,7 +15,8 @@ import com.varsql.web.dto.setup.DatabaseVO;
 import com.varsql.web.dto.setup.SetupConfigDTO;
 import com.vartech.common.utils.VartechUtils;
 
-
+//@ExtendWith(MockitoExtension.class)
+//@WebMvcTest(value = AppSetupController.class ,properties = "classpath:application-test.properties")
 class AppSetupControllerTest extends BaseControllerTestCase{
 
 	@Autowired

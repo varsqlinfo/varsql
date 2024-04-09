@@ -52,8 +52,7 @@ import com.vartech.common.constants.ViewResourceConstants;
 @ComponentScan(
 	basePackages = { "com.varsql.web"},
 	includeFilters = {
-		@ComponentScan.Filter(type = FilterType.ANNOTATION, value = { Controller.class, Service.class, Repository.class, Component.class}),
-		@ComponentScan.Filter(type = FilterType.REGEX, pattern = "(service|controller|DAO|Repository)\\.\\.*")
+		@ComponentScan.Filter(type = FilterType.ANNOTATION, value = { Controller.class, Service.class, Component.class}),
 	}
 	,excludeFilters = {
 			@ComponentScan.Filter(type = FilterType.REGEX, pattern = "(configuration)\\.*")	
@@ -69,17 +68,6 @@ public class VarsqlWebMvcConfigurer extends VarsqlWebConfigurer {
 
     @PostConstruct
     public void init() {
-    }
-
-    @Override
-    public void configureViewResolvers(ViewResolverRegistry registry) {
-    	
-        InternalResourceViewResolver resolver = new InternalResourceViewResolver();
-        resolver.setPrefix(ViewResourceConstants.VIEW_PREFIX);
-        resolver.setSuffix(ViewResourceConstants.VIEW_SUFFIX);
-        resolver.setOrder(2);
-        //resolver.setViewClass(JstlView.class);
-        registry.viewResolver(resolver);
     }
 
     /**
