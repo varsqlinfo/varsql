@@ -45,7 +45,7 @@ import com.zaxxer.hikari.HikariDataSource;
 *-----------------------------------------------------------------------------
  */
 
-@EnableJpaRepositories(bootstrapMode = BootstrapMode.DEFERRED, basePackages = {"com.varsql.web.repository" ,"com.varsql.web.security.repository"}
+@EnableJpaRepositories(bootstrapMode = BootstrapMode.LAZY , basePackages = {"com.varsql.web.repository" ,"com.varsql.web.security.repository"}
 ,includeFilters ={
 		@ComponentScan.Filter(type = FilterType.ANNOTATION, value={Repository.class})
 })
