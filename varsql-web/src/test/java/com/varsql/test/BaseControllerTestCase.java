@@ -9,6 +9,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.TestInstance;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.autoconfigure.quartz.QuartzAutoConfiguration;
+import org.springframework.boot.test.autoconfigure.OverrideAutoConfiguration;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
@@ -20,24 +21,22 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import org.springframework.test.web.servlet.result.StatusResultMatchers;
 
 import com.varsql.core.auth.AuthorityTypeImpl;
+import com.varsql.test.configuration.JPATestConfigurer;
+import com.varsql.test.configuration.VarsqlWebMvcTestConfigurer;
 import com.varsql.web.security.Authority;
 import com.varsql.web.security.User;
 
 @ActiveProfiles("test")
 @SpringBootTest(properties = "classpath:application-test.properties", classes= {
-		VarsqlWebMvcTestConfigurer.class, JPATestConfigurer.class
+	VarsqlWebMvcTestConfigurer.class, JPATestConfigurer.class
 })
 @AutoConfigureMockMvc
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-@EnableAutoConfiguration(exclude = { 
-//	DataSourceAutoConfiguration.class,
-//	DataSourceTransactionManagerAutoConfiguration.class, 
-	QuartzAutoConfiguration.class,
-//	DelegatingWebSocketMessageBrokerConfiguration.class,
-//	HibernateJpaAutoConfiguration.class 
-})
-
-//@AutoConfigureTestDatabase(replace = Replace.NONE)
+/*
+@OverrideAutoConfiguration과 @ImportAutoConfiguration 어노테이션의 조합으로 현재 내 프로젝트의 모든 빈들을 
+auto-configuration 하는 게 아니라, 특정 빈만 auto-configuration이 가능하도록 해준다.
+*/
+@OverrideAutoConfiguration(enabled = false) 
 public abstract class BaseControllerTestCase {
 	
 	static {
@@ -111,5 +110,6 @@ public abstract class BaseControllerTestCase {
 	public MockHttpServletRequestBuilder postCsrfAuth(String url, Object ...uriVars) {
 		return post(url,uriVars).with(csrf()).with(user(user));		
 	}
+	
 
 }

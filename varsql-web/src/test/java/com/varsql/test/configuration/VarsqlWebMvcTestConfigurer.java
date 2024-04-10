@@ -1,8 +1,10 @@
-package com.varsql.test;
+package com.varsql.test.configuration;
 
 import javax.annotation.PostConstruct;
 
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
+import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
+import org.springframework.boot.autoconfigure.web.servlet.WebMvcAutoConfiguration;
 import org.springframework.boot.autoconfigure.web.servlet.error.ErrorMvcAutoConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
@@ -57,7 +59,11 @@ import com.vartech.common.constants.ViewResourceConstants;
 			@ComponentScan.Filter(type = FilterType.REGEX, pattern = "(configuration)\\.*")	
 	}
 )
-class VarsqlWebMvcTestConfigurer extends VarsqlWebConfigurer {
+
+@ImportAutoConfiguration(value = {
+	WebMvcAutoConfiguration.class
+})
+public class VarsqlWebMvcTestConfigurer extends VarsqlWebConfigurer {
 
     private static final int CACHE_PERIOD = 31556926; // one year
 

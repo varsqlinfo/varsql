@@ -1,4 +1,4 @@
-package com.varsql.test;
+package com.varsql.test.configuration;
 import java.io.IOException;
 import java.util.Properties;
 import java.util.concurrent.Callable;
@@ -19,11 +19,13 @@ import org.springframework.core.task.AsyncTaskExecutor;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.data.repository.config.BootstrapMode;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
+import org.springframework.orm.jpa.JpaTransactionManager;
 import org.springframework.orm.jpa.JpaVendorAdapter;
 import org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean;
 import org.springframework.orm.jpa.vendor.HibernateJpaVendorAdapter;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
 
 import com.varsql.core.configuration.Configuration;
@@ -49,8 +51,7 @@ import com.zaxxer.hikari.HikariDataSource;
 ,includeFilters ={
 		@ComponentScan.Filter(type = FilterType.ANNOTATION, value={Repository.class})
 })
-@EnableTransactionManagement
-class JPATestConfigurer {
+public class JPATestConfigurer {
 
 	private final Logger logger = LoggerFactory.getLogger(JPATestConfigurer.class);
 	
@@ -75,12 +76,9 @@ class JPATestConfigurer {
     public LocalContainerEntityManagerFactoryBean entityManagerFactory() throws IOException {
     	dataSource();
     	
-    	
     	ThreadPoolTaskExecutor threadPoolTaskExecutor = new ThreadPoolTaskExecutor();
         threadPoolTaskExecutor.setDaemon(true);
         threadPoolTaskExecutor.afterPropertiesSet();
-        
-        
         
         final LocalContainerEntityManagerFactoryBean em = new LocalContainerEntityManagerFactoryBean();
         em.setDataSource(this.datasource);
@@ -112,6 +110,13 @@ class JPATestConfigurer {
         em.setJpaProperties(additionalProperties());
 
         return em;
+    }
+    
+    @Bean
+    public PlatformTransactionManager transactionManager() throws IOException {
+        JpaTransactionManager jpaTransactionManager = new JpaTransactionManager(entityManagerFactory().getObject());
+        jpaTransactionManager.setDataSource(this.datasource);
+        return jpaTransactionManager;
     }
     
     AsyncTaskExecutor delayedTaskExecutor() {
@@ -159,6 +164,7 @@ class JPATestConfigurer {
         hibernateProperties.setProperty("hibernate.envers.autoRegisterListeners", "false");	// 감사 로그 등록 여부.
         
         hibernateProperties.setProperty("hibernate.temp.use_jdbc_metadata_defaults", "false");	// jdbc template check 안하기
+        hibernateProperties.setProperty("hibernate.integration.envers.enabled", "false");	// envers 설정 
         
         DBVenderType dbType = DBVenderType.getDBType(Configuration.getInstance().getDbType());
         
@@ -216,7 +222,6 @@ class JPATestConfigurer {
 	    return dataSource; 
 	    
 	}
-
 
 	private DataSource springDataSource(ConnectionInfo ci) {
         DriverManagerDataSource dataSource = new DriverManagerDataSource();

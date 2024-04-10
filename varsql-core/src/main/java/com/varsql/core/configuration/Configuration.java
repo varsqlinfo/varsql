@@ -132,10 +132,6 @@ public class Configuration extends AbstractConfiguration{
 				if(!new File(file.getParent()).exists()) {
 					new File(file.getParent()).mkdirs();
 				}
-				
-				System.out.println("file.getParent() : "+ file.getParent());
-				
-				
 				IOUtils.write(is, file);
 			}catch(Exception e) {
 				logger.error("properties init error : {}", e.getMessage(), e);
@@ -155,8 +151,6 @@ public class Configuration extends AbstractConfiguration{
 		}catch(IOException e) {
 			throw new ConfigurationException(e);
 		}
-		
-		
 
 		setConfigProperty();
 		
