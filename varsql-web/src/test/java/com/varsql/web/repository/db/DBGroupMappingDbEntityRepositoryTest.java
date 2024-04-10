@@ -4,12 +4,12 @@ package com.varsql.web.repository.db;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import com.varsql.test.BaseJpaTestCase;
+import com.varsql.test.OnlyJpaTestCase;
 import com.varsql.web.model.entity.db.DBConnectionEntity;
 import com.varsql.web.model.entity.db.DBGroupEntity;
 import com.varsql.web.model.entity.db.DBTypeDriverProviderEntity;
 
-class DBGroupMappingDbEntityRepositoryTest extends BaseJpaTestCase {
+class DBGroupMappingDbEntityRepositoryTest extends OnlyJpaTestCase {
 	
 	@Autowired
 	DBGroupEntityRepository dbGroupEntityRepository;

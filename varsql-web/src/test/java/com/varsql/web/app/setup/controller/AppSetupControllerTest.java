@@ -16,7 +16,7 @@ import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManagerAuto
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
-import com.varsql.test.BaseControllerTestCase;
+import com.varsql.test.OnlyControllerTestCase;
 import com.varsql.web.dto.setup.AdminVO;
 import com.varsql.web.dto.setup.AppVO;
 import com.varsql.web.dto.setup.DatabaseVO;
@@ -26,7 +26,7 @@ import com.vartech.common.utils.VartechUtils;
 //@ExtendWith(MockitoExtension.class)
 //@WebMvcTest(value = AppSetupController.class ,properties = "classpath:application-test.properties")
 
-class AppSetupControllerTest extends BaseControllerTestCase{
+class AppSetupControllerTest extends OnlyControllerTestCase{
 
 	@Autowired
 	private MockMvc mockMvc;

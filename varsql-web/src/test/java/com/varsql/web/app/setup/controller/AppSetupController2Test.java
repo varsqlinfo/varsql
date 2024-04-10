@@ -6,14 +6,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
-import com.varsql.test.BaseControllerTestCase;
+import com.varsql.test.OnlyControllerTestCase;
 import com.varsql.web.dto.setup.AdminVO;
 import com.varsql.web.dto.setup.AppVO;
 import com.varsql.web.dto.setup.DatabaseVO;
 import com.varsql.web.dto.setup.SetupConfigDTO;
 import com.vartech.common.utils.VartechUtils;
 
-class AppSetupController2Test extends BaseControllerTestCase{
+class AppSetupController2Test extends OnlyControllerTestCase{
 	
 	@Autowired
 	protected MockMvc mockMvc;

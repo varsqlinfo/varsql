@@ -7,12 +7,12 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import com.varsql.test.BaseJpaTestCase;
+import com.varsql.test.OnlyJpaTestCase;
 import com.varsql.web.model.entity.user.UserLogHistEntity;
 import com.vartech.common.crypto.EncryptDecryptException;
 import com.vartech.common.utils.VartechUtils;
 
-class UserLogHistRepositoryTest extends BaseJpaTestCase{
+class UserLogHistRepositoryTest extends OnlyJpaTestCase{
 
 	@Autowired
     private UserLogHistRepository userLogHistRepository;

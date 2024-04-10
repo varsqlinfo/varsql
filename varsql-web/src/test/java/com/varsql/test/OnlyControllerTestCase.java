@@ -28,7 +28,7 @@ import com.varsql.web.security.User;
 
 @ActiveProfiles("test")
 @SpringBootTest(properties = "classpath:application-test.properties", classes= {
-	VarsqlWebMvcTestConfigurer.class, JPATestConfigurer.class
+	VarsqlWebMvcTestConfigurer.class //, JPATestConfigurer.class
 })
 @AutoConfigureMockMvc
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -37,7 +37,7 @@ import com.varsql.web.security.User;
 auto-configuration 하는 게 아니라, 특정 빈만 auto-configuration이 가능하도록 해준다.
 */
 @OverrideAutoConfiguration(enabled = false) 
-public abstract class BaseControllerTestCase {
+public abstract class OnlyControllerTestCase {
 	
 	static {
 		System.setProperty("varsql.quartz.config.disable", "Y");

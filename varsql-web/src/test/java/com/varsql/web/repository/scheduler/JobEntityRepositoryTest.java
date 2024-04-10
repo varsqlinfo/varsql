@@ -5,13 +5,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import com.varsql.test.BaseJpaTestCase;
+import com.varsql.test.OnlyJpaTestCase;
 import com.varsql.web.model.entity.db.DBConnectionEntity;
 import com.varsql.web.model.entity.scheduler.JobEntity;
 import com.vartech.common.app.beans.SearchParameter;
 import com.vartech.common.utils.VartechUtils;
 
-class JobEntityRepositoryTest extends BaseJpaTestCase{
+class JobEntityRepositoryTest extends OnlyJpaTestCase{
 	
 	@Autowired
 	private JobEntityRepository jobScheduleEntityRepository; 

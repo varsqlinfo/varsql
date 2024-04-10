@@ -12,9 +12,12 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.FilterType;
 import org.springframework.context.support.MessageSourceAccessor;
 import org.springframework.context.support.ReloadableResourceBundleMessageSource;
+import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
+import org.springframework.data.repository.config.BootstrapMode;
 import org.springframework.format.FormatterRegistry;
 import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Controller;
+import org.springframework.stereotype.Repository;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartResolver;
 import org.springframework.web.multipart.commons.CommonsMultipartResolver;
@@ -59,6 +62,11 @@ import com.vartech.common.constants.ViewResourceConstants;
 			@ComponentScan.Filter(type = FilterType.REGEX, pattern = "(configuration)\\.*")	
 	}
 )
+
+@EnableJpaRepositories(bootstrapMode = BootstrapMode.LAZY , basePackages = {"com.varsql.web.repository" ,"com.varsql.web.security.repository"}
+,includeFilters ={
+		@ComponentScan.Filter(type = FilterType.ANNOTATION, value={Repository.class})
+})
 
 @ImportAutoConfiguration(value = {
 	WebMvcAutoConfiguration.class

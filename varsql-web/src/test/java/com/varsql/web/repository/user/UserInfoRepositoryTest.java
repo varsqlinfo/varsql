@@ -11,13 +11,13 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import com.varsql.test.BaseJpaTestCase;
+import com.varsql.test.OnlyJpaTestCase;
 import com.varsql.web.dto.user.UserPermissionInfoDTO;
 import com.varsql.web.model.entity.db.DBBlockingUserEntity;
 import com.varsql.web.model.entity.user.UserEntity;
 import com.varsql.web.repository.db.DBBlockingUserEntityRepository;
 
-class UserInfoRepositoryTest extends BaseJpaTestCase{
+class UserInfoRepositoryTest extends OnlyJpaTestCase{
 	
 	@Autowired
 	DBBlockingUserEntityRepository  dbBlockingUserEntityRepository;

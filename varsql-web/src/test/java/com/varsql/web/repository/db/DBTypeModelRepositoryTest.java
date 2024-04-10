@@ -8,10 +8,10 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import com.varsql.test.BaseJpaTestCase;
+import com.varsql.test.OnlyJpaTestCase;
 import com.varsql.web.model.entity.db.DBTypeEntity;
 
-class DBTypeModelRepositoryTest extends BaseJpaTestCase{
+class DBTypeModelRepositoryTest extends OnlyJpaTestCase{
 	@Autowired
     private DBTypeEntityRepository dbTypeModelRepository;
 	

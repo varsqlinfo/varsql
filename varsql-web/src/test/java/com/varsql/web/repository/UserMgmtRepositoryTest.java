@@ -7,12 +7,12 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import com.varsql.test.BaseJpaTestCase;
+import com.varsql.test.OnlyJpaTestCase;
 import com.varsql.web.model.entity.db.DBManagerEntity;
 import com.varsql.web.repository.user.UserMgmtRepository;
 import com.vartech.common.utils.StringUtils;
 
-class UserMgmtRepositoryTest extends BaseJpaTestCase{
+class UserMgmtRepositoryTest extends OnlyJpaTestCase{
 
 	@Autowired
     private UserMgmtRepository userMgmtRepositoryTest;

@@ -7,12 +7,12 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import com.varsql.test.BaseJpaTestCase;
+import com.varsql.test.OnlyJpaTestCase;
 import com.varsql.web.model.entity.db.DBConnectionEntity;
 import com.varsql.web.model.entity.db.DBTypeDriverProviderEntity;
 import com.varsql.web.repository.spec.DBConnectionSpec;
 
-class DBConnectionModelRepositoryTest extends BaseJpaTestCase{
+class DBConnectionModelRepositoryTest extends OnlyJpaTestCase{
 
 	@Autowired
     private DBConnectionEntityRepository dbConnectionModelRepository;

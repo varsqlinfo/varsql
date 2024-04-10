@@ -81,9 +81,11 @@ public class JPATestConfigurer {
         threadPoolTaskExecutor.afterPropertiesSet();
         
         final LocalContainerEntityManagerFactoryBean em = new LocalContainerEntityManagerFactoryBean();
+        em.setBeanName("testLocalContainerEntityManagerFactoryBean");
+        em.setPersistenceUnitName("testLocalContainerEntityManagerFactoryBean");
         em.setDataSource(this.datasource);
-        em.setSharedCacheMode(SharedCacheMode.DISABLE_SELECTIVE);
-        em.setValidationMode(ValidationMode.NONE);
+//        em.setSharedCacheMode(SharedCacheMode.DISABLE_SELECTIVE);
+//        em.setValidationMode(ValidationMode.NONE);
        // em.setBeanClassLoader(Thread.currentThread().getContextClassLoader());
         em.setPackagesToScan(new String[] {"com.varsql.web.model" });
         em.setBootstrapExecutor(delayedTaskExecutor());
@@ -115,6 +117,7 @@ public class JPATestConfigurer {
     @Bean
     public PlatformTransactionManager transactionManager() throws IOException {
         JpaTransactionManager jpaTransactionManager = new JpaTransactionManager(entityManagerFactory().getObject());
+        jpaTransactionManager.setPersistenceUnitName("testTransactionManager");
         jpaTransactionManager.setDataSource(this.datasource);
         return jpaTransactionManager;
     }
