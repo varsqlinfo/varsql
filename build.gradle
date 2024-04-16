@@ -337,14 +337,16 @@ project(':varsql-web') {
 			}
 		}
 		
-		main {
-			compileClasspath += generated.output
-			runtimeClasspath += generated.output
-		}
 		test {
 			compileClasspath += generated.output
 			runtimeClasspath += generated.output
 		}
+		
+		main {
+			compileClasspath += generated.output
+			runtimeClasspath += generated.output
+		}
+		
 	}
 
 	tasks.withType(JavaCompile) {
