@@ -2,7 +2,7 @@ package com.varsql.core.changeset.beans;
 
 import java.util.List;
 
-import org.springframework.core.io.Resource;
+import com.vartech.common.io.Resource;
 
 import lombok.Builder;
 import lombok.Getter;

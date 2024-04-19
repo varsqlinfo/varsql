@@ -4,8 +4,6 @@ import java.util.Properties;
 import java.util.concurrent.Callable;
 import java.util.concurrent.Future;
 
-import javax.persistence.SharedCacheMode;
-import javax.persistence.ValidationMode;
 import javax.sql.DataSource;
 
 import org.apache.commons.dbcp2.BasicDataSource;
@@ -15,6 +13,9 @@ import org.springframework.beans.factory.config.PropertiesFactoryBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.FilterType;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
+import org.springframework.core.io.support.ResourcePatternResolver;
 import org.springframework.core.task.AsyncTaskExecutor;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.data.repository.config.BootstrapMode;
@@ -26,7 +27,6 @@ import org.springframework.orm.jpa.vendor.HibernateJpaVendorAdapter;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.PlatformTransactionManager;
-import org.springframework.transaction.annotation.EnableTransactionManagement;
 
 import com.varsql.core.configuration.Configuration;
 import com.varsql.core.connection.beans.ConnectionInfo;
@@ -141,15 +141,20 @@ public class JPATestConfigurer {
 
     final Properties additionalProperties() {
     	
-    	PropertiesFactoryBean propertiesFactoryBean = new PropertiesFactoryBean();
-		propertiesFactoryBean.setLocation(com.varsql.core.configuration.Configuration.getInstance().getHibernateConfig());
-    	
     	Properties properties = null;
 		try {
+			
+			ResourcePatternResolver resolver = new PathMatchingResourcePatternResolver(Thread.currentThread().getContextClassLoader());
+			Resource resource = resolver.getResource(com.varsql.core.configuration.Configuration.getInstance().getHibernateConfig());
+			
+			PropertiesFactoryBean propertiesFactoryBean = new PropertiesFactoryBean();
+			propertiesFactoryBean.setLocation(resource);
+			
 			propertiesFactoryBean.afterPropertiesSet();
 			properties = propertiesFactoryBean.getObject();
+			
 		} catch (Exception e) {
-			logger.error("Cannot load hibernate config path : {} , msg: {} " , com.varsql.core.configuration.Configuration.getInstance().getQuartzConfig(), e.getMessage(), e);
+			logger.warn("Cannot load hibernate config path : {} , msg: {} " , com.varsql.core.configuration.Configuration.getInstance().getHibernateConfig(), e.getMessage(), e);
 		}
 
         final Properties hibernateProperties = new Properties();

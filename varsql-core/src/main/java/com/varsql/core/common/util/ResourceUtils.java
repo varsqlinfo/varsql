@@ -4,12 +4,11 @@ import java.io.File;
 import java.io.IOException;
 
 import org.apache.commons.io.IOUtils;
-import org.springframework.core.io.Resource;
-import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
-import org.springframework.core.io.support.ResourcePatternResolver;
 
 import com.varsql.core.common.constants.VarsqlConstants;
 import com.varsql.core.configuration.Configuration;
+import com.vartech.common.io.Resource;
+import com.vartech.common.io.match.PathMatchingResource;
 
 /**
  * -----------------------------------------------------------------------------
@@ -35,13 +34,12 @@ public final class ResourceUtils {
 	 * @desc : 하위 패키지 밑에 경로 가져오기.
 	 * @author   : ytkim
 	 * @date   : 2020. 9. 18.
-	 * @param packagePath ex : classpath*:preferences\/*\/*.xml
+	 * @param packagePath ex : classpath:preferences\/*\/*.xml
 	 * @return
 	 * @throws IOException
 	 */
 	public static Resource[] getResources(String resourcePath) throws IOException {
-		ResourcePatternResolver resolver = new PathMatchingResourcePatternResolver(Thread.currentThread().getContextClassLoader());
-		return resolver.getResources(resourcePath) ;
+		return new PathMatchingResource(Thread.currentThread().getContextClassLoader()).getResources(resourcePath) ;
 	}
 
 	/**
@@ -53,25 +51,8 @@ public final class ResourceUtils {
 	 * @return
 	 * @throws IOException
 	 */
-	public static Resource getResource(String resourcePath)  {
-		ResourcePatternResolver resolver = new PathMatchingResourcePatternResolver(Thread.currentThread().getContextClassLoader());
-
-		Resource reval;
-		if(resourcePath.startsWith(CLASS_PREFIX) || resourcePath.startsWith(FILE_PREFIX)) {
-			reval = resolver.getResource(resourcePath);
-		}else {
-			if(new File(resourcePath).exists()) {
-				reval = resolver.getResource(FILE_PREFIX+resourcePath);
-			}else {
-				reval = resolver.getResource(resourcePath);
-			}
-		}
-
-		if(reval.exists()) {
-			return reval;
-		}else {
-			return null;
-		}
+	public static Resource getResource(String resourcePath) throws IOException  {
+		return new PathMatchingResource(Thread.currentThread().getContextClassLoader()).getResource(resourcePath);
 	}
 
 	/**

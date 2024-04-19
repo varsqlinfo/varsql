@@ -4,7 +4,7 @@ import java.io.IOException;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.core.io.Resource;
+import com.vartech.common.io.Resource;
 
 import com.varsql.core.common.util.ResourceUtils;
 import com.varsql.core.configuration.beans.web.PageBean;

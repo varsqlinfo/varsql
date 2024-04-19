@@ -9,7 +9,7 @@ import java.util.Properties;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.core.io.Resource;
+import com.vartech.common.io.Resource;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.varsql.core.common.constants.VarsqlConstants;
@@ -401,24 +401,30 @@ public class Configuration extends AbstractConfiguration{
 		return scheduleEnable;
 	}
 	
-	public Resource getQuartzConfig() {
-		return getResourceFile(VARSQL_QUARTZ_PROPERTIES_FILE);
+	public String getQuartzConfig() {
+		return getResourceFilePath(QUARTZ_PROPERTIES_FILE);
 	}
 	
-	public Resource getHibernateConfig() {
-		return getResourceFile(VARSQL_HIBERNATE_PROPERTIES_FILE);
+	public String getHibernateConfig() {
+		return getResourceFilePath(HIBERNATE_PROPERTIES_FILE);
 	}
 	
 	private Resource getResourceFile(String filePath) {
-		return getResourceFile(filePath, false);
+		filePath = getResourceFilePath(filePath);
+		try {
+			
+			return ResourceUtils.getResource(filePath);
+		}catch(Exception e) {
+			throw new RuntimeException("resource not found : "+ filePath, e);
+		}
 	}
 	
-	private Resource getResourceFile(String filePath, boolean createFlag) {
+	private String getResourceFilePath (String filePath) {
 		File file = new File(VARSQL_INSTALL_PATH, filePath);
 		if(file.exists()) {
-			return ResourceUtils.getResource(file.getPath());
+			return file.getPath();
 		}else {
-			return ResourceUtils.getResource(filePath);
+			return filePath;
 		}
 	}
 

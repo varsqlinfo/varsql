@@ -7,7 +7,7 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.core.io.Resource;
+import com.vartech.common.io.Resource;
 
 import com.varsql.core.changeset.beans.ChangeSetInfo;
 import com.varsql.core.changeset.beans.ChangeSql;
@@ -44,7 +44,7 @@ public class DatabaseChangeExecutor {
 		
 		for (int i = 0; i < changeXmls.length; i++) {
 			Resource xml = changeXmls[i];
-			String[] fileNameArr =xml.getFilename().replaceAll("\\.(xml|json|yaml|sql)$", "").split("_"); 
+			String[] fileNameArr =xml.getFileName().replaceAll("\\.(xml|json|yaml|sql)$", "").split("_"); 
 	    	String type = fileNameArr[0];
 	    	int version = Integer.parseInt(fileNameArr[1]);
 	    	

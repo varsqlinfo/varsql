@@ -203,6 +203,8 @@ public final class ConnectionFactory implements ConnectionContext{
 	}
 
 	private void init() {
+		
+		logger.debug("connection info config scan package : {}", Configuration.getInstance().getConnectiondaoPackage());
 		try {
 			Reflections reflections = new Reflections(new ConfigurationBuilder().setUrls(ClasspathHelper.forPackage(Configuration.getInstance().getConnectiondaoPackage())).setScanners(new TypeAnnotationsScanner(), new SubTypesScanner()));
 

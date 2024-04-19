@@ -22,7 +22,7 @@ import org.apache.ibatis.transaction.jdbc.JdbcTransactionFactory;
 import org.apache.ibatis.type.JdbcType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.core.io.Resource;
+import com.vartech.common.io.Resource;
 
 import com.varsql.core.common.code.VarsqlAppCode;
 import com.varsql.core.common.util.JdbcDriverLoader;
@@ -123,9 +123,9 @@ public final class SQLManager {
 		Resource[] resources = null; 
 		
 		if(dbVersionInfo == null|| dbVersionInfo.isDefultFlag() || dbVersionInfo.getMajor()==-1) {
-			resources = ResourceUtils.getResources(String.format("classpath*:db/ext/%sMapper.xml",connInfo.getType()));
+			resources = ResourceUtils.getResources(String.format("classpath:db/ext/%sMapper.xml",connInfo.getType()));
 		}else {
-			resources= ResourceUtils.getResources(String.format("classpath*:db/ext/%sMapper-%s.xml",connInfo.getType(), dbVersionInfo.getVersion()));
+			resources= ResourceUtils.getResources(String.format("classpath:db/ext/%sMapper-%s.xml",connInfo.getType(), dbVersionInfo.getVersion()));
 		}
 
 		for (Resource resource : resources) {
