@@ -10,6 +10,8 @@ import java.util.Objects;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import com.vartech.common.io.RESOURCE_TYPE;
 import com.vartech.common.io.Resource;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -45,7 +47,7 @@ public class SQLTemplateFactory {
 	private final Logger logger = LoggerFactory.getLogger(SQLTemplateFactory.class);
 	private final String SQL_TEMPLATE_PREFIX = "sql_";
 
-	private final String TEMPLATE_PACKAGE= String.format("classpath:db/template/sql/%s*.xml", SQL_TEMPLATE_PREFIX);
+	private final String TEMPLATE_PACKAGE= String.format(RESOURCE_TYPE.CLASSPATH.getPath("db/template/sql/%s*.xml"), SQL_TEMPLATE_PREFIX);
 	//private final String TEMPLATE_PACKAGE= String.format("classpath:db/template/sql/sql_other.xml", SQL_TEMPLATE_PREFIX);
 	private final String DEFAULT_FILE= "other";
 
@@ -93,8 +95,10 @@ public class SQLTemplateFactory {
 		Resource[] resources = ResourceUtils.getResources(TEMPLATE_PACKAGE);
 
 		for (Resource resource: resources){
-
+			
 			String fileName = resource.getFileName();
+			
+			logger.debug("sql template fileName : {} ", fileName);
 
 			fileName = fileName.replaceFirst(SQL_TEMPLATE_PREFIX, "");
 			String dbVender = fileName.replace(".xml", "");

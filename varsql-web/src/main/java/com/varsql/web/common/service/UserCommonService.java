@@ -158,9 +158,6 @@ public class UserCommonService {
 		
 		UserEntity entity= userInfoRepository.findByViewid(userInfo.getViewid());
 		
-		System.out.println("########### lang : "+ lang);
-		System.out.println("entity.getLang() : " + entity.getLang());
-		
 		entity.setLang(LocaleConstants.getLocaleConstantsVal(lang).getLocaleCode());
 		entity = userInfoRepository.save(entity);
 		

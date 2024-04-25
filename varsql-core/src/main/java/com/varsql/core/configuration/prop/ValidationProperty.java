@@ -56,11 +56,11 @@ public class ValidationProperty extends AbstractConfiguration{
 
 		File propFile = new File(getInstallRoot(), CONFIG_FILE);
 
-		logger.info("Validation Property path: {}",propFile);
-
 		if(propFile.exists()) {
+			logger.info("Validation Property path: {}", propFile);
 			configResource = ResourceUtils.getResource(propFile.getPath());
 		}else {
+			logger.info("Validation Property path: {}", CONFIG_FILE);
 			configResource = ResourceUtils.getResource(CONFIG_FILE);
 		}
 

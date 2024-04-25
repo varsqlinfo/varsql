@@ -7,6 +7,8 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import com.vartech.common.io.RESOURCE_TYPE;
 import com.vartech.common.io.Resource;
 
 import com.varsql.core.changeset.beans.ChangeSetInfo;
@@ -34,8 +36,8 @@ public class DatabaseChangeExecutor {
 		Resource[] changeXmls = null;
 		try {
 			
-			changeXmls = ResourceUtils.getResources(String.format("%sconfig/db/changeset/%s/*.xml", ResourceUtils.CLASS_PREFIX, connectionInfo.getType()));
-			System.out.println(String.format("%sconfig/db/changeset/%s/*.xml", ResourceUtils.CLASS_PREFIX, connectionInfo.getType()) + " ;; "+ connectionInfo);
+			changeXmls = ResourceUtils.getResources(String.format("%sconfig/db/changeset/%s/*.xml", RESOURCE_TYPE.CLASSPATH.getPrefix(), connectionInfo.getType()));
+			System.out.println(String.format("%sconfig/db/changeset/%s/*.xml", RESOURCE_TYPE.CLASSPATH.getPrefix(), connectionInfo.getType()) + " ;; "+ connectionInfo);
 		} catch (IOException e) {
 			logger.error("database changeset not found : {}", e.getMessage());
 		}

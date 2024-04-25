@@ -2,6 +2,7 @@ package com.varsql.core.common.util;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 
 import org.apache.commons.io.IOUtils;
 
@@ -24,9 +25,6 @@ import com.vartech.common.io.match.PathMatchingResource;
  */
 public final class ResourceUtils {
 
-	public final static String FILE_PREFIX = "file:";
-	public final static String CLASS_PREFIX = "classpath:";
-
 	private ResourceUtils() {}
 
 	/**
@@ -39,7 +37,7 @@ public final class ResourceUtils {
 	 * @throws IOException
 	 */
 	public static Resource[] getResources(String resourcePath) throws IOException {
-		return new PathMatchingResource(Thread.currentThread().getContextClassLoader()).getResources(resourcePath) ;
+		return new PathMatchingResource(ResourceUtils.class.getClassLoader()).getResources(resourcePath) ;
 	}
 
 	/**
@@ -52,7 +50,7 @@ public final class ResourceUtils {
 	 * @throws IOException
 	 */
 	public static Resource getResource(String resourcePath) throws IOException  {
-		return new PathMatchingResource(Thread.currentThread().getContextClassLoader()).getResource(resourcePath);
+		return new PathMatchingResource(ResourceUtils.class.getClassLoader()).getResource(resourcePath);
 	}
 
 	/**
@@ -82,7 +80,9 @@ public final class ResourceUtils {
 	}
 
 	public static String getResourceString(Resource resource, String charset) throws IOException {
-		return IOUtils.toString(resource.getInputStream(), charset);
+		try(InputStream is=resource.getInputStream()){
+			return IOUtils.toString(is, charset);
+		}
 	}
 
 	/**
@@ -99,11 +99,12 @@ public final class ResourceUtils {
 
 		File file = new File(Configuration.getInstance().getInstallRoot(), resourcePath);
 		if(file.exists()) {
+			
 			configResource = ResourceUtils.getResource(file.getPath());
 		}else {
 			configResource = ResourceUtils.getResource(resourcePath);
 		}
-
+		
 		return configResource;
 	}
 }

@@ -9,7 +9,6 @@ import java.util.Properties;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import com.vartech.common.io.Resource;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.varsql.core.common.constants.VarsqlConstants;
@@ -19,9 +18,10 @@ import com.varsql.core.configuration.prop.ValidationProperty;
 import com.varsql.core.connection.ConnectionContext;
 import com.varsql.core.connection.beans.ConnectionInfo;
 import com.varsql.core.connection.beans.JDBCDriverInfo;
-import com.varsql.core.db.meta.DBVersionInfo;
 import com.varsql.core.exception.ConfigurationException;
 import com.vartech.common.crypto.password.PasswordType;
+import com.vartech.common.io.RESOURCE_TYPE;
+import com.vartech.common.io.Resource;
 import com.vartech.common.utils.IOUtils;
 import com.vartech.common.utils.VartechUtils;
 
@@ -128,7 +128,7 @@ public class Configuration extends AbstractConfiguration{
 		
 		if(!file.exists()) {
 			isInit = false;
-			try(InputStream is= ResourceUtils.getResource(ResourceUtils.CLASS_PREFIX+VARSQL_PROPERTIES_FILE).getInputStream();){
+			try(InputStream is= ResourceUtils.getResource(RESOURCE_TYPE.CLASSPATH.getPath(VARSQL_PROPERTIES_FILE)).getInputStream();){
 				if(!new File(file.getParent()).exists()) {
 					new File(file.getParent()).mkdirs();
 				}
@@ -235,7 +235,7 @@ public class Configuration extends AbstractConfiguration{
 			File file = new File(VARSQL_INSTALL_PATH, CONNECTION_XML_FILE);
 			
 			if(!file.exists()) {
-				try(InputStream is= ResourceUtils.getResource(ResourceUtils.CLASS_PREFIX+CONNECTION_XML_FILE).getInputStream();){
+				try(InputStream is= ResourceUtils.getResource(RESOURCE_TYPE.CLASSPATH.getPath(CONNECTION_XML_FILE)).getInputStream();){
 					IOUtils.write(is, file);
 				}catch(Exception e) {
 					logger.error("db connection file create error : {}", e.getMessage(), e);
