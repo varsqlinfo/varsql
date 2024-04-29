@@ -29,8 +29,4 @@ public class AppVO {
 	// export, import 파일 보관 기간 
 	private int fileRetentionPeriod;
 	
-	// main db type
-	@NotBlank
-	private String dbType;
-	
 }

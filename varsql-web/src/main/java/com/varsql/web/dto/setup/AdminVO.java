@@ -1,6 +1,7 @@
 package com.varsql.web.dto.setup;
 
 import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.Size;
 
 import com.varsql.web.dto.valid.FieldMatch;
 
@@ -25,6 +26,7 @@ public class AdminVO {
 	
 	// admin id
 	@NotBlank
+	@Size(min = 2, max = 250)
 	private String id;
 	// admin name
 	@NotBlank

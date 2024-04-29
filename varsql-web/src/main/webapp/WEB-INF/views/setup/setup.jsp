@@ -3,103 +3,119 @@
 <div id="setupContainer" class="container bg-faded">
 	<h1 class="text-center">Varsql</h1>
 	
+	
 	<%-- 관리자 계정 설정 --%>
-	<div class="process-step" :class="currentStep == 1 ? 'active':'hide'">
+	<div class="process-step" :class="!isInstall ? 'active':'hide'">
 	    <div class="row">
-	        <div class="col-xs-12 text-center"><spring:message code="admim.account.settings" /></div>
+	        <div class="col-xs-12 text-center"><spring:message code="msg.welcome" /></div>
 	    </div>
 	    <hr>
 	    <div class="row well">
-	    	<div class="col-sm-8 col-centered">
-		        <form id="accountForm" >
-			    </form>
+	    	<div class="col-sm-12 col-centered" style="text-align:center;">
+		        <button class="btn btn-default" @click="isInstall=true;"><h5 class="text-center"><spring:message code="install.start" /></h5></button>
 		    </div>
 	    </div>
 	</div>
-   
-	<%-- app 설정 --%>
-	<div class="process-step" :class="currentStep == 2 ? 'active':'hide'">
-		<div class="row">
-	        <div class="col-xs-12 text-center"><spring:message code="app.settings" /></div>
-	    </div>
-	    <hr>
-	    <div class="row">
-	        <form name="appForm" class="form-horizontal well" role="form">
-		        <div class="form-group">
-		            <label for="inputEmail3" class="col-sm-3 control-label"><spring:message code="charset"/></label>
-		
-		            <div class="col-sm-6 col-md-6">
-		            	<select v-model="appInfo.charset" class="form-control select-charset">
-							<option v-for="(item,index) in charsets" :value="item.code">{{item.name}}</option>
-						</select>
-		            </div>
-		        </div>
-		        <div class="form-group">
-		            <label class="col-sm-3 control-label"><spring:message code="file.retention.period"/></label>
-		
-		            <div class="col-sm-6 col-md-6">
-		                <input type="text" class="form-control" v-model="appInfo.fileRetentionPeriod" placeholder="<spring:message code="file.retention.period"/>"/>
-		            </div>
-		        </div>
-		        <template v-if="dbTypes.length > 1">
+	
+	<div :class="isInstall ? 'active':'hide'">
+		<%-- 관리자 계정 설정 --%>
+		<div class="process-step" :class="currentStep == 1 ? 'active':'hide'">
+		    <div class="row">
+		        <div class="col-xs-12 text-center"><spring:message code="admim.account.settings" /></div>
+		    </div>
+		    <hr>
+		    <div class="row well">
+		    	<div class="col-sm-8 col-centered">
+			        <form id="accountForm" >
+				    </form>
+			    </div>
+		    </div>
+		</div>
+	   
+		<%-- app 설정 --%>
+		<div class="process-step" :class="currentStep == 2 ? 'active':'hide'">
+			<div class="row">
+		        <div class="col-xs-12 text-center"><spring:message code="app.settings" /></div>
+		    </div>
+		    <hr>
+		    <div class="row">
+		        <form name="appForm" class="form-horizontal well" role="form">
 			        <div class="form-group">
-			            <label class="col-sm-3 control-label"><spring:message code="db.type"/></label>
+			            <label for="inputEmail3" class="col-sm-3 control-label"><spring:message code="charset"/></label>
 			
 			            <div class="col-sm-6 col-md-6">
-							<select v-model="appInfo.dbType" class="form-control">
-								<option v-for="(item,index) in dbTypes" :value="item.code">{{item.name}}</option>
+			            	<select v-model="appInfo.charset" class="form-control select-charset">
+								<option v-for="(item,index) in charsets" :value="item.code">{{item.name}}</option>
 							</select>
 			            </div>
 			        </div>
-			        
-	       			<template v-if="appInfo.dbType != 'H2'">
-						<div class="form-group">
-							<label class="col-sm-3 control-label"><spring:message code="db.vurl" /></label>
-							<div class="col-sm-6 col-md-6">
-								<input type="text" v-model="dbInfo.url" name="URL" class="form-control" />
-								<div>ex : <span class=""></span> </div>
+			        <div class="form-group">
+			            <label class="col-sm-3 control-label"><spring:message code="file.retention.period"/></label>
+			
+			            <div class="col-sm-6 col-md-6">
+			                <input type="text" class="form-control" v-model="appInfo.fileRetentionPeriod" placeholder="<spring:message code="file.retention.period"/>"/>
+			            </div>
+			        </div>
+			        <template v-if="dbTypes.length > 1">
+				        <div class="form-group">
+				            <label class="col-sm-3 control-label"><spring:message code="db.type"/></label>
+				
+				            <div class="col-sm-6 col-md-6">
+								<select v-model="dbInfo.dbType" class="form-control">
+									<option v-for="(item,index) in dbTypes" :value="item.code">{{item.name}}</option>
+								</select>
+				            </div>
+				        </div>
+				        
+		       			<template v-if="dbInfo.dbType != 'H2'">
+							<div class="form-group">
+								<label class="col-sm-3 control-label"><spring:message code="db.vurl" /></label>
+								<div class="col-sm-6 col-md-6">
+									<input type="text" v-model="dbInfo.url" name="URL" class="form-control" />
+									<div>ex : <span class=""></span> </div>
+								</div>
 							</div>
-						</div>
-		
-						<div class="form-group">
-							<label class="col-sm-3 control-label"><spring:message code="db.vid" /></label>
-							<div class="col-sm-6 col-md-6">
-								<input class="form-control text required" value="" autocomplete="off" v-model="dbInfo.username" placeholder="id">
+			
+							<div class="form-group">
+								<label class="col-sm-3 control-label"><spring:message code="db.vid" /></label>
+								<div class="col-sm-6 col-md-6">
+									<input class="form-control text required" value="" autocomplete="off" v-model="dbInfo.username" placeholder="id">
+								</div>
 							</div>
-						</div>
-		
-						<div class="form-group">
-							<label class="col-sm-3 control-label"><spring:message code="db.vpw" /></label>
-							<div class="col-sm-6 col-md-6">
-								<input type="password" name="password_fake" value="" style="display:none;" autocomplete="new-password"/>
-								<input v-model="dbInfo.pw" name="password" type="password" autocomplete="new-password" class="form-control" placeholder="Password" ref="password"  style="margin-bottom:5px;">
-								<input v-model="dbInfo.confirmPw" type="password" class="form-control" autocomplete="false" placeholder="Password, Again" data-vv-as="password" ref="password_confirmation">
+			
+							<div class="form-group">
+								<label class="col-sm-3 control-label"><spring:message code="db.vpw" /></label>
+								<div class="col-sm-6 col-md-6">
+									<input type="password" name="password_fake" value="" style="display:none;" autocomplete="new-password"/>
+									<input v-model="dbInfo.pw" name="password" type="password" autocomplete="new-password" class="form-control" placeholder="Password" ref="password"  style="margin-bottom:5px;">
+									<input v-model="dbInfo.confirmPw" type="password" class="form-control" autocomplete="false" placeholder="Password, Again" data-vv-as="password" ref="password_confirmation">
+								</div>
 							</div>
-						</div>
+						</template>
 					</template>
-				</template>
-		    </form>
+			    </form>
+		    </div>
+		</div>
+	   
+		<%-- 완료 --%>
+		<div class="process-step" :class="currentStep == 3 ? 'active':'hide'">
+			<div class="row">
+		        <div class="col-xs-12 text-center"><spring:message code="app.settings" /></div>
+		        
+		        <h2 class="col-xs-12 text-center"><spring:message code="msg.install.end" /></h2>
+		    </div>
+	   </div>
+	   
+	   <hr>
+		    
+	    <div class="row">
+	    	 <div class="col-xs-12 text-center">
+	    	 	<button v-if="currentStep > step" class="btn btn-default" @click="moveStep(-1)"><spring:message code="step.prev"/></button>
+	    	 	<button v-if="endStep > currentStep" class="btn btn-default" @click="moveStep(1)"><spring:message code="step.next"/></button>
+	    	 	<button v-if="endStep == currentStep" class="btn btn-default" @click="complete()"><spring:message code="install"/></button>
+	    	 </div>
 	    </div>
 	</div>
-   
-	<%-- 완료 --%>
-	<div class="process-step" :class="currentStep == 3 ? 'active':'hide'">
-		<div class="row">
-	        <div class="col-xs-12 text-center"><spring:message code="app.settings" /></div>
-	        
-	        <h2 class="col-xs-12 text-center"><spring:message code="msg.install.end" /></h2>
-	    </div>
-   </div>
-   
-   <hr>
-	    
-    <div class="row">
-    	 <div class="col-xs-12 text-center">
-    	 	<button v-if="currentStep > step" class="btn btn-default" @click="moveStep(-1)"><spring:message code="step.prev"/></button>
-    	 	<button v-if="endStep > currentStep" class="btn btn-default" @click="moveStep(1)"><spring:message code="step.next"/></button>
-    	 	<button v-if="endStep == currentStep" class="btn btn-default" @click="complete()"><spring:message code="install"/></button>
-    	 </div>
-    </div>
 </div>
 
 <style>
@@ -114,7 +130,8 @@
 VarsqlAPP.vueServiceBean({
 	el: '#setupContainer'
 	,data: {
-		 step : 1
+		isInstall: false
+		, step : 1
 		, currentStep: 1
 		, endStep : 3
 		, charsets:[
@@ -164,10 +181,11 @@ VarsqlAPP.vueServiceBean({
 		,appInfo : {
 			charset: 'UTF-8'
 			,fileRetentionPeriod : 30
-			,dbType : 'H2'
+			
 		}
 		,dbInfo : {
-			url: 'UTF-8'
+			dbType : 'H2'
+			,url: ''
 			,username : ''
 			,pw : ''
 			,confirmPw : ''

@@ -1,5 +1,7 @@
 package com.varsql.web.dto.setup;
 
+import javax.validation.constraints.NotBlank;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -17,6 +19,10 @@ import lombok.ToString;
 @NoArgsConstructor
 @AllArgsConstructor
 public class DatabaseVO {
+	
+	// main db type
+	@NotBlank
+	private String dbType;
 	
 	// db jdbc url
 	private String url;

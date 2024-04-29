@@ -392,5 +392,6 @@
 
 <entry key="help">ヘルプ</entry>
 <entry key="install">Installation</entry>
+<entry key="install.start">インストールを開始します</entry>
 
 </properties>

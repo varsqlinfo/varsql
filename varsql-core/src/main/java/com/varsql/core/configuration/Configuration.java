@@ -439,5 +439,9 @@ public class Configuration extends AbstractConfiguration{
 	public boolean isInit() {
 		return isInit;
 	}
+	
+	public String appConfigFilePath() {
+		return VARSQL_PROPERTIES_FILE;
+	}
 
 }

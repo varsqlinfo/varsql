@@ -391,5 +391,6 @@
 
 <entry key="help">도움말</entry>
 <entry key="install">설치</entry>
+<entry key="install.start">설치 시작</entry>
 
 </properties>

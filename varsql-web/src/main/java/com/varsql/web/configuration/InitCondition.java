@@ -15,14 +15,4 @@ public class InitCondition {
 			return Configuration.getInstance().isInit();
 		}
 	}
-	
-	public static class AppNotInitCondition implements Condition {
-		
-		@Override
-		public boolean matches(ConditionContext context, AnnotatedTypeMetadata metadata) {
-			System.out.println("1111111111111111111111111111");
-			System.out.println(System.getenv());
-			return !Configuration.getInstance().isInit()||"test".equals(System.getProperty("spring.profiles.active"));
-		}
-	}
 }

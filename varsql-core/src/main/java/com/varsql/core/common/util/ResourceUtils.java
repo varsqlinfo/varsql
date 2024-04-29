@@ -107,4 +107,14 @@ public final class ResourceUtils {
 		
 		return configResource;
 	}
+	
+	/**
+	 * 설치 경로의 resource path 
+	 * 
+	 * @param resourcePath resource path
+	 * @return File install path +  resource path;
+	 */
+	public static File getInstallPathFile(String resourcePath) {
+		return new File(Configuration.getInstance().getInstallRoot(), resourcePath);
+	}
 }

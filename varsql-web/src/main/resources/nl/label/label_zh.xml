@@ -391,4 +391,5 @@
 
 <entry key="help">帮助</entry>
 <entry key="install">インストール</entry>
+<entry key="install.start">安装开始</entry>
 </properties>

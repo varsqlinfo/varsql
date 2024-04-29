@@ -391,5 +391,6 @@
 
 <entry key="help">Help</entry>
 <entry key="install">Installation</entry>
+<entry key="install.start"> Installation started</entry>
 
 </properties>
