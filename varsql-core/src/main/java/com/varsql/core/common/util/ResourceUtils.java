@@ -99,7 +99,6 @@ public final class ResourceUtils {
 
 		File file = new File(Configuration.getInstance().getInstallRoot(), resourcePath);
 		if(file.exists()) {
-			
 			configResource = ResourceUtils.getResource(file.getPath());
 		}else {
 			configResource = ResourceUtils.getResource(resourcePath);

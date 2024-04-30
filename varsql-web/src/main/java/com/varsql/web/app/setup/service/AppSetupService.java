@@ -11,9 +11,12 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.FieldError;
 
+import com.varsql.core.common.TemplateFactory;
 import com.varsql.core.common.constants.VarsqlConstants;
 import com.varsql.core.common.util.ResourceUtils;
 import com.varsql.core.configuration.Configuration;
+import com.varsql.core.db.DBVenderType;
+import com.varsql.web.dto.setup.DatabaseVO;
 import com.varsql.web.dto.setup.SetupConfigDTO;
 import com.varsql.web.util.VarsqlUtils;
 import com.vartech.common.app.beans.ResponseResult;
@@ -23,6 +26,7 @@ import com.vartech.common.crypto.password.PasswordUtil;
 import com.vartech.common.io.RESOURCE_TYPE;
 import com.vartech.common.io.Resource;
 import com.vartech.common.prop.PropertyResource;
+import com.vartech.common.utils.IOUtils;
 import com.vartech.common.utils.StringUtils;
 
 @Service
@@ -60,6 +64,7 @@ public class AppSetupService{
 		
 		try {
 			installAppProp(setupConfigDTO);
+			installDbInfo(setupConfigDTO);
 		} catch (Exception e) {
 			resultObject.setMessage(e.getMessage());
 			return resultObject;
@@ -67,6 +72,38 @@ public class AppSetupService{
 		
 		resultObject.setItemOne("success");
 		return resultObject;
+	}
+
+
+	private void installDbInfo(SetupConfigDTO setupConfigDTO) throws IOException {
+		DatabaseVO dbInfo = setupConfigDTO.getDbInfo();
+		
+		if(!DBVenderType.H2.name().equalsIgnoreCase(dbInfo.getType())) {
+			
+		}else {
+			dbInfo.setUrl(Configuration.DEFAULT_JDBC_URL);
+			dbInfo.setDriverClass(Configuration.DEFAULT_JDBC_DRIVER);
+			dbInfo.setUsernmae("sa");
+			dbInfo.setPw("sa");
+			
+			String configPath = Configuration.getInstance().appDbConfigFilePath();
+			File file = new File(Configuration.getInstance().getInstallRoot(), configPath);
+			if(!file.exists()) {
+				String xmlTemplate = ResourceUtils.getResourceString(RESOURCE_TYPE.CLASSPATH.getPath(configPath));
+				
+				File dbFile = ResourceUtils.getInstallPathFile(configPath);
+				logger.info("db file path : ", dbFile);
+				
+				if(!dbFile.getParentFile().exists()) {
+					dbFile.getParentFile().mkdirs();
+				}
+				
+				String dbXmlInfo = TemplateFactory.getInstance().render(xmlTemplate, dbInfo);
+				
+				IOUtils.write(dbXmlInfo, new FileOutputStream(dbFile), VarsqlConstants.CHAR_SET);
+			}
+		}
+		
 	}
 
 
@@ -94,7 +131,7 @@ public class AppSetupService{
 			}
 			
 			File installFile = ResourceUtils.getInstallPathFile(configPath);
-			System.out.println("install file path : "+ installFile);
+			logger.info("install file path : ", installFile);
 			
 			if(!installFile.getParentFile().exists()) {
 				installFile.getParentFile().mkdirs();
@@ -102,6 +139,7 @@ public class AppSetupService{
 			
 			props.store(new FileOutputStream(installFile), "");
 		}
+		
 	}
 
 }

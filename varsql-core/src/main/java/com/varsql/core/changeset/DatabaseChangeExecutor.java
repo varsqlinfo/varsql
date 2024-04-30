@@ -3,20 +3,22 @@ package com.varsql.core.changeset;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.LinkedList;
 import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.vartech.common.io.RESOURCE_TYPE;
-import com.vartech.common.io.Resource;
-
 import com.varsql.core.changeset.beans.ChangeSetInfo;
 import com.varsql.core.changeset.beans.ChangeSql;
-import com.varsql.core.changeset.parser.ChangesetXmlParser;
 import com.varsql.core.common.util.ResourceUtils;
 import com.varsql.core.configuration.Configuration;
 import com.varsql.core.connection.beans.ConnectionInfo;
+import com.vartech.common.io.RESOURCE_TYPE;
+import com.vartech.common.io.Resource;
+import com.vartech.common.xml.AbstractXmlNode;
+import com.vartech.common.xml.XMLParser;
+import com.vartech.common.xml.XmlObjectNode;
 
 public class DatabaseChangeExecutor {
 	
@@ -36,8 +38,8 @@ public class DatabaseChangeExecutor {
 		Resource[] changeXmls = null;
 		try {
 			
-			changeXmls = ResourceUtils.getResources(String.format("%sconfig/db/changeset/%s/*.xml", RESOURCE_TYPE.CLASSPATH.getPrefix(), connectionInfo.getType()));
-			System.out.println(String.format("%sconfig/db/changeset/%s/*.xml", RESOURCE_TYPE.CLASSPATH.getPrefix(), connectionInfo.getType()) + " ;; "+ connectionInfo);
+			changeXmls = ResourceUtils.getResources(String.format(RESOURCE_TYPE.CLASSPATH.getPath("config/db/changeset/%s/*.xml"), connectionInfo.getType()));
+			System.out.println(changeXmls + " ;; "+ connectionInfo);
 		} catch (IOException e) {
 			logger.error("database changeset not found : {}", e.getMessage());
 		}
@@ -76,12 +78,51 @@ public class DatabaseChangeExecutor {
 		
 		for (int i = 0; i < changeSets.length; i++) {
 			ChangeSetInfo xml = changeSets[i];
-			xml.getApplySqls().stream().forEach(System.out::println);
+			
+			xml.getApplySqls().stream().forEach(item->{
+				System.out.println(item.getDescription()+ " ;; "+item.isMultiple()+" :: "+item.getDelimiter()+ " :: "+item.getSql());
+			});
+			
 		}
-		
 	}
 
 	private List<ChangeSql> getApplyList(Resource xml) {
-		return new ChangesetXmlParser(xml).parser();
+		LinkedList<ChangeSql> result = new LinkedList<>();
+		
+		try {
+			
+			XmlObjectNode node = XMLParser.parseXml(xml.getInputStream(), XMLParser.Options.TRIM_VALUE);
+			
+			AbstractXmlNode apply = node.get("apply");
+			
+			if(apply == null) {
+				return result;
+			}
+			
+			AbstractXmlNode sql = apply.get("sql");
+			
+			if(sql instanceof XmlObjectNode) {
+				
+				result.add(ChangeSql.builder()
+						.description(sql.getAttribute("description"))
+						.delimiter(sql.getAttribute("delimiter"))
+						.multiple(Boolean.parseBoolean(sql.getAttribute("multiple")))
+						.sql(sql.nodeValue())
+						.build());
+			}else  {
+				for (AbstractXmlNode jsonNode : apply.get("sql").toList()) {
+					result.add(ChangeSql.builder()
+							.description(jsonNode.getAttribute("description"))
+							.delimiter(jsonNode.getAttribute("delimiter"))
+							.multiple(Boolean.parseBoolean(jsonNode.getAttribute("multiple")))
+							.sql(jsonNode.nodeValue())
+							.build());
+				}
+			}
+		} catch (Exception io) {
+			throw new Error(io);
+		}
+		
+		return result; 
 	}
 }

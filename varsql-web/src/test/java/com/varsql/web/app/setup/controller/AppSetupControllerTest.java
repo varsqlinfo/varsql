@@ -39,7 +39,7 @@ class AppSetupControllerTest extends OnlyControllerTestCase{
 		
 		dto.setUserInfo(AdminVO.builder().id("a222").name("admin name").name("varsql admin").email("admin@varsql.com").pw("a1234").confirmPw("a1234").build());
 		dto.setAppInfo(AppVO.builder().charset("utf-8").fileRetentionPeriod(30).build());
-		dto.setDbInfo(DatabaseVO.builder().dbType("h2").build());
+		dto.setDbInfo(DatabaseVO.builder().type("h2").build());
 		
 		mockMvc.perform(postCsrfAuth("/setup/install").contentType(MediaType.APPLICATION_JSON)
 				.content(VartechUtils.objectToJsonString(dto))).andDo(print())
@@ -53,7 +53,7 @@ class AppSetupControllerTest extends OnlyControllerTestCase{
 		
 		dto.setUserInfo(AdminVO.builder().id("a222").name("admin name").name("varsql admin").email("admin@varsql.com").pw("a1234").confirmPw("a1234").build());
 		dto.setAppInfo(AppVO.builder().charset("utf-8").fileRetentionPeriod(30).build());
-		dto.setDbInfo(DatabaseVO.builder().dbType("h2").build());
+		dto.setDbInfo(DatabaseVO.builder().type("h2").build());
 		
 		mockMvc.perform(getCsrfAuth("/asdf").contentType(MediaType.APPLICATION_JSON)
 				.content(VartechUtils.objectToJsonString(dto))).andDo(print())

@@ -61,13 +61,13 @@
 				            <label class="col-sm-3 control-label"><spring:message code="db.type"/></label>
 				
 				            <div class="col-sm-6 col-md-6">
-								<select v-model="dbInfo.dbType" class="form-control">
+								<select v-model="dbInfo.type" class="form-control">
 									<option v-for="(item,index) in dbTypes" :value="item.code">{{item.name}}</option>
 								</select>
 				            </div>
 				        </div>
 				        
-		       			<template v-if="dbInfo.dbType != 'H2'">
+		       			<template v-if="dbInfo.type != 'H2'">
 							<div class="form-group">
 								<label class="col-sm-3 control-label"><spring:message code="db.vurl" /></label>
 								<div class="col-sm-6 col-md-6">
@@ -184,7 +184,7 @@ VarsqlAPP.vueServiceBean({
 			
 		}
 		,dbInfo : {
-			dbType : 'H2'
+			type : 'H2'
 			,url: ''
 			,username : ''
 			,pw : ''

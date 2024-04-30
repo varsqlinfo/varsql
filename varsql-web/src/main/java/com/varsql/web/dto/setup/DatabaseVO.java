@@ -22,7 +22,9 @@ public class DatabaseVO {
 	
 	// main db type
 	@NotBlank
-	private String dbType;
+	private String type;
+	
+	private String driverClass;
 	
 	// db jdbc url
 	private String url;

@@ -37,6 +37,9 @@ import com.vartech.common.utils.VartechUtils;
 public class Configuration extends AbstractConfiguration{
 	private final Logger logger = LoggerFactory.getLogger(Configuration.class);
 	
+	public static final String DEFAULT_JDBC_URL = "jdbc:h2:file:#resourePath#/varsql;MV_STORE=FALSE;CACHE_SIZE=131072;";
+	public static final String DEFAULT_JDBC_DRIVER = "org.h2.Driver";
+	
 	private Properties props = new Properties();
 
 	private ConnectionInfo vConInfo;
@@ -275,7 +278,7 @@ public class Configuration extends AbstractConfiguration{
 				.connid(ConnectionContext.DEFAULT_CONN_ID)
 				.aliasName(jsonInfo.get("name").asText(""))
 				.type(type)
-				.url(jsonInfo.get("url").asText("jdbc:h2:file:#resourePath#/varsql;MV_STORE=FALSE;CACHE_SIZE=131072;").replace("#resourePath#", getInstallRoot()))
+				.url(jsonInfo.get("url").asText(DEFAULT_JDBC_URL).replace("#resourePath#", getInstallRoot()))
 				.username(jsonInfo.get("username").asText(""))
 				.password(jsonInfo.get("password").asText(""))
 				
@@ -290,7 +293,7 @@ public class Configuration extends AbstractConfiguration{
 				.jdbcDriverInfo(JDBCDriverInfo.builder()
 					.providerId("baseProvider")
 					.driverId("base")
-					.driverClass(jsonInfo.get("driver").asText("org.h2.Driver"))
+					.driverClass(jsonInfo.get("driver").asText(DEFAULT_JDBC_DRIVER))
 					.build()
 				)
 			.build();
@@ -442,6 +445,10 @@ public class Configuration extends AbstractConfiguration{
 	
 	public String appConfigFilePath() {
 		return VARSQL_PROPERTIES_FILE;
+	}
+	
+	public String appDbConfigFilePath() {
+		return CONNECTION_XML_FILE;
 	}
 
 }
