@@ -108,7 +108,9 @@ public class Configuration extends AbstractConfiguration{
 	protected void initialize() {
 		try{
 			initConfig();
-			initConnection();
+			if(this.isInit) {
+				initConnection();
+			}
 		}catch(Exception e){
 			logger.error(this.getClass().getName(), e);
 			throw new RuntimeException(e);
@@ -130,17 +132,9 @@ public class Configuration extends AbstractConfiguration{
 		logger.info("Configuration file : {}",file);
 		
 		if(!file.exists()) {
-			isInit = false;
-			try(InputStream is= ResourceUtils.getResource(RESOURCE_TYPE.CLASSPATH.getPath(VARSQL_PROPERTIES_FILE)).getInputStream();){
-				if(!new File(file.getParent()).exists()) {
-					new File(file.getParent()).mkdirs();
-				}
-				IOUtils.write(is, file);
-			}catch(Exception e) {
-				logger.error("properties init error : {}", e.getMessage(), e);
-			}
+			this.isInit = false;
 		}else {
-			isInit = true;
+			this.isInit = true;
 		}
 
 		Resource configResource = getResourceFile(VARSQL_PROPERTIES_FILE);
