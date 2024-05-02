@@ -37,7 +37,7 @@ import com.vartech.common.utils.VartechUtils;
 public class Configuration extends AbstractConfiguration{
 	private final Logger logger = LoggerFactory.getLogger(Configuration.class);
 	
-	public static final String DEFAULT_JDBC_URL = "jdbc:h2:file:#resourePath#/varsql;MV_STORE=FALSE;CACHE_SIZE=131072;";
+	public static final String DEFAULT_JDBC_URL = "jdbc:h2:file:#resourePath#/varsql;AUTO_SERVER=TRUE;CACHE_SIZE=131072;";
 	public static final String DEFAULT_JDBC_DRIVER = "org.h2.Driver";
 	
 	private Properties props = new Properties();
@@ -270,7 +270,7 @@ public class Configuration extends AbstractConfiguration{
 			String type = jsonInfo.get("type").asText("h2"); 
 			this.vConInfo = ConnectionInfo.builder()
 				.connid(ConnectionContext.DEFAULT_CONN_ID)
-				.aliasName(jsonInfo.get("name").asText(""))
+				.aliasName(jsonInfo.get("name").asText(ConnectionContext.DEFAULT_ALIAS))
 				.type(type)
 				.url(jsonInfo.get("url").asText(DEFAULT_JDBC_URL).replace("#resourePath#", getInstallRoot()))
 				.username(jsonInfo.get("username").asText(""))

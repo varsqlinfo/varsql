@@ -7,11 +7,11 @@ import java.util.List;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.TestInstance;
-import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
-import org.springframework.boot.autoconfigure.quartz.QuartzAutoConfiguration;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.OverrideAutoConfiguration;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.ApplicationContext;
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.CsrfRequestPostProcessor;
 import org.springframework.test.context.ActiveProfiles;
@@ -21,8 +21,8 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import org.springframework.test.web.servlet.result.StatusResultMatchers;
 
 import com.varsql.core.auth.AuthorityTypeImpl;
-import com.varsql.test.configuration.JPATestConfigurer;
 import com.varsql.test.configuration.VarsqlWebMvcTestConfigurer;
+import com.varsql.web.configuration.ApplicationContextProvider;
 import com.varsql.web.security.Authority;
 import com.varsql.web.security.User;
 
@@ -45,10 +45,15 @@ public abstract class OnlyControllerTestCase {
 		//System.setProperty("hibernate.integration.envers.enabled", "false");
 	}
 	
+	@Autowired
+	public ApplicationContext applicationContext;
+	
 	protected User user;
 	
 	@BeforeAll
     void setup() {
+		new ApplicationContextProvider().setApplicationContext(applicationContext);
+		
         user = new User();
         
         user.setViewid("0001");

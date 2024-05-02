@@ -12,7 +12,10 @@ import lombok.Setter;
 @Setter
 @Builder
 public class ChangeSetInfo {
-	private String type; 
+	private String type;
+	
+	private String fileName;
+	
 	private int version;
 	
 	private Resource resource;

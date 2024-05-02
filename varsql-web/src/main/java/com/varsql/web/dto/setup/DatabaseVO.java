@@ -30,7 +30,7 @@ public class DatabaseVO {
 	private String url;
 	
 	// db username 
-	private String usernmae;
+	private String username;
 	
 	// db password
 	private String pw;

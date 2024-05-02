@@ -37,7 +37,7 @@ class AppSetupControllerTest extends OnlyControllerTestCase{
 		
 		SetupConfigDTO dto = new SetupConfigDTO();
 		
-		dto.setUserInfo(AdminVO.builder().id("a222").name("admin name").name("varsql admin").email("admin@varsql.com").pw("a1234").confirmPw("a1234").build());
+		dto.setUserInfo(AdminVO.builder().id("a222").name("varsql admin").email("admin@varsql.com").pw("a1234").confirmPw("a1234").build());
 		dto.setAppInfo(AppVO.builder().charset("utf-8").fileRetentionPeriod(30).build());
 		dto.setDbInfo(DatabaseVO.builder().type("h2").build());
 		
