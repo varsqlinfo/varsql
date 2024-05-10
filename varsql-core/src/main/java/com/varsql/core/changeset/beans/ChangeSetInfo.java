@@ -16,6 +16,10 @@ public class ChangeSetInfo {
 	
 	private String fileName;
 	
+	private String hash;
+	
+	private String description;
+	
 	private int version;
 	
 	private Resource resource;

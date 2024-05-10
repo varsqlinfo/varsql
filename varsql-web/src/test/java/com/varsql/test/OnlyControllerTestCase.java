@@ -23,6 +23,7 @@ import org.springframework.test.web.servlet.result.StatusResultMatchers;
 import com.varsql.core.auth.AuthorityTypeImpl;
 import com.varsql.test.configuration.VarsqlWebMvcTestConfigurer;
 import com.varsql.web.configuration.ApplicationContextProvider;
+import com.varsql.web.configuration.scheduler.SchedulerCondition;
 import com.varsql.web.security.Authority;
 import com.varsql.web.security.User;
 
@@ -37,12 +38,10 @@ import com.varsql.web.security.User;
 auto-configuration 하는 게 아니라, 특정 빈만 auto-configuration이 가능하도록 해준다.
 */
 @OverrideAutoConfiguration(enabled = false) 
-public abstract class OnlyControllerTestCase {
+public abstract class OnlyControllerTestCase extends BaseTestCase {
 	
 	static {
-		System.setProperty("varsql.quartz.config.disable", "Y");
 		System.setProperty("javax.persistence.validation.mode ", "none");
-		//System.setProperty("hibernate.integration.envers.enabled", "false");
 	}
 	
 	@Autowired

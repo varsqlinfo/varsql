@@ -166,7 +166,7 @@ public class AppSetupService{
 			String xmlTemplate = ResourceUtils.getResourceString(RESOURCE_TYPE.CLASSPATH.getPath(configPath));
 			
 			File dbFile = ResourceUtils.getInstallPathFile(configPath);
-			logger.info("db file path : ", dbFile);
+			logger.info("db file path : {}", dbFile);
 			
 			if(!dbFile.getParentFile().exists()) {
 				dbFile.getParentFile().mkdirs();
@@ -208,7 +208,7 @@ public class AppSetupService{
 			}
 			
 			File installFile = ResourceUtils.getInstallPathFile(configPath);
-			logger.info("install file path : ", installFile);
+			logger.info("install file path : {}", installFile);
 			
 			if(!installFile.getParentFile().exists()) {
 				installFile.getParentFile().mkdirs();

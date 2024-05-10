@@ -10,7 +10,7 @@ public abstract class BaseTestCase {
 	final protected String TEST_REG_ID = "0000001";
 	
 	static {
-		System.setProperty(Constants.CONFIG_PROPERTY_KEY, "C:/zzz/resources/");
+		System.setProperty(Constants.CONFIG_PROPERTY_KEY, "C:\\zzz\\aavarsql");
 		System.setProperty(SchedulerCondition.SYSTEM_PROP_CONFIG_KEY, "Y");	// quartz 실행 안하기 위해서 셋팅
 	}
 	

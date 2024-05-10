@@ -1,5 +1,7 @@
 package com.varsql.web;
 
+import java.io.File;
+
 import javax.servlet.ServletContext;
 import javax.servlet.ServletException;
 
@@ -18,14 +20,26 @@ import com.varsql.web.configuration.ShutdownHookConfiguration;
 @ServletComponentScan
 public class VarsqlApplication extends SpringBootServletInitializer {
 	
+	
 	static {
-//		try {
-//			org.apache.commons.io.FileUtils.deleteDirectory(new java.io.File("c:/zzz/aavarsql/config"));
-//		} catch (java.io.IOException e) {
-//			// TODO Auto-generated catch block
-//			e.printStackTrace();
-//		}
-		System.setProperty("com.varsql.resource.root", "c:/zzz/aavarsql");
+		try {
+			String configPath = "c:/zzz/aavarsql"; 
+			
+			for(File file : new File(configPath).listFiles()) {
+				if(!"logs".equals(file.getName())) {
+					if(file.isDirectory()) {
+						org.apache.commons.io.FileUtils.deleteDirectory(file);
+					}else {
+						file.delete();
+					}
+				}
+			}
+			System.setProperty("com.varsql.resource.root", configPath);
+			
+		} catch (java.io.IOException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
 		ConfigurationFilePath.getInstance().setSystemProperties();
 	}
 
