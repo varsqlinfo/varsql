@@ -5726,10 +5726,21 @@ function getFormatSql(sql, dbtype, sqlType){
 		
 		var formatType = VARSQLCont.formatType(_g_options.dbtype);
 		
+		var indentStyle = 'tabularLeft'; 
+		if(sql =='ddl'){
+			indentStyle = 'standard';
+		}
+		
+		if(/\s?create/gi.test(sql)){
+			indentStyle = 'standard';
+		}
+		
 		return sqlFormatter.format(sql, {
-	        language: (sqlFormatter.isSupportDialects(formatType)?formatType : 'sql'),
-	        linesBetweenQueries : 2
-		});
+			language: formatType,
+	        lineBetweenQueries : 2,
+	        indentStyle : indentStyle,
+		  	paramTypes: { custom: [{ regex: String.raw`#\{\w+\}` }, { regex: String.raw`\$\{\w+\}` }] },
+		})
 	}catch(e){
 		if(sqlType == 'sql'){
 			throw e;
