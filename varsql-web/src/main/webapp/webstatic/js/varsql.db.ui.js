@@ -5731,7 +5731,7 @@ function getFormatSql(sql, dbtype, sqlType){
 			indentStyle = 'standard';
 		}
 		
-		if(/\s?create/gi.test(sql)){
+		if(/\s?create|alter/gi.test(sql)){
 			indentStyle = 'standard';
 		}
 		
