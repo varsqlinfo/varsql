@@ -379,15 +379,18 @@ public class SQLServiceImpl{
 			outstream = new FileOutputStream(downloadFilePath);
 
 			if(VarsqlFileType.CSV.equals(exportType)){
+				sqlExecuteInfo.setFormatValue(true);
 				writer = new  CSVWriter(outstream, ',' , exportCharset);
 			}else if(VarsqlFileType.JSON.equals(exportType)){
 				writer = new JSONWriter(outstream, exportCharset);
 			}else if(VarsqlFileType.XML.equals(exportType)){
 				writer = new XMLWriter(outstream, "row" , exportCharset);
 			}else if(VarsqlFileType.EXCEL.equals(exportType)){
+				sqlExecuteInfo.setFormatValue(true);
 				sqlExecuteInfo.setUseColumnAlias(false);
 				writer = new ExcelWriter(outstream);
 			}else {
+				sqlExecuteInfo.setFormatValue(true);
 				writer = new SQLWriter(outstream, DBVenderType.getDBType(sqlExecuteInfo.getDatabaseInfo().getType()), objectName, exportCharset);
 			}
 

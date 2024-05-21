@@ -42,9 +42,14 @@ public class SqlStatementInfo{
 
 	private String columnInfo;
 	
+	// export charset
 	private String charset;
 	
+	// column alias 
 	private boolean useColumnAlias = true;
+	
+	// format value default = false
+	private boolean isFormatValue = false; 
 	
 	private Map<String , Object> custom;
 	
@@ -142,18 +147,7 @@ public class SqlStatementInfo{
 	public void setDatabaseInfo(DatabaseInfo databaseInfo) {
 		this.databaseInfo = databaseInfo;
 	}
-
-	@Override
-	public String toString() {
-
-		return new StringBuilder()
-				.append("sql : ").append(sql)
-				.append(" , sqlParam : ").append(sqlParam)
-				.append(" , columnInfo : ").append(columnInfo)
-				.append(" , charset : ").append(charset)
-				.toString();
-	}
-
+	
 	public String getSchema() {
 		return schema;
 	}
@@ -168,5 +162,24 @@ public class SqlStatementInfo{
 
 	public void setObjectName(String objectName) {
 		this.objectName = objectName;
+	}
+
+	public boolean isFormatValue() {
+		return isFormatValue;
+	}
+
+	public void setFormatValue(boolean isFormatValue) {
+		this.isFormatValue = isFormatValue;
+	}
+
+	@Override
+	public String toString() {
+
+		return new StringBuilder()
+				.append("sql : ").append(sql)
+				.append(" , sqlParam : ").append(sqlParam)
+				.append(" , columnInfo : ").append(columnInfo)
+				.append(" , charset : ").append(charset)
+				.toString();
 	}
 }

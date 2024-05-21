@@ -383,8 +383,8 @@
 <entry key="board">Board</entry>
 <entry key="key">Key</entry>
 <entry key="value">Value</entry>
-<entry key="asc">Ascending</entry>
-<entry key="desc">Descending</entry>
+<entry key="ascending">Ascending</entry>
+<entry key="descending">Descending</entry>
 <entry key="asc.desc">Ascending/Descending</entry>
 <entry key="sort.order">Sort Order</entry>
 <entry key="sort.type">Sort Type</entry>

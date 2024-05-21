@@ -383,8 +383,8 @@
 <entry key="key">键</entry>
 <entry key="value">值</entry>
 <entry key="position">位置</entry>
-<entry key="asc">升序</entry>
-<entry key="desc">降序</entry>
+<entry key="ascending">升序</entry>
+<entry key="descending">降序</entry>
 <entry key="asc.desc">升序/降序</entry>
 <entry key="sort.order">排序顺序</entry>
 <entry key="sort.type">排序类型</entry>

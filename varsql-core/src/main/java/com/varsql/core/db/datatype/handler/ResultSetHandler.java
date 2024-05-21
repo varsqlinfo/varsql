@@ -12,7 +12,7 @@ public interface ResultSetHandler {
 		return getValue(dataType, rs, columnIndex, dert, false);
 	}
 	
-	default Object getValue(DataType dataType, ResultSet rs, int columnIndex, DataExceptionReturnType dert, boolean exportFlag) throws SQLException{
+	default Object getValue(DataType dataType, ResultSet rs, int columnIndex, DataExceptionReturnType dert, boolean isFormatValue) throws SQLException{
 		Object obj = rs.getObject(columnIndex);
 		
 		if(obj == null) return null; 
@@ -20,7 +20,7 @@ public interface ResultSetHandler {
 		Class<?> superClass = obj.getClass().getSuperclass(); 
 		
 		if(superClass== java.io.Reader.class) {
-			return DefaultDataType.CLOB.getResultSetHandler().getValue(dataType, rs, columnIndex, dert, exportFlag);
+			return DefaultDataType.CLOB.getResultSetHandler().getValue(dataType, rs, columnIndex, dert, isFormatValue);
 		}
 		
 		if(superClass == java.io.InputStream.class) {
@@ -34,7 +34,7 @@ public interface ResultSetHandler {
 		return getValue(dataType, rs, columnLabel, dert, false);
 	}
 
-	default Object getValue(DataType dataType, ResultSet rs, String columnLabel, DataExceptionReturnType dert, boolean exportFlag) throws SQLException{
+	default Object getValue(DataType dataType, ResultSet rs, String columnLabel, DataExceptionReturnType dert, boolean isFormatValue) throws SQLException{
 		Object obj = rs.getObject(columnLabel);
 		
 		if(obj == null) return null; 
@@ -42,7 +42,7 @@ public interface ResultSetHandler {
 		Class<?> superClass = obj.getClass().getSuperclass(); 
 		
 		if(superClass == java.io.Reader.class) {
-			return DefaultDataType.CLOB.getResultSetHandler().getValue(dataType, rs, columnLabel, dert, exportFlag);
+			return DefaultDataType.CLOB.getResultSetHandler().getValue(dataType, rs, columnLabel, dert, isFormatValue);
 		}
 		
 		if(obj.getClass().getSuperclass() == java.io.InputStream.class) {

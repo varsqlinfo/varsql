@@ -383,8 +383,8 @@
 <entry key="board">게시판</entry>
 <entry key="key">키</entry>
 <entry key="value">값</entry>
-<entry key="asc">오름차순</entry>
-<entry key="desc">내림차순</entry>
+<entry key="ascending">오름차순</entry>
+<entry key="descending">내림차순</entry>
 <entry key="asc.desc">오름/내림차순</entry>
 <entry key="sort.order">정렬순서</entry>
 <entry key="sort.type">정렬형식</entry>

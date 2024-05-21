@@ -384,8 +384,8 @@
 <entry key="key">キー</entry>
 <entry key="value">値</entry>
 <entry key="position">位置</entry>
-<entry key="asc">昇順</entry>
-<entry key="desc">降順</entry>
+<entry key="ascending">昇順</entry>
+<entry key="descending">降順</entry>
 <entry key="asc.desc">昇順/降順</entry>
 <entry key="sort.order">並び順</entry>
 <entry key="sort.type">並べ替えタイプ</entry>
