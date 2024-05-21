@@ -427,11 +427,11 @@ if (typeof window != "undefined") {
 		if (opts.disableResultCheck !== true) {
 			if (statusCode != 200) {
 				if (resultCode == 500) {	// error
-					PROGRESS_BAR_STATUS = false;
+					PROGRESS_BAR_STATUS = -1;
 					alert(data.message);
 					return false;
 				} else if (resultCode != 200) {
-					PROGRESS_BAR_STATUS = false;
+					PROGRESS_BAR_STATUS = -1;
 					if (data.messageCode) {
 						alert('request check : ' + data.messageCode);
 					} else {
@@ -454,7 +454,7 @@ if (typeof window != "undefined") {
 	 * ajax 요청
 	 */
 	var ALL_REQ_STATUS = {};
-	var PROGRESS_BAR_STATUS = false;
+	var PROGRESS_BAR_STATUS = 0; // 0= stop , 1= progress, -1= error
 	_$base.req = {
 		isConnectError: false
 
@@ -574,7 +574,7 @@ if (typeof window != "undefined") {
 					$(loadSelector).centerLoadingClose();
 				}
 			}).fail(function(xhr) {
-				PROGRESS_BAR_STATUS = false;
+				PROGRESS_BAR_STATUS = -1;
 				delete ALL_REQ_STATUS[ajaxUid];
 				if (loadSelector) {
 					$(loadSelector).centerLoadingClose();
@@ -723,7 +723,6 @@ if (typeof window != "undefined") {
 			}
 
 			try {
-				PROGRESS_BAR_STATUS = true;
 				var ajaxOpt = {
 					type: "POST",
 					cache: false,
@@ -762,7 +761,7 @@ if (typeof window != "undefined") {
 						saveAs(blob, filename)
 					}
 					, error: function(xhr) {
-						PROGRESS_BAR_STATUS = false;
+						PROGRESS_BAR_STATUS = -1;
 						if (xhr.readyState == 4) {
 							// xhr.status , xhr.statusText check
 						} else if (xhr.readyState == 0) { // connection refused , access denied
@@ -808,7 +807,7 @@ if (typeof window != "undefined") {
 						$(loadSelector).centerLoadingClose();
 					}
 				}).fail(function(xhr) {
-					PROGRESS_BAR_STATUS = false;
+					PROGRESS_BAR_STATUS = -1;
 					if (xhr.status == 404) {
 						alert('File not found');
 					} else if (xhr.status == 401) {
@@ -867,10 +866,11 @@ if (typeof window != "undefined") {
 		}
 
 		, progressInfo: function(progressBarInfo) {
+			PROGRESS_BAR_STATUS = PROGRESS_BAR_STATUS == -1 ? 0 : 1; 
 			progressBar(progressBarInfo);
 		}
 		, stopProgress: function() {
-			PROGRESS_BAR_STATUS = false;
+			PROGRESS_BAR_STATUS = 0;
 		}
 	};
 
@@ -909,7 +909,8 @@ if (typeof window != "undefined") {
 	}
 
 	function progressBar(progressBarInfo) {
-		if (PROGRESS_BAR_STATUS === false) return;
+		
+		if (PROGRESS_BAR_STATUS < 1) return;
 
 		$.ajax({
 			type: "POST",
@@ -927,12 +928,14 @@ if (typeof window != "undefined") {
 			, success: function(resData, status, xhr) {
 
 				if (progressBarInfo.type == 'remove') {
+					PROGRESS_BAR_STATUS =0;
 					return;
 				}
 
 				var item = resData.item;
 
 				if (progressBarInfo.callback(resData) === false) {
+					PROGRESS_BAR_STATUS =0;
 					return;
 				}
 
@@ -1154,7 +1157,7 @@ if (typeof window != "undefined") {
 
 		loadStr += ' <div style="z-index:10; text-align: center; position: absolute; top: 40%;left: 50%; transform: translate(-50%, -50%);"><img src="' + config.loadingImg + '"/> ';
 
-		loadStr += ' <div class="center-loading-centent" style="padding: 5px;">' + (config.content || '') + '</div>';
+		loadStr += ' <div class="center-loading-centent" style="background: #acacac;color: #000;">' + (config.content || '') + '</div>';
 
 		if (config.enableLoadSelectorBtn === true) {
 			loadStr += '<div style="height: 35px;line-height: 35px;"><a href="javascript:;" class="center-loading-btn _loadSelectorCancelBtn">Cancel</a></div>';
