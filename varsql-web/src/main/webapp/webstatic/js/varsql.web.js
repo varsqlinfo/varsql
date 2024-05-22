@@ -999,13 +999,31 @@ if (typeof window != "undefined") {
 	}
 
 	// file upload size
-	_$base.getFileMaxUploadSize = function() {
-		return $varsqlConfig.file.maxUploadSize || 1000;
+	_$base.getFileMaxUploadSize = function(type) {
+		if($varsqlConfig.file.maxUploadSize == -1){
+			return -1; 
+		}
+		
+		var calcSize =1; 
+		if(type =='M'){
+			calcSize = 1024*1024;
+		}
+		
+		return ($varsqlConfig.file.sizePerFile || 10485760) / calcSize
 	}
 
 	// file unit max size
 	_$base.getFileSizePerFile = function() {
-		return $varsqlConfig.file.sizePerFile || 1000;
+		if($varsqlConfig.file.maxUploadSize == -1){
+			return -1; 
+		}
+		
+		var calcSize =1; 
+		if(type =='M'){
+			calcSize = 1024*1024;
+		}
+		
+		return ($varsqlConfig.file.sizePerFile || 5242880) / calcSize
 	}
 
 	_$base.socket = {
@@ -1157,7 +1175,7 @@ if (typeof window != "undefined") {
 
 		loadStr += ' <div style="z-index:10; text-align: center; position: absolute; top: 40%;left: 50%; transform: translate(-50%, -50%);"><img src="' + config.loadingImg + '"/> ';
 
-		loadStr += ' <div class="center-loading-centent" style="background: #acacac;color: #000;">' + (config.content || '') + '</div>';
+		loadStr += ' <div class="center-loading-centent" style="background: #acacac;color: #000;font-size: 12pt;padding: 0px 10px;">' + (config.content || '') + '</div>';
 
 		if (config.enableLoadSelectorBtn === true) {
 			loadStr += '<div style="height: 35px;line-height: 35px;"><a href="javascript:;" class="center-loading-btn _loadSelectorCancelBtn">Cancel</a></div>';
@@ -1882,16 +1900,17 @@ if (typeof window != "undefined") {
 		 * number format
 		 */
 		, fileDisplaySize: function(fileSize) {
-			if (fileSize <= 1) {
+			var k = 1024.0;
+			if (fileSize < k) {
 				return fileSize + " bytes";
 			}
 
-			var units = ["bytes", "KB", "MB", "GB", "TB", "PB", "EB", "ZB", "YB"];
-			var digitGroups = Math.floor(Math.log(fileSize) / Math.log(1024));
-			if (digitGroups == 0) {
-				return fileSize + ' ' + units[digitGroups];
-			}
-			return (fileSize / Math.pow(1024, digitGroups)).toFixed(2) + " " + units[digitGroups];
+			var units = [ "KB", "MB", "GB", "TB", "PB", "EB", "ZB", "YB"];
+			var i = Math.floor(Math.log(fileSize) / Math.log(k));
+			var unit = k ** i;
+			var reval = (fileSize / unit); 
+			
+			return (reval != Math.ceil(reval) ? reval.toFixed(2) : reval) + " " + units[i-1];
 		}
 	}
 
