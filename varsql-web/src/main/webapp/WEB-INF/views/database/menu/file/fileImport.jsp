@@ -237,10 +237,13 @@ VarsqlAPP.vueServiceBean({
 					
 					document.getElementById('importFileResult').scrollTop =0;
 				}
-				
 			})
 			
 			var progressEle = $('body .center-loading-centent'); 
+			progressEle.append('<div id="progressItemImport"></div><div id="progressItemContent"></div>');
+			
+			var progressItemImportEle = $('#progressItemImport');
+			var progressItemContentEle = $('#progressItemContent');
 			VARSQL.req.progressInfo({
 				progressUid : param.progressUid
 				,callback : function (resData){
@@ -252,7 +255,12 @@ VarsqlAPP.vueServiceBean({
 						progressEle.text('complete');
 					}else{
 						if(item != null){
+							
+							var resultItems = item.items ||[];
+							
 							var progressText = VARSQL.util.numberFormat(item.progressContentLength)+'';
+							
+							progressItemImportEle.text(item.itemIdx+'/'+item.totalItemSize);
 							
 							if(item.totalContentLength && item.totalContentLength > 0){
 								progressText += ' / ' + VARSQL.util.numberFormat(item.totalContentLength);
@@ -262,7 +270,7 @@ VarsqlAPP.vueServiceBean({
 								progressText = item.name + '('+progressText + ')';
 							}
 							
-							progressEle.text(progressText);
+							progressItemContentEle.html(progressText);
 						}
 					}
 				} 

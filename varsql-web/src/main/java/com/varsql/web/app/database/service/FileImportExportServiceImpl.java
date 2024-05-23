@@ -94,6 +94,7 @@ public class FileImportExportServiceImpl{
 			
 			FileImportResult fileImportResult = new FileImportResult();
 			try {
+				fileImportResult.setFileId(fileInfo.getFileId());
 				fileImportResult.setFileName(fileInfo.getFileName());
 				SQLExecuteResult ser =null;
 				if("sql".equals(importType)) {
@@ -118,6 +119,8 @@ public class FileImportExportServiceImpl{
 				logger.error("file import error importType : {} , conuid : {} , fileInfo :{} " ,importType, fileInfo);
 				logger.error("error message : {}" ,e.getMessage(), e);
 			}
+			
+			progressInfo.addItem(fileImportResult);
 
 			resultInfo.add(fileImportResult);
 		}
