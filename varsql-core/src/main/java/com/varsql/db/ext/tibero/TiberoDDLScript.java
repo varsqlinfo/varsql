@@ -112,6 +112,7 @@ public class TiberoDDLScript extends AbstractDDLScript {
 					.objectName(objNm)
 					.ddlOpt(ddlOption)
 					.item(sourceInfo)
+					.commentsList(sqlSession.selectList("tableColumnComments",dataParamInfo))
 				.build();
 	
 				ddlInfo.setCreateScript(VarsqlFormatterUtil.ddlFormat(SQLTemplateFactory.getInstance().sqlRender(this.dbType, SQLTemplateCode.VIEW.create, param), dbType));

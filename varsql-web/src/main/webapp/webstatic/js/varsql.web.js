@@ -432,11 +432,14 @@ if (typeof window != "undefined") {
 					return false;
 				} else if (resultCode != 200) {
 					PROGRESS_BAR_STATUS = -1;
+					var message = 'result code :' + resultCode;
+					
 					if (data.messageCode) {
-						alert('request check : ' + data.messageCode);
-					} else {
-						alert('request check : ' + data.message);
-					}
+						message += '\nerror : '+data.messageCode;
+					} 
+					message += data.message ? '\nmessage : '+data.message : '';
+					alert(message);
+					
 					return false;
 				}
 			}

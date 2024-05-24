@@ -96,6 +96,7 @@ public class PostgresqlDDLScript extends AbstractDDLScript {
 						.objectName(objNm)
 						.ddlOpt(ddlOption)
 						.sourceText(source.getString("VIEW_SOURCE"))
+						.commentsList(sqlSession.selectList("tableColumnComments",dataParamInfo))
 					.build();
 	
 				ddlInfo.setCreateScript(SQLTemplateFactory.getInstance().sqlRender(this.dbType, SQLTemplateCode.VIEW.create, param));
