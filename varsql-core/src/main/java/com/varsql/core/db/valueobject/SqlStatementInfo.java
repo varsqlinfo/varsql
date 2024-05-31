@@ -49,7 +49,7 @@ public class SqlStatementInfo{
 	private boolean useColumnAlias = true;
 	
 	// format value default = false
-	private boolean isFormatValue = false; 
+	private boolean isFormatValue = true; 
 	
 	private Map<String , Object> custom;
 	

@@ -437,17 +437,17 @@ public class ExportServiceImpl{
 				try (OutputStream outstream = new FileOutputStream(exportFilePath);) {
 
 					if (VarsqlFileType.CSV.equals(exportType)) {
-						seDto.setFormatValue(true);
+						
 						writer = new CSVWriter(outstream, ',', charset);
 					} else if (VarsqlFileType.JSON.equals(exportType)) {
+						seDto.setFormatValue(false);
 						writer = new JSONWriter(outstream, charset);
 					} else if (VarsqlFileType.XML.equals(exportType)) {
+						seDto.setFormatValue(false);
 						writer = new XMLWriter(outstream, "row", charset);
 					} else if (VarsqlFileType.EXCEL.equals(exportType)) {
-						seDto.setFormatValue(true);
 						writer = new ExcelWriter(outstream);
 					} else {
-						seDto.setFormatValue(true);
 						writer = new SQLWriter(outstream, dbType, objectName, charset);
 					}
 

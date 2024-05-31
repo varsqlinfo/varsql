@@ -9,7 +9,7 @@ import com.varsql.core.db.datatype.DefaultDataType;
 
 public interface ResultSetHandler {
 	default Object getValue(DataType dataType, ResultSet rs, int columnIndex, DataExceptionReturnType dert) throws SQLException{
-		return getValue(dataType, rs, columnIndex, dert, false);
+		return getValue(dataType, rs, columnIndex, dert, true);
 	}
 	
 	default Object getValue(DataType dataType, ResultSet rs, int columnIndex, DataExceptionReturnType dert, boolean isFormatValue) throws SQLException{
@@ -31,7 +31,7 @@ public interface ResultSetHandler {
 	}
 
 	default Object getValue(DataType dataType, ResultSet rs, String columnLabel, DataExceptionReturnType dert) throws SQLException {
-		return getValue(dataType, rs, columnLabel, dert, false);
+		return getValue(dataType, rs, columnLabel, dert, true);
 	}
 
 	default Object getValue(DataType dataType, ResultSet rs, String columnLabel, DataExceptionReturnType dert, boolean isFormatValue) throws SQLException{
