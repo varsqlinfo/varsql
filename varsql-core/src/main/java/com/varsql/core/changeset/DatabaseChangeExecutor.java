@@ -8,12 +8,15 @@ import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.varsql.core.changeset.beans.ChangeLogDTO;
 import com.varsql.core.changeset.beans.ChangeSetInfo;
 import com.varsql.core.changeset.beans.ChangeSql;
 import com.varsql.core.common.code.VarsqlAppCode;
@@ -27,6 +30,7 @@ import com.vartech.common.io.RESOURCE_TYPE;
 import com.vartech.common.io.Resource;
 import com.vartech.common.utils.HashUtils;
 import com.vartech.common.utils.StringUtils;
+import com.vartech.common.utils.VartechUtils;
 import com.vartech.common.xml.AbstractXmlNode;
 import com.vartech.common.xml.XMLParser;
 import com.vartech.common.xml.XmlObjectNode;
@@ -43,32 +47,6 @@ public class DatabaseChangeExecutor {
 	
 	private String resourcePath = RESOURCE_TYPE.CLASSPATH.getPath("config/db/changeset/%s/*.xml");
 	private ConnectionInfo connectionInfo;
-	
-	private final String selectQuery = "select id, type, version, hash, state from VTDATABASE_CHANGELOG order by APPLIED_DT desc ";
-	
-	private final String insertQuery = "insert into VTDATABASE_CHANGELOG ( "
-			+ "    ID, "
-			+ "    TYPE, "
-			+ "    VERSION, "
-			+ "    HASH, "
-			+ "    APPLIED_DT, "
-			+ "    DESCRIPTION, "
-			+ "    APPLY_SQL, "
-			+ "    REVERT_SQL, "
-			+ "    STATE, "
-			+ "    SQL_LOG "
-			+ " ) values ( "
-			+ "    ?, "
-			+ "    ?, "
-			+ "    ?, "
-			+ "    ?, "
-			+ "    CURRENT_TIMESTAMP, "
-			+ "    ?, "
-			+ "    ?, "
-			+ "    ?, "
-			+ "    ?, "
-			+ "    ? "
-			+ ")";
 	
 	public DatabaseChangeExecutor(ConnectionInfo connectionInfo) {
 		this.connectionInfo = connectionInfo;
@@ -88,6 +66,8 @@ public class DatabaseChangeExecutor {
 	}
 
 	public void changeApply() throws IOException, Exception {
+		
+		ChangeLogSQL changeLogSQL = new ChangeLogSQL();
 		Resource[] changeXmls = null;
 		
 		String resourcePath = String.format(this.resourcePath, connectionInfo.getType().toLowerCase()); 
@@ -103,9 +83,14 @@ public class DatabaseChangeExecutor {
 			return ; 
 		}
 		
-		logger.info("size: {} ", changeXmls.length);
+		List<ChangeSetInfo> changeSetsList = new LinkedList<ChangeSetInfo>();
 		
-		ChangeSetInfo[] changeSets = new ChangeSetInfo[changeXmls.length];
+		Map<String, Map> changeLogInfo = new HashMap();
+		try {
+			changeLogInfo = changeLogSQL.selectLog(getConnection(), this.connectionInfo);
+		}catch(Exception e) {
+			logger.error("change log select error : {} ", e.getMessage(), e);
+		}
 		
 		for (int i = 0; i < changeXmls.length; i++) {
 			Resource xml = changeXmls[i];
@@ -113,8 +98,14 @@ public class DatabaseChangeExecutor {
 	    	String type = fileNameArr[0];
 	    	int version = Integer.parseInt(fileNameArr[1]);
 	    	
+	    	String hash = HashUtils.sha256Hash(xml.getFileName());
+	    	
+	    	if(changeLogInfo.containsKey(hash)) {
+	    		continue; 
+	    	}
+	    	
 	    	try(InputStream is = xml.getInputStream()){
-	    		String hash = HashUtils.sha256Hash(is);
+	    		
 	    		XmlObjectNode node = XMLParser.parseXml(is, XMLParser.Options.TRIM_VALUE);
 	    		
 	    		ChangeSetInfo changeSetInfo= ChangeSetInfo.builder()
@@ -128,10 +119,20 @@ public class DatabaseChangeExecutor {
     	    		.revertSqls(getRevertList(node))
     	    	.build();
     	    	
-    	    	changeSets[i] = changeSetInfo;
+	    		changeSetsList.add(changeSetInfo);
 	    	    	
 	    	}
 		}
+		
+		
+		logger.info("change log : {} ", changeSetsList.size());
+		
+		if(changeSetsList.size() < 1) {
+			return ; 
+		}
+		
+		ChangeSetInfo[] changeSets = changeSetsList.toArray(new ChangeSetInfo[0]);
+		
 		
 		if (changeXmls != null && changeXmls.length > 0) {
 			Arrays.sort(changeSets, new Comparator<ChangeSetInfo>() {
@@ -191,7 +192,17 @@ public class DatabaseChangeExecutor {
 				
 				String revertSql = sqlSb.toString();
 				
-				executeSQL(insertQuery, xml.getType(), xml.getVersion(), xml.getHash(), xml.getDescription(), applySql, revertSql, stopFlag?"fail":"success", sqlSb.toString()) ;
+				changeLogSQL.insertSQL(getConnection(), ChangeLogDTO.builder()
+					.id(VartechUtils.generateUUID())
+					.type(xml.getType())
+					.version(xml.getVersion()+"")
+					.hash(xml.getHash())
+					.description(xml.getDescription())
+					.applySql(applySql)
+					.revertSql(revertSql)
+					.state(stopFlag?"fail":"success")
+					.sqlLog(logSb.toString())
+					.build());
 			}
 			
 			if(stopFlag) {
@@ -236,13 +247,13 @@ public class DatabaseChangeExecutor {
 	/**
 	 * 적용 sql 실행
 	 * 
-	 * @param connChk
+	 * @param conn
 	 * @param pstmt
 	 * @param changeSets
 	 * @return
 	 * @throws SQLException
 	 */
-	private boolean executeApplySql(Connection connChk, PreparedStatement pstmt, ChangeSetInfo[] changeSets) throws SQLException {
+	private boolean executeApplySql(Connection conn, PreparedStatement pstmt, ChangeSetInfo[] changeSets) throws SQLException {
 		boolean stopFlag = false; 
 		for (int i = 0; i < changeSets.length; i++) {
 			ChangeSetInfo xml = changeSets[i];
@@ -268,15 +279,15 @@ public class DatabaseChangeExecutor {
 						continue; 
 					}
 					
-					connChk.setAutoCommit(false);
+					conn.setAutoCommit(false);
 					try {
-						pstmt = connChk.prepareStatement(sql);
+						pstmt = conn.prepareStatement(sql);
 						pstmt.execute();
-						connChk.setAutoCommit(true);
+						conn.setAutoCommit(true);
 					}catch(Exception e) {
 						item.setLog(e.getMessage());
 						logger.error("error info :{} sql : {}", changeSetInfo, sql, e);
-						connChk.rollback();
+						conn.rollback();
 						stopFlag = true;
 						break;
 					}
@@ -298,12 +309,12 @@ public class DatabaseChangeExecutor {
 	/**
 	 * 적용된 sql 되돌리기
 	 * 
-	 * @param connChk
+	 * @param conn
 	 * @param pstmt
 	 * @param changeSets
 	 * @param applyLogs 
 	 */
-	private void executeRevertSql(Connection connChk, PreparedStatement pstmt, ChangeSetInfo[] changeSets) {
+	private void executeRevertSql(Connection conn, PreparedStatement pstmt, ChangeSetInfo[] changeSets) {
 		for (int i = 0; i < changeSets.length; i++) {
 			ChangeSetInfo xml = changeSets[i];
 			
@@ -326,10 +337,11 @@ public class DatabaseChangeExecutor {
 					}
 					
 					try {
-						pstmt = connChk.prepareStatement(sql);
+						pstmt = conn.prepareStatement(sql);
 						pstmt.execute();
-						connChk.setAutoCommit(true);
+						conn.setAutoCommit(true);
 					}catch(Exception e) {
+						item.setLog(e.getMessage());
 						logger.error("error info :{}, sql : {}, error message: {}", changeSetInfo, sql, e.getMessage());
 					}
 				}

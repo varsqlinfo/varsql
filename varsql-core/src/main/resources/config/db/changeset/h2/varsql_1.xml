@@ -10,7 +10,7 @@ create sequence hibernate_sequence start with 1 increment by 1;
 
 -- database change log
 CREATE TABLE VTDATABASE_CHANGELOG(
-   ID number   NOT NULL
+   ID VARCHAR(36)   NOT NULL
   , TYPE VARCHAR(100)   NOT NULL   
   , VERSION VARCHAR(30)   NOT NULL   
   , HASH VARCHAR(255)   NOT NULL  

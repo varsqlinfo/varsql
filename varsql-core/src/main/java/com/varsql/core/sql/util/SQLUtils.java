@@ -137,7 +137,7 @@ public final class SQLUtils {
 
 		String requid = sqlExecuteInfo.get_requid_();
 		
-		String executeQuery = tmpSqlSource.getQuery(); 
+		String executeQuery = tmpSqlSource.getQuery();
 		
 		StatementSetter statementSetter = MetaControlFactory.getDbInstanceFactory(DBVenderType.getDBType(sqlExecuteInfo.getDatabaseInfo().getType())).getStatementSetter();
 		
