@@ -133,6 +133,29 @@ public class Configuration extends AbstractConfiguration{
 		
 		if(!file.exists()) {
 			this.isInit = false;
+			
+			this.vConInfo = ConnectionInfo.builder()
+					.connid(ConnectionContext.DEFAULT_CONN_ID)
+					.aliasName("varsql-mem")
+					.type("h2")
+					.url("jdbc:h2:mem:varsqlInitDb;DB_CLOSE_DELAY=-1")
+					.username("sa")
+					.password("")
+					.validationQuery(ValidationProperty.getInstance().validationQuery("h2"))
+					.initialSize(5)
+					.minIdle(3)
+					.maxIdle(5)
+					.maxActive(5)
+					.jdbcDriverInfo(JDBCDriverInfo.builder()
+						.providerId("baseProvider")
+						.driverId("base")
+						.driverClass("org.h2.Driver")
+						.build()
+					)
+				.build();
+			
+			this.mailConfigBean = MailConfigBean.getMailConfigBean(new Properties());
+			
 			return ;
 		}else {
 			this.isInit = true;
