@@ -1,7 +1,6 @@
 package com.varsql.core.changeset;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
@@ -19,6 +18,9 @@ import org.slf4j.LoggerFactory;
 import com.varsql.core.changeset.beans.ChangeLogDTO;
 import com.varsql.core.changeset.beans.ChangeSetInfo;
 import com.varsql.core.changeset.beans.ChangeSql;
+import com.varsql.core.changeset.data.ChangeSetData;
+import com.varsql.core.changeset.data.ChangeSetDataDB;
+import com.varsql.core.changeset.data.ChangeSetDataFile;
 import com.varsql.core.common.code.VarsqlAppCode;
 import com.varsql.core.common.util.ResourceUtils;
 import com.varsql.core.configuration.Configuration;
@@ -31,9 +33,6 @@ import com.vartech.common.io.Resource;
 import com.vartech.common.utils.HashUtils;
 import com.vartech.common.utils.StringUtils;
 import com.vartech.common.utils.VartechUtils;
-import com.vartech.common.xml.AbstractXmlNode;
-import com.vartech.common.xml.XMLParser;
-import com.vartech.common.xml.XmlObjectNode;
 
 /**
  * db 변경 정보 적용 
@@ -46,14 +45,16 @@ public class DatabaseChangeExecutor {
 	private final Logger logger = LoggerFactory.getLogger(DatabaseChangeExecutor.class);
 	
 	private String resourcePath = RESOURCE_TYPE.CLASSPATH.getPath("config/db/changeset/%s/*.xml");
+	private String logPath;
 	private ConnectionInfo connectionInfo;
 	
 	public DatabaseChangeExecutor(ConnectionInfo connectionInfo) {
 		this.connectionInfo = connectionInfo;
 	}
 	
-	public DatabaseChangeExecutor(String resourcePath, ConnectionInfo connectionInfo) {
-		this.connectionInfo = connectionInfo;
+	public DatabaseChangeExecutor(String resourcePath, String logPath) {
+		this.resourcePath = resourcePath;
+		this.logPath = logPath;
 	}
 	
 	public static void main(String[] args) {
@@ -66,8 +67,13 @@ public class DatabaseChangeExecutor {
 	}
 
 	public void changeApply() throws IOException, Exception {
+		ChangeSetData changeLogSQL;
+		if(this.connectionInfo != null) {
+			changeLogSQL = new ChangeSetDataDB(this.connectionInfo);
+		}else {
+			changeLogSQL = new ChangeSetDataFile(this.logPath);
+		}
 		
-		ChangeLogSQL changeLogSQL = new ChangeLogSQL();
 		Resource[] changeXmls = null;
 		
 		String resourcePath = String.format(this.resourcePath, connectionInfo.getType().toLowerCase()); 
@@ -85,12 +91,15 @@ public class DatabaseChangeExecutor {
 		
 		List<ChangeSetInfo> changeSetsList = new LinkedList<ChangeSetInfo>();
 		
-		Map<String, Map> changeLogInfo = new HashMap();
+		Map<String, Map> changeLogInfo;
 		try {
-			changeLogInfo = changeLogSQL.selectLog(getConnection(), this.connectionInfo);
+			changeLogInfo = changeLogSQL.history();
 		}catch(Exception e) {
+			changeLogInfo = new HashMap();
 			logger.error("change log select error : {} ", e.getMessage(), e);
 		}
+		
+		ChangeLogParser changeLogParser = new ChangeLogParser();
 		
 		for (int i = 0; i < changeXmls.length; i++) {
 			Resource xml = changeXmls[i];
@@ -103,25 +112,9 @@ public class DatabaseChangeExecutor {
 	    	if(changeLogInfo.containsKey(hash)) {
 	    		continue; 
 	    	}
-	    	
-	    	try(InputStream is = xml.getInputStream()){
 	    		
-	    		XmlObjectNode node = XMLParser.parseXml(is, XMLParser.Options.TRIM_VALUE);
-	    		
-	    		ChangeSetInfo changeSetInfo= ChangeSetInfo.builder()
-    	    		.type(type)
-    	    		.hash(hash)
-    	    		.fileName(xml.getFileName())
-    	    		.version(version)
-    	    		.resource(xml)
-    	    		.description(node.get("description").nodeValue())
-    	    		.applySqls(getApplyList(node))
-    	    		.revertSqls(getRevertList(node))
-    	    	.build();
-    	    	
-	    		changeSetsList.add(changeSetInfo);
+	    	changeSetsList.add(changeLogParser.getChangeSetInfo(xml, type, version, hash));
 	    	    	
-	    	}
 		}
 		
 		
@@ -192,8 +185,9 @@ public class DatabaseChangeExecutor {
 				
 				String revertSql = sqlSb.toString();
 				
-				changeLogSQL.insertSQL(getConnection(), ChangeLogDTO.builder()
+				changeLogSQL.addLog(ChangeLogDTO.builder()
 					.id(VartechUtils.generateUUID())
+					.fileName(xml.getFileName())
 					.type(xml.getType())
 					.version(xml.getVersion()+"")
 					.hash(xml.getHash())
@@ -350,79 +344,5 @@ public class DatabaseChangeExecutor {
 		}
 	}
 
-	private List<ChangeSql> getApplyList(XmlObjectNode node) {
-		LinkedList<ChangeSql> result = new LinkedList<>();
-		
-		try {
-			
-			AbstractXmlNode apply = node.get("apply");
-			
-			if(apply == null) {
-				return result;
-			}
-			
-			AbstractXmlNode sql = apply.get("sql");
-			
-			if(sql instanceof XmlObjectNode) {
-				
-				result.add(ChangeSql.builder()
-						.description(sql.getAttribute("description"))
-						.delimiter(sql.getAttribute("delimiter"))
-						.multiple(Boolean.parseBoolean(sql.getAttribute("multiple")))
-						.sql(sql.nodeValue())
-						.build());
-			}else  {
-				for (AbstractXmlNode jsonNode : apply.get("sql").toList()) {
-					result.add(ChangeSql.builder()
-							.description(jsonNode.getAttribute("description"))
-							.delimiter(jsonNode.getAttribute("delimiter"))
-							.multiple(Boolean.parseBoolean(jsonNode.getAttribute("multiple")))
-							.sql(jsonNode.nodeValue())
-							.build());
-				}
-			}
-		} catch (Exception io) {
-			throw new Error(io);
-		}
-		
-		return result; 
-	}
 	
-	private List<ChangeSql> getRevertList(XmlObjectNode node) {
-		LinkedList<ChangeSql> result = new LinkedList<>();
-		
-		try {
-			
-			AbstractXmlNode revert = node.get("revert");
-			
-			if(revert == null) {
-				return result;
-			}
-			
-			AbstractXmlNode sql = revert.get("sql");
-			
-			if(sql instanceof XmlObjectNode) {
-				
-				result.add(ChangeSql.builder()
-						.description(sql.getAttribute("description"))
-						.delimiter(sql.getAttribute("delimiter"))
-						.multiple(Boolean.parseBoolean(sql.getAttribute("multiple")))
-						.sql(sql.nodeValue())
-						.build());
-			}else  {
-				for (AbstractXmlNode jsonNode : revert.get("sql").toList()) {
-					result.add(ChangeSql.builder()
-							.description(jsonNode.getAttribute("description"))
-							.delimiter(jsonNode.getAttribute("delimiter"))
-							.multiple(Boolean.parseBoolean(jsonNode.getAttribute("multiple")))
-							.sql(jsonNode.nodeValue())
-							.build());
-				}
-			}
-		} catch (Exception io) {
-			throw new Error(io);
-		}
-		
-		return result; 
-	}
 }

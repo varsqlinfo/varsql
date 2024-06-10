@@ -133,6 +133,7 @@ public class Configuration extends AbstractConfiguration{
 		
 		if(!file.exists()) {
 			this.isInit = false;
+			return ;
 		}else {
 			this.isInit = true;
 		}
