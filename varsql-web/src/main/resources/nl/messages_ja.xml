@@ -157,6 +157,13 @@
 <entry key="msg.valid.enter.param">{item}を入力してください</entry>
 <entry key="msg.valid.search">検索してください</entry>
 <entry key="msg.valid.search.param">{item}を検索してください</entry>
+<entry key="msg.valid.string.min">{size} 文字以上入力してください。</entry>
+<entry key="msg.valid.string.max">{size} 文字以上入力することはできません。</entry>
+<entry key="msg.valid.number.min">{size} より大きくなければなりません。</entry>
+<entry key="msg.valid.number.max">{size} より小さくなければなりません。</entry>
+<entry key="msg.valid.regexp.email">メールアドレスが無効です。</entry>
+<entry key="msg.valid.regexp.url">URLが無効です。</entry>
+
 
 <!-- db -->
 <entry key="msg.db.load">DB情報をロードしています.</entry>
@@ -209,8 +216,9 @@
 <entry key="msg.deleted.info">削除された情報です.</entry>
 <entry key="msg.deleted.param">削除された{item}です.</entry>
 
-<!-- setting menu -->
-<entry key="msg.setting.code.template.desc">DBテーブルの列情報を使用してコードを自動的に生成できるようにテンプレートを作成する</entry>
-<entry key="msg.install.end">インストールが完了したら、サーバーを再起動してください。</entry>
+<!-- setup -->
+<entry key="msg.setting.code.template.desc">DBテーブルのカラム情報を使用してコードを自動生成できるテンプレートを作成します。</entry>
+<entry key="msg.install.end">インストール完了後、サーバーを再起動してください。</entry>
+<entry key="msg.install.complete">インストール完了</entry>
 
 </properties>

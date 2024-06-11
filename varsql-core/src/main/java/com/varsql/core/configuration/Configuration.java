@@ -468,5 +468,13 @@ public class Configuration extends AbstractConfiguration{
 	public String appDbConfigFilePath() {
 		return CONNECTION_XML_FILE;
 	}
+	
+	/**
+	 * varsql prop file check
+	 * @return
+	 */
+	public boolean existsAppConfigFile() {
+		return new File(VARSQL_INSTALL_PATH, VARSQL_PROPERTIES_FILE).exists();
+	}
 
 }

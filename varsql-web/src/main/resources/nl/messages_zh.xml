@@ -151,6 +151,13 @@
 <entry key="msg.valid.enter.param">请输入 {item}.</entry>
 <entry key="msg.valid.search">请搜索.</entry>
 <entry key="msg.valid.search.param">请搜索 {item}.</entry>
+<entry key="msg.valid.string.min">必须输入至少 {size} 个字符。</entry>
+<entry key="msg.valid.string.max">不能输入超过 {size} 个字符。</entry>
+<entry key="msg.valid.number.min">必须大于 {size}。</entry>
+<entry key="msg.valid.number.max">必须小于 {size}。</entry>
+<entry key="msg.valid.regexp.email">电子邮件无效。</entry>
+<entry key="msg.valid.regexp.url">URL 无效。</entry>
+
 
 <!-- db -->
 <entry key="msg.db.load">正在加载数据库信息.</entry>
@@ -203,8 +210,9 @@
 <entry key="msg.deleted.info">已删除信息.</entry>
 <entry key="msg.deleted.param">已删除 {item}.</entry>
 
-<!-- setting menu -->
-<entry key="msg.setting.code.template.desc">创建模板以使用数据库表中的列信息自动生成代码</entry>
-<entry key="msg.install.end">安装完成后，请重新启动服务器.</entry>
+<!-- setup -->
+<entry key="msg.setting.code.template.desc">编写模板，以便能够使用DB表的列信息自动生成代码。</entry>
+<entry key="msg.install.end">安装完成后，请重新启动服务器。</entry>
+<entry key="msg.install.complete">安装完成</entry>
 
 </properties>

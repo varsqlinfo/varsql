@@ -22,24 +22,24 @@ public class VarsqlApplication extends SpringBootServletInitializer {
 	
 	
 	static {
-		try {
-			String configPath = "c:/zzz/aavarsql"; 
-			
-			for(File file : new File(configPath).listFiles()) {
-				if(!"logs".equals(file.getName())) {
-					if(file.isDirectory()) {
-						org.apache.commons.io.FileUtils.deleteDirectory(file);
-					}else {
-						file.delete();
-					}
-				}
-			}
-			System.setProperty("com.varsql.resource.root", configPath);
-			
-		} catch (java.io.IOException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
-		}
+//		try {
+//			String configPath = "c:/zzz/aavarsql"; 
+//			
+//			for(File file : new File(configPath).listFiles()) {
+//				if(!"logs".equals(file.getName())) {
+//					if(file.isDirectory()) {
+//						org.apache.commons.io.FileUtils.deleteDirectory(file);
+//					}else {
+//						file.delete();
+//					}
+//				}
+//			}
+//			System.setProperty("com.varsql.resource.root", configPath);
+//			
+//		} catch (Exception e) {
+//			// TODO Auto-generated catch block
+//			e.printStackTrace();
+//		}
 		ConfigurationFilePath.getInstance().setSystemProperties();
 	}
 

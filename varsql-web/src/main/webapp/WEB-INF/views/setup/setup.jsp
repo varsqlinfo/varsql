@@ -5,7 +5,7 @@
 	
 	
 	<%-- 관리자 계정 설정 --%>
-	<div class="process-step" :class="!isInstall ? 'active':'hide'">
+	<div class="process-step" :class="!isInstall && currentStep != 4 ? 'active':'hide'">
 	    <div class="row">
 	        <div class="col-xs-12 text-center"><spring:message code="msg.welcome" /></div>
 	    </div>
@@ -17,7 +17,7 @@
 	    </div>
 	</div>
 	
-	<div :class="isInstall ? 'active':'hide'">
+	<div :class="isInstall ||currentStep == 4 ? 'active':'hide'">
 		<%-- 관리자 계정 설정 --%>
 		<div class="process-step" :class="currentStep == 1 ? 'active':'hide'">
 		    <div class="row">
@@ -106,9 +106,21 @@
 		    </div>
 	   </div>
 	   
+	   <div class="process-step" :class="currentStep == 4 ? 'active':'hide'">
+			<div class="row">
+		        <h2 class="col-xs-12 text-center">
+		        	<spring:message code="msg.install.complete" />
+		        </h2>
+		        
+		        <div class="col-xs-12 text-center">
+		       		<h3>Application Restart</h3>
+		        </div>
+		    </div>
+	   </div>
+	   
 	   <hr>
 		    
-	    <div class="row">
+	    <div class="row" :class="currentStep == 4 ? 'hide':''">
 	    	 <div class="col-xs-12 text-center">
 	    	 	<button v-if="currentStep > step" class="btn btn-default" @click="moveStep(-1)"><spring:message code="step.prev"/></button>
 	    	 	<button v-if="endStep > currentStep" class="btn btn-default" @click="moveStep(1)"><spring:message code="step.next"/></button>
@@ -132,7 +144,7 @@ VarsqlAPP.vueServiceBean({
 	,data: {
 		isInstall: false
 		, step : 1
-		, currentStep: 1
+		, currentStep: <c:out value="${isInstall?4:1}" escapeXml="true"></c:out>
 		, endStep : 3
 		, charsets:[
 			{name : 'Cp874',code:'Cp874'}
@@ -191,8 +203,8 @@ VarsqlAPP.vueServiceBean({
 			,confirmPw : ''
 		}
 	}
-	,mounted : function (){
-		
+	,created : function (){
+		<c:out value="${param.conuid}" escapeXml="true"></c:out>
 	}
 	,methods:{
 		init : function (){
@@ -203,18 +215,18 @@ VarsqlAPP.vueServiceBean({
 					labelWidth : '3'
 				},
 				message : {
-					empty : "{name} 필수 입력사항입니다.",
+					empty : VARSQL.message('msg.valid.required'),
 					string : {
-						minLength : "{size} 글자 이상 입력해야합니다.",
-						maxLength : "{size} 글자 이상 입력할 수 없습니다.",
+						minLength : VARSQL.message('msg.valid.string.min'),
+						maxLength : VARSQL.message('msg.valid.string.max'),
 					},
 					number : {
-						minimum : "{size} 보다 커야 합니다",
-						miximum : "{size} 보다 커야 합니다",
+						minimum : VARSQL.message('msg.valid.number.min'),
+						miximum : VARSQL.message('msg.valid.number.max'),
 					},
 					regexp : {
-						email : "이메일이 유효하지 않습니다.",
-						url : "URL이 유효하지 않습니다.",
+						email : VARSQL.message('msg.valid.regexp.email'),
+						url : VARSQL.message('msg.valid.regexp.url'),
 					},
 				},
 				fields : [ 
@@ -267,13 +279,6 @@ VarsqlAPP.vueServiceBean({
 			
 			this.currentStep = currentStep ;
 		}
-		,userInfoValidation : function (){
-			if(VARSQL.isBlank(this.userInfo.id)){
-				VARSQL.toastMessage('msg.item.select', VARSQL.message('delete'));
-				return ; 
-			}
-		}
-		
 		// 완료
 		,complete : function (){
 			var _self = this;
@@ -284,17 +289,17 @@ VarsqlAPP.vueServiceBean({
 				,dbInfo :  this.dbInfo
 			};
 			
-			console.log(JSON.stringify(param, null, 2))
-			
 			VARSQL.req.ajax({
 				url : '/setup/install'
 				,ignoreUid : true
 				,data: JSON.stringify( param)
-				,loadSelector : '.table-select-area'
+				,loadSelector : '#setupContainer'
 				,success:function (resData){
-					console.log(resData);
-
-					
+					if(resData.resultCode != 200){
+						alert(resData.message);
+						return; 
+					}
+					_self.currentStep = 4; 
 				}
 			});
 		}

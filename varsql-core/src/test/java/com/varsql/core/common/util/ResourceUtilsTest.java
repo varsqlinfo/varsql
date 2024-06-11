@@ -13,7 +13,7 @@ class ResourceUtilsTest {
 	@Test
 	void test() {
 		try {
-			Resource resource = ResourceUtils.getResource("classpath:config/dbConfig.xml");
+			Resource resource = ResourceUtils.getResource("classpath:config/db.xml");
 			assertNotNull(resource);
 		} catch (IOException e) {
 			// TODO Auto-generated catch block
