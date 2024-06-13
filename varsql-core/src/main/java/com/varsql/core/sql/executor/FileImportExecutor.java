@@ -161,11 +161,11 @@ public class FileImportExecutor extends UpdateExecutor{
 			conn.commit();
 		} catch (Throwable e ) {
 			if(conn != null) conn.rollback();
+			
 			result.setResultCode(VarsqlAppCode.EC_SQL_EXECUTOR);
-			result.setMessage("errorLine : "+handlerVariable.getFailIdx()  +", error message :  "+  e.getMessage()+ ", sql : "+handlerVariable.getSql());
+			result.setMessage("error row : "+handlerVariable.getFailIdx()  +", error message :  "+  e.getMessage()+ ", sql : "+handlerVariable.getSql());
 
-			logger.error("execute sql : {} ", handlerVariable.getSql());
-			logger.error("file execute error message : {} ", e.getMessage(), e);
+			logger.error("execute sql : {} ", handlerVariable.getSql(), e);
 		}finally{
 			if(conn !=null){
 				conn.setAutoCommit(true);

@@ -369,6 +369,19 @@ if (typeof window != "undefined") {
 			}
 		}
 	};
+	
+	/**
+	 * set request uid
+	 */
+	function setRequestUid(data, uid){
+		
+		if(VARSQL.isUndefined(data)){
+			data = {};
+		}
+					
+		data['requid$$'] = uid;
+		return data; 
+	}
 	var _currentAjaxUid;
 	var pageReloadCheckFlag = false;
 	function fnReqCheck(data, opts) {
@@ -491,11 +504,7 @@ if (typeof window != "undefined") {
 				ajaxOpt.contentType = 'application/json';
 			}else{
 				if(option.ignoreUid !==true){
-					if(VARSQL.isUndefined(ajaxOpt.data)){
-						ajaxOpt.data = { _requid_: ajaxUid };
-					}else{
-						ajaxOpt.data['_requid'] = ajaxUid;
-					}	
+					ajaxOpt.data = setRequestUid(ajaxOpt.data, ajaxUid)
 				}
 			}
 			
@@ -715,10 +724,16 @@ if (typeof window != "undefined") {
 			var loadSelector = (opts.loadSelector ? opts.loadSelector : 'body');
 
 			tmpParam[$$csrf_param] = $$csrf_token;
+			
+			
 
 			if (VARSQL.isUndefined(tmpParam.progressUid)) {
 				tmpParam.progressUid = VARSQL.generateUUID();
 			}
+			
+			var requid = tmpParam.progressUid; 
+			
+			setRequestUid(tmpParam, requid);
 
 			if (_downloadMode == 1) {
 				fileDownload(opts);
@@ -735,10 +750,17 @@ if (typeof window != "undefined") {
 						xhr.setRequestHeader($$csrf_header, $$csrf_token);
 
 						if ($(loadSelector).length > 0) {
-
+							
+							if (opts.enableLoadSelectorBtn) {
+								ALL_REQ_STATUS[requid] = true;
+							}
+		
 							$(loadSelector).centerLoading({
 								contentClear: false
-								, content: ''
+								, enableLoadSelectorBtn: opts.enableLoadSelectorBtn
+								, callback: function() {
+									databaseReqCancel(requid);
+								}
 							});
 						}
 					}
@@ -806,10 +828,12 @@ if (typeof window != "undefined") {
 				}
 
 				$.ajax(ajaxOpt).done(function(xhr) {
+					delete ALL_REQ_STATUS[requid];
 					if (loadSelector) {
 						$(loadSelector).centerLoadingClose();
 					}
 				}).fail(function(xhr) {
+					delete ALL_REQ_STATUS[requid];
 					PROGRESS_BAR_STATUS = -1;
 					if (xhr.status == 404) {
 						alert('File not found');
@@ -961,14 +985,12 @@ if (typeof window != "undefined") {
 		reqUid = reqUid || _currentAjaxUid;
 
 		if (!_$base.isBlank(reqUid) && ($varsqlConfig || {}).conuid) {
+			var param = setRequestUid({ conuid: ($varsqlConfig || {}).conuid}, reqUid)
 
 			_$base.req.ajax({
 				url: { type: VARSQL.uri.database, url: '/reqCancel' }
 				, ignoreUid: true
-				, data: {
-					_requid_: reqUid
-					, conuid: ($varsqlConfig || {}).conuid
-				}
+				, data: param
 				, success: function(resData) {
 				}
 			})

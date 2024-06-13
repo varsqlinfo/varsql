@@ -135,7 +135,7 @@ public final class SQLUtils {
 
 		int maxRow = sqlExecuteInfo.getLimit();
 
-		String requid = sqlExecuteInfo.get_requid_();
+		String requid = sqlExecuteInfo.getRequid$$();
 		
 		String executeQuery = tmpSqlSource.getQuery();
 		
@@ -148,14 +148,16 @@ public final class SQLUtils {
 				
 				JdbcUtils.setStatementFetchSize(stmt, sqlExecuteInfo.getLimit());
 				
-				SqlExecuteManager.getInstance().setStatementInfo(requid, stmt);
+				// request 실행 취소 정보 추가
+				SqlExecuteManager.getInstance().addStatementInfo(requid, stmt);
 				
 				statementSetter.setMaxRow(stmt, maxRow, tmpSqlSource);
 				hasResults = stmt.execute(executeQuery);
 			}else if(VarsqlStatementType.CALLABLE.equals(tmpSqlSource.getStatementType())){
 				CallableStatement callStatement = conn.prepareCall(executeQuery);
 
-				SqlExecuteManager.getInstance().setStatementInfo(requid, callStatement);
+				// request 실행 취소 정보 추가
+				SqlExecuteManager.getInstance().addStatementInfo(requid, callStatement);
 				
 		        SQLParamUtils.setCallableParameter(callStatement, tmpSqlSource);
 		        statementSetter.setMaxRow(callStatement, maxRow, tmpSqlSource);
@@ -230,7 +232,8 @@ public final class SQLUtils {
 			}else{
 				PreparedStatement pstmt = conn.prepareStatement(executeQuery);
 				
-				SqlExecuteManager.getInstance().setStatementInfo(requid, pstmt);
+				// request 실행 취소 정보 추가
+				SqlExecuteManager.getInstance().addStatementInfo(requid, pstmt);
 				JdbcUtils.setStatementFetchSize(pstmt, sqlExecuteInfo.getLimit());
 				
  				SQLParamUtils.setSqlParameter(pstmt, tmpSqlSource);

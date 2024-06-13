@@ -20,7 +20,7 @@ import com.varsql.core.common.code.VarsqlFileType;
 *-----------------------------------------------------------------------------
  */
 public class SqlStatementInfo{
-	private String _requid_;
+	private String requid$$;
 	
 	// sql
 	private String sql;
@@ -58,13 +58,13 @@ public class SqlStatementInfo{
 	public SqlStatementInfo(){
 		super();
 	}
-	
-	public String get_requid_() {
-		return _requid_;
+
+	public String getRequid$$() {
+		return this.requid$$;
 	}
 
-	public void set_requid_(String _requid_) {
-		this._requid_ = _requid_;
+	public void setRequid$$(String requid$$) {
+		this.requid$$ = requid$$;
 	}
 
 	public String getSql() {

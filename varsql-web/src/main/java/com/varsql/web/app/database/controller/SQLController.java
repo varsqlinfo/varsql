@@ -48,8 +48,6 @@ public class SQLController extends AbstractController  {
 	public @ResponseBody ResponseResult sqlData(SqlExecuteDTO sqlExecuteInfo, HttpServletRequest req) throws Exception {
 		logger.debug("sqlData , :{}" , sqlExecuteInfo);
 		
-		sqlExecuteInfo.set_requid_(req.getParameter("_requid_"));
-		
 		return sqlServiceImpl.sqlData(sqlExecuteInfo, VarsqlUtils.getClientIp(req));
 	}
 

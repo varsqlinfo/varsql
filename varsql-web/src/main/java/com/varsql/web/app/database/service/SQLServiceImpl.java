@@ -191,10 +191,6 @@ public class SQLServiceImpl{
 		try {
 			conn = ConnectionFactory.getInstance().getConnection(vconnid);
 			
-			if(!StringUtils.isBlank(sqlExecuteInfo.get_requid_())) {
-				SqlExecuteManager.getInstance().setStatementInfo(sqlExecuteInfo.get_requid_(), null);
-	    	}
-			
 			conn.setAutoCommit(false);
 
 			List<SqlStatisticsEntity> allSqlStatistics = new LinkedList<SqlStatisticsEntity>();
@@ -294,10 +290,11 @@ public class SQLServiceImpl{
 				conn.setAutoCommit(true);
 				JdbcUtils.close(conn);
 			}
-		}
-		
-		if(!StringUtils.isBlank(sqlExecuteInfo.get_requid_())) {
-			SqlExecuteManager.getInstance().removeStatementInfo(sqlExecuteInfo.get_requid_());
+			
+			// request 실행 취소 정보 제거
+			if(!StringUtils.isBlank(sqlExecuteInfo.getRequid$$())) {
+				SqlExecuteManager.getInstance().removeStatementInfo(sqlExecuteInfo.getRequid$$());
+			}
 		}
 
 		long enddt = System.currentTimeMillis();
@@ -456,8 +453,6 @@ public class SQLServiceImpl{
 				throw new DataDownloadException(ser.getResultCode(), ser.getMessage(), new VarsqlAppException(ser.getMessage()));
 			}
 
-			String exportFileName = ValidateUtils.getValidFileName(paramMap.getString("fileName", objectName));
-			
 			session.setAttribute(sessAttrKey, "complete");
 			
 			Map tableExportCount = new HashMap<>();

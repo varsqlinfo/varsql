@@ -4827,6 +4827,7 @@ _ui.SQL = {
 				,progressBar : true
 				,mode : 2
 				,params:params
+				,enableLoadSelectorBtn : true 
 			});
 		}
 

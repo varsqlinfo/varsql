@@ -145,7 +145,7 @@ public final class ConnectionFactory implements ConnectionContext{
 	 */
 	public synchronized void poolShutdown(String connid) throws SQLException, ConnectionFactoryException  {
 
-		logger.error("db pool shutdown : {}" , connid);
+		logger.info("db pool shutdown : {}" , connid);
 
 		if(connectionConfig.containsKey(connid)){
 			ConnectionFactory.getInstance().getPoolBean().poolShutdown( connectionConfig.get(connid));
