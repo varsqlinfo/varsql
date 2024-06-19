@@ -39,3 +39,13 @@ pw : varsqladmin
 - [기능](https://github.com/varsqlinfo/varsql/wiki/%EA%B8%B0%EB%8A%A5)
 
 - [문제 해결 방법](https://github.com/varsqlinfo/varsql/wiki/%EB%AC%B8%EC%A0%9C-%ED%95%B4%EA%B2%B0-%EB%B0%A9%EB%B2%95)
+
+
+## Star History
+
+<a href="https://star-history.com/#varsqlinfo/varsql&Date">
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=varsqlinfo/varsql&type=Date" />
+    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=varsqlinfo/varsql&type=Date" />
+  </picture>
+</a>
