@@ -17,6 +17,19 @@ varsql websqltool sqltool
 - lombok : 1.18.10
 
 
+# vscode 
+```
+vscode extensions 에서 아래 기능 추가
+
+Spring Boot Tools
+Spring Boot Dashboard
+Spring Boot Extension Pack
+
+varsql 폴더로 이동후 아래 커맨드 입력후 엔터  
+gradle clean build 
+```
+
+
 # 도커 
 ```
 - 도커 내려받기
