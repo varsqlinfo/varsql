@@ -4762,11 +4762,11 @@ _ui.SQL = {
 		var dataExportModealElId = '#data-export-modal';
 	
 		var modalEle = $(dataExportModealElId);
-
+		
 		if(modalEle.length > 0){
 			modalEle.dialog( "open" );
-			$('#exportFileName').val(tmpName);
 			$('#exportObjectName').val(tmpName);
+			$('#exportOrginObjectName').val(tmpName);
 			$('#exportConditionQueryArea').addClass('display-off');
 			$('#exportConditionQuery').val('');
 			$('#exportAliasType').val('default');
@@ -4777,8 +4777,8 @@ _ui.SQL = {
 		}else{
 			$(_g_options.hiddenArea).append($('#dataExportTemplate').html());
 			modalEle = $(dataExportModealElId);
-			$('#exportFileName').val(tmpName);
 			$('#exportObjectName').val(tmpName);
+			$('#exportOrginObjectName').val(tmpName);
 
 			var exportConditionArea = $('#exportConditionQueryArea');
 			$('#exportAdvancedBtn').on('click',function (e){
@@ -4813,8 +4813,8 @@ _ui.SQL = {
 			var params =VARSQL.util.objectMerge ({}, _g_options.param,{
 				exportType : VARSQL.check.radio('input:radio[name="exportType"]')
 				,columnInfo : JSON.stringify(columnNameArr)
-				,objectName : $('#exportObjectName').val()
-				,fileName: $('#exportFileName').val()
+				,objectName : $('#exportOrginObjectName').val()
+				,exportObjectName : $('#exportObjectName').val()
 				,charset: $('#exportCharset').val()
 				,limit: $('#exportCount').val()
 				,conditionQuery: (!$('#exportConditionQueryArea').hasClass('display-off') ? $('#exportConditionQuery').val():'')
@@ -4832,7 +4832,7 @@ _ui.SQL = {
 		}
 
 		modalEle.dialog({
-			height: 480
+			height: 500
 			,width: 730
 			,modal: true
 			,show : false

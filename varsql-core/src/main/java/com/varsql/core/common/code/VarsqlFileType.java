@@ -21,7 +21,7 @@ public enum VarsqlFileType {
 	,XML(-1)
 	,TEXT(-1)
 	,HTML(-1)
-	,EXCEL(1048576 ,"xlsx")
+	,EXCEL(1048575 ,"xlsx")
 	,ZIP(-1);
 
 	private long limitCount;

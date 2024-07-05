@@ -196,10 +196,10 @@
 					<col style="width:*;">
 				</colgroup>
 				<tr>
-					<td><label class="control-label">Export Name</label></td>
+					<td><label class="control-label">Object Name</label></td>
 					<td>
-						<input class="" type="text" id="exportFileName" name="exportFileName" value="">
-						<input type="hidden" id="exportObjectName" name="exportObjectName" value="">
+						<input type="text" id="exportObjectName" name="exportObjectName" value="">
+						<input type="hidden" id="exportOrginObjectName" name="exportOrginObjectName" value="">
 					</td>
 				</tr>
 				<tr>
@@ -265,7 +265,7 @@
 								</label>
 							</li>
 							<li>
-								<label class="checkbox-container">Excel
+								<label class="checkbox-container">Excel <span style="font-weight:bold;position: inherit;background: inherit;">(limit 1,048,576)</span>
 								  <input type="radio" name="exportType" value="excel">
 								  <span class="radiomark"></span>
 								</label>
