@@ -3046,13 +3046,12 @@ _ui.SQL = {
 		
 		var theme = VARSQLUI.theme(_g_options.param.conuid);
 		
-		console.log('11111');
-		
 		var codeEditorObj = new codeEditor(document.getElementById('varsql_main_editor'), {
 			schema: _g_options.schema,
 			editorOptions: { 
 				theme: 'vs-'+ (theme =='dark'?'dark':'light')
 				,minimap: {enabled: false} 
+				,fixedOverflowWidgets : true
 			},
 			change:()=>{
 				var currentEditorInfo = _self.currentSqlEditorInfo;
@@ -3079,6 +3078,9 @@ _ui.SQL = {
 				save: () => {
 					_self.saveSqlFile();
 				},
+				history: (activeItem, mode) => {
+		            _self.sqlFileTab.setActive(activeItem);
+		        },
 		        executeSql: () => {
 		            _self.sqlData();
 		        },
@@ -3160,12 +3162,6 @@ _ui.SQL = {
 	}
 	// add editor hint 
 	,addEditorHint: function (schema, type, objectInfo){
-		console.log(schema , type, objectInfo)
-		/**
-		 * hint 처리 할것. 
-		 * 
-		 * 
-		 */
 		this.sqlMainEditor.addSuggestionInfo(_g_options.schema == schema?"":schema, type, objectInfo);		
 	}
 	// 실행 취소
@@ -3846,7 +3842,7 @@ _ui.SQL = {
 		});
 	}
 	,setEditorHistory :function (mode, historyItem){
-		self.sqlMainEditor.history(mode, historyItem);
+		this.sqlMainEditor.history(mode, historyItem);
 	}
 	,loadEditor : function (sItem, opt){
 		var _self = this;

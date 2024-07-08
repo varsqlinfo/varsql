@@ -66,7 +66,7 @@
 	</div>
 </div>
 
-<%--editor 문자 찾기 다이얼로그. --%>
+<%--editor 새 파일 다이얼로그. --%>
 <div id="editorNewSqlFileDialog" style="display:none;margin:0px;padding:0px;overflow: hidden;" title="Sql File">
 	<div class="new-sqlfile-area" style="padding:10px;">
 		<div>

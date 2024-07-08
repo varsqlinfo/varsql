@@ -114,7 +114,7 @@ $(document).ready(function(){
 			</li>
 			<li>
 				<button type="button" class="sql-edit-btn varsql-btn-trans sql-btn-default sql_toolbar_minimap_btn" data-sql-editor-menu="y" title="<spring:message code="toolbar.minimap" />">
-					<i class="fa fa-dedent" aria-hidden="true" ></i>
+					<i class="fa fa-map" aria-hidden="true" ></i>
 				</button>
 			</li>
 			<li>
