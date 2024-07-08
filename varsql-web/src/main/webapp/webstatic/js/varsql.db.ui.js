@@ -165,6 +165,13 @@ var ALL_COMPONENT_INFO = {
 	}
 }
 
+// sql editor z-index 변경. 
+function sqlEditorStyleChange(sqlContainer){
+	sqlContainer = sqlContainer.closest('.lm_item.lm_stack');
+	sqlContainer.find('>.lm_header').css('z-index',2);
+	sqlContainer.find('>.lm_items').css('z-index',2);
+}
+
 function registerFn(componentInfo){
 
 	if(_$utils.isEqComponentName('pluginComponent', componentInfo)){
@@ -1020,12 +1027,16 @@ _ui.layout = {
 	    	if(componentInfo.initFlag !== true && contentItem.isInitialised ===true){
 		    	_self.initComponent(componentName, componentInfo);
 	    	}
+	    	
+			if(contentItem.config.id=='sqlEditor'){
+				sqlEditorStyleChange($(contentItem.element));
+			}
 	    });
 
 		// layout ready
 		varsqlLayout.on('initialised', function( contentItem ){
 			var layoutSaveTimer;
-			var  firstFlag = true;
+			var firstFlag = true;
 
 			varsqlLayout.on('stateChanged', function(a1){
 
@@ -3070,9 +3081,7 @@ _ui.SQL = {
 				}
 			}
 			,onContextMenu:()=>{
-				var sqlContainer = $('#pluginSqlEditor').closest('.lm_item.lm_stack');
-				sqlContainer.find('>.lm_header').css('z-index',2);
-				sqlContainer.find('>.lm_items').css('z-index',2);
+				//sqlEditorStyleChange($('#pluginSqlEditor'));
 			}
 			,keyEvents: {
 				save: () => {
@@ -3105,6 +3114,8 @@ _ui.SQL = {
 				_self.saveSqlFile();
 			},_g_options.autoSave.delay );
 		}
+		
+		
 
 		_self.sqlMainEditor = codeEditorObj;
 	}
