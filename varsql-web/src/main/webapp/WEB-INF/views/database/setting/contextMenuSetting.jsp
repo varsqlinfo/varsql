@@ -67,7 +67,7 @@
 				<div class="col-xs-7 padding0 h100">
 					<div class="sub-cont-title">Template</div>
 					<div style="height: calc(100% - 30px);">
-						<textarea id="mainTemplate" class="wh100"></textarea>
+						<div id="mainTemplate" class="wh100 sql-code-editor"></div>
 					</div>
 				</div>
 				<div class="splitter" data-orientation="vertical"></div>
@@ -94,11 +94,11 @@
 					<div class="sub-cont-title">Template code</div>
 					<div style="height: calc(100% - 30px);">
 						<div class="col-xs-8 h100">
-							<textarea id="subCodeTemplate" class="wh100"></textarea>
+							<div id="subCodeTemplate" class="wh100 sql-code-editor"></div>
 						</div>
 						<div class="splitter" data-orientation="vertical"></div>
 						<div class="col-xs-4 h100">
-							<pre class="wh100">{{codeDetailInfo.compileValue}}</pre>
+							<pre class="wh100">{{codeDetailCompileResult}}</pre>
 						</div>
 					</div>
 				</div>
@@ -140,6 +140,7 @@
 	        ,contextItems : []
 	        ,templateInfo : {}
 	        ,codeDetailInfo: {}
+	        ,codeDetailCompileResult :''
 	        ,conuid: '<c:out value="${param.conuid}" escapeXml="true"></c:out>'
 	    }
 	    ,created : function (){
@@ -182,32 +183,30 @@
 	    	,initEditor : function (){
 	    		var _this = this;
 				// main code
-	    		this.mainTemplateEditor = CodeMirror.fromTextArea(document.getElementById('mainTemplate'), {
-					mode: 'text/x-handlebars-template',
-					indentWithTabs: true,
-					smartIndent: true,
-					indentUnit : 4,
-					lineNumbers: true,
-					lineWrapping: false,
-					matchBrackets : true,
-					theme: "eclipse"
+	    		this.mainTemplateEditor = new codeEditor(document.getElementById('mainTemplate'), {
+					schema: '',
+					editorOptions: { 
+						theme: 'vs-light'
+						,minimap: {enabled: false} 
+						,contextmenu :false
+					},
+					change : ()=>{
+						_this.templateInfo.main = _this.mainTemplateEditor.getValue();
+						_this.setProperty();
+					}
 				})
-				this.mainTemplateEditor.on('change', function(cm) {
-					_this.templateInfo.main = cm.getValue();
-			    })
-
-			    this.mainTemplateEditor.on('blur', function(cm) {
-					_this.templateInfo.main = cm.getValue();
-					_this.setProperty();
-			    })
-
-			    // sub code
-	    		this.subCodeTemplateEditor = CodeMirror.fromTextArea(document.getElementById('subCodeTemplate'), {
-					mode: 'text/x-handlebars-template'
+				
+				this.subCodeTemplateEditor = new codeEditor(document.getElementById('subCodeTemplate'), {
+					schema: '',
+					editorOptions: { 
+						theme: 'vs-light'
+						,minimap: {enabled: false} 
+						,contextmenu :false
+					},
+					change : ()=>{
+						_this.codeDetailInfo.code = _this.subCodeTemplateEditor.getValue();
+					}
 				})
-				this.subCodeTemplateEditor.on('change', function(cm) {
-					_this.codeDetailInfo.code = cm.getValue();
-			    })
 	    	}
 	    	,getSaveItem : function (){
 	    		var contextItems = this.contextItems;
@@ -322,8 +321,7 @@
 	    		}else{
 	    			$('#subCodeDisabled').show();
 	    		}
-	    		this.mainTemplateEditor.setValue(VARSQL.str.trim(this.templateInfo.main||''));
-				this.mainTemplateEditor.setHistory({done:[],undone:[]});
+	    		this.mainTemplateEditor.setValue(VARSQL.str.trim(this.templateInfo.main||''), 'handlebars');
 	    	}
 	    	,createSubItem : function (pItem){
 	    		return {
@@ -373,9 +371,9 @@
 	        , compilePropCode : function (item){
 	            var propItem = item || this.codeDetailInfo;
 	            var _this =this;
-
+	            
             	if(propItem.code){
-                    propItem.compileValue = VARSQLTemplate.render.text(propItem.code, defaultTableColumnInfo, function (e){
+                    this.codeDetailCompileResult = VARSQLTemplate.render.text(propItem.code, defaultTableColumnInfo, function (e){
                     	_this.errorHandler('prop',e);
                     });
             	}
@@ -384,8 +382,7 @@
 
 				this.codeDetailInfo = item;
 
-				this.subCodeTemplateEditor.setValue(VARSQL.str.trim(this.codeDetailInfo.code||''));
-				this.subCodeTemplateEditor.setHistory({done:[],undone:[]});
+				this.subCodeTemplateEditor.setValue(VARSQL.str.trim(this.codeDetailInfo.code||''), 'handlebars');
 	        }
 	        ,removeTemplateProp : function (idx){
 	        	this.templateInfo.propItems.splice(idx,1);
@@ -437,7 +434,6 @@
 	                            templateProp = {
 	                                key : propKey
 	                                ,code : ''
-	                                ,compileValue : ''
 	                            };
 	                        }
 	                        addPropItems.push(templateProp);
@@ -463,7 +459,7 @@
 	        	if('main' == errorType){
 					this.resultCode = msg;
 	        	}else {
-					this.codeDetailInfo.compileValue = msg;
+	        		this.codeDetailCompileResult = msg;
 	        	}
 	        }
 	    }

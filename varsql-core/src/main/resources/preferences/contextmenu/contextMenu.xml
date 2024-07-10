@@ -165,7 +165,7 @@ public class {{capitalize (camelCase table.name)}}{
 
 	{{classProperty}}
 
-	{{get_set}}
+	{{{get_set}}}
 }
 				]]>
 			</main>

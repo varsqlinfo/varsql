@@ -9,8 +9,6 @@
 <link href="${pageContextPath}/webstatic/css/plugins/layout/goldenlayout-base.css" rel="stylesheet" type="text/css">
 <link href="${pageContextPath}/webstatic/css/plugins/layout/goldenlayout-light-theme.css" rel="stylesheet" type="text/css">
 
-<link href="${pageContextPath}/webstatic/css/editor/codemirror.css?v=${codemirror_ver}" rel="stylesheet" type="text/css">
-<link href="${pageContextPath}/webstatic/css/editor/show-hint.css?v=${codemirror_ver}" rel="stylesheet" type="text/css">
 <link href="${pageContextPath}/webstatic/css/pub.all.min.css?v=${css_ver}" rel="stylesheet" type="text/css">
 <link href="${pageContextPath}/webstatic/css/varsql.db.main.min.css?v=${css_ver}" rel="stylesheet" type="text/css">
 
@@ -43,7 +41,6 @@
 <script src="${pageContextPath}/webstatic/js/varsql.db.vender.plugin.js?v=${pubjs_ver}"></script>
 
 <%-- sql editor --%>
-
 <link href="${pageContextPath}/webstatic/js/plugins/sql/editor/new/sql.editor.min.css?v=${codeEditor_ver}" rel="stylesheet">
 <script src="${pageContextPath}/webstatic/js/plugins/sql/editor/new/sql.editor.js?v=${codeEditor_ver}"></script>
 

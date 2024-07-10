@@ -603,7 +603,7 @@ _ui.headerMenu ={
 								_self.openPreferences(VARSQL.message('header.menu.tool.utils.tableddlconvert')
 								,VARSQL.getContextPathUrl('/database/utils/tableDDLConvert?conuid='+_g_options.param.conuid)
 								,{
-									width:700,height:470
+									width:800,height:470
 								});
 								return ;
 							}
@@ -4096,13 +4096,13 @@ _ui.SQL = {
 			var formatSql = getFormatSql(sqlVal, _g_options.dbtype, 'sql');
 
 			if(allFormatFlag){
-	    		this.sqlMainEditor.setValue(formatSql);
+	    		this.sqlMainEditor.replaceAllContent(formatSql);
 	    	}else{
 				this.sqlMainEditor.insertText(formatSql,true);
 	    	}
 			return ;
 		}catch(e){
-			console.log(e);
+			console.log(e.message);
 		}
 
 		// 쿼리로 처리.
@@ -4121,9 +4121,9 @@ _ui.SQL = {
 		    	formatSql = VARSQL.str.trim(formatSql);
 
 		    	if(allFormatFlag){
-		    		this.sqlMainEditor.setValue(formatSql);
+		    		_self.sqlMainEditor.replaceAllContent(formatSql);
 		    	}else{
-					this.sqlMainEditor.insertText(formatSql,true);
+					_self.sqlMainEditor.insertText(formatSql,true);
 		    	}
 			}
 		});
@@ -5113,8 +5113,6 @@ function getFormatSql(sql, dbtype, sqlType){
 		if(sqlType == 'sql'){
 			throw e;
 		}
-		console.log(e);
-
 		return sql;
 	}
 }
