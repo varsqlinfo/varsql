@@ -3389,7 +3389,7 @@ _ui.SQL = {
 		copyStringToClipboard(this.getSql(), 'varsqleditor');
 	}
 	,findTextOpen : function(){
-		_self.sqlMainEditor.find();
+		this.sqlMainEditor.find();
 	}
 	// sql text convert change
 	,sqlConvertText : function (){
