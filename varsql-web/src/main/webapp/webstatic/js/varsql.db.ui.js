@@ -567,6 +567,10 @@ _ui.headerMenu ={
 							_self.setThemeInfo(menu_mode3);
 
 							break;
+						case 'diff':	//테마 설정
+							_self.textDiff();
+
+							break;
 						case 'layout':	//레이아웃 초기화
 							if(VARSQL.confirmMessage('msg.layout.restore.confirm')){
 								_ui.preferences.save('init', function (){
@@ -807,6 +811,19 @@ _ui.headerMenu ={
 			_g_options.screenSetting.mainTheme = themeName;
 			_ui.preferences.save({mainTheme : themeName});
 		}
+	}
+	// text diff
+	,textDiff : function (original, modified){
+		VARSQLUI.popup.open(VARSQL.getContextPathUrl('/database/utils/diff?conuid='+_g_options.param.conuid), {
+			name : 'textDiff'+_g_options.param.conuid
+			,viewOption : 'width=1000,height=710,scrollbars=1,resizable=1,status=0,toolbar=0,menubar=0,location=0'
+			,method :'post'
+			,isNewYn : 'Y'
+			,param :{
+				orgin: (original||''),
+				modified: (modified||'')
+			}
+		});
 	}
 }
 
@@ -3080,6 +3097,15 @@ _ui.SQL = {
 					autoSave(currentEditorInfo);
 				}
 			}
+			,contextItems:[
+				{
+					label : 'Diff'
+					,hotKey : ''
+					,action : function (){
+						_ui.headerMenu.textDiff(_self.getSql(),'')
+					}
+				}
+			]
 			,onContextMenu:()=>{
 				//sqlEditorStyleChange($('#pluginSqlEditor'));
 			}
