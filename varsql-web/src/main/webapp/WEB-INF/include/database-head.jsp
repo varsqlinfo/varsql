@@ -41,8 +41,8 @@
 <script src="${pageContextPath}/webstatic/js/varsql.db.vender.plugin.js?v=${pubjs_ver}"></script>
 
 <%-- sql editor --%>
-<link href="${pageContextPath}/webstatic/js/plugins/sql/editor/new/sql.editor.min.css?v=${codeEditor_ver}" rel="stylesheet">
-<script src="${pageContextPath}/webstatic/js/plugins/sql/editor/new/sql.editor.js?v=${codeEditor_ver}"></script>
+<link href="${pageContextPath}/webstatic/js/plugins/sql/editor/sql.editor.min.css?v=${codeEditor_ver}" rel="stylesheet">
+<script src="${pageContextPath}/webstatic/js/plugins/sql/editor/sql.editor.js?v=${codeEditor_ver}"></script>
 
 <script src="${pageContextPath}/webstatic/js/plugins/prettify/prettify.js?v=${prettify_ver}"></script>
 <script src="${pageContextPath}/webstatic/js/plugins/prettify/lang-sql.js?v=${prettify_ver}"></script>

@@ -9,8 +9,8 @@
 %>
 <c:if test="${fn:contains(resouresList, 'codeEditor')}">
 	<%-- sql editor --%>
-	<link href="${pageContextPath}/webstatic/js/plugins/sql/editor/new/sql.editor.min.css?v=${codeEditor_ver}" rel="stylesheet">
-	<script src="${pageContextPath}/webstatic/js/plugins/sql/editor/new/sql.editor.js?v=${codeEditor_ver}"></script>
+	<link href="${pageContextPath}/webstatic/js/plugins/sql/editor/sql.editor.min.css?v=${codeEditor_ver}" rel="stylesheet">
+	<script src="${pageContextPath}/webstatic/js/plugins/sql/editor/sql.editor.js?v=${codeEditor_ver}"></script>
 <style>
 .sql-code-editor {
 	width:100%;
