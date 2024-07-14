@@ -5254,6 +5254,8 @@ function generateSQL(scriptInfo){
 				keyStr.push(item[VARSQLCont.tableColKey.NAME]+ ' = '+ tmpval);
 			}
 		}
+		
+		console.log(keyStr.length)
 
 		if(keyStr.length > 0) reval.push(VARSQLCont.constants.newline+'where '+keyStr.join(' and '));
 

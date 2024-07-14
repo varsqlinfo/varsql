@@ -29,7 +29,7 @@ set
 {{#each (pkExcludeColumns columns)}}
 	{{addChar @index '' ', '}}{{name}} = {{ addPreSuffix '#{' '}' name}}
 {{/each}}
-{{~#each (pkColumns columns)  ~}}
+{{#each (pkColumns columns)  ~}}
 	{{addChar @index 'where' 'and'}} {{name}} = {{ addPreSuffix '#{' '}' name}}
 {{/each}}
 				]]>
@@ -39,7 +39,7 @@ set
 			<main>
 			<![CDATA[
 delete from {{table.name}}
-{{~#each (pkColumns columns)  ~}}
+{{#each (pkColumns columns)  ~}}
 	{{addChar @index 'where' 'and'}} {{name}} = {{ addPreSuffix '#{' '}' name}}
 {{/each}}
 				]]>
@@ -71,7 +71,7 @@ set
 			<main>
 			<![CDATA[
 delete from {{table.name}}
-{{~#each (pkColumns columns)  ~}}
+{{#each (pkColumns columns)  ~}}
 	{{addChar @index 'where' 'and'}} {{name}} = {{ addPreSuffix '#{' '}' (camelCase name)}}
 {{/each}}
 				]]>
