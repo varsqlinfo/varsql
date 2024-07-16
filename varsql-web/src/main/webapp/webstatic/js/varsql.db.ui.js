@@ -3079,6 +3079,7 @@ _ui.SQL = {
 		
 		var codeEditorObj = new codeEditor(document.getElementById('varsql_main_editor'), {
 			schema: _g_options.schema,
+			mimeType : _g_options.dbtype,
 			editorOptions: { 
 				theme: 'vs-'+ (theme =='dark'?'dark':'light')
 				,minimap: {enabled: false} 
