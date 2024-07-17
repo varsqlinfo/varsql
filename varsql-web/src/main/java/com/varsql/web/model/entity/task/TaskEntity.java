@@ -1,8 +1,12 @@
 package com.varsql.web.model.entity.task;
 import javax.persistence.Column;
+import javax.persistence.Convert;
+import javax.persistence.DiscriminatorColumn;
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.Id;
+import javax.persistence.Inheritance;
+import javax.persistence.InheritanceType;
 import javax.persistence.Table;
 
 import org.hibernate.annotations.DynamicUpdate;
@@ -10,17 +14,25 @@ import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.Parameter;
 
 import com.varsql.web.model.base.AbstractAuditorModel;
+import com.varsql.web.model.converter.BooleanToYnConverter;
 import com.varsql.web.model.id.generator.AppUUIDGenerator;
 
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * task 
+ * @author ytkim
+ *
+ */
 @Getter
 @Setter
 @DynamicUpdate
 @NoArgsConstructor
 @Entity
+@Inheritance(strategy = InheritanceType.JOINED)
+@DiscriminatorColumn(name = "TASK_TYPE")
 @Table(name = TaskEntity._TB_NAME)
 public class TaskEntity  extends AbstractAuditorModel{
 
@@ -33,10 +45,11 @@ public class TaskEntity  extends AbstractAuditorModel{
 		, strategy = "com.varsql.web.model.id.generator.AppUUIDGenerator"
 		, parameters = @Parameter(
             name = AppUUIDGenerator.PREFIX_PARAMETER,
-            value = ""
+            value = "TSK_"
 		)
 	)
     @GeneratedValue(generator = "taskIdGenerator")
+	@Column(name ="TASK_ID")
 	private String taskId; 
 
 	@Column(name ="TASK_NAME")
@@ -46,6 +59,7 @@ public class TaskEntity  extends AbstractAuditorModel{
 	private String taskType; 
 
 	@Column(name ="USE_YN")
+	@Convert(converter = BooleanToYnConverter.class)
 	private boolean useYn; 
 
 	@Column(name ="DESCRIPTION")

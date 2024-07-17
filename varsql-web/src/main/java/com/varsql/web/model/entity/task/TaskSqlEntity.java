@@ -13,6 +13,13 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+
+/**
+ * sql 실행 task
+ * 
+ * @author ytkim
+ *
+ */
 @Getter
 @Setter
 @DynamicUpdate
@@ -30,18 +37,23 @@ public class TaskSqlEntity extends TaskEntity{
 	private String vconnid; 
 
 	@Column(name ="SQL")
-	private String sql; 
+	private String sql;
+	
+	@Column(name ="PARAMETER")
+	private String parameter; 
 	
 	@Builder
 	public TaskSqlEntity (String taskId, String taskName, String taskType, boolean useYn, String description,
-			String vconnid, String sql) {
+			String vconnid, String sql, String parameter) {
 		
 		super(taskId, taskName, taskType, useYn, description);
 		this.vconnid = vconnid;
 		this.sql = sql;
+		this.parameter = parameter;
 	}
 	
 	public final static String TASK_ID="taskId";
 	public final static String VCONNID="vconnid";
 	public final static String SQL="sql";
+	public final static String PARAMETER="parameter";
 }
