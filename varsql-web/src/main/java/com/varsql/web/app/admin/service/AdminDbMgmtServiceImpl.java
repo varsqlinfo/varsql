@@ -233,7 +233,7 @@ public class AdminDbMgmtServiceImpl extends AbstractService{
 			
 		    JdbcUtils.connectionCheck(dbInfo.getDbTypeDriverProvider().getDriverProviderId()
 		    		, dbInfo.getDbTypeDriverProvider().getDriverClass()
-		    		, driverProviderEntity.getDbType(), url, p, driverJarFiles, validation_query, 30, 20);
+		    		, driverProviderEntity.getDbType(), url, p, driverJarFiles, validation_query, 10, 5);
 		    
 		} catch (ClassNotFoundException e) {
 			resultCode = VarsqlAppCode.ERROR;
