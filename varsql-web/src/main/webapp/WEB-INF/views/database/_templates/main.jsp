@@ -185,7 +185,7 @@ $(document).ready(function(){
 		<div id="sql_parameter_wrapper" class="sql-parameter-wrapper">
 			<div class="sql-param-header">
 				<span class="key">Key</span>
-				<span class="val">Value</span>
+				<span class="val" title="Save character limit: 2000">Value(limit 2000)</span>
 				<span class="remove"><button type="button" class="sql-param-add-btn"><i class="fa fa-plus"></i></button></span>
 		    </div>
 			<div id="sql_parameter_area" class="sql-param-body">
