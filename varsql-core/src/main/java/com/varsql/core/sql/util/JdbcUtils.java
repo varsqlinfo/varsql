@@ -73,16 +73,17 @@ public final class JdbcUtils {
 			Driver dbDriver = JdbcDriverLoader.checkDriver(JDBCDriverInfo.builder().driverId(driverId)
 					.driverClass(driverClass).driverFiles(driverJarFiles).build());
 			
-			Executor executor= null; 
-			if (dbType.equalsIgnoreCase("mysql")) {
-				executor = new MysqlExecutor();
-			} else {
-				executor = Executors.newSingleThreadExecutor();
-			}
-			
 			connChk = dbDriver.connect(connectionUrl, p);
 			
 			if(hasMethodName(connChk.getClass(), "setNetworkTimeout")) {
+				
+				Executor executor= null; 
+				if (dbType.equalsIgnoreCase("mysql")) {
+					executor = new MysqlExecutor();
+				} else {
+					executor = Executors.newSingleThreadExecutor();
+				}
+				
 				connChk.setNetworkTimeout(executor, (int) TimeUnit.SECONDS.toMillis(networkTimeout));
 			}
 			
