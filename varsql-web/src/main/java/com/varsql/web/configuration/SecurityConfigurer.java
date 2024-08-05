@@ -70,6 +70,7 @@ import com.varsql.web.security.rememberme.RememberMeUserService;
  */
 @EnableWebSecurity
 @EnableGlobalMethodSecurity(prePostEnabled = true)
+
 public class SecurityConfigurer extends WebSecurityConfigurerAdapter {
 
 	final private String CSRF_TOKEN_NAME = "varsql_ct";
@@ -153,7 +154,7 @@ public class SecurityConfigurer extends WebSecurityConfigurerAdapter {
 			http.addFilterBefore(new VarsqlSsoFilter(beanFactory.getBean(ResourceConfigConstants.APP_SSO_BEAN_FACTORY, SsoBeanFactory.class)
 					,beanFactory.getBean(ResourceConfigConstants.APP_SSO_COMPONENT, SsoComponent.class)), BasicAuthenticationFilter.class);
 		}
-
+		
 		http.headers()
 			.frameOptions().sameOrigin().httpStrictTransportSecurity()
 			.disable()
@@ -198,7 +199,7 @@ public class SecurityConfigurer extends WebSecurityConfigurerAdapter {
 	        .addLogoutHandler(varsqlAuthenticationLogoutHandler)
 	        .logoutSuccessHandler(varsqlAuthenticationLogoutSuccessHandler)
 	        .invalidateHttpSession(true)
-	        .deleteCookies("JSESSIONID",  SecurityConstants.REMEMBERME_COOKIENAME).permitAll()
+	        .deleteCookies(SecurityConstants.JSESSION_ID_COOKIE_NAME, SecurityConstants.REMEMBERME_COOKIENAME).permitAll()
 	        .logoutRequestMatcher(new AntPathRequestMatcher("/logout"))
 
 		.and()
