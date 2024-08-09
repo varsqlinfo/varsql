@@ -218,4 +218,7 @@
 <entry key="msg.setting.code.template.desc">Create a template that can automatically generate code using the column information of the DB table.</entry>
 <entry key="msg.install.end">Please restart the server after installation is complete.</entry>
 <entry key="msg.install.complete">Installation complete</entry>
+
+<entry key="msg.execute.confirm">Are you sure you want to execute?</entry>
+<entry key="msg.execute.success">Execution completed successfully.</entry>
 </properties>

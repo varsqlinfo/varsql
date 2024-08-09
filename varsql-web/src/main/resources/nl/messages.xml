@@ -220,5 +220,6 @@
 <entry key="msg.install.end">Please restart the server after installation is complete.</entry>
 <entry key="msg.install.complete">Installation complete</entry>
 
-
+<entry key="msg.execute.confirm">Are you sure you want to execute?</entry>
+<entry key="msg.execute.success">Execution completed successfully.</entry>
 </properties>

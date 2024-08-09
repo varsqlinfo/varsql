@@ -395,4 +395,6 @@
 <entry key="install">설치</entry>
 <entry key="install.start">설치 시작</entry>
 
+<entry key="execute">실행</entry>
+
 </properties>

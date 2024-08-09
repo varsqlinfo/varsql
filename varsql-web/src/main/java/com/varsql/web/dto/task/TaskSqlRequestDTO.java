@@ -1,4 +1,5 @@
 package com.varsql.web.dto.task;
+import com.varsql.web.model.entity.db.DBConnectionViewEntity;
 import com.varsql.web.model.entity.task.TaskSqlEntity;
 
 import lombok.Getter;

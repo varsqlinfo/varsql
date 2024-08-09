@@ -396,4 +396,6 @@
 <entry key="install">Installation</entry>
 <entry key="install.start">インストールを開始します</entry>
 
+<entry key="execute">実行</entry>
+
 </properties>

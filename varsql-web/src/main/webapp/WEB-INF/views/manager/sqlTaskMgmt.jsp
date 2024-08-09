@@ -88,6 +88,8 @@
 								<button type="button" class="btn btn-default" @click="save()"><spring:message code="save"/></button>
 	
 								<template v-if="detailFlag===true">
+									<button type="button" class="btn btn-default"  @click="copy()"><spring:message code="copy"/></button>
+									<button type="button" class="btn btn-primary"  @click="execute()"><spring:message code="execute"/></button>
 									<button type="button" class="btn btn-danger"  @click="deleteInfo()"><spring:message code="delete"/></button>
 								</template>
 							</template>
@@ -123,20 +125,18 @@ VarsqlAPP.vueServiceBean( {
 		,searchVal : ''
 		,pageInfo : {}
 		,gridData :  []
-		,detailItem :{jobData:{}}
+		,detailItem :{}
+		,editor : false
 		,viewMode : 'form'
 		,selectObj : {}
 		,historyItem : {}
 		,form : {}
 	}
-	,created : function (){
-		this.setDetailItem('init');
-	}
 	,methods:{
 		init : function(){
 			var _self = this; 
 			
-			this.form = new DaraForm("#addForm", {
+			this.form = new DaraForm(document.getElementById("addForm"), {
 				message : "This value is not valid",
 				style : {
 					position : 'left-right',
@@ -180,8 +180,8 @@ VarsqlAPP.vueServiceBean( {
 				          console.log(arg);
 				        },
 				        renderer: {
-			        	  mounted: () => {
-			        		  _self.fileViewEditor = new codeEditor(document.getElementById('sqlCont'), {
+			        	  mounted: (field, element) => {
+			        		  _self.editor = new codeEditor(element.querySelector('#sqlCont'), {
 			      				schema: '',
 			      				editorOptions: { 
 			      					theme: 'vs-light'
@@ -191,12 +191,36 @@ VarsqlAPP.vueServiceBean( {
 			      			})
 			              }
 				          ,getValue(){
-				            return _self.fileViewEditor.getValue();
+				            return _self.editor.getValue();
+				          }
+				          ,setValue(sql){
+				        	  _self.editor.setValue(sql);
 				          }
 				        }
 				      }
-					, { name : "parameter", label : VARSQL.message('parameter'), renderType : "text"}
-					, { name : "description", label : VARSQL.message('desc'), renderType : "text"}
+					, { name : "parameter", label : VARSQL.message('parameter')
+						, renderType : "grid"
+						,gridOptions: {
+				          height: '200px',
+				        }
+				        , children: [
+				          {
+				            name: "key",
+				            label: VARSQL.message('key'),
+				            renderType: "text",
+				            required: true,
+				            style: {
+				              width: '200px'
+				            }
+				          }
+				          , {
+				            name: "value",
+				            label: VARSQL.message('value'),
+				            required: true,
+				            renderType: "text"
+				          }
+				     ]}
+					, { name : "description", label : VARSQL.message('desc'), renderType : "textarea"}
 				 ]
 			});
 		}
@@ -218,16 +242,18 @@ VarsqlAPP.vueServiceBean( {
 				}
 			})
 		}
-		//add
-		,addParameter : function (){
-			this.detailItem.jobData.parameter.push({key:'',value:''});
-		}
-		// remove
-		,removeParameter : function (paramItem, index){
-			var idx = this.detailItem.jobData.parameter.indexOf(paramItem);
-			if(idx > -1){
-				this.detailItem.jobData.parameter.splice(idx, 1);
-			}
+		// 복사
+		,copy : function(){
+			var _this = this;
+			this.$ajax({
+				url : {type:VARSQL.uri.manager, url:'/task/sql/copy'}
+				,data : {
+					taskId : this.detailItem.taskId
+				}
+				,success:function (resData){
+					_this.search();
+				}
+			});
 		}
 		// 상세보기
 		,itemView : function(item){
@@ -236,68 +262,38 @@ VarsqlAPP.vueServiceBean( {
 			if(this.viewMode != 'form'){
 				this.viewArea('form');	
 			}
-			
-			this.form.setValue(item);
-			
+			this.setDetailItem(item);
 		}
 		// 상세 셋팅
 		,setDetailItem : function (item){
 			this.viewArea('form');
-
+			
 			if(item =='init' || VARSQL.isUndefined(item)){
-				this.$validator.reset()
 				this.detailFlag = false;
-				this.detailItem ={
-					jobUid : ''
-					,jobName : ''
-                    ,cronExpression : ''
-                    ,vconnid :''
-                    ,jobDescription : ''
-                    ,jobData :{
-                    	sql : ''
-         				, parameter:[]
-                    }
-				}
-				
-				if(item !='init') this.sqlEditor.setValue('');
-				
+				this.form.resetForm();
 			}else{
-				var jobData = {
-					 sql : ''
-					, parameter:[{key : '', value : ''}]
-				};
-				
-				try{
-					jobData = VARSQL.parseJSON(item.jobData);
-					
-					var paramMap = jobData.parameter;
-					var parameter =[];
-					
-					for(var key in paramMap){
-						parameter.push({key : key , value : paramMap[key]});
+				if(item.$orginParameter){
+					item.parameter = item.parameter;
+				}else{
+					item.$orginParameter = item.parameter;
+					try{
+						item.parameter = VARSQL.parseJSON(item.parameter);
+					}catch(e){
+						item.parameter = [];
 					}
-					jobData.parameter = parameter;
-				}catch(e){
-					console.log(e);
 				}
 				
-				item.jobData = jobData;
-					
 				this.detailFlag = true;
 				this.detailItem = item;
 				
-				this.sqlEditor.setValue(jobData.sql);
-				
-				this.$nextTick(function (){
-					this.setTriggerGrid(item);
-				});
+				this.form.setValue(item);
 			}
 		}
 		// save
 		,save : function (mode){
 			var _this = this;
 			
-			if(!DaraForm.instance('#addForm').isValidForm()){
+			if(!this.form.isValidForm()){
 				return ;
 			}
 
@@ -305,32 +301,32 @@ VarsqlAPP.vueServiceBean( {
 				return ;
 			}
 			
-			const formValue = DaraForm.instance('#addForm').getValue();
-			
-			_this.$ajax({
-				url : {type:VARSQL.uri.manager, url:'/task/sql/save'}
-				,data: formValue
-				,success:function (resData){
-					if(VARSQL.req.validationCheck(resData)){
-						if(resData.resultCode != 200){
-							VARSQL.alertMessage(resData.message);
-							return ;
+			this.form.getValue(true).then((formValue) => {
+				formValue.parameter = JSON.stringify(formValue.parameter);
+				
+				_this.$ajax({
+					url : {type:VARSQL.uri.manager, url:'/task/sql/save'}
+					,data: formValue
+					,success:function (resData){
+						if(VARSQL.req.validationCheck(resData)){
+							if(resData.resultCode != 200){
+								VARSQL.alertMessage(resData.message);
+								return ;
+							}
+							_this.setDetailItem();
+							_this.search();
 						}
-						
-						_this.setDetailItem();
-						_this.search();
 					}
-				}
-			});
-		}
-		,getParamVal : function (item){
-			return VARSQL.util.objectMerge({}, this.detailItem);
+				});
+	        }).catch((e) => {
+	          alert(e.message);
+	        });
 		}
 		// 정보 삭제 .
 		,deleteInfo : function (){
 			var _this = this;
 
-			if(typeof this.detailItem.jobUid ==='undefined'){
+			if(typeof this.detailItem.taskId ==='undefined'){
 				VARSQL.toastMessage('msg.item.select', VARSQL.message('delete'));
 				return ;
 			}
@@ -342,7 +338,7 @@ VarsqlAPP.vueServiceBean( {
 			this.$ajax({
 				url : {type:VARSQL.uri.manager, url:'/task/sql/remove'}
 				,data: {
-					jobUid : _this.detailItem.jobUid
+					taskId : _this.detailItem.taskId
 				}
 				,success:function (resData){
 					_this.setDetailItem();
@@ -353,6 +349,27 @@ VarsqlAPP.vueServiceBean( {
 		// edit form, log
 		,viewArea :function (mode){
 			this.viewMode = mode;
+		}
+		,execute :function (){
+			
+			if(!VARSQL.confirmMessage('msg.execute.confirm')){
+				return ;
+			}
+			
+			this.$ajax({
+				url : {type:VARSQL.uri.manager, url:'/task/sql/execute'}
+				,data : {
+					taskId : this.detailItem.taskId
+				}
+				,success:function (resData){
+					if(resData.resultCode != 200){
+						VARSQL.alertMessage(resData.message);
+						return ;
+					}
+
+					VARSQL.toastMessage('msg.execute.success');
+				}
+			});
 		}
 		,historyView : function (no, item){
 			var _this = this;
@@ -365,7 +382,7 @@ VarsqlAPP.vueServiceBean( {
 			this.$ajax({
 				url : {type:VARSQL.uri.manager, url:'/task/sql/history'}
 				,data : {
-					jobUid : this.historyItem.jobUid
+					taskId : this.historyItem.taskId
 					,countPerPage : 15
 					,pageNo: no
 				}
@@ -376,48 +393,6 @@ VarsqlAPP.vueServiceBean( {
 					
 				}
 			});
-		}
-		,setHistoryGrid : function (resData){
-			var _this = this;
-			
-			if($.pubGrid('#historyList')){
-				$.pubGrid('#historyList').resizeDraw();
-				$.pubGrid('#historyList').setData({
-					items : resData.list
-					,paging : resData.page
-				});
-				return ; 
-			}
-			
-			$.pubGrid('#historyList',{
-				tColItem : [
-					{key :'instanceId', label:'InstanceId', width:70}
-					,{key :'status', label:'Status', width:70}
-					,{key :'runType', label:'Type', width:50}
-					,{key :'startTime', label:'Start Time',align:'center', width:150}
-					,{key :'endTime', label:'End Time', width:150}
-					,{key :'runTime', label:'Run Time', width:50, formatter : function (cellInfo){
-						var val = cellInfo.item[cellInfo.colInfo.key]; 
-						return (val < 1 ? 0: val)+' sec'; 
-					}}
-					,{key :'resultCount', label:'Result Count', width:50}
-					,{key :'failCount', label:'Fail Count', width:50}
-					,{key :'message', label:'Message', width:70}
-					,{key :'log', label:'log', width:70}
-				]
-				,rowOptions:{	// 로우 옵션.
-					height: 30	// cell 높이
-				}
-				,tbodyItem : resData.list
-				,height : 520
-				,navigation: {
-					enablePaging : true
-					,callback : function (no){
-						_this.historyView(no);
-					}
-				}
-				,paging : resData.page
-			})
 		}
 	}
 });

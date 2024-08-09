@@ -5372,6 +5372,7 @@ function addTextChangeFormat(colInfo){
 	var headerArr = VARSQL.isArray(colInfo.header) ?colInfo.header : [colInfo.header];
 	var dataArr = VARSQL.isArray(colInfo.data) ? colInfo.data : (VARSQL.isUndefined(colInfo.data) ? [] : [colInfo.data]);
 	var revalStr = [];
+	var dataLength = dataArr.length; 
 
 	for(var i =0; i < headerArr.length; i++){
 		var headerItem = headerArr[i];
@@ -5382,7 +5383,8 @@ function addTextChangeFormat(colInfo){
 		if(templateItem.addValueFlag !== false && headerItem.lob !== true){
 			var addValue = [];
 			var dupChkVal = [];
-			for (var j = 0; j < dataArr.length; j++) {
+			var addCount = 0;
+			for (var j = 0; j < dataLength; j++) {
 				var dataItem = dataArr[j];
 				var val = dataItem[headerItem.key];
 				if(val && VARSQL.inArray(dupChkVal, val)==-1){
@@ -5391,7 +5393,13 @@ function addTextChangeFormat(colInfo){
 					}else {
 						addValue.push('\''+val +'\'');
 					}
+					++addCount;
+					if(addCount % 20 ==0){ //줄바꿈 추가
+						addValue.push('\n')
+					}
+					
 					dupChkVal.push(val);
+					
 				}
 			}
 

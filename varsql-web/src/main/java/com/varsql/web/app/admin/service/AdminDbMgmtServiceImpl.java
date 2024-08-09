@@ -339,6 +339,7 @@ public class AdminDbMgmtServiceImpl extends AbstractService{
 
 		DBConnectionEntity dbInfo = dbConnectionModelRepository.findOne(DBConnectionSpec.detailInfo(vconnid)).orElseThrow(NullPointerException::new);
 		dbInfo.setDelYn(true);
+		dbInfo.setVname("[Delete] "+dbInfo.getVname());
 
 		dbConnectionModelRepository.save(dbInfo);
 		dbGroupMappingDbEntityRepository.deleteByVconnid(vconnid);

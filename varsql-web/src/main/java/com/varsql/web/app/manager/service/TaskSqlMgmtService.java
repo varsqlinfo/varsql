@@ -8,6 +8,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
 
+import com.varsql.web.app.database.service.SQLServiceImpl;
+import com.varsql.web.dto.db.SqlExecuteDTO;
 import com.varsql.web.dto.task.TaskSqlRequestDTO;
 import com.varsql.web.dto.task.TaskSqlResponseDTO;
 import com.varsql.web.exception.TaskNotFoundException;
@@ -33,6 +35,9 @@ public class TaskSqlMgmtService {
 	@Autowired
 	private TaskSqlRepository taskSqlRepository;
 	
+	@Autowired
+	private SQLServiceImpl sqlServiceImpl;
+	
 	public ResponseResult list(SearchParameter searchParameter) {
 		Sort sort =Sort.by(Sort.Direction.DESC, AbstractRegAuditorModel.REG_DT);
 		
@@ -51,11 +56,13 @@ public class TaskSqlMgmtService {
 	public ResponseResult save(TaskSqlRequestDTO dto) {
 		TaskSqlEntity tse;
 		
+		logger.debug("save :{}", dto);
+		
 		if(!StringUtils.isBlank(dto.getTaskId())) {
 			tse = taskSqlRepository.findByTaskId(dto.getTaskId());
 			
 			if(tse == null) {
-				throw new TaskNotFoundException("sql task id not found : "+ dto.getTaskId());
+				throw new TaskNotFoundException("id not found : "+ dto.getTaskId());
 			}
 			BeanUtils.copyProperties(dto.toEntity(), tse, "taskId");
 		}else {
@@ -78,7 +85,7 @@ public class TaskSqlMgmtService {
 		TaskSqlEntity deleteItem = taskSqlRepository.findByTaskId(taskId);
 		
 		if(deleteItem == null) {
-			throw new TaskNotFoundException("log component id not found : "+ taskId);
+			throw new TaskNotFoundException("id not found : "+ taskId);
 		}
 		
 		taskSqlRepository.delete(deleteItem);
@@ -104,6 +111,34 @@ public class TaskSqlMgmtService {
 	    taskSqlRepository.save(copyEntity);
 	    
 	    return VarsqlUtils.getResponseResultItemOne(TaskSqlResponseDTO.toDto(copyEntity));
+	}
+
+	public ResponseResult execute(String taskId) {
+		TaskSqlEntity item = taskSqlRepository.findByTaskId(taskId);
+		
+		if(item == null) {
+			throw new TaskNotFoundException("id not found : "+ taskId);
+		}
+		
+		SqlExecuteDTO sed = new SqlExecuteDTO();
+		
+		sed.setSql(item.getSql());
+		sed.setSqlParam(item.getParameter());
+		
+		/**
+		 * sql 실행 처리 할것. 
+		 * 
+		 * 
+		 * 
+		 */
+		
+		try {
+			return sqlServiceImpl.sqlExecute(sed, taskId);
+		} catch (Exception e) {
+			logger.debug("execute taskId : {}", taskId, e);
+		}
+		
+		return null; 
 	}
 
 }

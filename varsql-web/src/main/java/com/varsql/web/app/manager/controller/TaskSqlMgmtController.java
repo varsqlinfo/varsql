@@ -117,4 +117,16 @@ public class TaskSqlMgmtController extends AbstractController {
 	public @ResponseBody ResponseResult copy(@RequestParam(value = "taskId", required = true) String taskId, HttpServletRequest req) throws Exception {
 		return taskSqlMgmtService.copyInfo(taskId);
 	}
+	
+	/**
+	 * sql task 실행
+	 * @param taskId
+	 * @param req
+	 * @return
+	 * @throws Exception
+	 */
+	@PostMapping({"/execute" })
+	public @ResponseBody ResponseResult execute(@RequestParam(value = "taskId", required = true) String taskId, HttpServletRequest req) throws Exception {
+		return taskSqlMgmtService.execute(taskId);
+	}
 }

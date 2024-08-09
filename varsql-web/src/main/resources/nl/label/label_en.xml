@@ -394,4 +394,6 @@
 <entry key="install">Installation</entry>
 <entry key="install.start"> Installation started</entry>
 
+<entry key="execute">Execute</entry>
+
 </properties>

@@ -89,7 +89,7 @@ public class DatabaseChangeExecutor {
 		String resourcePath = String.format(this.resourcePath, connectionInfo.getType().toLowerCase()); 
 		try {
 			changeXmls = ResourceUtils.getResources(resourcePath);
-		} catch (IOException e) {
+		} catch (Exception e) {
 			logger.error("database changeset not found : {}, message : {}", resourcePath, e.getMessage());
 			return ;
 		}

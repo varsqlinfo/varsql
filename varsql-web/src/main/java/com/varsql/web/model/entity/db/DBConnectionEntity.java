@@ -147,6 +147,7 @@ public class DBConnectionEntity extends AbstractAuditorModel{
 	@JsonManagedReference
 	@OneToMany(fetch=FetchType.LAZY, mappedBy = "jobDBConnection")
     private Set<JobEntity> jobEntity;
+	
 
 //	@NotAudited
 //	@JsonManagedReference

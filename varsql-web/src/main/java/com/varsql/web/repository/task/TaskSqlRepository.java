@@ -17,6 +17,7 @@ import com.querydsl.core.types.Projections;
 import com.querydsl.jpa.JPQLQuery;
 import com.varsql.web.constants.ResourceConfigConstants;
 import com.varsql.web.dto.task.TaskSqlResponseDTO;
+import com.varsql.web.model.entity.db.QDBConnectionViewEntity;
 import com.varsql.web.model.entity.task.QTaskEntity;
 import com.varsql.web.model.entity.task.QTaskSqlEntity;
 import com.varsql.web.model.entity.task.TaskEntity;
@@ -42,11 +43,12 @@ public interface TaskSqlRepository extends DefaultJpaRepository, JpaRepository<T
 		public Page<TaskSqlResponseDTO> findAllByNameContaining(String keyword, Pageable convertSearchInfoToPage) {
 			//final QTaskEntity taskEntity = QTaskEntity.taskEntity;
 			final QTaskSqlEntity taskSqlEntity = QTaskSqlEntity.taskSqlEntity;
+			final QDBConnectionViewEntity dbConnectionViewEntity = QDBConnectionViewEntity.dBConnectionViewEntity; 
 			
 			JPQLQuery<TaskSqlEntityCustomResultVO> query = from(taskSqlEntity)
+					.innerJoin(dbConnectionViewEntity).on(taskSqlEntity.taskDBConnection.vconnid.eq(dbConnectionViewEntity.vconnid))
 					.select(Projections.constructor(TaskSqlEntityCustomResultVO.class, taskSqlEntity))
 					.where(taskSqlEntity.taskName.contains(keyword));
-			
 			
 			long totalCount = query.fetchCount();
 			
@@ -60,11 +62,13 @@ public interface TaskSqlRepository extends DefaultJpaRepository, JpaRepository<T
 		public Page<TaskSqlResponseDTO> findAllByNameContaining1(String keyword, Pageable convertSearchInfoToPage) {
 			final QTaskEntity taskEntity = QTaskEntity.taskEntity;
 			final QTaskSqlEntity taskSqlEntity = QTaskSqlEntity.taskSqlEntity;
+			final QDBConnectionViewEntity dbConnectionViewEntity = QDBConnectionViewEntity.dBConnectionViewEntity; 
 			
 			JPQLQuery<TaskSqlEntityCustomResultVO> query = from(taskEntity).innerJoin(taskSqlEntity).on(taskEntity.taskId.eq(taskSqlEntity.taskId))
-			.select(Projections.constructor(TaskSqlEntityCustomResultVO.class, taskEntity, taskSqlEntity))
-			.where(taskEntity.taskName.contains(keyword));
-			
+				.innerJoin(dbConnectionViewEntity).on(taskSqlEntity.taskDBConnection.vconnid.eq(dbConnectionViewEntity.vconnid))
+				.select(Projections.constructor(TaskSqlEntityCustomResultVO.class, taskEntity, taskSqlEntity))
+				.where(taskEntity.taskName.contains(keyword));
+				
 			
 			long totalCount = query.fetchCount();
 			
@@ -80,7 +84,8 @@ public interface TaskSqlRepository extends DefaultJpaRepository, JpaRepository<T
 				dto.setDescription(item.getTaskEntity().getDescription());
 				
 				dto.setSql(item.getTaskSqlEntity().getSql());
-				dto.setVconnid(item.getTaskSqlEntity().getVconnid());
+				dto.setVconnid(item.getTaskSqlEntity().getTaskDBConnection().getVconnid());
+				dto.setVname(item.getTaskSqlEntity().getTaskDBConnection().getVname());
 				dto.setParameter(item.getTaskSqlEntity().getParameter());
 				
 				return dto;
@@ -105,7 +110,8 @@ public interface TaskSqlRepository extends DefaultJpaRepository, JpaRepository<T
 			dto.setDescription(customVo.getTaskEntity().getDescription());
 			
 			dto.setSql(customVo.getTaskSqlEntity().getSql());
-			dto.setVconnid(customVo.getTaskSqlEntity().getVconnid());
+			dto.setVconnid(customVo.getTaskSqlEntity().getTaskDBConnection().getVconnid());
+			dto.setVname(customVo.getTaskSqlEntity().getTaskDBConnection().getVname());
 			dto.setParameter(customVo.getTaskSqlEntity().getParameter());
 			
 			return dto;

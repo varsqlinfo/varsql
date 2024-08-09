@@ -15,6 +15,7 @@ import lombok.Setter;
 @NoArgsConstructor
 public class TaskSqlResponseDTO extends TaskResponseDTO{
 	private String vconnid; 
+	private String vname; 
 	private String sql; 
 	private String parameter; 
 
@@ -27,7 +28,8 @@ public class TaskSqlResponseDTO extends TaskResponseDTO{
 		dto.setDescription(entity.getDescription());
 		dto.setRegDt(entity.getRegDt());
 		dto.setUseYn(entity.isUseYn());
-		dto.setVconnid(entity.getVconnid());
+		dto.setVconnid(entity.getTaskDBConnection().getVconnid());
+		dto.setVname(entity.getTaskDBConnection().getVname());
 		dto.setSql(entity.getSql());
 		dto.setParameter(entity.getParameter());
 		

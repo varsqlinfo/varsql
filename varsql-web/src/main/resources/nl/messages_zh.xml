@@ -215,4 +215,8 @@
 <entry key="msg.install.end">安装完成后，请重新启动服务器。</entry>
 <entry key="msg.install.complete">安装完成</entry>
 
+<entry key="msg.execute.confirm">您确定要执行吗？</entry>
+<entry key="msg.execute.success">执行成功。</entry>
+
+
 </properties>

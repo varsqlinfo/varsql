@@ -221,4 +221,8 @@
 <entry key="msg.install.end">インストール完了後、サーバーを再起動してください。</entry>
 <entry key="msg.install.complete">インストール完了</entry>
 
+<entry key="msg.execute.confirm">実行してもよろしいですか？</entry>
+<entry key="msg.execute.success">実行が完了しました。</entry>
+
+
 </properties>
