@@ -2,12 +2,16 @@ package com.varsql.core.sql;
 
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
+import java.util.Map.Entry;
 import java.util.concurrent.ConcurrentHashMap;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.varsql.core.sql.beans.ExecuteStatementInfo;
 import com.varsql.core.sql.beans.SqlExecuteBean;
 import com.varsql.core.sql.util.JdbcUtils;
 
@@ -39,11 +43,11 @@ public class SqlExecuteManager {
 		private static final SqlExecuteManager instance = new SqlExecuteManager();
 	}
 
-	public synchronized void addStatementInfo(String requid, Statement statement) {
+	public synchronized void addStatementInfo(String requid, ExecuteStatementInfo statement) {
 		addStatementInfo(requid, statement, Thread.currentThread().getId());
 	}
 	
-	public synchronized void addStatementInfo(String requid, Statement statement, long threadId) {
+	public synchronized void addStatementInfo(String requid, ExecuteStatementInfo statement, long threadId) {
 		
 		if(requid == null) return ; 
 		
@@ -64,6 +68,17 @@ public class SqlExecuteManager {
 			return null; 
 		}
 		return SQL_EXECUTE_INFO.get(requid);
+	}
+	
+	public List allExecuteStatements() {
+		List reval = new ArrayList();
+		
+		for (Entry<String, SqlExecuteBean> entry : SQL_EXECUTE_INFO.entrySet()) {
+			reval.add(entry.getValue());
+            System.out.println("Key: " + entry.getKey() + ", Value: " + entry.getValue());
+        }
+		
+		return reval;
 	}
 	
 	/**
@@ -89,9 +104,10 @@ public class SqlExecuteManager {
 			
 			if(seb == null) return ; 
 			
-			if (seb.getStatement() != null) {
-				for(Statement statement : seb.getStatement()) {
+			if (seb.getExecuteStatements() != null) {
+				for(ExecuteStatementInfo executeStatementInfo : seb.getExecuteStatements()) {
 					try {
+						Statement statement =  executeStatementInfo.getStatement();
 						if(statement != null && !statement.isClosed()) {
 							statement.cancel();
 							JdbcUtils.close(statement);
@@ -113,19 +129,27 @@ public class SqlExecuteManager {
 		SqlExecuteBean seb = getStatementInfo(requid);
 		
 		logger.info("cancel : {} , seb : {}", requid, seb);
-		if (seb == null ||seb.getStatement()== null) {
+		
+		if (seb == null ||seb.getExecuteStatements()== null) {
 			return ; 
 		}
 
 		try {
 			boolean statementClose = false; 
-			for(Statement statement : seb.getStatement()) {
-				if(statement != null) {
-					statementClose = true; 
-					statement.cancel();
-					JdbcUtils.close(statement);
+			
+			for(ExecuteStatementInfo executeStatementInfo : seb.getExecuteStatements()) {
+				try {
+					Statement statement =  executeStatementInfo.getStatement();
+					if(statement != null && !statement.isClosed()) {
+						statementClose = true; 
+						statement.cancel();
+						JdbcUtils.close(statement);
+					}
+				} catch (SQLException e) {
+					// ignore 
 				}
-			}
+			} 
+			
 			if(statementClose) {
 				removeStatementInfo(requid, false);
 				return ; 

@@ -191,6 +191,7 @@ public final class SQLResultSetUtils {
 		
 		return viewColumnMap; 
 	}
+	
 	public static void resultSetHandler(ResultSet rs, SqlStatementInfo sqlExecuteInfo, SelectExecutorHandler selectExecutorHandler) throws SQLException {
 		resultSetHandler(rs, sqlExecuteInfo, selectExecutorHandler, false);
 	}

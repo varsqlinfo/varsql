@@ -77,13 +77,13 @@ public class AdminDbMgmtServiceImpl extends AbstractService{
 	private final Logger logger = LoggerFactory.getLogger(AdminDbMgmtServiceImpl.class);
 
 	@Autowired
-	private DBTypeEntityRepository dbTypeModelRepository;
+	private DBTypeEntityRepository dbTypeEntityRepository;
 
 	@Autowired
-	private DBConnectionEntityRepository dbConnectionModelRepository;
+	private DBConnectionEntityRepository dbConnectionEntityRepository;
 
 	@Autowired
-	private DBTypeDriverEntityRepository dbTypeDriverModelRepository;
+	private DBTypeDriverEntityRepository dbTypeDriverEntityRepository;
 
 	@Autowired
 	private DBGroupMappingDbEntityRepository dbGroupMappingDbEntityRepository;
@@ -117,7 +117,7 @@ public class AdminDbMgmtServiceImpl extends AbstractService{
 	 */
 	public ResponseResult selectDblist(SearchParameter searchParameter) {
 
-		Page<DBConnectionEntity> result = dbConnectionModelRepository.findAll(
+		Page<DBConnectionEntity> result = dbConnectionEntityRepository.findAll(
 			DBConnectionSpec.getVnameOrVurl(searchParameter.getKeyword())
 			, VarsqlUtils.convertSearchInfoToPage(searchParameter)
 		);
@@ -135,7 +135,7 @@ public class AdminDbMgmtServiceImpl extends AbstractService{
 	}
 
 	public ResponseResult selectDbNameSearch(SearchParameter searchParameter) {
-		Page<DBConnectionEntity> result = dbConnectionModelRepository.findAll(
+		Page<DBConnectionEntity> result = dbConnectionEntityRepository.findAll(
 			DBConnectionSpec.getVname(searchParameter.getKeyword())
 			, VarsqlUtils.convertSearchInfoToPage(searchParameter)
 		);
@@ -154,7 +154,7 @@ public class AdminDbMgmtServiceImpl extends AbstractService{
 	 * @return
 	 */
 	public ResponseResult selectDetailObject(String vconnid) {
-		DBConnectionEntity entity= dbConnectionModelRepository.findOne(DBConnectionSpec.detailInfo(vconnid)).get();
+		DBConnectionEntity entity= dbConnectionEntityRepository.findOne(DBConnectionSpec.detailInfo(vconnid)).get();
 
 		if( entity == null) {
 			return VarsqlUtils.getResponseResultItemOne(null);
@@ -179,13 +179,13 @@ public class AdminDbMgmtServiceImpl extends AbstractService{
 
 		ResponseResult resultObject = new ResponseResult();
 
-		this.dbConnectionModelRepository.findByConnInfo(vtConnection.getVconnid());
+		this.dbConnectionEntityRepository.findByConnInfo(vtConnection.getVconnid());
 
 		logger.debug("connection check object param :  {}", VartechUtils.reflectionToString(vtConnection));
 
 		String username = vtConnection.getVid();
 
-		DBConnectionEntity dbInfo = this.dbConnectionModelRepository.findOne(DBConnectionSpec.detailInfo(vtConnection.getVconnid())).orElseThrow(NullPointerException::new);
+		DBConnectionEntity dbInfo = this.dbConnectionEntityRepository.findOne(DBConnectionSpec.detailInfo(vtConnection.getVconnid())).orElseThrow(NullPointerException::new);
 
 		DBTypeDriverProviderEntity driverProviderEntity = dbInfo.getDbTypeDriverProvider();
 
@@ -193,7 +193,7 @@ public class AdminDbMgmtServiceImpl extends AbstractService{
 
 		String defaultDriverValidationQuery = ValidationProperty.getInstance().validationQuery(driverProviderEntity.getDbType());
 		if(!"Y".equals(driverProviderEntity.getDirectYn())){
-			DBTypeDriverEntity dbDriverModel = this.dbTypeDriverModelRepository.findByDriverId(driverProviderEntity.getDriverId());
+			DBTypeDriverEntity dbDriverModel = this.dbTypeDriverEntityRepository.findByDriverId(driverProviderEntity.getDriverId());
 			if (!"Y".equals(vtConnection.getUrlDirectYn())) {
 				url = VarsqlJdbcUtil.getJdbcUrl(dbDriverModel.getUrlFormat(), JdbcURLFormatParam.builder()
 						.serverIp(vtConnection.getVserverip())
@@ -272,7 +272,7 @@ public class AdminDbMgmtServiceImpl extends AbstractService{
 
 		DBTypeDriverProviderEntity driverProviderEntity = dbTypeDriverProviderRepository.findByDriverProviderId(vtConnection.getVdriver());
 
-		DBTypeDriverEntity dbDriverModel = this.dbTypeDriverModelRepository.findByDriverId(driverProviderEntity.getDriverId());
+		DBTypeDriverEntity dbDriverModel = this.dbTypeDriverEntityRepository.findByDriverId(driverProviderEntity.getDriverId());
 
 		String schemeType = dbDriverModel.getSchemaType();
 		if ("user".equals(schemeType)) {
@@ -289,7 +289,7 @@ public class AdminDbMgmtServiceImpl extends AbstractService{
 		DBConnectionEntity currentEntity = null;
 		boolean updateFlag = false;
 		if (reqEntity.getVconnid() != null) {
-			currentEntity = this.dbConnectionModelRepository.findByVconnid(reqEntity.getVconnid());
+			currentEntity = this.dbConnectionEntityRepository.findByVconnid(reqEntity.getVconnid());
 			if (currentEntity != null) {
 				saveEntity = new DBConnectionEntity();
 				BeanUtils.copyProperties(currentEntity, saveEntity);
@@ -307,7 +307,7 @@ public class AdminDbMgmtServiceImpl extends AbstractService{
 		}
 			
 		logger.debug("saveVtconnectionInfo object param :  {}", VartechUtils.reflectionToString(saveEntity));
-		this.dbConnectionModelRepository.save(saveEntity);
+		this.dbConnectionEntityRepository.save(saveEntity);
 		
 		if (updateFlag) {
 			if (!reqEntity.getVdbschema().equalsIgnoreCase(currentEntity.getVdbschema())) {
@@ -337,11 +337,11 @@ public class AdminDbMgmtServiceImpl extends AbstractService{
 	@Transactional(value=ResourceConfigConstants.APP_TRANSMANAGER, rollbackFor=Exception.class)
 	public boolean deleteVtconnectionInfo(String vconnid) {
 
-		DBConnectionEntity dbInfo = dbConnectionModelRepository.findOne(DBConnectionSpec.detailInfo(vconnid)).orElseThrow(NullPointerException::new);
+		DBConnectionEntity dbInfo = dbConnectionEntityRepository.findOne(DBConnectionSpec.detailInfo(vconnid)).orElseThrow(NullPointerException::new);
 		dbInfo.setDelYn(true);
 		dbInfo.setVname("[Delete] "+dbInfo.getVname());
 
-		dbConnectionModelRepository.save(dbInfo);
+		dbConnectionEntityRepository.save(dbInfo);
 		dbGroupMappingDbEntityRepository.deleteByVconnid(vconnid);
 		dbManagerRepository.deleteByVconnid(vconnid);
 
@@ -357,13 +357,13 @@ public class AdminDbMgmtServiceImpl extends AbstractService{
 	}
 
 	public List<DBTypeEntity> selectAllDbType() {
-		return dbTypeModelRepository.findAll();
+		return dbTypeEntityRepository.findAll();
 	}
 
 	public Map<String,String> dbTypeUrlFormat() {
 
 		Map<String,String> urlFormat = new HashMap<String,String>();
-		this.dbTypeDriverModelRepository.findAll().forEach(item->{
+		this.dbTypeDriverEntityRepository.findAll().forEach(item->{
 			urlFormat.put(item.getDriverId(), VarsqlJdbcUtil.getSampleJdbcUrl(item.getUrlFormat()) );
 		});;
 
@@ -381,7 +381,7 @@ public class AdminDbMgmtServiceImpl extends AbstractService{
 	 * @return
 	 */
 	public ResponseResult selectDbDriverList(String dbType) {
-		return VarsqlUtils.getResponseResultItemList(dbTypeDriverModelRepository.findByDbtype(dbType));
+		return VarsqlUtils.getResponseResultItemList(dbTypeDriverEntityRepository.findByDbtype(dbType));
 	}
 
 	/**
@@ -443,7 +443,7 @@ public class AdminDbMgmtServiceImpl extends AbstractService{
 			return resultObject;
 		}
 
-		DBConnectionEntity dbInfo = dbConnectionModelRepository.findOne(DBConnectionSpec.detailInfo(vconnid)).orElseThrow(NullPointerException::new);
+		DBConnectionEntity dbInfo = dbConnectionEntityRepository.findOne(DBConnectionSpec.detailInfo(vconnid)).orElseThrow(NullPointerException::new);
 		try {
 			resultObject.setItemOne(PasswordCryptionFactory.getInstance().decrypt(dbInfo.getVpw()));
 		}catch(VarsqlRuntimeException e) {
@@ -461,14 +461,14 @@ public class AdminDbMgmtServiceImpl extends AbstractService{
 	 * @return ResponseResult
 	 */
 	public ResponseResult dbConnectionCopy(String vconnid) {
-		DBConnectionEntity dbInfo = dbConnectionModelRepository.findOne(DBConnectionSpec.detailInfo(vconnid)).orElseThrow(NullPointerException::new);
+		DBConnectionEntity dbInfo = dbConnectionEntityRepository.findOne(DBConnectionSpec.detailInfo(vconnid)).orElseThrow(NullPointerException::new);
 
 		DBConnectionEntity copyEntity = VarsqlBeanUtils.copyEntity(dbInfo);
 
 		copyEntity.setVconnid(null);
 		copyEntity.setVname(copyEntity.getVname()+"-copy");
 
-		dbConnectionModelRepository.save(copyEntity);
+		dbConnectionEntityRepository.save(copyEntity);
 
 		return VarsqlUtils.getResponseResultItemOne(copyEntity.getVconnid());
 	}

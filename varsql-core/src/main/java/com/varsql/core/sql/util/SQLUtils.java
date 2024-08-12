@@ -17,6 +17,7 @@ import com.varsql.core.db.MetaControlFactory;
 import com.varsql.core.db.valueobject.SqlStatementInfo;
 import com.varsql.core.sql.SqlExecuteManager;
 import com.varsql.core.sql.StatementSetter;
+import com.varsql.core.sql.beans.ExecuteStatementInfo;
 import com.varsql.core.sql.beans.GridColumnInfo;
 import com.varsql.core.sql.builder.SqlSource;
 import com.varsql.core.sql.builder.SqlSourceResultVO;
@@ -27,6 +28,7 @@ import com.varsql.core.sql.mapping.ParameterMode;
 import com.varsql.core.sql.type.SQLCommandType;
 import com.varsql.core.sql.type.SQLDataType;
 import com.vartech.common.utils.StringUtils;
+import com.vartech.common.utils.VartechUtils;
 
 /**
  *
@@ -125,13 +127,15 @@ public final class SQLUtils {
 	 * @return
 	 * @throws SQLException
 	 */
-	public static SqlSourceResultVO getSqlExecute(SqlStatementInfo sqlExecuteInfo, Connection conn, SqlSource tmpSqlSource, boolean gridKeyAlias) throws SQLException {
-		return getSqlExecute(sqlExecuteInfo, conn, tmpSqlSource, gridKeyAlias, null); 
+	public static SqlSourceResultVO sqlExecute(SqlStatementInfo sqlExecuteInfo, Connection conn, SqlSource tmpSqlSource, boolean gridKeyAlias) throws SQLException {
+		return sqlExecute(sqlExecuteInfo, conn, tmpSqlSource, gridKeyAlias, null); 
 	}
-	public static SqlSourceResultVO getSqlExecute(SqlStatementInfo sqlExecuteInfo, Connection conn, SqlSource tmpSqlSource, boolean gridKeyAlias, SelectExecutorHandler selectExecutorHandler) throws SQLException {
+	public static SqlSourceResultVO sqlExecute(SqlStatementInfo sqlExecuteInfo, Connection conn, SqlSource tmpSqlSource, boolean gridKeyAlias, SelectExecutorHandler selectExecutorHandler) throws SQLException {
 		Statement stmt = null;
 		ResultSet rs  = null;
 		SqlSourceResultVO ssrv = tmpSqlSource.getResult();
+		
+		int fetchSize = sqlExecuteInfo.getLimit(); 
 
 		int maxRow = sqlExecuteInfo.getLimit();
 
@@ -146,10 +150,10 @@ public final class SQLUtils {
 			if(VarsqlStatementType.STATEMENT.equals(tmpSqlSource.getStatementType())){
 				stmt  = conn.createStatement();
 				
-				JdbcUtils.setStatementFetchSize(stmt, sqlExecuteInfo.getLimit());
+				JdbcUtils.setStatementFetchSize(stmt, fetchSize);
 				
 				// request 실행 취소 정보 추가
-				SqlExecuteManager.getInstance().addStatementInfo(requid, stmt);
+				SqlExecuteManager.getInstance().addStatementInfo(requid, ExecuteStatementInfo.builder().statement(stmt).sql(executeQuery).build());
 				
 				statementSetter.setMaxRow(stmt, maxRow, tmpSqlSource);
 				hasResults = stmt.execute(executeQuery);
@@ -157,7 +161,7 @@ public final class SQLUtils {
 				CallableStatement callStatement = conn.prepareCall(executeQuery);
 
 				// request 실행 취소 정보 추가
-				SqlExecuteManager.getInstance().addStatementInfo(requid, callStatement);
+				SqlExecuteManager.getInstance().addStatementInfo(requid, ExecuteStatementInfo.builder().statement(stmt).sql(executeQuery).build());
 				
 		        SQLParamUtils.setCallableParameter(callStatement, tmpSqlSource);
 		        statementSetter.setMaxRow(callStatement, maxRow, tmpSqlSource);
@@ -233,8 +237,8 @@ public final class SQLUtils {
 				PreparedStatement pstmt = conn.prepareStatement(executeQuery);
 				
 				// request 실행 취소 정보 추가
-				SqlExecuteManager.getInstance().addStatementInfo(requid, pstmt);
-				JdbcUtils.setStatementFetchSize(pstmt, sqlExecuteInfo.getLimit());
+				SqlExecuteManager.getInstance().addStatementInfo(requid, ExecuteStatementInfo.builder().statement(pstmt).sql(executeQuery).build());
+				JdbcUtils.setStatementFetchSize(pstmt, fetchSize);
 				
  				SQLParamUtils.setSqlParameter(pstmt, tmpSqlSource);
  				statementSetter.setMaxRow(pstmt, maxRow, tmpSqlSource);
@@ -272,5 +276,34 @@ public final class SQLUtils {
 	    }
 	    
 	    return ssrv;
+	}
+	
+	/**
+	 * json string list parameter 를 map 파라미터로 변환.
+	 * 
+	 * @param param
+	 * @return
+	 */
+	@SuppressWarnings({ "rawtypes", "unchecked" })
+	public static Map stringParamListToMap(String param) {
+		ArrayList paramList = VartechUtils.jsonStringToObject(param, ArrayList.class);
+		
+		Map returnParam = new HashMap();
+		
+		paramList.forEach(item->{
+			Map paramItem = (Map)item;
+			returnParam.put(paramItem.get("key"), paramItem.get("value"));
+		});
+		
+		return returnParam; 
+	}
+	
+	/**
+	 * json string parameter map 을 hashmap으로 변환.
+	 * @param param
+	 * @return
+	 */
+	public static Map stringParamMapToMap(String param) {
+		return  VartechUtils.jsonStringToObject(param, HashMap.class);
 	}
 }

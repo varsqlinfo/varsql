@@ -142,8 +142,9 @@ public class SQLServiceImpl{
 	@SuppressWarnings({ "unchecked", "rawtypes" })
 	public ResponseResult sqlExecute(SqlExecuteDTO sqlExecuteInfo, String ip) throws Exception {
 
-		Map sqlParamMap = VartechUtils.jsonStringToObject(sqlExecuteInfo.getSqlParam(), HashMap.class);
+		ResponseResult result = new ResponseResult();
 
+		Map sqlParamMap = SQLUtils.stringParamMapToMap(sqlExecuteInfo.getSqlParam());
 		DatabaseInfo dbinfo = sqlExecuteInfo.getDatabaseInfo();
 
 		ResponseResult parseInfo=SqlSourceBuilder.parseResponseResult(sqlExecuteInfo.getSql(), sqlParamMap, DBVenderType.getDBType( dbinfo.getType() ));
@@ -158,8 +159,6 @@ public class SQLServiceImpl{
 		}
 
 		ArrayList<SqlSourceResultVO> reLst = new ArrayList<SqlSourceResultVO>();
-
-		ResponseResult result = new ResponseResult();
 
 		Connection conn = null;
 		SqlSourceResultVO ssrv =null;
@@ -198,7 +197,7 @@ public class SQLServiceImpl{
 				tmpSqlSource.setResult(ssrv);
 				ssrv.setStarttime(System.currentTimeMillis());
 
-				ssrv = SQLUtils.getSqlExecute(sqlExecuteInfo, conn, tmpSqlSource, true);
+				ssrv = SQLUtils.sqlExecute(sqlExecuteInfo, conn, tmpSqlSource, true);
 
 				ssrv.setEndtime(System.currentTimeMillis());
 				ssrv.setDelay((ssrv.getEndtime()- ssrv.getStarttime())/1000);

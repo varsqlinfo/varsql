@@ -23,6 +23,7 @@ import com.varsql.web.common.controller.AbstractController;
 import com.varsql.web.constants.VIEW_PAGE;
 import com.varsql.web.dto.task.TaskSqlRequestDTO;
 import com.varsql.web.util.VarsqlUtils;
+import com.vartech.common.app.beans.DataMap;
 import com.vartech.common.app.beans.ResponseResult;
 import com.vartech.common.utils.HttpUtils;
 
@@ -127,6 +128,7 @@ public class TaskSqlMgmtController extends AbstractController {
 	 */
 	@PostMapping({"/execute" })
 	public @ResponseBody ResponseResult execute(@RequestParam(value = "taskId", required = true) String taskId, HttpServletRequest req) throws Exception {
-		return taskSqlMgmtService.execute(taskId);
+		DataMap param = HttpUtils.getServletRequestParam(req);
+		return taskSqlMgmtService.execute(taskId, param);
 	}
 }

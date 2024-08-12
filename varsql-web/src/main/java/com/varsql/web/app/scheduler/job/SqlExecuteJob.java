@@ -76,7 +76,7 @@ public class SqlExecuteJob extends JobBean {
 				}
 			};
 			
-			ssrv = SQLUtils.getSqlExecute(seDto, conn, sqlSource, true, seh);
+			ssrv = SQLUtils.sqlExecute(seDto, conn, sqlSource, true, seh);
 			
 			ssrv.setTotalCnt(seh.getTotalCount());
 				

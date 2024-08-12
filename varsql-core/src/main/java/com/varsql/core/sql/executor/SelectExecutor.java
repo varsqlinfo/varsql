@@ -17,6 +17,7 @@ import com.varsql.core.connection.ConnectionFactory;
 import com.varsql.core.db.DBVenderType;
 import com.varsql.core.db.valueobject.SqlStatementInfo;
 import com.varsql.core.sql.SqlExecuteManager;
+import com.varsql.core.sql.beans.ExecuteStatementInfo;
 import com.varsql.core.sql.builder.SqlSource;
 import com.varsql.core.sql.builder.SqlSourceBuilder;
 import com.varsql.core.sql.executor.handler.SelectExecutorHandler;
@@ -71,16 +72,17 @@ public class SelectExecutor implements Executor{
 		PreparedStatement pstmt = null;
 		ResultSet rs = null;
 		try {
+			String executeQuery = tmpSqlSource.getQuery();
 			conn = ConnectionFactory.getInstance().getConnection(statementInfo.getDatabaseInfo().getVconnid());
 
-			logger.debug("execute query: {}", tmpSqlSource.getQuery());
+			logger.debug("execute query: {}", executeQuery);
 			
 			conn.setAutoCommit(false);
 			
-			pstmt = conn.prepareStatement(tmpSqlSource.getQuery());
+			pstmt = conn.prepareStatement(executeQuery);
 			
 			// request 실행 취소 정보 추가
-			SqlExecuteManager.getInstance().addStatementInfo(requid, pstmt);
+			SqlExecuteManager.getInstance().addStatementInfo(requid, ExecuteStatementInfo.builder().statement(pstmt).sql(executeQuery).build());
 			
 			if(statementInfo.getLimit() > 0) {
 				pstmt.setMaxRows(statementInfo.getLimit());
