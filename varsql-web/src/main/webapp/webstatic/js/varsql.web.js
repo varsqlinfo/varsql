@@ -981,19 +981,25 @@ if (typeof window != "undefined") {
 	}
 
 	// database request cancel
-	function databaseReqCancel(reqUid) {
+	function databaseReqCancel(reqUid, loadImgFlag) {
 		reqUid = reqUid || _currentAjaxUid;
-
-		if (!_$base.isBlank(reqUid) && ($varsqlConfig || {}).conuid) {
-			var param = setRequestUid({ conuid: ($varsqlConfig || {}).conuid}, reqUid)
-
-			_$base.req.ajax({
-				url: { type: VARSQL.uri.database, url: '/reqCancel' }
+		
+		if (!_$base.isBlank(reqUid)) {
+			var param = setRequestUid({ conuid: ($varsqlConfig || {}).conuid}, reqUid);
+			
+			var ajaxOpt = {
+				url: { type: VARSQL.uri.sql, url: '/base/requestCancel' }
 				, ignoreUid: true
 				, data: param
 				, success: function(resData) {
 				}
-			})
+			}; 
+			
+			if(loadImgFlag===true){
+				ajaxOpt.loadSelector = 'body';
+			}
+			
+			_$base.req.ajax(ajaxOpt)
 		}
 	}
 
@@ -1010,7 +1016,11 @@ if (typeof window != "undefined") {
 		}
 	})
 
-
+	// database request cancel
+	_$base.databaseRequestCancel = function (reqUid){
+		databaseReqCancel(reqUid, true)
+	};
+	
 	_$base.logout = function(callback) {
 		if (_$base.isFunction(callback)) {
 			_$base.req.ajax({

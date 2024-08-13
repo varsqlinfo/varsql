@@ -147,10 +147,11 @@ public class TaskSqlMgmtService {
 	 * sql task 실행. 
 	 * 
 	 * @param taskId
+	 * @param string 
 	 * @return
 	 * @throws SQLException 
 	 */
-	public ResponseResult execute(String taskId, DataMap reqParam) throws SQLException {
+	public ResponseResult execute(String taskId, DataMap reqParam, String ip) throws SQLException {
 		ResponseResult result = new ResponseResult();
 		
 		TaskSqlEntity item = taskSqlRepository.findByTaskId(taskId);
@@ -191,6 +192,7 @@ public class TaskSqlMgmtService {
 		int sqldx =0,sqlSize = sqlList.size();
 		
 		ssi.setRequid$$(reqParam.getString(HttpParamConstants.REQ_UID));
+		ssi.setIp(ip);
 
 		String errorMsg = "";
 		try {

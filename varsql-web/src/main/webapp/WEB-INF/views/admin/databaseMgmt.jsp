@@ -644,6 +644,11 @@ VarsqlAPP.vueServiceBean( {
 		}
 		,copy : function (){
 			var _this = this;
+			
+			if(!VARSQL.confirmMessage('msg.copy.confirm')){
+				return ;
+			}
+			
 			var param = this.getParamVal();
 
 			this.$ajax({

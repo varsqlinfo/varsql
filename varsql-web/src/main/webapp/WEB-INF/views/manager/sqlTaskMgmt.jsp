@@ -245,13 +245,24 @@ VarsqlAPP.vueServiceBean( {
 		// 복사
 		,copy : function(){
 			var _this = this;
+			
+			if(!VARSQL.confirmMessage('msg.copy.confirm')){
+				return ;
+			}
+			
 			this.$ajax({
 				url : {type:VARSQL.uri.manager, url:'/task/sql/copy'}
 				,data : {
 					taskId : this.detailItem.taskId
 				}
 				,success:function (resData){
-					_this.search();
+					if(resData.resultCode ==200){
+						VARSQL.toastMessage('msg.copy.success');
+						_this.search();
+						return
+					}else{
+						VARSQL.alertMessage(resData.messageCode  +'\n'+ resData.message);
+					}
 				}
 			});
 		}

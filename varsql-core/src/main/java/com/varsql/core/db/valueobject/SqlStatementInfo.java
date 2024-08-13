@@ -22,6 +22,8 @@ import com.varsql.core.common.code.VarsqlFileType;
 public class SqlStatementInfo{
 	private String requid$$;
 	
+	private String ip;
+	
 	// sql
 	private String sql;
 	
@@ -170,6 +172,14 @@ public class SqlStatementInfo{
 
 	public void setFormatValue(boolean isFormatValue) {
 		this.isFormatValue = isFormatValue;
+	}
+
+	public String getIp() {
+		return ip;
+	}
+
+	public void setIp(String ip) {
+		this.ip = ip;
 	}
 
 	@Override

@@ -178,6 +178,7 @@ public class SQLServiceImpl{
 		sqlLogInfo.setSHh(Integer.valueOf(mmddHH[2]));
 
 		sqlLogInfo.setUsrIp(ip);
+		sqlExecuteInfo.setIp(ip);
 
 		SqlSource tmpSqlSource =null;
 		int sqldx =0,sqlSize = sqlList.size();

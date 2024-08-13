@@ -19,6 +19,7 @@ import com.varsql.core.sql.SqlExecuteManager;
 import com.varsql.core.sql.StatementSetter;
 import com.varsql.core.sql.beans.ExecuteStatementInfo;
 import com.varsql.core.sql.beans.GridColumnInfo;
+import com.varsql.core.sql.beans.SqlExecuteBean;
 import com.varsql.core.sql.builder.SqlSource;
 import com.varsql.core.sql.builder.SqlSourceResultVO;
 import com.varsql.core.sql.builder.VarsqlStatementType;
@@ -143,6 +144,10 @@ public final class SQLUtils {
 		
 		String executeQuery = tmpSqlSource.getQuery();
 		
+		SqlExecuteBean.builder().reqUid(requid).ip("select-executor").build();
+		
+		SqlExecuteBean seb = SqlExecuteBean.builder().reqUid(requid).ip(sqlExecuteInfo.getIp()).build();
+		
 		StatementSetter statementSetter = MetaControlFactory.getDbInstanceFactory(DBVenderType.getDBType(sqlExecuteInfo.getDatabaseInfo().getType())).getStatementSetter();
 		
 	    try{
@@ -153,7 +158,7 @@ public final class SQLUtils {
 				JdbcUtils.setStatementFetchSize(stmt, fetchSize);
 				
 				// request 실행 취소 정보 추가
-				SqlExecuteManager.getInstance().addStatementInfo(requid, ExecuteStatementInfo.builder().statement(stmt).sql(executeQuery).build());
+				SqlExecuteManager.getInstance().addStatementInfo(seb, ExecuteStatementInfo.builder().statement(stmt).sql(executeQuery).build());
 				
 				statementSetter.setMaxRow(stmt, maxRow, tmpSqlSource);
 				hasResults = stmt.execute(executeQuery);
@@ -161,7 +166,7 @@ public final class SQLUtils {
 				CallableStatement callStatement = conn.prepareCall(executeQuery);
 
 				// request 실행 취소 정보 추가
-				SqlExecuteManager.getInstance().addStatementInfo(requid, ExecuteStatementInfo.builder().statement(stmt).sql(executeQuery).build());
+				SqlExecuteManager.getInstance().addStatementInfo(seb, ExecuteStatementInfo.builder().statement(callStatement).sql(executeQuery).build());
 				
 		        SQLParamUtils.setCallableParameter(callStatement, tmpSqlSource);
 		        statementSetter.setMaxRow(callStatement, maxRow, tmpSqlSource);
@@ -237,7 +242,7 @@ public final class SQLUtils {
 				PreparedStatement pstmt = conn.prepareStatement(executeQuery);
 				
 				// request 실행 취소 정보 추가
-				SqlExecuteManager.getInstance().addStatementInfo(requid, ExecuteStatementInfo.builder().statement(pstmt).sql(executeQuery).build());
+				SqlExecuteManager.getInstance().addStatementInfo(seb, ExecuteStatementInfo.builder().statement(pstmt).sql(executeQuery).build());
 				JdbcUtils.setStatementFetchSize(pstmt, fetchSize);
 				
  				SQLParamUtils.setSqlParameter(pstmt, tmpSqlSource);

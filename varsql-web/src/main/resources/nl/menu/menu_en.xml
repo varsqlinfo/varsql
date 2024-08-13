@@ -79,6 +79,7 @@
 <entry key="manager.menu.dbcomparemgmt">DB Compare</entry>
 <entry key="manager.menu.sqllogmgmt">SQL Statistics</entry>
 <entry key="manager.menu.sqllog">SQL Logs</entry>
+<entry key="manager.menu.executestat">Execute SQL Statistics</entry>
 <entry key="manager.menu.userlogmgmt">User Log Statistics</entry>
 <entry key="manager.menu.scheduler">Scheduler</entry>
 <entry key="manager.menu.databackupgmgmt">Data Backup Management</entry>

@@ -45,6 +45,9 @@
             <li>
                <a href="<varsql:url type="manager" suffix="stats/history" />"><spring:message code="manager.menu.sqllog" /></a>
             </li>
+            <li>
+               <a href="<varsql:url type="manager" suffix="stats/executeSql" />"><spring:message code="manager.menu.executestat" /></a>
+            </li>
 		</ul>
 	</li>
     <li class="dropdown<c:if test="${selectMenu eq 'jobMgmt'}"> active</c:if>">

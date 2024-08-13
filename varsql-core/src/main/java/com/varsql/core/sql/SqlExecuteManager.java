@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.concurrent.ConcurrentHashMap;
 
+import org.hibernate.cfg.annotations.SetBinder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -43,17 +44,16 @@ public class SqlExecuteManager {
 		private static final SqlExecuteManager instance = new SqlExecuteManager();
 	}
 
-	public synchronized void addStatementInfo(String requid, ExecuteStatementInfo statement) {
-		addStatementInfo(requid, statement, Thread.currentThread().getId());
+	public synchronized void addStatementInfo(SqlExecuteBean seb, ExecuteStatementInfo statement) {
+		addStatementInfo(seb, statement, Thread.currentThread().getId());
 	}
 	
-	public synchronized void addStatementInfo(String requid, ExecuteStatementInfo statement, long threadId) {
+	public synchronized void addStatementInfo(SqlExecuteBean seb, ExecuteStatementInfo statement, long threadId) {
+		String requid = seb.getReqUid();
 		
 		if(requid == null) return ; 
 		
 		if(!SQL_EXECUTE_INFO.containsKey(requid)) {
-			SqlExecuteBean seb = new SqlExecuteBean();
-			
 			seb.setThreadId(threadId);
 			seb.setStartTime(System.currentTimeMillis());
 			seb.addStatement(statement);
@@ -70,12 +70,16 @@ public class SqlExecuteManager {
 		return SQL_EXECUTE_INFO.get(requid);
 	}
 	
+	/**
+	 * 실행되고 있는 모든 statement 정보얻기
+	 * 
+	 * @return
+	 */
 	public List allExecuteStatements() {
 		List reval = new ArrayList();
 		
 		for (Entry<String, SqlExecuteBean> entry : SQL_EXECUTE_INFO.entrySet()) {
 			reval.add(entry.getValue());
-            System.out.println("Key: " + entry.getKey() + ", Value: " + entry.getValue());
         }
 		
 		return reval;
@@ -194,5 +198,14 @@ public class SqlExecuteManager {
 		}
 		
 		removeStatementInfo(requid, false);
+	}
+	
+	/**
+	 * 실행 중인 SQL 전체 취소
+	 */
+	public void allCancel() {
+		for (Entry<String, SqlExecuteBean> entry : SQL_EXECUTE_INFO.entrySet()) {
+			cancelStatementInfo(entry.getKey());
+        }
 	}
 }

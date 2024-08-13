@@ -24,10 +24,10 @@ import lombok.Setter;
 
 @Getter
 @Setter
-@NoArgsConstructor
+@Builder
 public class SqlExecuteBean {
 
-	private long reqId;
+	private String reqUid;
 	
 	private long threadId;
 	

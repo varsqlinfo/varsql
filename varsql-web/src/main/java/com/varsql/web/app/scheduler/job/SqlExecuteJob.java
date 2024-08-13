@@ -75,7 +75,7 @@ public class SqlExecuteJob extends JobBean {
 					return false;
 				}
 			};
-			
+			seDto.setIp("batch.sql");
 			ssrv = SQLUtils.sqlExecute(seDto, conn, sqlSource, true, seh);
 			
 			ssrv.setTotalCnt(seh.getTotalCount());

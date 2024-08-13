@@ -38,6 +38,7 @@
 <entry key="msg.delete.success">삭제되었습니다</entry>
 <entry key="msg.apply.confirm">적용 하시겠습니까?</entry>
 <entry key="msg.apply.success">적용되었습니다.</entry>
+<entry key="msg.copy.confirm">복사 하시겠습니까?</entry>
 <entry key="msg.copy.success">복사되었습니다</entry>
 <entry key="msg.change.confirm">변경 하시겠습니까?</entry>
 <entry key="msg.change.success">변경되었습니다</entry>
@@ -49,6 +50,11 @@
 <entry key="msg.release.success">해제되었습니다</entry>
 <entry key="msg.send.confirm">보내시겠습니까?</entry>
 <entry key="msg.send.confirm.param">{item} 을(를) 보내시겠습니까?</entry>
+<entry key="msg.cancel.confirm">취소 하시겠습니까?</entry>
+<entry key="msg.cancel.success">취소 되었습니다</entry>
+<entry key="msg.refresh.confirm">새로고침 하시겠습니까?</entry>
+<entry key="msg.refresh.please">새로고침 해주세요.</entry>
+<entry key="msg.refresh.success">새로고침 되었습니다.</entry>
 
 <entry key="msg.close.confirm">닫으시겠습니까?</entry>
 <entry key="msg.close.confirm.param">[{name}] 을(를) 닫으시겠습니까?</entry>

@@ -78,6 +78,7 @@
 <entry key="manager.menu.dbcomparemgmt">数据库比较</entry>
 <entry key="manager.menu.sqllogmgmt">SQL统计</entry>
 <entry key="manager.menu.sqllog">SQL日志</entry>
+<entry key="manager.menu.executestat">执行 SQL 统计</entry>
 <entry key="manager.menu.userlogmgmt">用户日志统计</entry>
 <entry key="manager.menu.scheduler">调度器</entry>
 <entry key="manager.menu.databackupgmgmt">数据备份管理</entry>
