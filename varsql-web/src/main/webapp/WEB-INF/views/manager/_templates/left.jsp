@@ -68,7 +68,7 @@
             </li>
 		</ul>
 	</li>
-    <li class="dropdown<c:if test="${selectMenu eq 'sqlMgmt'}"> active</c:if>">
+    <li class="dropdown<c:if test="${selectMenu eq 'taskMgmt'}"> active</c:if>">
 		<a href="#" data-toggle="collapse" data-target="#task-sub-menu">
 			<i class="fa fa-calendar"></i>
 			<span class="hidden-xs"><spring:message code="manager.menu.task" text="Task" /></span>
@@ -77,6 +77,9 @@
 		<ul id="task-sub-menu" class="nav sub-menu collapse <c:if test="${selectMenu eq 'taskMgmt'}"> in</c:if>">
 			<li>
                <a href="<varsql:url type="manager" suffix="task/sql" />"><spring:message code="manager.menu.sqltaskmgmt" text="SQL Task" /></a>
+            </li>
+			<li>
+               <a href="<varsql:url type="manager" suffix="task/dataMig" />"><spring:message code="manager.menu.datamigtaskmgmt" text="Data Mig Task" /></a>
             </li>
 		</ul>
 	</li>

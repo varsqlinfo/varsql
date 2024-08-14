@@ -30,10 +30,10 @@ import com.vartech.common.utils.HttpUtils;
 import lombok.RequiredArgsConstructor;
 
 /**
- * log component management
-* 
-* @fileName	: CmpLogMgmtController.java
-* @author	: ytkim
+ * sql task 
+ * 
+ * @author ytkim
+ *
  */
 @Controller
 @RequiredArgsConstructor
@@ -48,7 +48,15 @@ public class TaskSqlMgmtController extends AbstractController {
 	
 	final private ManagerCommonServiceImpl dbnUserServiceImpl;
 	
-	
+	/**
+	 * sql task 관리 페이지 보기
+	 * 
+	 * @param req
+	 * @param res
+	 * @param mav
+	 * @return
+	 * @throws Exception
+	 */
 	@GetMapping({"","/"})
 	public ModelAndView main(HttpServletRequest req, HttpServletResponse res, ModelAndView mav) throws Exception {
 		
@@ -59,8 +67,16 @@ public class TaskSqlMgmtController extends AbstractController {
 		return getModelAndView("/sqlTaskMgmt", VIEW_PAGE.MANAGER,model);
 	}
 	
+	/**
+	 * 목록 얻기
+	 * @param req
+	 * @param res
+	 * @param mav
+	 * @return
+	 * @throws Exception
+	 */
 	@PostMapping({"/list" })
-	public @ResponseBody ResponseResult deployList(HttpServletRequest req,
+	public @ResponseBody ResponseResult list(HttpServletRequest req,
 			HttpServletResponse res, ModelAndView mav) throws Exception {
 		
 		return taskSqlMgmtService.list(HttpUtils.getSearchParameter(req));
@@ -108,7 +124,6 @@ public class TaskSqlMgmtController extends AbstractController {
 	/**
 	 * 복사
 	 *
-	 * @method : copy
 	 * @param taskId
 	 * @param req
 	 * @return
@@ -121,6 +136,7 @@ public class TaskSqlMgmtController extends AbstractController {
 	
 	/**
 	 * sql task 실행
+	 * 
 	 * @param taskId
 	 * @param req
 	 * @return

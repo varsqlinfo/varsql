@@ -1286,7 +1286,6 @@ class CustomRender extends Render_1.default {
         </div>
           ${Render_1.default.getDescriptionTemplate(field)}
         <div class="help-message"></div>`;
-    console.log("1111111");
   }
   getValue() {
     if (this.customFunction.getValue) {

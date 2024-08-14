@@ -29,10 +29,10 @@ import com.varsql.core.sql.builder.SqlSourceBuilder;
 import com.varsql.core.sql.builder.SqlSourceResultVO;
 import com.varsql.core.sql.util.JdbcUtils;
 import com.varsql.core.sql.util.SQLUtils;
-import com.varsql.web.app.database.service.SQLServiceImpl;
 import com.varsql.web.constants.HttpParamConstants;
 import com.varsql.web.dto.task.TaskSqlRequestDTO;
 import com.varsql.web.dto.task.TaskSqlResponseDTO;
+import com.varsql.web.exception.DatabaseNotFoundException;
 import com.varsql.web.exception.TaskNotFoundException;
 import com.varsql.web.model.base.AbstractRegAuditorModel;
 import com.varsql.web.model.entity.sql.SqlStatisticsEntity;
@@ -50,10 +50,10 @@ import com.vartech.common.utils.StringUtils.EscapeType;
 import com.vartech.common.utils.VartechUtils;
 
 /**
- * log compoment 관리
-* 
-* @fileName	: CmpLogMgmtService.java
-* @author	: ytkim
+ * sql task service
+ * 
+ * @author ytkim
+ *
  */
 @Component
 public class TaskSqlMgmtService {
@@ -63,11 +63,14 @@ public class TaskSqlMgmtService {
 	private TaskSqlRepository taskSqlRepository;
 	
 	@Autowired
-	private SQLServiceImpl sqlServiceImpl;
-	
-	@Autowired
 	private DBConnectionEntityRepository dbConnectionEntityRepository;
 	
+	/**
+	 * 목록 
+	 * 
+	 * @param searchParameter
+	 * @return
+	 */
 	public ResponseResult list(SearchParameter searchParameter) {
 		Sort sort =Sort.by(Sort.Direction.DESC, AbstractRegAuditorModel.REG_DT);
 		
@@ -79,7 +82,6 @@ public class TaskSqlMgmtService {
 	/**
 	 * 정보 저장.  
 	 *
-	 * @method : save
 	 * @param dto
 	 * @return
 	 */
@@ -107,7 +109,6 @@ public class TaskSqlMgmtService {
 	/**
 	 * 정보 삭제. 
 	 *
-	 * @method : remove
 	 * @param taskId
 	 * @return
 	 */
@@ -126,7 +127,6 @@ public class TaskSqlMgmtService {
 	/**
 	 * 정보 복사 
 	 *
-	 * @method : copyInfo
 	 * @param taskId
 	 * @return
 	 */
@@ -161,6 +161,10 @@ public class TaskSqlMgmtService {
 		}
 		
 		DatabaseInfo dbinfo = dbConnectionEntityRepository.findDatabaseInfo(item.getVconnid());
+		
+		if(dbinfo==null) {
+			throw new DatabaseNotFoundException(String.format("[%s] db not found ", item.getVconnid()));
+		}
 		
 		SqlStatementInfo ssi = new SqlStatementInfo();
 		

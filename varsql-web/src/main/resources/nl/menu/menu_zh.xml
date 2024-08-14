@@ -86,6 +86,7 @@
 <entry key="manager.menu.sqljobmgmt">SQL任务</entry>
 <entry key="manager.menu.task">Task</entry>
 <entry key="manager.menu.sqltaskmgmt">SQL Task</entry>
+<entry key="manager.menu.datamigtaskmgmt">数据迁移任务</entry>
 
 <!-- 用户菜单 -->
 <entry key="user.prefernces.menu.general">个人资料修改</entry>
