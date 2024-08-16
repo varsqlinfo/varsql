@@ -78,7 +78,7 @@ public class SqlStatsController extends AbstractController {
 
 		model.addAttribute("dbList", dbnUserServiceImpl.selectdbList());
 
-		return getModelAndView("/sqlLogStat", VIEW_PAGE.MANAGER,model);
+		return getModelAndView("/sqlLogStat", VIEW_PAGE.MANAGER_lOG,model);
 	}
 
 	/**
@@ -168,7 +168,7 @@ public class SqlStatsController extends AbstractController {
 		model.addAttribute("selectMenu", "sqlLog");
 		model.addAttribute("dbList", dbnUserServiceImpl.selectdbList());
 
-		return getModelAndView("/sqlLogHistory", VIEW_PAGE.MANAGER,model);
+		return getModelAndView("/sqlLogHistory", VIEW_PAGE.MANAGER_lOG,model);
 	}
 	/**
 	 * @Method Name  : logList
@@ -202,7 +202,7 @@ public class SqlStatsController extends AbstractController {
 		ModelMap model = mav.getModelMap();
 		model.addAttribute("selectMenu", "sqlLog");
 		
-		return getModelAndView("/sqlExecuteStat", VIEW_PAGE.MANAGER,model);
+		return getModelAndView("/sqlExecuteStat", VIEW_PAGE.MANAGER_lOG,model);
 	}
 	
 	/**

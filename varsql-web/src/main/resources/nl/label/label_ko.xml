@@ -396,5 +396,6 @@
 <entry key="install.start">설치 시작</entry>
 
 <entry key="execute">실행</entry>
+<entry key="commit.count">커밋 주기</entry>
 
 </properties>

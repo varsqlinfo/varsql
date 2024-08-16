@@ -20,8 +20,9 @@ import org.springframework.web.servlet.ModelAndView;
 import com.varsql.web.app.manager.service.ManagerCommonServiceImpl;
 import com.varsql.web.app.manager.service.TaskDataMigMgmtService;
 import com.varsql.web.common.controller.AbstractController;
+import com.varsql.web.constants.TaskConstants.TRANSPER_TYPE;
 import com.varsql.web.constants.VIEW_PAGE;
-import com.varsql.web.dto.task.TaskSqlRequestDTO;
+import com.varsql.web.dto.task.TaskTransperRequestDTO;
 import com.varsql.web.util.VarsqlUtils;
 import com.vartech.common.app.beans.DataMap;
 import com.vartech.common.app.beans.ResponseResult;
@@ -43,7 +44,7 @@ public class TaskDataMigMgmtController extends AbstractController {
 	/** The Constant logger. */
 	private final static Logger logger = LoggerFactory.getLogger(TaskDataMigMgmtController.class);
 	
-	final private TaskDataMigMgmtService taskTableMigMgmtService;
+	final private TaskDataMigMgmtService taskDataMigMgmtService;
 	
 	final private ManagerCommonServiceImpl dbnUserServiceImpl;
 	
@@ -62,8 +63,9 @@ public class TaskDataMigMgmtController extends AbstractController {
 		ModelMap model = mav.getModelMap();
 		model.addAttribute("selectMenu", "taskMgmt");
 		model.addAttribute("dbList", dbnUserServiceImpl.selectdbList());
+		model.addAttribute("transperTypes", TRANSPER_TYPE.toList());
 		
-		return getModelAndView("/dataMigTaskMgmt", VIEW_PAGE.MANAGER,model);
+		return getModelAndView("/dataMigTaskMgmt", VIEW_PAGE.MANAGER_TASK,model);
 	}
 	
 	/**
@@ -78,7 +80,7 @@ public class TaskDataMigMgmtController extends AbstractController {
 	public @ResponseBody ResponseResult list(HttpServletRequest req,
 			HttpServletResponse res, ModelAndView mav) throws Exception {
 		
-		return taskTableMigMgmtService.list(HttpUtils.getSearchParameter(req));
+		return taskDataMigMgmtService.list(HttpUtils.getSearchParameter(req));
 	}
 	
 	/**
@@ -93,7 +95,7 @@ public class TaskDataMigMgmtController extends AbstractController {
 	 * @throws Exception
 	 */
 	@PostMapping({"/save" })
-	public @ResponseBody ResponseResult save(@Valid TaskSqlRequestDTO dto, BindingResult result, ModelAndView mav, HttpServletRequest req) throws Exception {
+	public @ResponseBody ResponseResult save(@Valid TaskTransperRequestDTO dto, BindingResult result, ModelAndView mav, HttpServletRequest req) throws Exception {
 		
 		ResponseResult resultObject = new ResponseResult();
 		if (result.hasErrors()) {
@@ -103,7 +105,7 @@ public class TaskDataMigMgmtController extends AbstractController {
 			return VarsqlUtils.getResponseResultValidItem(resultObject, result);
 		}
 		    
-		return taskTableMigMgmtService.save(dto);
+		return taskDataMigMgmtService.save(dto);
 	}
 	
 	/**
@@ -117,7 +119,7 @@ public class TaskDataMigMgmtController extends AbstractController {
 	 */
 	@PostMapping({"/remove" })
 	public @ResponseBody ResponseResult remove(@RequestParam(value = "taskId", required = true) String taskId, HttpServletRequest req) throws Exception {
-		return taskTableMigMgmtService.remove(taskId);
+		return taskDataMigMgmtService.remove(taskId);
 	}
 	
 	/**
@@ -130,7 +132,7 @@ public class TaskDataMigMgmtController extends AbstractController {
 	 */
 	@PostMapping({"/copy" })
 	public @ResponseBody ResponseResult copy(@RequestParam(value = "taskId", required = true) String taskId, HttpServletRequest req) throws Exception {
-		return taskTableMigMgmtService.copyInfo(taskId);
+		return taskDataMigMgmtService.copyInfo(taskId);
 	}
 	
 	/**
@@ -144,6 +146,6 @@ public class TaskDataMigMgmtController extends AbstractController {
 	@PostMapping({"/execute" })
 	public @ResponseBody ResponseResult execute(@RequestParam(value = "taskId", required = true) String taskId, HttpServletRequest req) throws Exception {
 		DataMap param = HttpUtils.getServletRequestParam(req);
-		return taskTableMigMgmtService.execute(taskId, param, VarsqlUtils.getClientIp(req));
+		return taskDataMigMgmtService.execute(taskId, param, VarsqlUtils.getClientIp(req));
 	}
 }

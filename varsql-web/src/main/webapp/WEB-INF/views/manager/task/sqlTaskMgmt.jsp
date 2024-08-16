@@ -4,7 +4,7 @@
 <!-- Page Heading -->
 <div class="row">
     <div class="col-lg-12">
-        <h1 class="page-header"><spring:message code="manager.menu.datamigtaskmgmt"/></h1>
+        <h1 class="page-header"><spring:message code="manager.menu.sqltaskmgmt"/></h1>
     </div>
     <!-- /.col-lg-12 -->
 </div>
@@ -35,6 +35,7 @@
 								<col style="width:100px">
 								<col style="min-width:50px;width:*;cursor:pointer;">
 								<col style="width:100px;">
+								<col style="width:100px;">
 							</colgroup>
 							<thead>
 								<tr role="row">
@@ -48,9 +49,8 @@
 							<tbody class="dataTableContent">
 								<tr v-for="(item,index) in gridData" class="gradeA cursor-pointer" :class="(index%2==0?'add':'even')">
 									<td :title="item.vname"><div class="text-ellipsis ellipsis0">{{item.vname}}</div></td>
-									<td :title="item.jobName">
+									<td :title="item.taskName">
 										<div class="text-ellipsis ellipsis0"><a href="javascript:;" @click="itemView(item)" :title="item.taskName">{{item.taskName}}</a></div>
-										
 									</td>
 									<td>
 										<div class="text-ellipsis ellipsis0">{{item.description}}</div>

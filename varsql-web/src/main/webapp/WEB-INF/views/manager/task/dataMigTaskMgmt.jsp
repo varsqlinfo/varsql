@@ -4,7 +4,7 @@
 <!-- Page Heading -->
 <div class="row">
     <div class="col-lg-12">
-        <h1 class="page-header"><spring:message code="manager.menu.sqltaskmgmt"/></h1>
+        <h1 class="page-header"><spring:message code="manager.menu.datamigtaskmgmt"/></h1>
     </div>
     <!-- /.col-lg-12 -->
 </div>
@@ -32,26 +32,29 @@
 							class="table table-striped table-bordered table-hover dataTable no-footer"
 							id="dataTables-example" style="table-layout:fixed;">
 							<colgroup>
-								<col style="width:100px">
 								<col style="min-width:50px;width:*;cursor:pointer;">
+								<col style="width:100px">
+								<col style="width:100px;">
+								<col style="width:100px;">
 								<col style="width:100px;">
 							</colgroup>
 							<thead>
 								<tr role="row">
-									<th class="text-center"><spring:message	code="connection.db" text="Connection"/></th>
 									<th class="text-center"><spring:message	code="name" text="Name" /></th>
-									<th class="text-center"><spring:message	code="description" text="Description" /></th>
+									<th class="text-center"><spring:message	code="source" text="Source"/></th>
+									<th class="text-center"><spring:message	code="target" text="Target" /></th>
+									<th class="text-center"><spring:message	code="description" text="Desc" /></th>
 									<th class="text-center"></th>
 								</tr>
 							</thead>
 
 							<tbody class="dataTableContent">
 								<tr v-for="(item,index) in gridData" class="gradeA cursor-pointer" :class="(index%2==0?'add':'even')">
-									<td :title="item.vname"><div class="text-ellipsis ellipsis0">{{item.vname}}</div></td>
-									<td :title="item.jobName">
+									<td :title="item.taskName">
 										<div class="text-ellipsis ellipsis0"><a href="javascript:;" @click="itemView(item)" :title="item.taskName">{{item.taskName}}</a></div>
-										
 									</td>
+									<td :title="item.sourceVname"><div class="text-ellipsis ellipsis0">{{item.sourceVname}}</div></td>
+									<td :title="item.targetVname"><div class="text-ellipsis ellipsis0">{{item.targetVname}}</div></td>
 									<td>
 										<div class="text-ellipsis ellipsis0">{{item.description}}</div>
 									</td>
@@ -121,6 +124,7 @@ VarsqlAPP.vueServiceBean( {
 	,validateCheck : true
 	,data: {
 		dbList : ${varsqlfn:objectToJson(dbList)}
+		,transperTypes : ${varsqlfn:objectToJson(transperTypes)}
 		,detailFlag :false
 		,searchVal : ''
 		,pageInfo : {}
@@ -158,10 +162,34 @@ VarsqlAPP.vueServiceBean( {
 					},
 				},
 				fields : [ 
-					, {	name : "taskName", label : VARSQL.message('name'), renderType : "text", required :true}
+					 {	name : "taskName", label : VARSQL.message('name'), renderType : "text", required :true}
 					,{
-				        name: "vconnid",
-				        label: VARSQL.message('db'),
+				        name: "transperType",
+				        label: VARSQL.message('type'),
+				        required: true,
+				        renderType: "dropdown",
+				        defaultValue : '2',
+				        listItem: {
+				            labelField: "name",
+				            valueField: "value",
+				            list: this.transperTypes,
+				        }
+				    }
+					, {	name : "commitCount", label : VARSQL.message('commit.count'), renderType : "number", defaultValue:1000, required :true}
+					,{
+				        name: "sourceVconnid",
+				        label: VARSQL.message('source'),
+				        required: true,
+				        renderType: "dropdown",
+				        listItem: {
+				            labelField: "vname",
+				            valueField: "vconnid",
+				            list: this.dbList,
+				        }
+				    }
+					,{
+				        name: "targetVconnid",
+				        label: VARSQL.message('target'),
 				        required: true,
 				        renderType: "dropdown",
 				        listItem: {
@@ -234,7 +262,7 @@ VarsqlAPP.vueServiceBean( {
 			};
 
 			this.$ajax({
-				url : {type:VARSQL.uri.manager, url:'/task/sql/list'}
+				url : {type:VARSQL.uri.manager, url:'/task/dataMig/list'}
 				,data : param
 				,success: function(resData) {
 					_this.gridData = resData.list;
@@ -251,7 +279,7 @@ VarsqlAPP.vueServiceBean( {
 			}
 			
 			this.$ajax({
-				url : {type:VARSQL.uri.manager, url:'/task/sql/copy'}
+				url : {type:VARSQL.uri.manager, url:'/task/dataMig/copy'}
 				,data : {
 					taskId : this.detailItem.taskId
 				}
@@ -316,7 +344,7 @@ VarsqlAPP.vueServiceBean( {
 				formValue.parameter = JSON.stringify(formValue.parameter);
 				
 				_this.$ajax({
-					url : {type:VARSQL.uri.manager, url:'/task/sql/save'}
+					url : {type:VARSQL.uri.manager, url:'/task/dataMig/save'}
 					,data: formValue
 					,success:function (resData){
 						if(VARSQL.req.validationCheck(resData)){
@@ -347,7 +375,7 @@ VarsqlAPP.vueServiceBean( {
 			}
 
 			this.$ajax({
-				url : {type:VARSQL.uri.manager, url:'/task/sql/remove'}
+				url : {type:VARSQL.uri.manager, url:'/task/dataMig/remove'}
 				,data: {
 					taskId : _this.detailItem.taskId
 				}
@@ -368,7 +396,7 @@ VarsqlAPP.vueServiceBean( {
 			}
 			
 			this.$ajax({
-				url : {type:VARSQL.uri.manager, url:'/task/sql/execute'}
+				url : {type:VARSQL.uri.manager, url:'/task/dataMig/execute'}
 				,data : {
 					taskId : this.detailItem.taskId
 				}
@@ -391,7 +419,7 @@ VarsqlAPP.vueServiceBean( {
 			}
 			
 			this.$ajax({
-				url : {type:VARSQL.uri.manager, url:'/task/sql/history'}
+				url : {type:VARSQL.uri.manager, url:'/task/dataMig/history'}
 				,data : {
 					taskId : this.historyItem.taskId
 					,countPerPage : 15

@@ -64,7 +64,7 @@ public class TaskSqlMgmtController extends AbstractController {
 		model.addAttribute("selectMenu", "taskMgmt");
 		model.addAttribute("dbList", dbnUserServiceImpl.selectdbList());
 		
-		return getModelAndView("/sqlTaskMgmt", VIEW_PAGE.MANAGER,model);
+		return getModelAndView("/sqlTaskMgmt", VIEW_PAGE.MANAGER_TASK,model);
 	}
 	
 	/**

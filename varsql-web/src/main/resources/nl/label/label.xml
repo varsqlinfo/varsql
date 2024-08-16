@@ -396,5 +396,7 @@
 <entry key="install.start"> Installation started</entry>
 
 <entry key="execute">Execute</entry>
+<entry key="commit.count">Commit Frequency</entry>
+
 
 </properties>

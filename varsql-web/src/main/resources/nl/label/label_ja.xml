@@ -397,5 +397,6 @@
 <entry key="install.start">インストールを開始します</entry>
 
 <entry key="execute">実行</entry>
+<entry key="commit.count">コミット頻度</entry>
 
 </properties>

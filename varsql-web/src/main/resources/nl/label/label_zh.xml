@@ -396,4 +396,6 @@
 <entry key="install.start">安装开始</entry>
 
 <entry key="execute">执行</entry>
+<entry key="commit.count">提交频率</entry>
+
 </properties>

@@ -16,6 +16,7 @@ import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.varsql.web.model.base.AbstractAuditorModel;
 import com.varsql.web.model.entity.scheduler.JobEntity;
 import com.varsql.web.model.entity.task.TaskSqlEntity;
+import com.varsql.web.model.entity.task.TaskTransperEntity;
 
 import lombok.Builder;
 import lombok.Getter;
@@ -56,7 +57,19 @@ public class DBConnectionViewEntity extends AbstractAuditorModel{
 	@JsonManagedReference
 	@OneToMany(fetch=FetchType.LAZY, mappedBy = "taskDBConnection")
     private Set<TaskSqlEntity> taskSqlEntity;
-
+	
+	@NotAudited
+	@JsonIgnore
+	@JsonManagedReference
+	@OneToMany(fetch=FetchType.LAZY, mappedBy = "sourceDBConnection")
+	private Set<TaskTransperEntity> sourceTaskTransperEntity;
+	
+	@NotAudited
+	@JsonIgnore
+	@JsonManagedReference
+	@OneToMany(fetch=FetchType.LAZY, mappedBy = "targetDBConnection")
+	private Set<TaskTransperEntity> targetTaskTransperEntity;
+	
 	@Builder
 	public DBConnectionViewEntity(String vconnid, String vname, String vdbschema, String vurl) {
 		this.vconnid = vconnid;

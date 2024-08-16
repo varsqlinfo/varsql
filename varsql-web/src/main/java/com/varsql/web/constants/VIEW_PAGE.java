@@ -15,6 +15,10 @@ public enum VIEW_PAGE{
 	, USER("/user")
 	, USER_PREFERENCES("/user/preferences")
 	, MANAGER("/manager")
+	, MANAGER_SCHEDULER("/manager/scheduler")
+	, MANAGER_GROUP("/manager/group")
+	, MANAGER_lOG("/manager/log")
+	, MANAGER_TASK("/manager/task")
 	, ADMIN("/admin")
 	, SETUP("/setup")
 

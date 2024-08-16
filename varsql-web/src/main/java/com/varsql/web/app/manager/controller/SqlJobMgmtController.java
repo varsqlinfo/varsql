@@ -65,7 +65,7 @@ public class SqlJobMgmtController extends AbstractController {
 		model.addAttribute("selectMenu", "jobMgmt");
 		model.addAttribute("dbList", dbnUserServiceImpl.selectdbList());
 		
-		return getModelAndView("/sqlJobMgmt", VIEW_PAGE.MANAGER,model);
+		return getModelAndView("/sqlJobMgmt", VIEW_PAGE.MANAGER_SCHEDULER,model);
 	}
 	
 	/**
