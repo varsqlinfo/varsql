@@ -1319,6 +1319,14 @@ class CustomRender extends Render_1.default {
     (0, validUtils_1.invalidMessage)(this.field, this.rowElement, validResult);
     return validResult;
   }
+  /**
+   * focus
+   */
+  focus() {
+    if (this.customFunction.focus) {
+      this.customFunction.focus.call(this, this.field, this.rowElement);
+    }
+  }
 }
 exports["default"] = CustomRender;
 
@@ -1425,9 +1433,10 @@ const constants_1 = __webpack_require__(/*! src/constants */ "./src/constants.ts
 const validUtils_1 = __webpack_require__(/*! src/util/validUtils */ "./src/util/validUtils.ts");
 const renderEvents_1 = __webpack_require__(/*! src/event/renderEvents */ "./src/event/renderEvents.ts");
 const utils = tslib_1.__importStar(__webpack_require__(/*! src/util/utils */ "./src/util/utils.ts"));
+const Lanauage_1 = tslib_1.__importDefault(__webpack_require__(/*! src/util/Lanauage */ "./src/util/Lanauage.ts"));
 class DropdownRender extends Render_1.default {
   constructor(field, rowElement, daraForm) {
-    var _a, _b, _c, _d;
+    var _a, _b, _c, _d, _e;
     super(daraForm, field, rowElement);
     let initDefaultValue = "";
     if (!utils.isUndefined(field.defaultValue)) {
@@ -1438,23 +1447,25 @@ class DropdownRender extends Render_1.default {
     (_b = (_a = this.field.listItem) === null || _a === void 0 ? void 0 : _a.list) === null || _b === void 0 ? void 0 : _b.forEach(item => {
       let itemValue = item[valueKey];
       if (item.selected) {
-        this.defaultCheckValue = itemValue;
+        this.defaultSelected = itemValue;
       }
       if (itemValue == initDefaultValue) {
         initDefaultValueFlag = true;
       }
     });
     if (initDefaultValueFlag) {
-      this.defaultCheckValue = initDefaultValue;
-    } else if (!this.defaultCheckValue) {
-      this.defaultCheckValue = ((_d = (_c = this.field.listItem) === null || _c === void 0 ? void 0 : _c.list) === null || _d === void 0 ? void 0 : _d.length) > 0 ? this.field.listItem.list[0][valueKey] || "" : "";
+      this.defaultSelected = initDefaultValue;
+    } else if (!this.defaultSelected) {
+      if (((_c = field.customOptions) === null || _c === void 0 ? void 0 : _c.disableDefaultOption) === true) {
+        this.defaultSelected = ((_e = (_d = this.field.listItem) === null || _d === void 0 ? void 0 : _d.list) === null || _e === void 0 ? void 0 : _e.length) > 0 ? this.field.listItem.list[0][valueKey] || "" : "";
+      }
     }
-    if (utils.isUndefined(this.defaultCheckValue)) {
-      this.defaultCheckValue = "";
+    if (utils.isUndefined(this.defaultSelected)) {
+      this.defaultSelected = "";
     }
     this.mounted();
     this.setDefaultOption();
-    this.setValue(this.defaultCheckValue);
+    this.setValue(this.defaultSelected);
   }
   mounted() {
     (0, renderEvents_1.dropdownChangeEvent)(this.field, this.element, this);
@@ -1485,11 +1496,12 @@ class DropdownRender extends Render_1.default {
     return this.element.value;
   }
   setValue(value) {
+    console.log("selected, ", this.field.name, value);
     this.field.$value = value;
     this.element.value = value;
   }
   reset() {
-    this.setValue(this.defaultCheckValue);
+    this.setValue(this.defaultSelected);
     this.setDisabled(false);
     (0, validUtils_1.resetRowElementStyleClass)(this.rowElement);
   }
@@ -1512,11 +1524,14 @@ class DropdownRender extends Render_1.default {
     return validResult;
   }
   dropdownValuesTemplate(field) {
-    var _a, _b;
+    var _a, _b, _c;
     const labelKey = Render_1.default.valuesLabelKey(field);
     const valueKey = Render_1.default.valuesValueKey(field);
     let template = "";
-    (_b = (_a = field.listItem) === null || _a === void 0 ? void 0 : _a.list) === null || _b === void 0 ? void 0 : _b.forEach(val => {
+    if (((_a = field.customOptions) === null || _a === void 0 ? void 0 : _a.disableDefaultOption) !== true) {
+      template += `<option value="">${Lanauage_1.default.getMessage("selection")}</option>`;
+    }
+    (_c = (_b = field.listItem) === null || _b === void 0 ? void 0 : _b.list) === null || _c === void 0 ? void 0 : _c.forEach(val => {
       const attr = `${val.selected ? "selected" : ""} ${val.disabled ? "disabled" : ""}`;
       if (utils.isUndefined(val[valueKey]) && val.label) {
         template += `<option value="${val.value || ""}" ${attr}>${val.label}</option>`;
@@ -1805,24 +1820,24 @@ class GridRender extends Render_1.default {
     return false;
   }
   createField() {
-    var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k;
+    var _a, _b, _c, _d, _e, _f, _g;
     const field = this.field;
     const fieldContainerElement = this.rowElement.querySelector(".df-field-container");
     let theadTemplate = [];
     let colgroupTemplate = [];
     let addBtnTemplate = [];
+    addBtnTemplate.push("");
     if (field.children) {
-      if (((_a = field.gridOptions) === null || _a === void 0 ? void 0 : _a.disableAddButton) !== true) {
-        addBtnTemplate.push(`<div class="df-grid-btn-area txt-${(_c = (_b = field.gridOptions) === null || _b === void 0 ? void 0 : _b.align) !== null && _c !== void 0 ? _c : "center"}"><button type="button" class="df-btn df-grid-add-row-btn"><i class="df-icon df-add-icon"></i> Add</button></div>`);
-      }
       colgroupTemplate.push("<colgroup>");
       theadTemplate.push("<tr>");
-      if (((_d = field.gridOptions) === null || _d === void 0 ? void 0 : _d.disableRemoveButton) !== true) {
-        colgroupTemplate.push(`<col style="width:38px">`);
-        theadTemplate.push("<th></th>");
+      colgroupTemplate.push(`<col style="width:38px">`);
+      theadTemplate.push("<th>");
+      if (((_a = field.gridOptions) === null || _a === void 0 ? void 0 : _a.disableAddButton) !== true) {
+        theadTemplate.push(`<button type="button" class="df-btn df-grid-add-row-btn" title="Add"><i class="df-icon df-add-icon"></i></button>`);
       }
+      theadTemplate.push("</th>");
       for (const childField of field.children) {
-        colgroupTemplate.push(`<col style="width:${(_f = (_e = childField.style) === null || _e === void 0 ? void 0 : _e.width) !== null && _f !== void 0 ? _f : "*"}">`);
+        colgroupTemplate.push(`<col style="width:${(_c = (_b = childField.style) === null || _b === void 0 ? void 0 : _b.width) !== null && _c !== void 0 ? _c : "*"}">`);
         theadTemplate.push(`<th class="df-grid-header">${childField.label}</th>`);
       }
       colgroupTemplate.push("</colgroup>");
@@ -1831,7 +1846,7 @@ class GridRender extends Render_1.default {
     fieldContainerElement.innerHTML = `
     <div class="df-grid-field">
       ${addBtnTemplate.join("")}
-     <div class="df-grid-container ${(_h = (_g = field.style) === null || _g === void 0 ? void 0 : _g.position) !== null && _h !== void 0 ? _h : ""}" style="height:${(_k = (_j = field.gridOptions) === null || _j === void 0 ? void 0 : _j.height) !== null && _k !== void 0 ? _k : "auto"};">
+     <div class="df-grid-container ${(_e = (_d = field.style) === null || _d === void 0 ? void 0 : _d.position) !== null && _e !== void 0 ? _e : ""}" style="height:${(_g = (_f = field.gridOptions) === null || _f === void 0 ? void 0 : _f.height) !== null && _g !== void 0 ? _g : "auto"};">
         <table class="df-grid">${colgroupTemplate.join("")}<thead>${theadTemplate.join("")}</thead><tbody></tbody></table>
      </div>
      </div>
@@ -1849,9 +1864,11 @@ class GridRender extends Render_1.default {
     ++$$idx;
     let addColumns = [];
     rowTemplate.push(`<tr class="grid-row">`);
+    rowTemplate.push("<td>");
     if (((_a = this.field.gridOptions) === null || _a === void 0 ? void 0 : _a.disableRemoveButton) !== true) {
-      rowTemplate.push(`<td><button type="button" data-row-idx="${$$idx}" class="df-btn df-grid-row-remove"><i class="df-icon df-remove-icon"></i></button></td>`);
+      rowTemplate.push(`<button type="button" data-row-idx="${$$idx}" class="df-btn df-grid-row-remove"><i class="df-icon df-remove-icon"></i></button>`);
     }
+    rowTemplate.push("</td>");
     for (const childField of this.field.children) {
       let fieldStyle = styleUtils_1.default.fieldStyle(options, childField, null, true);
       let columnField = utils.merge({}, childField);
@@ -2029,6 +2046,7 @@ class GroupRender extends Render_1.default {
       this.rowElement.append(element);
     }
   }
+  focus() {}
 }
 exports["default"] = GroupRender;
 
@@ -2771,6 +2789,7 @@ class TabRender extends Render_1.default {
     }
     return true;
   }
+  focus() {}
 }
 exports["default"] = TabRender;
 
@@ -3233,6 +3252,7 @@ const constants_1 = __webpack_require__(/*! src/constants */ "./src/constants.ts
 let localeMessage = {
   required: "{label} 필수 입력사항입니다.",
   fileButton: "파일찾기",
+  selection: "선택",
   string: {
     minLength: "{minLength} 글자 이상으로 입력하세요.",
     maxLength: "{maxLength} 글자 이하로 입력하세요.",
@@ -4529,50 +4549,86 @@ body.dark .dara-form,
 }
 .dara-form .col-xs-1 {
   flex-basis: 8.33333333%;
+  -webkit-box-flex: 0;
+  -ms-flex: 0 0 8.33333333%;
+  flex: 0 0 8.33333333%;
   max-width: 8.33333333%;
 }
 .dara-form .col-xs-2 {
   flex-basis: 16.66666667%;
+  -webkit-box-flex: 0;
+  -ms-flex: 0 0 16.66666667%;
+  flex: 0 0 16.66666667%;
   max-width: 16.66666667%;
 }
 .dara-form .col-xs-3 {
   flex-basis: 25%;
+  -webkit-box-flex: 0;
+  -ms-flex: 0 0 25%;
+  flex: 0 0 25%;
   max-width: 25%;
 }
 .dara-form .col-xs-4 {
   flex-basis: 33.33333333%;
+  -webkit-box-flex: 0;
+  -ms-flex: 0 0 33.33333333%;
+  flex: 0 0 33.33333333%;
   max-width: 33.33333333%;
 }
 .dara-form .col-xs-5 {
   flex-basis: 41.66666667%;
+  -webkit-box-flex: 0;
+  -ms-flex: 0 0 41.66666667%;
+  flex: 0 0 41.66666667%;
   max-width: 41.66666667%;
 }
 .dara-form .col-xs-6 {
   flex-basis: 50%;
+  -webkit-box-flex: 0;
+  -ms-flex: 0 0 50%;
+  flex: 0 0 50%;
   max-width: 50%;
 }
 .dara-form .col-xs-7 {
   flex-basis: 58.33333333%;
+  -webkit-box-flex: 0;
+  -ms-flex: 0 0 58.33333333%;
+  flex: 0 0 58.33333333%;
   max-width: 58.33333333%;
 }
 .dara-form .col-xs-8 {
   flex-basis: 66.66666667%;
+  -webkit-box-flex: 0;
+  -ms-flex: 0 0 66.66666667%;
+  flex: 0 0 66.66666667%;
   max-width: 66.66666667%;
 }
 .dara-form .col-xs-9 {
   flex-basis: 75%;
+  -webkit-box-flex: 0;
+  -ms-flex: 0 0 75%;
+  flex: 0 0 75%;
   max-width: 75%;
 }
 .dara-form .col-xs-10 {
   flex-basis: 83.33333333%;
+  -webkit-box-flex: 0;
+  -ms-flex: 0 0 83.33333333%;
+  flex: 0 0 83.33333333%;
   max-width: 83.33333333%;
 }
 .dara-form .col-xs-11 {
   flex-basis: 91.66666667%;
+  -webkit-box-flex: 0;
+  -ms-flex: 0 0 91.66666667%;
+  flex: 0 0 91.66666667%;
   max-width: 91.66666667%;
 }
 .dara-form .col-xs-12 {
   flex-basis: 100%;
+  -webkit-box-flex: 0;
+  -ms-flex: 0 0 100%;
+  flex: 0 0 100%;
   max-width: 100%;
 }
 .dara-form .align-items-center {
@@ -4615,6 +4671,7 @@ body.dark .dara-form,
 }
 .dara-form .df-field-container .df-field {
   position: relative;
+  margin-right: 10px;
 }
 .dara-form .df-field-container .df-field .range-num {
   clear: both;
@@ -4744,9 +4801,6 @@ body.dark .dara-form,
   display: -ms-flexbox;
   display: -webkit-box;
   display: flex;
-  -ms-flex: 0 1 auto;
-  -webkit-box-flex: 0;
-  flex: 0 1 auto;
   -ms-flex-direction: row;
   -webkit-box-orient: horizontal;
   -webkit-box-direction: normal;
@@ -4755,6 +4809,8 @@ body.dark .dara-form,
   flex-wrap: wrap;
   margin-top: var(--field-margin-top);
   margin-bottom: 0px;
+  margin-right: 0px !important;
+  margin-left: 0px !important;
 }
 .dara-form .form-group:last-child {
   margin-bottom: 0px;
@@ -4826,6 +4882,9 @@ body.dark .dara-form,
 .dara-form .form-group .file-label:hover {
   background-color: var(--button-bg-hover);
 }
+.dara-form .df-grid-field {
+  margin-right: 10px;
+}
 .dara-form .df-grid-field .df-grid-btn-area {
   border: 1px solid var(--border-color);
   padding: 3px;
@@ -4850,6 +4909,7 @@ body.dark .dara-form,
   z-index: 10;
   border-bottom: 1px solid var(--border-color);
   background-color: var(--bg-grid-header);
+  text-align: center;
 }
 .dara-form .df-grid-field .df-grid-container .df-grid .help-message {
   display: none;
@@ -4918,7 +4978,7 @@ body.dark .dara-form,
 .dara-form .df-grid-field .df-grid-container .df-grid .valid > .grid-column.required .df-field .help-icon {
   display: block;
   background-image: url(${___CSS_LOADER_URL_REPLACEMENT_5___});
-}`, "",{"version":3,"sources":["webpack://./style/dara.form.scss"],"names":[],"mappings":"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","sourcesContent":["$sizes: 8.33333333%, 16.66666667%, 25%, 33.33333333%, 41.66666667%, 50%, 58.33333333%, 66.66666667%, 75%, 83.33333333%, 91.66666667%, 100%;\r\n\r\n@mixin rowFlex() {\r\n  &.top {\r\n    flex-direction: column;\r\n    > div {\r\n      max-width: 100% !important;\r\n    }\r\n  }\r\n\r\n  &.right {\r\n    -ms-flex-direction: row-reverse !important;\r\n    -webkit-box-orient: horizontal !important;\r\n    -webkit-box-direction: reverse !important;\r\n    flex-direction: row-reverse !important;\r\n  }\r\n\r\n  &.bottom {\r\n    flex-direction: column-reverse !important;\r\n    > div {\r\n      max-width: 100% !important;\r\n    }\r\n  }\r\n}\r\n\r\n.dara-form {\r\n  --border-color: #dfe1e5;\r\n  --color-danger: #d9534f;\r\n  --background-danger: #d9534f;\r\n  --font-color: #686868;\r\n  --font-hover-color: #3a3d41;\r\n  --invalid-font-color: #ff4136;\r\n  --invalid-border-color: #ffb6b4;\r\n  --invalid-background-color: #fdd;\r\n  --button-bg: #f6f6f6;\r\n  --button-bg-hover: #ebebeb;\r\n  --tab-bg: #f6f6f6;\r\n  --tab-bg-hover: #ebebeb;\r\n  --tooltip-background: #3e3e3e;\r\n  --tooltip-color: #fff;\r\n  --field-margin-top: 10px;\r\n  --input-bg: #fff;\r\n  --input-color: #212529;\r\n  --input-disabled-bg: #ebebeb;\r\n  --bg-grid-header: #f1f1f1;\r\n}\r\n\r\nbody.dark .dara-form,\r\n.dara-form.dark {\r\n  --border-color: #41444c;\r\n  --color-danger: #d9534f;\r\n  --background-danger: #d9534f;\r\n  --font-color: #b9bdc1;\r\n  --font-hover-color: #f5f3f3;\r\n  --invalid-font-color: #ff4136;\r\n  --invalid-border-color: #ffb6b4;\r\n  --invalid-background-color: #fdd;\r\n  --button-bg: #435ebe;\r\n  --button-bg-hover: #3950a2;\r\n  --tab-bg: #23418f;\r\n  --tab-bg-hover: #516db1;\r\n  --tooltip-background: #3e3e3e;\r\n  --tooltip-color: #fff;\r\n  --field-margin-top: 10px;\r\n  --input-bg: transparent;\r\n  --input-color: #c6cddb;\r\n  --input-disabled-bg: #878787;\r\n  --bg-grid-header: #878787;\r\n}\r\n\r\n.dara-form {\r\n  padding: 0px;\r\n  margin-top: 10px;\r\n  color: var(--font-color);\r\n\r\n  *,\r\n  ::after,\r\n  ::before {\r\n    box-sizing: border-box;\r\n  }\r\n\r\n  .txt {\r\n    &-left {\r\n      text-align: left;\r\n    }\r\n\r\n    &-center {\r\n      text-align: center;\r\n    }\r\n\r\n    &-right {\r\n      text-align: right;\r\n    }\r\n  }\r\n\r\n  &[data-df-mode=\"view\"] {\r\n    .form-field {\r\n      border-width: 0px;\r\n      border-color: transparent;\r\n      border-color: transparent;\r\n      outline: initial;\r\n\r\n      &:focus-visible,\r\n      &:focus {\r\n        border-width: 0px;\r\n      }\r\n    }\r\n  }\r\n\r\n  .df-hidden {\r\n    max-height: 0vh !important;\r\n    width: 0px;\r\n    visibility: collapse;\r\n    display: none !important;\r\n    padding: 0px !important;\r\n    margin: 0px !important;\r\n  }\r\n\r\n  input,\r\n  select,\r\n  textarea {\r\n    background-color: transparent;\r\n    color: var(--font-color);\r\n    &[disabled] {\r\n      background-color: var(--input-disabled-bg);\r\n      opacity: 0.8;\r\n    }\r\n  }\r\n\r\n  .df-label {\r\n    position: relative;\r\n    font-weight: 700;\r\n    vertical-align: top;\r\n    padding: 5px 15px 0px 0px;\r\n    overflow: initial;\r\n    // 확인할것.\r\n    white-space: nowrap;\r\n    text-overflow: ellipsis;\r\n    word-break: break-all;\r\n\r\n    .required {\r\n      &::after {\r\n        content: \"*\";\r\n        vertical-align: middle;\r\n      }\r\n\r\n      color: var(--color-danger);\r\n    }\r\n\r\n    .df-tooltip {\r\n      visibility: visible;\r\n      color: var(--tooltip-color);\r\n      background: var(--tooltip-background);\r\n      width: 16px;\r\n      height: 16px;\r\n      border-radius: 8px;\r\n      text-align: center;\r\n      line-height: 16px;\r\n      margin: 0 5px;\r\n      font-size: 12px;\r\n      cursor: help;\r\n      position: relative;\r\n      display: inline-block;\r\n\r\n      .tooltip {\r\n        display: none;\r\n        text-align: initial;\r\n        background: var(--tooltip-background);\r\n        border-radius: 5px;\r\n        color: var(--tooltip-color);\r\n        padding: 10px 5px;\r\n        position: absolute;\r\n        z-index: 2;\r\n        left: -10px;\r\n        min-width: max-content;\r\n        text-shadow: none;\r\n        cursor: default;\r\n      }\r\n\r\n      &:hover .tooltip {\r\n        display: block;\r\n      }\r\n    }\r\n  }\r\n\r\n  .form-field {\r\n    border: 1px solid var(--border-color);\r\n    display: block;\r\n    width: 100%;\r\n    padding: 0.375rem 0.75rem;\r\n    font-weight: 400;\r\n    line-height: 1.5;\r\n    border-radius: 4px;\r\n    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;\r\n    background-color: var(--input-bg);\r\n    background-clip: padding-box;\r\n    color: var(--input-color);\r\n\r\n    &[type=\"radio\"],\r\n    &[type=\"checkbox\"] {\r\n      width: 14px;\r\n      display: inline;\r\n      min-height: 0px;\r\n      padding: 0px;\r\n      margin: 0px;\r\n      vertical-align: middle;\r\n    }\r\n\r\n    &.dropdown {\r\n      appearance: none;\r\n      -webkit-appearance: none;\r\n      -moz-appearance: none;\r\n    }\r\n\r\n    &.textarea {\r\n      padding-right: 0px;\r\n    }\r\n\r\n    &[type=\"number\"] {\r\n      padding-right: 3px;\r\n    }\r\n\r\n    &.file {\r\n      display: none;\r\n    }\r\n\r\n    &.range {\r\n      padding: 0px;\r\n    }\r\n  }\r\n\r\n  .df-row {\r\n    display: -ms-flexbox;\r\n    display: -webkit-box;\r\n    display: flex;\r\n    -ms-flex: 0 1 auto;\r\n    -webkit-box-flex: 0;\r\n    flex: 0 1 auto;\r\n    -ms-flex-direction: row;\r\n    -webkit-box-orient: horizontal;\r\n    -webkit-box-direction: normal;\r\n    flex-direction: row;\r\n    -ms-flex-wrap: wrap;\r\n    flex-wrap: wrap;\r\n\r\n    &.vertical {\r\n      display: block;\r\n    }\r\n\r\n    &.horizontal {\r\n      -webkit-box-flex: 0;\r\n      -ms-flex: 0 0 auto;\r\n      flex: 0 0 auto;\r\n      width: auto;\r\n      max-width: none;\r\n\r\n      > .form-group > .empty {\r\n        display: none !important;\r\n      }\r\n    }\r\n\r\n    @include rowFlex();\r\n  }\r\n\r\n  @each $size in $sizes {\r\n    $i: index($sizes, $size);\r\n    $className: \".col-xs-#{$i}\";\r\n    #{$className} {\r\n      flex-basis: $size;\r\n      max-width: $size;\r\n    }\r\n  }\r\n\r\n  .align-items-center {\r\n    -webkit-box-align: center !important;\r\n    -ms-flex-align: center !important;\r\n    align-items: center !important;\r\n  }\r\n\r\n  .col-xs {\r\n    -webkit-flex-grow: 1;\r\n    -ms-flex-positive: 1;\r\n    -webkit-box-flex: 1;\r\n    flex-grow: 1;\r\n    -ms-flex-preferred-size: 0;\r\n    flex-basis: 0;\r\n    max-width: 100%;\r\n  }\r\n\r\n  .col-auto {\r\n    -webkit-box-flex: 0;\r\n    -ms-flex: 0 0 auto;\r\n    flex: 0 0 auto;\r\n    width: auto;\r\n    max-width: none;\r\n  }\r\n\r\n  .col-fix {\r\n    flex: none;\r\n  }\r\n\r\n  .col-full {\r\n    flex: 1;\r\n    overflow: auto;\r\n  }\r\n\r\n  .df-field-container {\r\n    overflow: initial;\r\n    position: relative;\r\n    > .df-row {\r\n      margin-top: -10px;\r\n    }\r\n\r\n    > div + .df-row {\r\n      margin-top: 0px;\r\n    }\r\n    .df-field {\r\n      position: relative;\r\n\r\n      .range-num {\r\n        clear: both;\r\n        display: block;\r\n        width: 100%;\r\n        text-align: left;\r\n      }\r\n\r\n      .file-wrapper {\r\n        border: 1px solid var(--border-color);\r\n        text-align: center;\r\n        display: block;\r\n        width: 100%;\r\n        padding: 0.375rem 0.75rem;\r\n        font-weight: 400;\r\n        line-height: 1.5;\r\n        background-clip: padding-box;\r\n        border-radius: 4px;\r\n        transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;\r\n      }\r\n    }\r\n  }\r\n\r\n  .dara-file-list {\r\n    .file-icon {\r\n      width: 20px;\r\n      height: 20px;\r\n      display: inline-block;\r\n      vertical-align: middle;\r\n      cursor: pointer;\r\n\r\n      &:hover {\r\n        background-color: var(--button-bg-hover);\r\n      }\r\n\r\n      &.download {\r\n        background-image: url(\"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGVuYWJsZS1iYWNrZ3JvdW5kPSJuZXcgMCAwIDI0IDI0IiBoZWlnaHQ9IjIwcHgiIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjIwcHgiIGZpbGw9IiMwMDAwMDAiPjxnPjxyZWN0IGZpbGw9Im5vbmUiIGhlaWdodD0iMjQiIHdpZHRoPSIyNCIvPjwvZz48Zz48cGF0aCBkPSJNMTgsMTV2M0g2di0zSDR2M2MwLDEuMSwwLjksMiwyLDJoMTJjMS4xLDAsMi0wLjksMi0ydi0zSDE4eiBNMTcsMTFsLTEuNDEtMS40MUwxMywxMi4xN1Y0aC0ydjguMTdMOC40MSw5LjU5TDcsMTFsNSw1IEwxNywxMXoiLz48L2c+PC9zdmc+\");\r\n      }\r\n\r\n      &.remove {\r\n        background-image: url(\"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iMjBweCIgdmlld0JveD0iMCAwIDI0IDI0IiB3aWR0aD0iMjBweCIgZmlsbD0iIzAwMDAwMCI+PHBhdGggZD0iTTAgMGgyNHYyNEgwVjB6IiBmaWxsPSJub25lIi8+PHBhdGggZD0iTTE2IDl2MTBIOFY5aDhtLTEuNS02aC01bC0xIDFINXYyaDE0VjRoLTMuNWwtMS0xek0xOCA3SDZ2MTJjMCAxLjEuOSAyIDIgMmg4YzEuMSAwIDItLjkgMi0yVjd6Ii8+PC9zdmc+\");\r\n      }\r\n    }\r\n\r\n    .file-name {\r\n      text-overflow: ellipsis;\r\n      white-space: nowrap;\r\n      word-wrap: normal;\r\n      overflow: hidden;\r\n      display: inline-block;\r\n      vertical-align: middle;\r\n      width: calc(100% - 55px);\r\n    }\r\n  }\r\n\r\n  .field-group {\r\n    .field.vertical {\r\n      > * {\r\n        display: block;\r\n      }\r\n    }\r\n  }\r\n\r\n  .tab-header {\r\n    list-style: none;\r\n    margin: 0px;\r\n    padding: 0px;\r\n\r\n    display: flex;\r\n    line-height: 1.3;\r\n    width: 100%;\r\n    border-bottom: 1px solid var(--border-color);\r\n\r\n    &.tab-al {\r\n      &-left {\r\n        justify-content: left;\r\n      }\r\n      &-right {\r\n        justify-content: right;\r\n      }\r\n      &-center {\r\n        justify-content: center;\r\n      }\r\n    }\r\n\r\n    > .tab-item {\r\n      list-style: none;\r\n      float: left;\r\n      position: relative;\r\n      top: 0;\r\n      margin: 1px 0.4em 0 0;\r\n      padding: 0;\r\n      white-space: nowrap;\r\n\r\n      &.active {\r\n        a {\r\n          color: var(--font-hover-color);\r\n          background-color: var(--tab-bg);\r\n        }\r\n      }\r\n\r\n      a {\r\n        border-top-left-radius: calc(0.45rem - 1px);\r\n        border-top-right-radius: calc(0.45rem - 1px);\r\n        border: 1px solid transparent;\r\n        border-bottom-width: 0;\r\n        float: left;\r\n        padding: 0.5em 1em;\r\n        text-decoration: none;\r\n        color: var(--font-color);\r\n        height: 30px;\r\n        line-height: 15px;\r\n\r\n        &:hover {\r\n          background-color: var(--tab-bg-hover);\r\n          border: 1px solid var(--border-color);\r\n          border-bottom-width: 0;\r\n        }\r\n      }\r\n    }\r\n  }\r\n\r\n  .df-tab-body {\r\n    .tab-panel {\r\n      display: none;\r\n\r\n      &.active {\r\n        display: block;\r\n      }\r\n    }\r\n  }\r\n\r\n  .df-btn {\r\n    padding: 5px 10px;\r\n    border-radius: calc(0.45rem - 1px);\r\n    border: 1px solid var(--border-color);\r\n    background-color: var(--button-bg);\r\n\r\n    cursor: pointer;\r\n    transition: background-color 0.3s;\r\n\r\n    &:hover {\r\n      color: var(--font-hover-color);\r\n      background-color: var(--button-bg-hover);\r\n    }\r\n  }\r\n\r\n  .df-icon {\r\n    display: inline-block;\r\n    width: 21px; /* 아이콘의 너비 설정 */\r\n    height: 21px; /* 아이콘의 높이 설정 */\r\n    vertical-align: middle;\r\n  }\r\n\r\n  .df-add-icon {\r\n    background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' height='20px' viewBox='0 -960 960 960' width='20px' fill='%235f6368'%3E%3Cpath d='M431-431H220.78v-98H431v-210.22h98V-529h210.22v98H529v210.22h-98V-431Z'/%3E%3C/svg%3E\");\r\n  }\r\n\r\n  .df-remove-icon {\r\n    background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' height='20px' viewBox='0 -960 960 960' width='20px' fill='%235f6368'%3E%3Cpath d='M291-221.91 221.91-291l189-189-189-189L291-738.09l189 189 189-189L738.09-669l-189 189 189 189L669-221.91l-189-189-189 189Z'/%3E%3C/svg%3E\");\r\n  }\r\n\r\n  .form-group {\r\n    display: -ms-flexbox;\r\n    display: -webkit-box;\r\n    display: flex;\r\n    -ms-flex: 0 1 auto;\r\n    -webkit-box-flex: 0;\r\n    flex: 0 1 auto;\r\n    -ms-flex-direction: row;\r\n    -webkit-box-orient: horizontal;\r\n    -webkit-box-direction: normal;\r\n    flex-direction: row;\r\n    -ms-flex-wrap: wrap;\r\n    flex-wrap: wrap;\r\n    margin-top: var(--field-margin-top);\r\n    margin-bottom: 0px;\r\n\r\n    &:last-child {\r\n      margin-bottom: 0px;\r\n    }\r\n\r\n    @include rowFlex();\r\n\r\n    .help-message {\r\n      display: none;\r\n    }\r\n\r\n    .help-icon {\r\n      background-repeat: no-repeat;\r\n      background-position-y: center;\r\n\r\n      &.form-field {\r\n        background-position-x: calc(100% - 15px);\r\n      }\r\n\r\n      &.dara-icon {\r\n        display: none;\r\n        position: absolute;\r\n        z-index: 1;\r\n        top: 0px;\r\n        right: 0px;\r\n        height: 100%;\r\n        width: 20px;\r\n        margin-right: 15px;\r\n      }\r\n    }\r\n\r\n    &.invalid {\r\n      .form-field {\r\n        border-color: var(--invalid-border-color);\r\n        outline-color: var(--invalid-border-color);\r\n      }\r\n\r\n      > .df-field-container.required > .df-field .help-icon {\r\n        display: block;\r\n        background-image: url(\"data:image/svg+xml; base64, PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iMjAiIHZpZXdCb3g9IjAgLTk2MCA5NjAgOTYwIiB3aWR0aD0iMjAiPjxwYXRoIGQ9Im0yNDktMjA3LTQyLTQyIDIzMS0yMzEtMjMxLTIzMSA0Mi00MiAyMzEgMjMxIDIzMS0yMzEgNDIgNDItMjMxIDIzMSAyMzEgMjMxLTQyIDQyLTIzMS0yMzEtMjMxIDIzMVoiIHN0eWxlPSImIzEwOyAgICBmaWxsOiAjZmY3MzczOyYjMTA7Ii8+PC9zdmc+\");\r\n      }\r\n\r\n      .help-message {\r\n        display: block;\r\n        color: var(--invalid-font-color);\r\n      }\r\n    }\r\n\r\n    &.valid {\r\n      > .df-field-container.required {\r\n        > .df-field .help-icon {\r\n          display: block;\r\n          background-image: url(\"data:image/svg+xml; base64, PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgLTk2MCA5NjAgOTYwIiB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHN0eWxlPSImIzEwOyAgICBmaWxsOiAjMTlhOTc0OyYjMTA7Ij48cGF0aCBkPSJNMzc4LTI0NiAxNTQtNDcwbDQzLTQzIDE4MSAxODEgMzg0LTM4NCA0MyA0My00MjcgNDI3WiIvPjwvc3ZnPg==\");\r\n        }\r\n      }\r\n    }\r\n\r\n    .file-label {\r\n      border: 1px solid var(--border-color);\r\n      display: inline;\r\n      width: 100%;\r\n      padding: 3px 15px;\r\n      line-height: 1;\r\n      background-clip: padding-box;\r\n      border-radius: 4px;\r\n      transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;\r\n\r\n      &:hover {\r\n        background-color: var(--button-bg-hover);\r\n      }\r\n    }\r\n  }\r\n  .df-grid-field {\r\n    .df-grid-btn-area {\r\n      border: 1px solid var(--border-color);\r\n      padding: 3px;\r\n    }\r\n\r\n    .df-grid-container {\r\n      width: 100%;\r\n      height: auto;\r\n      overflow-y: auto;\r\n      border: 1px solid var(--border-color);\r\n\r\n      .df-btn {\r\n        padding: 3px 5px;\r\n      }\r\n\r\n      .df-grid {\r\n        width: 100%;\r\n        border-top-width: 0px;\r\n        border-collapse: collapse;\r\n\r\n        > thead {\r\n          th {\r\n            position: sticky;\r\n            top: 0px;\r\n            z-index: 10;\r\n            border-bottom: 1px solid var(--border-color);\r\n            background-color: var(--bg-grid-header);\r\n          }\r\n        }\r\n\r\n        .help-message {\r\n          display: none;\r\n        }\r\n\r\n        td,\r\n        th {\r\n          padding: 3px 5px;\r\n        }\r\n\r\n        .help-icon {\r\n          background-repeat: no-repeat;\r\n          background-position-y: center;\r\n\r\n          &.form-field {\r\n            background-position-x: calc(100% - 15px);\r\n          }\r\n\r\n          &.dara-icon {\r\n            display: none;\r\n            position: absolute;\r\n            z-index: 1;\r\n            top: 0px;\r\n            right: 0px;\r\n            height: 100%;\r\n            width: 20px;\r\n            margin-right: 15px;\r\n          }\r\n        }\r\n\r\n        .grid-column {\r\n          position: relative;\r\n        }\r\n\r\n        .invalid {\r\n          .form-field {\r\n            border-color: var(--invalid-border-color);\r\n            outline-color: var(--invalid-border-color);\r\n          }\r\n\r\n          > .grid-column.required .df-field .help-icon {\r\n            display: block;\r\n            background-image: url(\"data:image/svg+xml; base64, PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iMjAiIHZpZXdCb3g9IjAgLTk2MCA5NjAgOTYwIiB3aWR0aD0iMjAiPjxwYXRoIGQ9Im0yNDktMjA3LTQyLTQyIDIzMS0yMzEtMjMxLTIzMSA0Mi00MiAyMzEgMjMxIDIzMS0yMzEgNDIgNDItMjMxIDIzMSAyMzEgMjMxLTQyIDQyLTIzMS0yMzEtMjMxIDIzMVoiIHN0eWxlPSImIzEwOyAgICBmaWxsOiAjZmY3MzczOyYjMTA7Ii8+PC9zdmc+\");\r\n          }\r\n\r\n          .help-message {\r\n            display: block;\r\n            position: absolute;\r\n            border: 1px solid var(--invalid-border-color);\r\n            border-color: var(--invalid-border-color) transparent transparent transparent;\r\n            top: calc(100% + 6px);\r\n            left: 50%;\r\n            transform: translateX(-50%);\r\n            min-width: 270px;\r\n            padding: 5px 5px;\r\n            border-radius: 0.4rem;\r\n            z-index: 2;\r\n            background-color: var(--invalid-background-color);\r\n            color: var(--invalid-font-color);\r\n            &::after {\r\n              content: \"\";\r\n              position: absolute;\r\n              top: 0;\r\n              left: 50%;\r\n              width: 0;\r\n              height: 0;\r\n              border: 7px solid transparent;\r\n              border-bottom-color: var(--invalid-border-color);\r\n              border-top: 0;\r\n              border-left: 0;\r\n              margin-left: -3.5px;\r\n              margin-top: -7px;\r\n            }\r\n          }\r\n        }\r\n\r\n        .valid {\r\n          > .grid-column.required {\r\n            .df-field .help-icon {\r\n              display: block;\r\n              background-image: url(\"data:image/svg+xml; base64, PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgLTk2MCA5NjAgOTYwIiB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHN0eWxlPSImIzEwOyAgICBmaWxsOiAjMTlhOTc0OyYjMTA7Ij48cGF0aCBkPSJNMzc4LTI0NiAxNTQtNDcwbDQzLTQzIDE4MSAxODEgMzg0LTM4NCA0MyA0My00MjcgNDI3WiIvPjwvc3ZnPg==\");\r\n            }\r\n          }\r\n        }\r\n      }\r\n    }\r\n  }\r\n}\r\n"],"sourceRoot":""}]);
+}`, "",{"version":3,"sources":["webpack://./style/dara.form.scss"],"names":[],"mappings":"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","sourcesContent":["$sizes: 8.33333333%, 16.66666667%, 25%, 33.33333333%, 41.66666667%, 50%, 58.33333333%, 66.66666667%, 75%, 83.33333333%, 91.66666667%, 100%;\r\n\r\n@mixin rowFlex() {\r\n  &.top {\r\n    flex-direction: column;\r\n    > div {\r\n      max-width: 100% !important;\r\n    }\r\n  }\r\n\r\n  &.right {\r\n    -ms-flex-direction: row-reverse !important;\r\n    -webkit-box-orient: horizontal !important;\r\n    -webkit-box-direction: reverse !important;\r\n    flex-direction: row-reverse !important;\r\n  }\r\n\r\n  &.bottom {\r\n    flex-direction: column-reverse !important;\r\n    > div {\r\n      max-width: 100% !important;\r\n    }\r\n  }\r\n}\r\n\r\n.dara-form {\r\n  --border-color: #dfe1e5;\r\n  --color-danger: #d9534f;\r\n  --background-danger: #d9534f;\r\n  --font-color: #686868;\r\n  --font-hover-color: #3a3d41;\r\n  --invalid-font-color: #ff4136;\r\n  --invalid-border-color: #ffb6b4;\r\n  --invalid-background-color: #fdd;\r\n  --button-bg: #f6f6f6;\r\n  --button-bg-hover: #ebebeb;\r\n  --tab-bg: #f6f6f6;\r\n  --tab-bg-hover: #ebebeb;\r\n  --tooltip-background: #3e3e3e;\r\n  --tooltip-color: #fff;\r\n  --field-margin-top: 10px;\r\n  --input-bg: #fff;\r\n  --input-color: #212529;\r\n  --input-disabled-bg: #ebebeb;\r\n  --bg-grid-header: #f1f1f1;\r\n}\r\n\r\nbody.dark .dara-form,\r\n.dara-form.dark {\r\n  --border-color: #41444c;\r\n  --color-danger: #d9534f;\r\n  --background-danger: #d9534f;\r\n  --font-color: #b9bdc1;\r\n  --font-hover-color: #f5f3f3;\r\n  --invalid-font-color: #ff4136;\r\n  --invalid-border-color: #ffb6b4;\r\n  --invalid-background-color: #fdd;\r\n  --button-bg: #435ebe;\r\n  --button-bg-hover: #3950a2;\r\n  --tab-bg: #23418f;\r\n  --tab-bg-hover: #516db1;\r\n  --tooltip-background: #3e3e3e;\r\n  --tooltip-color: #fff;\r\n  --field-margin-top: 10px;\r\n  --input-bg: transparent;\r\n  --input-color: #c6cddb;\r\n  --input-disabled-bg: #878787;\r\n  --bg-grid-header: #878787;\r\n}\r\n\r\n.dara-form {\r\n  padding: 0px;\r\n  margin-top: 10px;\r\n  color: var(--font-color);\r\n\r\n  *,\r\n  ::after,\r\n  ::before {\r\n    box-sizing: border-box;\r\n  }\r\n\r\n  .txt {\r\n    &-left {\r\n      text-align: left;\r\n    }\r\n\r\n    &-center {\r\n      text-align: center;\r\n    }\r\n\r\n    &-right {\r\n      text-align: right;\r\n    }\r\n  }\r\n\r\n  &[data-df-mode=\"view\"] {\r\n    .form-field {\r\n      border-width: 0px;\r\n      border-color: transparent;\r\n      border-color: transparent;\r\n      outline: initial;\r\n\r\n      &:focus-visible,\r\n      &:focus {\r\n        border-width: 0px;\r\n      }\r\n    }\r\n  }\r\n\r\n  .df-hidden {\r\n    max-height: 0vh !important;\r\n    width: 0px;\r\n    visibility: collapse;\r\n    display: none !important;\r\n    padding: 0px !important;\r\n    margin: 0px !important;\r\n  }\r\n\r\n  input,\r\n  select,\r\n  textarea {\r\n    background-color: transparent;\r\n    color: var(--font-color);\r\n    &[disabled] {\r\n      background-color: var(--input-disabled-bg);\r\n      opacity: 0.8;\r\n    }\r\n  }\r\n\r\n  .df-label {\r\n    position: relative;\r\n    font-weight: 700;\r\n    vertical-align: top;\r\n    padding: 5px 15px 0px 0px;\r\n    overflow: initial;\r\n    // 확인할것.\r\n    white-space: nowrap;\r\n    text-overflow: ellipsis;\r\n    word-break: break-all;\r\n\r\n    .required {\r\n      &::after {\r\n        content: \"*\";\r\n        vertical-align: middle;\r\n      }\r\n\r\n      color: var(--color-danger);\r\n    }\r\n\r\n    .df-tooltip {\r\n      visibility: visible;\r\n      color: var(--tooltip-color);\r\n      background: var(--tooltip-background);\r\n      width: 16px;\r\n      height: 16px;\r\n      border-radius: 8px;\r\n      text-align: center;\r\n      line-height: 16px;\r\n      margin: 0 5px;\r\n      font-size: 12px;\r\n      cursor: help;\r\n      position: relative;\r\n      display: inline-block;\r\n\r\n      .tooltip {\r\n        display: none;\r\n        text-align: initial;\r\n        background: var(--tooltip-background);\r\n        border-radius: 5px;\r\n        color: var(--tooltip-color);\r\n        padding: 10px 5px;\r\n        position: absolute;\r\n        z-index: 2;\r\n        left: -10px;\r\n        min-width: max-content;\r\n        text-shadow: none;\r\n        cursor: default;\r\n      }\r\n\r\n      &:hover .tooltip {\r\n        display: block;\r\n      }\r\n    }\r\n  }\r\n\r\n  .form-field {\r\n    border: 1px solid var(--border-color);\r\n    display: block;\r\n    width: 100%;\r\n    padding: 0.375rem 0.75rem;\r\n    font-weight: 400;\r\n    line-height: 1.5;\r\n    border-radius: 4px;\r\n    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;\r\n    background-color: var(--input-bg);\r\n    background-clip: padding-box;\r\n    color: var(--input-color);\r\n\r\n    &[type=\"radio\"],\r\n    &[type=\"checkbox\"] {\r\n      width: 14px;\r\n      display: inline;\r\n      min-height: 0px;\r\n      padding: 0px;\r\n      margin: 0px;\r\n      vertical-align: middle;\r\n    }\r\n\r\n    &.dropdown {\r\n      appearance: none;\r\n      -webkit-appearance: none;\r\n      -moz-appearance: none;\r\n    }\r\n\r\n    &.textarea {\r\n      padding-right: 0px;\r\n    }\r\n\r\n    &[type=\"number\"] {\r\n      padding-right: 3px;\r\n    }\r\n\r\n    &.file {\r\n      display: none;\r\n    }\r\n\r\n    &.range {\r\n      padding: 0px;\r\n    }\r\n  }\r\n\r\n  .df-row {\r\n    display: -ms-flexbox;\r\n    display: -webkit-box;\r\n    display: flex;\r\n    -ms-flex: 0 1 auto;\r\n    -webkit-box-flex: 0;\r\n    flex: 0 1 auto;\r\n    -ms-flex-direction: row;\r\n    -webkit-box-orient: horizontal;\r\n    -webkit-box-direction: normal;\r\n    flex-direction: row;\r\n    -ms-flex-wrap: wrap;\r\n    flex-wrap: wrap;\r\n\r\n    &.vertical {\r\n      display: block;\r\n    }\r\n\r\n    &.horizontal {\r\n      -webkit-box-flex: 0;\r\n      -ms-flex: 0 0 auto;\r\n      flex: 0 0 auto;\r\n      width: auto;\r\n      max-width: none;\r\n\r\n      > .form-group > .empty {\r\n        display: none !important;\r\n      }\r\n    }\r\n\r\n    @include rowFlex();\r\n  }\r\n\r\n  @each $size in $sizes {\r\n    $i: index($sizes, $size);\r\n    $className: \".col-xs-#{$i}\";\r\n    #{$className} {\r\n      flex-basis: $size;\r\n      -webkit-box-flex: 0;\r\n      -ms-flex: 0 0 $size;\r\n      flex: 0 0 $size;\r\n      max-width: $size;\r\n    }\r\n  }\r\n\r\n  .align-items-center {\r\n    -webkit-box-align: center !important;\r\n    -ms-flex-align: center !important;\r\n    align-items: center !important;\r\n  }\r\n\r\n  .col-xs {\r\n    -webkit-flex-grow: 1;\r\n    -ms-flex-positive: 1;\r\n    -webkit-box-flex: 1;\r\n    flex-grow: 1;\r\n    -ms-flex-preferred-size: 0;\r\n    flex-basis: 0;\r\n    max-width: 100%;\r\n  }\r\n\r\n  .col-auto {\r\n    -webkit-box-flex: 0;\r\n    -ms-flex: 0 0 auto;\r\n    flex: 0 0 auto;\r\n    width: auto;\r\n    max-width: none;\r\n  }\r\n\r\n  .col-fix {\r\n    flex: none;\r\n  }\r\n\r\n  .col-full {\r\n    flex: 1;\r\n    overflow: auto;\r\n  }\r\n\r\n  .df-field-container {\r\n    overflow: initial;\r\n    position: relative;\r\n    > .df-row {\r\n      margin-top: -10px;\r\n    }\r\n\r\n    > div + .df-row {\r\n      margin-top: 0px;\r\n    }\r\n    .df-field {\r\n      position: relative;\r\n      margin-right: 10px;\r\n\r\n      .range-num {\r\n        clear: both;\r\n        display: block;\r\n        width: 100%;\r\n        text-align: left;\r\n      }\r\n\r\n      .file-wrapper {\r\n        border: 1px solid var(--border-color);\r\n        text-align: center;\r\n        display: block;\r\n        width: 100%;\r\n        padding: 0.375rem 0.75rem;\r\n        font-weight: 400;\r\n        line-height: 1.5;\r\n        background-clip: padding-box;\r\n        border-radius: 4px;\r\n        transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;\r\n      }\r\n    }\r\n  }\r\n\r\n  .dara-file-list {\r\n    .file-icon {\r\n      width: 20px;\r\n      height: 20px;\r\n      display: inline-block;\r\n      vertical-align: middle;\r\n      cursor: pointer;\r\n\r\n      &:hover {\r\n        background-color: var(--button-bg-hover);\r\n      }\r\n\r\n      &.download {\r\n        background-image: url(\"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGVuYWJsZS1iYWNrZ3JvdW5kPSJuZXcgMCAwIDI0IDI0IiBoZWlnaHQ9IjIwcHgiIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjIwcHgiIGZpbGw9IiMwMDAwMDAiPjxnPjxyZWN0IGZpbGw9Im5vbmUiIGhlaWdodD0iMjQiIHdpZHRoPSIyNCIvPjwvZz48Zz48cGF0aCBkPSJNMTgsMTV2M0g2di0zSDR2M2MwLDEuMSwwLjksMiwyLDJoMTJjMS4xLDAsMi0wLjksMi0ydi0zSDE4eiBNMTcsMTFsLTEuNDEtMS40MUwxMywxMi4xN1Y0aC0ydjguMTdMOC40MSw5LjU5TDcsMTFsNSw1IEwxNywxMXoiLz48L2c+PC9zdmc+\");\r\n      }\r\n\r\n      &.remove {\r\n        background-image: url(\"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iMjBweCIgdmlld0JveD0iMCAwIDI0IDI0IiB3aWR0aD0iMjBweCIgZmlsbD0iIzAwMDAwMCI+PHBhdGggZD0iTTAgMGgyNHYyNEgwVjB6IiBmaWxsPSJub25lIi8+PHBhdGggZD0iTTE2IDl2MTBIOFY5aDhtLTEuNS02aC01bC0xIDFINXYyaDE0VjRoLTMuNWwtMS0xek0xOCA3SDZ2MTJjMCAxLjEuOSAyIDIgMmg4YzEuMSAwIDItLjkgMi0yVjd6Ii8+PC9zdmc+\");\r\n      }\r\n    }\r\n\r\n    .file-name {\r\n      text-overflow: ellipsis;\r\n      white-space: nowrap;\r\n      word-wrap: normal;\r\n      overflow: hidden;\r\n      display: inline-block;\r\n      vertical-align: middle;\r\n      width: calc(100% - 55px);\r\n    }\r\n  }\r\n\r\n  .field-group {\r\n    .field.vertical {\r\n      > * {\r\n        display: block;\r\n      }\r\n    }\r\n  }\r\n\r\n  .tab-header {\r\n    list-style: none;\r\n    margin: 0px;\r\n    padding: 0px;\r\n\r\n    display: flex;\r\n    line-height: 1.3;\r\n    width: 100%;\r\n    border-bottom: 1px solid var(--border-color);\r\n\r\n    &.tab-al {\r\n      &-left {\r\n        justify-content: left;\r\n      }\r\n      &-right {\r\n        justify-content: right;\r\n      }\r\n      &-center {\r\n        justify-content: center;\r\n      }\r\n    }\r\n\r\n    > .tab-item {\r\n      list-style: none;\r\n      float: left;\r\n      position: relative;\r\n      top: 0;\r\n      margin: 1px 0.4em 0 0;\r\n      padding: 0;\r\n      white-space: nowrap;\r\n\r\n      &.active {\r\n        a {\r\n          color: var(--font-hover-color);\r\n          background-color: var(--tab-bg);\r\n        }\r\n      }\r\n\r\n      a {\r\n        border-top-left-radius: calc(0.45rem - 1px);\r\n        border-top-right-radius: calc(0.45rem - 1px);\r\n        border: 1px solid transparent;\r\n        border-bottom-width: 0;\r\n        float: left;\r\n        padding: 0.5em 1em;\r\n        text-decoration: none;\r\n        color: var(--font-color);\r\n        height: 30px;\r\n        line-height: 15px;\r\n\r\n        &:hover {\r\n          background-color: var(--tab-bg-hover);\r\n          border: 1px solid var(--border-color);\r\n          border-bottom-width: 0;\r\n        }\r\n      }\r\n    }\r\n  }\r\n\r\n  .df-tab-body {\r\n    .tab-panel {\r\n      display: none;\r\n\r\n      &.active {\r\n        display: block;\r\n      }\r\n    }\r\n  }\r\n\r\n  .df-btn {\r\n    padding: 5px 10px;\r\n    border-radius: calc(0.45rem - 1px);\r\n    border: 1px solid var(--border-color);\r\n    background-color: var(--button-bg);\r\n\r\n    cursor: pointer;\r\n    transition: background-color 0.3s;\r\n\r\n    &:hover {\r\n      color: var(--font-hover-color);\r\n      background-color: var(--button-bg-hover);\r\n    }\r\n  }\r\n\r\n  .df-icon {\r\n    display: inline-block;\r\n    width: 21px; /* 아이콘의 너비 설정 */\r\n    height: 21px; /* 아이콘의 높이 설정 */\r\n    vertical-align: middle;\r\n  }\r\n\r\n  .df-add-icon {\r\n    background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' height='20px' viewBox='0 -960 960 960' width='20px' fill='%235f6368'%3E%3Cpath d='M431-431H220.78v-98H431v-210.22h98V-529h210.22v98H529v210.22h-98V-431Z'/%3E%3C/svg%3E\");\r\n  }\r\n\r\n  .df-remove-icon {\r\n    background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' height='20px' viewBox='0 -960 960 960' width='20px' fill='%235f6368'%3E%3Cpath d='M291-221.91 221.91-291l189-189-189-189L291-738.09l189 189 189-189L738.09-669l-189 189 189 189L669-221.91l-189-189-189 189Z'/%3E%3C/svg%3E\");\r\n  }\r\n\r\n  .form-group {\r\n    display: -ms-flexbox;\r\n    display: -webkit-box;\r\n    display: flex;\r\n    -ms-flex-direction: row;\r\n    -webkit-box-orient: horizontal;\r\n    -webkit-box-direction: normal;\r\n    flex-direction: row;\r\n    -ms-flex-wrap: wrap;\r\n    flex-wrap: wrap;\r\n    margin-top: var(--field-margin-top);\r\n    margin-bottom: 0px;\r\n    margin-right: 0px !important;\r\n    margin-left: 0px !important;\r\n\r\n    &:last-child {\r\n      margin-bottom: 0px;\r\n    }\r\n\r\n    @include rowFlex();\r\n\r\n    .help-message {\r\n      display: none;\r\n    }\r\n\r\n    .help-icon {\r\n      background-repeat: no-repeat;\r\n      background-position-y: center;\r\n\r\n      &.form-field {\r\n        background-position-x: calc(100% - 15px);\r\n      }\r\n\r\n      &.dara-icon {\r\n        display: none;\r\n        position: absolute;\r\n        z-index: 1;\r\n        top: 0px;\r\n        right: 0px;\r\n        height: 100%;\r\n        width: 20px;\r\n        margin-right: 15px;\r\n      }\r\n    }\r\n\r\n    &.invalid {\r\n      .form-field {\r\n        border-color: var(--invalid-border-color);\r\n        outline-color: var(--invalid-border-color);\r\n      }\r\n\r\n      > .df-field-container.required > .df-field .help-icon {\r\n        display: block;\r\n        background-image: url(\"data:image/svg+xml; base64, PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iMjAiIHZpZXdCb3g9IjAgLTk2MCA5NjAgOTYwIiB3aWR0aD0iMjAiPjxwYXRoIGQ9Im0yNDktMjA3LTQyLTQyIDIzMS0yMzEtMjMxLTIzMSA0Mi00MiAyMzEgMjMxIDIzMS0yMzEgNDIgNDItMjMxIDIzMSAyMzEgMjMxLTQyIDQyLTIzMS0yMzEtMjMxIDIzMVoiIHN0eWxlPSImIzEwOyAgICBmaWxsOiAjZmY3MzczOyYjMTA7Ii8+PC9zdmc+\");\r\n      }\r\n\r\n      .help-message {\r\n        display: block;\r\n        color: var(--invalid-font-color);\r\n      }\r\n    }\r\n\r\n    &.valid {\r\n      > .df-field-container.required {\r\n        > .df-field .help-icon {\r\n          display: block;\r\n          background-image: url(\"data:image/svg+xml; base64, PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgLTk2MCA5NjAgOTYwIiB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHN0eWxlPSImIzEwOyAgICBmaWxsOiAjMTlhOTc0OyYjMTA7Ij48cGF0aCBkPSJNMzc4LTI0NiAxNTQtNDcwbDQzLTQzIDE4MSAxODEgMzg0LTM4NCA0MyA0My00MjcgNDI3WiIvPjwvc3ZnPg==\");\r\n        }\r\n      }\r\n    }\r\n\r\n    .file-label {\r\n      border: 1px solid var(--border-color);\r\n      display: inline;\r\n      width: 100%;\r\n      padding: 3px 15px;\r\n      line-height: 1;\r\n      background-clip: padding-box;\r\n      border-radius: 4px;\r\n      transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;\r\n\r\n      &:hover {\r\n        background-color: var(--button-bg-hover);\r\n      }\r\n    }\r\n  }\r\n  .df-grid-field {\r\n    margin-right: 10px;\r\n    .df-grid-btn-area {\r\n      border: 1px solid var(--border-color);\r\n      padding: 3px;\r\n    }\r\n\r\n    .df-grid-container {\r\n      width: 100%;\r\n      height: auto;\r\n      overflow-y: auto;\r\n      border: 1px solid var(--border-color);\r\n\r\n      .df-btn {\r\n        padding: 3px 5px;\r\n      }\r\n\r\n      .df-grid {\r\n        width: 100%;\r\n        border-top-width: 0px;\r\n        border-collapse: collapse;\r\n\r\n        > thead {\r\n          th {\r\n            position: sticky;\r\n            top: 0px;\r\n            z-index: 10;\r\n            border-bottom: 1px solid var(--border-color);\r\n            background-color: var(--bg-grid-header);\r\n            text-align: center;\r\n          }\r\n        }\r\n\r\n        .help-message {\r\n          display: none;\r\n        }\r\n\r\n        td,\r\n        th {\r\n          padding: 3px 5px;\r\n        }\r\n\r\n        .help-icon {\r\n          background-repeat: no-repeat;\r\n          background-position-y: center;\r\n\r\n          &.form-field {\r\n            background-position-x: calc(100% - 15px);\r\n          }\r\n\r\n          &.dara-icon {\r\n            display: none;\r\n            position: absolute;\r\n            z-index: 1;\r\n            top: 0px;\r\n            right: 0px;\r\n            height: 100%;\r\n            width: 20px;\r\n            margin-right: 15px;\r\n          }\r\n        }\r\n\r\n        .grid-column {\r\n          position: relative;\r\n        }\r\n\r\n        .invalid {\r\n          .form-field {\r\n            border-color: var(--invalid-border-color);\r\n            outline-color: var(--invalid-border-color);\r\n          }\r\n\r\n          > .grid-column.required .df-field .help-icon {\r\n            display: block;\r\n            background-image: url(\"data:image/svg+xml; base64, PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iMjAiIHZpZXdCb3g9IjAgLTk2MCA5NjAgOTYwIiB3aWR0aD0iMjAiPjxwYXRoIGQ9Im0yNDktMjA3LTQyLTQyIDIzMS0yMzEtMjMxLTIzMSA0Mi00MiAyMzEgMjMxIDIzMS0yMzEgNDIgNDItMjMxIDIzMSAyMzEgMjMxLTQyIDQyLTIzMS0yMzEtMjMxIDIzMVoiIHN0eWxlPSImIzEwOyAgICBmaWxsOiAjZmY3MzczOyYjMTA7Ii8+PC9zdmc+\");\r\n          }\r\n\r\n          .help-message {\r\n            display: block;\r\n            position: absolute;\r\n            border: 1px solid var(--invalid-border-color);\r\n            border-color: var(--invalid-border-color) transparent transparent transparent;\r\n            top: calc(100% + 6px);\r\n            left: 50%;\r\n            transform: translateX(-50%);\r\n            min-width: 270px;\r\n            padding: 5px 5px;\r\n            border-radius: 0.4rem;\r\n            z-index: 2;\r\n            background-color: var(--invalid-background-color);\r\n            color: var(--invalid-font-color);\r\n            &::after {\r\n              content: \"\";\r\n              position: absolute;\r\n              top: 0;\r\n              left: 50%;\r\n              width: 0;\r\n              height: 0;\r\n              border: 7px solid transparent;\r\n              border-bottom-color: var(--invalid-border-color);\r\n              border-top: 0;\r\n              border-left: 0;\r\n              margin-left: -3.5px;\r\n              margin-top: -7px;\r\n            }\r\n          }\r\n        }\r\n\r\n        .valid {\r\n          > .grid-column.required {\r\n            .df-field .help-icon {\r\n              display: block;\r\n              background-image: url(\"data:image/svg+xml; base64, PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgLTk2MCA5NjAgOTYwIiB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHN0eWxlPSImIzEwOyAgICBmaWxsOiAjMTlhOTc0OyYjMTA7Ij48cGF0aCBkPSJNMzc4LTI0NiAxNTQtNDcwbDQzLTQzIDE4MSAxODEgMzg0LTM4NCA0MyA0My00MjcgNDI3WiIvPjwvc3ZnPg==\");\r\n            }\r\n          }\r\n        }\r\n      }\r\n    }\r\n  }\r\n}\r\n"],"sourceRoot":""}]);
 // Exports
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
 

@@ -42,12 +42,8 @@ public interface TaskTransperRepository extends DefaultJpaRepository, JpaReposit
 		@Override
 		public Page<TaskTransperResponseDTO> findAllByNameContaining(String keyword, Pageable convertSearchInfoToPage) {
 			final QTaskTransperEntity taskTransperEntity = QTaskTransperEntity.taskTransperEntity;
-			final QDBConnectionViewEntity dbConnectionViewEntity = QDBConnectionViewEntity.dBConnectionViewEntity; 
-			final QDBConnectionViewEntity dbConnectionViewEntity2 = QDBConnectionViewEntity.dBConnectionViewEntity; 
 			
 			JPQLQuery<TaskTransperEntityResultVO> query = from(taskTransperEntity)
-					.innerJoin(dbConnectionViewEntity).on(taskTransperEntity.sourceVconnid.eq(dbConnectionViewEntity.vconnid))
-					.innerJoin(dbConnectionViewEntity2).on(taskTransperEntity.targetVconnid.eq(dbConnectionViewEntity2.vconnid))
 					.select(Projections.constructor(TaskTransperEntityResultVO.class, taskTransperEntity))
 					.where(taskTransperEntity.taskName.contains(keyword));
 			

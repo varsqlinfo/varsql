@@ -27,6 +27,7 @@ class BaseExecutorTest extends BaseTest {
 			SqlStatementInfo sqi = new SqlStatementInfo();
 
 			sqi.setDatabaseInfo(di);
+			sqi.setSchema("PUBLIC");
 
 			Executor baseExecutor = new UpdateExecutor();
 
@@ -52,7 +53,6 @@ class BaseExecutorTest extends BaseTest {
 
 		try {
 			DatabaseInfo di= getDatabaseInfo(connInfo);
-			di.setSchema("PUBLIC");
 			
 			SqlStatementInfo sqi = new SqlStatementInfo();
 

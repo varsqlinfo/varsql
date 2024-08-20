@@ -34,6 +34,7 @@ import com.varsql.core.common.constants.VarsqlConstants;
 import com.varsql.core.common.util.GridUtils;
 import com.varsql.core.common.util.VarsqlDateUtils;
 import com.varsql.core.connection.ConnectionFactory;
+import com.varsql.core.connection.ConnectionInfoManager;
 import com.varsql.core.data.writer.SQLWriter;
 import com.varsql.core.db.DBVenderType;
 import com.varsql.core.db.valueobject.DatabaseInfo;
@@ -329,7 +330,7 @@ public class SQLServiceImpl{
 
 		String objectName = sqlExecuteInfo.getObjectName();
 
-		if(!sqlExecuteInfo.getDatabaseInfo().getSchema().equals(sqlExecuteInfo.getSchema())) {
+		if(!ConnectionInfoManager.getInstance().getConnectionInfo(sqlExecuteInfo.getDatabaseInfo().getVconnid()).getSchema().equals(sqlExecuteInfo.getSchema())) {
 			objectName = sqlExecuteInfo.getSchema()+"."+objectName;
 		}
 

@@ -12,6 +12,7 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.varsql.core.connection.ConnectionInfoManager;
 import com.varsql.core.db.DBVenderType;
 import com.varsql.core.db.MetaControlBean;
 import com.varsql.core.db.MetaControlFactory;
@@ -83,7 +84,7 @@ public class DatabaseServiceImpl{
 		MetaControlBean dbMetaEnum= MetaControlFactory.getDbInstanceFactory(venderType);
 
 		json.put("conuid", preferencesRequestDTO.getConuid());
-		json.put("schema", dbinfo.getSchema());
+		json.put("schema", ConnectionInfoManager.getInstance().getConnectionInfo(dbinfo.getVconnid()).getSchema());
 		json.put("type", dbinfo.getType());
 		json.put("lazyload", dbinfo.isLazyLoad());
 		

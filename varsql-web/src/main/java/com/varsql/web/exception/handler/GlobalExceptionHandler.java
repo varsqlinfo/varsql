@@ -435,7 +435,6 @@ public class GlobalExceptionHandler{
 				}
 			}
 			
-			
 			try {
 				RequestDispatcher dispatcher = request.getRequestDispatcher("/error/"+pageName);
 				dispatcher.forward(request, response);

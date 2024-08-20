@@ -137,7 +137,7 @@ VarsqlAPP.vueServiceBean( {
 		,form : {}
 	}
 	,methods:{
-		init : function(){
+		init(){
 			var _self = this; 
 			
 			this.form = new DaraForm(document.getElementById("addForm"), {
@@ -176,83 +176,148 @@ VarsqlAPP.vueServiceBean( {
 				        }
 				    }
 					, {	name : "commitCount", label : VARSQL.message('commit.count'), renderType : "number", defaultValue:1000, required :true}
+					, { name : "description", label : VARSQL.message('desc'), renderType : "textarea" ,customOptions:{rows:2}}
 					,{
-				        name: "sourceVconnid",
-				        label: VARSQL.message('source'),
-				        required: true,
-				        renderType: "dropdown",
-				        listItem: {
-				            labelField: "vname",
-				            valueField: "vconnid",
-				            list: this.dbList,
-				        }
-				    }
-					,{
-				        name: "targetVconnid",
-				        label: VARSQL.message('target'),
-				        required: true,
-				        renderType: "dropdown",
-				        listItem: {
-				            labelField: "vname",
-				            valueField: "vconnid",
-				            list: this.dbList,
-				        }
-				    }
-					, {
-				        name: "sql",
-				        label: "SQL",
-				        renderType: 'custom',
-				        template: '<div id="sqlCont" style="width:100%; height:200px;" class="border"></div>',
-				        required: true,
-				        onChange: (arg) => {
-				          console.log(arg);
-				        },
-				        renderer: {
-			        	  mounted: (field, element) => {
-			        		  _self.editor = new codeEditor(element.querySelector('#sqlCont'), {
-			      				schema: '',
-			      				editorOptions: { 
-			      					theme: 'vs-light'
-			      					,minimap: {enabled: false} 
-			      					,contextmenu :false
-			      				}
-			      			})
-			              }
-				          ,getValue(){
-				            return _self.editor.getValue();
-				          }
-				          ,setValue(sql){
-				        	  _self.editor.setValue(sql);
-				          }
-				        }
-				      }
-					, { name : "parameter", label : VARSQL.message('parameter')
-						, renderType : "grid"
-						,gridOptions: {
-				          height: '200px',
-				        }
-				        , children: [
-				          {
-				            name: "key",
-				            label: VARSQL.message('key'),
-				            renderType: "text",
-				            required: true,
-				            style: {
-				              width: '200px'
+						renderType: 'group'
+					    , orientation: "horizontal"
+					   	, children: [
+					   	  {
+				            renderType: 'group'
+				            , orientation: "vertical"
+				            , label: VARSQL.message('source')
+				            , style: {
+				              width: '6',
+				              position: 'top-center'
 				            }
+				            , children: [
+				            	{
+							        name: "sourceVconnid",
+							        label: VARSQL.message('db'),
+							        required: true,
+							        renderType: "dropdown",
+							        style: {
+						              position: 'top-left'
+						            }, 
+							        listItem: {
+							            labelField: "vname",
+							            valueField: "vconnid",
+							            list: this.dbList,
+							        }
+						            ,onChange(changeInfo){
+						            	_self.tableList('source', changeInfo.value);
+						            }
+							    }
+				            	,{
+							        name: "sql",
+							        label: "SQL",
+							        renderType: 'custom',
+							        template: '<div id="sqlCont" style="width:100%; height:200px;" class="border"></div>',
+							        required: true,
+							        onChange: (arg) => {
+							          console.log(arg);
+							        },
+							        renderer: {
+						        	  mounted: (field, element) => {
+						        		  _self.editor = new codeEditor(element.querySelector('#sqlCont'), {
+						      				schema: '',
+						      				editorOptions: { 
+						      					theme: 'vs-light'
+						      					,minimap: {enabled: false} 
+						      					,contextmenu :false
+						      				}
+						      			})
+						              }
+							          ,getValue(){
+							            return _self.editor.getValue();
+							          }
+							          ,setValue(sql){
+							        	  _self.editor.setValue(sql);
+							          }
+							          ,focus(){
+							        	  _self.editor.focus();
+							          }
+							        }
+							      }
+								, { name : "parameter", label : VARSQL.message('parameter')
+									, renderType : "grid"
+									,gridOptions: {
+							          height: '200px',
+							        }
+							        , children: [
+							          {
+							            name: "key",
+							            label: VARSQL.message('key'),
+							            renderType: "text",
+							            required: true,
+							            style: {
+							              width: '45%'
+							            }
+							          }
+							          , {
+							            name: "value",
+							            label: VARSQL.message('value'),
+							            required: true,
+							            renderType: "text"
+							          }
+							     ]
+							  }
+				            ]
 				          }
-				          , {
-				            name: "value",
-				            label: VARSQL.message('value'),
-				            required: true,
-				            renderType: "text"
-				          }
-				     ]}
-					, { name : "description", label : VARSQL.message('desc'), renderType : "textarea"}
+					   	 ,{
+				            renderType: 'group'
+				            , orientation: "vertical"
+				            , label: VARSQL.message('db')
+				            , style: {
+				              width: '6',
+				              position: 'top-center'
+				            }
+				            , children: [
+				            	{
+							        name: "targetVconnid",
+							        label: VARSQL.message('target'),
+							        required: true,
+							        renderType: "dropdown",
+							        style: {
+						              position: 'top-left'
+						            },
+							        listItem: {
+							            labelField: "vname",
+							            valueField: "vconnid",
+							            list: this.dbList,
+							        }
+							    }
+				   		   ]
+					   	 }
+					  ]
+					}
 				 ]
 			});
 		}
-		,search : function(no){
+		,tableList(type, vconnid){
+			// source data load
+			this.$ajax({
+				url : {type:VARSQL.uri.manager, url:'/comm/objectList'}
+				,loadSelector : '#sourceObjectMeta'
+				,disableResultCheck : true
+				,data :  {
+					vconnid : vconnid
+					,objectType : 'table'
+					,schema : ''
+				}
+				,success: function(resData) {
+					
+					if(resData.resultCode == 500){
+						VARSQL.alertMessage('Message code : '+resData.messageCode +"\nMessage : "+ resData.message);
+						return ; 
+					}
+
+					//처리 할것. 
+					console.log(resData);
+				}
+					
+			})
+		}
+		,search(no){
 			var _this = this;
 
 			var param = {
@@ -271,7 +336,7 @@ VarsqlAPP.vueServiceBean( {
 			})
 		}
 		// 복사
-		,copy : function(){
+		,copy(){
 			var _this = this;
 			
 			if(!VARSQL.confirmMessage('msg.copy.confirm')){
@@ -295,7 +360,7 @@ VarsqlAPP.vueServiceBean( {
 			});
 		}
 		// 상세보기
-		,itemView : function(item){
+		,itemView(item){
 			var _this = this;
 			
 			if(this.viewMode != 'form'){
@@ -304,7 +369,7 @@ VarsqlAPP.vueServiceBean( {
 			this.setDetailItem(item);
 		}
 		// 상세 셋팅
-		,setDetailItem : function (item){
+		,setDetailItem (item){
 			this.viewArea('form');
 			
 			if(item =='init' || VARSQL.isUndefined(item)){
@@ -328,8 +393,20 @@ VarsqlAPP.vueServiceBean( {
 				this.form.setValue(item);
 			}
 		}
+		// source 값 얻기
+		,getSourceConfig(formValue){
+			var config = {};
+			config.parameter = formValue.parameter;
+			config.sql = formValue.sql;
+			return JSON.stringify(config);
+		}
+		// target 값 얻기
+		,getTargetConfig(formValue){
+			var config = {};
+			return JSON.stringify(config);
+		}
 		// save
-		,save : function (mode){
+		,save (mode){
 			var _this = this;
 			
 			if(!this.form.isValidForm()){
@@ -341,7 +418,8 @@ VarsqlAPP.vueServiceBean( {
 			}
 			
 			this.form.getValue(true).then((formValue) => {
-				formValue.parameter = JSON.stringify(formValue.parameter);
+				formValue.sourceConfig = _this.getSourceConfig(formValue)
+				formValue.targetConfig = _this.getTargetConfig(formValue);
 				
 				_this.$ajax({
 					url : {type:VARSQL.uri.manager, url:'/task/dataMig/save'}
@@ -362,7 +440,7 @@ VarsqlAPP.vueServiceBean( {
 	        });
 		}
 		// 정보 삭제 .
-		,deleteInfo : function (){
+		,deleteInfo (){
 			var _this = this;
 
 			if(typeof this.detailItem.taskId ==='undefined'){
@@ -410,7 +488,7 @@ VarsqlAPP.vueServiceBean( {
 				}
 			});
 		}
-		,historyView : function (no, item){
+		,historyView (no, item){
 			var _this = this;
 			this.viewArea('log');
 			

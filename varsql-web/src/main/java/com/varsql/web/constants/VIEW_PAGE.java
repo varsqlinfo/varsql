@@ -11,7 +11,7 @@ public enum VIEW_PAGE{
 	, JOIN("/join")
 	, GUEST("/guest")
 	, HELP("/help")
-	, COMMONPAGE("/commonPage")
+	, COMMON("/common")
 	, USER("/user")
 	, USER_PREFERENCES("/user/preferences")
 	, MANAGER("/manager")

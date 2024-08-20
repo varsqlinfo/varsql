@@ -18,8 +18,6 @@ public class DatabaseInfo implements java.io.Serializable {
 	private String vconnid;
 	private String type;
 	private String name;
-	private String databaseName;
-	private String schema;
 	private boolean basetableYn;
 	private boolean lazyLoad;
 	private boolean schemaViewYn;
@@ -27,19 +25,16 @@ public class DatabaseInfo implements java.io.Serializable {
 	private int maxSelectCount;
 
 	@Builder
-	public DatabaseInfo(String vconnid, String type, String name, 
-			String schema, String basetableYn, String lazyLoad, String version, 
-			String schemaViewYn, int maxSelectCount, String databaseName){
+	public DatabaseInfo(String vconnid, String type, String name, String basetableYn, String lazyLoad, String version, 
+			String schemaViewYn, int maxSelectCount){
 		
 		this.vconnid= vconnid;
 		this.type= type.toUpperCase();
 		this.name= name;
-		this.schema= schema;
 		this.basetableYn= "Y".equals(basetableYn);
 		this.lazyLoad= "Y".equals(lazyLoad);
 		this.schemaViewYn= "Y".equals(schemaViewYn);
 		this.version= version;
 		this.maxSelectCount = maxSelectCount;
-		this.databaseName = databaseName;
 	}
 }

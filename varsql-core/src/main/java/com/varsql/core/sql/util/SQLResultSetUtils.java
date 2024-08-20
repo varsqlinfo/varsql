@@ -17,6 +17,7 @@ import com.varsql.core.common.code.VarsqlAppCode;
 import com.varsql.core.common.constants.ColumnJavaType;
 import com.varsql.core.common.util.GridUtils;
 import com.varsql.core.connection.ConnectionFactory;
+import com.varsql.core.connection.ConnectionInfoManager;
 import com.varsql.core.db.DBVenderType;
 import com.varsql.core.db.MetaControlFactory;
 import com.varsql.core.db.datatype.DataExceptionReturnType;
@@ -97,7 +98,7 @@ public final class SQLResultSetUtils {
 		GridColumnInfo columnInfo;
 		DataType dataType;
 		int columnWidth = count > 10 ? 70 : 0;
-		boolean useColumnLabel = ConnectionFactory.getInstance().getConnectionInfo(sqlExecuteInfo.getDatabaseInfo().getVconnid()).isUseColumnLabel();
+		boolean useColumnLabel = ConnectionInfoManager.getInstance().getConnectionInfo(sqlExecuteInfo.getDatabaseInfo().getVconnid()).isUseColumnLabel();
 
 		for (int idx = 1; idx <= count; idx++) {
 			columnName= useColumnLabel ? rsmd.getColumnLabel(idx) : rsmd.getColumnName(idx);

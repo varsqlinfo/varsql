@@ -120,7 +120,7 @@
 							</div>
 						</div>
 
-						<div class="form-group">
+						<div class="form-group hidden">
 							<label class="col-sm-4 control-label"></label>
 							<div class="col-sm-8">
 								<input type="checkbox" v-model="detailItem.urlDirectYn" true-value="Y" false-value="N" /><spring:message code="db.urldirectmsg" />
@@ -151,15 +151,6 @@
 									<div v-if="errors.has('URL')" class="help-block">{{ errors.first('URL') }}</div>
 									<div>ex : <span class="">{{jdbcUrlFormat[selectJdbcProvider.driverId]}}</span> </div>
 								</div>
-							</div>
-						</div>
-
-
-						<div class="form-group" :class="errors.has('DBNAME') ? 'has-error' :''">
-							<label class="col-sm-4 control-label"><spring:message code="db.databasename" /></label>
-							<div class="col-sm-8">
-								<input type="text" v-model="detailItem.vdatabasename" v-validate="'required'" name="DBNAME" class="form-control" />
-								<div v-if="errors.has('DBNAME')" class="help-block">{{ errors.first('DBNAME') }}</div>
 							</div>
 						</div>
 
@@ -413,6 +404,7 @@ VarsqlAPP.vueServiceBean( {
 					break; 
 				}
 			}
+			
 			var versionList = this.selectJdbcProvider.versionList ||[];
 			
 			if(versionList.length > 0){
@@ -422,6 +414,10 @@ VarsqlAPP.vueServiceBean( {
 			}
 			
 			this.selectJdbcProvider.versionList = versionList;
+			
+			if(this.detailFlag !== true  && VARSQL.isBlank(this.detailItem.vurl) && this.selectJdbcProvider){
+				this.detailItem.vurl = this.jdbcUrlFormat[this.selectJdbcProvider.driverId] ||'';
+			}
 		}
 		// 상세보기
 		,itemView : function(item){
@@ -493,13 +489,11 @@ VarsqlAPP.vueServiceBean( {
 					,maxActive: 5
 					,minIdle: 2
 					,timeout: 18000
-					,vdbschema: ""
-					,vdatabasename: ""
 					,vport: 0
 					,vdriver: ""
 					,vdbversion: ""
 					,useYn: "Y"
-					,urlDirectYn:'N'
+					,urlDirectYn:'Y'
 					,vid: ""
 					,vname: ""
 					,vpoolopt: ""

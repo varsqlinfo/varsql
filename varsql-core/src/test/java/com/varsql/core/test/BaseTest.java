@@ -45,13 +45,11 @@ public class BaseTest {
 			.vconnid(connInfo.getConnid())
 			.type(connInfo.getType())
 			.name(connInfo.getAliasName())
-			.schema("PUBLIC")
 			.basetableYn("Y")
 			.lazyLoad("N")
 			.version("1")
 			.schemaViewYn("Y")
 			.maxSelectCount(-1)
-			.databaseName("")
 			.build();
 	}
 }

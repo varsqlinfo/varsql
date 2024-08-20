@@ -334,16 +334,28 @@ public class ExportServiceImpl{
 	public ResponseResult downloadTableData(PreferencesRequestDTO preferencesInfo, HttpServletRequest req, HttpServletResponse res) {
 		String progressUid = HttpUtils.getString(req, "progressUid");
 		String sessAttrKey = HttpSessionConstants.progressKey(progressUid);
+
+		preferencesInfo.setPrefKey(PreferencesConstants.PREFKEY.TABLE_DATA_EXPORT.key());
 		
 		ResponseResult responseResult = new ResponseResult();
 		
 		HttpSession session = req.getSession();
 		
 		try {
-			logger.debug("downloadTableData : {}", preferencesInfo.getPrefVal());
+			String jsonString = preferencesInfo.getPrefVal(); 
+			logger.debug("download table info : {}", jsonString);
 			
-			DataExportVO dataExportVO = VartechUtils.jsonStringToObject(preferencesInfo.getPrefVal(), DataExportVO.class, true);
-	
+			DataExportVO dataExportVO = VartechUtils.jsonStringToObject(jsonString, DataExportVO.class, true);
+			
+			try {
+				logger.debug("ddlExport PreferencesInfo :{}", VartechUtils.reflectionToString(preferencesInfo));
+				logger.debug("settingInfo :{}", jsonString );
+				
+				preferencesServiceImpl.savePreferencesInfo(preferencesInfo); // 설정 정보 저장.
+			}catch(Exception e) {
+				logger.error("downloadTableData : {}", e.getMessage(), e);
+			}
+			
 			ProgressInfo progressInfo = new ProgressInfo();
 	
 			progressInfo.setTotalItemSize(dataExportVO.getExportItems().size());
