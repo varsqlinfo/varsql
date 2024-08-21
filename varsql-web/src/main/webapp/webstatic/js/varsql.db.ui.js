@@ -3995,8 +3995,8 @@ _ui.SQL = {
 			
 			if(result.length >0 ){
 				var item = result[0]; 
-				_self.sqlMainEditor.setSelection({startLineNumber :item.startLine ,startColumn :item.startCharPos-1
-					,endLineNumber :item.endLine ,endColumn : item.endCharPos
+				_self.sqlMainEditor.setSelection({startLineNumber :item.startLine+1 ,startColumn :item.startCharPos
+					,endLineNumber :item.endLine+1 ,endColumn : item.endCharPos+1
 				});
 				executeSql = item.statement;
 			}

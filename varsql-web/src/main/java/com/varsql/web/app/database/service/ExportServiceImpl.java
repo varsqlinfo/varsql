@@ -34,6 +34,7 @@ import com.varsql.core.common.code.VarsqlAppCode;
 import com.varsql.core.common.code.VarsqlFileType;
 import com.varsql.core.common.constants.BlankConstants;
 import com.varsql.core.common.constants.VarsqlConstants;
+import com.varsql.core.connection.ConnectionInfoManager;
 import com.varsql.core.data.writer.SQLWriter;
 import com.varsql.core.db.DBVenderType;
 import com.varsql.core.db.MetaControlBean;
@@ -125,13 +126,12 @@ public class ExportServiceImpl{
 		
 		DatabaseParamInfo dpi = new DatabaseParamInfo(SecurityUtil.userDBInfo(preferencesInfo.getConuid()));
 			
-		MetaControlBean dbMetaEnum= MetaControlFactory.getDbInstanceFactory(dpi.getDbType());
-
-		model.addAttribute("currentSchemaName", dpi.getSchema());
+		model.addAttribute("currentSchemaName", ConnectionInfoManager.getInstance().getConnectionInfo(dpi.getVconnid()).getSchema());
 		model.addAttribute("userSettingInfo", preferencesServiceImpl.selectPreferencesInfo(preferencesInfo ,true));
 		model.addAttribute("columnInfo", Arrays.stream(VarsqlReportConfig.TABLE_COLUMN.values()).map(EnumMapperValue::new).collect(Collectors.toList()));
 
 		if(SecurityUtil.isSchemaView(dpi)) {
+			MetaControlBean dbMetaEnum= MetaControlFactory.getDbInstanceFactory(dpi.getDbType());
 			
 			DBVenderType venderType = DBVenderType.getDBType(dpi.getType());
 
@@ -669,6 +669,6 @@ public class ExportServiceImpl{
 		
 		model.addAttribute("exportServiceMenu", MetaControlFactory.getDbInstanceFactory(dbMetadataRequestDTO.getDbType()).getServiceMenu());
 		model.addAttribute("schemaList", schemaList(dpi));
-		model.addAttribute("currentSchemaName", dpi.getSchema());
+		model.addAttribute("currentSchemaName", ConnectionInfoManager.getInstance().getConnectionInfo(dpi.getVconnid()).getSchema());
 	}
 }

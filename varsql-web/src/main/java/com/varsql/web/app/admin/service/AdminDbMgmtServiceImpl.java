@@ -295,6 +295,10 @@ public class AdminDbMgmtServiceImpl extends AbstractService{
 		// 2024.08.20 schema 사용 안함. 
 		// 접속한 스키마 사용하기 위해서 사용하지 않음. 
 		saveEntity.setVdbschema("");
+		
+		if(StringUtils.isBlank(saveEntity.getVdatabasename())) {
+			saveEntity.setVdatabasename("");
+		}
 			
 		logger.debug("saveVtconnectionInfo object param :  {}", VartechUtils.reflectionToString(saveEntity));
 		this.dbConnectionEntityRepository.save(saveEntity);

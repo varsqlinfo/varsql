@@ -341,7 +341,7 @@ VarsqlAPP.vueServiceBean( {
 		,jdbcUrlFormat : ${jdbcUrlFormat}
 	}
 	,methods:{
-		init : function(){
+		init(){
 			this.setDetailItem();
 
 			$('#passwordViewTemplate').dialog({
@@ -356,7 +356,7 @@ VarsqlAPP.vueServiceBean( {
 
 			this.getJdbcProvider();
 		}
-		,search : function(no){
+		,search(no){
 			var _this = this;
 
 			var param = {
@@ -387,25 +387,28 @@ VarsqlAPP.vueServiceBean( {
 				}
 			})
 		}
-		,itemViewMode : function (mode){
+		,itemViewMode(mode){
 			this.viewArea(mode);
 		}
-		,changeProvider : function (evt){
+		,changeProvider(evt){
 			this.setProviderInfo(evt.target.value)
 		}
-		,setProviderInfo : function (selectVal){
-			this.selectJdbcProvider = {};
+		,setProviderInfo(selectVal){
+			
+			var beforeJdbcProvider = this.selectJdbcProvider;
+			
+			var selectJdbcProvider = {};
 			
 			for(var i =0 ;i < this.jdbcProviderList.length; i++){
 				var item = this.jdbcProviderList[i];
 
 				if(item.driverProviderId == selectVal){
-					this.selectJdbcProvider = item;
+					selectJdbcProvider = item;
 					break; 
 				}
 			}
 			
-			var versionList = this.selectJdbcProvider.versionList ||[];
+			var versionList = selectJdbcProvider.versionList ||[];
 			
 			if(versionList.length > 0){
 				if(this.detailItem.vdbversion ==''){
@@ -413,14 +416,16 @@ VarsqlAPP.vueServiceBean( {
 				}
 			}
 			
-			this.selectJdbcProvider.versionList = versionList;
+			selectJdbcProvider.versionList = versionList;
 			
-			if(this.detailFlag !== true  && VARSQL.isBlank(this.detailItem.vurl) && this.selectJdbcProvider){
-				this.detailItem.vurl = this.jdbcUrlFormat[this.selectJdbcProvider.driverId] ||'';
+			if(this.detailFlag !== true && selectJdbcProvider.dbType != beforeJdbcProvider.dbType){
+				this.detailItem.vurl = this.jdbcUrlFormat[selectJdbcProvider.driverId] ||'';
 			}
+			
+			this.selectJdbcProvider = selectJdbcProvider;
 		}
 		// 상세보기
-		,itemView : function(item){
+		,itemView(item){
 			var _this = this;
 
 			var param = {
@@ -443,13 +448,13 @@ VarsqlAPP.vueServiceBean( {
 				}
 			})
 		}
-		,viewPasswordDialog : function (item){
+		,viewPasswordDialog(item){
 			this.dbPwViewItem= item;
 			this.userPw = '';
 			this.dbPw = '';
 			$('#passwordViewTemplate').dialog('open');
 		}
-		,passwordView : function (){
+		,passwordView(){
 			this.userPw = VARSQL.str.trim(this.userPw);
 
 			if(this.userPw == ''){
@@ -477,7 +482,7 @@ VarsqlAPP.vueServiceBean( {
 				}
 			});
 		}
-		,setDetailItem : function (item){
+		,setDetailItem(item){
 
 			if(VARSQL.isUndefined(item)){
 				this.$validator.reset()
@@ -516,7 +521,7 @@ VarsqlAPP.vueServiceBean( {
 			this.setProviderInfo(this.detailItem.vdriver);
 
 		}
-		,save : function (mode){
+		,save(mode){
 			var _this = this;
 
 			this.$validator.validateAll().then(function (result){
@@ -555,7 +560,7 @@ VarsqlAPP.vueServiceBean( {
 				}
 			});
 		}
-		,getParamVal : function (item){
+		,getParamVal(item){
 			var param = {};
 			var saveItem = item || this.detailItem;
 			for(var key in saveItem){
@@ -564,7 +569,7 @@ VarsqlAPP.vueServiceBean( {
 			return param;
 		}
 		// 정보 삭제 .
-		,deleteInfo : function (){
+		,deleteInfo(){
 			var _this = this;
 
 			if(typeof this.detailItem.vconnid ==='undefined'){
@@ -588,10 +593,10 @@ VarsqlAPP.vueServiceBean( {
 			});
 		}
 		// edit element, options 처리.
-		,viewArea :function (mode){
+		,viewArea(mode){
 			this.viewMode = mode;
 		}
-		,connectionCheck : function (){
+		,connectionCheck(){
 			var param = this.getParamVal();
 
 			this.$ajax({
@@ -610,7 +615,7 @@ VarsqlAPP.vueServiceBean( {
 				}
 			});
 		}
-		,connectionClose : function (item){
+		,connectionClose(item){
 			if(!VARSQL.confirmMessage('msg.db.pool.close.confirm')){
 				return ;
 			}
@@ -636,7 +641,7 @@ VarsqlAPP.vueServiceBean( {
 				}
 			});
 		}
-		,copy : function (){
+		,copy(){
 			var _this = this;
 			
 			if(!VARSQL.confirmMessage('msg.copy.confirm')){
@@ -662,7 +667,7 @@ VarsqlAPP.vueServiceBean( {
 				}
 			});
 		}
-		,connectionReset : function (item){
+		,connectionReset(item){
 			if(!VARSQL.confirmMessage('msg.db.pool.init.confirm')){
 				return ;
 			}
@@ -689,7 +694,7 @@ VarsqlAPP.vueServiceBean( {
 			});
 		}
 		// db driver list
-		,getJdbcProvider : function (val){
+		,getJdbcProvider(val){
 			var _this = this;
 			var param = {
 				dbtype :val
