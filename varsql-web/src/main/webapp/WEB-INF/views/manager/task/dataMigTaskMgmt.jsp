@@ -131,10 +131,12 @@ VarsqlAPP.vueServiceBean( {
 		,gridData :  []
 		,detailItem :{}
 		,editor : false
+		,insertEditor : false
 		,viewMode : 'form'
 		,selectObj : {}
 		,historyItem : {}
 		,form : {}
+		,allTableInfo:{}
 	}
 	,methods:{
 		init(){
@@ -204,19 +206,56 @@ VarsqlAPP.vueServiceBean( {
 							            list: this.dbList,
 							        }
 						            ,onChange(changeInfo){
-						            	_self.tableList('source', changeInfo.value);
+						            	_self.tableList('sourceTable', changeInfo.value);
 						            }
+							    }
+				            	,{
+							        name: "selectType",
+							        label: 'Data Select Type',
+							        required: true,
+							        renderType: "radio",
+							        style: {
+						              position: 'top-left'
+						            }, 
+							        listItem: {
+							            list: [
+							            	{label:'Table',value: 'table'}
+							            	,{label:'Query',value: 'query'}
+							            ],
+							        }
+						            ,customOptions:{disableDefaultOption:true}
+							    }
+				            	,{
+							        name: "sourceTable",
+							        label: VARSQL.message('Table'),
+							        required: true,
+							        renderType: "dropdown",
+							        style: {
+						              position: 'top-left'
+						            }, 
+							        listItem: {
+							            labelField: "name",
+							            valueField: "name",
+							            list:[],
+							        }
+						            ,conditional: {
+					                  show: false,
+					                  field: "selectType",
+					                  eq: "table",
+					                }
 							    }
 				            	,{
 							        name: "sql",
 							        label: "SQL",
 							        renderType: 'custom',
 							        template: '<div id="sqlCont" style="width:100%; height:200px;" class="border"></div>',
-							        required: true,
-							        onChange: (arg) => {
-							          console.log(arg);
-							        },
-							        renderer: {
+							        required: true ,
+							       conditional: {
+					                  show: false,
+					                  field: "selectType",
+					                  eq: "query",
+					                }
+							        ,renderer: {
 						        	  mounted: (field, element) => {
 						        		  _self.editor = new codeEditor(element.querySelector('#sqlCont'), {
 						      				schema: '',
@@ -240,8 +279,13 @@ VarsqlAPP.vueServiceBean( {
 							      }
 								, { name : "parameter", label : VARSQL.message('parameter')
 									, renderType : "grid"
+									, conditional: {
+					                  show: false,
+					                  field: "selectType",
+					                  eq: "query",
+					                }
 									,gridOptions: {
-							          height: '200px',
+							          height: '100px',
 							        }
 							        , children: [
 							          {
@@ -274,7 +318,7 @@ VarsqlAPP.vueServiceBean( {
 				            , children: [
 				            	{
 							        name: "targetVconnid",
-							        label: VARSQL.message('target'),
+							        label: VARSQL.message('db'),
 							        required: true,
 							        renderType: "dropdown",
 							        style: {
@@ -285,53 +329,157 @@ VarsqlAPP.vueServiceBean( {
 							            valueField: "vconnid",
 							            list: this.dbList,
 							        }
+						            ,onChange(changeInfo){
+						            	_self.tableList('targetTable', changeInfo.value);
+						           }
 							    }
-				   		   ]
+				            	,{
+							        name: "insertType",
+							        label: 'Data Insert Type',
+							        required: true,
+							        renderType: "radio",
+							        style: {
+						              position: 'top-left'
+						            }, 
+							        listItem: {
+							            list: [
+							            	{label:'Table',value: 'table'}
+							            	,{label:'Query',value: 'query'}
+							            ],
+							        }
+						            ,customOptions:{disableDefaultOption:true}
+							    }
+				            	,{
+							        name: "targetTable",
+							        label: VARSQL.message('Table'),
+							        required: true,
+							        renderType: "dropdown",
+							        style: {
+						              position: 'top-left'
+						            }, 
+							        listItem: {
+							            labelField: "name",
+							            valueField: "name",
+							            list:[],
+							        }
+						            ,conditional: {
+					                  show: false,
+					                  field: "insertType",
+					                  eq: "table",
+					                }
+							    }
+				            	,{
+							        name: "insertSql",
+							        label: "SQL",
+							        renderType: 'custom',
+							        template: '<div id="insertSqlCont" style="width:100%; height:200px;" class="border"></div>',
+							        required: true ,
+							       conditional: {
+					                  show: false,
+					                  field: "insertType",
+					                  eq: "query",
+					                }
+							        ,renderer: {
+						        	  mounted: (field, element) => {
+						        		  _self.insertEditor = new codeEditor(element.querySelector('#insertSqlCont'), {
+						      				schema: '',
+						      				editorOptions: { 
+						      					theme: 'vs-light'
+						      					,minimap: {enabled: false} 
+						      					,contextmenu :false
+						      				}
+						      			})
+						              }
+							          ,getValue(){
+							            return _self.insertEditor.getValue();
+							          }
+							          ,setValue(sql){
+							        	  _self.insertEditor.setValue(sql);
+							          }
+							          ,focus(){
+							        	  _self.insertEditor.focus();
+							          }
+							        }
+							      }
+								, { name : "insertParameter", label : VARSQL.message('parameter')
+									, renderType : "grid"
+									, conditional: {
+					                  show: false,
+					                  field: "selectType",
+					                  eq: "query",
+					                }
+									,gridOptions: {
+							          height: '100px',
+							        }
+							        , children: [
+							          {
+							            name: "key",
+							            label: VARSQL.message('key'),
+							            renderType: "text",
+							            required: true,
+							            style: {
+							              width: '45%'
+							            }
+							          }
+							          , {
+							            name: "value",
+							            label: VARSQL.message('value'),
+							            required: true,
+							            renderType: "text"
+							          }
+							     ]
+							  }
+				            ]
 					   	 }
 					  ]
 					}
 				 ]
 			});
 		}
-		,tableList(type, vconnid){
-			// source data load
+		,tableList(fieldName, vconnid){
+			
+			if(!VARSQL.isUndefined(this.allTableInfo[vconnid])){
+				this.form.setFieldItems(fieldName, this.allTableInfo[vconnid]);
+				return ;
+			}
+			
 			this.$ajax({
-				url : {type:VARSQL.uri.manager, url:'/comm/objectList'}
+				url : {type:VARSQL.uri.manager, url:'/comm/objectMetaList'}
 				,loadSelector : '#sourceObjectMeta'
 				,disableResultCheck : true
+				,loadSelector : '#addForm'
 				,data :  {
 					vconnid : vconnid
 					,objectType : 'table'
 					,schema : ''
 				}
-				,success: function(resData) {
+				,success: (resData)=> {
 					
 					if(resData.resultCode == 500){
 						VARSQL.alertMessage('Message code : '+resData.messageCode +"\nMessage : "+ resData.message);
 						return ; 
 					}
-
-					//처리 할것. 
-					console.log(resData);
-				}
 					
+					this.allTableInfo[vconnid] = resData.list;
+					
+					this.form.setFieldItems(fieldName, resData.list);
+				}
 			})
 		}
 		,search(no){
-			var _this = this;
 
 			var param = {
 				pageNo: (no?no:1)
-				,rows: _this.list_count
-				,'searchVal':_this.searchVal
+				,rows: this.list_count
+				,'searchVal':this.searchVal
 			};
 
 			this.$ajax({
 				url : {type:VARSQL.uri.manager, url:'/task/dataMig/list'}
 				,data : param
-				,success: function(resData) {
-					_this.gridData = resData.list;
-					_this.pageInfo = resData.page;
+				,success: (resData)=> {
+					this.gridData = resData.list;
+					this.pageInfo = resData.page;
 				}
 			})
 		}
@@ -348,10 +496,10 @@ VarsqlAPP.vueServiceBean( {
 				,data : {
 					taskId : this.detailItem.taskId
 				}
-				,success:function (resData){
+				,success:(resData)=>{
 					if(resData.resultCode ==200){
 						VARSQL.toastMessage('msg.copy.success');
-						_this.search();
+						this.search();
 						return
 					}else{
 						VARSQL.alertMessage(resData.messageCode  +'\n'+ resData.message);
@@ -387,23 +535,55 @@ VarsqlAPP.vueServiceBean( {
 					}
 				}
 				
+				this.setSourceConfigFormValue(item);
+				this.setTargetConfigFormValue(item);
+				
 				this.detailFlag = true;
 				this.detailItem = item;
-				
 				this.form.setValue(item);
 			}
+		}
+		// set source config value
+		,setSourceConfigFormValue(item){
+			var config = VARSQL.parseJSON(item.sourceConfig)||{};
+			item.selectType = config.selectType;
+			item.sourceTable = config.sourceTable;
+			item.parameter = config.parameter;
+			item.sql = config.sql||'';
+		}
+		// set target config value 
+		,setTargetConfigFormValue(item){
+			var config = VARSQL.parseJSON(item.targetConfig)||{};
+			item.targetTable = config.targetTable;
+			item.insertType = config.insertType;
+			item.insertParameter = config.insertParameter;
+			item.insertSql = config.insertSql||'';
 		}
 		// source 값 얻기
 		,getSourceConfig(formValue){
 			var config = {};
+			
+			config.selectType = formValue.selectType;
+			config.sourceTable = formValue.sourceTable;
 			config.parameter = formValue.parameter;
-			config.sql = formValue.sql;
-			return JSON.stringify(config);
+			config.sql = formValue.sql||'';
+			
+			formValue.sourceConfig = JSON.stringify(config);
+			
+			return formValue; 
 		}
 		// target 값 얻기
 		,getTargetConfig(formValue){
 			var config = {};
-			return JSON.stringify(config);
+			
+			config.targetTable = formValue.targetTable;
+			config.insertType = formValue.insertType;
+			config.insertParameter = formValue.insertParameter;
+			config.insertSql = formValue.insertSql||'';
+			
+			formValue.targetConfig = JSON.stringify(config);
+			
+			return formValue; 
 		}
 		// save
 		,save (mode){
@@ -418,8 +598,8 @@ VarsqlAPP.vueServiceBean( {
 			}
 			
 			this.form.getValue(true).then((formValue) => {
-				formValue.sourceConfig = _this.getSourceConfig(formValue)
-				formValue.targetConfig = _this.getTargetConfig(formValue);
+				_this.getSourceConfig(formValue)
+				_this.getTargetConfig(formValue);
 				
 				_this.$ajax({
 					url : {type:VARSQL.uri.manager, url:'/task/dataMig/save'}

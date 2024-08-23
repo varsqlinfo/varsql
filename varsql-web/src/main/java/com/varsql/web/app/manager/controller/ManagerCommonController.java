@@ -72,11 +72,27 @@ public class ManagerCommonController extends AbstractController{
 	 * @return
 	 * @throws Exception
 	 */
+	@RequestMapping(value = "objectMetaList", method = RequestMethod.POST)
+	public @ResponseBody ResponseResult objectMetaList(@RequestParam(value = "vconnid", required = true) String vconnid
+			,@RequestParam(value = "objectType" ,required = true) String objectType
+			,@RequestParam(value = "schema" ,required = true) String schema	) throws Exception {
+
+		return managerCommonServiceImpl.objectMetaList(vconnid, objectType, schema);
+	}
+	
+	/**
+	 * 
+	 * @param vconnid
+	 * @param objectType
+	 * @param schema
+	 * @return
+	 * @throws Exception
+	 */
 	@RequestMapping(value = "/objectList", method = RequestMethod.POST)
 	public @ResponseBody ResponseResult objectList(@RequestParam(value = "vconnid", required = true) String vconnid
 			,@RequestParam(value = "objectType" ,required = true) String objectType
 			,@RequestParam(value = "schema" ,required = true) String schema	) throws Exception {
-
+		
 		return managerCommonServiceImpl.objectList(vconnid, objectType, schema);
 	}
 }

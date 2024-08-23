@@ -176,9 +176,6 @@ VarsqlAPP.vueServiceBean( {
 				        renderType: 'custom',
 				        template: '<div id="sqlCont" style="width:100%; height:200px;" class="border"></div>',
 				        required: true,
-				        onChange: (arg) => {
-				          console.log(arg);
-				        },
 				        renderer: {
 			        	  mounted: (field, element) => {
 			        		  _self.editor = new codeEditor(element.querySelector('#sqlCont'), {

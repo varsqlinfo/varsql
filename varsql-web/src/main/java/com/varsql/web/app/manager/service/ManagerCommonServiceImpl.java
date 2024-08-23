@@ -102,7 +102,7 @@ public class ManagerCommonServiceImpl extends AbstractService{
 	 * @param databaseName
 	 * @return
 	 */
-	public ResponseResult objectList(String vconnid, String objectType, String schema) {
+	public ResponseResult objectMetaList(String vconnid, String objectType, String schema) {
 
 		ResponseResult resultObject = new ResponseResult();
 
@@ -126,6 +126,39 @@ public class ManagerCommonServiceImpl extends AbstractService{
 			}
 		}
 
+		return resultObject;
+	}
+	
+	/**
+	 * object list
+	 * @param vconnid
+	 * @param objectType
+	 * @param schema
+	 * @return
+	 */
+	public ResponseResult objectList(String vconnid, String objectType, String schema) {
+		
+		ResponseResult resultObject = new ResponseResult();
+		
+		DatabaseInfo databaseInfo = dbConnectionModelRepository.findDatabaseInfo(vconnid);
+		
+		if(databaseInfo==null){
+			resultObject.setResultCode(RequestResultCode.ERROR);
+			return resultObject;
+		}else{
+			DatabaseParamInfo dpi = new DatabaseParamInfo(databaseInfo);
+			dpi.setSchema(schema);
+			dpi.setObjectType(objectType);
+			
+			MetaControlBean dbMetaEnum= MetaControlFactory.getDbInstanceFactory(dpi.getDbType());
+			String objectId = ObjectType.getDBObjectType(objectType).getObjectTypeId();
+			if(ObjectType.TABLE.getObjectTypeId().equals(objectId)){ //object type "table" 인 경우는 column 정보도 같이 전송
+				resultObject.setList(dbMetaEnum.getDBObjectList(objectId, dpi));
+			}else{
+				resultObject.setList(dbMetaEnum.getDBObjectList(objectId, dpi));
+			}
+		}
+		
 		return resultObject;
 	}
 }

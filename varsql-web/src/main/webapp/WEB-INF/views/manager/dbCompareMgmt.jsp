@@ -549,7 +549,7 @@ VarsqlAPP.vueServiceBean( {
 
 			// source data load
 			this.$ajax({
-				url : {type:VARSQL.uri.manager, url:'/comm/objectList'}
+				url : {type:VARSQL.uri.manager, url:'/comm/objectMetaList'}
 				,loadSelector : '#sourceObjectMeta'
 				,disableResultCheck : true
 				,data :  {
@@ -582,7 +582,7 @@ VarsqlAPP.vueServiceBean( {
 
 			// target data load
 			this.$ajax({
-				url : {type:VARSQL.uri.manager, url:'/comm/objectList'}
+				url : {type:VARSQL.uri.manager, url:'/comm/objectMetaList'}
 				,loadSelector : '#targetObjectMeta'
 				,disableResultCheck : true
 				,data :  {

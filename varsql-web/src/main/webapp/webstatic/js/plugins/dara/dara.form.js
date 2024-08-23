@@ -124,8 +124,8 @@ class DaraForm {
      * 폼 필드 value 셋팅
      * @param values
      */
-    this.setValue = (values, clear) => {
-      if (clear !== false) {
+    this.setValue = (values, dataClear) => {
+      if (dataClear !== false) {
         this.resetForm();
       }
       Object.keys(values).forEach(fieldName => {
@@ -485,7 +485,7 @@ class FieldInfoMap {
     }
     return new Promise((resolve, reject) => {
       for (let [key, fieldInfo] of Object.entries(this.allFieldInfo)) {
-        if (!this.isValueFieldCheck(fieldInfo)) {
+        if (!fieldInfo.$instance.isEnableView()) {
           continue;
         }
         let fieldValid = this.getFieldValidation(fieldInfo, true);
@@ -517,7 +517,7 @@ class FieldInfoMap {
         reval.set(key, value);
       }
       for (let [key, fieldInfo] of Object.entries(this.allFieldInfo)) {
-        if (!this.isValueFieldCheck(fieldInfo)) {
+        if (!fieldInfo.$instance.isEnableView()) {
           continue;
         }
         let fieldValid = this.getFieldValidation(fieldInfo, true);
@@ -538,7 +538,7 @@ class FieldInfoMap {
    * @param field
    * @returns
    */
-  isValueFieldCheck(field) {
+  isConditionFieldCheck(field) {
     let parent = field;
     while (typeof parent !== "undefined") {
       if (!this.isConditionField(parent)) {
@@ -596,6 +596,9 @@ class FieldInfoMap {
    * @returns boolean true or ValidResult
    */
   getFieldValidation(fieldInfo, focusFlag) {
+    if (!this.isConditionFieldCheck(fieldInfo)) {
+      return true;
+    }
     const renderInfo = fieldInfo.$instance;
     let fieldValid = renderInfo.valid();
     if (fieldValid === true) return true;
@@ -958,7 +961,7 @@ const tslib_1 = __webpack_require__(/*! tslib */ "./node_modules/tslib/tslib.es6
 const utils = tslib_1.__importStar(__webpack_require__(/*! src/util/utils */ "./src/util/utils.ts"));
 const inputEvent = (field, element, renderInfo) => {
   element.addEventListener("input", e => {
-    (0, exports.customChangeEventCall)(field, e, renderInfo);
+    (0, exports.customChangeEventCall)(field, e, renderInfo, renderInfo.getValue());
     renderInfo.valid();
   });
 };
@@ -970,7 +973,7 @@ const numberInputEvent = (field, element, renderInfo) => {
       element.value = val.replace(/[^0-9\.\-\+]/g, "");
       e.preventDefault();
     }
-    (0, exports.customChangeEventCall)(field, e, renderInfo);
+    (0, exports.customChangeEventCall)(field, e, renderInfo, renderInfo.getValue());
     renderInfo.valid();
   });
   /*
@@ -984,13 +987,13 @@ const numberInputEvent = (field, element, renderInfo) => {
 exports.numberInputEvent = numberInputEvent;
 const dropdownChangeEvent = (field, element, renderInfo) => {
   element.addEventListener("change", e => {
-    (0, exports.customChangeEventCall)(field, e, renderInfo);
+    (0, exports.customChangeEventCall)(field, e, renderInfo, renderInfo.getValue());
     renderInfo.valid();
   });
 };
 exports.dropdownChangeEvent = dropdownChangeEvent;
-const customChangeEventCall = (field, e, renderInfo) => {
-  renderInfo.changeEventCall(field, e, renderInfo);
+const customChangeEventCall = (field, e, renderInfo, value) => {
+  renderInfo.changeEventCall(field, e, renderInfo, value);
 };
 exports.customChangeEventCall = customChangeEventCall;
 
@@ -1111,7 +1114,7 @@ class CheckboxRender extends Render_1.default {
     this.defaultCheckValue = initDefaultValueFlag ? initDefaultValue : this.defaultCheckValue;
     this.mounted();
     this.setDefaultOption();
-    this.setValue(this.defaultCheckValue);
+    this.setValue(this.defaultCheckValue, false);
   }
   mounted() {
     this.initEvent();
@@ -1120,7 +1123,7 @@ class CheckboxRender extends Render_1.default {
     const checkboxes = this.rowElement.querySelectorAll(this.getSelector());
     checkboxes.forEach(ele => {
       ele.addEventListener("change", e => {
-        (0, renderEvents_1.customChangeEventCall)(this.field, e, this);
+        (0, renderEvents_1.customChangeEventCall)(this.field, e, this, this.getValue());
         this.valid();
       });
     });
@@ -1183,7 +1186,10 @@ class CheckboxRender extends Render_1.default {
       return checkElement.value ? "" : false;
     }
   }
-  setValue(value) {
+  setValue(value, changeCheckFlag) {
+    if (changeCheckFlag !== false && this.changeEventCall(this.field, null, this, value) === false) {
+      value = this.field.$value;
+    }
     this.field.$value = value;
     if (value === true) {
       this.rowElement.querySelector(`[name="${this.field.$xssName}"]`).checked = true;
@@ -1211,15 +1217,21 @@ class CheckboxRender extends Render_1.default {
   reset() {
     var _a, _b;
     if (((_b = (_a = this.field.listItem) === null || _a === void 0 ? void 0 : _a.list) === null || _b === void 0 ? void 0 : _b.length) == 1 && this.defaultCheckValue.length == 1) {
-      this.setValue(true);
+      this.setValue(true, false);
     } else {
-      this.setValue(this.defaultCheckValue);
+      this.setValue(this.defaultCheckValue, false);
     }
     this.setDisabled(false);
     (0, validUtils_1.resetRowElementStyleClass)(this.rowElement);
   }
   getElement() {
     return this.rowElement.querySelectorAll(`[name="${this.field.$xssName}"]`);
+  }
+  focus() {
+    const elements = this.getElement();
+    if (elements && elements.length > 0) {
+      this.getElement()[0].focus();
+    }
   }
   valid() {
     const value = this.getValue();
@@ -1293,11 +1305,14 @@ class CustomRender extends Render_1.default {
     }
     return "";
   }
-  setValue(value) {
-    this.field.$value = value;
+  setValue(value, changeCheckFlag) {
     if (this.customFunction.setValue) {
+      if (changeCheckFlag !== false && this.changeEventCall(this.field, null, this, value) === false) {
+        value = this.field.$value;
+      }
       this.customFunction.setValue.call(this, value, this.field, this.rowElement);
     }
+    this.field.$value = value;
   }
   reset() {
     this.setDefaultInfo();
@@ -1375,7 +1390,6 @@ class DateRender extends Render_1.default {
         dateOnSelectEvent.call(null, dt, e);
       }
       this.setValue(dt);
-      this.changeEventCall(this.field, e, this);
     };
     this.dateObj = new dara_datetimepicker_1.DateTimePicker(this.element, this.field.customOptions, {});
   }
@@ -1394,7 +1408,11 @@ class DateRender extends Render_1.default {
   getValue() {
     return this.element.value;
   }
-  setValue(value) {
+  setValue(value, changeCheckFlag) {
+    if (changeCheckFlag !== false && this.changeEventCall(this.field, null, this, value) === false) {
+      this.element.value = this.field.$value;
+      return;
+    }
     this.field.$value = value;
     this.element.value = value;
   }
@@ -1465,7 +1483,7 @@ class DropdownRender extends Render_1.default {
     }
     this.mounted();
     this.setDefaultOption();
-    this.setValue(this.defaultSelected);
+    this.setValue(this.defaultSelected, false);
   }
   mounted() {
     (0, renderEvents_1.dropdownChangeEvent)(this.field, this.element, this);
@@ -1495,13 +1513,16 @@ class DropdownRender extends Render_1.default {
   getValue() {
     return this.element.value;
   }
-  setValue(value) {
-    console.log("selected, ", this.field.name, value);
+  setValue(value, changeCheckFlag) {
+    if (changeCheckFlag !== false && this.changeEventCall(this.field, null, this, value) === false) {
+      this.element.value = this.field.$value;
+      return;
+    }
     this.field.$value = value;
     this.element.value = value;
   }
   reset() {
-    this.setValue(this.defaultSelected);
+    this.setValue(this.defaultSelected, false);
     this.setDisabled(false);
     (0, validUtils_1.resetRowElementStyleClass)(this.rowElement);
   }
@@ -1588,7 +1609,7 @@ class FileRender extends Render_1.default {
         }
         this.addFiles(fileList);
       }
-      (0, renderEvents_1.customChangeEventCall)(this.field, e, this);
+      (0, renderEvents_1.customChangeEventCall)(this.field, e, this, this.fileList);
       this.valid();
     });
     this.fileList.forEach(file => {
@@ -2135,7 +2156,11 @@ class NumberRender extends Render_1.default {
   getValue() {
     return this.element.value;
   }
-  setValue(value) {
+  setValue(value, changeCheckFlag) {
+    if (changeCheckFlag !== false && this.changeEventCall(this.field, null, this, value) === false) {
+      this.element.value = this.field.$value;
+      return;
+    }
     this.field.$value = value;
     this.element.value = value;
   }
@@ -2198,7 +2223,11 @@ class PasswordRender extends Render_1.default {
   getValue() {
     return this.element.value;
   }
-  setValue(value) {
+  setValue(value, changeCheckFlag) {
+    if (changeCheckFlag !== false && this.changeEventCall(this.field, null, this, value) === false) {
+      this.element.value = this.field.$value;
+      return;
+    }
     this.field.$value = value;
     this.element.value = value;
   }
@@ -2265,7 +2294,7 @@ class RadioRender extends Render_1.default {
     }
     this.mounted();
     this.setDefaultOption();
-    this.setValue(this.defaultCheckValue);
+    this.setValue(this.defaultCheckValue, false);
   }
   mounted() {
     this.initEvent();
@@ -2274,7 +2303,7 @@ class RadioRender extends Render_1.default {
     const checkboxes = this.rowElement.querySelectorAll(this.getSelector());
     checkboxes.forEach(ele => {
       ele.addEventListener("change", e => {
-        (0, renderEvents_1.customChangeEventCall)(this.field, e, this);
+        (0, renderEvents_1.customChangeEventCall)(this.field, e, this, this.getValue());
         this.valid();
       });
     });
@@ -2325,7 +2354,10 @@ class RadioRender extends Render_1.default {
     var _a;
     return (_a = this.rowElement.querySelector(`[name="${this.field.$xssName}"]:checked`)) === null || _a === void 0 ? void 0 : _a.value;
   }
-  setValue(value) {
+  setValue(value, changeCheckFlag) {
+    if (changeCheckFlag !== false && this.changeEventCall(this.field, null, this, value) === false) {
+      value = this.field.$value;
+    }
     this.field.$value = value;
     if (value === true) {
       this.rowElement.querySelector(`[name="${this.field.$xssName}"]`).checked = true;
@@ -2346,12 +2378,18 @@ class RadioRender extends Render_1.default {
     });
   }
   reset() {
-    this.setValue(this.defaultCheckValue);
+    this.setValue(this.defaultCheckValue, false);
     this.setDisabled(false);
     (0, validUtils_1.resetRowElementStyleClass)(this.rowElement);
   }
   getElement() {
     return this.rowElement.querySelectorAll(this.getSelector());
+  }
+  focus() {
+    const elements = this.getElement();
+    if (elements && elements.length > 0) {
+      this.getElement()[0].focus();
+    }
   }
   valid() {
     const value = this.getValue();
@@ -2401,7 +2439,7 @@ class RangeRender extends Render_1.default {
     this.element.addEventListener("input", e => {
       this.rangeNumElement.innerHTML = e.target.value;
       this.element.setAttribute("title", e.target.value);
-      (0, renderEvents_1.customChangeEventCall)(this.field, e, this);
+      (0, renderEvents_1.customChangeEventCall)(this.field, e, this, this.getValue());
       this.valid();
     });
   }
@@ -2421,7 +2459,11 @@ class RangeRender extends Render_1.default {
   getValue() {
     return this.element.value;
   }
-  setValue(value) {
+  setValue(value, changeCheckFlag) {
+    if (changeCheckFlag !== false && this.changeEventCall(this.field, null, this, value) === false) {
+      this.element.value = this.field.$value;
+      return;
+    }
     this.field.$value = value;
     this.element.value = value;
   }
@@ -2459,6 +2501,7 @@ const utils = tslib_1.__importStar(__webpack_require__(/*! src/util/utils */ "./
 class Render {
   constructor(form, field, rowElement) {
     var _a;
+    this.enableView = true;
     this.daraForm = form;
     this.field = field;
     this.rowElement = rowElement;
@@ -2467,9 +2510,9 @@ class Render {
   }
   setDefaultInfo() {
     if (utils.isUndefined(this.field.defaultValue)) {
-      this.setValue("");
+      this.setValue("", false);
     } else {
-      this.setValue(this.field.defaultValue);
+      this.setValue(this.field.defaultValue, false);
     }
     if (!utils.isUndefined(this.field.placeholder)) {
       const ele = this.getElement();
@@ -2499,15 +2542,15 @@ class Render {
   static getDescriptionTemplate(field) {
     return field.description ? `<div class="df-description">${field.description}</div>` : "";
   }
-  changeEventCall(field, e, rederInfo) {
+  changeEventCall(field, e, rederInfo, fieldValue) {
     var _a;
     if (field.onChange) {
-      let fieldValue = rederInfo.getValue();
-      let changeValue = {
+      let changeInfo = {
         field: field,
-        evt: e
+        evt: e,
+        oldValue: field.$value,
+        value: fieldValue
       };
-      changeValue.value = fieldValue;
       if ((_a = field.listItem) === null || _a === void 0 ? void 0 : _a.list) {
         let valuesItem = [];
         const valueKey = Render.valuesValueKey(field);
@@ -2524,19 +2567,28 @@ class Render {
             }
           }
         }
-        changeValue.valueItem = valuesItem;
+        changeInfo.valueItems = valuesItem;
       }
-      field.onChange.call(null, changeValue);
+      if (changeInfo.oldValue != changeInfo.value && field.onChange.call(null, changeInfo) === false) {
+        rederInfo.setValue(field.$value, false);
+        return false;
+      }
+      field.$value = changeInfo.value;
     }
     this.daraForm.conditionCheck();
   }
   focus() {
     this.getElement().focus();
   }
+  isEnableView() {
+    return this.enableView;
+  }
   show() {
+    this.enableView = true;
     this.rowElement.classList.remove("df-hidden");
   }
   hide() {
+    this.enableView = false;
     if (!this.rowElement.classList.contains("df-hidden")) {
       this.rowElement.classList.add("df-hidden");
     }
@@ -2839,7 +2891,11 @@ class TextAreaRender extends Render_1.default {
   getValue() {
     return this.element.value;
   }
-  setValue(value) {
+  setValue(value, changeCheckFlag) {
+    if (changeCheckFlag !== false && this.changeEventCall(this.field, null, this, value) === false) {
+      this.element.value = this.field.$value;
+      return;
+    }
     this.field.$value = value;
     this.element.value = value;
   }
@@ -2902,7 +2958,11 @@ class TextRender extends Render_1.default {
   getValue() {
     return this.element.value;
   }
-  setValue(value) {
+  setValue(value, changeCheckFlag) {
+    if (changeCheckFlag !== false && this.changeEventCall(this.field, null, this, value) === false) {
+      this.element.value = this.field.$value;
+      return;
+    }
     this.field.$value = value;
     this.element.value = value;
   }
@@ -2987,6 +3047,9 @@ const utils = tslib_1.__importStar(__webpack_require__(/*! src/util/utils */ "./
  * @returns {(ValidResult | boolean)}
  */
 const numberValidator = (value, field) => {
+  if (!field.$instance.isEnableView()) {
+    return true;
+  }
   const result = {
     name: field.name,
     constraint: []
@@ -3072,17 +3135,17 @@ Object.defineProperty(exports, "__esModule", ({
 }));
 exports.regexpValidator = void 0;
 const regexp = {
-  'mobile': /^\d{3}-\d{3,4}-\d{4}$/,
-  'email': /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
-  'url': /^(?:(?:https?|HTTPS?|ftp|FTP):\/\/)(?:\S+(?::\S*)?@)?(?:(?!(?:10|127)(?:\.\d{1,3}){3})(?!(?:169\.254|192\.168)(?:\.\d{1,3}){2})(?!172\.(?:1[6-9]|2\d|3[0-1])(?:\.\d{1,3}){2})(?:[1-9]\d?|1\d\d|2[01]\d|22[0-3])(?:\.(?:1?\d{1,2}|2[0-4]\d|25[0-5])){2}(?:\.(?:[1-9]\d?|1\d\d|2[0-4]\d|25[0-4]))|(?:(?:[a-zA-Z\u00a1-\uffff0-9]-*)*[a-zA-Z\u00a1-\uffff0-9]+)(?:\.(?:[a-zA-Z\u00a1-\uffff0-9]-*)*[a-zA-Z\u00a1-\uffff0-9]+)*(?:\.(?:[a-zA-Z\u00a1-\uffff]{2,}))\.?)(?::\d{2,5})?(?:[/?#]\S*)?$/,
-  'number': /\d$/,
-  'alpha': /^[a-zA-Z]+$/,
-  'alpha-num': /^[a-zA-Z0-9]+$/,
-  'variable': /^[a-zA-Z0-9_$][a-zA-Z0-9_$]*$/,
-  'number-char': /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]/,
-  'upper-char': /^(?=.*?[A-Z])(?=.*?[a-z])/,
-  'upper-char-special': /^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[#?!@$%^&*-])/,
-  'upper-char-special-number': /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*#?&])[A-Za-z\d@$!%*#?&]/
+  mobile: /^\d{3}-\d{3,4}-\d{4}$/,
+  email: /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
+  url: /^(?:(?:https?|HTTPS?|ftp|FTP):\/\/)(?:\S+(?::\S*)?@)?(?:(?!(?:10|127)(?:\.\d{1,3}){3})(?!(?:169\.254|192\.168)(?:\.\d{1,3}){2})(?!172\.(?:1[6-9]|2\d|3[0-1])(?:\.\d{1,3}){2})(?:[1-9]\d?|1\d\d|2[01]\d|22[0-3])(?:\.(?:1?\d{1,2}|2[0-4]\d|25[0-5])){2}(?:\.(?:[1-9]\d?|1\d\d|2[0-4]\d|25[0-4]))|(?:(?:[a-zA-Z\u00a1-\uffff0-9]-*)*[a-zA-Z\u00a1-\uffff0-9]+)(?:\.(?:[a-zA-Z\u00a1-\uffff0-9]-*)*[a-zA-Z\u00a1-\uffff0-9]+)*(?:\.(?:[a-zA-Z\u00a1-\uffff]{2,}))\.?)(?::\d{2,5})?(?:[/?#]\S*)?$/,
+  number: /\d$/,
+  alpha: /^[a-zA-Z]+$/,
+  "alpha-num": /^[a-zA-Z0-9]+$/,
+  variable: /^[a-zA-Z0-9_$][a-zA-Z0-9_$]*$/,
+  "number-char": /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]/,
+  "upper-char": /^(?=.*?[A-Z])(?=.*?[a-z])/,
+  "upper-char-special": /^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[#?!@$%^&*-])/,
+  "upper-char-special-number": /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*#?&])[A-Za-z\d@$!%*#?&]/
 };
 /**
  * 정규식 유효성 체크.
@@ -3093,7 +3156,13 @@ const regexp = {
  * @returns {ValidResult}
  */
 const regexpValidator = (value, field, result) => {
-  if (typeof result === 'undefined') {
+  if (!field.$instance.isEnableView()) {
+    return {
+      name: field.name,
+      constraint: []
+    };
+  }
+  if (typeof result === "undefined") {
     result = {
       name: field.name,
       constraint: []
@@ -3136,6 +3205,9 @@ const validator_1 = __webpack_require__(/*! ./validator */ "./src/rule/validator
  * @returns {(ValidResult | boolean)}
  */
 const stringValidator = (value, field) => {
+  if (!field.$instance.isEnableView()) {
+    return true;
+  }
   let result = {
     name: field.name,
     constraint: []

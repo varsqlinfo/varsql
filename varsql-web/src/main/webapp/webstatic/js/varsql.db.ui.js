@@ -4494,6 +4494,7 @@ _ui.sqlDataArea =  {
 			var errorMessage;
 			var errQuery = '';
 			var resItem = resultData.item || {};
+			var customMap = resultData.customMap||{}; 
 			var msgItemResult = resItem.result || {};
 			var errQuery = resItem.query;
 			
@@ -4505,8 +4506,7 @@ _ui.sqlDataArea =  {
 			}else{
 				errorMessage = resultData.message;
 			}
-			
-			var logValEle = $('<div><div class="error"><span class="log-end-time">'+VARSQLUtils.millitimeToFormat(msgItemResult.endtime,VARSQLCont.timestampFormat)+' </span>#resultMsg#</div></div>'.replace('#resultMsg#' , '<span class="error-message">'+errorMessage+'</span><br/>sql line : <span class="error-line">['+resultData.customMap.errorLine+']</span> query: <span class="log-query"></span>'));
+			var logValEle = $('<div><div class="error"><span class="log-end-time">'+VARSQLUtils.millitimeToFormat(msgItemResult.endtime,VARSQLCont.timestampFormat)+' </span>#resultMsg#</div></div>'.replace('#resultMsg#' , '<span class="error-message">'+errorMessage+'</span><br/>sql line : <span class="error-line">['+customMap.errorLine+']</span> query: <span class="log-query"></span>'));
 			logValEle.find('.log-query').text(errQuery);
 
 			resultMsg.push(logValEle.html());
