@@ -20,9 +20,9 @@ import org.springframework.web.servlet.ModelAndView;
 import com.varsql.web.app.manager.service.ManagerCommonServiceImpl;
 import com.varsql.web.app.manager.service.TaskDataMigMgmtService;
 import com.varsql.web.common.controller.AbstractController;
-import com.varsql.web.constants.TaskConstants.TRANSPER_TYPE;
+import com.varsql.web.constants.TaskConstants.TRANSFER_TYPE;
 import com.varsql.web.constants.VIEW_PAGE;
-import com.varsql.web.dto.task.TaskTransperRequestDTO;
+import com.varsql.web.dto.task.TaskTransferRequestDTO;
 import com.varsql.web.util.VarsqlUtils;
 import com.vartech.common.app.beans.DataMap;
 import com.vartech.common.app.beans.ResponseResult;
@@ -63,7 +63,7 @@ public class TaskDataMigMgmtController extends AbstractController {
 		ModelMap model = mav.getModelMap();
 		model.addAttribute("selectMenu", "taskMgmt");
 		model.addAttribute("dbList", dbnUserServiceImpl.selectdbList());
-		model.addAttribute("transperTypes", TRANSPER_TYPE.toList());
+		model.addAttribute("transferTypes", TRANSFER_TYPE.toList());
 		
 		return getModelAndView("/dataMigTaskMgmt", VIEW_PAGE.MANAGER_TASK,model);
 	}
@@ -95,7 +95,7 @@ public class TaskDataMigMgmtController extends AbstractController {
 	 * @throws Exception
 	 */
 	@PostMapping({"/save" })
-	public @ResponseBody ResponseResult save(@Valid TaskTransperRequestDTO dto, BindingResult result, ModelAndView mav, HttpServletRequest req) throws Exception {
+	public @ResponseBody ResponseResult save(@Valid TaskTransferRequestDTO dto, BindingResult result, ModelAndView mav, HttpServletRequest req) throws Exception {
 		
 		ResponseResult resultObject = new ResponseResult();
 		if (result.hasErrors()) {

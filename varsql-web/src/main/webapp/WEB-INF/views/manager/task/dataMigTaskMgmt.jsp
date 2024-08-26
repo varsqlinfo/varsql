@@ -124,7 +124,7 @@ VarsqlAPP.vueServiceBean( {
 	,validateCheck : true
 	,data: {
 		dbList : ${varsqlfn:objectToJson(dbList)}
-		,transperTypes : ${varsqlfn:objectToJson(transperTypes)}
+		,transferTypes : ${varsqlfn:objectToJson(transferTypes)}
 		,detailFlag :false
 		,searchVal : ''
 		,pageInfo : {}
@@ -166,7 +166,7 @@ VarsqlAPP.vueServiceBean( {
 				fields : [ 
 					 {	name : "taskName", label : VARSQL.message('name'), renderType : "text", required :true}
 					,{
-				        name: "transperType",
+				        name: "transferType",
 				        label: VARSQL.message('type'),
 				        required: true,
 				        renderType: "dropdown",
@@ -174,7 +174,7 @@ VarsqlAPP.vueServiceBean( {
 				        listItem: {
 				            labelField: "name",
 				            valueField: "value",
-				            list: this.transperTypes,
+				            list: this.transferTypes,
 				        }
 				    }
 					, {	name : "commitCount", label : VARSQL.message('commit.count'), renderType : "number", defaultValue:1000, required :true}
@@ -405,7 +405,7 @@ VarsqlAPP.vueServiceBean( {
 									, renderType : "grid"
 									, conditional: {
 					                  show: false,
-					                  field: "selectType",
+					                  field: "insertType",
 					                  eq: "query",
 					                }
 									,gridOptions: {
@@ -648,6 +648,11 @@ VarsqlAPP.vueServiceBean( {
 			this.viewMode = mode;
 		}
 		,execute :function (){
+			
+			if(this.detailItem.sourceUseYn == 'N' || this.detailItem.targetUseYn == 'N'){
+				VARSQL.toastMessage('[' + VARSQL.message(this.detailItem.sourceUseYn == 'N'?'source':'target')+'] '+ VARSQL.message('msg.execute.db.error'));
+				return ;
+			}
 			
 			if(!VARSQL.confirmMessage('msg.execute.confirm')){
 				return ;

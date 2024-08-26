@@ -1,7 +1,7 @@
 package com.varsql.web.dto.task;
 import javax.validation.constraints.NotEmpty;
 
-import com.varsql.web.model.entity.task.TaskTransperEntity;
+import com.varsql.web.model.entity.task.TaskTransferEntity;
 
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -15,9 +15,9 @@ import lombok.Setter;
 @Getter
 @Setter
 @NoArgsConstructor
-public class TaskTransperRequestDTO extends TaskRequestDTO{
+public class TaskTransferRequestDTO extends TaskRequestDTO{
 	@NotEmpty
-	private String transperType; 
+	private String transferType; 
 
 	private int commitCount; 
 	
@@ -31,14 +31,14 @@ public class TaskTransperRequestDTO extends TaskRequestDTO{
 	
 	private String targetConfig; 
 	
-	public TaskTransperEntity toEntity() {
-		return TaskTransperEntity.builder()
+	public TaskTransferEntity toEntity() {
+		return TaskTransferEntity.builder()
 			.taskName(getTaskName())
 			.taskId(getTaskId())
 			.useYn(!"N".equals(getUseYn()))
 			.description(getDescription())
 			
-			.transperType(transperType)
+			.transferType(transferType)
 			.commitCount(commitCount)
 			.sourceVconnid(sourceVconnid)
 			.sourceConfig(sourceConfig)

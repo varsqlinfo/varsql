@@ -3,6 +3,7 @@ package com.varsql.web.model.entity.db;
 import java.util.Set;
 
 import javax.persistence.Column;
+import javax.persistence.Convert;
 import javax.persistence.Entity;
 import javax.persistence.FetchType;
 import javax.persistence.Id;
@@ -14,9 +15,10 @@ import org.hibernate.envers.NotAudited;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.varsql.web.model.base.AbstractAuditorModel;
+import com.varsql.web.model.converter.BooleanToDelYnConverter;
 import com.varsql.web.model.entity.scheduler.JobEntity;
 import com.varsql.web.model.entity.task.TaskSqlEntity;
-import com.varsql.web.model.entity.task.TaskTransperEntity;
+import com.varsql.web.model.entity.task.TaskTransferEntity;
 
 import lombok.Builder;
 import lombok.Getter;
@@ -45,6 +47,13 @@ public class DBConnectionViewEntity extends AbstractAuditorModel{
 
 	@Column(name ="VURL")
 	private String vurl;
+	
+	@Column(name ="USE_YN")
+	private String useYn;
+
+	@Column(name ="DEL_YN")
+	@Convert(converter=BooleanToDelYnConverter.class)
+	private boolean delYn;
 
 	@NotAudited
 	@JsonIgnore
@@ -62,13 +71,13 @@ public class DBConnectionViewEntity extends AbstractAuditorModel{
 	@JsonIgnore
 	@JsonManagedReference
 	@OneToMany(fetch=FetchType.LAZY, mappedBy = "sourceDBConnection")
-	private Set<TaskTransperEntity> sourceTaskTransperEntity;
+	private Set<TaskTransferEntity> sourceTaskTransferEntity;
 	
 	@NotAudited
 	@JsonIgnore
 	@JsonManagedReference
 	@OneToMany(fetch=FetchType.LAZY, mappedBy = "targetDBConnection")
-	private Set<TaskTransperEntity> targetTaskTransperEntity;
+	private Set<TaskTransferEntity> targetTaskTransferEntity;
 	
 	@Builder
 	public DBConnectionViewEntity(String vconnid, String vname, String vdbschema, String vurl) {

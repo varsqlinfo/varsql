@@ -228,4 +228,6 @@
 
 <entry key="msg.execute.confirm">Are you sure you want to execute?</entry>
 <entry key="msg.execute.success">Execution completed successfully.</entry>
+<entry key="msg.execute.db.error">The connection information is not available.</entry>
+
 </properties>

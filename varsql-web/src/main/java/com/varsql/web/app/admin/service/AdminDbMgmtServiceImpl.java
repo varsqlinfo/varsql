@@ -332,6 +332,7 @@ public class AdminDbMgmtServiceImpl extends AbstractService{
 	public boolean deleteVtconnectionInfo(String vconnid) {
 
 		DBConnectionEntity dbInfo = dbConnectionEntityRepository.findOne(DBConnectionSpec.detailInfo(vconnid)).orElseThrow(NullPointerException::new);
+		dbInfo.setUseYn("N");
 		dbInfo.setDelYn(true);
 		dbInfo.setVname("[Delete] "+dbInfo.getVname());
 

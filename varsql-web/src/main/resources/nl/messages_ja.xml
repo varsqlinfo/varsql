@@ -229,6 +229,8 @@
 
 <entry key="msg.execute.confirm">実行してもよろしいですか？</entry>
 <entry key="msg.execute.success">実行が完了しました。</entry>
+<entry key="msg.execute.db.error">使用できない接続情報です。</entry>
+
 
 
 </properties>

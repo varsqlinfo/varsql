@@ -34,16 +34,16 @@ import lombok.NoArgsConstructor;
 @DynamicUpdate
 @NoArgsConstructor
 @Entity
-@Table(name = TaskTransperEntity._TB_NAME)
+@Table(name = TaskTransferEntity._TB_NAME)
 @DiscriminatorValue(TaskConstants.TRANSFER_TYPE_NAME)
-public class TaskTransperEntity extends TaskEntity{ 
+public class TaskTransferEntity extends TaskEntity{ 
 
 	private static final long serialVersionUID = 1L;
 
-	public final static String _TB_NAME="VTTASK_TRANSPER";
+	public final static String _TB_NAME="VTTASK_TRANSFER";
 
-	@Column(name ="TRANSPER_TYPE")
-	private String transperType; 
+	@Column(name ="TRANSFER_TYPE")
+	private String transferType; 
 
 	@Column(name ="COMMIT_COUNT")
 	private int commitCount; 
@@ -71,12 +71,12 @@ public class TaskTransperEntity extends TaskEntity{
 	private DBConnectionViewEntity targetDBConnection;
 
 	@Builder
-	public TaskTransperEntity (String taskId, String taskName, String taskType, boolean useYn, String description,
-			String transperType, String sourceVconnid, String sourceConfig, int commitCount, String targetVconnid, String targetConfig) {
+	public TaskTransferEntity (String taskId, String taskName, String taskType, boolean useYn, String description,
+			String transferType, String sourceVconnid, String sourceConfig, int commitCount, String targetVconnid, String targetConfig) {
 		
 		super(taskId, taskName, taskType, useYn, description);
 		
-		this.transperType = transperType;
+		this.transferType = transferType;
 		this.sourceVconnid = sourceVconnid;
 		this.sourceConfig = sourceConfig;
 		this.commitCount = commitCount;
@@ -84,7 +84,7 @@ public class TaskTransperEntity extends TaskEntity{
 		this.targetConfig = targetConfig;
 	}
 	
-	public final static String TRANSPER_TYPE="transperType";
+	public final static String TRANSFER_TYPE="transferType";
 	public final static String SOURCE_VCONNID="sourceVconnid";
 	public final static String SOURCE_CONFIG="sourceConfig";
 	public final static String COMMIT_COUNT="commitCount";

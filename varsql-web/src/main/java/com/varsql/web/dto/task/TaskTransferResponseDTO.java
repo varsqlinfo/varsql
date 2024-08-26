@@ -11,17 +11,19 @@ import lombok.Setter;
 @Getter
 @Setter
 @NoArgsConstructor
-public class TaskTransperResponseDTO extends TaskResponseDTO{
+public class TaskTransferResponseDTO extends TaskResponseDTO{
 	
-	private String transperType; 
+	private String transferType; 
 
 	private int commitCount; 
 	
 	private String sourceVconnid; 
 	private String sourceVname; 
 	private String sourceConfig; 
+	private String sourceUseYn; 
 
 	private String targetVconnid; 
 	private String targetVname; 
 	private String targetConfig; 
+	private String targetUseYn; 
 }

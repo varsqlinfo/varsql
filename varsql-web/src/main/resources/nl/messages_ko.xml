@@ -229,5 +229,6 @@
 
 <entry key="msg.execute.confirm">실행 하시겠습니까?</entry>
 <entry key="msg.execute.success">실행 되었습니다.</entry>
+<entry key="msg.execute.db.error">사용 할 수 없는 연결 정보 입니다.</entry>
 
 </properties>

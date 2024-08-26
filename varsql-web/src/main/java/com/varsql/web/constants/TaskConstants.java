@@ -67,19 +67,18 @@ public interface TaskConstants{
 	 */
 	
 	@Getter
-	enum TRANSPER_TYPE{
+	enum TRANSFER_TYPE{
 		INSERT("1")		// 무조건 등록.
 		,INSERT_UPDATE("2") // 없으면 insert 있으면 update
 		,DELETE_INSERT("3")// 삭제후 등록
 		,CLEAR_INSERT("4");// 전체 삭제후 등록.
-		
 		
 		@JsonValue
 		private String type;
 		
 		private String code; 
 
-		TRANSPER_TYPE(String type) {
+		TRANSFER_TYPE(String type) {
 			this.type = type;
 			this.code = this.name();
 		}
@@ -98,6 +97,37 @@ public interface TaskConstants{
 			})
             .collect(Collectors.toList());
 		}
+	}
+	
+	/**
+	 * data select type
+	 * 
+	 * @author ytkim
+	 *
+	 */
+	enum DATA_SELECT_TYPE{
+		TABLE, SQL, FILE, OTHER;
 		
+		public static DATA_SELECT_TYPE stringToValue(String type) {
+			for(DATA_SELECT_TYPE info : DATA_SELECT_TYPE.values()) {
+				if(info.name().equalsIgnoreCase(type)) {
+					return info;
+				}
+			}
+			return DATA_SELECT_TYPE.OTHER;
+		}
+	}
+	
+	enum DATA_INSERT_TYPE{
+		TABLE, SQL, FILE, OTHER;
+		
+		public static DATA_INSERT_TYPE stringToValue(String type) {
+			for(DATA_INSERT_TYPE info : DATA_INSERT_TYPE.values()) {
+				if(info.name().equalsIgnoreCase(type)) {
+					return info;
+				}
+			}
+			return DATA_INSERT_TYPE.OTHER;
+		}
 	}
 }

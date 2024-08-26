@@ -14,6 +14,7 @@ import lombok.Setter;
 public class TaskSqlResponseDTO extends TaskResponseDTO{
 	private String vconnid; 
 	private String vname; 
+	private String useYn; 
 	private String sql; 
 	private String parameter; 
 

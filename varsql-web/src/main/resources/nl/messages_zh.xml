@@ -223,6 +223,7 @@
 
 <entry key="msg.execute.confirm">您确定要执行吗？</entry>
 <entry key="msg.execute.success">执行成功。</entry>
+<entry key="msg.execute.db.error">无法使用的连接信息。</entry>
 
 
 </properties>

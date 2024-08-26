@@ -360,6 +360,11 @@ VarsqlAPP.vueServiceBean( {
 		}
 		,execute :function (){
 			
+			if(this.detailItem.useYn == 'N'){
+				VARSQL.toastMessage('msg.execute.db.error');
+				return ;
+			}
+			
 			if(!VARSQL.confirmMessage('msg.execute.confirm')){
 				return ;
 			}
