@@ -20,12 +20,15 @@ import org.springframework.web.servlet.ModelAndView;
 import com.varsql.web.app.manager.service.ManagerCommonServiceImpl;
 import com.varsql.web.app.manager.service.TaskDataMigMgmtService;
 import com.varsql.web.common.controller.AbstractController;
+import com.varsql.web.constants.TaskConstants.DATA_WRITE_TYPE;
+import com.varsql.web.constants.TaskConstants.DATA_READ_TYPE;
 import com.varsql.web.constants.TaskConstants.TRANSFER_TYPE;
 import com.varsql.web.constants.VIEW_PAGE;
 import com.varsql.web.dto.task.TaskTransferRequestDTO;
 import com.varsql.web.util.VarsqlUtils;
 import com.vartech.common.app.beans.DataMap;
 import com.vartech.common.app.beans.ResponseResult;
+import com.vartech.common.constants.EnumCommon;
 import com.vartech.common.utils.HttpUtils;
 
 import lombok.RequiredArgsConstructor;
@@ -63,7 +66,9 @@ public class TaskDataMigMgmtController extends AbstractController {
 		ModelMap model = mav.getModelMap();
 		model.addAttribute("selectMenu", "taskMgmt");
 		model.addAttribute("dbList", dbnUserServiceImpl.selectdbList());
-		model.addAttribute("transferTypes", TRANSFER_TYPE.toList());
+		model.addAttribute("transferTypes", EnumCommon.toList(TRANSFER_TYPE.values()));
+		model.addAttribute("sourceTypes", EnumCommon.toList(DATA_READ_TYPE.values()));
+		model.addAttribute("targetTypes", EnumCommon.toList(DATA_WRITE_TYPE.values()));
 		
 		return getModelAndView("/dataMigTaskMgmt", VIEW_PAGE.MANAGER_TASK,model);
 	}

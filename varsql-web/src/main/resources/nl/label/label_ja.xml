@@ -271,6 +271,7 @@
 <entry key="app.settings">サイト設定</entry>
 
 <!-- file -->
+<entry key="file">File</entry>
 <entry key="file.new">新規ファイル</entry>
 <entry key="file.name">ファイル名</entry>
 <entry key="file.import_export">インポートおよびエクスポート...</entry>
@@ -398,5 +399,6 @@
 
 <entry key="execute">実行</entry>
 <entry key="commit.count">コミット頻度</entry>
+<entry key="sql">SQL</entry>
 
 </properties>

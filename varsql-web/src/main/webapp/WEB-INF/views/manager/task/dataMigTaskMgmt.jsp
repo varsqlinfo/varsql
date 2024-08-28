@@ -117,6 +117,8 @@
 
 <varsql:importResources resoures="codeEditor" editorHeight="200"/>
 
+
+${transferTypes}
 <script>
 
 VarsqlAPP.vueServiceBean( {
@@ -125,13 +127,15 @@ VarsqlAPP.vueServiceBean( {
 	,data: {
 		dbList : ${varsqlfn:objectToJson(dbList)}
 		,transferTypes : ${varsqlfn:objectToJson(transferTypes)}
+		,sourceTypes : ${varsqlfn:objectToJson(sourceTypes)}
+		,targetTypes : ${varsqlfn:objectToJson(targetTypes)}
 		,detailFlag :false
 		,searchVal : ''
 		,pageInfo : {}
 		,gridData :  []
 		,detailItem :{}
-		,editor : false
-		,insertEditor : false
+		,readEditor : false
+		,writeEditor : false
 		,viewMode : 'form'
 		,selectObj : {}
 		,historyItem : {}
@@ -173,7 +177,7 @@ VarsqlAPP.vueServiceBean( {
 				        defaultValue : '2',
 				        listItem: {
 				            labelField: "name",
-				            valueField: "value",
+				            valueField: "code",
 				            list: this.transferTypes,
 				        }
 				    }
@@ -210,7 +214,7 @@ VarsqlAPP.vueServiceBean( {
 						            }
 							    }
 				            	,{
-							        name: "selectType",
+							        name: "readType",
 							        label: 'Data Select Type',
 							        required: true,
 							        renderType: "radio",
@@ -218,15 +222,14 @@ VarsqlAPP.vueServiceBean( {
 						              position: 'top-left'
 						            }, 
 							        listItem: {
-							            list: [
-							            	{label:'Table',value: 'table'}
-							            	,{label:'Query',value: 'query'}
-							            ],
+							        	labelField: "name",
+							            valueField: "code",
+							            list: this.sourceTypes,
 							        }
 						            ,customOptions:{disableDefaultOption:true}
 							    }
 				            	,{
-							        name: "sourceTable",
+							        name: "source",
 							        label: VARSQL.message('Table'),
 							        required: true,
 							        renderType: "dropdown",
@@ -240,24 +243,24 @@ VarsqlAPP.vueServiceBean( {
 							        }
 						            ,conditional: {
 					                  show: false,
-					                  field: "selectType",
+					                  field: "readType",
 					                  eq: "table",
 					                }
 							    }
 				            	,{
-							        name: "sql",
+							        name: "readSql",
 							        label: "SQL",
 							        renderType: 'custom',
-							        template: '<div id="sqlCont" style="width:100%; height:200px;" class="border"></div>',
+							        template: '<div id="readSqlCont" style="width:100%; height:200px;" class="border"></div>',
 							        required: true ,
 							       conditional: {
 					                  show: false,
-					                  field: "selectType",
-					                  eq: "query",
+					                  field: "readType",
+					                  eq: "sql",
 					                }
 							        ,renderer: {
 						        	  mounted: (field, element) => {
-						        		  _self.editor = new codeEditor(element.querySelector('#sqlCont'), {
+						        		  _self.readEditor = new codeEditor(element.querySelector('#readSqlCont'), {
 						      				schema: '',
 						      				editorOptions: { 
 						      					theme: 'vs-light'
@@ -267,22 +270,22 @@ VarsqlAPP.vueServiceBean( {
 						      			})
 						              }
 							          ,getValue(){
-							            return _self.editor.getValue();
+							            return _self.readEditor.getValue();
 							          }
 							          ,setValue(sql){
-							        	  _self.editor.setValue(sql);
+							        	  _self.readEditor.setValue(sql);
 							          }
 							          ,focus(){
-							        	  _self.editor.focus();
+							        	  _self.readEditor.focus();
 							          }
 							        }
 							      }
-								, { name : "parameter", label : VARSQL.message('parameter')
+								, { name : "readParameter", label : VARSQL.message('parameter')
 									, renderType : "grid"
 									, conditional: {
 					                  show: false,
-					                  field: "selectType",
-					                  eq: "query",
+					                  field: "readType",
+					                  eq: "sql",
 					                }
 									,gridOptions: {
 							          height: '100px',
@@ -334,7 +337,7 @@ VarsqlAPP.vueServiceBean( {
 						           }
 							    }
 				            	,{
-							        name: "insertType",
+							        name: "writeType",
 							        label: 'Data Insert Type',
 							        required: true,
 							        renderType: "radio",
@@ -342,15 +345,14 @@ VarsqlAPP.vueServiceBean( {
 						              position: 'top-left'
 						            }, 
 							        listItem: {
-							            list: [
-							            	{label:'Table',value: 'table'}
-							            	,{label:'Query',value: 'query'}
-							            ],
+							        	labelField: "name",
+							            valueField: "code",
+							            list: this.targetTypes,
 							        }
 						            ,customOptions:{disableDefaultOption:true}
 							    }
 				            	,{
-							        name: "targetTable",
+							        name: "target",
 							        label: VARSQL.message('Table'),
 							        required: true,
 							        renderType: "dropdown",
@@ -364,24 +366,24 @@ VarsqlAPP.vueServiceBean( {
 							        }
 						            ,conditional: {
 					                  show: false,
-					                  field: "insertType",
+					                  field: "writeType",
 					                  eq: "table",
 					                }
 							    }
 				            	,{
-							        name: "insertSql",
+							        name: "writeSql",
 							        label: "SQL",
 							        renderType: 'custom',
-							        template: '<div id="insertSqlCont" style="width:100%; height:200px;" class="border"></div>',
+							        template: '<div id="writeSqlCont" style="width:100%; height:200px;" class="border"></div>',
 							        required: true ,
-							       conditional: {
+							        conditional: {
 					                  show: false,
-					                  field: "insertType",
-					                  eq: "query",
+					                  field: "writeType",
+					                  eq: "sql",
 					                }
 							        ,renderer: {
 						        	  mounted: (field, element) => {
-						        		  _self.insertEditor = new codeEditor(element.querySelector('#insertSqlCont'), {
+						        		  _self.writeEditor = new codeEditor(element.querySelector('#writeSqlCont'), {
 						      				schema: '',
 						      				editorOptions: { 
 						      					theme: 'vs-light'
@@ -391,22 +393,22 @@ VarsqlAPP.vueServiceBean( {
 						      			})
 						              }
 							          ,getValue(){
-							            return _self.insertEditor.getValue();
+							            return _self.writeEditor.getValue();
 							          }
 							          ,setValue(sql){
-							        	  _self.insertEditor.setValue(sql);
+							        	  _self.writeEditor.setValue(sql);
 							          }
 							          ,focus(){
-							        	  _self.insertEditor.focus();
+							        	  _self.writeEditor.focus();
 							          }
 							        }
 							      }
-								, { name : "insertParameter", label : VARSQL.message('parameter')
+								, { name : "writeParameter", label : VARSQL.message('parameter')
 									, renderType : "grid"
 									, conditional: {
 					                  show: false,
-					                  field: "insertType",
-					                  eq: "query",
+					                  field: "writeType",
+					                  eq: "sql",
 					                }
 									,gridOptions: {
 							          height: '100px',
@@ -546,40 +548,49 @@ VarsqlAPP.vueServiceBean( {
 		// set source config value
 		,setSourceConfigFormValue(item){
 			var config = VARSQL.parseJSON(item.sourceConfig)||{};
-			item.selectType = config.selectType;
-			item.sourceTable = config.sourceTable;
-			item.parameter = config.parameter;
-			item.sql = config.sql||'';
-		}
-		// set target config value 
-		,setTargetConfigFormValue(item){
-			var config = VARSQL.parseJSON(item.targetConfig)||{};
-			item.targetTable = config.targetTable;
-			item.insertType = config.insertType;
-			item.insertParameter = config.insertParameter;
-			item.insertSql = config.insertSql||'';
+			item.readType = config.readType;
+			if(item.readType =='sql'){
+				item.readSql = config.info||'';
+				item.readParameter = config.readParameter;
+			}
 		}
 		// source 값 얻기
 		,getSourceConfig(formValue){
 			var config = {};
 			
-			config.selectType = formValue.selectType;
-			config.sourceTable = formValue.sourceTable;
-			config.parameter = formValue.parameter;
-			config.sql = formValue.sql||'';
+			config.readType = formValue.readType;
+			config.info = formValue.source;
+			
+			if(formValue.readType =='sql'){
+				config.info = formValue.readSql||'';
+				config.readParameter = formValue.readParameter;
+			}
 			
 			formValue.sourceConfig = JSON.stringify(config);
 			
 			return formValue; 
 		}
+		// set target config value 
+		,setTargetConfigFormValue(item){
+			var config = VARSQL.parseJSON(item.targetConfig)||{};
+			item.target = config.info;
+			item.writeType = config.writeType;
+			
+			if(config.writeType =='sql'){
+				item.writeSql = config.info||'';
+				item.writeParameter = config.writeParameter;
+			}
+		}
 		// target 값 얻기
 		,getTargetConfig(formValue){
 			var config = {};
 			
-			config.targetTable = formValue.targetTable;
-			config.insertType = formValue.insertType;
-			config.insertParameter = formValue.insertParameter;
-			config.insertSql = formValue.insertSql||'';
+			config.writeType = formValue.writeType;
+			config.info = formValue.target;
+			if(formValue.writeType =='sql'){
+				config.info = formValue.writeSql||'';
+				config.writeParameter = formValue.writeParameter;
+			}
 			
 			formValue.targetConfig = JSON.stringify(config);
 			

@@ -13,6 +13,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.varsql.core.common.code.VarsqlAppCode;
+import com.varsql.core.common.job.JobExecuteResult;
 import com.varsql.core.connection.ConnectionFactory;
 import com.varsql.core.db.DBVenderType;
 import com.varsql.core.db.valueobject.SqlStatementInfo;
@@ -46,12 +47,12 @@ public class SelectExecutor implements Executor{
 	private final Logger logger = LoggerFactory.getLogger(SelectExecutor.class);
 
 	@Override
-	public SQLExecuteResult execute(SqlStatementInfo statementInfo) throws SQLException {
+	public JobExecuteResult execute(SqlStatementInfo statementInfo) throws SQLException {
 		return execute(statementInfo, null);
 	}
 
-	public SQLExecuteResult execute(SqlStatementInfo statementInfo, SelectExecutorHandler resultHandler) throws SQLException {
-		SQLExecuteResult result = new SQLExecuteResult();
+	public JobExecuteResult execute(SqlStatementInfo statementInfo, SelectExecutorHandler resultHandler) throws SQLException {
+		JobExecuteResult result = new JobExecuteResult();
 
 		Map sqlParamMap = VartechUtils.jsonStringToObject(statementInfo.getSqlParam(), HashMap.class);
 

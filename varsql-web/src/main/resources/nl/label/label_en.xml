@@ -270,6 +270,7 @@
 <entry key="app.settings">App Settings</entry>
 
 <!-- file -->
+<entry key="file">File</entry>
 <entry key="file.new">New File</entry>
 <entry key="file.name">File Name</entry>
 <entry key="file.import_export">Import and Export...</entry>
@@ -396,6 +397,6 @@
 
 <entry key="execute">Execute</entry>
 <entry key="commit.count">Commit Frequency</entry>
-
+<entry key="sql">SQL</entry>
 
 </properties>

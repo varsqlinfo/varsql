@@ -271,6 +271,7 @@
 <entry key="app.settings">사이트 설정</entry>
 
 <!-- file -->
+<entry key="file">File</entry>
 <entry key="file.new">새 파일</entry>
 <entry key="file.name">파일명</entry>
 <entry key="file.import_export">가져오기 및 내보내기...</entry>
@@ -397,5 +398,6 @@
 
 <entry key="execute">실행</entry>
 <entry key="commit.count">커밋 주기</entry>
+<entry key="sql">SQL</entry>
 
 </properties>

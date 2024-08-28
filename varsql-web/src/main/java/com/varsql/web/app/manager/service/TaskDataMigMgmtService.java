@@ -10,10 +10,10 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
 
-import com.varsql.web.dto.TransferSourceVO;
-import com.varsql.web.dto.TransferTargetVO;
 import com.varsql.web.dto.task.TaskTransferRequestDTO;
 import com.varsql.web.dto.task.TaskTransferResponseDTO;
+import com.varsql.web.dto.transfer.SourceVO;
+import com.varsql.web.dto.transfer.TargetVO;
 import com.varsql.web.exception.TaskNotFoundException;
 import com.varsql.web.model.base.AbstractRegAuditorModel;
 import com.varsql.web.model.entity.task.TaskTransferEntity;
@@ -134,8 +134,8 @@ public class TaskDataMigMgmtService {
 			throw new TaskNotFoundException("id not found : "+ taskId);
 		}
 		
-		TransferSourceVO sourceVo = VartechUtils.jsonStringToObject(item.getSourceConfig(), TransferSourceVO.class, true); 
-		TransferTargetVO targetVo = VartechUtils.jsonStringToObject(item.getTargetConfig(), TransferTargetVO.class, true); 
+		SourceVO sourceVo = VartechUtils.jsonStringToObject(item.getSourceConfig(), SourceVO.class, true); 
+		TargetVO targetVo = VartechUtils.jsonStringToObject(item.getTargetConfig(), TargetVO.class, true); 
 		
 		return result; 
 	}

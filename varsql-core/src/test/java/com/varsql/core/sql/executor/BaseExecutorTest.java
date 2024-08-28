@@ -6,6 +6,7 @@ import java.io.IOException;
 
 import org.junit.jupiter.api.Test;
 
+import com.varsql.core.common.job.JobExecuteResult;
 import com.varsql.core.connection.beans.ConnectionInfo;
 import com.varsql.core.data.writer.SQLWriter;
 import com.varsql.core.db.DBVenderType;
@@ -36,7 +37,7 @@ class BaseExecutorTest extends BaseTest {
 			String insertQuery = getResourceContent("/db/importdata/insertdata.sql");
 			sqi.setSql(insertQuery);
 
-			SQLExecuteResult ser =baseExecutor.execute(sqi);
+			JobExecuteResult ser =baseExecutor.execute(sqi);
 
 			System.out.println("testUpdate ser.getTotalCount(): "+ ser.getTotalCount());
 			System.out.println("testUpdate ser.getResult(): "+ ser.getResult());
@@ -66,7 +67,7 @@ class BaseExecutorTest extends BaseTest {
 			SQLWriter writer = new SQLWriter(new FileOutputStream(new File("c:/zzz/exportInsertQuery.sql")), DBVenderType.getDBType(sqi.getDatabaseInfo().getType()), "test2222");
 
 
-			SQLExecuteResult ser = baseExecutor.execute(sqi, new SelectExecutorHandler(writer) {
+			JobExecuteResult ser = baseExecutor.execute(sqi, new SelectExecutorHandler(writer) {
 				
 				private boolean firstFlag = true;
 

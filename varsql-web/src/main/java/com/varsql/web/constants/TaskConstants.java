@@ -1,13 +1,8 @@
 package com.varsql.web.constants;
 
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
-
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonValue;
+import com.vartech.common.constants.EnumCommon;
 
 import lombok.Getter;
 
@@ -65,37 +60,24 @@ public interface TaskConstants{
 	 * @author ytkim
 	 *
 	 */
-	
 	@Getter
-	enum TRANSFER_TYPE{
+	enum TRANSFER_TYPE implements EnumCommon{
 		INSERT("1")		// 무조건 등록.
 		,INSERT_UPDATE("2") // 없으면 insert 있으면 update
 		,DELETE_INSERT("3")// 삭제후 등록
 		,CLEAR_INSERT("4");// 전체 삭제후 등록.
 		
-		@JsonValue
-		private String type;
+		private String code;
 		
-		private String code; 
+		private boolean enabled;
 
-		TRANSFER_TYPE(String type) {
-			this.type = type;
-			this.code = this.name();
+		TRANSFER_TYPE(String code) {
+			this(code, true);
 		}
 		
-		/**
-		 * code list
-		 * @return
-		 */
-		public static List<Map> toList(){
-			return Arrays.stream(values())
-			.map(item -> {
-				return new HashMap() {{
-					put("name", item.getCode());
-					put("value", item.getType());
-				}};
-			})
-            .collect(Collectors.toList());
+		TRANSFER_TYPE(String code, boolean enabled) {
+			this.code = code;
+			this.enabled = enabled; 
 		}
 	}
 	
@@ -105,29 +87,52 @@ public interface TaskConstants{
 	 * @author ytkim
 	 *
 	 */
-	enum DATA_SELECT_TYPE{
-		TABLE, SQL, FILE, OTHER;
+	@Getter
+	enum DATA_READ_TYPE implements EnumCommon{
+		TABLE("table"), 
+		SQL("sql"), 
+		FILE("file", false), 
+		OTHER("other", false);
 		
-		public static DATA_SELECT_TYPE stringToValue(String type) {
-			for(DATA_SELECT_TYPE info : DATA_SELECT_TYPE.values()) {
-				if(info.name().equalsIgnoreCase(type)) {
-					return info;
-				}
-			}
-			return DATA_SELECT_TYPE.OTHER;
+		private String code;
+
+		private boolean enabled;
+
+		DATA_READ_TYPE(String type) {
+			this(type, true);
 		}
+		
+		DATA_READ_TYPE(String type, boolean enabled) {
+			this.code = type;
+			this.enabled = enabled;
+		}
+		
 	}
 	
-	enum DATA_INSERT_TYPE{
-		TABLE, SQL, FILE, OTHER;
+	/**
+	 * data transfer target 타입
+	 * 
+	 * @author ytkim
+	 *
+	 */
+	@Getter
+	enum DATA_WRITE_TYPE implements EnumCommon{
+		TABLE("table"), 
+		SQL("sql"), 
+		FILE("file",false), 
+		OTHER("other", false);
 		
-		public static DATA_INSERT_TYPE stringToValue(String type) {
-			for(DATA_INSERT_TYPE info : DATA_INSERT_TYPE.values()) {
-				if(info.name().equalsIgnoreCase(type)) {
-					return info;
-				}
-			}
-			return DATA_INSERT_TYPE.OTHER;
+		private String code;
+
+		private boolean enabled;
+
+		DATA_WRITE_TYPE(String type) {
+			this(type, true);
+		}
+		
+		DATA_WRITE_TYPE(String type, boolean enabled) {
+			this.code = type;
+			this.enabled = enabled;
 		}
 	}
 }

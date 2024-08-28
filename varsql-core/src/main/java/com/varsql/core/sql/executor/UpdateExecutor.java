@@ -12,6 +12,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.varsql.core.common.code.VarsqlAppCode;
+import com.varsql.core.common.job.JobExecuteResult;
 import com.varsql.core.connection.ConnectionFactory;
 import com.varsql.core.db.DBVenderType;
 import com.varsql.core.db.valueobject.SqlStatementInfo;
@@ -56,13 +57,13 @@ public class UpdateExecutor implements Executor{
 	}
 
 	@Override
-	public SQLExecuteResult execute(SqlStatementInfo statementInfo) throws SQLException {
+	public JobExecuteResult execute(SqlStatementInfo statementInfo) throws SQLException {
 		return execute(statementInfo , null);
 	}
 
-	public SQLExecuteResult execute(SqlStatementInfo statementInfo, UpdateExecutorHandler updateHandler) throws SQLException {
+	public JobExecuteResult execute(SqlStatementInfo statementInfo, UpdateExecutorHandler updateHandler) throws SQLException {
 
-		SQLExecuteResult result = new SQLExecuteResult();
+		JobExecuteResult result = new JobExecuteResult();
 
 		Map sqlParamMap = VartechUtils.jsonStringToObject(statementInfo.getSqlParam(), HashMap.class);
 		

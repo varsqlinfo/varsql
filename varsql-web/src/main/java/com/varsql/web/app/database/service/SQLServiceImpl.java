@@ -31,6 +31,7 @@ import com.varsql.core.common.code.VarsqlFileType;
 import com.varsql.core.common.constants.ColumnJavaType;
 import com.varsql.core.common.constants.SqlDataConstants;
 import com.varsql.core.common.constants.VarsqlConstants;
+import com.varsql.core.common.job.JobExecuteResult;
 import com.varsql.core.common.util.GridUtils;
 import com.varsql.core.common.util.VarsqlDateUtils;
 import com.varsql.core.connection.ConnectionFactory;
@@ -46,7 +47,6 @@ import com.varsql.core.sql.beans.GridColumnInfo;
 import com.varsql.core.sql.builder.SqlSource;
 import com.varsql.core.sql.builder.SqlSourceBuilder;
 import com.varsql.core.sql.builder.SqlSourceResultVO;
-import com.varsql.core.sql.executor.SQLExecuteResult;
 import com.varsql.core.sql.executor.SelectExecutor;
 import com.varsql.core.sql.executor.handler.SelectExecutorHandler;
 import com.varsql.core.sql.executor.handler.SelectInfo;
@@ -392,7 +392,7 @@ public class SQLServiceImpl{
 
 			final String tableName = sqlExecuteInfo.getExportObjectName();
 
-			SQLExecuteResult ser = new SelectExecutor().execute(sqlExecuteInfo, new SelectExecutorHandler(writer) {
+			JobExecuteResult ser = new SelectExecutor().execute(sqlExecuteInfo, new SelectExecutorHandler(writer) {
 				private boolean firstFlag = true;
 				private int rowIdx = 0;
 

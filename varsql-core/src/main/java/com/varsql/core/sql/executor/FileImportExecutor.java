@@ -15,6 +15,7 @@ import org.slf4j.LoggerFactory;
 
 import com.varsql.core.common.code.VarsqlAppCode;
 import com.varsql.core.common.code.VarsqlFileType;
+import com.varsql.core.common.job.JobExecuteResult;
 import com.varsql.core.common.util.ResourceUtils;
 import com.varsql.core.connection.ConnectionFactory;
 import com.varsql.core.data.importdata.ImportData;
@@ -51,7 +52,7 @@ public class FileImportExecutor extends UpdateExecutor{
 	public static String IMPORT_FILE_PARAM_NAME = "importFile";
 	
 	@Override
-	public SQLExecuteResult execute(SqlStatementInfo statementInfo) throws SQLException {
+	public JobExecuteResult execute(SqlStatementInfo statementInfo) throws SQLException {
 		return execute(statementInfo, new UpdateExecutorHandler() {
 			@Override
 			public boolean handle(UpdateInfo sqlResultVO) {
@@ -61,9 +62,9 @@ public class FileImportExecutor extends UpdateExecutor{
 	}
 
 	@Override
-	public SQLExecuteResult execute(SqlStatementInfo statementInfo, final UpdateExecutorHandler updateHandler) throws SQLException {
+	public JobExecuteResult execute(SqlStatementInfo statementInfo, final UpdateExecutorHandler updateHandler) throws SQLException {
 
-		SQLExecuteResult result = new SQLExecuteResult();
+		JobExecuteResult result = new JobExecuteResult();
 
 		File importFile;
 		try {

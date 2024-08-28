@@ -34,6 +34,7 @@ import com.varsql.core.common.code.VarsqlAppCode;
 import com.varsql.core.common.code.VarsqlFileType;
 import com.varsql.core.common.constants.BlankConstants;
 import com.varsql.core.common.constants.VarsqlConstants;
+import com.varsql.core.common.job.JobExecuteResult;
 import com.varsql.core.connection.ConnectionInfoManager;
 import com.varsql.core.data.writer.SQLWriter;
 import com.varsql.core.db.DBVenderType;
@@ -47,7 +48,6 @@ import com.varsql.core.db.valueobject.DatabaseParamInfo;
 import com.varsql.core.db.valueobject.ddl.DDLCreateOption;
 import com.varsql.core.db.valueobject.ddl.DDLInfo;
 import com.varsql.core.sql.beans.ExportColumnInfo;
-import com.varsql.core.sql.executor.SQLExecuteResult;
 import com.varsql.core.sql.executor.SelectExecutor;
 import com.varsql.core.sql.executor.handler.SelectExecutorHandler;
 import com.varsql.core.sql.executor.handler.SelectInfo;
@@ -422,7 +422,7 @@ public class ExportServiceImpl{
 
 		String exportTempFilePath = FileServiceUtils.getSavePath(UploadFileType.TEMP).toAbsolutePath().toString();
 		
-		Map<String, SQLExecuteResult> tableExportCount = new HashMap<>();
+		Map<String, JobExecuteResult> tableExportCount = new HashMap<>();
 		try (ZipOutputStream zos = new ZipOutputStream(new FileOutputStream(zipFile), Charset.forName(charset));) {
 
 			int idx = 0;
@@ -463,7 +463,7 @@ public class ExportServiceImpl{
 					}
 
 					final String tableName = item.getName();
-					SQLExecuteResult ser = new SelectExecutor().execute(seDto, new SelectExecutorHandler(writer) {
+					JobExecuteResult jer = new SelectExecutor().execute(seDto, new SelectExecutorHandler(writer) {
 						private boolean firstFlag = true;
 						private int rowIdx = 0;
 
@@ -508,15 +508,15 @@ public class ExportServiceImpl{
 						}
 					});
 					
-					logger.debug("data export result :{} ", ser);
+					logger.debug("data export result :{} ", jer);
 					
-					tableExportCount.put(objectName, ser);
+					tableExportCount.put(objectName, jer);
 					writer.writeAndClose();
 
 					String zipFileName = exportType.concatExtension(item.getName());
 
-					if (ser.getResultCode() != null) {
-						VarsqlUtils.textDownload(new FileOutputStream(exportFilePath), ser.getMessage());
+					if (jer.getResultCode() != null) {
+						VarsqlUtils.textDownload(new FileOutputStream(exportFilePath), jer.getMessage());
 						zipFileName = item.getName() + "-export-error.txt";
 					}
 
