@@ -1,4 +1,4 @@
-package com.varsql.web.app.task.target;
+package com.varsql.core.task.target;
 
 import java.util.Map;
 

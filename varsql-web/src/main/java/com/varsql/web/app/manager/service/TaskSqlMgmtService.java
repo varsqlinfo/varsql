@@ -22,6 +22,7 @@ import com.varsql.core.db.DBVenderType;
 import com.varsql.core.db.valueobject.DatabaseInfo;
 import com.varsql.core.db.valueobject.SqlStatementInfo;
 import com.varsql.core.exception.ConnectionFactoryException;
+import com.varsql.core.exception.NotFoundException;
 import com.varsql.core.exception.ResultSetConvertException;
 import com.varsql.core.sql.SqlExecuteManager;
 import com.varsql.core.sql.builder.SqlSource;
@@ -33,7 +34,6 @@ import com.varsql.web.constants.HttpParamConstants;
 import com.varsql.web.dto.task.TaskSqlRequestDTO;
 import com.varsql.web.dto.task.TaskSqlResponseDTO;
 import com.varsql.web.exception.DatabaseNotFoundException;
-import com.varsql.web.exception.TaskNotFoundException;
 import com.varsql.web.model.base.AbstractRegAuditorModel;
 import com.varsql.web.model.entity.sql.SqlStatisticsEntity;
 import com.varsql.web.model.entity.task.TaskSqlEntity;
@@ -94,7 +94,7 @@ public class TaskSqlMgmtService {
 			tse = taskSqlRepository.findByTaskId(dto.getTaskId());
 			
 			if(tse == null) {
-				throw new TaskNotFoundException("id not found : "+ dto.getTaskId());
+				throw new NotFoundException("id not found : "+ dto.getTaskId());
 			}
 			BeanUtils.copyProperties(dto.toEntity(), tse, "taskId");
 		}else {
@@ -116,7 +116,7 @@ public class TaskSqlMgmtService {
 		TaskSqlEntity deleteItem = taskSqlRepository.findByTaskId(taskId);
 		
 		if(deleteItem == null) {
-			throw new TaskNotFoundException("id not found : "+ taskId);
+			throw new NotFoundException("id not found : "+ taskId);
 		}
 		
 		taskSqlRepository.delete(deleteItem);
@@ -157,7 +157,7 @@ public class TaskSqlMgmtService {
 		TaskSqlEntity item = taskSqlRepository.findByTaskId(taskId);
 		
 		if(item == null) {
-			throw new TaskNotFoundException("id not found : "+ taskId);
+			throw new NotFoundException("id not found : "+ taskId);
 		}
 		
 		DatabaseInfo dbinfo = dbConnectionEntityRepository.findDatabaseInfo(item.getVconnid());

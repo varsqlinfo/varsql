@@ -117,8 +117,6 @@
 
 <varsql:importResources resoures="codeEditor" editorHeight="200"/>
 
-
-${transferTypes}
 <script>
 
 VarsqlAPP.vueServiceBean( {
@@ -210,7 +208,7 @@ VarsqlAPP.vueServiceBean( {
 							            list: this.dbList,
 							        }
 						            ,onChange(changeInfo){
-						            	_self.tableList('sourceTable', changeInfo.value);
+						            	_self.tableList('source', changeInfo.value);
 						            }
 							    }
 				            	,{
@@ -333,7 +331,7 @@ VarsqlAPP.vueServiceBean( {
 							            list: this.dbList,
 							        }
 						            ,onChange(changeInfo){
-						            	_self.tableList('targetTable', changeInfo.value);
+						            	_self.tableList('target', changeInfo.value);
 						           }
 							    }
 				            	,{

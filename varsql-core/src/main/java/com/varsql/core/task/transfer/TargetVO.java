@@ -1,8 +1,8 @@
-package com.varsql.web.dto.transfer;
+package com.varsql.core.task.transfer;
 
 import java.util.List;
 
-import com.varsql.web.constants.TaskConstants.DATA_WRITE_TYPE;
+import com.varsql.core.task.TaskConstants.DATA_WRITE_TYPE;
 import com.vartech.common.constants.EnumCommon;
 
 import lombok.Getter;

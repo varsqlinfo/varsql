@@ -1,8 +1,8 @@
-package com.varsql.web.app.task.source;
+package com.varsql.core.task.source;
 
 import com.varsql.core.common.job.AbstractJobHandler;
 import com.varsql.core.common.job.JobExecuteResult;
-import com.varsql.web.dto.transfer.SourceVO;
+import com.varsql.core.task.transfer.SourceVO;
 
 public class FileReader extends AbstractSourceReader{
 	

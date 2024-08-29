@@ -17,12 +17,12 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.ModelAndView;
 
+import com.varsql.core.task.TaskConstants.DATA_READ_TYPE;
+import com.varsql.core.task.TaskConstants.DATA_WRITE_TYPE;
+import com.varsql.core.task.TaskConstants.TRANSFER_TYPE;
 import com.varsql.web.app.manager.service.ManagerCommonServiceImpl;
 import com.varsql.web.app.manager.service.TaskDataMigMgmtService;
 import com.varsql.web.common.controller.AbstractController;
-import com.varsql.web.constants.TaskConstants.DATA_WRITE_TYPE;
-import com.varsql.web.constants.TaskConstants.DATA_READ_TYPE;
-import com.varsql.web.constants.TaskConstants.TRANSFER_TYPE;
 import com.varsql.web.constants.VIEW_PAGE;
 import com.varsql.web.dto.task.TaskTransferRequestDTO;
 import com.varsql.web.util.VarsqlUtils;

@@ -10,11 +10,15 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
 
+import com.varsql.core.connection.ConnectionInfoManager;
+import com.varsql.core.db.valueobject.DatabaseInfo;
+import com.varsql.core.exception.NotFoundException;
+import com.varsql.core.task.TaskTransferExecutor;
+import com.varsql.core.task.transfer.SourceVO;
+import com.varsql.core.task.transfer.TargetVO;
+import com.varsql.core.task.transfer.TaskTransferBuilder;
 import com.varsql.web.dto.task.TaskTransferRequestDTO;
 import com.varsql.web.dto.task.TaskTransferResponseDTO;
-import com.varsql.web.dto.transfer.SourceVO;
-import com.varsql.web.dto.transfer.TargetVO;
-import com.varsql.web.exception.TaskNotFoundException;
 import com.varsql.web.model.base.AbstractRegAuditorModel;
 import com.varsql.web.model.entity.task.TaskTransferEntity;
 import com.varsql.web.repository.task.TaskTransferRepository;
@@ -68,7 +72,7 @@ public class TaskDataMigMgmtService {
 			tse = taskTransferRepository.findByTaskId(dto.getTaskId());
 			
 			if(tse == null) {
-				throw new TaskNotFoundException("id not found : "+ dto.getTaskId());
+				throw new NotFoundException("id not found : "+ dto.getTaskId());
 			}
 			BeanUtils.copyProperties(dto.toEntity(), tse, "taskId");
 		}else {
@@ -90,7 +94,7 @@ public class TaskDataMigMgmtService {
 		TaskTransferEntity deleteItem = taskTransferRepository.findByTaskId(taskId);
 		
 		if(deleteItem == null) {
-			throw new TaskNotFoundException("id not found : "+ taskId);
+			throw new NotFoundException("task id not found : "+ taskId);
 		}
 		
 		taskTransferRepository.delete(deleteItem);
@@ -131,11 +135,25 @@ public class TaskDataMigMgmtService {
 		TaskTransferEntity item = taskTransferRepository.findByTaskId(taskId);
 		
 		if(item == null) {
-			throw new TaskNotFoundException("id not found : "+ taskId);
+			throw new NotFoundException("task id not found : "+ taskId);
 		}
 		
 		SourceVO sourceVo = VartechUtils.jsonStringToObject(item.getSourceConfig(), SourceVO.class, true); 
-		TargetVO targetVo = VartechUtils.jsonStringToObject(item.getTargetConfig(), TargetVO.class, true); 
+		TargetVO targetVo = VartechUtils.jsonStringToObject(item.getTargetConfig(), TargetVO.class, true);
+		
+		sourceVo.setTypeInfo(DatabaseInfo.toDatabaseInfo(ConnectionInfoManager.getInstance().getConnectionInfo(item.getSourceVconnid())));
+		
+		targetVo.setTypeInfo(DatabaseInfo.toDatabaseInfo(ConnectionInfoManager.getInstance().getConnectionInfo(item.getTargetVconnid())));
+		
+		try {
+			new TaskTransferExecutor(TaskTransferBuilder.builder()
+					.sourceVo(sourceVo)
+					.targetVo(targetVo)
+				.build()).submit();
+		} catch (Exception e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
 		
 		return result; 
 	}
