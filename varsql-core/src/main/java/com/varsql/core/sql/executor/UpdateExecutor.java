@@ -21,6 +21,7 @@ import com.varsql.core.sql.builder.SqlSourceBuilder;
 import com.varsql.core.sql.executor.handler.UpdateExecutorHandler;
 import com.varsql.core.sql.executor.handler.UpdateInfo;
 import com.varsql.core.sql.util.JdbcUtils;
+import com.varsql.core.sql.util.SQLUtils;
 import com.vartech.common.app.beans.ResponseResult;
 import com.vartech.common.utils.VartechUtils;
 
@@ -143,27 +144,6 @@ public class UpdateExecutor implements Executor{
 	}
 	
 	protected void setExecuteBatch(Statement statement, HandlerVariable handlerVariable, int batchCount) throws SQLException {
-		
-	    try {
-	    	statement.executeBatch();
-			statement.clearBatch();
-	    } catch (BatchUpdateException bue) {
-	        int[] updateCounts = bue.getUpdateCounts();
-	        
-	        if (updateCounts != null) {
-		        int failIdx = 1;
-		        for (int uc : updateCounts) {
-		        	if(uc == Statement.EXECUTE_FAILED) {
-		        		break; 
-		        	}
-		        	failIdx++;
-		        }
-		        
-		        handlerVariable.setFailIdx(handlerVariable.getCount() - batchCount +  failIdx );
-	        }
-	        throw bue;
-	    } catch (SQLException se) {
-	    	throw se;
-	    }
+	    SQLUtils.executeBatch(statement, handlerVariable, batchCount);
 	}
 }

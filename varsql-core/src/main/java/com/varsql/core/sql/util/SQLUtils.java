@@ -1,5 +1,6 @@
 package com.varsql.core.sql.util;
 
+import java.sql.BatchUpdateException;
 import java.sql.CallableStatement;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -8,21 +9,26 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
 import com.varsql.core.common.constants.SqlDataConstants;
 import com.varsql.core.db.DBVenderType;
 import com.varsql.core.db.MetaControlFactory;
+import com.varsql.core.db.datatype.DataTypeFactory;
 import com.varsql.core.db.valueobject.SqlStatementInfo;
 import com.varsql.core.sql.SqlExecuteManager;
 import com.varsql.core.sql.StatementSetter;
 import com.varsql.core.sql.beans.ExecuteStatementInfo;
+import com.varsql.core.sql.beans.ExportColumnInfo;
+import com.varsql.core.sql.beans.GenQueryInfo;
 import com.varsql.core.sql.beans.GridColumnInfo;
 import com.varsql.core.sql.beans.SqlExecuteBean;
 import com.varsql.core.sql.builder.SqlSource;
 import com.varsql.core.sql.builder.SqlSourceResultVO;
 import com.varsql.core.sql.builder.VarsqlStatementType;
+import com.varsql.core.sql.executor.HandlerVariable;
 import com.varsql.core.sql.executor.handler.SelectExecutorHandler;
 import com.varsql.core.sql.mapping.ParameterMapping;
 import com.varsql.core.sql.mapping.ParameterMode;
@@ -113,6 +119,43 @@ public final class SQLUtils {
 		}
 
 		return reqQuerySb.toString();
+	}
+	
+	public static GenQueryInfo generateInsertQuery(String tableName, List<ExportColumnInfo> columns, DBVenderType dbType) {
+		return generateInsertQuery(tableName, columns, MetaControlFactory.getDbInstanceFactory(dbType).getDataTypeImpl());
+	}
+	
+	public static GenQueryInfo generateInsertQuery(String tableName, List<ExportColumnInfo> columns, DataTypeFactory dataTypeFactory) {
+		
+		StringBuffer querySb = new StringBuffer();
+
+		querySb.append("insert into ").append(tableName).append(" (");
+
+		StringBuilder paramSb =new StringBuilder();
+		boolean firstFlag = true;
+		
+		
+		List<ExportColumnInfo> newColumnList = new LinkedList<ExportColumnInfo>();
+		for (ExportColumnInfo eci : columns) {
+			
+			if(dataTypeFactory.getDataType(eci.getTypeCode(), eci.getType()).isExcludeImportColumn()) {
+				continue;
+			}
+			
+			newColumnList.add(eci);
+			if(firstFlag) {
+				querySb.append(eci.getName());
+				paramSb.append("?");
+				firstFlag = false;
+			}else {
+				querySb.append(", ").append(eci.getName());
+				paramSb.append(", ?");
+			}
+		}
+
+		querySb.append(") values ( ").append(paramSb.toString()).append(") ") ;
+		
+		return new GenQueryInfo(querySb.toString(), newColumnList);
 	}
 	
 	/**
@@ -311,4 +354,35 @@ public final class SQLUtils {
 	public static Map stringParamMapToMap(String param) {
 		return  VartechUtils.jsonStringToObject(param, HashMap.class);
 	}
+	
+	public static void executeBatch(Statement statement, HandlerVariable handlerVariable, int batchCount) throws SQLException {
+		
+	    try {
+	    	statement.executeBatch();
+			statement.clearBatch();
+	    } catch (BatchUpdateException bue) {
+	        int[] updateCounts = bue.getUpdateCounts();
+	        
+	        if (updateCounts != null) {
+		        int failIdx = 1;
+		        for (int uc : updateCounts) {
+		        	if(uc == Statement.EXECUTE_FAILED) {
+		        		break; 
+		        	}
+		        	failIdx++;
+		        }
+		        
+		        handlerVariable.setFailIdx(handlerVariable.getCount() - batchCount +  failIdx );
+	        }
+	        throw bue;
+	    } catch (SQLException se) {
+	    	throw se;
+	    }
+	}
 }
+
+
+
+
+
+

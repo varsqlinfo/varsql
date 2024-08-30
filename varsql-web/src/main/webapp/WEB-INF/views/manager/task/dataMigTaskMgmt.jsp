@@ -167,19 +167,6 @@ VarsqlAPP.vueServiceBean( {
 				},
 				fields : [ 
 					 {	name : "taskName", label : VARSQL.message('name'), renderType : "text", required :true}
-					,{
-				        name: "transferType",
-				        label: VARSQL.message('type'),
-				        required: true,
-				        renderType: "dropdown",
-				        defaultValue : '2',
-				        listItem: {
-				            labelField: "name",
-				            valueField: "code",
-				            list: this.transferTypes,
-				        }
-				    }
-					, {	name : "commitCount", label : VARSQL.message('commit.count'), renderType : "number", defaultValue:1000, required :true}
 					, { name : "description", label : VARSQL.message('desc'), renderType : "textarea" ,customOptions:{rows:2}}
 					,{
 						renderType: 'group'
@@ -311,7 +298,7 @@ VarsqlAPP.vueServiceBean( {
 					   	 ,{
 				            renderType: 'group'
 				            , orientation: "vertical"
-				            , label: VARSQL.message('db')
+				            , label: VARSQL.message('target')
 				            , style: {
 				              width: '6',
 				              position: 'top-center'
@@ -334,6 +321,19 @@ VarsqlAPP.vueServiceBean( {
 						            	_self.tableList('target', changeInfo.value);
 						           }
 							    }
+				            	,{
+							        name: "transferType",
+							        label: VARSQL.message('type'),
+							        required: true,
+							        renderType: "dropdown",
+							        defaultValue : '2',
+							        listItem: {
+							            labelField: "name",
+							            valueField: "code",
+							            list: this.transferTypes,
+							        }
+							    }
+								, {	name : "commitCount", label : VARSQL.message('commit.count'), renderType : "number", defaultValue:1000, required :true}
 				            	,{
 							        name: "writeType",
 							        label: 'Data Insert Type',
@@ -362,11 +362,6 @@ VarsqlAPP.vueServiceBean( {
 							            valueField: "name",
 							            list:[],
 							        }
-						            ,conditional: {
-					                  show: false,
-					                  field: "writeType",
-					                  eq: "table",
-					                }
 							    }
 				            	,{
 							        name: "writeSql",
@@ -535,8 +530,8 @@ VarsqlAPP.vueServiceBean( {
 					}
 				}
 				
-				this.setSourceConfigFormValue(item);
-				this.setTargetConfigFormValue(item);
+				item=this.setSourceConfigFormValue(item);
+				item=this.setTargetConfigFormValue(item);
 				
 				this.detailFlag = true;
 				this.detailItem = item;
@@ -546,18 +541,21 @@ VarsqlAPP.vueServiceBean( {
 		// set source config value
 		,setSourceConfigFormValue(item){
 			var config = VARSQL.parseJSON(item.sourceConfig)||{};
-			item.readType = config.readType;
+			
+			item = VARSQL.util.objectMerge(item, config);
+			
 			if(item.readType =='sql'){
 				item.readSql = config.info||'';
 				item.readParameter = config.readParameter;
 			}
+			return item;
 		}
 		// source 값 얻기
 		,getSourceConfig(formValue){
 			var config = {};
 			
 			config.readType = formValue.readType;
-			config.info = formValue.source;
+			config.source = formValue.source;
 			
 			if(formValue.readType =='sql'){
 				config.info = formValue.readSql||'';
@@ -571,20 +569,24 @@ VarsqlAPP.vueServiceBean( {
 		// set target config value 
 		,setTargetConfigFormValue(item){
 			var config = VARSQL.parseJSON(item.targetConfig)||{};
-			item.target = config.info;
-			item.writeType = config.writeType;
+			
+			item = VARSQL.util.objectMerge(item, config);
 			
 			if(config.writeType =='sql'){
 				item.writeSql = config.info||'';
 				item.writeParameter = config.writeParameter;
 			}
+			
+			return item ;
 		}
 		// target 값 얻기
 		,getTargetConfig(formValue){
 			var config = {};
 			
 			config.writeType = formValue.writeType;
-			config.info = formValue.target;
+			config.target = formValue.target;
+			config.transferType = formValue.transferType;
+			config.commitCount = formValue.commitCount;
 			if(formValue.writeType =='sql'){
 				config.info = formValue.writeSql||'';
 				config.writeParameter = formValue.writeParameter;

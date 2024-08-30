@@ -91,7 +91,6 @@ public class DBReader extends AbstractSourceReader{
 
 	@Override
 	public void close() throws Exception {
+		
 	}
-	
-
 }

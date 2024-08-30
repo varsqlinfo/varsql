@@ -1509,6 +1509,9 @@ class DropdownRender extends Render_1.default {
       };
     }
     this.element.innerHTML = this.dropdownValuesTemplate(this.field);
+    if (!utils.isBlank(this.field.$value)) {
+      this.setValue(this.field.$value);
+    }
   }
   getValue() {
     return this.element.value;

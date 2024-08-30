@@ -27,6 +27,7 @@ import com.varsql.web.util.VarsqlUtils;
 import com.vartech.common.app.beans.DataMap;
 import com.vartech.common.app.beans.ResponseResult;
 import com.vartech.common.app.beans.SearchParameter;
+import com.vartech.common.constants.RequestResultCode;
 import com.vartech.common.utils.StringUtils;
 import com.vartech.common.utils.VartechUtils;
 
@@ -151,8 +152,10 @@ public class TaskDataMigMgmtService {
 					.targetVo(targetVo)
 				.build()).submit();
 		} catch (Exception e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
+			logger.error(e.getMessage(), e);
+			
+			result.setResultCode(RequestResultCode.ERROR);
+			result.setMessage(e.getMessage());
 		}
 		
 		return result; 
