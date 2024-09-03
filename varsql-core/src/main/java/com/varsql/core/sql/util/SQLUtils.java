@@ -159,6 +159,28 @@ public final class SQLUtils {
 	}
 	
 	/**
+	 * truncate 쿼리
+	 * 
+	 * @param tableName
+	 * @param dataTypeFactory
+	 * @return
+	 */
+	public static String generateTruncateQuery(String tableName, DataTypeFactory dataTypeFactory) {
+		return String.format("truncate table %s", tableName);
+	}
+	
+	/**
+	 * 삭제 쿼리
+	 * 
+	 * @param tableName
+	 * @param dataTypeFactory
+	 * @return
+	 */
+	public static String generateDeleteQuery(String tableName, DataTypeFactory dataTypeFactory) {
+		return String.format("delete from %s", tableName);
+	}
+	
+	/**
 	 * 
 	 * @method  : getSqlExecute
 	 * @desc :

@@ -399,5 +399,6 @@
 <entry key="execute">실행</entry>
 <entry key="commit.count">커밋 주기</entry>
 <entry key="sql">SQL</entry>
+<entry key="error.ignore">에러 무시</entry>
 
 </properties>

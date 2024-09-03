@@ -18,10 +18,10 @@ import com.varsql.core.db.valueobject.ddl.DDLCreateOption;
 import com.varsql.core.db.valueobject.ddl.DDLTemplateParam;
 import com.varsql.core.sql.CommentType;
 import com.varsql.core.sql.ConstraintType;
-import com.varsql.core.sql.SQLTemplateCode;
+import com.varsql.core.sql.DDLTemplateCode;
 import com.vartech.common.utils.VartechUtils;
 
-class SQLTemplateFactoryTest {
+class DDLTemplateFactoryTest {
 	
 	
 	@Test
@@ -77,7 +77,7 @@ class SQLTemplateFactoryTest {
 		.build();
 		
 
-		String tempateSource = SQLTemplateFactory.getInstance().sqlRender(DBVenderType.TIBERO, SQLTemplateCode.TABLE.create, param);
+		String tempateSource = DDLTemplateFactory.getInstance().render(DBVenderType.TIBERO, DDLTemplateCode.TABLE.create, param);
 		//String tempateSource = SQLTemplateFactory.getInstance().getTemplate(DBVenderType.SQLSERVER, SQLTemplateCode.TABLE.constraintKey);
 
 		System.out.println(tempateSource);
@@ -104,7 +104,7 @@ class SQLTemplateFactoryTest {
 				.item(item)
 			.build();
 		
-		String tempateSource = SQLTemplateFactory.getInstance().sqlRender(DBVenderType.H2, SQLTemplateCode.SEQUENCE.create, param);
+		String tempateSource = DDLTemplateFactory.getInstance().render(DBVenderType.H2, DDLTemplateCode.SEQUENCE.create, param);
 
 		
 		System.out.println(tempateSource);
@@ -121,7 +121,7 @@ class SQLTemplateFactoryTest {
 				+ "			 { \"CONSTRAINT_NAME\" : \"TB_USER_UQ\", \"COLUMN_NAME\" : \"USER_ID\", \"TYPE\" : \"UQ\", \"DESCENDING\" : \"A\"}]", ArrayList.class));
 		param.put("objectName","TB_USER");
 
-		String tempateSource = SQLTemplateFactory.getInstance().sqlRender(DBVenderType.SQLSERVER, SQLTemplateCode.TABLE.constraintKey, param);
+		String tempateSource = DDLTemplateFactory.getInstance().render(DBVenderType.SQLSERVER, DDLTemplateCode.TABLE.constraintKey, param);
 		//String tempateSource = SQLTemplateFactory.getInstance().getTemplate(DBVenderType.SQLSERVER, SQLTemplateCode.TABLE.constraintKey);
 
 		System.out.println("111111tempateSource11111");

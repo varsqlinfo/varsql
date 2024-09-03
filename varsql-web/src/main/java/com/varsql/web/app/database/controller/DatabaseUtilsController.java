@@ -19,8 +19,8 @@ import com.varsql.core.db.DBVenderType;
 import com.varsql.core.db.MetaControlBean;
 import com.varsql.core.db.MetaControlFactory;
 import com.varsql.core.db.valueobject.DatabaseParamInfo;
-import com.varsql.core.sql.SQLTemplateCode;
-import com.varsql.core.sql.template.SQLTemplateFactory;
+import com.varsql.core.sql.DDLTemplateCode;
+import com.varsql.core.sql.template.DDLTemplateFactory;
 import com.varsql.web.app.database.service.DatabaseSourceGenImpl;
 import com.varsql.web.app.database.service.PreferencesServiceImpl;
 import com.varsql.web.common.controller.AbstractController;
@@ -86,7 +86,7 @@ public class DatabaseUtilsController extends AbstractController  {
 			, @RequestParam(value = "templateType", required = true) String templateType
 			, HttpServletRequest req) throws Exception {
 		
-		return VarsqlUtils.getResponseResultItemOne(SQLTemplateFactory.getInstance().getTemplate(DBVenderType.getDBType(dbType), SQLTemplateCode.TABLE.create));
+		return VarsqlUtils.getResponseResultItemOne(DDLTemplateFactory.getInstance().getTemplate(DBVenderType.getDBType(dbType), DDLTemplateCode.TABLE.create));
 	}
 	
 	/**

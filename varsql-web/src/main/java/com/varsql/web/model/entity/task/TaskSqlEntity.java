@@ -11,7 +11,7 @@ import javax.validation.constraints.NotEmpty;
 import org.hibernate.annotations.DynamicUpdate;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.varsql.web.constants.TaskConstants;
+import com.varsql.web.constants.TaskType;
 import com.varsql.web.model.entity.db.DBConnectionEntity;
 import com.varsql.web.model.entity.db.DBConnectionViewEntity;
 
@@ -33,7 +33,7 @@ import lombok.Setter;
 @NoArgsConstructor
 @Entity
 @Table(name = TaskSqlEntity._TB_NAME)
-@DiscriminatorValue(TaskConstants.SQL_TYPE_NAME)
+@DiscriminatorValue("SQL")
 public class TaskSqlEntity extends TaskEntity{ 
 
 	private static final long serialVersionUID = 1L;

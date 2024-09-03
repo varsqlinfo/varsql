@@ -4,12 +4,11 @@ import java.util.Map;
 
 import com.varsql.core.common.job.AbstractJobHandler;
 import com.varsql.core.common.job.JobStatus;
-import com.varsql.core.task.AbstractTaskTransfer;
-import com.varsql.core.task.source.SourceReader;
-import com.varsql.core.task.target.TargetWriter;
+import com.varsql.core.task.reader.AbstractSourceReader;
 import com.varsql.core.task.transfer.SourceVO;
 import com.varsql.core.task.transfer.TargetVO;
 import com.varsql.core.task.transfer.TaskTransferBuilder;
+import com.varsql.core.task.writer.AbstractTargetWriter;
 
 public class TaskTransferExecutor extends AbstractTaskTransfer {
 
@@ -23,17 +22,24 @@ public class TaskTransferExecutor extends AbstractTaskTransfer {
 		SourceVO sourceVO = taskTransferBuilder.getSourceVo();
 		TargetVO targetVO = taskTransferBuilder.getTargetVo();
 		
-		SourceReader sourceReader = sourceVO.getReadType().getSourceReader(sourceVO);
-		TargetWriter targetWriter = targetVO.getWriteType().getTargetWriter(targetVO);
 		
-		sourceReader.read(new AbstractJobHandler() {
+		try(
+			AbstractSourceReader sourceReader = sourceVO.getReadType().getSourceReader(sourceVO);
+			AbstractTargetWriter targetWriter = targetVO.getWriteType().getTargetWriter(targetVO);
+		){
+		
+			sourceReader.read(new AbstractJobHandler() {
+				
+				@Override
+				public JobStatus handler(Object obj) throws Exception {
+					targetWriter.update((Map)obj);
+					return null;
+				}
+			});
 			
-			@Override
-			public JobStatus handler(Object obj) throws Exception {
-				targetWriter.update((Map)obj);
-				return null;
-			}
-		});
+			targetWriter.close();
+			sourceReader.close();
+		}
 	}
 
 }

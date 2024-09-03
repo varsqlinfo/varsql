@@ -1,4 +1,4 @@
-package com.varsql.core.task.target;
+package com.varsql.core.task.writer;
 
 import java.sql.SQLException;
 import java.util.Map;

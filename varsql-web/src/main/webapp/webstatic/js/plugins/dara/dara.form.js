@@ -1101,6 +1101,12 @@ class CheckboxRender extends Render_1.default {
       }
     }
     const valueKey = CheckboxRender.valuesValueKey(field);
+    if (utils.isUndefined(this.field.listItem)) {
+      this.setValueItems([{
+        label: "",
+        value: "Y"
+      }]);
+    }
     let initDefaultValueFlag = false;
     (_b = (_a = this.field.listItem) === null || _a === void 0 ? void 0 : _a.list) === null || _b === void 0 ? void 0 : _b.forEach(item => {
       let itemValue = item[valueKey];
@@ -1165,6 +1171,11 @@ class CheckboxRender extends Render_1.default {
         };
       }
       this.createField();
+      if (!utils.isBlank(this.field.$value)) {
+        const currentValue = this.field.$value;
+        this.field.$value = "";
+        this.setValue(currentValue);
+      }
     }
   }
   getValue() {
@@ -1510,7 +1521,9 @@ class DropdownRender extends Render_1.default {
     }
     this.element.innerHTML = this.dropdownValuesTemplate(this.field);
     if (!utils.isBlank(this.field.$value)) {
-      this.setValue(this.field.$value);
+      const currentValue = this.field.$value;
+      this.field.$value = "";
+      this.setValue(currentValue);
     }
   }
   getValue() {
@@ -2351,6 +2364,11 @@ class RadioRender extends Render_1.default {
         };
       }
       this.createField();
+      if (!utils.isBlank(this.field.$value)) {
+        const currentValue = this.field.$value;
+        this.field.$value = "";
+        this.setValue(currentValue);
+      }
     }
   }
   getValue() {

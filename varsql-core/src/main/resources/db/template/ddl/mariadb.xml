@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE templateConfig SYSTEM  "sqlTemplate.dtd">
+<!DOCTYPE templateConfig SYSTEM  "ddlTemplate.dtd">
 
 <templateConfig>
 	<!-- 테이블 생성-->
@@ -7,20 +7,29 @@
 		<create>
 		<![CDATA[
 {{~#if ddlOpt.addDropClause}}/* DROP TABLE {{objectName}}; */{{/if}}
+
+{{{sourceText}}}
+		]]>
+		</create>
+		
+		<!-- create conversion -->
+		<createConversion>
+		<![CDATA[
+{{~#if ddlOpt.addDropClause}}/* DROP TABLE {{objectName}}; */{{/if}}
 CREATE TABLE {{objectName}}(
 {{#columnList}}
-    {{addChar @index "" ","}} {{name}} {{ddlTableValue 'typeAndLength' this dbType}} {{{ddlTableValue 'default' this dbType}}} {{{ddlTableValue 'nullable' this dbType}}}
+	{{addChar @index "" ","}} {{name}} {{ddlTableValue 'typeAndLength' this dbType}} {{{ddlTableValue 'default' this dbType}}} {{{ddlTableValue 'nullable' this dbType}}}
 {{/columnList}}
 );
 
-{{{sourceText}}}
+{{sourceText}}
 
 {{#commentsList}}
-{{#xif type '==' 'TBL'}}COMMENT ON TABLE {{../objectName}} IS '{{{comment}}}';{{/xif}}
-{{~#xif type '==' 'COL'}}COMMENT ON COLUMN {{../objectName}}.{{name}} is '{{{comment}}}';{{/xif}}
+{{#xif type '==' 'TBL'}}ALTER TABLE {{../objectName}} COMMENT '{{{comment}}}';{{/xif}}
+{{~#xif type '==' 'COL'}}ALTER TABLE {{../objectName}} MODIFY  {{name}} {{ddlTableValue 'typeAndLength' item dbType}} {{{ddlTableValue 'nullable' item dbType}}} {{{ddlTableValue 'default' item dbType}}} COMMENT '{{{comment}}}';{{/xif}}
 {{/commentsList}}
 		]]>
-		</create>
+		</createConversion>
 		
 		<!-- 테이블명 수정 추가-->
 		<rename>
@@ -67,10 +76,11 @@ SELECT * from {{TABLE_NAME}}
 		</selectInsert>
 		
 		<createSelect>
-CREATE TABLE {{NEW_TABLE_NAME}} AS 
+CREATE TABLE {{NEW_TABLE_NAME}}(
 SELECT {{#columnList}}
     {{addChar @index "" ","}} {{COLUMN_NAME}}
-{{/columnList}} FROM {{TABLE_NAME}};
+{{/columnList}} FROM {{TABLE_NAME}}
+)
 		</createSelect>
 		
 		<merge>
@@ -97,59 +107,37 @@ USING (SELECT 1 AS dual) AS b
 		
 		<!-- 컬럼 추가-->
 		<columnAdd>
-alter table {{TABLE_NAME}} add column {{COLUMN_NAME}} {{TYPE_NAME}} {{DEFAULT_VALUE}}
+alter table {{TABLE_NAME}} ADD COLUMN {{COLUMN_NAME}} {{TYPE_NAME}} {{#equals true ddlOption.isNotNull}} not null {{/equals}} DEFAULT {{DEFAULT_VALUE}} 
 		</columnAdd>
 		
-		<!-- 컬럼명 수정 추가-->
+		<!-- 컬럼명 변경-->
 		<columnRename>
-ALTER TABLE {{TABLE_NAME}} RENAME COLUMN {{COLUMN_NAME}} TO {{NEW_COLUMN_NAME}}
+ALTER TABLE {{TABLE_NAME}} CHANGE COLUMN {{COLUMN_NAME}} {{NEW_COLUMN_NAME}} {{TYPE_NAME}}
 		</columnRename>
 		
-		<!-- 컬럼 수정 추가-->
+		<!-- 컬럼 수정 -->
 		<columnModify>
-alter table {{TABLE_NAME}} modify {{COLUMN_NAME}} {{TYPE_NAME}} {{#equals true ddlOption.isNotNull}} not null {{/equals}} {{DEFAULT_VALUE}}
+alter table {{TABLE_NAME}} MODIFY COLUMN {{COLUMN_NAME}} {{TYPE_NAME}} {{#equals true ddlOption.isNotNull}} not null {{/equals}} DEFAULT {{DEFAULT_VALUE}}
 		</columnModify>
 		
 		<!-- 컬럼 삭제-->
 		<columnDrop>
-alter table {{TABLE_NAME}} drop  {{COLUMN_NAME}}
+alter table {{TABLE_NAME}} DROP COLUMN {{COLUMN_NAME}}
 		</columnDrop>
 		
 		<!-- 컬럼 주석 추가 -->
 		<columnAddComment>
 ALTER TABLE {{TABLE_NAME}} MODIFY {{COLUMN_NAME}} {{TYPE_NAME}} COMMENT '{{{comment}}}';
 		</columnAddComment>
+	
 		
-		<constraintKey>
-{{#ddlTableKey keyList objectName dbType}}
-  {{~#xif type '==' 'PK'}}
-	{{~#each constList}}
-ALTER TABLE {{../objectName}} ADD CONSTRAINT {{@key}} PRIMARY KEY ({{~#this}}{{addChar @index "" ", "}}{{columnName}}{{/this}});
-	{{/each~}}
-  {{/xif~}}
-  
-  {{~#xif type '==' 'FK'}}
-	{{~#each constList}}
-ALTER TABLE {{../objectName}} ADD CONSTRAINT {{@key}} FOREIGN KEY ({{~#this}}{{addChar @index "" ", "}}{{columnName}}{{/this}}) REFERENCES {{#this}}{{#if @first}}{{referencedTableName}}{{/if}}{{/this}}({{~#this}}{{addChar @index "" ", "}}{{referencedColumnName}}{{/this}});
-	{{/each~}}
-  {{/xif~}}
-  
-  {{~#xif type '==' 'UQ'}}
-	{{~#each constList}}
-CREATE UNIQUE INDEX {{@key}} ON {{../objectName}} ({{~#this}}{{addChar @index "" ", "}}{{columnName}}{{/this}});
-	{{/each~}}
-  {{/xif~}}
-  
-{{/ddlTableKey}}
-		</constraintKey>
 	</table>
 
     <!-- view 생성-->
     <view>
         <create>
-{{~#if ddlOpt.addDropClause}}/* DROP VIEW {{objectName}}; */{{/if}}
+{{#if ddlOpt.addDropClause}}/* DROP VIEW {{objectName}}; */{{/if}}
 
-CREATE VIEW {{objectName}} as
 {{{sourceText}}}
         </create>
     </view>

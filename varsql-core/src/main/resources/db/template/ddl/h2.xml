@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE templateConfig SYSTEM  "sqlTemplate.dtd">
+<!DOCTYPE templateConfig SYSTEM  "ddlTemplate.dtd">
 
 <templateConfig>
 	<!-- 테이블 생성-->
@@ -7,29 +7,20 @@
 		<create>
 		<![CDATA[
 {{~#if ddlOpt.addDropClause}}/* DROP TABLE {{objectName}}; */{{/if}}
-
-{{{sourceText}}}
-		]]>
-		</create>
-		
-		<!-- create conversion -->
-		<createConversion>
-		<![CDATA[
-{{~#if ddlOpt.addDropClause}}/* DROP TABLE {{objectName}}; */{{/if}}
 CREATE TABLE {{objectName}}(
 {{#columnList}}
-	{{addChar @index "" ","}} {{name}} {{ddlTableValue 'typeAndLength' this dbType}} {{{ddlTableValue 'default' this dbType}}} {{{ddlTableValue 'nullable' this dbType}}}
+    {{addChar @index "" ","}} {{name}} {{ddlTableValue 'typeAndLength' this dbType}} {{{ddlTableValue 'default' this dbType}}} {{{ddlTableValue 'nullable' this dbType}}}
 {{/columnList}}
 );
 
-{{sourceText}}
+{{{sourceText}}}
 
 {{#commentsList}}
-{{#xif type '==' 'TBL'}}ALTER TABLE {{../objectName}} COMMENT '{{{comment}}}';{{/xif}}
-{{~#xif type '==' 'COL'}}ALTER TABLE {{../objectName}} MODIFY  {{name}} {{ddlTableValue 'typeAndLength' item dbType}} {{{ddlTableValue 'nullable' item dbType}}} {{{ddlTableValue 'default' item dbType}}} COMMENT '{{{comment}}}';{{/xif}}
+{{#xif type '==' 'TBL'}}COMMENT ON TABLE {{../objectName}} IS '{{{comment}}}';{{/xif}}
+{{~#xif type '==' 'COL'}}COMMENT ON COLUMN {{../objectName}}.{{name}} is '{{{comment}}}';{{/xif}}
 {{/commentsList}}
 		]]>
-		</createConversion>
+		</create>
 		
 		<!-- 테이블명 수정 추가-->
 		<rename>
@@ -76,11 +67,10 @@ SELECT * from {{TABLE_NAME}}
 		</selectInsert>
 		
 		<createSelect>
-CREATE TABLE {{NEW_TABLE_NAME}}(
+CREATE TABLE {{NEW_TABLE_NAME}} AS 
 SELECT {{#columnList}}
     {{addChar @index "" ","}} {{COLUMN_NAME}}
-{{/columnList}} FROM {{TABLE_NAME}}
-)
+{{/columnList}} FROM {{TABLE_NAME}};
 		</createSelect>
 		
 		<merge>
@@ -107,22 +97,22 @@ USING (SELECT 1 AS dual) AS b
 		
 		<!-- 컬럼 추가-->
 		<columnAdd>
-alter table {{TABLE_NAME}} ADD COLUMN {{COLUMN_NAME}} {{TYPE_NAME}} {{#equals true ddlOption.isNotNull}} not null {{/equals}} DEFAULT {{DEFAULT_VALUE}} 
+alter table {{TABLE_NAME}} add column {{COLUMN_NAME}} {{TYPE_NAME}} {{DEFAULT_VALUE}}
 		</columnAdd>
 		
-		<!-- 컬럼명 변경-->
+		<!-- 컬럼명 수정 추가-->
 		<columnRename>
-ALTER TABLE {{TABLE_NAME}} CHANGE COLUMN {{COLUMN_NAME}} {{NEW_COLUMN_NAME}} {{TYPE_NAME}}
+ALTER TABLE {{TABLE_NAME}} RENAME COLUMN {{COLUMN_NAME}} TO {{NEW_COLUMN_NAME}}
 		</columnRename>
 		
-		<!-- 컬럼 수정 -->
+		<!-- 컬럼 수정 추가-->
 		<columnModify>
-alter table {{TABLE_NAME}} MODIFY COLUMN {{COLUMN_NAME}} {{TYPE_NAME}} {{#equals true ddlOption.isNotNull}} not null {{/equals}} DEFAULT {{DEFAULT_VALUE}}
+alter table {{TABLE_NAME}} modify {{COLUMN_NAME}} {{TYPE_NAME}} {{#equals true ddlOption.isNotNull}} not null {{/equals}} {{DEFAULT_VALUE}}
 		</columnModify>
 		
 		<!-- 컬럼 삭제-->
 		<columnDrop>
-alter table {{TABLE_NAME}} DROP COLUMN {{COLUMN_NAME}}
+alter table {{TABLE_NAME}} drop  {{COLUMN_NAME}}
 		</columnDrop>
 		
 		<!-- 컬럼 주석 추가 -->
@@ -133,10 +123,12 @@ ALTER TABLE {{TABLE_NAME}} MODIFY {{COLUMN_NAME}} {{TYPE_NAME}} COMMENT '{{{comm
 		
 	</table>
 
-     <!-- view 생성-->
+    <!-- view 생성-->
     <view>
         <create>
-{{#if ddlOpt.addDropClause}}/* DROP VIEW {{objectName}}; */{{/if}}
+{{#if ddlOpt.addDropClause}}
+/* DROP VIEW {{objectName}}; */
+{{/if}}
 
 {{{sourceText}}}
         </create>
@@ -145,16 +137,22 @@ ALTER TABLE {{TABLE_NAME}} MODIFY {{COLUMN_NAME}} {{TYPE_NAME}} COMMENT '{{{comm
     <!-- function 생성-->
     <function>
         <create>
-{{#if ddlOpt.addDropClause}}/* DROP FUNCTION {{objectName}}; */{{/if}}
+{{#if ddlOpt.addDropClause}}
+/* DROP ALIAS {{objectName}}; */
+{{/if}}
 
+CREATE ALIAS {{objectName}} as '
 {{{sourceText}}}
+';
         </create>
     </function>
 
     <!-- procedure 생성-->
     <procedure>
         <create>
-{{#if ddlOpt.addDropClause}}/* DROP PROCEDURE {{objectName}}; */{{/if}}
+{{#if ddlOpt.addDropClause}}
+/* DROP PROCEDURE {{objectName}}; */
+{{/if}}
 
 {{{sourceText}}}
         </create>
@@ -163,11 +161,14 @@ ALTER TABLE {{TABLE_NAME}} MODIFY {{COLUMN_NAME}} {{TYPE_NAME}} COMMENT '{{{comm
     <!-- trigger 생성-->
     <trigger>
         <create>
-{{#if ddlOpt.addDropClause}}/* DROP TRIGGER {{objectName}}; */{{/if}}
+{{#if ddlOpt.addDropClause}}
+/* DROP TRIGGER {{objectName}}; */
+{{/if}}
 
 {{{sourceText}}}
         </create>
     </trigger>
+
 
 	<!-- index 생성-->
 	<index>
@@ -195,5 +196,6 @@ MINVALUE {{item.minValue}}
 MAXVALUE {{item.maxValue}}
 		</create>
 	</sequence>
+	
 	
 </templateConfig>

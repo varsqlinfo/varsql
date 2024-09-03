@@ -21,7 +21,7 @@ import lombok.ToString;
 public class SourceVO {
 	private DATA_READ_TYPE readType;
 	
-	private String info;
+	private String source;
 	
 	private String readParameter;
 	

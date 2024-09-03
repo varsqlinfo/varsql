@@ -5,7 +5,9 @@ import javax.xml.bind.annotation.XmlAttribute;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlProperty;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlRootElement;
 
+import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
@@ -20,6 +22,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @JacksonXmlRootElement(localName = "column")
+@NoArgsConstructor
 public class ExportColumnInfo {
 	// column name
 	@XmlAttribute
@@ -49,6 +52,17 @@ public class ExportColumnInfo {
 	@XmlAttribute
 	@JacksonXmlProperty(isAttribute = true)
 	private boolean lob;
+	
+	@Builder
+	public ExportColumnInfo(String name, String alias, String type,
+			int typeCode, boolean number, boolean lob) {
+		this.name = name; 
+		this.alias = alias; 
+		this.type = type; 
+		this.typeCode = typeCode; 
+		this.number = number; 
+		this.lob = lob; 
+	}
 
 	@Override
 	public String toString() {

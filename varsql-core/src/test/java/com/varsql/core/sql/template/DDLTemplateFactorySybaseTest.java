@@ -11,11 +11,11 @@ import org.junit.jupiter.api.Test;
 import com.varsql.core.db.DBVenderType;
 import com.varsql.core.db.valueobject.ddl.DDLCreateOption;
 import com.varsql.core.db.valueobject.ddl.DDLTemplateParam;
-import com.varsql.core.sql.SQLTemplateCode;
+import com.varsql.core.sql.DDLTemplateCode;
 import com.varsql.core.test.BaseTest;
 import com.vartech.common.utils.VartechUtils;
 
-class SQLTemplateFactorySybaseTest extends BaseTest{
+class DDLTemplateFactorySybaseTest extends BaseTest{
 
 	@Test
 	void testIndexRender() {
@@ -24,7 +24,7 @@ class SQLTemplateFactorySybaseTest extends BaseTest{
 
 		DDLTemplateParam param = VartechUtils.jsonStringToObject(columnListStr, DDLTemplateParam.class);
 
-		String tempateSource = SQLTemplateFactory.getInstance().sqlRender(DBVenderType.SYBASE, SQLTemplateCode.INDEX.create, param);
+		String tempateSource = DDLTemplateFactory.getInstance().render(DBVenderType.SYBASE, DDLTemplateCode.INDEX.create, param);
 
 //		System.out.println("-----index ddl start------");
 //		System.out.println(SQLTemplateFactory.getInstance().getTemplate(DBVenderType.SYBASE, SQLTemplateCode.INDEX.create));
@@ -36,7 +36,7 @@ class SQLTemplateFactorySybaseTest extends BaseTest{
 
 	//@Test
 	void testTemplate() {
-		String tempateSource = SQLTemplateFactory.getInstance().getTemplate(DBVenderType.SYBASE, SQLTemplateCode.TABLE.create);
+		String tempateSource = DDLTemplateFactory.getInstance().getTemplate(DBVenderType.SYBASE, DDLTemplateCode.TABLE.create);
 
 		System.out.println(tempateSource);
 
@@ -49,7 +49,7 @@ class SQLTemplateFactorySybaseTest extends BaseTest{
 
 		DDLTemplateParam param = VartechUtils.jsonStringToObject(columnListStr,DDLTemplateParam.class);
 
-		String tempateSource = SQLTemplateFactory.getInstance().sqlRender(DBVenderType.SYBASE, SQLTemplateCode.TABLE.create, param);
+		String tempateSource = DDLTemplateFactory.getInstance().render(DBVenderType.SYBASE, DDLTemplateCode.TABLE.create, param);
 
 		System.out.println("-----table ddl start------");
 		System.out.println(tempateSource);

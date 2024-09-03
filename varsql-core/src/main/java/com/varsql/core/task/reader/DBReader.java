@@ -1,4 +1,4 @@
-package com.varsql.core.task.source;
+package com.varsql.core.task.reader;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -40,9 +40,9 @@ public class DBReader extends AbstractSourceReader{
 		seDto.setDatabaseInfo(databaseInfo);
 		String sql ="";
 		if(DATA_READ_TYPE.TABLE.equals(sourceVO.getReadType())) {
-			sql = SQLUtils.generateSelectQuery(sourceVO.getInfo(), "", DBVenderType.getDBType(databaseInfo.getType()));
+			sql = SQLUtils.generateSelectQuery(sourceVO.getSource(), "", DBVenderType.getDBType(databaseInfo.getType()));
 		}else {
-			sql = sourceVO.getInfo();
+			sql = sourceVO.getSource();
 		}
 		
 		if(StringUtils.isBlank(sql)) {
@@ -50,6 +50,7 @@ public class DBReader extends AbstractSourceReader{
 		}
 		
 		seDto.setSql(sql);
+		seDto.setUseColumnAlias(false);
 		seDto.setSqlParam("{}");
 		
 		ProgressInfo progressInfo = sourceVO.getProgressInfo();

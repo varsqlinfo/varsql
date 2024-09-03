@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE templateConfig SYSTEM  "sqlTemplate.dtd">
+<!DOCTYPE templateConfig SYSTEM  "ddlTemplate.dtd">
 
 <templateConfig>
 	<!-- 테이블 생성-->

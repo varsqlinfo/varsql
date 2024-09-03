@@ -1,5 +1,5 @@
 package com.varsql.core.sql;
 
-public interface SQLTemplateEnum{
+public interface TemplateEnum{
 	String getTemplateId();
 }

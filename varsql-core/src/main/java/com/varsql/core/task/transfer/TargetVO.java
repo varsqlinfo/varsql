@@ -32,6 +32,8 @@ public class TargetVO {
 	
 	private List writeParameter;
 	
+	private boolean errorIgnore;
+	
 	private Object typeInfo;
 	
 	public void setInsertType(String insertType) {
@@ -46,5 +48,9 @@ public class TargetVO {
 	public <T> T getTypeInfo() {
         return (T)this.typeInfo;
     }
+	
+	public void setErrorIgnore(String errorIgnore) {
+		this.errorIgnore = "Y".equalsIgnoreCase(errorIgnore);
+	}
 	
 }

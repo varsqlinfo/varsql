@@ -400,5 +400,6 @@
 <entry key="execute">実行</entry>
 <entry key="commit.count">コミット頻度</entry>
 <entry key="sql">SQL</entry>
+<entry key="error.ignore">エラーを無視</entry>
 
 </properties>

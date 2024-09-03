@@ -1,4 +1,4 @@
-package com.varsql.core.task.target;
+package com.varsql.core.task.writer;
 
 import com.varsql.core.task.transfer.TargetVO;
 

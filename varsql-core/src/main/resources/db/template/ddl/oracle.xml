@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE templateConfig SYSTEM  "sqlTemplate.dtd">
+<!DOCTYPE templateConfig SYSTEM  "ddlTemplate.dtd">
 
 <templateConfig>
 	<!-- 테이블 생성-->
@@ -11,25 +11,25 @@ CREATE TABLE {{objectName}}(
 {{#columnList}}
     {{addChar @index "" ","}} {{name}} {{ddlTableValue 'typeAndLength' this dbType}} {{{ddlTableValue 'default' this dbType}}} {{{ddlTableValue 'nullable' this dbType}}}
 {{/columnList}}
-);
+)
 
-{{sourceText}}
+{{#xif sourceText '!=' ''}}{{{sourceText}}}{{/xif}}
 
 {{#commentsList}}
 {{#xif type '==' 'TBL'}}COMMENT ON TABLE {{../objectName}} IS '{{{comment}}}';{{/xif}}
-{{~#xif type '==' 'COL'}}COMMENT ON COLUMN {{../objectName}}.{{NAME}} is '{{{comment}}}';{{/xif}}
+{{~#xif type '==' 'COL'}}COMMENT ON COLUMN {{../objectName}}.{{name}} is '{{{comment}}}';{{/xif}}
 {{/commentsList}}
 		]]>
 		</create>
 
         <!-- table comment 추가-->
         <addComment>
-COMMENT ON TABLE {{TABLE_NAME}}  IS '{{{comment}}}'
+COMMENT ON TABLE {{name}}  IS '{{{comment}}}'
         </addComment>    
 		
 		<!-- 테이블명 수정 추가-->
 		<rename>
-sp_rename '{{TABLE_NAME}}', '{{NEW_TABLE_NAME}}'
+rename table  {{TABLE_NAME}} as  {{NEW_TABLE_NAME}}
 		</rename>
 		
 		<!-- 컬럼 추가-->
@@ -39,7 +39,7 @@ alter table {{TABLE_NAME}} add column {{COLUMN_NAME}} {{TYPE_NAME}} {{DEFAULT_VA
 		
 		<!-- 컬럼명 수정 추가-->
 		<columnRename>
-sp_rename '{{TABLE_NAME}}.[{{COLUMN_NAME}}]', '{{NEW_COLUMN_NAME}}'
+alter table {{TABLE_NAME}} rename column {{COLUMN_NAME}} as {{NEW_COLUMN_NAME}}
 		</columnRename>
 		
 		<!-- 컬럼 수정 추가-->
@@ -59,55 +59,95 @@ COMMENT ON COLUMN {{TABLE_NAME}}.{{COLUMN_NAME}} IS '{{{comment}}}';
 	
 		
 	</table>
-
-    <!-- view 생성-->
+	
+	<!-- view 생성-->
     <view>
         <create>
-{{#if ddlOpt.addDropClause}}/* DROP VIEW {{objectName}}; */{{/if}}
+{{~#if ddlOpt.addDropClause}}/* DROP VIEW {{objectName}}; */{{/if}}
+CREATE OR REPLACE VIEW {{objectName}} ({{item.header}})
+AS
+{{{item.body}}}
+;
 
-{{{sourceText}}}
+{{#commentsList}}
+{{#xif type '==' 'TBL'}}COMMENT ON TABLE {{../objectName}} IS '{{{comment}}}';{{/xif}}
+{{~#xif type '==' 'COL'}}COMMENT ON COLUMN {{../objectName}}.{{name}} is '{{{comment}}}';{{/xif}}
+{{/commentsList}}
         </create>
     </view>
 
-    <!-- function 생성-->
+	<!-- function 생성-->
     <function>
         <create>
 {{#if ddlOpt.addDropClause}}/* DROP FUNCTION {{objectName}}; */{{/if}}
 
-{{{sourceText}}}
+CREATE OR REPLACE {{{sourceText}}}
         </create>
     </function>
-
+    
     <!-- procedure 생성-->
     <procedure>
         <create>
 {{#if ddlOpt.addDropClause}}/* DROP PROCEDURE {{objectName}}; */{{/if}}
 
-{{{sourceText}}}
+CREATE OR REPLACE {{{sourceText}}}
         </create>
     </procedure>
+    
+     <!-- package 생성-->
+    <package>
+        <create>
+{{#if ddlOpt.addDropClause}}
+/* 
+DROP PACKAGE BODY {{objectName}}; 
+DROP PACKAGE {{objectName}};
+*/
+{{/if}}
 
+CREATE OR REPLACE {{{item.package}}}
+
+CREATE OR REPLACE {{{item.packageBody}}}
+        </create>
+    </package>
+    
     <!-- trigger 생성-->
     <trigger>
         <create>
 {{#if ddlOpt.addDropClause}}/* DROP TRIGGER {{objectName}}; */{{/if}}
-{{{sourceText}}}
+
+CREATE OR REPLACE {{{sourceText}}}
         </create>
     </trigger>
-
-
-	<!-- index 생성-->
+    
+    <!-- index 생성-->
 	<index>
 		<create>
 {{#if ddlOpt.addDropClause}}/* DROP INDEX {{objectName}}; */{{/if}}
 
+{{#xif sourceText '!=' ''}}{{{sourceText}}}{{/xif~}}
+
+{{#xif sourceText '==' ''}}
 {{#with items.[0]}}
-create {{ddlIndexKeyword 'unique' this}} index {{objectName}}
+create {{ddlIndexKeyword 'unique' this}} index {{../schema}}.{{objectName}}
 on
 {{../schema}}.{{tableName}}
 {{/with~}}
 ({{~#items}}{{addChar @index "" ","}}{{columnName}} {{ddlIndexKeyword 'ascDesc' this}}{{/items}})
+{{/xif}}
 		</create>
 	</index>
+
+	<!-- sequence 생성-->
+	<sequence>
+		<create>
+{{#if ddlOpt.addDropClause}}/* DROP SEQUENCE {{objectName}}; */{{/if}}
+
+CREATE SEQUENCE {{objectName}}
+START WITH 1
+INCREMENT BY {{item.increment}}
+MINVALUE {{item.minValue}}
+MAXVALUE {{item.maxValue}}
+		</create>
+	</sequence>
 	
 </templateConfig>

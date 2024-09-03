@@ -472,16 +472,13 @@ public class ExportServiceImpl{
 								WriteMetadataInfo whi = new WriteMetadataInfo("exportInfo");
 								List<ExportColumnInfo> columns = new LinkedList<>();
 								handleParam.getColumnInfoList().forEach(item -> {
-									ExportColumnInfo eci = new ExportColumnInfo();
-									eci.setName(item.getLabel());
-
-									// 추가 할것.
-									eci.setAlias(item.getKey());
-									eci.setType(item.getDbType());
-									eci.setTypeCode(item.getDbTypeCode());
-									eci.setNumber(item.isNumber());
-									eci.setLob(item.isLob());
-									columns.add(eci);
+									columns.add(ExportColumnInfo.builder()
+											.name(item.getLabel())
+											.alias(item.getKey())
+											.type(item.getDbType())
+											.typeCode(item.getDbTypeCode())
+											.number(item.isNumber())
+											.lob(item.isLob()).build());
 								});
 								whi.addMetedata("tableName", tableName);
 								whi.addMetedata("columns", columns);

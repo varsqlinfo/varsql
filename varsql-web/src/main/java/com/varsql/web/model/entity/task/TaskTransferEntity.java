@@ -14,7 +14,7 @@ import javax.persistence.Table;
 import org.hibernate.annotations.DynamicUpdate;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.varsql.web.constants.TaskConstants;
+import com.varsql.web.constants.TaskType;
 import com.varsql.web.model.entity.db.DBConnectionViewEntity;
 
 import lombok.Builder;
@@ -35,7 +35,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @Entity
 @Table(name = TaskTransferEntity._TB_NAME)
-@DiscriminatorValue(TaskConstants.TRANSFER_TYPE_NAME)
+@DiscriminatorValue("TRANSFER")
 public class TaskTransferEntity extends TaskEntity{ 
 
 	private static final long serialVersionUID = 1L;

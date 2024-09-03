@@ -139,6 +139,7 @@ VarsqlAPP.vueServiceBean( {
 		,historyItem : {}
 		,form : {}
 		,allTableInfo:{}
+		,writeTableObj:false
 	}
 	,methods:{
 		init(){
@@ -334,6 +335,7 @@ VarsqlAPP.vueServiceBean( {
 							        }
 							    }
 								, {	name : "commitCount", label : VARSQL.message('commit.count'), renderType : "number", defaultValue:1000, required :true}
+								, {	name : "errorIgnore", label : VARSQL.message('error.ignore'), renderType : "checkbox"}
 				            	,{
 							        name: "writeType",
 							        label: 'Data Insert Type',
@@ -361,8 +363,39 @@ VarsqlAPP.vueServiceBean( {
 							            labelField: "name",
 							            valueField: "name",
 							            list:[],
+							        },
+							        onChange :(changeInfo)=>{
+							        	if(changeInfo.valueItems && changeInfo.valueItems.length > 0){
+							        		changeInfo.valueItems[0].colList.forEach((rowItem)=>{
+							        			if(!VARSQL.isBlank(rowItem.constraints)){
+							  						rowItem['_pubcheckbox'] = true; 
+							  					}
+							        		})
+							        		_self.writeTableObj.setData(changeInfo.valueItems[0].colList)
+							        	}
 							        }
 							    }
+				            	,{
+							        name: "tableColumn",
+							        label: "Table",
+							        renderType: 'custom',
+							        template: '<div id="tableColumnGrid" style="width:100%; height:150px;position: relative;"></div>',
+							        required: true,
+							        renderer: {
+						        	  mounted: (field, element) => {
+						        		  
+						              }
+							          ,getValue(){
+							            return _self.writeTableObj.getValue();
+							          }
+							          ,setValue(sql){
+							        	  
+							          }
+							          ,focus(){
+							        	  //_self.writeTableObj.focus();
+							          }
+							        }
+							      }
 				            	,{
 							        name: "writeSql",
 							        label: "SQL",
@@ -430,6 +463,25 @@ VarsqlAPP.vueServiceBean( {
 					}
 				 ]
 			});
+			
+  		  _self.writeTableObj = $.pubGrid('#tableColumnGrid',{
+			  	height:150,
+  				asideOptions :{
+  					lineNumber : {enabled : true, width : 30, align: 'right'}
+	        		,rowSelector: {
+		                enabled: true,
+		                key: 'checkbox',
+		                name: 'Key',
+		                width: 25
+		            }
+  				}
+  				,tColItem : [
+  					{ label: VARSQL.message('column'), key: 'name',width:30 },
+  					{ label: VARSQL.message('data.type'), key: 'typeAndLength',width:30},
+  					{ label: VARSQL.message('constraints.key'), key: 'constraints',width:20},
+  				]
+  				,tbodyItem : []
+  			});
 		}
 		,tableList(fieldName, vconnid){
 			
@@ -545,7 +597,7 @@ VarsqlAPP.vueServiceBean( {
 			item = VARSQL.util.objectMerge(item, config);
 			
 			if(item.readType =='sql'){
-				item.readSql = config.info||'';
+				item.readSql = config.source||'';
 				item.readParameter = config.readParameter;
 			}
 			return item;
@@ -587,6 +639,7 @@ VarsqlAPP.vueServiceBean( {
 			config.target = formValue.target;
 			config.transferType = formValue.transferType;
 			config.commitCount = formValue.commitCount;
+			config.errorIgnore = formValue.errorIgnore;
 			if(formValue.writeType =='sql'){
 				config.info = formValue.writeSql||'';
 				config.writeParameter = formValue.writeParameter;

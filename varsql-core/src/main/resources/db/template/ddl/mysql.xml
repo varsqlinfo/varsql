@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE templateConfig SYSTEM  "sqlTemplate.dtd">
+<!DOCTYPE templateConfig SYSTEM  "ddlTemplate.dtd">
 
 <templateConfig>
 	<!-- 테이블 생성-->
@@ -133,7 +133,7 @@ ALTER TABLE {{TABLE_NAME}} MODIFY {{COLUMN_NAME}} {{TYPE_NAME}} COMMENT '{{{comm
 		
 	</table>
 
-    <!-- view 생성-->
+     <!-- view 생성-->
     <view>
         <create>
 {{#if ddlOpt.addDropClause}}/* DROP VIEW {{objectName}}; */{{/if}}
@@ -169,7 +169,6 @@ ALTER TABLE {{TABLE_NAME}} MODIFY {{COLUMN_NAME}} {{TYPE_NAME}} COMMENT '{{{comm
         </create>
     </trigger>
 
-
 	<!-- index 생성-->
 	<index>
 		<create>
@@ -196,6 +195,5 @@ MINVALUE {{item.minValue}}
 MAXVALUE {{item.maxValue}}
 		</create>
 	</sequence>
-	
 	
 </templateConfig>

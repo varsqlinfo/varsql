@@ -398,5 +398,6 @@
 <entry key="execute">Execute</entry>
 <entry key="commit.count">Commit Frequency</entry>
 <entry key="sql">SQL</entry>
+<entry key="error.ignore">Ignore error</entry>
 
 </properties>

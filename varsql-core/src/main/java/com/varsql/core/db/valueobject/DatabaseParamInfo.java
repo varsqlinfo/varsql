@@ -74,6 +74,7 @@ public class DatabaseParamInfo{
 		this.type = databaseInfo.getType();
 		this.dbType = databaseInfo.getType();
 		this.baseSchema = ConnectionInfoManager.getInstance().getConnectionInfo(this.vconnid).getSchema() ;
+		this.schema = this.baseSchema;
 		this.basetableYn = databaseInfo.isBasetableYn();
 		this.lazyLoad =databaseInfo.isLazyLoad();
 		this.schemaViewYn =databaseInfo.isSchemaViewYn();

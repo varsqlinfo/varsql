@@ -399,5 +399,6 @@
 <entry key="execute">执行</entry>
 <entry key="commit.count">提交频率</entry>
 <entry key="sql">SQL</entry>
+<entry key="error.ignore">忽略错误</entry>
 
 </properties>

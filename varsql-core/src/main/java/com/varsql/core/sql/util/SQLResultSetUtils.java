@@ -395,41 +395,7 @@ public final class SQLResultSetUtils {
 
 	private static void setColumnTypeInfo(int columnType, GridColumnInfo columnInfo) {
 		columnInfo.setAlign("left");
-		ColumnJavaType columnJavaType; 
-		
-		if(columnType ==Types.NUMERIC || columnType ==Types.DECIMAL){
-			columnJavaType = ColumnJavaType.DECIMAL;
-		}else if(columnType ==Types.REAL || columnType == Types.FLOAT) {
-			columnJavaType = ColumnJavaType.FLOAT;
-		}else if(columnType ==Types.DOUBLE) {
-			columnJavaType = ColumnJavaType.DOUBLE;
-		}else if(columnType == Types.INTEGER||columnType ==Types.BIGINT
-				||columnType ==Types.SMALLINT||columnType ==Types.TINYINT){
-			
-			columnJavaType = ColumnJavaType.INTEGER;
-		}else if(columnType == Types.DATE ){
-			columnJavaType = ColumnJavaType.DATE;
-		}else if(columnType == Types.TIME ){
-			columnJavaType = ColumnJavaType.TIME;
-		}else if(columnType == Types.TIMESTAMP ){
-			columnJavaType = ColumnJavaType.TIMESTAMP;
-		}else if(columnType == Types.BLOB ){
-			columnJavaType = ColumnJavaType.BLOB;
-		}else if(columnType == Types.CLOB ){
-			columnJavaType = ColumnJavaType.CLOB;
-		}else if(columnType == Types.REF ){
-			columnJavaType = ColumnJavaType.REF;
-		}else if(columnType == Types.NCLOB ){
-			columnJavaType = ColumnJavaType.NCLOB;
-		}else if(columnType == Types.VARBINARY ||columnType == Types.BINARY || columnType == Types.LONGVARBINARY){
-			columnJavaType = ColumnJavaType.BINARY;
-		}else if(columnType == Types.SQLXML ){
-			columnJavaType = ColumnJavaType.SQLXML;
-		}else if(columnType == Types.ARRAY){
-			columnJavaType = ColumnJavaType.ARRAY;
-		}else{
-			columnJavaType = ColumnJavaType.STRING;
-		}
+		ColumnJavaType columnJavaType = ColumnJavaType.getType(columnType); 
 		
 		if(columnJavaType.isNumber()) {
 			columnInfo.setAlign("right");
