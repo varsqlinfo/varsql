@@ -72,6 +72,10 @@ public enum VarsqlAppCode implements CodeEnumValue {
 	
 	//scheduler error
 	,EC_SCHEDULER(22000)
+	
+	// task error
+	,EC_TASK(23000)
+	,EC_TASK_SELECT(23001)
 
 
 

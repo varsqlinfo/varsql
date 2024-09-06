@@ -4,6 +4,8 @@ import javax.xml.bind.annotation.XmlAttribute;
 
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlProperty;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlRootElement;
+import com.varsql.core.common.constants.ColumnJavaType;
+import com.varsql.core.db.valueobject.ColumnInfo;
 
 import lombok.Builder;
 import lombok.Getter;
@@ -73,6 +75,18 @@ public class ExportColumnInfo {
 				.append(" typeCode : ").append(typeCode)
 				.append(" number : ").append(number)
 				.toString();
+	}
+	
+	public static ExportColumnInfo toColumnInfo(ColumnInfo columnInfo) {
+		ColumnJavaType columnJavaType = ColumnJavaType.getType(columnInfo.getTypeCode()); 
+		return ExportColumnInfo.builder()
+		.name(columnInfo.getName())
+		.alias(columnInfo.getName())
+		.type(columnInfo.getTypeName())
+		.typeCode(columnInfo.getTypeCode())
+		.lob(columnJavaType.isLob())
+		.number(columnJavaType.isNumber())
+		.build();
 	}
 }
 

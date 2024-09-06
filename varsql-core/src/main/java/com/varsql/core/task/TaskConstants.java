@@ -26,9 +26,8 @@ public interface TaskConstants{
 	@Getter
 	enum TRANSFER_TYPE implements EnumCommon{
 		INSERT("1")		// 무조건 등록.
-		,INSERT_UPDATE("2") // 없으면 insert 있으면 update
-		,DELETE_INSERT("3")// 삭제후 등록
-		,CLEAR_INSERT("4");// 전체 삭제후 등록.
+		,INSERT_UPDATE("2") // update 없으면 insert 
+		,CLEAR_INSERT("3");// 전체 삭제후 등록.
 		
 		private String code;
 		
@@ -44,6 +43,17 @@ public interface TaskConstants{
 		}
 	}
 	
+	@Getter
+	enum DB_READ_TYPE implements EnumCommon{
+		PAGING("page"), CURSOR("cursor");
+
+		private String code;
+		
+		DB_READ_TYPE(String code) {
+			this.code = code; 
+		}
+	}
+	
 	/**
 	 * data select type
 	 * 
@@ -51,13 +61,17 @@ public interface TaskConstants{
 	 *
 	 */
 	@Getter
-	enum DATA_READ_TYPE implements EnumCommon, Reader{
+	enum SOURCE_TYPE implements EnumCommon, Reader{
 		TABLE("table",true){
 			public AbstractSourceReader getSourceReader(SourceVO source) {
 				return new DBReader(source); 
 			}
 		}, 
-		SQL("sql",true), 
+		SQL("sql",true){
+			public AbstractSourceReader getSourceReader(SourceVO source) {
+				return new DBReader(source); 
+			}
+		}, 
 		CSV("csv", false), 
 		JSON("json", false), 
 		XML("xml", false), 
@@ -67,15 +81,14 @@ public interface TaskConstants{
 
 		private boolean enabled;
 
-		DATA_READ_TYPE(String type) {
-			this(type, true);
+		SOURCE_TYPE(String code) {
+			this(code, true);
 		}
 		
-		DATA_READ_TYPE(String type, boolean enabled) {
-			this.code = type;
+		SOURCE_TYPE(String code, boolean enabled) {
+			this.code = code;
 			this.enabled = enabled;
 		}
-		
 	}
 	
 	/**
@@ -91,7 +104,6 @@ public interface TaskConstants{
 				return new DBWriter(target); 
 			}
 		}, 
-		SQL("sql"), 
 		FILE("file",false), 
 		OTHER("other", false);
 		
@@ -99,12 +111,12 @@ public interface TaskConstants{
 
 		private boolean enabled;
 
-		DATA_WRITE_TYPE(String type) {
-			this(type, true);
+		DATA_WRITE_TYPE(String code) {
+			this(code, true);
 		}
 		
-		DATA_WRITE_TYPE(String type, boolean enabled) {
-			this.code = type;
+		DATA_WRITE_TYPE(String code, boolean enabled) {
+			this.code = code;
 			this.enabled = enabled;
 		}
 	}

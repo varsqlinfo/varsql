@@ -1711,7 +1711,7 @@ _ui.addDbServiceObject({
 							{header: "title", "key": "contextTitle"}
 							,{divider:true}
 							,{key : "copy" , "name": "Copy", hotkey :'Ctrl+C'}
-							,{key : "sql_create", "name": "sql생성"
+							,{key : "sql_create", "name": "sql"
 								,subMenu: [
 									{ key : "selectStar","name": "select *" , mode: "selectStar"}
 									,{ key : "select","name": "select column" ,mode:"select"}
@@ -2313,10 +2313,10 @@ _ui.addODbServiceObjectMetadata({
 		}
 		
 		var contextItems =[
-			{key : "copy" , "name": "Copy", hotkey :'Ctrl+C'}
-			,{ key : "add_editor","name": "Ediotr 컬럼명 넣기"}
+			{key : "copy" , "name": VARSQL.message('copy'), hotkey :'Ctrl+C'}
+			,{ key : "add_editor","name": VARSQL.message('column.name.add')}
 			,{divider:true}
-			,{key : "sql_create", "name": "sql생성"
+			,{key : "sql_create", "name": "sql"
 				,subMenu: [
 					{ key : "create_select","name": "select" ,mode:"select"}
 					,{ key : "create_selectWhere","name": "selectWhere" ,mode:"selectWhere"}
@@ -4604,16 +4604,16 @@ _ui.sqlDataArea =  {
 			items: [
 				{key : "copy" , "name": "Copy"}
 				,{divider : true}
-				,{key : "select_col" , "name": "컬럼명"
+				,{key : "select_col" , "name": VARSQL.message('column.name') // 컬럼명
 					,subMenu : [
-						{ key : "select_col_copy","name": "컬럼명 Copy"}
-						,{ key : "select_col_editor","name": "컬럼명 넣기"}
-						,{ key : "select_col_val_editor","name": "컬럼명 & 값 넣기"}
+						{ key : "select_col_copy","name": VARSQL.message('column.name.copy')} // 컬럼명 복사
+						,{ key : "select_col_editor","name": VARSQL.message('column.name.add')} // 컬럼명 추가
+						,{ key : "select_col_val_editor","name": VARSQL.message('column.name.value.add')} // 컬럼명 & 값 추가
 					]
 				}
 				,{divider : true}
-				,{key : "detail" , "name": "상세보기"}
-				,{key : "download" , "name": "다운로드"
+				,{key : "detail" , "name": VARSQL.message('detail.view')}
+				,{key : "download" , "name": VARSQL.message('download')
 					,subMenu : [
 						{checkbox : true , name:'selet data' , key:'sqlGridResultSelect'}
 						,{divider : true}
@@ -5388,12 +5388,19 @@ function addTextChangeFormat(colInfo){
 				var dataItem = dataArr[j];
 				var val = dataItem[headerItem.key];
 				if(val && VARSQL.inArray(dupChkVal, val)==-1){
+					
+					if(addCount > 0){
+						addValue.push(',');
+					}
+					
 					if(headerItem.number){
 						addValue.push(val);
 					}else {
 						addValue.push('\''+val +'\'');
 					}
+					
 					++addCount;
+
 					if(addCount % 20 ==0){ //줄바꿈 추가
 						addValue.push('\n')
 					}
@@ -5404,7 +5411,7 @@ function addTextChangeFormat(colInfo){
 			}
 
 			if(addValue.length > 1 && templateItem.multipleFormat){
-				addVal = addValue.join(',');
+				addVal = addValue.join('');
 				formatStr += templateItem.multipleFormat;
 			}else{
 				addVal = addValue[0];

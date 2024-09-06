@@ -14,9 +14,12 @@ import java.util.List;
 import java.util.Map;
 
 import com.varsql.core.common.constants.SqlDataConstants;
+import com.varsql.core.connection.ConnectionFactory;
 import com.varsql.core.db.DBVenderType;
 import com.varsql.core.db.MetaControlFactory;
+import com.varsql.core.db.datatype.DataType;
 import com.varsql.core.db.datatype.DataTypeFactory;
+import com.varsql.core.db.valueobject.ColumnInfo;
 import com.varsql.core.db.valueobject.SqlStatementInfo;
 import com.varsql.core.sql.SqlExecuteManager;
 import com.varsql.core.sql.StatementSetter;
@@ -26,6 +29,7 @@ import com.varsql.core.sql.beans.GenQueryInfo;
 import com.varsql.core.sql.beans.GridColumnInfo;
 import com.varsql.core.sql.beans.SqlExecuteBean;
 import com.varsql.core.sql.builder.SqlSource;
+import com.varsql.core.sql.builder.SqlSourceBuilder;
 import com.varsql.core.sql.builder.SqlSourceResultVO;
 import com.varsql.core.sql.builder.VarsqlStatementType;
 import com.varsql.core.sql.executor.HandlerVariable;
@@ -209,8 +213,6 @@ public final class SQLUtils {
 		
 		String executeQuery = tmpSqlSource.getQuery();
 		
-		SqlExecuteBean.builder().reqUid(requid).ip("select-executor").build();
-		
 		SqlExecuteBean seb = SqlExecuteBean.builder().reqUid(requid).ip(sqlExecuteInfo.getIp()).build();
 		
 		StatementSetter statementSetter = MetaControlFactory.getDbInstanceFactory(DBVenderType.getDBType(sqlExecuteInfo.getDatabaseInfo().getType())).getStatementSetter();
@@ -349,6 +351,140 @@ public final class SQLUtils {
 	}
 	
 	/**
+	 * 쿼리 실행.
+	 * 
+	 * @param sqlExecuteInfo
+	 * @return
+	 * @throws SQLException
+	 */
+	public static List<Map> executeQuery(SqlStatementInfo sqlExecuteInfo) throws SQLException {
+		ResultSet rs  = null;
+		
+		String requid = StringUtils.isBlank(sqlExecuteInfo.getRequid$$()) ? VartechUtils.generateUUID() : sqlExecuteInfo.getRequid$$();
+		
+		String executeQuery = sqlExecuteInfo.getSql();
+		
+		DBVenderType dbType = DBVenderType.getDBType(sqlExecuteInfo.getDatabaseInfo().getType());
+		
+		SqlSource sqlSource = SqlSourceBuilder.getSqlSource(executeQuery, sqlExecuteInfo.getSqlParam(), dbType);
+		
+		try(Connection conn = ConnectionFactory.getInstance().getConnection(sqlExecuteInfo.getDatabaseInfo().getVconnid());
+				PreparedStatement stmt  = conn.prepareStatement(executeQuery)){
+			
+			// request 실행 취소 정보 추가
+			SqlExecuteManager.getInstance().addStatementInfo(SqlExecuteBean.builder().reqUid(requid).ip(sqlExecuteInfo.getIp()).build(), ExecuteStatementInfo.builder().statement(stmt).sql(executeQuery).build());
+			
+			SQLParamUtils.setSqlParameter(stmt, sqlSource);
+			rs = stmt.executeQuery();
+			
+			return SQLResultSetUtils.resultList(rs, dbType, false);
+			
+		}catch(SQLException e){
+			throw e;
+		} finally {
+			SqlExecuteManager.getInstance().removeStatementInfo(requid);
+			JdbcUtils.close(rs);
+		}
+	}
+	
+	public static List<Map> executeQuery(SqlStatementInfo sqlExecuteInfo, Connection conn) throws SQLException {
+		ResultSet rs  = null;
+		
+		String requid = StringUtils.isBlank(sqlExecuteInfo.getRequid$$()) ? VartechUtils.generateUUID() : sqlExecuteInfo.getRequid$$();
+		
+		String executeQuery = sqlExecuteInfo.getSql();
+		
+		DBVenderType dbType = DBVenderType.getDBType(sqlExecuteInfo.getDatabaseInfo().getType());
+		
+		SqlSource sqlSource = SqlSourceBuilder.getSqlSource(executeQuery, sqlExecuteInfo.getSqlParam(), dbType);
+		
+		try(PreparedStatement stmt  = conn.prepareStatement(executeQuery)){
+			
+			// request 실행 취소 정보 추가
+			SqlExecuteManager.getInstance().addStatementInfo(SqlExecuteBean.builder().reqUid(requid).ip(sqlExecuteInfo.getIp()).build(), ExecuteStatementInfo.builder().statement(stmt).sql(executeQuery).build());
+			
+			SQLParamUtils.setSqlParameter(stmt, sqlSource);
+			rs = stmt.executeQuery();
+			
+			return SQLResultSetUtils.resultList(rs, dbType, false);
+			
+		}catch(SQLException e){
+			throw e;
+		} finally {
+			SqlExecuteManager.getInstance().removeStatementInfo(requid);
+			JdbcUtils.close(rs);
+		}
+	}
+	
+	/**
+	 * 하나의 item 만 실행.
+	 * 
+	 * @param sqlExecuteInfo
+	 * @return
+	 * @throws SQLException
+	 */
+	public static Map executeQueryOneItem(SqlStatementInfo sqlExecuteInfo) throws SQLException {
+		ResultSet rs  = null;
+		
+		String requid = StringUtils.isBlank(sqlExecuteInfo.getRequid$$()) ? VartechUtils.generateUUID() : sqlExecuteInfo.getRequid$$();
+		
+		String executeQuery = sqlExecuteInfo.getSql();
+		
+		DBVenderType dbType = DBVenderType.getDBType(sqlExecuteInfo.getDatabaseInfo().getType());
+		
+		SqlSource sqlSource = SqlSourceBuilder.getSqlSource(executeQuery, sqlExecuteInfo.getSqlParam(), dbType);
+		
+		try(Connection conn = ConnectionFactory.getInstance().getConnection(sqlExecuteInfo.getDatabaseInfo().getVconnid());
+				PreparedStatement stmt  = conn.prepareStatement(executeQuery)){
+			
+			// request 실행 취소 정보 추가
+			SqlExecuteManager.getInstance().addStatementInfo(SqlExecuteBean.builder().reqUid(requid).ip(sqlExecuteInfo.getIp()).build(), ExecuteStatementInfo.builder().statement(stmt).sql(executeQuery).build());
+			
+			SQLParamUtils.setSqlParameter(stmt, sqlSource);
+			rs = stmt.executeQuery();
+			
+			return SQLResultSetUtils.resultOne(rs, dbType, false);
+			
+		}catch(SQLException e){
+			throw e;
+		} finally {
+			SqlExecuteManager.getInstance().removeStatementInfo(requid);
+			JdbcUtils.close(rs);
+		}
+	}
+	
+	public static Map executeQueryOneItem(SqlStatementInfo sqlExecuteInfo, Connection conn) throws SQLException {
+		ResultSet rs  = null;
+		
+		String requid = StringUtils.isBlank(sqlExecuteInfo.getRequid$$()) ? VartechUtils.generateUUID() : sqlExecuteInfo.getRequid$$();
+		
+		String executeQuery = sqlExecuteInfo.getSql();
+		
+		DBVenderType dbType = DBVenderType.getDBType(sqlExecuteInfo.getDatabaseInfo().getType());
+		
+		SqlSource sqlSource = SqlSourceBuilder.getSqlSource(executeQuery, sqlExecuteInfo.getSqlParam(), dbType);
+		
+		try(PreparedStatement stmt  = conn.prepareStatement(executeQuery)){
+			
+			// request 실행 취소 정보 추가
+			SqlExecuteManager.getInstance().addStatementInfo(SqlExecuteBean.builder().reqUid(requid).ip(sqlExecuteInfo.getIp()).build(), ExecuteStatementInfo.builder().statement(stmt).sql(executeQuery).build());
+			
+			SQLParamUtils.setSqlParameter(stmt, sqlSource);
+			rs = stmt.executeQuery();
+			
+			return SQLResultSetUtils.resultOne(rs, dbType, false);
+			
+		}catch(SQLException e){
+			throw e;
+		} finally {
+			SqlExecuteManager.getInstance().removeStatementInfo(requid);
+			JdbcUtils.close(rs);
+		}
+	}
+	
+	
+	
+	/**
 	 * json string list parameter 를 map 파라미터로 변환.
 	 * 
 	 * @param param
@@ -400,6 +536,105 @@ public final class SQLUtils {
 	    } catch (SQLException se) {
 	    	throw se;
 	    }
+	}
+	
+	/**
+	 * 테이블 데이터 체크 쿼리
+	 * 
+	 * @param target
+	 * @param tableRowKey
+	 * @param dataTypeFactory
+	 * @return
+	 */
+	public static String generateSelectConditionQuery(String target, List<ColumnInfo> tableRowKey,
+			DataTypeFactory dataTypeFactory) {
+		StringBuilder reqQuerySb = new StringBuilder().append("select count(1) cnt from ").append(target).append(" where 1=1 ");
+
+		if (tableRowKey.size() > 0) {
+			tableRowKey.forEach(item->{
+				reqQuerySb.append(" and ").append(item.getName()).append(" = ? ");
+			});
+		}
+
+		return reqQuerySb.toString();
+	}
+	
+	/**
+	 * 데이터 데이터 삭제 쿼리.
+	 * 
+	 * @param target
+	 * @param tableRowKey
+	 * @param dataTypeFactory
+	 * @return
+	 */
+	public static String generateDeleteConditionQuery(String target, List<ColumnInfo> tableRowKey,
+			DataTypeFactory dataTypeFactory) {
+		StringBuilder reqQuerySb = new StringBuilder().append("delete from ").append(target).append(" where 1=1 ");
+
+		if (tableRowKey.size() > 0) {
+			tableRowKey.forEach(item->{
+				reqQuerySb.append(" and ").append(item.getName()).append(" = ? ");
+			});
+		}
+
+		return reqQuerySb.toString();
+	}
+	
+	
+	public static void setStatementParameter(PreparedStatement statement, DataType dataType, int idx, Map rowInfo, String columnName) throws SQLException {
+		try {
+			dataType.getStatementHandler().setParameter(statement, idx, rowInfo.get(columnName));
+		} catch (Exception e) {
+			statement.setObject(idx, rowInfo.get(columnName));
+		}
+	}
+
+	public static GenQueryInfo generateUpdateConditionQuery(String target, List<ExportColumnInfo> columns,
+			List<ColumnInfo> tableRowKey, DataTypeFactory dataTypeFactory) {
+		StringBuffer querySb = new StringBuffer();
+
+		querySb.append("update ").append(target).append(" set ");
+
+		StringBuilder paramSb =new StringBuilder();
+		boolean firstFlag = true;
+		
+		List<ExportColumnInfo> newColumnList = new LinkedList<ExportColumnInfo>();
+		for (ExportColumnInfo eci : columns) {
+			
+			if(dataTypeFactory.getDataType(eci.getTypeCode(), eci.getType()).isExcludeImportColumn()) {
+				continue;
+			}
+			
+			ColumnInfo columnInfo = tableRowKey.stream()
+			        .filter(item -> item.getName().equals(eci.getName()))
+			        .findFirst()
+			        .orElse(null);
+			
+			if(columnInfo != null) continue;
+			
+			newColumnList.add(eci);
+			
+			querySb.append(firstFlag ? " ":", ").append(eci.getName()).append(" = ? ");
+			
+			if(firstFlag) {
+				firstFlag = false;
+			}
+		}
+		
+		tableRowKey.forEach(item->{
+			newColumnList.add(ExportColumnInfo.toColumnInfo(item));
+		});
+		
+		firstFlag = true;
+		for (ColumnInfo ci : tableRowKey) {
+			querySb.append(firstFlag ?" where " : " and ").append(ci.getName()).append(" = ? ") ;
+			
+			if(firstFlag) {
+				firstFlag = false;
+			}
+		}
+		
+		return new GenQueryInfo(querySb.toString(), newColumnList);
 	}
 }
 

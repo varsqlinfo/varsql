@@ -1,7 +1,10 @@
 package com.varsql.core.task.transfer;
 
+import java.util.ArrayList;
+
 import com.varsql.core.common.beans.ProgressInfo;
-import com.varsql.core.task.TaskConstants.DATA_READ_TYPE;
+import com.varsql.core.task.TaskConstants.SOURCE_TYPE;
+import com.varsql.core.task.TaskConstants.DB_READ_TYPE;
 import com.vartech.common.constants.EnumCommon;
 
 import lombok.Getter;
@@ -19,18 +22,24 @@ import lombok.ToString;
 @Setter
 @ToString
 public class SourceVO {
-	private DATA_READ_TYPE readType;
+	private SOURCE_TYPE sourceType;
+	
+	private DB_READ_TYPE readType;
 	
 	private String source;
 	
-	private String readParameter;
+	private ArrayList readParameter;
 	
 	private Object typeInfo;
 	
 	private ProgressInfo progressInfo;
 	
-	public void setReadType(String selectType) {
-		this.readType = EnumCommon.getValueOf(DATA_READ_TYPE.class, selectType);
+	public void setSourceType(String sourceType) {
+		this.sourceType = EnumCommon.getValueOf(SOURCE_TYPE.class, sourceType);
+	}
+	
+	public void setReadType(String readType) {
+		this.readType = EnumCommon.getValueOf(DB_READ_TYPE.class, readType);
 	}
 	
 	@SuppressWarnings("unchecked")

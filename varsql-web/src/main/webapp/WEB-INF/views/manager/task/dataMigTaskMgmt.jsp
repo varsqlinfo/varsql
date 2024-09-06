@@ -126,6 +126,7 @@ VarsqlAPP.vueServiceBean( {
 		dbList : ${varsqlfn:objectToJson(dbList)}
 		,transferTypes : ${varsqlfn:objectToJson(transferTypes)}
 		,sourceTypes : ${varsqlfn:objectToJson(sourceTypes)}
+		,sourceReadTypes : ${varsqlfn:objectToJson(sourceReadTypes)}
 		,targetTypes : ${varsqlfn:objectToJson(targetTypes)}
 		,detailFlag :false
 		,searchVal : ''
@@ -200,8 +201,8 @@ VarsqlAPP.vueServiceBean( {
 						            }
 							    }
 				            	,{
-							        name: "readType",
-							        label: 'Data Select Type',
+							        name: "sourceType",
+							        label: 'Source Type',
 							        required: true,
 							        renderType: "radio",
 							        style: {
@@ -211,6 +212,21 @@ VarsqlAPP.vueServiceBean( {
 							        	labelField: "name",
 							            valueField: "code",
 							            list: this.sourceTypes,
+							        }
+						            ,customOptions:{disableDefaultOption:true}
+							    }
+				            	,{
+							        name: "readType",
+							        label: 'Data Read Type',
+							        defaultValue : 'page',
+							        renderType: "radio",
+							        style: {
+						              position: 'top-left'
+						            }, 
+							        listItem: {
+							        	labelField: "name",
+							            valueField: "code",
+							            list: this.sourceReadTypes,
 							        }
 						            ,customOptions:{disableDefaultOption:true}
 							    }
@@ -229,7 +245,7 @@ VarsqlAPP.vueServiceBean( {
 							        }
 						            ,conditional: {
 					                  show: false,
-					                  field: "readType",
+					                  field: "sourceType",
 					                  eq: "table",
 					                }
 							    }
@@ -241,7 +257,7 @@ VarsqlAPP.vueServiceBean( {
 							        required: true ,
 							       conditional: {
 					                  show: false,
-					                  field: "readType",
+					                  field: "sourceType",
 					                  eq: "sql",
 					                }
 							        ,renderer: {
@@ -270,7 +286,7 @@ VarsqlAPP.vueServiceBean( {
 									, renderType : "grid"
 									, conditional: {
 					                  show: false,
-					                  field: "readType",
+					                  field: "sourceType",
 					                  eq: "sql",
 					                }
 									,gridOptions: {
@@ -365,9 +381,15 @@ VarsqlAPP.vueServiceBean( {
 							            list:[],
 							        },
 							        onChange :(changeInfo)=>{
+							        	if(changeInfo.value ==''){
+							        		_self.writeTableObj.setData([]);
+							        		return 
+							        	}
+							        	// 이전 키 셋팅 한거 셋팅
 							        	if(changeInfo.valueItems && changeInfo.valueItems.length > 0){
 							        		changeInfo.valueItems[0].colList.forEach((rowItem)=>{
-							        			if(!VARSQL.isBlank(rowItem.constraints)){
+							        			if((_self.detailItem.target == changeInfo.value  &&_self.detailItem.$tableRowKey.length > 0 && _self.detailItem.$tableRowKey.includes(rowItem.name))
+							        					||(VARSQL.isUndefined(_self.detailItem.$tableRowKey)  && !VARSQL.isBlank(rowItem.constraints))){
 							  						rowItem['_pubcheckbox'] = true; 
 							  					}
 							        		})
@@ -376,7 +398,7 @@ VarsqlAPP.vueServiceBean( {
 							        }
 							    }
 				            	,{
-							        name: "tableColumn",
+							        name: "tableRowKey",
 							        label: "Table",
 							        renderType: 'custom',
 							        template: '<div id="tableColumnGrid" style="width:100%; height:150px;position: relative;"></div>',
@@ -386,77 +408,18 @@ VarsqlAPP.vueServiceBean( {
 						        		  
 						              }
 							          ,getValue(){
-							            return _self.writeTableObj.getValue();
+							            return _self.writeTableObj.getCheckItems();
 							          }
-							          ,setValue(sql){
-							        	  
+							          ,setValue(value){
+							        	  if(_self.writeTableObj){
+							        	  	_self.writeTableObj.setData([]);
+							        	  }
 							          }
 							          ,focus(){
 							        	  //_self.writeTableObj.focus();
 							          }
 							        }
 							      }
-				            	,{
-							        name: "writeSql",
-							        label: "SQL",
-							        renderType: 'custom',
-							        template: '<div id="writeSqlCont" style="width:100%; height:200px;" class="border"></div>',
-							        required: true ,
-							        conditional: {
-					                  show: false,
-					                  field: "writeType",
-					                  eq: "sql",
-					                }
-							        ,renderer: {
-						        	  mounted: (field, element) => {
-						        		  _self.writeEditor = new codeEditor(element.querySelector('#writeSqlCont'), {
-						      				schema: '',
-						      				editorOptions: { 
-						      					theme: 'vs-light'
-						      					,minimap: {enabled: false} 
-						      					,contextmenu :false
-						      				}
-						      			})
-						              }
-							          ,getValue(){
-							            return _self.writeEditor.getValue();
-							          }
-							          ,setValue(sql){
-							        	  _self.writeEditor.setValue(sql);
-							          }
-							          ,focus(){
-							        	  _self.writeEditor.focus();
-							          }
-							        }
-							      }
-								, { name : "writeParameter", label : VARSQL.message('parameter')
-									, renderType : "grid"
-									, conditional: {
-					                  show: false,
-					                  field: "writeType",
-					                  eq: "sql",
-					                }
-									,gridOptions: {
-							          height: '100px',
-							        }
-							        , children: [
-							          {
-							            name: "key",
-							            label: VARSQL.message('key'),
-							            renderType: "text",
-							            required: true,
-							            style: {
-							              width: '45%'
-							            }
-							          }
-							          , {
-							            name: "value",
-							            label: VARSQL.message('value'),
-							            required: true,
-							            renderType: "text"
-							          }
-							     ]
-							  }
 				            ]
 					   	 }
 					  ]
@@ -596,7 +559,7 @@ VarsqlAPP.vueServiceBean( {
 			
 			item = VARSQL.util.objectMerge(item, config);
 			
-			if(item.readType =='sql'){
+			if(item.sourceType =='sql'){
 				item.readSql = config.source||'';
 				item.readParameter = config.readParameter;
 			}
@@ -606,11 +569,12 @@ VarsqlAPP.vueServiceBean( {
 		,getSourceConfig(formValue){
 			var config = {};
 			
-			config.readType = formValue.readType;
+			config.sourceType = formValue.sourceType;
 			config.source = formValue.source;
+			config.readType = formValue.readType;
 			
-			if(formValue.readType =='sql'){
-				config.info = formValue.readSql||'';
+			if(formValue.sourceType =='sql'){
+				config.source = formValue.readSql||'';
 				config.readParameter = formValue.readParameter;
 			}
 			
@@ -622,12 +586,16 @@ VarsqlAPP.vueServiceBean( {
 		,setTargetConfigFormValue(item){
 			var config = VARSQL.parseJSON(item.targetConfig)||{};
 			
-			item = VARSQL.util.objectMerge(item, config);
-			
-			if(config.writeType =='sql'){
-				item.writeSql = config.info||'';
-				item.writeParameter = config.writeParameter;
+			if(VARSQL.isArray(config.tableRowKey)){
+				config.$tableRowKey = [];
+				config.tableRowKey.forEach((rowItem)=>{
+					config.$tableRowKey.push(rowItem.name);
+        		})
 			}
+			
+			delete config.tableRowKey;
+			
+			item = VARSQL.util.objectMerge(item, config);
 			
 			return item ;
 		}
@@ -640,10 +608,7 @@ VarsqlAPP.vueServiceBean( {
 			config.transferType = formValue.transferType;
 			config.commitCount = formValue.commitCount;
 			config.errorIgnore = formValue.errorIgnore;
-			if(formValue.writeType =='sql'){
-				config.info = formValue.writeSql||'';
-				config.writeParameter = formValue.writeParameter;
-			}
+			config.tableRowKey = formValue.tableRowKey;
 			
 			formValue.targetConfig = JSON.stringify(config);
 			

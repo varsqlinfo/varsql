@@ -17,8 +17,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.ModelAndView;
 
-import com.varsql.core.task.TaskConstants.DATA_READ_TYPE;
 import com.varsql.core.task.TaskConstants.DATA_WRITE_TYPE;
+import com.varsql.core.task.TaskConstants.DB_READ_TYPE;
+import com.varsql.core.task.TaskConstants.SOURCE_TYPE;
 import com.varsql.core.task.TaskConstants.TRANSFER_TYPE;
 import com.varsql.web.app.manager.service.ManagerCommonServiceImpl;
 import com.varsql.web.app.manager.service.TaskDataMigMgmtService;
@@ -67,7 +68,8 @@ public class TaskDataMigMgmtController extends AbstractController {
 		model.addAttribute("selectMenu", "taskMgmt");
 		model.addAttribute("dbList", dbnUserServiceImpl.selectdbList());
 		model.addAttribute("transferTypes", EnumCommon.toList(TRANSFER_TYPE.values()));
-		model.addAttribute("sourceTypes", EnumCommon.toList(DATA_READ_TYPE.values()));
+		model.addAttribute("sourceTypes", EnumCommon.toList(SOURCE_TYPE.values()));
+		model.addAttribute("sourceReadTypes", EnumCommon.toList(DB_READ_TYPE.values()));
 		model.addAttribute("targetTypes", EnumCommon.toList(DATA_WRITE_TYPE.values()));
 		
 		return getModelAndView("/dataMigTaskMgmt", VIEW_PAGE.MANAGER_TASK,model);

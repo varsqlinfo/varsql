@@ -2,10 +2,12 @@
 
 <!ELEMENT templateConfig (table)*>
 
-<!ELEMENT table ( select| insert | update | delete | selectInsert | merge| createSelect)+>
+<!ELEMENT table ( select| selectPaging | selectCount | insert | update | delete | selectInsert | merge| createSelect)+>
 
 <!-- dml sql example start -->
 <!ELEMENT select (#PCDATA) >
+<!ELEMENT selectCount (#PCDATA) >
+<!ELEMENT selectPaging (#PCDATA) >
 <!ELEMENT insert (#PCDATA) >
 <!ELEMENT update (#PCDATA) >
 <!ELEMENT delete (#PCDATA) >

@@ -69,7 +69,6 @@ import com.varsql.web.repository.app.FileInfoEntityRepository;
 import com.varsql.web.util.ConvertUtils;
 import com.varsql.web.util.FileServiceUtils;
 import com.varsql.web.util.SecurityUtil;
-import com.varsql.web.util.ValidateUtils;
 import com.varsql.web.util.VarsqlUtils;
 import com.vartech.common.app.beans.DataMap;
 import com.vartech.common.app.beans.ResponseResult;
@@ -145,10 +144,9 @@ public class SQLServiceImpl{
 
 		ResponseResult result = new ResponseResult();
 
-		Map sqlParamMap = SQLUtils.stringParamMapToMap(sqlExecuteInfo.getSqlParam());
 		DatabaseInfo dbinfo = sqlExecuteInfo.getDatabaseInfo();
 
-		ResponseResult parseInfo=SqlSourceBuilder.parseResponseResult(sqlExecuteInfo.getSql(), sqlParamMap, DBVenderType.getDBType( dbinfo.getType() ));
+		ResponseResult parseInfo=SqlSourceBuilder.parseResponseResult(sqlExecuteInfo.getSql(), sqlExecuteInfo.getSqlParam(), DBVenderType.getDBType( dbinfo.getType() ));
 
 		List<SqlSource> sqlList = parseInfo.getList();
 

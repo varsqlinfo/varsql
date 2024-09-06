@@ -13,10 +13,10 @@ import com.vartech.common.utils.StringUtils;
 public class SQLTemplateCode {
 	
 	public enum TABLE implements TemplateEnum {
-		select,	insert,	update,	delete,
+		select, selectCount, selectPaging, insert, update, delete,
 		selectInsert, merge, createSelect;
 
-		private String templateId; 
+		private String templateId;
 		
 		TABLE() {
 			templateId = this.getClass().getSimpleName().toLowerCase()+StringUtils.capitalize(this.name());

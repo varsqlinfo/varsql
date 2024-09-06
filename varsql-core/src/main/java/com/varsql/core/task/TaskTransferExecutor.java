@@ -22,9 +22,8 @@ public class TaskTransferExecutor extends AbstractTaskTransfer {
 		SourceVO sourceVO = taskTransferBuilder.getSourceVo();
 		TargetVO targetVO = taskTransferBuilder.getTargetVo();
 		
-		
 		try(
-			AbstractSourceReader sourceReader = sourceVO.getReadType().getSourceReader(sourceVO);
+			AbstractSourceReader sourceReader = sourceVO.getSourceType().getSourceReader(sourceVO);
 			AbstractTargetWriter targetWriter = targetVO.getWriteType().getTargetWriter(targetVO);
 		){
 		

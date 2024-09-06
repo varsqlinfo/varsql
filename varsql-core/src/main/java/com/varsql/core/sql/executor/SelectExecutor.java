@@ -54,9 +54,7 @@ public class SelectExecutor implements Executor{
 	public JobExecuteResult execute(SqlStatementInfo statementInfo, SelectExecutorHandler resultHandler) throws SQLException {
 		JobExecuteResult result = new JobExecuteResult();
 
-		Map sqlParamMap = VartechUtils.jsonStringToObject(statementInfo.getSqlParam(), HashMap.class);
-
-		ResponseResult parseInfo = SqlSourceBuilder.parseResponseResult(statementInfo.getSql(), sqlParamMap, DBVenderType.getDBType(statementInfo.getDatabaseInfo().getType()));
+		ResponseResult parseInfo = SqlSourceBuilder.parseResponseResult(statementInfo.getSql(), statementInfo.getSqlParam(), DBVenderType.getDBType(statementInfo.getDatabaseInfo().getType()));
 
 		List<SqlSource> sqlList = parseInfo.getList();
 

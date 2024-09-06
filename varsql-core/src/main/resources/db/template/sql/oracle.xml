@@ -8,6 +8,23 @@
 select * from {{objectName}}
 		]]>
 		</select>
+		
+		<selectCount>
+		<![CDATA[
+SELECT COUNT(*) as "cnt" FROM ({{selectQuery}})
+		]]>
+		</selectCount>
+		
+		<selectPaging>
+		<![CDATA[
+SELECT * FROM ( 
+	SELECT a.*, ROWNUM rnum 
+	FROM ( 
+		{{selectQuery}} ORDER BY {{sortColumn}} 
+	) a WHERE ROWNUM <= {{endRow}} 
+) WHERE rnum > {{startRow}}
+		]]>
+		</selectPaging>
 
         <!-- insert query -->
         <insert>

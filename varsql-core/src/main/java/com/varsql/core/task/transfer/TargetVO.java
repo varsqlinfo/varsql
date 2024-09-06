@@ -2,6 +2,7 @@ package com.varsql.core.task.transfer;
 
 import java.util.List;
 
+import com.varsql.core.db.valueobject.ColumnInfo;
 import com.varsql.core.task.TaskConstants.DATA_WRITE_TYPE;
 import com.varsql.core.task.TaskConstants.TRANSFER_TYPE;
 import com.vartech.common.constants.EnumCommon;
@@ -29,6 +30,8 @@ public class TargetVO {
 	private String target;
 	
 	private String info;
+	
+	private List<ColumnInfo> tableRowKey;
 	
 	private List writeParameter;
 	

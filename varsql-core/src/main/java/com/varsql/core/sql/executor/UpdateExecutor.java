@@ -66,7 +66,7 @@ public class UpdateExecutor implements Executor{
 
 		JobExecuteResult result = new JobExecuteResult();
 
-		Map sqlParamMap = VartechUtils.jsonStringToObject(statementInfo.getSqlParam(), HashMap.class);
+		Map sqlParamMap = statementInfo.getSqlParam();
 		
 		if(updateHandler==null) {
 			updateHandler = new UpdateExecutorHandler() {

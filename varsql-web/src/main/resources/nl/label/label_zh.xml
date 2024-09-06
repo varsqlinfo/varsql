@@ -401,4 +401,9 @@
 <entry key="sql">SQL</entry>
 <entry key="error.ignore">忽略错误</entry>
 
+<entry key="column.name.copy">复制列名</entry>
+<entry key="column.name.add">添加列名</entry>
+<entry key="column.name.value.add"><![CDATA[添加列名和值]]></entry>
+
+
 </properties>

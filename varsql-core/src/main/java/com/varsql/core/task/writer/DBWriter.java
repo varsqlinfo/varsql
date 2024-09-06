@@ -10,17 +10,19 @@ import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.varsql.core.common.constants.ColumnJavaType;
+import com.varsql.core.common.code.VarsqlAppCode;
 import com.varsql.core.connection.ConnectionFactory;
 import com.varsql.core.db.MetaControlBean;
 import com.varsql.core.db.MetaControlFactory;
 import com.varsql.core.db.datatype.DataType;
 import com.varsql.core.db.datatype.DataTypeFactory;
 import com.varsql.core.db.servicemenu.ObjectType;
+import com.varsql.core.db.util.DataTypeUtils;
 import com.varsql.core.db.valueobject.DatabaseInfo;
 import com.varsql.core.db.valueobject.DatabaseParamInfo;
 import com.varsql.core.db.valueobject.TableInfo;
 import com.varsql.core.exception.NotFoundException;
+import com.varsql.core.exception.VarsqlRuntimeException;
 import com.varsql.core.sql.beans.ExportColumnInfo;
 import com.varsql.core.sql.beans.GenQueryInfo;
 import com.varsql.core.sql.executor.HandlerVariable;
@@ -40,12 +42,20 @@ public class DBWriter extends AbstractTargetWriter {
 	private Connection conn;
 	private DatabaseInfo databaseInfo;
 	private HandlerVariable handlerVariable;
-	private PreparedStatement statement;
+	
+	private PreparedStatement insertStatement;
+	private PreparedStatement updateStatement;
+	private PreparedStatement deleteStatement;
 
 	private ExportColumnInfo[] columnArr = null;
 	private DataType[] dataTypeArr = null;
 
+	private ExportColumnInfo[] updateColumnArr = null;
+	private DataType[] updateDataTypeArr = null;
+	
 	private int batchCount;
+	
+	private TRANSFER_TYPE transferType;
 
 	private String sql;
 
@@ -76,77 +86,92 @@ public class DBWriter extends AbstractTargetWriter {
 		
 		List<ExportColumnInfo> columnList = new LinkedList<ExportColumnInfo>();
 		tableInfo.get(0).getColList().forEach(columnInfo->{
-			
-			ColumnJavaType columnJavaType = ColumnJavaType.getType(columnInfo.getTypeCode()); 
-			columnList.add(ExportColumnInfo.builder()
-					.name(columnInfo.getName())
-					.alias(columnInfo.getName())
-					.type(columnInfo.getTypeName())
-					.typeCode(columnInfo.getTypeCode())
-					.lob(columnJavaType.isLob())
-					.number(columnJavaType.isNumber())
-					.build());
-			
-			
+			columnList.add(ExportColumnInfo.toColumnInfo(columnInfo));
 		});
 		
+		GenQueryInfo insertQueryInfo = SQLUtils.generateInsertQuery(targetVO.getTarget(), columnList, dataTypeFactory);
+		this.columnArr = insertQueryInfo.getColumns().toArray(new ExportColumnInfo[0]);
+		
 		if (DATA_WRITE_TYPE.TABLE.equals(targetVO.getWriteType())) {
-			GenQueryInfo insertQueryInfo = SQLUtils.generateInsertQuery(targetVO.getTarget(), columnList, dataTypeFactory);
-			this.columnArr = insertQueryInfo.getColumns().toArray(new ExportColumnInfo[0]);
 			this.sql = insertQueryInfo.getSql();
 		} else {
 			this.sql = targetVO.getInfo();
 		}
 		
-		logger.debug("transfer start type :{}", TRANSFER_TYPE.CLEAR_INSERT.name());
+		this.dataTypeArr = DataTypeUtils.getExportColumnInfoToDataTypes(this.columnArr, dataTypeFactory);
+		this.transferType = targetVO.getTransferType();
+		
+		logger.debug("transfer start type :{}", this.transferType.name());
 		try {
-			TRANSFER_TYPE transferType = targetVO.getTransferType();
 			
-			String beforeQuery = "";
-			if(TRANSFER_TYPE.CLEAR_INSERT.equals(transferType)) {
-				beforeQuery = SQLUtils.generateTruncateQuery(targetVO.getTarget(), dataTypeFactory);
-			}else if(TRANSFER_TYPE.DELETE_INSERT.equals(transferType)) {
-				beforeQuery = SQLUtils.generateDeleteQuery(targetVO.getTarget(), dataTypeFactory);
-			}
-			
-			if(!"".equals(beforeQuery)) {
-				logger.debug("data delete query start  :{}", beforeQuery);
-				this.statement = this.conn.prepareStatement(beforeQuery);
-				this.statement.execute();
+			if(TRANSFER_TYPE.CLEAR_INSERT.equals(this.transferType)) {
+				//String query = SQLUtils.generateDeleteQuery(targetVO.getTarget(), dataTypeFactory);
+				String query = SQLUtils.generateTruncateQuery(targetVO.getTarget(), dataTypeFactory);
+				logger.debug("data delete query start  :{}", query);
+				this.deleteStatement = this.conn.prepareStatement(query);
+				this.deleteStatement.execute();
 				logger.debug("data delete success");
+				this.deleteStatement.close();
+				
+			}else if(TRANSFER_TYPE.INSERT_UPDATE.equals(this.transferType)) {
+				
+				if(targetVO.getTableRowKey().size() < 1) {
+					throw new VarsqlRuntimeException(VarsqlAppCode.EC_TASK, "table row key empty : "+ targetVO.getTableRowKey());
+				}
+				
+				GenQueryInfo queryInfo = SQLUtils.generateUpdateConditionQuery(targetVO.getTarget(), columnList, targetVO.getTableRowKey(), dataTypeFactory);
+				
+				this.updateColumnArr = queryInfo.getColumns().toArray(new ExportColumnInfo[0]);
+				this.updateDataTypeArr = DataTypeUtils.getExportColumnInfoToDataTypes(this.updateColumnArr, dataTypeFactory);
+				
+				this.updateStatement = this.conn.prepareStatement(queryInfo.getSql());
+				logger.debug("update query : {}", queryInfo.getSql());
 			}
 			
-			this.statement = this.conn.prepareStatement(this.sql);
+			this.insertStatement = this.conn.prepareStatement(this.sql);
 		} catch (SQLException e) {
-			// TODO Auto-generated catch block
 			logger.error("create statement error :{}", e.getMessage(), e);
+			throw new VarsqlRuntimeException(VarsqlAppCode.EC_TASK, "create statement error : "+ e.getMessage());
 		}
-		
-		
 	}
 
 	@Override
 	public void update(Map rowInfo) throws SQLException {
 		
-		for (int i = 0; i < columnArr.length; i++) {
-			ExportColumnInfo eci = columnArr[i];
-
+		handlerVariable.addCount();
+		
+		if(TRANSFER_TYPE.INSERT_UPDATE.equals(this.transferType)) {
+			
 			try {
-				dataTypeArr[i].getStatementHandler().setParameter(this.statement, i + 1, rowInfo.get(eci.getAlias()));
-			} catch (Exception e) {
-				statement.setObject(i + 1, rowInfo.get(eci.getAlias()));
+				for (int i = 0; i < updateColumnArr.length; i++) {
+					SQLUtils.setStatementParameter(this.updateStatement, updateDataTypeArr[i], i+1, rowInfo, updateColumnArr[i].getName());
+				}
+				
+				int cnt = this.updateStatement.executeUpdate();
+				
+				if(cnt > 0) {
+					logger.debug("update cnt : {},  info : {}", cnt,  rowInfo);
+					return ; 
+				}
+			}catch(SQLException e) {
+				if(!this.targetVO.isErrorIgnore()) {
+					throw e;
+				}
 			}
 		}
+		
+		logger.debug("insert info : {}", rowInfo);
+		for (int i = 0; i < columnArr.length; i++) {
+			SQLUtils.setStatementParameter(this.insertStatement, dataTypeArr[i], i+1, rowInfo, columnArr[i].getName());
+		}
 
-		statement.addBatch();
-		statement.clearParameters();
-
-		handlerVariable.addCount();
+		insertStatement.addBatch();
+		insertStatement.clearParameters();
 
 		if (handlerVariable.getCount() % batchCount == 0) {
 			
 			try {
-				SQLUtils.executeBatch(statement, handlerVariable, batchCount);
+				SQLUtils.executeBatch(insertStatement, handlerVariable, batchCount);
 			}catch(SQLException e) {
 				if(!this.targetVO.isErrorIgnore()) {
 					throw e;
@@ -161,14 +186,17 @@ public class DBWriter extends AbstractTargetWriter {
 		if (this.conn != null && !this.conn.isClosed()) {
 			if (handlerVariable.getCount() % batchCount != 0) {
 				try {
-					SQLUtils.executeBatch(statement, handlerVariable, batchCount);
+					SQLUtils.executeBatch(insertStatement, handlerVariable, batchCount);
 				}catch(SQLException e) {
 					if(!this.targetVO.isErrorIgnore()) {
 						throw e;
 					}
 				}
 			}
-			if(this.statement != null) this.statement.close();
+			
+			if(this.deleteStatement != null && !this.deleteStatement.isClosed()) this.deleteStatement.close();
+			if(this.updateStatement != null && !this.updateStatement.isClosed()) this.updateStatement.close();
+			if(this.insertStatement != null && !this.insertStatement.isClosed()) this.insertStatement.close();
 			this.conn.close();
 		}
 

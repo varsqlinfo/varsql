@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import com.varsql.core.common.code.VarsqlFileType;
+import com.varsql.core.sql.util.SQLUtils;
 
 /**
  *
@@ -34,7 +35,7 @@ public class SqlStatementInfo{
 	private int limit;
 
 	// sql parameer
-	private String sqlParam;
+	private Map sqlParam;
 	
 	// db object name
 	private String objectName;
@@ -85,11 +86,15 @@ public class SqlStatementInfo{
 		this.limit =limit;
 	}
 
-	public String getSqlParam() {
+	public Map getSqlParam() {
 		return sqlParam;
 	}
 
 	public void setSqlParam(String sqlParam) {
+		this.sqlParam = SQLUtils.stringParamMapToMap(sqlParam);
+	}
+	
+	public void setSqlParamMap(Map sqlParam) {
 		this.sqlParam = sqlParam;
 	}
 
