@@ -216,21 +216,6 @@ VarsqlAPP.vueServiceBean( {
 						            ,customOptions:{disableDefaultOption:true}
 							    }
 				            	,{
-							        name: "readType",
-							        label: 'Data Read Type',
-							        defaultValue : 'page',
-							        renderType: "radio",
-							        style: {
-						              position: 'top-left'
-						            }, 
-							        listItem: {
-							        	labelField: "name",
-							            valueField: "code",
-							            list: this.sourceReadTypes,
-							        }
-						            ,customOptions:{disableDefaultOption:true}
-							    }
-				            	,{
 							        name: "source",
 							        label: VARSQL.message('Table'),
 							        required: true,
@@ -249,6 +234,28 @@ VarsqlAPP.vueServiceBean( {
 					                  eq: "table",
 					                }
 							    }
+				            	,{
+							        name: "readType",
+							        label: 'Data Read Type',
+							        defaultValue : 'page',
+							        renderType: "radio",
+							        style: {
+						              position: 'top-left'
+						            }, 
+							        listItem: {
+							        	labelField: "name",
+							            valueField: "code",
+							            list: this.sourceReadTypes,
+							        }
+						            ,customOptions:{disableDefaultOption:true}
+							    }
+				            	, {	name : "pageSize", label : VARSQL.message('page.size'), renderType : "number", defaultValue:1000, required :true
+				            		,conditional: {
+					                  show: false,
+					                  field: "readType",
+					                  eq: "page",
+					                }
+				            	  }
 				            	,{
 							        name: "readSql",
 							        label: "SQL",
@@ -572,6 +579,7 @@ VarsqlAPP.vueServiceBean( {
 			config.sourceType = formValue.sourceType;
 			config.source = formValue.source;
 			config.readType = formValue.readType;
+			config.pageSize = formValue.pageSize;
 			
 			if(formValue.sourceType =='sql'){
 				config.source = formValue.readSql||'';

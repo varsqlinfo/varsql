@@ -147,10 +147,14 @@ public class TaskDataMigMgmtService {
 		targetVo.setTypeInfo(DatabaseInfo.toDatabaseInfo(ConnectionInfoManager.getInstance().getConnectionInfo(item.getTargetVconnid())));
 		
 		try {
-			new TaskTransferExecutor(TaskTransferBuilder.builder()
+			TaskTransferExecutor taskTransferExecutor = new TaskTransferExecutor(TaskTransferBuilder.builder()
 					.sourceVo(sourceVo)
 					.targetVo(targetVo)
-				.build()).submit();
+				.build());
+					
+			taskTransferExecutor.submit();
+			
+			result.setItemOne(taskTransferExecutor.result());
 		} catch (Exception e) {
 			logger.error(e.getMessage(), e);
 			

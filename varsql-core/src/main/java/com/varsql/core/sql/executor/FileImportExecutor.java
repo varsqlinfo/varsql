@@ -146,15 +146,15 @@ public class FileImportExecutor extends UpdateExecutor{
 					statement.addBatch();
 					statement.clearParameters();
 
-					handlerVariable.addCount();
+					handlerVariable.addTotalCount();
 
-					if(handlerVariable.getCount() % getBatchCount()==0) {
+					if(handlerVariable.getTotalCount() % getBatchCount()==0) {
 						setExecuteBatch(statement, handlerVariable, getBatchCount());
 					}
 				}
 			});
 
-			int lastBatchCount = handlerVariable.getCount() % getBatchCount(); 
+			int lastBatchCount = handlerVariable.getTotalCount() % getBatchCount(); 
 			if(lastBatchCount != 0) {
 				setExecuteBatch(handlerVariable.getStatement(), handlerVariable, lastBatchCount);
 			}
@@ -173,10 +173,10 @@ public class FileImportExecutor extends UpdateExecutor{
 				JdbcUtils.close(conn, handlerVariable.getStatement());
 			}
 		}
-		result.setTotalCount(handlerVariable.getCount() );
+		result.setTotalCount(handlerVariable.getTotalCount() );
 		result.setEndTime(System.currentTimeMillis());
-		result.setExecuteCount(handlerVariable.getCount());
-		result.setResult(handlerVariable.getCount());
+		result.setExecuteCount(handlerVariable.getTotalCount());
+		result.setResult(handlerVariable.getTotalCount());
 
 		return result;
 	}

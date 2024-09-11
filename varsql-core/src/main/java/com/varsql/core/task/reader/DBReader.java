@@ -2,8 +2,10 @@ package com.varsql.core.task.reader;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import org.slf4j.Logger;
@@ -21,11 +23,16 @@ import com.varsql.core.db.valueobject.SqlStatementInfo;
 import com.varsql.core.exception.NotFoundException;
 import com.varsql.core.exception.VarsqlRuntimeException;
 import com.varsql.core.sql.SQLTemplateCode;
+import com.varsql.core.sql.builder.SqlSource;
+import com.varsql.core.sql.builder.SqlSourceBuilder;
 import com.varsql.core.sql.executor.SelectExecutor;
 import com.varsql.core.sql.executor.handler.SelectExecutorHandler;
 import com.varsql.core.sql.executor.handler.SelectInfo;
 import com.varsql.core.sql.template.SQLTemplateFactory;
+import com.varsql.core.sql.util.SQLParamUtils;
+import com.varsql.core.sql.util.SQLResultSetUtils;
 import com.varsql.core.sql.util.SQLUtils;
+import com.varsql.core.task.TaskConstants;
 import com.varsql.core.task.TaskConstants.DB_READ_TYPE;
 import com.varsql.core.task.TaskConstants.SOURCE_TYPE;
 import com.varsql.core.task.transfer.SourceVO;
@@ -33,14 +40,15 @@ import com.vartech.common.io.writer.AbstractWriter;
 import com.vartech.common.utils.StringUtils;
 
 public class DBReader extends AbstractSourceReader{
+	public DBReader(SourceVO sourceVO, AbstractJobHandler handler) {
+		super(sourceVO, handler);
+	}
+
 	private final Logger logger = LoggerFactory.getLogger(DBReader.class);
 	
-	public DBReader(SourceVO sourceVO) {
-		super(sourceVO);
-	}
 	
 	@Override
-	public JobExecuteResult read(AbstractJobHandler handler) throws Exception {
+	public JobExecuteResult read() throws Exception {
 		
 		AbstractWriter writer = null;
 		
@@ -99,6 +107,7 @@ public class DBReader extends AbstractSourceReader{
 		templateParam.put("selectQuery", sourceQuery);
 		
 		PreparedStatement stmt;
+		ResultSet rs  = null;
 		
 		try(Connection conn = ConnectionFactory.getInstance().getConnection(seDto.getDatabaseInfo().getVconnid());
 				){
@@ -116,22 +125,58 @@ public class DBReader extends AbstractSourceReader{
 			
 			int totalCount = Integer.parseInt(map.getOrDefault("cnt", "0").toString());
 			
-			int fetchCount =1000;
+			int pageSize = TaskConstants.getPageSize(sourceVO.getPageSize());
+			
+			logger.debug("read total count : {} , fetch oucnt : {}", totalCount, pageSize);
 			
 			Map queryParam = new HashMap();
-			queryParam.put("pageSize", fetchCount);
+			queryParam.put("pageSize", pageSize);
+			queryParam.put("totalCount", totalCount);
+			queryParam.put("startRow", 0);
+			queryParam.put("endRow", pageSize);
 			
 			String pagingQuery = SQLTemplateFactory.getInstance().sqlRender(dbType, SQLTemplateCode.TABLE.selectPaging, templateParam);
 			
-			int loopCount = totalCount/fetchCount + (totalCount%fetchCount==0?0:1);
+			int loopCount = totalCount/pageSize + (totalCount%pageSize==0?0:1);
+			
+			SqlSource sqlSource = SqlSourceBuilder.getSqlSource(pagingQuery, queryParam, dbType);
+			
+			logger.debug("read query: {}", sqlSource.getQuery());
+			
+			stmt  = conn.prepareStatement(sqlSource.getQuery());
+			
 			for(int i =0;i < loopCount; i++) {
-				int startIdx = i*fetchCount; 
+				int startIdx = i*pageSize; 
 				
 				queryParam.put("startRow", startIdx);
-				queryParam.put("endRow", startIdx+ fetchCount);
+				queryParam.put("endRow", startIdx+ pageSize);
 				
-				logger.debug("select info : {}", queryParam);
+				logger.debug("loop total {}/{}, pagingInfo : {}", i+1, loopCount, queryParam);
 				
+				sqlSource.setOrginSqlParam(queryParam);
+				
+				SQLParamUtils.setSqlParameter(stmt, sqlSource);
+				
+				rs = stmt.executeQuery();
+				
+				List<Map> rows = SQLResultSetUtils.resultList(rs, dbType, false);
+				
+				for(Map row:rows) {
+					handler.increaseTotal();
+					
+					try {
+						JobStatus jobStatus = handler.handler(row);
+						
+						if(JobStatus.COMPLETED.equals(jobStatus)) {
+							handler.increaseSuccess();
+						}else if(JobStatus.FAIL.equals(jobStatus)) {
+							handler.increaseFail();
+						}
+					} catch (Exception e) {
+						handler.increaseFail();
+						throw new VarsqlRuntimeException(VarsqlAppCode.EC_TASK, e);
+					}
+				}
 			}
 			
 		}
@@ -153,7 +198,7 @@ public class DBReader extends AbstractSourceReader{
 		// 페이징 처리 할것. 
 		// cursor 과 페이징.
 		
-		JobExecuteResult jer = new SelectExecutor().execute(seDto, new SelectExecutorHandler(writer) {
+		JobExecuteResult jer = new SelectExecutor().execute(seDto, new SelectExecutorHandler(null) {
 			private int rowIdx = 0;
 
 			public boolean handle(SelectInfo handleParam) {
@@ -176,7 +221,6 @@ public class DBReader extends AbstractSourceReader{
 					}
 				} catch (Exception e) {
 					handler.increaseFail();
-					logger.error("error row idx : {}, info : {}", rowIdx, rowObj);
 					throw new VarsqlRuntimeException(VarsqlAppCode.EC_TASK, e);
 				}
 				return true;

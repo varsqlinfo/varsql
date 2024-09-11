@@ -1,14 +1,13 @@
 package com.varsql.core.common.job;
 
 public abstract class AbstractJobHandler implements JobHandler {
-	long total = 0;
-
-	long success = 0;
 	
-	long fail = 0;
-	
-	long error = 0;
+	private long total = 0;
 
+	private long success = 0;
+	
+	private long fail = 0;
+	
 	public long getTotal() {
 		return total;
 	}
@@ -23,14 +22,6 @@ public abstract class AbstractJobHandler implements JobHandler {
 
 	public void increaseFail() {
 		++this.fail;
-	}
-
-	public long getError() {
-		return error;
-	}
-
-	public void increaseError() {
-		++this.error;
 	}
 
 	public long getSuccess() {

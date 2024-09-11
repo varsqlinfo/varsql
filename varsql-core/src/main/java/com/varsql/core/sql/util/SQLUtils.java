@@ -21,6 +21,7 @@ import com.varsql.core.db.datatype.DataType;
 import com.varsql.core.db.datatype.DataTypeFactory;
 import com.varsql.core.db.valueobject.ColumnInfo;
 import com.varsql.core.db.valueobject.SqlStatementInfo;
+import com.varsql.core.exception.BatchException;
 import com.varsql.core.sql.SqlExecuteManager;
 import com.varsql.core.sql.StatementSetter;
 import com.varsql.core.sql.beans.ExecuteStatementInfo;
@@ -513,29 +514,37 @@ public final class SQLUtils {
 		return  VartechUtils.jsonStringToObject(param, HashMap.class);
 	}
 	
-	public static void executeBatch(Statement statement, HandlerVariable handlerVariable, int batchCount) throws SQLException {
+	public static void executeBatch(Statement statement, long totalCount, int batchCount) throws SQLException {
 		
-	    try {
-	    	statement.executeBatch();
+		try {
+			statement.executeBatch();
 			statement.clearBatch();
-	    } catch (BatchUpdateException bue) {
-	        int[] updateCounts = bue.getUpdateCounts();
-	        
-	        if (updateCounts != null) {
-		        int failIdx = 1;
-		        for (int uc : updateCounts) {
-		        	if(uc == Statement.EXECUTE_FAILED) {
-		        		break; 
-		        	}
-		        	failIdx++;
-		        }
-		        
-		        handlerVariable.setFailIdx(handlerVariable.getCount() - batchCount +  failIdx );
-	        }
-	        throw bue;
-	    } catch (SQLException se) {
-	    	throw se;
-	    }
+		} catch (BatchUpdateException bue) {
+			int[] updateCounts = bue.getUpdateCounts();
+			
+			if (updateCounts != null) {
+				int failIdx = 1;
+				int idx =0 ; 
+				int failCount = 0;
+				boolean firstFailFlag = true; 
+				for (int uc : updateCounts) {
+					if(uc == Statement.EXECUTE_FAILED) {
+						++failCount;
+						if(firstFailFlag) {
+							failIdx = idx; 
+							firstFailFlag = false; 
+						}
+						break; 
+					}
+					
+					idx++;
+				}
+				throw new BatchException(bue.getMessage(), bue, totalCount - batchCount +  failIdx, failCount);
+			}
+			throw bue;
+		} catch (SQLException se) {
+			throw se;
+		}
 	}
 	
 	/**

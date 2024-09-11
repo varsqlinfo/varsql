@@ -6,12 +6,12 @@ import com.varsql.core.task.transfer.SourceVO;
 
 public class FileReader extends AbstractSourceReader{
 	
-	public FileReader(SourceVO sourceVO) {
-		super(sourceVO);
+	public FileReader(SourceVO sourceVO, AbstractJobHandler handler) {
+		super(sourceVO, handler);
 	}
 	
 	@Override
-	public JobExecuteResult read(AbstractJobHandler handle) throws Exception {
+	public JobExecuteResult read() throws Exception {
 		return null;
 	}
 

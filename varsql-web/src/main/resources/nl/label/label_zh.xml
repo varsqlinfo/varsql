@@ -404,6 +404,6 @@
 <entry key="column.name.copy">复制列名</entry>
 <entry key="column.name.add">添加列名</entry>
 <entry key="column.name.value.add"><![CDATA[添加列名和值]]></entry>
-
+<entry key="page.size">Page Size</entry>
 
 </properties>

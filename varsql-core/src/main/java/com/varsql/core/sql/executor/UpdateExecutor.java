@@ -16,6 +16,7 @@ import com.varsql.core.common.job.JobExecuteResult;
 import com.varsql.core.connection.ConnectionFactory;
 import com.varsql.core.db.DBVenderType;
 import com.varsql.core.db.valueobject.SqlStatementInfo;
+import com.varsql.core.exception.BatchException;
 import com.varsql.core.sql.builder.SqlSource;
 import com.varsql.core.sql.builder.SqlSourceBuilder;
 import com.varsql.core.sql.executor.handler.UpdateExecutorHandler;
@@ -144,6 +145,15 @@ public class UpdateExecutor implements Executor{
 	}
 	
 	protected void setExecuteBatch(Statement statement, HandlerVariable handlerVariable, int batchCount) throws SQLException {
-	    SQLUtils.executeBatch(statement, handlerVariable, batchCount);
+		try {
+			SQLUtils.executeBatch(statement, handlerVariable.getTotalCount(), batchCount);
+		} catch (BatchException bue) {
+			handlerVariable.setFailIdx(bue.getFailIdx());
+			throw bue;
+		} catch (SQLException se) {
+			throw se;
+		}
+	    
+	    
 	}
 }

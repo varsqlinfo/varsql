@@ -11,14 +11,17 @@ select * from {{objectName}}
 		
 		<selectCount>
 		<![CDATA[
-SELECT COUNT(*)  as "cnt" FROM ({{selectQuery}}) AS count_table
+SELECT COUNT(*)  as "cnt" FROM ({{{selectQuery}}}) AS count_table
 		]]>
 		</selectCount>
 		
 		<selectPaging>
 		<![CDATA[
-{{selectQuery}} 
-ORDER BY {{sortColumn}} LIMIT {{startRow}} OFFSET {{pageSize}}
+{{{selectQuery}}} 
+{{~#isNotEmpty sortColumn}}
+ORDER BY {{sortColumn}} 
+{{/isNotEmpty}}
+LIMIT #{pageSize} OFFSET #{startRow} 
 		]]>
 		</selectPaging>
 

@@ -403,5 +403,6 @@
 <entry key="column.name.copy">Copy Column Name</entry>
 <entry key="column.name.add">Add Column Name</entry>
 <entry key="column.name.value.add"><![CDATA[Add Column Name & Value]]></entry>
+<entry key="page.size">Page Size</entry>
 
 </properties>

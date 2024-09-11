@@ -21,11 +21,11 @@ import com.varsql.core.db.util.DataTypeUtils;
 import com.varsql.core.db.valueobject.DatabaseInfo;
 import com.varsql.core.db.valueobject.DatabaseParamInfo;
 import com.varsql.core.db.valueobject.TableInfo;
+import com.varsql.core.exception.BatchException;
 import com.varsql.core.exception.NotFoundException;
 import com.varsql.core.exception.VarsqlRuntimeException;
 import com.varsql.core.sql.beans.ExportColumnInfo;
 import com.varsql.core.sql.beans.GenQueryInfo;
-import com.varsql.core.sql.executor.HandlerVariable;
 import com.varsql.core.sql.util.SQLUtils;
 import com.varsql.core.task.TaskConstants.DATA_WRITE_TYPE;
 import com.varsql.core.task.TaskConstants.TRANSFER_TYPE;
@@ -41,7 +41,6 @@ public class DBWriter extends AbstractTargetWriter {
 
 	private Connection conn;
 	private DatabaseInfo databaseInfo;
-	private HandlerVariable handlerVariable;
 	
 	private PreparedStatement insertStatement;
 	private PreparedStatement updateStatement;
@@ -56,6 +55,8 @@ public class DBWriter extends AbstractTargetWriter {
 	private int batchCount;
 	
 	private TRANSFER_TYPE transferType;
+	
+	private boolean autoCommitFlag = false;
 
 	private String sql;
 
@@ -63,11 +64,11 @@ public class DBWriter extends AbstractTargetWriter {
 		super(targetVO);
 		init();
 	}
+	
 
 	private void init() {
 		this.databaseInfo = targetVO.getTypeInfo();
 		this.conn = ConnectionFactory.getInstance().getConnection(this.databaseInfo.getVconnid());
-		this.handlerVariable = new HandlerVariable(this.conn);
 		this.batchCount = targetVO.getCommitCount();
 
 		MetaControlBean metaControlBean = MetaControlFactory.getDbInstanceFactory(databaseInfo.getType());
@@ -104,13 +105,21 @@ public class DBWriter extends AbstractTargetWriter {
 		logger.debug("transfer start type :{}", this.transferType.name());
 		try {
 			
+			try {
+				this.autoCommitFlag = this.conn.getAutoCommit();
+			} catch (SQLException e1) {
+				// TODO Auto-generated catch block
+				e1.printStackTrace();
+			}
+			this.conn.setAutoCommit(false);
+			
 			if(TRANSFER_TYPE.CLEAR_INSERT.equals(this.transferType)) {
 				//String query = SQLUtils.generateDeleteQuery(targetVO.getTarget(), dataTypeFactory);
 				String query = SQLUtils.generateTruncateQuery(targetVO.getTarget(), dataTypeFactory);
-				logger.debug("data delete query start  :{}", query);
+				logger.debug("data clear query start  :{}", query);
 				this.deleteStatement = this.conn.prepareStatement(query);
 				this.deleteStatement.execute();
-				logger.debug("data delete success");
+				logger.debug("data clear success");
 				this.deleteStatement.close();
 				
 			}else if(TRANSFER_TYPE.INSERT_UPDATE.equals(this.transferType)) {
@@ -138,7 +147,11 @@ public class DBWriter extends AbstractTargetWriter {
 	@Override
 	public void update(Map rowInfo) throws SQLException {
 		
-		handlerVariable.addCount();
+		increaseTotalCount();
+		
+		if (getTotalCount() % batchCount == 0) {
+			this.conn.commit();
+		}
 		
 		if(TRANSFER_TYPE.INSERT_UPDATE.equals(this.transferType)) {
 			
@@ -150,11 +163,14 @@ public class DBWriter extends AbstractTargetWriter {
 				int cnt = this.updateStatement.executeUpdate();
 				
 				if(cnt > 0) {
+					increaseUpdateCount();
 					logger.debug("update cnt : {},  info : {}", cnt,  rowInfo);
 					return ; 
 				}
 			}catch(SQLException e) {
+				logger.error("update statement error :{}, rowInfo :{} ", e.getMessage(), rowInfo);
 				if(!this.targetVO.isErrorIgnore()) {
+					this.conn.rollback();
 					throw e;
 				}
 			}
@@ -164,35 +180,52 @@ public class DBWriter extends AbstractTargetWriter {
 		for (int i = 0; i < columnArr.length; i++) {
 			SQLUtils.setStatementParameter(this.insertStatement, dataTypeArr[i], i+1, rowInfo, columnArr[i].getName());
 		}
+		
+		increaseInsertCount();
 
 		insertStatement.addBatch();
 		insertStatement.clearParameters();
 
-		if (handlerVariable.getCount() % batchCount == 0) {
-			
+		if (getInsertCount() % batchCount == 0) {
 			try {
-				SQLUtils.executeBatch(insertStatement, handlerVariable, batchCount);
+				SQLUtils.executeBatch(insertStatement, getTotalCount(), batchCount);
 			}catch(SQLException e) {
+				increaseFailCount();
+				logger.error("insert batch error :{}, rowInfo :{} ", e.getMessage(), rowInfo);
 				if(!this.targetVO.isErrorIgnore()) {
+					this.conn.rollback();
 					throw e;
 				}
 			}
+			
+			this.conn.commit();
 		}
-
 	}
 
 	@Override
 	public void close() throws Exception {
 		if (this.conn != null && !this.conn.isClosed()) {
-			if (handlerVariable.getCount() % batchCount != 0) {
+			
+			if (getInsertCount() % batchCount != 0) {
 				try {
-					SQLUtils.executeBatch(insertStatement, handlerVariable, batchCount);
-				}catch(SQLException e) {
+					SQLUtils.executeBatch(insertStatement, getTotalCount(), batchCount);
+					this.conn.commit();
+				}catch(BatchException e) {
+					addFailCount(e.getFailCount());
 					if(!this.targetVO.isErrorIgnore()) {
+						this.conn.rollback();
+						throw e;
+					}
+				}catch(SQLException e) {
+					increaseFailCount();
+					if(!this.targetVO.isErrorIgnore()) {
+						this.conn.rollback();
 						throw e;
 					}
 				}
 			}
+			
+			this.conn.setAutoCommit(autoCommitFlag);
 			
 			if(this.deleteStatement != null && !this.deleteStatement.isClosed()) this.deleteStatement.close();
 			if(this.updateStatement != null && !this.updateStatement.isClosed()) this.updateStatement.close();

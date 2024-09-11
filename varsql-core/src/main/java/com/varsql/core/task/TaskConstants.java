@@ -1,5 +1,6 @@
 package com.varsql.core.task;
 
+import com.varsql.core.common.job.AbstractJobHandler;
 import com.varsql.core.task.reader.AbstractSourceReader;
 import com.varsql.core.task.reader.DBReader;
 import com.varsql.core.task.transfer.SourceVO;
@@ -17,6 +18,13 @@ import lombok.Getter;
  *
  */
 public interface TaskConstants{
+	
+	static final int READ_PAGE_SIZE = 1000;
+	
+	public static int getPageSize(int size) {
+		return size > 0 ? size : READ_PAGE_SIZE;
+	}
+	
 	/**
 	 * 데이터 마이그 타입  
 	 * 
@@ -63,13 +71,13 @@ public interface TaskConstants{
 	@Getter
 	enum SOURCE_TYPE implements EnumCommon, Reader{
 		TABLE("table",true){
-			public AbstractSourceReader getSourceReader(SourceVO source) {
-				return new DBReader(source); 
+			public AbstractSourceReader getSourceReader(SourceVO source, AbstractJobHandler handler) {
+				return new DBReader(source, handler); 
 			}
 		}, 
 		SQL("sql",true){
-			public AbstractSourceReader getSourceReader(SourceVO source) {
-				return new DBReader(source); 
+			public AbstractSourceReader getSourceReader(SourceVO source, AbstractJobHandler handler) {
+				return new DBReader(source, handler); 
 			}
 		}, 
 		CSV("csv", false), 
@@ -123,7 +131,7 @@ public interface TaskConstants{
 }
 
 interface Reader {
-	default AbstractSourceReader getSourceReader(SourceVO source) {
+	default AbstractSourceReader getSourceReader(SourceVO source, AbstractJobHandler handler) {
 		return null; 
 	}
 }

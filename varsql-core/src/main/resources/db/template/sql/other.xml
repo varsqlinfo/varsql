@@ -11,18 +11,22 @@ select * from {{objectName}}
 		
 		<selectCount>
 		<![CDATA[
-SELECT COUNT(*) as "cnt" FROM ({{selectQuery}}) AS count_table
+SELECT COUNT(*) as "cnt" FROM ({{{selectQuery}}}) AS count_table
 		]]>
 		</selectCount>
 		
 		<selectPaging>
 		<![CDATA[
 SELECT * FROM ( 
-	SELECT a.*, ROW_NUMBER() OVER (ORDER BY {{sortColumn}}) AS rnum 
+	SELECT a.*, ROW_NUMBER() OVER (
+		{{~#isNotEmpty sortColumn}}
+		ORDER BY {{sortColumn}} 
+		{{/isNotEmpty}} 
+	) AS rnum 
 	FROM ( 
-		{{selectQuery}} 
+		{{{selectQuery}}} 
 	) a  
-) AS tmp WHERE rnum BETWEEN {{startRow}} AND {{endRow}}
+) AS tmp WHERE rnum BETWEEN #{startRow} AND #{endRow}
 		]]>
 		</selectPaging>
 

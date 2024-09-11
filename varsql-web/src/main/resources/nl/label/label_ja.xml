@@ -405,6 +405,6 @@
 <entry key="column.name.copy">列名のコピー</entry>
 <entry key="column.name.add">列名の追加</entry>
 <entry key="column.name.value.add"><![CDATA[列名と値の追加]]></entry>
-
+<entry key="page.size">Page Size</entry>
 
 </properties>

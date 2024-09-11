@@ -11,7 +11,7 @@ select * from {{objectName}}
 		
 		<selectCount>
 		<![CDATA[
-SELECT COUNT(*) as "cnt" FROM ({{selectQuery}})
+SELECT COUNT(*) as "cnt" FROM ({{{selectQuery}}})
 		]]>
 		</selectCount>
 		
@@ -20,9 +20,12 @@ SELECT COUNT(*) as "cnt" FROM ({{selectQuery}})
 SELECT * FROM ( 
 	SELECT a.*, ROWNUM rnum 
 	FROM ( 
-		{{selectQuery}} ORDER BY {{sortColumn}} 
-	) a WHERE ROWNUM <= {{endRow}} 
-) WHERE rnum > {{startRow}}
+		{{{selectQuery}}} 
+		{{~#isNotEmpty sortColumn}}
+		ORDER BY {{sortColumn}} 
+		{{/isNotEmpty}} 
+	) a WHERE ROWNUM <= #{endRow} 
+) WHERE rnum > #{startRow}
 		]]>
 		</selectPaging>
 

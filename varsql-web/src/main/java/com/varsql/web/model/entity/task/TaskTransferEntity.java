@@ -42,9 +42,6 @@ public class TaskTransferEntity extends TaskEntity{
 
 	public final static String _TB_NAME="VTTASK_TRANSFER";
 
-	@Column(name ="TRANSFER_TYPE")
-	private String transferType; 
-
 	@Column(name ="COMMIT_COUNT")
 	private int commitCount; 
 	
@@ -76,7 +73,6 @@ public class TaskTransferEntity extends TaskEntity{
 		
 		super(taskId, taskName, taskType, useYn, description);
 		
-		this.transferType = transferType;
 		this.sourceVconnid = sourceVconnid;
 		this.sourceConfig = sourceConfig;
 		this.commitCount = commitCount;
