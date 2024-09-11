@@ -152,7 +152,7 @@
             "type": "DOUBLE"
         },
         "oracle": {
-            "type": "NUMBER"
+            "type": "NUMBER(38)"
         }
         ,"default":{
         	"type": "DOUBLE"
