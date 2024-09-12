@@ -1,38 +1,5 @@
 {
-    "BIGINT": {
-        "postgresql": {
-            "type": "BIGINT"
-        },
-        "mysql": {
-            "type": "BIGINT"
-        },
-        "oracle": {
-            "type": "NUMBER(19)"
-        }
-    },
-    "BINARY": {
-        "postgresql": {
-            "type": "BYTEA"
-        },
-        "mysql": {
-            "type": "BINARY"
-        },
-        "oracle": {
-            "type": "RAW"
-        }
-    },
-    "BIT": {
-        "postgresql": {
-            "type": "BOOLEAN"
-        },
-        "mysql": {
-            "type": "TINYINT"
-        },
-        "oracle": {
-            "type": "NUMBER(3)"
-        }
-    },
-    "CHAR": {
+      "CHARACTER": {
         "postgresql": {
             "type": "CHAR"
         },
@@ -42,11 +9,9 @@
         "oracle": {
             "type": "CHAR"
         }
-    },
-    "CHARACTER": {
-        "postgresql": {
-            "type": "CHAR"
-        }
+        ,"default": {
+		    "type": "VARCHAR"
+		}
     },
     "CHARACTER VARYING": {
         "postgresql": {
@@ -62,158 +27,7 @@
 		    "type": "VARCHAR"
 		}
     },
-    "DATE": {
-        "postgresql": {
-            "type": "DATE"
-        },
-        "mysql": {
-            "type": "DATE"
-        },
-        "oracle": {
-            "type": "DATE"
-        }
-    },
-    "DATETIME": {
-        "postgresql": {
-            "type": "TIMESTAMP(3)"
-        },
-        "mysql": {
-            "type": "DATETIME(3)"
-        },
-        "oracle": {
-            "type": "DATE"
-        }
-    },
-    "DATETIME2": {
-        "postgresql": {
-            "type": "TIMESTAMP"
-        },
-        "mysql": {
-            "type": "DATETIME"
-        },
-        "oracle": {
-            "type": "TIMESTAMP"
-        }
-    },
-    "DATETIMEOFFSET": {
-        "postgresql": {
-            "type": "TIMESTAMP WITH TIME ZONE"
-        },
-        "mysql": {
-            "type": "DATETIME"
-        }
-        ,"oracle": {
-            "type": "TIMESTAMP WITH TIME ZONE"
-        }
-    },
-    "DEC": {
-        "postgresql": {
-            "type": "DECIMAL"
-        },
-        "oracle": {
-            "type": "NUMBER"
-        }
-    },
-    "DECIMAL": {
-        "postgresql": {
-            "type": "DECIMAL"
-        },
-        "mysql": {
-            "type": "DECIMAL"
-        },
-        "oracle": {
-            "type": "NUMBER"
-        }
-    },
-    "DOUBLE PRECISION": {
-        "postgresql": {
-            "type": "DOUBLE PRECISION"
-        },
-        "mysql": {
-            "type": "DOUBLE PRECISION"
-        }
-    },
-    "FLOAT": {
-        "postgresql": {
-            "type": "DOUBLE PRECISION"
-        },
-        "mysql": {
-            "type": "DOUBLE"
-        },
-        "oracle": {
-            "type": "FLOAT(49)"
-        }
-    },
-    "DECFLOAT": {
-        "postgresql": {
-            "type": "DOUBLE PRECISION"
-        },
-        "mysql": {
-            "type": "DOUBLE"
-        },
-        "oracle": {
-            "type": "NUMBER(38)"
-        }
-        ,"default":{
-        	"type": "DOUBLE"
-        }
-    },
-    "IMAGE": {
-        "postgresql": {
-            "type": "BYTEA"
-        },
-        "mysql": {
-            "type": "LONGBLOB"
-        },
-        "oracle": {
-            "type": "LONG RAW"
-        }
-    },
-    "INT": {
-        "postgresql": {
-            "type": "INT"
-        },
-        "mysql": {
-            "type": "INT"
-        },
-        "oracle": {
-            "type": "NUMBER(9)"
-        }
-    },
-    "INTEGER": {
-        "postgresql": {
-            "type": "INT"
-        },
-        "mysql": {
-            "type": "INT"
-        },
-        "oracle": {
-            "type": "NUMBER(10)"
-        }
-    },
-    "MONEY": {
-        "postgresql": {
-            "type": "MONEY"
-        },
-        "mysql": {
-            "type": "DECIMAL"
-        },
-        "oracle": {
-            "type": "NUMBER(19,4)"
-        }
-    },
-    "NCHAR": {
-        "postgresql": {
-            "type": "CHAR"
-        },
-        "mysql": {
-            "type": "NCHAR"
-        },
-        "oracle": {
-            "type": "NCHAR"
-        }
-    },
-    "NTEXT": {
+    "CHARACTER LARGE OBJECT": {
         "postgresql": {
             "type": "TEXT"
         },
@@ -221,99 +35,13 @@
             "type": "LONGTEXT"
         },
         "oracle": {
-            "type": "LONG"
-        }
-    },
-    "NUMERIC": {
-        "postgresql": {
-            "type": "NUMERIC"
-        },
-        "mysql": {
-            "type": "NUMERIC"
-        },
-        "oracle": {
-            "type": "NUMBER"
-        }
-    },
-    "NVARCHAR": {
-        "postgresql": {
-            "type": "VARCHAR", "max": "TEXT"
-        },
-        "mysql": {
-            "type": "NVARCHAR", "max": "LONGTEXT"
-        },
-        "oracle": {
-            "type": "NCHAR", "max": "CLOB"
+            "type": "CLOB"
         }
         ,"default": {
-		    "type": "VARCHAR", "max":"CLOB"
+		    "type": "CLOB"
 		}
     },
-    "REAL": {
-        "postgresql": {
-            "type": "REAL"
-        },
-        "mysql": {
-            "type": "REAL"
-        },
-        "oracle": {
-            "type": "FLOAT(23)"
-        }
-    },
-    "ROWVERSION": {
-        "postgresql": {
-            "type": "BYTEA"
-        },
-        "mysql": {
-            "type": "BINARY(8)"
-        }
-    },
-    "SMALL DATETIME": {
-        "oracle": {
-            "type": "DATE"
-        }
-    },
-    "SMALL MONEY": {
-        "oracle": {
-            "type": "NUMBER(10,4)"
-        }
-    },
-    "SMALLDATETIME": {
-        "postgresql": {
-            "type": "TIMESTAMP(0)"
-        },
-        "mysql": {
-            "type": "DATETIME"
-        }
-    },
-    "SMALLINT": {
-        "postgresql": {
-            "type": "SMALLINT"
-        },
-        "mysql": {
-            "type": "SMALLINT"
-        },
-        "oracle": {
-            "type": "NUMBER(5)"
-        }
-    },
-    "SMALLMONEY": {
-        "postgresql": {
-            "type": "MONEY"
-        },
-        "mysql": {
-            "type": "DECIMAL"
-        },
-        "oracle": {
-            "type": "NUMBER"
-        }
-    },
-    "SYSNAME": {
-        "mysql": {
-            "type": "NVARCHAR(128)"
-        }
-    },
-    "TEXT": {
+    "VARCHAR_IGNORECASE": {
         "postgresql": {
             "type": "TEXT"
         },
@@ -321,29 +49,63 @@
             "type": "LONGTEXT"
         },
         "oracle": {
-            "type": "LONG"
+            "type": "CLOB"
         }
+        ,"default": {
+		    "type": "CLOB"
+		}
     },
-    "TIME": {
+    "BINARY": {
         "postgresql": {
-            "type": "TIME"
+            "type": "BINARY"
         },
         "mysql": {
-            "type": "TIME"
-        },
-        "oracle": {
-            "type": "TIMESTAMP"
-        }
-    },
-    "TIMESTAMP": {
-        "postgresql": {
-            "type": "BYTEA"
-        },
-        "mysql": {
-            "type": "BINARY(8)"
+            "type": "BINARY"
         },
         "oracle": {
             "type": "RAW"
+        },
+        "oracle": {
+            "type": "BINARY"
+        }
+    },
+    "BINARY VARYING": {
+        "sqlserver": {
+            "type": "VARBINARY"
+        },
+        "oracle": {
+            "type": "RAW"
+        },
+        "mariadb": {
+            "type": "VARBINARY"
+        },
+        "oracle": {
+            "type": "VARBINARY"
+        }
+    },
+    "BINARY LARGE OBJECT": {
+        "sqlserver": {
+            "type": "BLOB"
+        },
+        "oracle": {
+            "type": "BLOB"
+        },
+        "mariadb": {
+            "type": "BLOB"
+        },
+        "oracle": {
+            "type": "BLOB"
+        }
+    },
+    "BOOLEAN": {
+        "postgresql": {
+            "type": "BOOLEAN"
+        },
+        "mysql": {
+            "type": "TINYINT"
+        },
+        "oracle": {
+            "type": "NUMBER(3)"
         }
     },
     "TINYINT": {
@@ -357,51 +119,84 @@
             "type": "NUMBER(3)"
         }
     },
-    "UNIQUEIDENTIFIER": {
+    "SMALLINT": {
         "postgresql": {
-            "type": "CHAR(16)"
+            "type": "SMALLINT"
         },
         "mysql": {
-            "type": "CHAR(16)"
+            "type": "SMALLINT"
         },
         "oracle": {
-            "type": "CHAR(36)"
+            "type": "NUMBER(5)"
         }
     },
-    "VARBINARY": {
-        "postgresql": {
-            "type": "BYTEA"
-        },
-        "mysql": {
-            "type": "VARBINARY" , "max" : "LONGBLOB"
-        },
+    "INTEGER": {
         "oracle": {
-            "type": "RAW"
+            "type": "NUMBER(10)"
         }
     },
-    "VARCHAR": {
+    "BIGINT": {
         "postgresql": {
-            "type": "VARCHAR", "max": "TEXT"
+            "type": "BIGINT"
         },
         "mysql": {
-            "type": "VARCHAR", "max": "LONGTEXT"
+            "type": "BIGINT"
         },
         "oracle": {
-            "type": "VARCHAR2", "max": "CLOB"
+            "type": "NUMBER(19)"
         }
-        ,"default": {
-		    "type": "VARCHAR", "max":"CLOB"
-		}
     },
-    "XML": {
+    "NUMERIC": {
+        "oracle": {
+            "type": "NUMBER"
+        }
+    },
+    "REAL": {
+        "oracle": {
+            "type": "BINARY_DOUBLE"
+        }
+    },
+    "DOUBLE PRECISION": {
         "postgresql": {
-            "type": "XML"
+            "type": "DOUBLE PRECISION"
         },
         "mysql": {
-            "type": "LONGTEXT"
+            "type": "DOUBLE PRECISION"
         },
         "oracle": {
-            "type": "XMLTYPE"
+            "type": "DOUBLE"
+        }
+    },
+  
+   "DECFLOAT": {
+        "postgresql": {
+            "type": "DOUBLE PRECISION"
+        },
+        "mysql": {
+            "type": "DOUBLE"
+        },
+        "oracle": {
+            "type": "NUMBER"
+        }
+        ,"default":{
+        	"type": "DOUBLE"
+        }
+    },
+    "DATE": {
+        "oracle": {
+            "type": "DATE"
+        }
+    },
+    "TIME": {
+        "oracle": {
+            "type": "TIMESTAMP"
+        }
+    },
+    "TIMESTAMP": {
+        "oracle": {
+            "type": "TIMESTAMP"
         }
     }
+    
+   
 }
