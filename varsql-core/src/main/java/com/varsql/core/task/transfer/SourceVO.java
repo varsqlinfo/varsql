@@ -1,8 +1,10 @@
 package com.varsql.core.task.transfer;
 
 import java.util.ArrayList;
+import java.util.List;
 
 import com.varsql.core.common.beans.ProgressInfo;
+import com.varsql.core.db.valueobject.ColumnInfo;
 import com.varsql.core.task.TaskConstants;
 import com.varsql.core.task.TaskConstants.DB_READ_TYPE;
 import com.varsql.core.task.TaskConstants.SOURCE_TYPE;
@@ -32,6 +34,8 @@ public class SourceVO {
 	private int pageSize;
 	
 	private ArrayList readParameter;
+	
+	private List<ColumnInfo> sortColumns;
 	
 	private Object typeInfo;
 	

@@ -18,6 +18,7 @@ import com.varsql.core.common.job.JobExecuteResult;
 import com.varsql.core.common.job.JobStatus;
 import com.varsql.core.connection.ConnectionFactory;
 import com.varsql.core.db.DBVenderType;
+import com.varsql.core.db.valueobject.ColumnInfo;
 import com.varsql.core.db.valueobject.DatabaseInfo;
 import com.varsql.core.db.valueobject.SqlStatementInfo;
 import com.varsql.core.exception.NotFoundException;
@@ -105,6 +106,13 @@ public class DBReader extends AbstractSourceReader{
 		Map templateParam = new HashMap();
 		
 		templateParam.put("selectQuery", sourceQuery);
+		StringBuilder sb = new StringBuilder();
+		boolean firstFlag = false; 
+		for(ColumnInfo item:sourceVO.getSortColumns()) {
+			sb.append(firstFlag ? "" : ",").append(item.getName());
+			firstFlag = false;
+		}
+		templateParam.put("sortColumn", sb.toString());
 		
 		PreparedStatement stmt;
 		ResultSet rs  = null;

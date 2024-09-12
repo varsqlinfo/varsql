@@ -141,6 +141,7 @@ VarsqlAPP.vueServiceBean( {
 		,form : {}
 		,allTableInfo:{}
 		,writeTableObj:false
+		,sortRowObj:false
 	}
 	,methods:{
 		init(){
@@ -233,7 +234,55 @@ VarsqlAPP.vueServiceBean( {
 					                  field: "sourceType",
 					                  eq: "table",
 					                }
+							        ,onChange :(changeInfo)=>{
+							        	if(changeInfo.value ==''){
+							        		_self.sortRowObj.setData([]);
+							        		return 
+							        	}
+							        	// 이전 키 셋팅 한거 셋팅
+							        	if(changeInfo.valueItems && changeInfo.valueItems.length > 0){
+							        		
+							        		var constraint = false; 
+							        		var chkRow = [];
+							        		if(VARSQL.isUndefined(_self.detailItem.$sortColumns)){
+							        			constraint = true; 
+							        		}else{
+							        			chkRow = _self.detailItem.$sortColumns;
+							        		}
+							        		
+							        		changeInfo.valueItems[0].colList.forEach((rowItem)=>{
+							        		if((constraint  && !VARSQL.isBlank(rowItem.constraints)) 
+							        			||(_self.detailItem.source == changeInfo.value && chkRow.includes(rowItem.name))){
+							  						rowItem['_pubcheckbox'] = true; 
+							  					}
+							        		})
+							        		_self.sortRowObj.setData(changeInfo.valueItems[0].colList)
+							        	}
+							        }
 							    }
+				            	,{
+							        name: "sortColumns",
+							        label: "Table",
+							        renderType: 'custom',
+							        template: '<div id="tableSortRow" style="width:100%; height:150px;position: relative;"></div>',
+							        required: true,
+							        renderer: {
+						        	  mounted: (field, element) => {
+						        		  
+						              }
+							          ,getValue(){
+							            return _self.sortRowObj.getCheckItems();
+							          }
+							          ,setValue(value){
+							        	  if(_self.sortRowObj){
+							        	  	_self.sortRowObj.setData([]);
+							        	  }
+							          }
+							          ,focus(){
+							        	  //_self.sortRowObj.focus();
+							          }
+							        }
+							      }
 				            	,{
 							        name: "readType",
 							        label: 'Data Read Type',
@@ -388,15 +437,25 @@ VarsqlAPP.vueServiceBean( {
 							            list:[],
 							        },
 							        onChange :(changeInfo)=>{
+							        	
 							        	if(changeInfo.value ==''){
-							        		_self.writeTableObj.setData([]);
+							        		_self.sortRowObj.setData([]);
 							        		return 
 							        	}
 							        	// 이전 키 셋팅 한거 셋팅
 							        	if(changeInfo.valueItems && changeInfo.valueItems.length > 0){
+							        		
+							        		var constraint = false; 
+							        		var chkRow = [];
+							        		if(VARSQL.isUndefined(_self.detailItem.$tableRowKey)){
+							        			constraint = true; 
+							        		}else{
+							        			chkRow = _self.detailItem.$tableRowKey;
+							        		}
+							        		
 							        		changeInfo.valueItems[0].colList.forEach((rowItem)=>{
-							        			if((_self.detailItem.target == changeInfo.value  &&_self.detailItem.$tableRowKey.length > 0 && _self.detailItem.$tableRowKey.includes(rowItem.name))
-							        					||(VARSQL.isUndefined(_self.detailItem.$tableRowKey)  && !VARSQL.isBlank(rowItem.constraints))){
+							        		if((constraint && !VARSQL.isBlank(rowItem.constraints)) 
+							        			||(_self.detailItem.target == changeInfo.value && chkRow.includes(rowItem.name))){
 							  						rowItem['_pubcheckbox'] = true; 
 							  					}
 							        		})
@@ -434,7 +493,26 @@ VarsqlAPP.vueServiceBean( {
 				 ]
 			});
 			
-  		  _self.writeTableObj = $.pubGrid('#tableColumnGrid',{
+  		  	_self.sortRowObj = $.pubGrid('#tableSortRow',{
+			  	height:150,
+  				asideOptions :{
+  					lineNumber : {enabled : true, width : 30, align: 'right'}
+	        		,rowSelector: {
+		                enabled: true,
+		                key: 'checkbox',
+		                name: 'Key',
+		                width: 25
+		            }
+  				}
+  				,tColItem : [
+  					{ label: VARSQL.message('column'), key: 'name',width:30 },
+  					{ label: VARSQL.message('data.type'), key: 'typeAndLength',width:30},
+  					{ label: VARSQL.message('constraints.key'), key: 'constraints',width:20},
+  				]
+  				,tbodyItem : []
+  			});
+  		  	
+  		  	_self.writeTableObj = $.pubGrid('#tableColumnGrid',{
 			  	height:150,
   				asideOptions :{
   					lineNumber : {enabled : true, width : 30, align: 'right'}
@@ -564,6 +642,15 @@ VarsqlAPP.vueServiceBean( {
 		,setSourceConfigFormValue(item){
 			var config = VARSQL.parseJSON(item.sourceConfig)||{};
 			
+			if(VARSQL.isArray(config.sortColumns)){
+				config.$sortColumns = [];
+				config.sortColumns.forEach((rowItem)=>{
+					config.$sortColumns.push(rowItem.name);
+        		})
+			}
+			
+			delete config.sortColumns;
+			
 			item = VARSQL.util.objectMerge(item, config);
 			
 			if(item.sourceType =='sql'){
@@ -580,6 +667,7 @@ VarsqlAPP.vueServiceBean( {
 			config.source = formValue.source;
 			config.readType = formValue.readType;
 			config.pageSize = formValue.pageSize;
+			config.sortColumns = formValue.sortColumns
 			
 			if(formValue.sourceType =='sql'){
 				config.source = formValue.readSql||'';
