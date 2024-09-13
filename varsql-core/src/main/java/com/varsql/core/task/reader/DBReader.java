@@ -107,9 +107,9 @@ public class DBReader extends AbstractSourceReader{
 		
 		templateParam.put("selectQuery", sourceQuery);
 		StringBuilder sb = new StringBuilder();
-		boolean firstFlag = false; 
+		boolean firstFlag = true; 
 		for(ColumnInfo item:sourceVO.getSortColumns()) {
-			sb.append(firstFlag ? "" : ",").append(item.getName());
+			sb.append(firstFlag ? "" : " ,").append(item.getName());
 			firstFlag = false;
 		}
 		templateParam.put("sortColumn", sb.toString());
@@ -142,6 +142,8 @@ public class DBReader extends AbstractSourceReader{
 			queryParam.put("totalCount", totalCount);
 			queryParam.put("startRow", 0);
 			queryParam.put("endRow", pageSize);
+			
+			//정렬 컬럼 추가. 함. 
 			
 			String pagingQuery = SQLTemplateFactory.getInstance().sqlRender(dbType, SQLTemplateCode.TABLE.selectPaging, templateParam);
 			
