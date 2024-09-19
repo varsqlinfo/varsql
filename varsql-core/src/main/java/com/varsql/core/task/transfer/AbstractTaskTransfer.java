@@ -1,8 +1,8 @@
-package com.varsql.core.task;
+package com.varsql.core.task.transfer;
 
-import com.varsql.core.task.transfer.TaskTransferBuilder;
+import com.varsql.core.task.Task;
 
-public abstract class AbstractTaskTransfer implements TaskTransfer {
+public abstract class AbstractTaskTransfer implements Task {
 	
 	protected TaskTransferBuilder taskTransferBuilder; 
 	

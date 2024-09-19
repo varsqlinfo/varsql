@@ -262,7 +262,7 @@ VarsqlAPP.vueServiceBean( {
 							    }
 				            	,{
 							        name: "sortColumns",
-							        label: "Table",
+							        label: "Sort Column",
 							        renderType: 'custom',
 							        template: '<div id="tableSortRow" style="width:100%; height:150px;position: relative;"></div>',
 							        required: true,
@@ -465,7 +465,7 @@ VarsqlAPP.vueServiceBean( {
 							    }
 				            	,{
 							        name: "tableRowKey",
-							        label: "Table",
+							        label: "Key Column",
 							        renderType: 'custom',
 							        template: '<div id="tableColumnGrid" style="width:100%; height:150px;position: relative;"></div>',
 							        required: true,

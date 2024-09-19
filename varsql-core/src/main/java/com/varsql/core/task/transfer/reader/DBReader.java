@@ -1,4 +1,4 @@
-package com.varsql.core.task.reader;
+package com.varsql.core.task.transfer.reader;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;

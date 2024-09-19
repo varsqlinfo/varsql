@@ -77,7 +77,10 @@ public final class ConnectionFactory implements ConnectionContext{
 			
 			ConnectionInfo connInfo = ConnectionInfoManager.getInstance().getConnectionInfo(connid);
 			
-			connInfo.setCreateConnectionPool(true);
+			if(connInfo.isCreateConnectionPool()) {
+				return connInfo; 
+			}
+			
 			getPoolBean().createDataSource(connInfo);
 			
 			try(Connection conn =  connectionPoolType.getPoolBean().getConnection(connInfo);){
@@ -85,6 +88,8 @@ public final class ConnectionFactory implements ConnectionContext{
 					throw new ConnectionFactoryException(VarsqlAppCode.EC_FACTORY_CONNECTION_ERROR ,"createConnectionInfo error : [" + connInfo.getConnid() + "]");
 				}
 			}
+			
+			connInfo.setCreateConnectionPool(true);
 			
 			return connInfo;
 		} catch (Exception e) {

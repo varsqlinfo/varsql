@@ -405,6 +405,8 @@
 <entry key="column.name.add">컬럼명 추가</entry>
 <entry key="column.name.value.add"><![CDATA[컬럼명 & 값 추가]]></entry>
 <entry key="page.size">페이지 크기</entry>
+<entry key="viewer">뷰어</entry>
+<entry key="viewer.view">뷰어보기</entry>
 
 
 </properties>

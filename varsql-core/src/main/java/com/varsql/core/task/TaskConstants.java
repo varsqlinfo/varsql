@@ -1,12 +1,12 @@
 package com.varsql.core.task;
 
 import com.varsql.core.common.job.AbstractJobHandler;
-import com.varsql.core.task.reader.AbstractSourceReader;
-import com.varsql.core.task.reader.DBReader;
 import com.varsql.core.task.transfer.SourceVO;
 import com.varsql.core.task.transfer.TargetVO;
-import com.varsql.core.task.writer.AbstractTargetWriter;
-import com.varsql.core.task.writer.DBWriter;
+import com.varsql.core.task.transfer.reader.AbstractSourceReader;
+import com.varsql.core.task.transfer.reader.DBReader;
+import com.varsql.core.task.transfer.writer.AbstractTargetWriter;
+import com.varsql.core.task.transfer.writer.DBWriter;
 import com.vartech.common.constants.EnumCommon;
 
 import lombok.Getter;

@@ -13,10 +13,11 @@ import org.springframework.stereotype.Component;
 import com.varsql.core.connection.ConnectionInfoManager;
 import com.varsql.core.db.valueobject.DatabaseInfo;
 import com.varsql.core.exception.NotFoundException;
-import com.varsql.core.task.TaskTransferExecutor;
+import com.varsql.core.task.Task;
 import com.varsql.core.task.transfer.SourceVO;
 import com.varsql.core.task.transfer.TargetVO;
 import com.varsql.core.task.transfer.TaskTransferBuilder;
+import com.varsql.core.task.transfer.TaskTransferExecutor;
 import com.varsql.web.dto.task.TaskTransferRequestDTO;
 import com.varsql.web.dto.task.TaskTransferResponseDTO;
 import com.varsql.web.model.base.AbstractRegAuditorModel;
@@ -147,7 +148,7 @@ public class TaskDataMigMgmtService {
 		targetVo.setTypeInfo(DatabaseInfo.toDatabaseInfo(ConnectionInfoManager.getInstance().getConnectionInfo(item.getTargetVconnid())));
 		
 		try {
-			TaskTransferExecutor taskTransferExecutor = new TaskTransferExecutor(TaskTransferBuilder.builder()
+			Task taskTransferExecutor = new TaskTransferExecutor(TaskTransferBuilder.builder()
 					.sourceVo(sourceVo)
 					.targetVo(targetVo)
 				.build());

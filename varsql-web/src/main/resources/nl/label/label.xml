@@ -405,6 +405,8 @@
 <entry key="column.name.add">Add Column Name</entry>
 <entry key="column.name.value.add"><![CDATA[Add Column Name & Value]]></entry>
 <entry key="page.size">Page Size</entry>
+<entry key="viewer">Viewer</entry>
+<entry key="viewer.view">Viewer View</entry>
 
 
 </properties>

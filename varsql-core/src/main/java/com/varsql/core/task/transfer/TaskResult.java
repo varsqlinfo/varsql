@@ -1,5 +1,7 @@
 package com.varsql.core.task.transfer;
 
+import com.vartech.common.app.beans.ResponseResult;
+
 import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
@@ -24,4 +26,6 @@ public class TaskResult{
 	private long writeInsert;
 	
 	private String errorMessage; 
+	
+	private ResponseResult customResult; 
 }
