@@ -12,4 +12,6 @@ public class TaskTransferBuilder{
 	private SourceVO sourceVo;
 	
 	private TargetVO targetVo;
+	
+	private TaskResult taskResult;
 }

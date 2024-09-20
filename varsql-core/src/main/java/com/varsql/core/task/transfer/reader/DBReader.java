@@ -143,6 +143,8 @@ public class DBReader extends AbstractSourceReader{
 			queryParam.put("startRow", 0);
 			queryParam.put("endRow", pageSize);
 			
+			handler.setTotal(totalCount);
+			
 			//정렬 컬럼 추가. 함. 
 			
 			String pagingQuery = SQLTemplateFactory.getInstance().sqlRender(dbType, SQLTemplateCode.TABLE.selectPaging, templateParam);
@@ -172,7 +174,7 @@ public class DBReader extends AbstractSourceReader{
 				List<Map> rows = SQLResultSetUtils.resultList(rs, dbType, false);
 				
 				for(Map row:rows) {
-					handler.increaseTotal();
+					handler.increaseIndex();
 					
 					try {
 						JobStatus jobStatus = handler.handler(row);
@@ -219,7 +221,7 @@ public class DBReader extends AbstractSourceReader{
 
 				Object rowObj = handleParam.getRowObject();
 				
-				handler.increaseTotal();
+				handler.increaseIndex();
 				
 				try {
 					JobStatus jobStatus = handler.handler(rowObj);

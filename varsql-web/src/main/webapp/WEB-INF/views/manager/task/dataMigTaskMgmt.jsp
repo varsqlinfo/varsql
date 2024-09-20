@@ -783,11 +783,15 @@ VarsqlAPP.vueServiceBean( {
 				return ;
 			}
 			
+			var param = {
+				taskId : this.detailItem.taskId
+				,progressUid : VARSQL.generateUUID()
+			};
+			
 			this.$ajax({
 				url : {type:VARSQL.uri.manager, url:'/task/dataMig/execute'}
-				,data : {
-					taskId : this.detailItem.taskId
-				}
+				,loadSelector : 'body'
+				,data : param
 				,success:function (resData){
 					if(resData.resultCode != 200){
 						VARSQL.alertMessage(resData.message);
@@ -797,6 +801,46 @@ VarsqlAPP.vueServiceBean( {
 					VARSQL.toastMessage('msg.execute.success');
 				}
 			});
+			
+			return ; 
+			
+			var progressEle = $('body .center-loading-centent'); 
+			progressEle.append('<div id="progressItemImport"></div><div id="progressItemContent"></div>');
+			
+			var progressItemImportEle = $('#progressItemImport');
+			var progressItemContentEle = $('#progressItemContent');
+			VARSQL.req.progressInfo({
+				progressUid : param.progressUid
+				,callback : function (resData){
+					var item = resData.item; 
+					
+					if(item == 'fail'){
+						progressEle.text('fail');
+					}else if(item == 'complete'){
+						progressEle.text('complete');
+					}else{
+						if(item != null){
+							
+							var resultItems = item.items ||[];
+							
+							var progressText = VARSQL.util.numberFormat(item.progressContentLength)+'';
+							
+							progressItemImportEle.text(item.itemIdx+'/'+item.totalItemSize);
+							
+							if(item.totalContentLength && item.totalContentLength > 0){
+								progressText += ' / ' + VARSQL.util.numberFormat(item.totalContentLength);
+							}
+							
+							if(item.name){
+								progressText = item.name + '('+progressText + ')';
+							}
+							
+							progressItemContentEle.html(progressText);
+						}
+					}
+				} 
+			});
+			
 		}
 		,historyView (no, item){
 			var _this = this;

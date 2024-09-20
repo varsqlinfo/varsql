@@ -153,6 +153,6 @@ public class TaskDataMigMgmtController extends AbstractController {
 	@PostMapping({"/execute" })
 	public @ResponseBody ResponseResult execute(@RequestParam(value = "taskId", required = true) String taskId, HttpServletRequest req) throws Exception {
 		DataMap param = HttpUtils.getServletRequestParam(req);
-		return taskDataMigMgmtService.execute(taskId, param, VarsqlUtils.getClientIp(req));
+		return taskDataMigMgmtService.execute(taskId, param, req);
 	}
 }

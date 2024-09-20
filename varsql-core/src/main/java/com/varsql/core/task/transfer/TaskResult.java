@@ -13,6 +13,8 @@ public class TaskResult{
 	
 	private long readTotal;
 	
+	private long readIdx;
+	
 	private long readFail;
 	
 	private long writeTotal;

@@ -2,6 +2,8 @@ package com.varsql.web.app.manager.service;
 
 import java.sql.SQLException;
 
+import javax.servlet.http.HttpServletRequest;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -16,6 +18,7 @@ import com.varsql.core.exception.NotFoundException;
 import com.varsql.core.task.Task;
 import com.varsql.core.task.transfer.SourceVO;
 import com.varsql.core.task.transfer.TargetVO;
+import com.varsql.core.task.transfer.TaskResult;
 import com.varsql.core.task.transfer.TaskTransferBuilder;
 import com.varsql.core.task.transfer.TaskTransferExecutor;
 import com.varsql.web.dto.task.TaskTransferRequestDTO;
@@ -131,7 +134,7 @@ public class TaskDataMigMgmtService {
 	 * @return
 	 * @throws SQLException 
 	 */
-	public ResponseResult execute(String taskId, DataMap reqParam, String ip) throws SQLException {
+	public ResponseResult execute(String taskId, DataMap reqParam, HttpServletRequest req) throws SQLException {
 		ResponseResult result = new ResponseResult();
 		
 		TaskTransferEntity item = taskTransferRepository.findByTaskId(taskId);
@@ -147,10 +150,13 @@ public class TaskDataMigMgmtService {
 		
 		targetVo.setTypeInfo(DatabaseInfo.toDatabaseInfo(ConnectionInfoManager.getInstance().getConnectionInfo(item.getTargetVconnid())));
 		
+		TaskResult taskResult = TaskResult.builder().build();
+		
 		try {
 			Task taskTransferExecutor = new TaskTransferExecutor(TaskTransferBuilder.builder()
 					.sourceVo(sourceVo)
 					.targetVo(targetVo)
+					.taskResult(taskResult)
 				.build());
 					
 			taskTransferExecutor.submit();

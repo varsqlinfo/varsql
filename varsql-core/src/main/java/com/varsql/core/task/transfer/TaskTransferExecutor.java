@@ -21,13 +21,28 @@ public class TaskTransferExecutor extends AbstractTaskTransfer {
 		SourceVO sourceVO = taskTransferBuilder.getSourceVo();
 		TargetVO targetVO = taskTransferBuilder.getTargetVo();
 		
+		final TaskResult taskResult = taskTransferBuilder.getTaskResult()==null ? TaskResult.builder().build() : taskTransferBuilder.getTaskResult();
+		taskTransferBuilder.setTaskResult(taskResult);
+		
 		AbstractTargetWriter targetWriter = targetVO.getWriteType().getTargetWriter(targetVO);		
 		
-		AbstractJobHandler handler = new AbstractJobHandler() {
+		final AbstractJobHandler handler = new AbstractJobHandler() {
 			
 			@Override
 			public JobStatus handler(Object obj) throws Exception {
 				targetWriter.update((Map)obj);
+				
+				taskResult.setReadIdx(getIndex());
+				taskResult.setReadFail(getFail());
+				taskResult.setReadTotal(getTotal());
+				
+				taskResult.setWriteTotal(targetWriter.getTotalCount());
+				taskResult.setWriteSuccess(targetWriter.getSuccessCount());
+				taskResult.setWriteFail(targetWriter.getFailCount());
+				taskResult.setWriteUpdate(targetWriter.getUpdateCount());
+				taskResult.setWriteInsert(targetWriter.getInsertCount());
+				
+				
 				return JobStatus.SUCCESS;
 			}
 		};
@@ -36,16 +51,14 @@ public class TaskTransferExecutor extends AbstractTaskTransfer {
 				AbstractSourceReader sourceReader = sourceVO.getSourceType().getSourceReader(sourceVO, handler);
 		){
 			sourceReader.read();
-			
-			result = TaskResult.builder()
-					.readFail(handler.getFail())
-					.readTotal(handler.getTotal())
-					.writeTotal(targetWriter.getTotalCount())
-					.writeSuccess(targetWriter.getSuccessCount())
-					.writeFail(targetWriter.getFailCount())
-					.writeUpdate(targetWriter.getUpdateCount())
-					.writeInsert(targetWriter.getInsertCount())
-					.build();
+
+			taskResult.setReadFail(handler.getFail());
+			taskResult.setReadTotal(handler.getTotal());
+			taskResult.setWriteTotal(targetWriter.getTotalCount());
+			taskResult.setWriteSuccess(targetWriter.getSuccessCount());
+			taskResult.setWriteFail(targetWriter.getFailCount());
+			taskResult.setWriteUpdate(targetWriter.getUpdateCount());
+			taskResult.setWriteInsert(targetWriter.getInsertCount());
 			
 			targetWriter.close();
 			sourceReader.close();
@@ -57,9 +70,6 @@ public class TaskTransferExecutor extends AbstractTaskTransfer {
 
 	@Override
 	public TaskResult result() {
-		return result;
+		return taskTransferBuilder.getTaskResult();
 	}
-	
-	
-
 }
