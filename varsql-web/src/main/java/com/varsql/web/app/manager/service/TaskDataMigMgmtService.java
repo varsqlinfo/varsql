@@ -3,6 +3,7 @@ package com.varsql.web.app.manager.service;
 import java.sql.SQLException;
 
 import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpSession;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -12,6 +13,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
 
+import com.varsql.core.common.beans.ProgressInfo;
 import com.varsql.core.connection.ConnectionInfoManager;
 import com.varsql.core.db.valueobject.DatabaseInfo;
 import com.varsql.core.exception.NotFoundException;
@@ -21,6 +23,7 @@ import com.varsql.core.task.transfer.TargetVO;
 import com.varsql.core.task.transfer.TaskResult;
 import com.varsql.core.task.transfer.TaskTransferBuilder;
 import com.varsql.core.task.transfer.TaskTransferExecutor;
+import com.varsql.web.constants.HttpSessionConstants;
 import com.varsql.web.dto.task.TaskTransferRequestDTO;
 import com.varsql.web.dto.task.TaskTransferResponseDTO;
 import com.varsql.web.model.base.AbstractRegAuditorModel;
@@ -32,6 +35,7 @@ import com.vartech.common.app.beans.DataMap;
 import com.vartech.common.app.beans.ResponseResult;
 import com.vartech.common.app.beans.SearchParameter;
 import com.vartech.common.constants.RequestResultCode;
+import com.vartech.common.utils.HttpUtils;
 import com.vartech.common.utils.StringUtils;
 import com.vartech.common.utils.VartechUtils;
 
@@ -148,6 +152,15 @@ public class TaskDataMigMgmtService {
 		
 		sourceVo.setTypeInfo(DatabaseInfo.toDatabaseInfo(ConnectionInfoManager.getInstance().getConnectionInfo(item.getSourceVconnid())));
 		
+		String progressUid = HttpUtils.getString(req, "progressUid");
+		String sessAttrKey = HttpSessionConstants.progressKey(progressUid);
+		HttpSession session = req.getSession();
+		
+		ProgressInfo progressInfo = new ProgressInfo();
+		sourceVo.setProgressInfo(progressInfo);
+		
+		session.setAttribute(sessAttrKey, progressInfo);
+		
 		targetVo.setTypeInfo(DatabaseInfo.toDatabaseInfo(ConnectionInfoManager.getInstance().getConnectionInfo(item.getTargetVconnid())));
 		
 		TaskResult taskResult = TaskResult.builder().build();
@@ -168,6 +181,8 @@ public class TaskDataMigMgmtService {
 			result.setResultCode(RequestResultCode.ERROR);
 			result.setMessage(e.getMessage());
 		}
+		
+		session.setAttribute(sessAttrKey, "complete");
 		
 		return result; 
 	}

@@ -59,10 +59,11 @@ public class DBWriter extends AbstractTargetWriter {
 	private boolean autoCommitFlag = false;
 
 	private String sql;
+	
+	private boolean initFlag = false; 
 
 	public DBWriter(TargetVO targetVO) {
 		super(targetVO);
-		init();
 	}
 	
 
@@ -146,6 +147,10 @@ public class DBWriter extends AbstractTargetWriter {
 
 	@Override
 	public void update(Map rowInfo) throws SQLException {
+		if(!initFlag) {
+			initFlag = true; 
+			this.init();
+		}
 		
 		increaseTotalCount();
 		

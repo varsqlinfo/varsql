@@ -550,7 +550,7 @@ VarsqlAPP.vueServiceBean( {
 				}
 				,success: (resData)=> {
 					
-					if(resData.resultCode == 500){
+					if(resData.status == 500){
 						VARSQL.alertMessage('Message code : '+resData.messageCode +"\nMessage : "+ resData.message);
 						return ; 
 					}
@@ -735,7 +735,9 @@ VarsqlAPP.vueServiceBean( {
 								VARSQL.alertMessage(resData.message);
 								return ;
 							}
-							_this.setDetailItem();
+							
+							VARSQL.toastMessage('msg.save.success');
+							//_this.setDetailItem();
 							_this.search();
 						}
 					}
@@ -795,14 +797,13 @@ VarsqlAPP.vueServiceBean( {
 				,success:function (resData){
 					if(resData.resultCode != 200){
 						VARSQL.alertMessage(resData.message);
+						VARSQL.req.stopProgress();
 						return ;
 					}
 
 					VARSQL.toastMessage('msg.execute.success');
 				}
 			});
-			
-			return ; 
 			
 			var progressEle = $('body .center-loading-centent'); 
 			progressEle.append('<div id="progressItemImport"></div><div id="progressItemContent"></div>');
@@ -821,18 +822,20 @@ VarsqlAPP.vueServiceBean( {
 					}else{
 						if(item != null){
 							
-							var resultItems = item.items ||[];
+							var taskResult = item.customInfo;
 							
-							var progressText = VARSQL.util.numberFormat(item.progressContentLength)+'';
-							
-							progressItemImportEle.text(item.itemIdx+'/'+item.totalItemSize);
-							
-							if(item.totalContentLength && item.totalContentLength > 0){
-								progressText += ' / ' + VARSQL.util.numberFormat(item.totalContentLength);
+							if(taskResult.readTotal){
+								progressItemImportEle.text('total : '+VARSQL.util.numberFormat(taskResult.readTotal));
 							}
 							
-							if(item.name){
-								progressText = item.name + '('+progressText + ')';
+							var progressText = '';
+							
+							if(taskResult.writeTotal && taskResult.writeTotal > 0){
+								progressText = 'idx :  ' + VARSQL.util.numberFormat(taskResult.readIdx)
+								+ ', fail : '+ VARSQL.util.numberFormat(taskResult.writeFail)
+								+ ', insert : '+ VARSQL.util.numberFormat(taskResult.writeInsert)
+								+ ', update : '+ VARSQL.util.numberFormat(taskResult.writeUpdate)
+								+ ', success : '+ VARSQL.util.numberFormat(taskResult.writeTotal)
 							}
 							
 							progressItemContentEle.html(progressText);

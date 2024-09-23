@@ -108,11 +108,13 @@ public class DBReader extends AbstractSourceReader{
 		templateParam.put("selectQuery", sourceQuery);
 		StringBuilder sb = new StringBuilder();
 		boolean firstFlag = true; 
-		for(ColumnInfo item:sourceVO.getSortColumns()) {
-			sb.append(firstFlag ? "" : " ,").append(item.getName());
-			firstFlag = false;
+		if(sourceVO.getSortColumns() != null) {
+			for(ColumnInfo item:sourceVO.getSortColumns()) {
+				sb.append(firstFlag ? "" : " ,").append(item.getName());
+				firstFlag = false;
+			}
+			templateParam.put("sortColumn", sb.toString());
 		}
-		templateParam.put("sortColumn", sb.toString());
 		
 		PreparedStatement stmt;
 		ResultSet rs  = null;
@@ -135,7 +137,7 @@ public class DBReader extends AbstractSourceReader{
 			
 			int pageSize = TaskConstants.getPageSize(sourceVO.getPageSize());
 			
-			logger.debug("read total count : {} , fetch oucnt : {}", totalCount, pageSize);
+			logger.debug("read total count : {} , fetch count : {}", totalCount, pageSize);
 			
 			Map queryParam = new HashMap();
 			queryParam.put("pageSize", pageSize);
@@ -144,8 +146,6 @@ public class DBReader extends AbstractSourceReader{
 			queryParam.put("endRow", pageSize);
 			
 			handler.setTotal(totalCount);
-			
-			//정렬 컬럼 추가. 함. 
 			
 			String pagingQuery = SQLTemplateFactory.getInstance().sqlRender(dbType, SQLTemplateCode.TABLE.selectPaging, templateParam);
 			

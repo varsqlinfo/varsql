@@ -474,7 +474,6 @@ public final class SQLUtils {
 			rs = stmt.executeQuery();
 			
 			return SQLResultSetUtils.resultOne(rs, dbType, false);
-			
 		}catch(SQLException e){
 			throw e;
 		} finally {
@@ -482,8 +481,6 @@ public final class SQLUtils {
 			JdbcUtils.close(rs);
 		}
 	}
-	
-	
 	
 	/**
 	 * json string list parameter 를 map 파라미터로 변환.

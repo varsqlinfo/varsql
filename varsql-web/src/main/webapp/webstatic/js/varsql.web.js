@@ -725,8 +725,6 @@ if (typeof window != "undefined") {
 
 			tmpParam[$$csrf_param] = $$csrf_token;
 			
-			
-
 			if (VARSQL.isUndefined(tmpParam.progressUid)) {
 				tmpParam.progressUid = VARSQL.generateUUID();
 			}

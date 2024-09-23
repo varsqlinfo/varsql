@@ -24,6 +24,10 @@ public class TaskTransferExecutor extends AbstractTaskTransfer {
 		final TaskResult taskResult = taskTransferBuilder.getTaskResult()==null ? TaskResult.builder().build() : taskTransferBuilder.getTaskResult();
 		taskTransferBuilder.setTaskResult(taskResult);
 		
+		if(sourceVO.getProgressInfo() !=null) {
+			sourceVO.getProgressInfo().setCustomInfo(taskResult);
+		};
+		
 		AbstractTargetWriter targetWriter = targetVO.getWriteType().getTargetWriter(targetVO);		
 		
 		final AbstractJobHandler handler = new AbstractJobHandler() {
@@ -41,7 +45,6 @@ public class TaskTransferExecutor extends AbstractTaskTransfer {
 				taskResult.setWriteFail(targetWriter.getFailCount());
 				taskResult.setWriteUpdate(targetWriter.getUpdateCount());
 				taskResult.setWriteInsert(targetWriter.getInsertCount());
-				
 				
 				return JobStatus.SUCCESS;
 			}

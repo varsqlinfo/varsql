@@ -73,8 +73,6 @@ public final class ConnectionInfoManager{
 					throw new ConnectionFactoryException("connection info not found : "+ connid);
 				}
 				
-				this.connectionConfig.put(connid, connInfo);
-				
 				DataSource dataSource = JdbcUtils.getDataSource(connInfo);
 						
 				try(Connection conn = dataSource.getConnection()){
@@ -116,6 +114,8 @@ public final class ConnectionInfoManager{
 						connInfo.setSchema(connInfo.getDatabaseName());
 					}
 				}
+				
+				this.connectionConfig.put(connid, connInfo);
 				
 				return connInfo; 
 			} catch (Exception e) {
