@@ -1061,11 +1061,11 @@ if (typeof window != "undefined") {
 
 	_$base.socket = {
 		stompClient: null
-		, isCreate: false
 		, connRetryCount: 0
 		, maxRetry: 10
 		, subscripeActiveMap: {}
 		, subscripeObj: {}
+		, isCreate: false
 		//알림 수신
 		, addSubscribe: function(endpoint, headers, callback) {
 
@@ -1079,7 +1079,7 @@ if (typeof window != "undefined") {
 	
 			this.subscripeObj[subscribeId] = this.stompClient.subscribe(subscribeId, function (data) {
 	    		if(_$base.isFunction(callback)){
-	          callback.call(null, parseJSON( data.body));
+	          		callback.call(null, parseJSON( data.body));
 	    		}
 	    	}, headers);
 		}
@@ -1096,6 +1096,7 @@ if (typeof window != "undefined") {
 			}
 		}
 		,connect : function(endpoint, headers, callback){
+			
 			var _this = this;
 			headers = headers ||{};
 	
