@@ -106,97 +106,14 @@
 					</div>
 				</div>
 
-				<form id="addForm" name="addForm" class="form-horizontal" onsubmit="return false;">
-					<div class="view-area" :class="viewMode=='form'?'on':''">
-						<div class="form-group" :class="errors.has('NAME') ? 'has-error' :''">
-							<label class="col-sm-3 control-label"><spring:message code="name"  /></label>
-							<div class="col-sm-9">
-								<input type="text" v-model="detailItem.jobName" v-validate="'required'" name="NAME" class="form-control" />
-								<div v-if="errors.has('NAME')" class="help-block">{{ errors.first('NAME') }}</div>
-							</div>
-						</div>
-						
-						<div class="form-group" :class="errors.has('EXPRESSION') ? 'has-error' :''">
-							<label class="col-sm-3 control-label"><spring:message code="cron.expression"  /></label>
-							<div class="col-sm-9">
-								<input type="text" v-model="detailItem.cronExpression" v-validate="'required'" name="EXPRESSION" placeholder="0 0 3 * * ? " class="form-control" />
-								<div>
-									<span>ex :0 0 3 * * ? </span> <br/>
-									<span>Seconds Minutes Hours Day Month Week Year</span>
-								</div>
-								<div v-if="errors.has('EXPRESSION')" class="help-block">{{ errors.first('EXPRESSION') }}</div>
-							</div>
-						</div>
-						
-						<div class="form-group" :class="errors.has('NAME') ? 'has-error' :''">
-							<label class="col-sm-3 control-label"><spring:message code="export.info" /></label>
-							<div class="col-sm-9">
-								
-								<div class="margin-bottom5">
-									<label><spring:message code="connection.db"  /></label>
-									<div>
-										<select class="form-control" v-model="detailItem.vconnid" style="margin-bottom:5px;">
-											<option value=""><spring:message code="select" text="선택"/></option>
-											<option v-for="(item,index) in dbList" :value="item.vconnid">{{item.vname}}</option>
-										</select>
-										
-										<div id="sqlEditor" class="sql-code-editor" style="height:200px;" ></div>
-										
-										<div>
-											<table class="table table-striped table-bordered table-hover dataTable no-footer" style="margin-top:10px;table-layout:fixed;">
-												<colgroup>
-													<col style="width:150px">
-													<col style="min-width:50px;width:*;">
-												</colgroup>
-												<thead>
-													<tr role="row">
-														<th class="text-center">
-															Parameter Name
-														</th>
-														<th class="text-center">
-															Parameter Value <a href="javascript:;" @click="addParameter()" title="Add"><i class="fa fa-plus"></i></a>
-														</th>
-													</tr>
-												</thead>
+				<div id="addForm" :class="viewMode=='form'?'on':''"></div>
 					
-												<tbody class="dataTableContent">
-													<tr  v-for="(paramItem, index) in detailItem.jobData.parameter" class="gradeA cursor-pointer vertical-top" :class="(index%2==0?'add':'even')">
-														<td style="vertical-align:top">
-															<a href="javascript:;" @click="removeParameter(paramItem, index)" title="Remove"><i class="fa fa-trash"></i></a>
-															<input class="form-control" type="text" v-model="paramItem.key">
-														</td>
-														<td style="vertical-align:top"><textarea class="form-control" row="2" v-model="paramItem.value"></textarea></td>
-													</tr>	
-												</tbody>
-											</table>
-										</div>
-									</div>
-								</div>
-							</div>
-						</div>
-						
-						<div class="form-group">
-							<label class="col-sm-3 control-label"><spring:message code="desc" /></label>
-							<div class="col-sm-9">
-								<textarea v-model="detailItem.jobDescription" rows="3" class="form-control" /></textarea>
-							</div>
-						</div>
-						
-						<div v-show="detailFlag">
-							<div class="row">
-								<label class=" control-label"><spring:message code="trigger.info" text="Trigger Info" /></label> 
-								<div id="triggerList"></div>
-							</div>
-						</div>
+				<div class="view-area" :class="viewMode=='log'?'on':''">
+					<div class="row">
+						<label class="control-label"><spring:message code="history" text="History" /></label> 
+						<div id="historyList"></div>
 					</div>
-					
-					<div class="view-area" :class="viewMode=='log'?'on':''">
-						<div class="row">
-							<label class=" control-label"><spring:message code="history" text="History" /></label> 
-							<div id="historyList"></div>
-						</div>
-					</div>
-				</form>
+				</div>
 			</div>
 			<!-- /.panel-body -->
 		</div>
@@ -223,6 +140,7 @@ VarsqlAPP.vueServiceBean( {
 		,selectObj : {}
 		,historyItem : {}
 		,sqlEditor:{}
+		,triggerListObj : false
 	}
 	,created : function (){
 		this.setDetailItem('init');
@@ -230,6 +148,67 @@ VarsqlAPP.vueServiceBean( {
 	,methods:{
 		init : function(){
 			var _self = this; 
+			
+			this.form = new DaraForm(document.getElementById("addForm"), {
+				message : "This value is not valid",
+				style : {
+					position : 'left-right',
+					labelWidth : '3'
+				},
+				message : {
+					empty : VARSQL.message('msg.valid.required'),
+					string : {
+						minLength : VARSQL.message('msg.valid.string.min'),
+						maxLength : VARSQL.message('msg.valid.string.max'),
+					},
+					number : {
+						minimum : VARSQL.message('msg.valid.number.min'),
+						miximum : VARSQL.message('msg.valid.number.max'),
+					},
+					regexp : {
+						email : VARSQL.message('msg.valid.regexp.email'),
+						url : VARSQL.message('msg.valid.regexp.url'),
+					},
+				},
+				fields : [ 
+					 {	name : "jobName", label : VARSQL.message('name'), renderType : "text", required :true}
+					 ,{	name : "vconnid", label : 'vconnid', renderType : "hidden", defaultValue : 'task'}
+					, { name : "cronExpression", label : VARSQL.message('cron.expression'), renderType : "text", required :true
+							,placeholder:"0 0 3 * * ? "
+							,description : `<div>
+								<span>ex :0 0 3 * * ? </span> <br/>
+								<span>Seconds Minutes Hours Day Month Week Year</span>
+							</div>`}
+					, { name : "jobDescription", label : VARSQL.message('desc'), renderType : "textarea" ,customOptions:{rows:2}}
+	            	,{
+				        name: "triggerInfo",
+				        label: VARSQL.message("trigger.info"),
+				        renderType: 'custom',
+				        template: '<div id="triggerList" style="width:100%; height:150px;position: relative;"></div>',
+				        conditional: {
+				        	custom : ()=>{
+				        		return this.detailFlag;
+				        	}
+		                }
+				        ,renderer: {
+			        	  mounted: (field, element) => {
+			        		  
+			              }
+				          ,getValue(){
+				            return '';
+				          }
+				          ,setValue(value){
+				        	  if(_self.triggerListObj){
+				        	  	_self.triggerListObj.setData([]);
+				        	  }
+				          }
+				          ,focus(){
+				        	  //_self.sortRowObj.focus();
+				          }
+				        }
+				      }
+				 ]
+			});
 		}
 		,search : function(no){
 			var _this = this;
@@ -294,107 +273,47 @@ VarsqlAPP.vueServiceBean( {
 			this.viewArea('form');
 
 			if(item =='init' || VARSQL.isUndefined(item)){
-				this.$validator.reset()
 				this.detailFlag = false;
-				this.detailItem ={
-					jobUid : ''
-					,jobName : ''
-                    ,cronExpression : ''
-                    ,vconnid :''
-                    ,jobDescription : ''
-                    ,jobData :{
-                    	sql : ''
-         				, parameter:[]
-                    }
-				}
-				
-				if(item !='init') this.sqlEditor.setValue('');
+				this.form.resetForm();
 				
 			}else{
-				var jobData = {
-					 sql : ''
-					, parameter:[{key : '', value : ''}]
-				};
-				
-				try{
-					jobData = VARSQL.parseJSON(item.jobData);
-					
-					var paramMap = jobData.parameter;
-					var parameter =[];
-					
-					for(var key in paramMap){
-						parameter.push({key : key , value : paramMap[key]});
-					}
-					jobData.parameter = parameter;
-				}catch(e){
-					console.log(e);
-				}
-				
-				item.jobData = jobData;
-					
 				this.detailFlag = true;
 				this.detailItem = item;
-				
-				this.sqlEditor.setValue(jobData.sql);
-				
-				this.$nextTick(function (){
-					this.setTriggerGrid(item);
-				});
+				this.form.setValue(item);
 			}
 		}
 		// save
 		,save : function (mode){
 			var _this = this;
+			
+			if(!this.form.isValidForm()){
+				return ;
+			}
 
-			this.$validator.validateAll().then(function (result){
-				if(result){
-					var item = _this.getParamVal();
-					
-					if(VARSQL.isBlank(item.vconnid)){
-						VARSQL.toastMessage('msg.select.param', '<spring:message code="connection.db"  />');
-						return ;
-					}
-					
-					item.jobData.sql = _this.sqlEditor.getValue();
-					
-					if(item.jobData.sql == ''){
-						VARSQL.toastMessage('msg.content.enter.param','SQL');
-						return ;
-					}
-					
-					var param = {}
-					for(var i =0 ;i < item.jobData.parameter.length; i++){
-						var paramItem = item.jobData.parameter[i];
-						
-						if(VARSQL.str.allTrim(paramItem.key) != ''){
-							param[paramItem.key] = paramItem.value;	
-						}
-						
-					}
-					item.jobData.parameter = param;
-					item.jobData =  JSON.stringify(item.jobData);
-					
-					if(!VARSQL.confirmMessage('msg.save.confirm')){
-						return ;
-					}
-					
-					_this.$ajax({
-						url : {type:VARSQL.uri.manager, url:'/taskJob/save'}
-						,data: item
-						,success:function (resData){
-							if(VARSQL.req.validationCheck(resData)){
-								if(resData.resultCode != 200){
-									VARSQL.alertMessage(resData.message);
-									return ;
-								}
-								
-								_this.setDetailItem();
-								_this.search();
+			if(!VARSQL.confirmMessage('msg.save.confirm')){
+				return ;
+			}
+			
+			this.form.getValue(true).then((formValue) => {
+				
+				_this.$ajax({
+					url : {type:VARSQL.uri.manager, url:'/taskJob/save'}
+					,data: formValue
+					,success:function (resData){
+						if(VARSQL.req.validationCheck(resData)){
+							if(resData.resultCode != 200){
+								VARSQL.alertMessage(resData.message);
+								return ;
 							}
+							
+							//_this.setDetailItem();
+							_this.search();
 						}
-					});
-				}
-			});
+					}
+				});
+	        }).catch((e) => {
+	          alert(e.message);
+	        });
 		}
 		,getParamVal : function (item){
 			return VARSQL.util.objectMerge({}, this.detailItem);
@@ -527,7 +446,7 @@ VarsqlAPP.vueServiceBean( {
 				return ; 
 			}
 			
-			$.pubGrid('#triggerList',{
+			this.triggerListObj = $.pubGrid('#triggerList',{
 				tColItem : [
 					{key :'triggerName', label:'triggerName', width:70}
 					,{key :'triggerState', label:'State',align:'center', width:50}

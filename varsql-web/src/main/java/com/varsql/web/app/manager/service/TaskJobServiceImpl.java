@@ -119,13 +119,12 @@ public class TaskJobServiceImpl extends AbstractService{
 		
 		entity.setJobGroup(JOB_GROUP);
 		
-		DBConnectionEntity dbConnectionEntity = dbConnectionEntityRepository.findByVconnid(dto.getVconnid());
-		entity.setJobDBConnection(dbConnectionEntity);
+		//entity.setJobDBConnection(DBConnectionEntity.builder().vconnid(dto.getVconnid()).build());
 		
 		jobEntityRepository.save(entity);
 		
 		try {
-			schedulerMgmtServiceImpl.saveOrUpdate(TaskExecuteJob.class, JobVO.toVo(entity));
+			schedulerMgmtServiceImpl.saveOrUpdate(TaskExecuteJob.class, JobVO.taskEntityToVo(entity));
 		} catch (SchedulerException e) {
 			throw new VarsqlRuntimeException(VarsqlAppCode.EC_SCHEDULER, e);
 		}

@@ -44,7 +44,7 @@ public class JobEntity extends AbstractAuditorModel{
 
 	@JsonIgnore
 	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "VCONNID", nullable = false)
+	@JoinColumn(name = "VCONNID")
 	private DBConnectionEntity jobDBConnection;
 
 	@Column(name ="JOB_DATA")
