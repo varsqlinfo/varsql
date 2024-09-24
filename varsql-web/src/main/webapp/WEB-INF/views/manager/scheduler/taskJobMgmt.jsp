@@ -4,7 +4,7 @@
 <!-- Page Heading -->
 <div class="row">
     <div class="col-lg-12">
-        <h1 class="page-header"><spring:message code="manager.menu.sqljobmgmt"/></h1>
+        <h1 class="page-header"><spring:message code="manager.menu.taskjobmgmt"/></h1>
     </div>
     <!-- /.col-lg-12 -->
 </div>
@@ -207,8 +207,6 @@
 </div>
 <!-- /.row -->
 
-<varsql:importResources resoures="codeEditor" editorHeight="200"/>
-
 <script>
 
 VarsqlAPP.vueServiceBean( {
@@ -232,16 +230,6 @@ VarsqlAPP.vueServiceBean( {
 	,methods:{
 		init : function(){
 			var _self = this; 
-			
-			this.fileViewEditor = new codeEditor(document.getElementById('sqlEditor'), {
-				schema: '',
-				editorOptions: { 
-					theme: 'vs-light'
-					,minimap: {enabled: false} 
-					,readOnly: true
-					,contextmenu :false
-				}
-			})
 		}
 		,search : function(no){
 			var _this = this;
@@ -253,7 +241,7 @@ VarsqlAPP.vueServiceBean( {
 			};
 
 			this.$ajax({
-				url : {type:VARSQL.uri.manager, url:'/sqlJob/list'}
+				url : {type:VARSQL.uri.manager, url:'/taskJob/list'}
 				,data : param
 				,success: function(resData) {
 					_this.gridData = resData.list;
@@ -391,7 +379,7 @@ VarsqlAPP.vueServiceBean( {
 					}
 					
 					_this.$ajax({
-						url : {type:VARSQL.uri.manager, url:'/sqlJob/save'}
+						url : {type:VARSQL.uri.manager, url:'/taskJob/save'}
 						,data: item
 						,success:function (resData){
 							if(VARSQL.req.validationCheck(resData)){

@@ -109,7 +109,7 @@ $(document).ready(function(){
 			</li>
 			<li>
 				<button type="button" class="sql-edit-btn varsql-btn-trans sql-btn-default sql_toolbar_linewrapper_btn" data-sql-editor-menu="y" title="<spring:message code="toolbar.linewrapper" />">
-					<i class="fa fa-dedent" aria-hidden="true" ></i>
+					<i class="fa fa-text-width" aria-hidden="true" ></i>
 				</button>
 			</li>
 			<li>
@@ -125,7 +125,7 @@ $(document).ready(function(){
 			<li class="sql-btn-divider"></li>
 			<li>
 				<button type="button" class="sql-edit-btn varsql-btn-trans sql_toolbar_format_btn" data-sql-editor-menu="y" title="<spring:message code="toolbar.format" /> Ctrl+Shift+F">
-					<i class="fa fa-align-justify" aria-hidden="true" ></i>
+					<i class="fa fa-indent" aria-hidden="true" ></i>
 				</button>
 			</li>
 			<li>

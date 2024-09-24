@@ -41,7 +41,7 @@
 		    <div class="row">
 		        <form name="appForm" class="form-horizontal well" role="form">
 			        <div class="form-group">
-			            <label for="inputEmail3" class="col-sm-3 control-label"><spring:message code="charset"/></label>
+			            <label class="col-sm-3 control-label"><spring:message code="charset"/></label>
 			
 			            <div class="col-sm-6 col-md-6">
 			            	<select v-model="appInfo.charset" class="form-control select-charset">
@@ -124,7 +124,7 @@
 	    	 <div class="col-xs-12 text-center">
 	    	 	<button v-if="currentStep > step" class="btn btn-default" @click="moveStep(-1)"><spring:message code="step.prev"/></button>
 	    	 	<button v-if="endStep > currentStep" class="btn btn-default" @click="moveStep(1)"><spring:message code="step.next"/></button>
-	    	 	<button v-if="endStep == currentStep" class="btn btn-default" @click="complete()"><spring:message code="install"/></button>
+	    	 	<button v-if="endStep == currentStep" class="btn btn-default" @click="installStart()"><spring:message code="install"/></button>
 	    	 </div>
 	    </div>
 	</div>
@@ -202,13 +202,14 @@ VarsqlAPP.vueServiceBean({
 			,pw : ''
 			,confirmPw : ''
 		}
+		,form : false
 	}
 	,created : function (){
 		<c:out value="${param.conuid}" escapeXml="true"></c:out>
 	}
 	,methods:{
 		init : function (){
-			new DaraForm("#accountForm", {
+			this.form = new DaraForm(document.getElementById("accountForm"), {
 				message : "This value is not valid",
 				style : {
 					position : 'left-right',
@@ -272,7 +273,7 @@ VarsqlAPP.vueServiceBean({
 			}
 			
 			if(currentStep == 2){
-				if(!DaraForm.instance('#accountForm').isValidForm()){
+				if(!this.form.isValidForm()){
 					return ;
 				}
 			}
@@ -280,11 +281,11 @@ VarsqlAPP.vueServiceBean({
 			this.currentStep = currentStep ;
 		}
 		// 완료
-		,complete : function (){
+		,installStart : function (){
 			var _self = this;
-
+			
 			var param = {
-				userInfo : DaraForm.instance('#accountForm').getValue()
+				userInfo : this.form.getValue()
 				,appInfo : this.appInfo
 				,dbInfo :  this.dbInfo
 			};

@@ -14,12 +14,11 @@ import org.springframework.validation.ObjectError;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.ModelAndView;
 
 import com.varsql.web.app.manager.service.ManagerCommonServiceImpl;
-import com.varsql.web.app.manager.service.SqlJobServiceImpl;
+import com.varsql.web.app.manager.service.TaskJobServiceImpl;
 import com.varsql.web.common.controller.AbstractController;
 import com.varsql.web.constants.VIEW_PAGE;
 import com.varsql.web.dto.scheduler.JobRequestDTO;
@@ -31,28 +30,28 @@ import com.vartech.common.utils.HttpUtils;
 
 
 /**
- * sql job
+ * task job
 * 
-* @fileName	: SqlJobMgmtController.java
+* @fileName	: TaskJobMgmtController.java
 * @author	: ytkim
  */
 @Controller
-@RequestMapping("/manager/sqlJob")
-public class SqlJobMgmtController extends AbstractController {
+@RequestMapping("/manager/taskJob")
+public class TaskJobMgmtController extends AbstractController {
 
-	private final Logger logger = LoggerFactory.getLogger(SqlJobMgmtController.class);
+	private final Logger logger = LoggerFactory.getLogger(TaskJobMgmtController.class);
 
 	@Autowired
-	private SqlJobServiceImpl sqlJobServiceImpl;
+	private TaskJobServiceImpl taskJobServiceImpl;
 	
 	@Autowired
-	private ManagerCommonServiceImpl dbnUserServiceImpl;
+	private ManagerCommonServiceImpl managerCommonServiceImpl;
 
 
 	/**
-	 * sql job 관리
+	 * task job 관리
 	 *
-	 * @method : sqlJobMgmt
+	 * @method : taskJobMgmt
 	 * @param req
 	 * @param res
 	 * @param mav
@@ -60,12 +59,12 @@ public class SqlJobMgmtController extends AbstractController {
 	 * @throws Exception
 	 */
 	@GetMapping(value = {"", "/","/main"})
-	public ModelAndView sqlJobMgmt(HttpServletRequest req, HttpServletResponse res, ModelAndView mav) throws Exception {
+	public ModelAndView main(HttpServletRequest req, HttpServletResponse res, ModelAndView mav) {
 		ModelMap model = mav.getModelMap();
 		model.addAttribute("selectMenu", "jobMgmt");
-		model.addAttribute("dbList", dbnUserServiceImpl.selectdbList());
+		model.addAttribute("dbList", managerCommonServiceImpl.selectdbList());
 		
-		return getModelAndView("/sqlJobMgmt", VIEW_PAGE.MANAGER_SCHEDULER,model);
+		return getModelAndView("/taskJobMgmt", VIEW_PAGE.MANAGER_SCHEDULER,model);
 	}
 	
 	/**
@@ -80,7 +79,7 @@ public class SqlJobMgmtController extends AbstractController {
 	public @ResponseBody ResponseResult list(HttpServletRequest req) {
 		SearchParameter searchParameter = HttpUtils.getSearchParameter(req);
 
-		return sqlJobServiceImpl.findJobList(searchParameter);
+		return taskJobServiceImpl.findJobList(searchParameter);
 	}
 	
 	@PostMapping("/save")
@@ -91,6 +90,6 @@ public class SqlJobMgmtController extends AbstractController {
 			}
 			return VarsqlUtils.getResponseResultValidItem(result);
 		}
-		return sqlJobServiceImpl.save(jobRequestDTO);
+		return taskJobServiceImpl.save(jobRequestDTO);
 	}
 }

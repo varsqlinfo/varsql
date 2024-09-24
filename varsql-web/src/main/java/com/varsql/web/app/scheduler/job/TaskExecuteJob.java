@@ -29,15 +29,15 @@ import com.varsql.web.repository.db.DBConnectionEntityRepository;
 import com.vartech.common.utils.VartechUtils;
 
 @Component
-public class SqlExecuteJob extends JobBean {
-	private final Logger logger = LoggerFactory.getLogger(SqlExecuteJob.class);
+public class TaskExecuteJob extends JobBean {
+	private final Logger logger = LoggerFactory.getLogger(TaskExecuteJob.class);
 	
 	@Autowired
 	private DBConnectionEntityRepository dbConnectionEntityRepository; 
 
 	@Override
 	public JobResultVO doExecute(JobExecutionContext context, JobVO jsv) throws Exception {
-		logger.debug("## sql execute job start : {}", jsv);
+		logger.debug("## task execute job start : {}", jsv);
 		
 		String vconnid = jsv.getVconnid(); 
 		

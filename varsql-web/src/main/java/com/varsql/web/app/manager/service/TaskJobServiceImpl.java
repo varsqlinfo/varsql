@@ -8,7 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.varsql.core.common.code.VarsqlAppCode;
 import com.varsql.core.exception.VarsqlRuntimeException;
-import com.varsql.web.app.scheduler.job.SqlExecuteJob;
+import com.varsql.web.app.scheduler.job.TaskExecuteJob;
 import com.varsql.web.common.service.AbstractService;
 import com.varsql.web.constants.ResourceConfigConstants;
 import com.varsql.web.dto.scheduler.JobDetailDTO;
@@ -29,18 +29,18 @@ import com.vartech.common.utils.VartechUtils;
 import lombok.RequiredArgsConstructor;
 
 /**
- * sql job service
+ * task job service
 * 
-* @fileName	: SqlJobServiceImpl.java
+* @fileName	: TaskJobServiceImpl.java
 * @author	: ytkim
  */
 @Service
 @RequiredArgsConstructor
-public class SqlJobServiceImpl extends AbstractService{
+public class TaskJobServiceImpl extends AbstractService{
 	
-	private final Logger logger = LoggerFactory.getLogger(SqlJobServiceImpl.class);
+	private final Logger logger = LoggerFactory.getLogger(TaskJobServiceImpl.class);
 	
-	private String JOB_GROUP = "SQL_EXECUTE_JOB";
+	private String JOB_GROUP = "TASK_EXECUTE_JOB";
 	
 	final private DBConnectionEntityRepository  dbConnectionEntityRepository;
 
@@ -125,7 +125,7 @@ public class SqlJobServiceImpl extends AbstractService{
 		jobEntityRepository.save(entity);
 		
 		try {
-			schedulerMgmtServiceImpl.saveOrUpdate(SqlExecuteJob.class, JobVO.toVo(entity));
+			schedulerMgmtServiceImpl.saveOrUpdate(TaskExecuteJob.class, JobVO.toVo(entity));
 		} catch (SchedulerException e) {
 			throw new VarsqlRuntimeException(VarsqlAppCode.EC_SCHEDULER, e);
 		}
