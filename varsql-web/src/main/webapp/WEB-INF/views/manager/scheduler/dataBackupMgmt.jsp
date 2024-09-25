@@ -317,7 +317,7 @@ VarsqlAPP.vueServiceBean( {
                     ,jobDescription : ''
                     ,jobData :{
                     	charset : 'utf-8'
-                    	, exportType : 'xml'
+                    	, exportType : 'json'
                     	, schema : ''
                     	, isAllData : false
                     	, exportItems : []

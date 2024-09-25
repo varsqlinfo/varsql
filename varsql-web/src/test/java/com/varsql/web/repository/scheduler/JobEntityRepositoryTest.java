@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import com.varsql.test.OnlyJpaTestCase;
-import com.varsql.web.model.entity.db.DBConnectionEntity;
+import com.varsql.web.model.entity.db.DBConnectionViewEntity;
 import com.varsql.web.model.entity.scheduler.JobEntity;
 import com.vartech.common.app.beans.SearchParameter;
 import com.vartech.common.utils.VartechUtils;
@@ -22,7 +22,7 @@ class JobEntityRepositoryTest extends OnlyJpaTestCase{
 		String uid = VartechUtils.generateUUID();
 		
 		JobEntity entity = JobEntity.builder()
-			.jobDBConnection(DBConnectionEntity.builder().vconnid("000001").build())
+			.jobDBConnection(DBConnectionViewEntity.builder().vconnid("000001").build())
 			.cronExpression("0 0 3 * * ?")
 			.jobName("test")
 			.jobUid(uid)
