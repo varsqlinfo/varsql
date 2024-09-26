@@ -407,4 +407,6 @@
 <entry key="viewer">Viewer</entry>
 <entry key="viewer.view">Viewer View</entry>
 
+<entry key="trigger.info">Trigger Info</entry>
+
 </properties>

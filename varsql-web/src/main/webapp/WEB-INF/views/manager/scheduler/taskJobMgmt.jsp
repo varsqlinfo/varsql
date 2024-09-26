@@ -32,7 +32,6 @@
 							class="table table-striped table-bordered table-hover dataTable no-footer"
 							id="dataTables-example" style="table-layout:fixed;">
 							<colgroup>
-								<col style="width:100px">
 								<col style="min-width:50px;width:*;cursor:pointer;">
 								<col style="width:100px;">
 								<col style="width:145px;">
@@ -40,7 +39,6 @@
 							</colgroup>
 							<thead>
 								<tr role="row">
-									<th class="text-center"><spring:message	code="connection.db" text="Connection"/></th>
 									<th class="text-center"><spring:message	code="name" text="Job Name" /></th>
 									<th class="text-center"><spring:message	code="cron.expression" text="Expression" /></th>
 									<th class="text-center"><spring:message	code="operation" text="Operation" /></th>
@@ -50,7 +48,6 @@
 
 							<tbody class="dataTableContent">
 								<tr v-for="(item,index) in gridData" class="gradeA cursor-pointer" :class="(index%2==0?'add':'even')">
-									<td :title="item.vname"><div class="text-ellipsis ellipsis0">{{item.vname}}</div></td>
 									<td :title="item.jobName">
 										<div class="text-ellipsis ellipsis0"><a href="javascript:;" @click="itemView(item)">{{item.jobName}}</a></div><br/>
 										<div class="text-ellipsis ellipsis0">{{item.jobDescription}}</div>
@@ -271,15 +268,19 @@ VarsqlAPP.vueServiceBean( {
 		// 상세 셋팅
 		,setDetailItem : function (item){
 			this.viewArea('form');
-
+			
 			if(item =='init' || VARSQL.isUndefined(item)){
 				this.detailFlag = false;
-				this.form.resetForm();
-				
+				if(this.form){
+					this.form.resetForm();
+				}
+				this.detailItem = {};
 			}else{
 				this.detailFlag = true;
 				this.detailItem = item;
 				this.form.setValue(item);
+				
+				this.setTriggerGrid();
 			}
 		}
 		// save
