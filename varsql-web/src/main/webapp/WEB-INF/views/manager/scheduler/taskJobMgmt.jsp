@@ -206,6 +206,23 @@ VarsqlAPP.vueServiceBean( {
 				      }
 				 ]
 			});
+			
+			this.taskList();
+		}
+		,taskList : function (no){
+			
+			this.$ajax({
+				url : {type:VARSQL.uri.manager, url:'/taskJob/taskList'}
+				,data : {
+					pageNo: (no?no:1)
+					,rows: this.list_count
+					,'searchVal':this.searchVal
+				}
+				,loadSelector : '#addForm'
+				,success:(resData)=> {
+					console.log(resData.list);
+				}
+			})
 		}
 		,search : function(no){
 			var _this = this;
@@ -315,9 +332,6 @@ VarsqlAPP.vueServiceBean( {
 	        }).catch((e) => {
 	          alert(e.message);
 	        });
-		}
-		,getParamVal : function (item){
-			return VARSQL.util.objectMerge({}, this.detailItem);
 		}
 		// 정보 삭제 .
 		,deleteInfo : function (){

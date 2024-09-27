@@ -163,8 +163,9 @@ public class SecurityConfigurer extends WebSecurityConfigurerAdapter {
 			.csrfTokenRepository(getCookieCsrfTokenRepository())
 			.ignoringRequestMatchers(staticRequestMatcher, csrfIgnoreRequestMatcher)
 			.requireCsrfProtectionMatcher(ajaxRequestMatcher)
-		.and() //session
-			.sessionManagement().sessionCreationPolicy(SessionCreationPolicy.NEVER)
+		.and() //session  
+			.sessionManagement().sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED) // 세션 생성 방법 
+			.sessionFixation().newSession() // sessionFixation 세션 id 처리 방법
 			.sessionAuthenticationErrorUrl("/login")  // remmember me error 처리 페이지. 추가.
 			//.maximumSessions(1)	// 중복 로그인 카운트
 			.sessionFixation().changeSessionId()	// session 공격시 session id 변경.

@@ -14,11 +14,11 @@ import com.varsql.web.constants.ResourceConfigConstants;
 import com.varsql.web.dto.scheduler.JobDetailDTO;
 import com.varsql.web.dto.scheduler.JobRequestDTO;
 import com.varsql.web.dto.scheduler.JobVO;
-import com.varsql.web.model.entity.db.DBConnectionEntity;
+import com.varsql.web.dto.task.TaskResponseDTO;
 import com.varsql.web.model.entity.scheduler.JobEntity;
 import com.varsql.web.model.mapper.scheduler.JobMapper;
-import com.varsql.web.repository.db.DBConnectionEntityRepository;
 import com.varsql.web.repository.scheduler.JobEntityRepository;
+import com.varsql.web.repository.task.TaskRepository;
 import com.varsql.web.util.VarsqlUtils;
 import com.vartech.common.app.beans.ResponseResult;
 import com.vartech.common.app.beans.SearchParameter;
@@ -42,11 +42,11 @@ public class TaskJobServiceImpl extends AbstractService{
 	
 	private String JOB_GROUP = "TASK_EXECUTE_JOB";
 	
-	final private DBConnectionEntityRepository  dbConnectionEntityRepository;
-
 	final private JobEntityRepository jobEntityRepository;
 	
 	final private SchedulerMgmtServiceImpl schedulerMgmtServiceImpl;
+	
+	final private TaskRepository taskRepository;
 	
 	/**
 	 * 목록보기
@@ -132,5 +132,16 @@ public class TaskJobServiceImpl extends AbstractService{
 		resultObject.setItemOne(Integer.valueOf(1));
 		
 		return resultObject;
+	}
+	
+	/**
+	 * task list
+	 * 
+	 * @param searchParameter
+	 * @return
+	 */
+	public ResponseResult taskList(SearchParameter searchParameter) {
+		Page<TaskResponseDTO> result = taskRepository.findAllByNameContaining(searchParameter.getKeyword(), VarsqlUtils.convertSearchInfoToPage(searchParameter));
+		return VarsqlUtils.getResponseResult(result.getContent(), result.getTotalElements(), searchParameter);
 	}
 }

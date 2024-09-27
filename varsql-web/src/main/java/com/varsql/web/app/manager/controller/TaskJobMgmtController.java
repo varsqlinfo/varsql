@@ -68,12 +68,10 @@ public class TaskJobMgmtController extends AbstractController {
 	}
 	
 	/**
-	 * job list
-	 *
-	 * @method : list
+	 * task job list
+	 * 
 	 * @param req
 	 * @return
-	 * @throws Exception
 	 */
 	@PostMapping("/list")
 	public @ResponseBody ResponseResult list(HttpServletRequest req) {
@@ -91,5 +89,16 @@ public class TaskJobMgmtController extends AbstractController {
 			return VarsqlUtils.getResponseResultValidItem(result);
 		}
 		return taskJobServiceImpl.save(jobRequestDTO);
+	}
+	
+	/**
+	 * task list
+	 * @param req
+	 * @return
+	 */
+	@PostMapping("/taskList")
+	public @ResponseBody ResponseResult taskList(HttpServletRequest req) {
+		SearchParameter searchParameter = HttpUtils.getSearchParameter(req);
+		return taskJobServiceImpl.taskList(searchParameter);
 	}
 }
