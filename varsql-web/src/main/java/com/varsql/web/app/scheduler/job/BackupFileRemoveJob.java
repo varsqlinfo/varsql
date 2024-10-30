@@ -45,7 +45,7 @@ public class BackupFileRemoveJob extends JobBean {
 			removeExpireFile(chkFile, currentLdt);
 		}
 		
-		logger.debug("## backup file delete job end ## : {}");
+		logger.debug("## backup file delete job end ##");
 		
 		return JobResultVO.builder()
 				.jobType(JobType.BACKUP_FILE_REMOVE)

@@ -216,11 +216,13 @@ public class Configuration extends AbstractConfiguration{
 		
 		siteAddr = String.format("%s://%s:%d%s", protocol, hostname, port, contextPath);
 		
-		logger.debug("siteAddr : {}", siteAddr);
-		logger.debug("passwordLen : {}",passwordLen);
-		logger.debug("fileUploadPath : {}",fileUploadPath);
-		logger.debug("backupPath : {}",backupPath);
-		logger.debug("fileUpload uploadSize:{}, MaxInMemorySize : {}, sizePerFile: {}, ", fileUploadSize, fileUploadMaxInMemorySize, fileUploadSizePerFile);
+		
+		logger.info("site addr : {}", siteAddr);
+		logger.info("password length : {}",passwordLen);
+		logger.info("file upload path : {}",fileUploadPath);
+		logger.info("backup path : {}",backupPath);
+		logger.info("file upload size:{}, MaxInMemorySize : {}, sizePerFile: {}, ", fileUploadSize, fileUploadMaxInMemorySize, fileUploadSizePerFile);
+		logger.info("backup file expire day : {}", backupExpireDay);
 
 		passwordType = PasswordType.getType(props.getProperty(PASSWORD_INIT_TYPE,""));
 		
