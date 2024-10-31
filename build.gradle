@@ -189,7 +189,7 @@ subprojects {
 			// commons
 			,[ group: 'commons-io', name: 'commons-io', version: '2.11.0']
 			,[ group: 'commons-codec', name: 'commons-codec', version: '1.15']
-			,[ group: 'commons-fileupload', name: 'commons-fileupload', version: '1.4']
+			,[ group: 'commons-fileupload', name: 'commons-fileupload', version: '1.5']
 		)
 		
 
@@ -206,6 +206,8 @@ subprojects {
 
 		implementation( // log
 			[ group: 'org.slf4j' , name: 'slf4j-api' , version: def_version.slf4j]
+			, [ group: 'ch.qos.logback', name: 'logback-core', version: '1.2.13']
+			, [ group: 'ch.qos.logback', name: 'logback-classic', version: '1.2.13']
 			,[ group: 'org.codehaus.janino' , name: 'janino' , version: '3.0.12']
 		)
 

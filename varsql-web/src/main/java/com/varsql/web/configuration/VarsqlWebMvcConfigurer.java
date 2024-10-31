@@ -1,11 +1,15 @@
 package com.varsql.web.configuration;
 
+import java.io.File;
+
 import javax.annotation.PostConstruct;
+import javax.servlet.MultipartConfigElement;
 import javax.servlet.ServletContext;
 import javax.servlet.ServletException;
 
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.autoconfigure.web.servlet.error.ErrorMvcAutoConfiguration;
+import org.springframework.boot.web.servlet.MultipartConfigFactory;
 import org.springframework.boot.web.servlet.ServletContextInitializer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
@@ -18,6 +22,7 @@ import org.springframework.format.FormatterRegistry;
 import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Controller;
 import org.springframework.stereotype.Service;
+import org.springframework.util.unit.DataSize;
 import org.springframework.web.multipart.MultipartResolver;
 import org.springframework.web.multipart.commons.CommonsMultipartResolver;
 import org.springframework.web.servlet.LocaleResolver;
@@ -173,6 +178,21 @@ public class VarsqlWebMvcConfigurer extends VarsqlWebConfigurer {
        multipartResolver.setDefaultEncoding(VarsqlConstants.CHAR_SET);
        multipartResolver.setMaxInMemorySize(com.varsql.core.configuration.Configuration.getInstance().getFileUploadMaxInMemorySize());
        return multipartResolver;
+    }
+    
+    
+    @Bean
+    public MultipartConfigElement multipartConfigElement() {
+        MultipartConfigFactory mcf = new MultipartConfigFactory();
+        
+        if(!new File(VarsqlConstants.UPLOAD_TEMP_PATH).exists()) {
+        	new File(VarsqlConstants.UPLOAD_TEMP_PATH).mkdir();
+        }
+        mcf.setLocation(VarsqlConstants.UPLOAD_TEMP_PATH);
+        mcf.setFileSizeThreshold(DataSize.ofBytes(com.varsql.core.configuration.Configuration.getInstance().getFileUploadMaxInMemorySize()));
+        mcf.setMaxFileSize(DataSize.ofBytes(com.varsql.core.configuration.Configuration.getInstance().getFileUploadSizePerFile()));
+        mcf.setMaxRequestSize(DataSize.ofBytes(com.varsql.core.configuration.Configuration.getInstance().getFileUploadSize()));
+        return mcf.createMultipartConfig();
     }
     
     @Bean
