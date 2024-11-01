@@ -25,6 +25,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.unit.DataSize;
 import org.springframework.web.multipart.MultipartResolver;
 import org.springframework.web.multipart.commons.CommonsMultipartResolver;
+import org.springframework.web.multipart.support.MultipartFilter;
 import org.springframework.web.servlet.LocaleResolver;
 import org.springframework.web.servlet.config.annotation.DefaultServletHandlerConfigurer;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
@@ -170,8 +171,9 @@ public class VarsqlWebMvcConfigurer extends VarsqlWebConfigurer {
         return localeResolver;
     }
 
-    @Bean
+    @Bean(MultipartFilter.DEFAULT_MULTIPART_RESOLVER_BEAN_NAME)
     public MultipartResolver multipartResolver() {
+    	
        CommonsMultipartResolver multipartResolver = new CommonsMultipartResolver();
        multipartResolver.setMaxUploadSize(com.varsql.core.configuration.Configuration.getInstance().getFileUploadSize());
        multipartResolver.setMaxUploadSizePerFile(com.varsql.core.configuration.Configuration.getInstance().getFileUploadSizePerFile());
@@ -180,7 +182,7 @@ public class VarsqlWebMvcConfigurer extends VarsqlWebConfigurer {
        return multipartResolver;
     }
     
-    
+    /*
     @Bean
     public MultipartConfigElement multipartConfigElement() {
         MultipartConfigFactory mcf = new MultipartConfigFactory();
@@ -194,6 +196,7 @@ public class VarsqlWebMvcConfigurer extends VarsqlWebConfigurer {
         mcf.setMaxRequestSize(DataSize.ofBytes(com.varsql.core.configuration.Configuration.getInstance().getFileUploadSize()));
         return mcf.createMultipartConfig();
     }
+    */
     
     @Bean
     public ServletContextInitializer servletContextInitializer() {
