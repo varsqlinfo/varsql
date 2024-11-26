@@ -203,7 +203,8 @@ public class VarsqlWebMvcConfigurer extends VarsqlWebConfigurer {
         return new ServletContextInitializer() {
             @Override
             public void onStartup(ServletContext servletContext) throws ServletException {
-            	servletContext.getSessionCookieConfig().setSecure(true);
+            	servletContext.getSessionCookieConfig().setHttpOnly(true);
+            	//servletContext.getSessionCookieConfig().setSecure(true);
                 servletContext.getSessionCookieConfig().setName(SecurityConstants.JSESSION_ID_COOKIE_NAME);
             }
         };

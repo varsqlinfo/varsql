@@ -139,6 +139,9 @@ public class SecurityConfigurer extends WebSecurityConfigurerAdapter {
     protected void configure(HttpSecurity http) throws Exception {
 		
 		if(!Configuration.getInstance().isInit()) {
+			System.out.println("is init : " +  Configuration.getInstance().isInit());
+			System.out.println("app filter  ");
+			
 			http.addFilterBefore(new AppInitFilter(), BasicAuthenticationFilter.class);
 			return ;
 		}
@@ -168,7 +171,7 @@ public class SecurityConfigurer extends WebSecurityConfigurerAdapter {
 			.sessionFixation().newSession() // sessionFixation 세션 id 처리 방법
 			.sessionAuthenticationErrorUrl("/login")  // remmember me error 처리 페이지. 추가.
 			//.maximumSessions(1)	// 중복 로그인 카운트
-			.sessionFixation().changeSessionId()	// session 공격시 session id 변경.
+			//.sessionFixation().changeSessionId()	// session 공격시 session id 변경.
 		.and() // login
 			.formLogin()
 	        .loginPage("/login")
