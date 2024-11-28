@@ -25,7 +25,7 @@
 				<div class="form-group">
 					<div id="articleContent" style="width:100%;margin-top:10px;"></div>
 				</div>
-			</div
+			</div>
 		</form>
 	</div>
 
