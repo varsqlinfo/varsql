@@ -97,21 +97,20 @@ public interface UserDBMappingInfoEntityRepository extends DefaultJpaRepository,
 					.maxSelectCount(ConvertUtils.intValue(dbConnEntity.getMaxSelectCount()));
 				
 				if(item.getProvider() != null) {
-					if(StringUtils.isBlank(item.getProvider().getDbType())) {
+					if(StringUtils.isBlank(item.getProvider().getDbType()) && tmpAuthority.equals(AuthorityTypeImpl.ADMIN)) {
 						databaseInfoBuilder.name("(Driver not found)-"+ dbConnEntity.getVname());
 						databaseInfoBuilder.type("");
 					}else {
 						databaseInfoBuilder.type(item.getProvider().getDbType());
 					}
-					
+					result.add(databaseInfoBuilder.build());
 				}else {
 					if(tmpAuthority.equals(AuthorityTypeImpl.ADMIN)) {
 						databaseInfoBuilder.name("(Driver not found)-"+ dbConnEntity.getVname());
 						databaseInfoBuilder.type("");
+						result.add(databaseInfoBuilder.build());
 					}
 				}
-				
-				result.add(databaseInfoBuilder.build());
 			});
 			
 			return result; 
