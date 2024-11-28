@@ -19,7 +19,7 @@
 					<spring:message code="notice" text="공지사항"/>
 				</label>
 			</div>
-			<di id="articleWrapper">
+			<div id="articleWrapper">
 				<div id="fileUploadPreview" class="file-upload-area"></div>
 				
 				<div class="form-group">
