@@ -64,7 +64,7 @@ public interface DBConnectionEntityRepository extends DefaultJpaRepository, JpaR
 			ConnectionInfoDTO dto = from(dBConnectionEntity).innerJoin(dBTypeDriverProviderEntity)
 				.on(dBConnectionEntity.dbTypeDriverProvider.driverProviderId.eq(dBTypeDriverProviderEntity.driverProviderId))
 				.select(Projections.constructor(ConnectionInfoDTO.class, dBConnectionEntity, dBTypeDriverProviderEntity))
-				.where(dBConnectionEntity.vconnid.eq(vconnid).and(dBConnectionEntity.delYn.eq(false)))
+				.where(dBConnectionEntity.vconnid.eq(vconnid).and(dBConnectionEntity.delYn.isNull().or(dBConnectionEntity.delYn.eq(false))))
 				.fetchOne();
 			
 			if(dto == null) return null;

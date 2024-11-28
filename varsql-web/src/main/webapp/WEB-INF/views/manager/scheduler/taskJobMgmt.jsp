@@ -221,6 +221,8 @@ VarsqlAPP.vueServiceBean( {
 				,loadSelector : '#addForm'
 				,success:(resData)=> {
 					console.log(resData.list);
+					
+					//task 할것. 
 				}
 			})
 		}

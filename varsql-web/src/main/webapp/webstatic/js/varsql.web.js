@@ -110,6 +110,27 @@ if (typeof window != "undefined") {
 				'/webstatic/js/plugins/file/dropzone.css'
 			]
 		}
+		, 'toast.editor': {
+			'js': [
+				'/webstatic/js/plugins/board/editor/toast/toastui-editor-all.min.js'
+				,"/webstatic/js/plugins/board/editor/toast/tui-color-picker.min.js"
+				,"/webstatic/js/plugins/board/editor/toast/toastui-editor-plugin-color-syntax.min.js"
+				,"/webstatic/js/plugins/board/editor/toast/toastui-editor-plugin-code-syntax-highlight-all.min.js"
+				,"/webstatic/js/plugins/board/editor/toast/toastui-chart.js"
+				,"/webstatic/js/plugins/board/editor/toast/toastui-editor-plugin-uml.min.js"
+				,"/webstatic/js/plugins/board/editor/toast/toastui-editor-plugin-chart.min.js"
+				,"/webstatic/js/plugins/board/editor/toast/toastui-editor-plugin-table-merged-cell.min.js"
+			]
+			, 'css': [
+				'/webstatic/js/plugins/board/editor/toast/toastui-editor.min.css'
+				,"/webstatic/js/plugins/board/editor/toast/prism-okaidia.min.css"
+				,"/webstatic/js/plugins/board/editor/toast/toastui-chart.css"
+				,"/webstatic/js/plugins/board/editor/toast/toastui-editor-dark.css"
+				,"/webstatic/js/plugins/board/editor/toast/toastui-editor-plugin-code-syntax-highlight.min.css"
+				,"/webstatic/js/plugins/board/editor/toast/toastui-editor-plugin-color-syntax.min.css"
+				,"/webstatic/js/plugins/board/editor/toast/tui-color-picker.css"
+			]
+		}
 	};
 
 	_$base.getContextPathUrl = function(url) {
