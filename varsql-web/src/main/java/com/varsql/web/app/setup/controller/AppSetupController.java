@@ -53,6 +53,7 @@ public class AppSetupController extends AbstractController {
 	public ModelAndView setup(HttpServletRequest request, HttpServletResponse response, ModelAndView mav) throws Exception {
 		logger.debug("setup page");
 		ModelMap model = mav.getModelMap();
+		model.addAttribute("installRoot", Configuration.getInstance().getInstallRoot());
 		model.addAttribute("isInstall", Configuration.getInstance().existsAppConfigFile());
 		
 		return getModelAndView("/setup", VIEW_PAGE.SETUP, model);

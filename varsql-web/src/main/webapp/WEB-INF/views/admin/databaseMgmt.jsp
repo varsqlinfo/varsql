@@ -192,8 +192,8 @@
 						<div class="form-group">
 							<label class="col-sm-4 control-label"><spring:message code="db.enableConnectionPool" /></label>
 							<div class="col-sm-8">
-								<label><input type="radio" name="enableConnectionPool" value="Y" v-model="detailItem.enableConnectionPool" checked>Y</label>
-								<label><input type="radio" name="enableConnectionPool" value="N" v-model="detailItem.enableConnectionPool">N</label>
+								<label><input type="radio" name="enableConnectionPool" value="Y" v-model="detailItem.enableConnectionPool">Y</label>
+								<label><input type="radio" name="enableConnectionPool" value="N" v-model="detailItem.enableConnectionPool" checked>N</label>
 							</div>
 						</div>
 

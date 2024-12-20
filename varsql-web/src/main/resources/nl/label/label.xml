@@ -269,6 +269,7 @@
 <entry key="admim.account.settings">Administrator Account Settings</entry>
 <entry key="admim.default.name">Administrator</entry>
 <entry key="app.settings">App Settings</entry>
+<entry key="app.data.path">Data Path</entry>
 
 <!-- file -->
 <entry key="file">File</entry>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<database>
+  <description>설명</description>
+  <apply>
+    <sql description="data" multiple="true" delimiter=";">
+<![CDATA[
+
+]]>
+    </sql>
+  </apply>
+  <revert>
+    <sql description="inint db revert">
+delete table TB_BOARD_FILE;
+delete table TB_BOARD_COMMENT;
+delete table TB_BOARD;
+    </sql>
+  </revert>
+</database>

@@ -269,6 +269,7 @@
 <entry key="admim.account.settings">管理者アカウント設定</entry>
 <entry key="admim.default.name">管理者</entry>
 <entry key="app.settings">サイト設定</entry>
+<entry key="app.data.path">Data Path</entry>
 
 <!-- file -->
 <entry key="file">File</entry>

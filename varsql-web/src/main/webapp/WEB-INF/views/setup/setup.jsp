@@ -41,6 +41,13 @@
 		    <div class="row">
 		        <form name="appForm" class="form-horizontal well" role="form">
 			        <div class="form-group">
+			            <label class="col-sm-3 control-label"><spring:message code="app.data.path"/></label>
+			
+			            <div class="col-sm-6 col-md-6">
+			            	<input type="text" class="form-control" v-model="appInfo.dataPath" placeholder="<spring:message code="app.data.path"/>"/>
+			            </div>
+			        </div>
+			        <div class="form-group">
 			            <label class="col-sm-3 control-label"><spring:message code="charset"/></label>
 			
 			            <div class="col-sm-6 col-md-6">
@@ -96,9 +103,31 @@
 			    </form>
 		    </div>
 		</div>
+		
+		<%-- app 설정 --%>
+		<div class="process-step" :class="currentStep == 3 ? 'active':'hide'">
+			<div class="row">
+		        <div class="col-xs-12 text-center"><spring:message code="test.db" text="Test DB" /></div>
+		    </div>
+		    <hr>
+		    <div class="row">
+		        <form name="appForm" class="form-horizontal well" role="form">
+			        <div class="form-group">
+			            <label class="col-sm-3 control-label">Test DB Create</label>
+			
+			            <div class="col-sm-6 col-md-6">
+			            	<div class="col-sm-8" style="margin: 5px 0px;">
+								<label><input type="radio" value="Y" v-model="appInfo.useTestDb" checked>Y</label>
+								<label><input type="radio" value="N" v-model="appInfo.useTestDb">N</label>
+							</div>
+			            </div>
+			        </div>
+			    </form>
+		    </div>
+		</div>
 	   
 		<%-- 완료 --%>
-		<div class="process-step" :class="currentStep == 3 ? 'active':'hide'">
+		<div class="process-step" :class="currentStep == 4 ? 'active':'hide'">
 			<div class="row">
 		        <div class="col-xs-12 text-center"><spring:message code="app.settings" /></div>
 		        
@@ -106,7 +135,7 @@
 		    </div>
 	   </div>
 	   
-	   <div class="process-step" :class="currentStep == 4 ? 'active':'hide'">
+	   <div class="process-step" :class="currentStep == 5 ? 'active':'hide'">
 			<div class="row">
 		        <h2 class="col-xs-12 text-center">
 		        	<spring:message code="msg.install.complete" />
@@ -120,7 +149,7 @@
 	   
 	   <hr>
 		    
-	    <div class="row" :class="currentStep == 4 ? 'hide':''">
+	    <div class="row" :class="currentStep == 5 ? 'hide':''">
 	    	 <div class="col-xs-12 text-center">
 	    	 	<button v-if="currentStep > step" class="btn btn-default" @click="moveStep(-1)"><spring:message code="step.prev"/></button>
 	    	 	<button v-if="endStep > currentStep" class="btn btn-default" @click="moveStep(1)"><spring:message code="step.next"/></button>
@@ -144,8 +173,8 @@ VarsqlAPP.vueServiceBean({
 	,data: {
 		isInstall: false
 		, step : 1
-		, currentStep: <c:out value="${isInstall?4:1}" escapeXml="true"></c:out>
-		, endStep : 3
+		, currentStep: <c:out value="${isInstall?5:1}" escapeXml="true"/>
+		, endStep : 4
 		, charsets:[
 			{name : 'Cp874',code:'Cp874'}
 			,{name : 'EUC-CN',code:'EUC-CN'}
@@ -193,7 +222,8 @@ VarsqlAPP.vueServiceBean({
 		,appInfo : {
 			charset: 'UTF-8'
 			,fileRetentionPeriod : 30
-			
+			,useTestDb: 'Y'
+			,dataPath: '<c:out value="${installRoot}" escapeXml="true"/>'
 		}
 		,dbInfo : {
 			type : 'H2'
@@ -300,7 +330,7 @@ VarsqlAPP.vueServiceBean({
 						alert(resData.message);
 						return; 
 					}
-					_self.currentStep = 4; 
+					_self.currentStep = _self.endStep+1; 
 				}
 			});
 		}
