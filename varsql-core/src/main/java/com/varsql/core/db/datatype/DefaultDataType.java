@@ -751,7 +751,6 @@ public enum DefaultDataType implements DataType {
 
 	@Override
 	public String getViewTypeName(String typeName) {
-		// TODO Auto-generated method stub
-		return null;
+		return typeName;
 	}
 }

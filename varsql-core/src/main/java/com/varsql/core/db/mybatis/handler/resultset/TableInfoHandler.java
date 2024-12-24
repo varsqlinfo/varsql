@@ -112,6 +112,8 @@ public class TableInfoHandler implements ResultHandler<DataMap> {
 		
 		String standardDataType = DbMetaUtils.getTypeName(typeName);
 		DataType dataTypeInfo = dataTypeFactory.getDataType(0, standardDataType);
+		
+		typeName = dataTypeInfo.getViewTypeName(typeName);
 
 		column.setName(cName);
 		column.setTypeCode(dataTypeInfo.getTypeCode());
