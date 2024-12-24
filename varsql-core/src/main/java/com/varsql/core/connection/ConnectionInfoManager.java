@@ -20,7 +20,6 @@ import com.varsql.core.common.code.VarsqlAppCode;
 import com.varsql.core.configuration.Configuration;
 import com.varsql.core.connection.beans.ConnectionInfo;
 import com.varsql.core.db.DBVenderType;
-import com.varsql.core.db.datasource.SingleConnectionDataSource;
 import com.varsql.core.exception.ConnectionFactoryException;
 import com.varsql.core.sql.util.JdbcUtils;
 import com.vartech.common.utils.StringUtils;

@@ -62,7 +62,6 @@ public enum DBColumnMetaInfo {
 	,DATE(3, false)
 	,TIME(3, false)
 	,TIMESTAMP(3, false)
-	,CLOB(5, true)
 	,BINARY(6, true)
 	,ARRAY(7, true)
 	,BLOB(8, true)

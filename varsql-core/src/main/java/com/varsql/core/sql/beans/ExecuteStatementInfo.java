@@ -1,8 +1,6 @@
 package com.varsql.core.sql.beans;
 
 import java.sql.Statement;
-import java.util.LinkedList;
-import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 

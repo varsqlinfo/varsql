@@ -1,10 +1,8 @@
 package com.varsql.core.sql.executor;
 
-import java.sql.BatchUpdateException;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -24,7 +22,6 @@ import com.varsql.core.sql.executor.handler.UpdateInfo;
 import com.varsql.core.sql.util.JdbcUtils;
 import com.varsql.core.sql.util.SQLUtils;
 import com.vartech.common.app.beans.ResponseResult;
-import com.vartech.common.utils.VartechUtils;
 
 /**
  * -----------------------------------------------------------------------------

@@ -1,12 +1,10 @@
 package com.varsql.core.sql.beans;
 
-import java.sql.Statement;
 import java.util.LinkedList;
 import java.util.List;
 
 import lombok.Builder;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**

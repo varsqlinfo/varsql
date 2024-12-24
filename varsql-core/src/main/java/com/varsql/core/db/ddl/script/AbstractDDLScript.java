@@ -15,7 +15,6 @@ import com.varsql.core.db.MetaControlBean;
 import com.varsql.core.db.MetaControlFactory;
 import com.varsql.core.db.datatype.DataType;
 import com.varsql.core.db.datatype.DataTypeFactory;
-import com.varsql.core.db.datatype.DefaultDataType;
 import com.varsql.core.db.ddl.conversion.ConversionType;
 import com.varsql.core.db.ddl.conversion.DDLConversionFactory;
 import com.varsql.core.db.mybatis.SQLManager;

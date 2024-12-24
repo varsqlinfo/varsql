@@ -222,21 +222,21 @@ public class DatabaseChangeExecutor {
 	}
 	
 	public void executeSQL(String sql, Object... params) throws ClassNotFoundException, SQLException {
-		Connection connChk = null;
+		Connection conn = null;
 		PreparedStatement pstmt = null;
 		try {
-			connChk = getConnection();
+			conn = getConnection();
 			
-			pstmt = connChk.prepareStatement(sql);
+			pstmt = conn.prepareStatement(sql);
 			
 			for (int i = 0; i < params.length; i++) {
 				pstmt.setObject(i+1, params[i]);
 			}
 			pstmt.execute();
 			
-			connChk.close();
+			conn.close();
 		}finally {
-			JdbcUtils.close(connChk, pstmt, null);
+			JdbcUtils.close(conn, pstmt, null);
 		}
 	}
 

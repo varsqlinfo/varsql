@@ -8,7 +8,6 @@ import org.stringtemplate.v4.ST;
 import com.varsql.core.common.code.VarsqlAppCode;
 import com.varsql.core.connection.beans.JdbcURLFormatParam;
 import com.varsql.core.db.DBVenderType;
-import com.varsql.core.db.meta.DBVersionInfo;
 import com.varsql.core.exception.VarsqlRuntimeException;
 import com.vartech.common.utils.StringUtils;
 

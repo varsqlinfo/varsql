@@ -24,10 +24,10 @@ public class VarsqlApplication extends SpringBootServletInitializer {
 	
 	static {
 		try {
-			boolean newSetup = true; 
+			int newSetup = 2; 
 			String configPath = "c:/zzz/aavarsql"; 
 			
-			if(newSetup && new File(configPath).exists()) {
+			if(newSetup < 1 && new File(configPath).exists()) {
 				for(File file : new File(configPath).listFiles()) {
 					if(!"logs".equals(file.getName())) {
 						if(file.isDirectory()) {

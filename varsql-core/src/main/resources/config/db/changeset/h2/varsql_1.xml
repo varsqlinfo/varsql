@@ -313,7 +313,7 @@ CREATE TABLE VTNOTE(
   NOTE_ID    VARCHAR(34)  
   ,PARENT_NOTE_ID  VARCHAR(34)  
   ,NOTE_TITLE    VARCHAR(1000)  
-  ,NOTE_CONT    VARCHAR(20000)  
+  ,NOTE_CONT    CLOB  
   ,DEL_YN    char(1) default 'N'
   ,REG_ID    VARCHAR(36)  
   ,REG_DT  TIMESTAMP default current_timestamp

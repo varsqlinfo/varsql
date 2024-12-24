@@ -4,9 +4,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.file.Path;
 import java.sql.SQLException;
-import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -14,6 +12,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.FieldError;
 
+import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 import com.varsql.core.changeset.DatabaseChangeExecutor;
 import com.varsql.core.common.TemplateFactory;
 import com.varsql.core.common.code.VarsqlAppCode;
@@ -28,8 +27,8 @@ import com.varsql.core.sql.util.JdbcUtils;
 import com.varsql.web.constants.UploadFileType;
 import com.varsql.web.dto.setup.AdminVO;
 import com.varsql.web.dto.setup.DatabaseVO;
+import com.varsql.web.dto.setup.SampleDBSqlVO;
 import com.varsql.web.dto.setup.SetupConfigDTO;
-import com.varsql.web.model.entity.db.DBTypeDriverFileEntity;
 import com.varsql.web.util.FileServiceUtils;
 import com.varsql.web.util.PasswordUtils;
 import com.varsql.web.util.VarsqlUtils;
@@ -115,53 +114,31 @@ public class AppSetupService{
 				Configuration.getInstance().getInstallRoot(), RESOURCE_TYPE.CLASSPATH.getPath("db/test/h2/*.xml"));
 		dce.changeApply();
 		
-		String fileContId = "643fe89742fe42b6bdc824e9edfe24e4";
-		mainDce.executeSQL("insert into VTDBTYPE_DRIVER_PROVIDER (REG_DT, REG_ID, UPD_DT, UPD_ID, DB_TYPE, DIRECT_YN, DRIVER_CLASS, DRIVER_DESC, DRIVER_ID, DRIVER_PATH, PATH_TYPE, PROVIDER_NAME, VALIDATION_QUERY, DRIVER_PROVIDER_ID) values (\n"
-				+ "current_timestamp, '0000001', current_timestamp, '0000001', 'h2', 'N', 'org.h2.Driver', '', '004', '', 'file', 'h2-2.1.214.jar-test db', 'select 1', '"+fileContId+"')");
 		
-		mainDce.executeSQL("insert into VTDBTYPE_DRIVER_FILE (FILE_ID, FILE_DIV, FILE_CONT_ID, FILE_SIZE, FILE_PATH, FILE_NAME, FILE_EXT, REG_ID, REG_DT ) \n"
-				+ "values ('de8e75af852c4cdea9664c8cfcac0289','jdbcDriver','"+fileContId+"',2543012,'jdbcDriver/"+fileContId+"/h2-2.1.214.jar','h2-2.1.214.jar','jar','0000001',current_timestamp)");
+		XmlMapper xmlMapper = new XmlMapper();
+
+        // XML 데이터를 Java 객체로 변환
+		SampleDBSqlVO sampleDBSqlVO = xmlMapper.readValue(ResourceUtils.getResourceString(RESOURCE_TYPE.CLASSPATH.getPath("db/test/testdb-info.xml")), SampleDBSqlVO.class);
+
+		String fileContId = "643fe89742fe42b6bdc824e9edfe24e4";
+		
+		mainDce.executeSQL(sampleDBSqlVO.getProviderInfo(), fileContId);
+		
+		mainDce.executeSQL(sampleDBSqlVO.getProviderFileInfo(), fileContId, String.format("jdbcDriver/%s/h2-2.1.214.jar",fileContId));
 		
 		final UploadFileType fileType = UploadFileType.JDBC_DIRVER;
-		Resource resource = ResourceUtils.getResource(RESOURCE_TYPE.CLASSPATH.getPath("db/test/h2/lib/h2-2.1.214.jar"));
-		String filePath = FileUtils.pathConcat(installPath, FileServiceUtils.getSaveRelativePath(fileType, fileContId), resource.getFileName());
+		Resource resource = ResourceUtils.getResource(RESOURCE_TYPE.CLASSPATH.getPath("db/test/lib/h2-2.1.214.jar"));
+		String filePath = FileUtils.pathConcat(setupConfigDTO.getAppInfo().getDataPath(), Configuration.DEFAULT_UPLOAD_FOLDER, FileServiceUtils.getSaveRelativePath(fileType, fileContId), resource.getFileName());
 		
 		File libWritePath = new File(filePath);
 		
+		if(!libWritePath.getParentFile().exists()) {
+			libWritePath.getParentFile().mkdirs();
+		}
+		
 		IOUtils.write(resource.getInputStream(), libWritePath);
 		
-		mainDce.executeSQL("insert into VTCONNECTION (REG_DT, REG_ID, UPD_DT, UPD_ID, BASETABLE_YN, VDRIVER, DEL_YN, ENABLE_CONNECTION_POOL, EXPORTCOUNT, LAZYLOAD_YN, MAX_ACTIVE, MAX_SELECT_COUNT, MIN_IDLE, SCHEMA_VIEW_YN, TEST_WHILE_IDLE, TIMEOUT, URL_DIRECT_YN, USE_COLUMN_LABEL, USE_YN, VCONNOPT, VDATABASENAME, VDBSCHEMA, VDBVERSION, VID, VNAME, VPOOLOPT, VPORT, VPW, VSERVERIP, VURL, VCONNID) values (current_timestamp, \n"
-				+ "'0000001', \n"
-				+ "current_timestamp, \n"
-				+ "'0000001', \n"
-				+ "'Y', \n"
-				+ "'643fe89742fe42b6bdc824e9edfe24e4', \n"
-				+ "'N', \n"
-				+ "'Y', \n"
-				+ "1000, \n"
-				+ "'N', \n"
-				+ "5, \n"
-				+ "10000, \n"
-				+ "2, \n"
-				+ "'N', \n"
-				+ "'N', \n"
-				+ "18000, \n"
-				+ "'Y', \n"
-				+ "'Y', \n"
-				+ "'Y', \n"
-				+ "null, \n"
-				+ "'', \n"
-				+ "'', \n"
-				+ "'2.1.214', \n"
-				+ "'"+connectionInfo.getUsername()+"', \n"
-				+ "'testdb', \n"
-				+ "null, \n"
-				+ "0, \n"
-				+ "'', \n"
-				+ "'', \n"
-				+ "'"+connectionInfo.getUrl()+"', \n"
-				+ "'00001'\n"
-				+ ")");
+		mainDce.executeSQL(sampleDBSqlVO.getConnectionInfo(), connectionInfo.getUsername(), connectionInfo.getUrl());
 	}
 
 
@@ -279,7 +256,7 @@ public class AppSetupService{
 
 			props.replaceProperty("varsql.default.charset", StringUtils.isBlank(setupConfigDTO.getAppInfo().getCharset())? VarsqlConstants.CHAR_SET :setupConfigDTO.getAppInfo().getCharset());
 			props.replaceProperty("backup.expire.day", setupConfigDTO.getAppInfo().getFileRetentionPeriod()+"");
-			props.replaceProperty("file.upload.path", setupConfigDTO.getAppInfo().getDataPath());
+			props.replaceProperty("file.upload.path", FileUtils.pathConcat(setupConfigDTO.getAppInfo().getDataPath(), Configuration.DEFAULT_UPLOAD_FOLDER));
 			
 			if(!isExsits) {
 				props.replaceProperty("varsql.db.pw.secret.key", PasswordUtil.createPassword(PasswordType.MULTIPLE, 45));

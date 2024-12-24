@@ -41,6 +41,8 @@ public class Configuration extends AbstractConfiguration{
 	public static final String DEFAULT_JDBC_URL = "jdbc:h2:file:#resourePath#/varsql;AUTO_SERVER=TRUE;CACHE_SIZE=131072;";
 	public static final String DEFAULT_JDBC_DRIVER = "org.h2.Driver";
 	
+	public static final String DEFAULT_UPLOAD_FOLDER = "upload";
+	
 	private Properties props = new Properties();
 
 	private ConnectionInfo vConInfo;
@@ -186,7 +188,7 @@ public class Configuration extends AbstractConfiguration{
 		passwordResetMode = VarsqlConstants.PASSWORD_RESET_MODE.getMode(props.getProperty("varsql.password.reset.mode", "manager"));
 
 		// file upload config
-		fileUploadPath= props.getProperty(FILE_UPLOAD_PATH, getInstallRoot() +File.separator + "upload");
+		fileUploadPath= props.getProperty(FILE_UPLOAD_PATH, getInstallRoot() +File.separator +DEFAULT_UPLOAD_FOLDER);
 		backupPath= props.getProperty(BACKUP_PATH, getInstallRoot() +File.separator + "backup");
 		backupExpireDay= Integer.parseInt(props.getProperty(BACKUP_EXPIRE_PATH, "30"));
 		
