@@ -39,9 +39,7 @@ docker pull varsql/app:latest
 docker run -d --privileged --name=varsql-app -p 12312:8080 varsql/app
 
 - 웹 뷰
-http://localhost:12312/vsql
-id : varsqladmin
-pw : varsqladmin
+http://localhost:12312/varsql
 ```
 
 # Varsql 실행 및 문제 해결

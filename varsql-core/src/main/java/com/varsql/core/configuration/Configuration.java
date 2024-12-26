@@ -202,7 +202,7 @@ public class Configuration extends AbstractConfiguration{
 		protocol = props.getProperty("varsql.protocol", "http");
 		hostname = props.getProperty("varsql.hostname", "localhost");
 		port = Integer.parseInt(props.getProperty("varsql.port", "12345"));
-		contextPath = props.getProperty("varsql.contextpath", "/vsql");
+		contextPath = props.getProperty("varsql.contextpath", "/varsql");
 		connectiondaoPackage = props.getProperty("varsql.connectiondao.package", "com.varsql");
 		
 		siteAddr = protocol;
