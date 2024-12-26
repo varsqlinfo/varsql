@@ -306,10 +306,7 @@ public class ExportServiceImpl{
 				}
 			}
 
-			
-
 			allDDLScript.append(BlankConstants.NEW_LINE).append("--------- // "+objectName+" end----------").append(BlankConstants.NEW_LINE_THREE);
-
 		}
 
 		String exportFileName =settingInfo.getString("exportName","export-ddl");
@@ -372,7 +369,10 @@ public class ExportServiceImpl{
 	
 			session.setAttribute(sessAttrKey, "complete");
 	
-			responseResult.setItemOne(VarsqlURLInfo.FILE_DOWNLOAD.getUrl(new HashMap() {{
+			responseResult.setItemOne(VarsqlURLInfo.FILE_DOWNLOAD.getUrl(new HashMap<String,String>() {
+				private static final long serialVersionUID = 1L;
+
+			{
 				put("fileId", fie.getFileId());
 				put("contId", "");
 			}}));
@@ -410,8 +410,12 @@ public class ExportServiceImpl{
 	 * @throws Exception
 	 */
 	public FileInfoEntity exportTableData(DatabaseInfo databaseInfo, DataExportVO dataExportVO, File zipFile, ProgressInfo progressInfo) throws Exception {
+		String prefixSchema = "";
+		String exportSchema = dataExportVO.getSchema();
+		if(!StringUtils.isBlank(exportSchema) && !exportSchema.equals(ConnectionInfoManager.getInstance().getConnectionInfo(databaseInfo.getVconnid()).getSchema())) {
+			prefixSchema = dataExportVO.getSchema() + ".";
+		}
 		
-		String prefixSchema = StringUtils.isBlank(dataExportVO.getSchema()) ? "" : dataExportVO.getSchema() + ".";
 		String charset = StringUtils.isBlank(dataExportVO.getCharset()) ? VarsqlConstants.CHAR_SET : dataExportVO.getCharset();
 
 		String exportFileName = zipFile.getName();
