@@ -1355,7 +1355,7 @@ _ui.dbSchemaObject ={
 				,data : param
 				,success:function (resData){
 					resData.refreshFlag = false;
-					callMethod.call(_self,resData);
+					callMethod.call(_self, resData, param);
 					_g_cache.setCacheSchemaObject($contentId, resData); // object cache
 				}
 			});
@@ -3203,6 +3203,11 @@ _ui.SQL = {
 	}
 	// add editor hint 
 	,addEditorHint: function (schema, type, objectInfo){
+		
+		if(!VARSQL.isArray(objectInfo)){
+			objectInfo =[objectInfo];
+		}
+		
 		this.sqlMainEditor.addSuggestionInfo(_g_options.schema == schema?"":schema, type, objectInfo);		
 	}
 	// 실행 취소
@@ -5259,8 +5264,6 @@ function generateSQL(scriptInfo){
 			}
 		}
 		
-		console.log(keyStr.length)
-
 		if(keyStr.length > 0) reval.push(VARSQLCont.constants.newline+'where '+keyStr.join(' and '));
 
 	}
