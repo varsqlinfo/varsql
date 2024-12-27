@@ -27,16 +27,7 @@ ENV CATALINA_OPTS="-Dfile.encoding=UTF8"
 
 #컨테이너 내부에 필요한 파일을 복사한다. 예를들어 war, 위 타임존 세팅할 때 사용할 setenv.sh 파일
 #COPY {복사할 파일} {복사하여 붙여넣을 컨테이너 내 위치}
-COPY --from=gradleBuilder /build/varsql-web/build/libs/vsql-docker.war $CATALINA_HOME/webapps/vsql.war
-
-RUN mkdir -p "$CATALINA_HOME/resources"
-
-############################################
-# 주의사항. 
-# resource 부분을 varsql 루트 폴더에 복사후 작업할것.
-############################################
-COPY ./resources $CATALINA_HOME/resources
-
+COPY --from=gradleBuilder /build/varsql-web/build/libs/varsql-docker.war $CATALINA_HOME/webapps/varsql.war
 
 #start tomcat
 EXPOSE 8080
