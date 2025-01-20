@@ -45,7 +45,7 @@
 			,col.comment AS "COMMENT"
 			, col.attr_type as "extra"
 			, k.col_const as "CONSTRAINTS"
-		from db_attribute col LEFT JOIN db_class tbl ON col.class_name = tbl.class_name
+		from db_attribute col LEFT JOIN db_class tbl ON col.class_name = tbl.class_name and col.owner_name = tbl.owner_name
 		    left join  (
 				select key_attr_name, x.class_name,  CASE WHEN max(x.is_primary_key) =  'YES' THEN 'PK'
 						 WHEN max(x.is_foreign_key) = 'YES' THEN 'FK'
@@ -111,7 +111,7 @@
 			,col.comment AS "COMMENT"
 			, col.attr_type as "extra"
 			, k.col_const as "CONSTRAINTS"
-		from db_attribute col LEFT JOIN db_class tbl ON col.class_name = tbl.class_name
+		from db_attribute col LEFT JOIN db_class tbl ON col.class_name = tbl.class_name and col.owner_name = tbl.owner_name
 		    left join  (
 				select key_attr_name, x.class_name,  CASE WHEN max(x.is_primary_key) =  'YES' THEN 'PK'
 						 WHEN max(x.is_foreign_key) = 'YES' THEN 'FK'
