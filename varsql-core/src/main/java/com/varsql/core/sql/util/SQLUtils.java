@@ -219,7 +219,7 @@ public final class SQLUtils {
 		
 	    try{
 	    	boolean hasResults;
-			if(VarsqlStatementType.STATEMENT.equals(tmpSqlSource.getStatementType())){
+			if(VarsqlStatementType.STATEMENT.equals(tmpSqlSource.getStatementType()) || (tmpSqlSource.getParamList() == null|| tmpSqlSource.getParamList().size() < 1 )){
 				stmt  = conn.createStatement();
 				
 				JdbcUtils.setStatementFetchSize(stmt, fetchSize);
