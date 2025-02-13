@@ -123,7 +123,6 @@ if (typeof window != "undefined") {
 			]
 			, 'css': [
 				'/webstatic/js/plugins/board/editor/toast/toastui-editor.min.css'
-				,"/webstatic/js/plugins/board/editor/toast/prism-okaidia.min.css"
 				,"/webstatic/js/plugins/board/editor/toast/toastui-chart.css"
 				,"/webstatic/js/plugins/board/editor/toast/toastui-editor-dark.css"
 				,"/webstatic/js/plugins/board/editor/toast/toastui-editor-plugin-code-syntax-highlight.min.css"
