@@ -60,7 +60,7 @@
 									</td>
 									<td>
 										<template v-for="(stmtInfo,index) in item.executeStatements">
-											<div><pre style="height:100px; overflow:scroll;">{{stmtInfo.sql}}</pre></div>
+											<div v-if="stmtInfo.sql != null && stmtInfo.sql != ''"><pre style="height:100px; overflow:scroll;">{{stmtInfo.sql}}</pre></div>
 										</template>
 									</td>
 									<td>
