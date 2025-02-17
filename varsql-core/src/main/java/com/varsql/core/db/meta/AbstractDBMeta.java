@@ -608,7 +608,7 @@ public abstract class AbstractDBMeta implements DBMeta{
 				nameList.add(sb.toString());
 			}
 
-			dataParamInfo.addCustom("objectNameList", nameList);
+			dataParamInfo.addCustom(OBJECT_NAME_LIST_KEY, nameList);
 		}
 		return dataParamInfo;
 	}

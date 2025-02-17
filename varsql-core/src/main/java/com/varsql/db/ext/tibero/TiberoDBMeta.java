@@ -156,7 +156,7 @@ public class TiberoDBMeta extends AbstractDBMeta{
 				tableInfoHandler = new TableInfoHandler(dbInstanceFactory.getDataTypeImpl(), sqlSession.selectList("viewList" ,dataParamInfo));
 			}else{
 				tableInfoHandler = new TableInfoHandler(dbInstanceFactory.getDataTypeImpl(), sqlSession.selectList("tableList" ,dataParamInfo));
-				if(tableInfoHandler.getTableNameList() !=null  && tableInfoHandler.getTableNameList().size() > 0){
+				if(dataParamInfo.getCustom() != null && dataParamInfo.getCustom().containsKey(OBJECT_NAME_LIST_KEY) && tableInfoHandler.getTableNameList() !=null  && tableInfoHandler.getTableNameList().size() > 0){
 					dataParamInfo.addCustom(OBJECT_NAME_LIST_KEY, tableInfoHandler.getTableNameList());
 				}
 			}
