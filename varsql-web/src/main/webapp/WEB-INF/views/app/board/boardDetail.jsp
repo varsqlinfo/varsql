@@ -160,6 +160,7 @@ VarsqlAPP.vueServiceBean({
 			const viewer  = new toastui.Editor.factory({
 	            el: document.querySelector('#contentViewer'), // 에디터를 적용할 요소 (컨테이너)
 	            height: '500px',  
+	            linkAttributes:{target:"_blank"},
 	            viewer: true,// 에디터 영역의 높이 값 (OOOpx || auto)
 	            initialValue : this.articleInfo.contents,
 	            //previewStyle: 'vertical'                // 마크다운 프리뷰 스타일 (tab || vertical)

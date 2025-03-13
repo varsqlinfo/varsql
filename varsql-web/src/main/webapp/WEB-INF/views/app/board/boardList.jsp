@@ -65,7 +65,7 @@ VarsqlAPP.vueServiceBean({
 			var _this = this;
 
 			var param = {
-				page:no?no:1
+				pageNo:no?no:1
 				,rows: _this.list_count
 				,'searchVal':_this.searchVal
 			};

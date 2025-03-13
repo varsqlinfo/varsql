@@ -12,7 +12,7 @@
 
 		<form id="writeForm" name="writeForm" role="form" class="bv-form">
 			<div class="form-group">
-				<input v-model="articleInfo.title" placeholder="<spring:message code="title"/>" class="form-control">
+				<input v-model="articleInfo.title" ref="titleInput" placeholder="<spring:message code="title"/>" class="form-control">
 			</div>
 			<div class="form-group">
 				<label for="noticeId"><input type="checkbox" id="noticeId" v-model="articleInfo.noticeYn" true-value="Y" false-value="N">
@@ -62,13 +62,19 @@ VarsqlAPP.vueServiceBean({
 				})
 			})
 			
+			this.$nextTick(() => {
+				this.$refs.titleInput.focus();
+			});
+			
 			setTimeout(()=>{
 				this.editor = new toastui.Editor({
-		            el: document.querySelector('#articleContent'), // 에디터를 적용할 요소 (컨테이너)
-		            height: '500px',                        // 에디터 영역의 높이 값 (OOOpx || auto)
-		            initialEditType: 'markdown',            // 최초로 보여줄 에디터 타입 (markdown || wysiwyg)
-		            initialValue: '',     // 내용의 초기 값으로, 반드시 마크다운 문자열 형태여야 함
-		            //previewStyle: 'vertical'                // 마크다운 프리뷰 스타일 (tab || vertical)
+		            el: document.querySelector('#articleContent'),
+		            height: '500px',                        
+		            initialEditType: 'markdown',
+		            autofocus:false,
+		            initialValue: '',
+		            linkAttributes:{target:"_blank"},
+		            //previewStyle: 'vertical'
 		            plugins: [
 	                    [toastui.Editor.plugin.chart],
 	                    toastui.Editor.plugin.tableMergedCell,
@@ -104,7 +110,10 @@ VarsqlAPP.vueServiceBean({
 		            }
 		        });
 				
-				this.editor.setMarkdown(this.articleInfo.contents)
+				if(!VARSQL.isBlank(this.articleInfo.articleId)){
+					this.editor.setMarkdown(this.articleInfo.contents);
+				}
+				
 			},100); 
 
 			this.fileUploadObj = VARSQLUI.file.create('#articleWrapper',{
