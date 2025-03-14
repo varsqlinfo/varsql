@@ -36,10 +36,10 @@
 
 	<strong class="comment-label"><spring:message code="comment" text="댓글"/></strong>
 	<div>
-		<div>
-			<textarea id="commentFileDropArea" v-model="comment.contents" rows="5" style="width:100%"></textarea>
-		</div>
-		<div>
+		<div id="mainCommentContainer">
+			<div class="form-group">
+				<div id="commentContents" style="width:100%;margin-top:10px;"></div>
+			</div>
 			<div id="commentFileUploadPreview" class="file-upload-area"></div>
 		</div>
 		<div class="pull-right">
@@ -145,6 +145,7 @@ VarsqlAPP.vueServiceBean({
 		,modifyCommentFileUploadObj : {}
 		,reCommentParent : {}
 		,reModifyCommentInfo : {}
+		,commentEditor: {}
 
 	}
 	,methods:{
@@ -172,10 +173,55 @@ VarsqlAPP.vueServiceBean({
                 ],
 	        });
 			
+			setTimeout(()=>{
+				this.commentEditor = new toastui.Editor({
+		            el: document.querySelector('#commentContents'),
+		            height: '200px',                        
+		            initialEditType: 'markdown',
+		            autofocus:false,
+		            initialValue: '',
+		            linkAttributes:{target:"_blank"},
+		            //previewStyle: 'vertical'
+		            plugins: [
+	                    [toastui.Editor.plugin.chart],
+	                    toastui.Editor.plugin.tableMergedCell,
+	                    toastui.Editor.plugin.colorSyntax,
+	                    [
+	                        toastui.Editor.plugin.uml,
+	                        { rendererURL: "http://www.plantuml.com/plantuml/svg/" }
+	                    ]
+	                ],
+		            hooks: {
+		                async addImageBlobHook(blob, callback) { // 이미지 업로드 로직 커스텀
+		                    try {
+		                        const formData = new FormData();
+		                        formData.append('image', blob);
+
+		                        const response = await fetch(VARSQL.url('/file/imageUpload'), {
+		                            method : 'POST',
+		                            body : formData,
+		                        });
+
+		                        const responseJson = await response.json();
+		                        const fileInfo = responseJson.item;
+		                        const fileContId = fileInfo.fileContId;
+		                        
+		                        // 4. addImageBlobHook의 callback 함수를 통해, 디스크에 저장된 이미지를 에디터에 추가
+		                        const imageUrl = VARSQL.url( '/imageView/'+fileContId);
+		                        callback(imageUrl, fileInfo.fileName || 'image');
+
+		                    } catch (error) {
+		                        console.error('upload fail : ', error);
+		                    }
+		                }
+		            }
+		        });
+			},100); 
+			
 
 			this.commentList();
 
-			this.commentFileUploadObj = VARSQLUI.file.create('#commentFileDropArea',{
+			this.commentFileUploadObj = VARSQLUI.file.create('#mainCommentContainer',{
 				options : {
 					url : VARSQL.url(VARSQL.uri.manager,'/boardMgmt/commentSave')
 					,params : {
@@ -186,6 +232,8 @@ VarsqlAPP.vueServiceBean({
 				}
 				,callback : {
 					complete : function (file, resp){
+						
+						_this.commentEditor.setHTML('');
 						_this.commentList();
 					}
 				}
@@ -250,6 +298,7 @@ VarsqlAPP.vueServiceBean({
 					fileUploadObj = this.modifyCommentFileUploadObj;
 				}else{
 					saveInfo = this.comment;
+					saveInfo.contents = this.commentEditor.getHTML();
 					fileUploadObj = this.commentFileUploadObj;
 				}
 			}
