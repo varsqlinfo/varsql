@@ -180,7 +180,7 @@ VarsqlAPP.vueServiceBean({
 					url : VARSQL.url(VARSQL.uri.manager,'/boardMgmt/commentSave')
 					,params : {
 						div : 'board'
-						, contGroupId : this.articleInfo.boardCode
+						, contGroupId : _this.articleInfo.boardCode
 					}
 					,previewsContainer :'#commentFileUploadPreview'
 				}
@@ -195,9 +195,11 @@ VarsqlAPP.vueServiceBean({
 			location.href= VARSQL.url(VARSQL.uri.manager,'/boardMgmt/modify?boardCode=#boardCode#&articleId=#articleId#',this.articleInfo);
 		}
 		,download : function (item){
-			//console.log(VARSQL.util.replaceParamUrl('<varsql-app:boardUrl addUrl="file?articleId=#article#&fileId=#fileId#"/>',item) , item)
 			VARSQL.req.download({
-				url : VARSQL.util.replaceParamUrl('<varsql-app:boardUrl addUrl="file?articleId=#fileContId#&fileId=#fileId#" contextPath="false"/>',item)
+				url : {
+					type: VARSQL.uri.manager
+					,url : VARSQL.util.replaceParam('/boardMgmt/file?boardCode=#boardCode#&articleId=#fileContId#&fileId=#fileId#',item)
+				}
 			});
 		}
 		,deleteItem : function(){

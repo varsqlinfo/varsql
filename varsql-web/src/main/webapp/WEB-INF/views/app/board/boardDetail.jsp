@@ -158,16 +158,14 @@ VarsqlAPP.vueServiceBean({
 			var _this =this;
 			
 			const viewer  = new toastui.Editor.factory({
-	            el: document.querySelector('#contentViewer'), // 에디터를 적용할 요소 (컨테이너)
+	            el: document.querySelector('#contentViewer'),
 	            height: '500px',  
 	            linkAttributes:{target:"_blank"},
-	            viewer: true,// 에디터 영역의 높이 값 (OOOpx || auto)
+	            viewer: true,
 	            initialValue : this.articleInfo.contents,
-	            //previewStyle: 'vertical'                // 마크다운 프리뷰 스타일 (tab || vertical)
 	            plugins: [
                     [toastui.Editor.plugin.chart],
                     toastui.Editor.plugin.colorSyntax,
-                   // [toastui.Editor.plugin.codeSyntaxHighlight, { highlighter: Prism }],
                     toastui.Editor.plugin.tableMergedCell,
                     [
                         toastui.Editor.plugin.uml,
