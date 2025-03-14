@@ -45,13 +45,8 @@ VarsqlAPP.vueServiceBean({
 	,data: {
 		list_count :10
 		,searchVal : ''
-		,itemObj:{}
 		,pageInfo : {}
 		,gridData :  []
-		,detailItem :{}
-		,detailFlag : false
-		,logElement :{}
-		,xmlEditor :{}
 	}
 	,methods:{
 		init : function (){

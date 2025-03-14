@@ -1,4 +1,6 @@
 package com.varsql.web.common.filter;
+import java.io.IOException;
+
 import javax.servlet.Filter;
 import javax.servlet.FilterChain;
 import javax.servlet.FilterConfig;
@@ -11,16 +13,22 @@ import javax.servlet.http.HttpServletResponse;
 
 import com.varsql.core.configuration.VarsqlWebConfig;
 import com.varsql.core.configuration.beans.web.CorsBean;
-
-import java.io.IOException;
-import java.util.Arrays;
+import com.vartech.common.utils.StringUtils;
 
 @WebFilter("/*")
 public class HttpMethodFilter implements Filter {
 	
-	private final CorsBean corsBean = VarsqlWebConfig.getInstance().getCorsConfig();
+	private static final String arrowMethod;
 	
-	private final String[] arrowMethod = corsBean.getAllowedMethods();
+	static {
+		String allowedMethods = VarsqlWebConfig.getInstance().getCorsConfig().getAllowedMethods();
+		if(StringUtils.isBlank(allowedMethods) || "*".equals(allowedMethods)) {
+			arrowMethod ="*";
+		}else {
+			arrowMethod = StringUtils.allTrim(allowedMethods).toUpperCase()+CorsBean.END_SPLIT_CHAR;
+		}
+		
+	}
 	
 
     @Override
@@ -36,9 +44,9 @@ public class HttpMethodFilter implements Filter {
         
         String method = httpRequest.getMethod();
         
-        method = method.toUpperCase();
+        method = method.toUpperCase()+CorsBean.END_SPLIT_CHAR;
         
-        if (Arrays.binarySearch(arrowMethod, method) < 0 ) {
+        if (arrowMethod.indexOf(method) < 0) {
             httpResponse.setStatus(HttpServletResponse.SC_METHOD_NOT_ALLOWED); // 405 - Method Not Allowed
             return;
         }

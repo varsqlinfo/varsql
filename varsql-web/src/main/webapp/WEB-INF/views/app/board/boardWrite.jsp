@@ -36,9 +36,7 @@ VARSQL.loadResource(['fileupload',"toast.editor"]);
 VarsqlAPP.vueServiceBean({
 	el: '#vueArea'
 	,data: {
-		list_count :10
-		,searchVal : ''
-		,articleInfo : VARSQL.util.objectMerge({
+		articleInfo : VARSQL.util.objectMerge({
 				title : ''
 				,contents : ''
 				,noticeYn : 'N'

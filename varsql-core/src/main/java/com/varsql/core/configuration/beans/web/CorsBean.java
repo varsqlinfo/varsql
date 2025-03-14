@@ -5,14 +5,16 @@ import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlProperty;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 public final class CorsBean {
+	public static final String END_SPLIT_CHAR = ",";
+	
 	@JacksonXmlProperty(localName = "allowedOrigins")
-	private String[] allowedOrigins;
+	private String allowedOrigins;
 	
 	@JacksonXmlProperty(localName = "allowedMethods")
-	private String[] allowedMethods;
+	private String allowedMethods;
 	
 	@JacksonXmlProperty(localName = "allowedHeaders")
-	private String[] allowedHeaders;
+	private String allowedHeaders;
 	
 	
 	@JacksonXmlProperty(localName = "allowCredentials")
@@ -21,28 +23,28 @@ public final class CorsBean {
 	@JacksonXmlProperty(localName = "maxAge")
 	private int maxAge;
 
-	public String[] getAllowedOrigins() {
+	public String getAllowedOrigins() {
 		return allowedOrigins;
 	}
 
 	public void setAllowedOrigins(String allowedOrigins) {
-		this.allowedOrigins = allowedOrigins.split(",");
+		this.allowedOrigins = allowedOrigins;
 	}
 
-	public String[] getAllowedMethods() {
+	public String getAllowedMethods() {
 		return allowedMethods;
 	}
 
 	public void setAllowedMethods(String allowedMethods) {
-		this.allowedMethods = allowedMethods.split(",");
+		this.allowedMethods = allowedMethods;
 	}
 
-	public String[] getAllowedHeaders() {
+	public String getAllowedHeaders() {
 		return allowedHeaders;
 	}
 
 	public void setAllowedHeaders(String allowedHeaders) {
-		this.allowedHeaders = allowedHeaders.split(",");
+		this.allowedHeaders = allowedHeaders;
 	}
 
 	public boolean isAllowCredentials() {

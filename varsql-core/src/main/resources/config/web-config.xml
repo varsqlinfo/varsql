@@ -18,7 +18,7 @@
 	
 	<cors>
 		<allowedOriginPatterns>*</allowedOriginPatterns>
-        <allowedMethods>GET,POST,HEAD,PUT,DELETE</allowedMethods>
+        <allowedMethods>GET,POST,PUT,PATCH,HEAD,DELETE</allowedMethods>
         <allowedHeaders>*</allowedHeaders>
         <allowCredentials>true</allowCredentials>
         <maxAge>3600</maxAge>
