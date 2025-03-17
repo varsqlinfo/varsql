@@ -30,10 +30,12 @@
 			</ul>
 		</div>
 
-		<div id="contentViewer" style="width: 100%;padding: 5px;border: 1px solid #dddddd;"></div>
+		<div id="contentViewer" style="width: 100%;padding: 5px;"></div>
 	</div>
 
-	<strong class="comment-label"><spring:message code="comment" text="댓글"/></strong>
+	<div style="margin-top: 15px;border-top: 1px solid rgb(221, 221, 221);padding: 15px 0px 0px 10px;">
+		<strong class="comment-label"><spring:message code="comment" text="댓글"/></strong>
+	</div>
 	<div>
 		<div id="mainCommentContainer">
 			<div class="form-group">

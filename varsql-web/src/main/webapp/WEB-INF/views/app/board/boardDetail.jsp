@@ -17,7 +17,7 @@
 	<div style="clear:both;padding-top: 15px;"></div>
 	<div class="article-area">
 		<div class="title">
-			<h3>{{articleInfo.title}}</h3>
+			<h3 class="text-ellipsis" :title="articleInfo.title">{{articleInfo.title}}</h3>
 			<div>
 				{{articleInfo.authorName}} {{articleInfo.regDt}}
 			</div>
@@ -33,14 +33,16 @@
 			</ul>
 		</div>
 
-		<div id="contentViewer" style="width: 100%;padding: 5px;border: 1px solid #dddddd;"></div>
+		<div id="contentViewer" style="width: 100%;padding: 5px;"></div>
 	</div>
-
-	<strong class="comment-label"><spring:message code="comment" text="댓글"/></strong>
+	
+	<div style="margin-top: 15px;border-top: 1px solid rgb(221, 221, 221);padding: 15px 0px 0px 10px;">
+		<strong class="comment-label"><spring:message code="comment" text="댓글"/></strong>
+	</div>
 	<div>
 		<div id="mainCommentContainer">
 			<div class="form-group">
-				<div id="commentContents" style="width:100%;margin-top:10px;"></div>
+				<div id="commentContents" style="width:100%;margin-top:10px;height:150px;"></div>
 			</div>
 			<div id="commentFileUploadPreview" class="file-upload-area"></div>
 		</div>
@@ -161,7 +163,7 @@ VarsqlAPP.vueServiceBean({
 			
 			const viewer  = new toastui.Editor.factory({
 	            el: document.querySelector('#contentViewer'),
-	            height: '500px',  
+	            height: 'auto',  
 	            linkAttributes:{target:"_blank"},
 	            viewer: true,
 	            initialValue : this.articleInfo.contents,
@@ -179,7 +181,8 @@ VarsqlAPP.vueServiceBean({
 			setTimeout(()=>{
 				this.commentEditor = new toastui.Editor({
 		            el: document.querySelector('#commentContents'),
-		            height: '200px',                        
+		            height: 'auto',
+		            minHeight : '150px',
 		            initialEditType: 'markdown',
 		            autofocus:false,
 		            initialValue: '',

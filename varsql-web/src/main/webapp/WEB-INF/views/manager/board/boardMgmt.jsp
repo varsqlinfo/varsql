@@ -41,8 +41,8 @@
 						<span v-if="item.noticeYn=='Y'" style="font-weight:bold;">[<spring:message code="notice" text="공지사항"/>] </span>{{item.title}}
 					</a>
 				</div>
-				<div class="text-ellipsis" :title="item.uri">
-					{{item.authorName}} {{item.regDt}}
+				<div class="text-ellipsis">
+					{{item.authorName}} {{item.regDt}} <template v-if="item.commentCnt>0"><i class="fa fa-comment"></i>({{item.commentCnt}})</template>
 				</div>
 				<div class="pull-right">
 					<button type="button" @click="deleteItem(item)" class="btn btn-xs btn-warning"><spring:message code="delete" text="삭제"/></button>
