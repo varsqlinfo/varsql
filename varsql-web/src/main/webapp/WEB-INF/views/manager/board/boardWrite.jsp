@@ -5,7 +5,7 @@
 		<spring:message code="writing" text="글쓰기"/>
 	</h1>
 	<div class="pull-right">
-		<a @click="save()" class="btn btn-default"><spring:message code="save"/></a>
+		<a @click="save()" class="btn btn-success"><spring:message code="save"/></a>
 		<a v-if="!VARSQL.isBlank(articleInfo.articleId)" @click="cancel()" class="btn btn-default"><spring:message code="cancel"/></a>
 	</div>
 	<div style="clear:both;padding-top: 15px;">

@@ -33,20 +33,20 @@
 			</ul>
 		</div>
 
-		<div id="contentViewer" style="width: 100%;padding: 5px;border: 1px solid #dddddd;">
-		</div>
+		<div id="contentViewer" style="width: 100%;padding: 5px;border: 1px solid #dddddd;"></div>
 	</div>
 
 	<strong class="comment-label"><spring:message code="comment" text="댓글"/></strong>
 	<div>
-		<div>
-			<textarea id="commentFileDropArea" v-model="comment.contents" rows="5" style="width:100%"></textarea>
-		</div>
-		<div>
+		<div id="mainCommentContainer">
+			<div class="form-group">
+				<div id="commentContents" style="width:100%;margin-top:10px;"></div>
+			</div>
 			<div id="commentFileUploadPreview" class="file-upload-area"></div>
 		</div>
+	
 		<div class="pull-right">
-			<a @click="commentSave()" class="btn btn-default"><spring:message code="save" text="저장"/></a>
+			<a @click="commentSave()" class="btn btn-success"><spring:message code="save" text="저장"/></a>
 		</div>
 		<div style="clear:both;padding-top:5px;"></div>
 	</div>
@@ -69,7 +69,7 @@
 									<spring:message code="delete.warning.msg" text="삭제된 메시지 입니다."/>
 								</template>
 								<template v-else>
-									<pre>{{commentItem.contents}}</pre>
+									<div class="toastui-editor-contents" v-html="commentItem.contents"></div>
 								</template>
 							</div>
 							<template v-if="commentItem.indent == 0">
@@ -90,7 +90,7 @@
 									<div class="input-group">
 										<input v-model="reCommentParent.reCommentText"  placeholder="<spring:message code="input.placeholder" text="입력..."/>" class="form-control">
 										<span class="input-group-btn">
-											<button type="button" class="btn btn-default search-btn" @click="commentSave('re')"><spring:message code="save" text="저장"/></button>
+											<button type="button" class="btn btn-success" @click="commentSave('re')"><spring:message code="save" text="저장"/></button>
 										</span>
 									</div>
 								</div>
@@ -107,7 +107,7 @@
 									<div class="re-comment-modify input-group" v-if="reModifyCommentInfo.commentId == reCommentItem.commentId">
 										<textarea v-model="reModifyCommentInfo.reCommentText" rows="2" placeholder="입력..." class="form-control"></textarea>
 										<span class="input-group-btn">
-											<button type="button" class="btn btn-default" @click="commentSave('re','modify')"><spring:message code="save" text="저장"/></button>
+											<button type="button" class="btn btn-success" @click="commentSave('re','modify')"><spring:message code="save" text="저장"/></button>
 											<button type="button" class="btn btn-default" @click="reCommentModify({})"><spring:message code="cancel" text="취소"/></button>
 										</span>
 									</div>
@@ -117,15 +117,16 @@
 						</div>
 					</template>
 					<template v-else>
-						<div>
-							<textarea id="modifyCommentFileDropArea" v-model="modifyComment.modifyContents" rows="5" style="width:100%"></textarea>
+						<div id="modifyCommentContainer">
+							<div class="form-group">
+								<div id="modifyContents" style="width:100%;margin-top:10px;"></div>
+							</div>
+							<div id="modifyCommentFileUploadPreview" class="file-upload-area"></div>
 						</div>
-
-						<div id="modifyCommentFileUploadPreview" class="file-upload-area"></div>
 
 						<div class="pull-right">
 							<a @click="commentModify('cancel')"  class="btn btn-default"><spring:message code="cancel" text="취소"/></a>
-							<a @click="commentSave('modify')"  class="btn btn-default"><spring:message code="save" text="저장"/></a>
+							<a @click="commentSave('modify')"  class="btn btn-success"><spring:message code="save" text="저장"/></a>
 						</div>
 						<div style="clear:both;padding-bottom:5px;"></div>
 					</template>
@@ -148,7 +149,8 @@ VarsqlAPP.vueServiceBean({
 		,modifyCommentFileUploadObj : {}
 		,reCommentParent : {}
 		,reModifyCommentInfo : {}
-
+		,commentEditor: {}
+		,modifyCommentEditor: {}
 	}
 	,methods:{
 		commentReset : function(){
@@ -174,10 +176,55 @@ VarsqlAPP.vueServiceBean({
                 ],
 	        });
 			
+			setTimeout(()=>{
+				this.commentEditor = new toastui.Editor({
+		            el: document.querySelector('#commentContents'),
+		            height: '200px',                        
+		            initialEditType: 'markdown',
+		            autofocus:false,
+		            initialValue: '',
+		            linkAttributes:{target:"_blank"},
+		            //previewStyle: 'vertical'
+		            plugins: [
+	                    [toastui.Editor.plugin.chart],
+	                    toastui.Editor.plugin.tableMergedCell,
+	                    toastui.Editor.plugin.colorSyntax,
+	                    [
+	                        toastui.Editor.plugin.uml,
+	                        { rendererURL: "http://www.plantuml.com/plantuml/svg/" }
+	                    ]
+	                ],
+		            hooks: {
+		                async addImageBlobHook(blob, callback) { // 이미지 업로드 로직 커스텀
+		                    try {
+		                        const formData = new FormData();
+		                        formData.append('image', blob);
+
+		                        const response = await fetch(VARSQL.url('/file/imageUpload'), {
+		                            method : 'POST',
+		                            body : formData,
+		                        });
+
+		                        const responseJson = await response.json();
+		                        const fileInfo = responseJson.item;
+		                        const fileContId = fileInfo.fileContId;
+		                        
+		                        // 4. addImageBlobHook의 callback 함수를 통해, 디스크에 저장된 이미지를 에디터에 추가
+		                        const imageUrl = VARSQL.url( '/imageView/'+fileContId);
+		                        callback(imageUrl, fileInfo.fileName || 'image');
+
+		                    } catch (error) {
+		                        console.error('upload fail : ', error);
+		                    }
+		                }
+		            }
+		        });
+			},100); 
+			
 
 			this.commentList();
 
-			this.commentFileUploadObj = VARSQLUI.file.create('#commentFileDropArea',{
+			this.commentFileUploadObj = VARSQLUI.file.create('#mainCommentContainer',{
 				options : {
 					url : '<varsql-app:boardUrl addUrl="commentSave"/>'
 					,params : {
@@ -188,6 +235,7 @@ VarsqlAPP.vueServiceBean({
 				}
 				,callback : {
 					complete : function (file, resp){
+						_this.commentEditor.setHTML('');
 						_this.commentList();
 					}
 				}
@@ -236,12 +284,13 @@ VarsqlAPP.vueServiceBean({
 			}else{
 				if(mode == 'modify'){
 					saveInfo = VARSQL.util.objectMerge(this.modifyComment);
-					saveInfo.contents = saveInfo.modifyContents;
+					saveInfo.contents = this.modifyCommentEditor.getHTML();
 					saveInfo.removeFileIds = saveInfo.removeFiles.join(',');
 
 					fileUploadObj = this.modifyCommentFileUploadObj;
 				}else{
 					saveInfo = this.comment;
+					saveInfo.contents = this.commentEditor.getHTML();
 					fileUploadObj = this.commentFileUploadObj;
 				}
 			}
@@ -292,6 +341,9 @@ VarsqlAPP.vueServiceBean({
 						var item = list[i];
 
 						if(item.indent == 0){
+							
+							item.contents = (item.contents||'').replace(/&amp;amp;/g,'&');
+							
 							commentInfos.push(item);
 							item.children = [];
 							commentMap[item.commentId] = item;
@@ -330,12 +382,62 @@ VarsqlAPP.vueServiceBean({
 			}
 
 			this.modifyComment = item;
+			
+			if(_this.modifyCommentEditor && _this.modifyCommentEditor.destroy) _this.modifyCommentEditor.destroy();
 
 			this.$nextTick(function (){
 
 				if(VARSQL.isUndefined(_this.modifyComment.commentId)) return ;
+				
+				setTimeout(()=>{
+					
+					_this.modifyCommentEditor = new toastui.Editor({
+			            el: document.querySelector('#modifyContents'),
+			            height: 'auto',                        
+			            initialEditType: 'markdown',
+			            autofocus:false,
+			            initialValue: '',
+			            linkAttributes:{target:"_blank"},
+			            //previewStyle: 'vertical'
+			            plugins: [
+		                    [toastui.Editor.plugin.chart],
+		                    toastui.Editor.plugin.tableMergedCell,
+		                    toastui.Editor.plugin.colorSyntax,
+		                    [
+		                        toastui.Editor.plugin.uml,
+		                        { rendererURL: "http://www.plantuml.com/plantuml/svg/" }
+		                    ]
+		                ],
+			            hooks: {
+			                async addImageBlobHook(blob, callback) { // 이미지 업로드 로직 커스텀
+			                    try {
+			                        const formData = new FormData();
+			                        formData.append('image', blob);
 
-				this.modifyCommentFileUploadObj = VARSQLUI.file.create('#modifyCommentFileDropArea',{
+			                        const response = await fetch(VARSQL.url('/file/imageUpload'), {
+			                            method : 'POST',
+			                            body : formData,
+			                        });
+
+			                        const responseJson = await response.json();
+			                        const fileInfo = responseJson.item;
+			                        const fileContId = fileInfo.fileContId;
+			                        
+			                        // 4. addImageBlobHook의 callback 함수를 통해, 디스크에 저장된 이미지를 에디터에 추가
+			                        const imageUrl = VARSQL.url( '/imageView/'+fileContId);
+			                        callback(imageUrl, fileInfo.fileName || 'image');
+
+			                    } catch (error) {
+			                        console.error('upload fail : ', error);
+			                    }
+			                }
+			            }
+			        });
+					
+					_this.modifyCommentEditor.setHTML(item.contents);
+				},100); 
+
+				this.modifyCommentFileUploadObj = VARSQLUI.file.create('#modifyCommentContainer',{
 					files: _this.modifyComment.modifyFiles
 					,options : {
 						url : '<varsql-app:boardUrl addUrl="commentSave"/>'
