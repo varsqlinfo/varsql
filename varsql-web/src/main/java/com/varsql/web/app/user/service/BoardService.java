@@ -258,6 +258,15 @@ public class BoardService{
 		BoardCommentEntity saveEntity = boardCommentEntityRepository.save(boardCommentEntity);
 
 		if(isNew) {
+			
+			if(boardEntity.getCommentCnt() > 0) {
+				boardEntity.setCommentCnt(boardEntity.getCommentCnt() +1);
+			}else {
+				boardEntity.setCommentCnt(1);
+			}
+			
+			boardEntityRepository.save(boardEntity);
+			
 			if(!isReComment){
 				saveEntity.setGrpCommentId(saveEntity.getCommentId());
 				boardCommentEntityRepository.save(saveEntity);
@@ -266,14 +275,6 @@ public class BoardService{
 			}
 		}
 		
-		if(boardEntity.getCommentCnt() > 0) {
-			boardEntity.setCommentCnt(boardEntity.getCommentCnt() +1);
-		}else {
-			boardEntity.setCommentCnt(1);
-		}
-		
-		boardEntityRepository.save(boardEntity);
-
 		ResponseResult result = VarsqlUtils.getResponseResultItemList(new ArrayList());
 		result.setItemOne(1);
 
