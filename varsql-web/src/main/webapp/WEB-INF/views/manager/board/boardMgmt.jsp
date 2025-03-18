@@ -57,7 +57,7 @@
 		</div>
 	</div>
 	<div class="col-xs-8">
-		<iframe id="contentViewArea" :src="contentViewUrl" style="min-height:700px;height:100%;width:100%;border:0px;" ></iframe>
+		<iframe id="contentViewArea" :src="contentViewUrl" style="height: calc(100vh - 135px);width:100%;border:0px;" ></iframe>
 	</div>
 </div>
 <!-- /.row -->

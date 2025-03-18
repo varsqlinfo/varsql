@@ -14,7 +14,7 @@
 	<div style="clear:both;padding-top: 15px;"></div>
 	<div class="article-area">
 		<div class="title">
-			<h3>{{articleInfo.title}}</h3>
+			<h3 class="text-ellipsis" :title="articleInfo.title">{{articleInfo.title}}</h3>
 			<div>
 				{{articleInfo.authorName}} {{articleInfo.regDt}}
 			</div>
