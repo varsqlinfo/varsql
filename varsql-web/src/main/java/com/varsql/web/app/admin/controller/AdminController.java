@@ -60,31 +60,13 @@ public class AdminController extends AbstractController{
 	 * @return
 	 * @throws Exception
 	 */
-	@RequestMapping(value = {"", "/","/main"}, method = RequestMethod.GET)
+	@RequestMapping(value = {"", "/","/databaseMgmt"}, method = RequestMethod.GET)
 	public ModelAndView mainpage(HttpServletRequest req, HttpServletResponse res,ModelAndView mav) throws Exception {
 		logger.debug("admin mainpage");
 		ModelMap model = mav.getModelMap();
 		model.addAttribute("selectMenu", "databaseMgmt");
 		model.addAttribute("jdbcUrlFormat", VartechUtils.objectToJsonString(this.adminDbMgmtServiceImpl.dbTypeUrlFormat()));
 		return getModelAndView("/databaseMgmt", VIEW_PAGE.ADMIN, model);
-	}
-
-	/**
-	 * @method  : databaseOptMgmt
-	 * @desc : database option management
-	 * @author   : ytkim
-	 * @date   : 2020. 4. 14.
-	 * @param req
-	 * @param res
-	 * @param mav
-	 * @return
-	 * @throws Exception
-	 */
-	@GetMapping(value ={"/databaseOptMgmt"})
-	public ModelAndView databaseOptMgmt(HttpServletRequest req, HttpServletResponse res,ModelAndView mav) throws Exception {
-		ModelMap model = mav.getModelMap();
-		model.addAttribute("originalURL", HttpUtils.getOriginatingRequestUri(req));
-		return getModelAndView("/databaseOptMgmt", VIEW_PAGE.ADMIN, model);
 	}
 
 	/**
