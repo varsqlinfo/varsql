@@ -67,6 +67,10 @@
 <entry key="admin.menu.dbmenumgmt">メニュー管理</entry>
 <entry key="admin.menu.errorlog">エラーログ</entry>
 <entry key="admin.menu.jdbcprovidermgmt">JDBC プロバイダ 管理</entry>
+<entry key="admin.menu.env">環境情報</entry>
+<entry key="admin.menu.appEnv">アプリ情報</entry>
+<entry key="admin.menu.javaEnv">Java情報</entry>
+<entry key="admin.menu.osEnv">OS情報</entry>
 
 <!-- アプリ管理メニュー -->
 <entry key="manager.menu.usermgmt">ユーザー 管理</entry>

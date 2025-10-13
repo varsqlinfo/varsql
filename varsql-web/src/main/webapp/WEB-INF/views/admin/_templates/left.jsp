@@ -19,4 +19,22 @@
         <a href="<c:url value="./driverMgmt" />"><i class="fa fa-ticket"></i><spring:message code="admin.menu.jdbcprovidermgmt"/></a>
     </li>
     
+    <li class="dropdown<c:if test="${selectMenu eq 'env'}"> active</c:if>">
+		<a href="#" data-toggle="collapse" data-target="#dbgroup-sub-menu">
+			<i class="fa fa-info"></i>
+			<span class="hidden-xs"><spring:message code="admin.menu.env" /></span>
+			<i class="fa fa-fw fa-caret-down"></i>
+		</a>
+		<ul id="dbgroup-sub-menu" class="nav sub-menu collapse <c:if test="${selectMenu eq 'env'}"> in</c:if>">
+			<li>
+                <a href="<varsql:url type="admin" suffix="appEnv" />"><spring:message code="admin.menu.appEnv" /></a>
+            </li>
+            <li>
+				<a href="<varsql:url type="admin" suffix="javaEnv" />"><spring:message code="admin.menu.javaEnv" /></a>
+			</li>
+            <li>
+				<a href="<varsql:url type="admin" suffix="osEnv" />"><spring:message code="admin.menu.osEnv" /></a>
+			</li>
+		</ul>
+	</li>
 </ul>
