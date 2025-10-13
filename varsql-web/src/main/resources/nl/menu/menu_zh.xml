@@ -69,7 +69,7 @@
 <entry key="admin.menu.env">环境信息</entry>
 <entry key="admin.menu.appEnv">应用信息</entry>
 <entry key="admin.menu.javaEnv">Java 信息</entry>
-<entry key="admin.menu.osEnv">操作系统信息</entry>
+<entry key="admin.menu.systeminfo">系统信息</entry>
 
 <!-- 应用管理菜单 -->
 <entry key="manager.menu.usermgmt">用户管理</entry>

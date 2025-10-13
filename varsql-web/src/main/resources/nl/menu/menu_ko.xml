@@ -70,7 +70,7 @@
 <entry key="admin.menu.env">환경정보</entry>
 <entry key="admin.menu.appEnv">APP 정보</entry>
 <entry key="admin.menu.javaEnv">JAVA 정보</entry>
-<entry key="admin.menu.osEnv">OS 정보</entry>
+<entry key="admin.menu.systeminfo">System 정보</entry>
 
 <!-- app 관리 menu -->
 <entry key="manager.menu.usermgmt">사용자 관리</entry>

@@ -177,38 +177,20 @@ public class AdminController extends AbstractController{
 	}
 	
 	/**
-	 * java 환경 정보
+	 * system 정보 보기
 	 * @param req
 	 * @param res
 	 * @param mav
 	 * @return
 	 * @throws Exception
 	 */
-	@GetMapping(value = "/javaEnv")
-	public ModelAndView javaEnv(HttpServletRequest req,	HttpServletResponse res, ModelAndView mav) throws Exception {
+	@GetMapping(value = "/systemInfo")
+	public ModelAndView systemInfo(HttpServletRequest req,	HttpServletResponse res, ModelAndView mav) throws Exception {
 		
 		ModelMap model = mav.getModelMap();
 		model.addAttribute("selectMenu", "env");
-		model.addAttribute("configInfo", VartechUtils.objectToJsonString(environmentViewServiceImpl.javaEnvInfo()));
+		model.addAttribute("configInfo", VartechUtils.objectToJsonString(environmentViewServiceImpl.systemInfo()));
 		
-		return getModelAndView("/javaEnv", VIEW_PAGE.ADMIN_ENV, model);
-	}
-	
-	/**
-	 * os 정보 보기
-	 * @param req
-	 * @param res
-	 * @param mav
-	 * @return
-	 * @throws Exception
-	 */
-	@GetMapping(value = "/osEnv")
-	public ModelAndView osEnv(HttpServletRequest req,	HttpServletResponse res, ModelAndView mav) throws Exception {
-		
-		ModelMap model = mav.getModelMap();
-		model.addAttribute("selectMenu", "env");
-		model.addAttribute("configInfo", VartechUtils.objectToJsonString(environmentViewServiceImpl.osEnvInfo()));
-		
-		return getModelAndView("/osEnv", VIEW_PAGE.ADMIN_ENV, model);
+		return getModelAndView("/systemInfo", VIEW_PAGE.ADMIN_ENV, model);
 	}
 }

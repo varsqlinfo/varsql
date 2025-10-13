@@ -4,9 +4,10 @@
 
 <div class="row">
 	<div class="col-lg-12">
-		<h1 class="page-header"><spring:message code="admin.menu.javaEnv" /></h1>
+		<h1 class="page-header"><spring:message code="admin.menu.systeminfo" /></h1>
 	</div>
 </div>
+
 
 <div class="row display-off" id="appViewArea">
 	<div class="col-lg-12">
@@ -87,6 +88,7 @@ VarsqlAPP.vueServiceBean({
 		
 	}
 });
+
 
 
 </script>

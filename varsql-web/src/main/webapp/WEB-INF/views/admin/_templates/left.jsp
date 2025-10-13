@@ -30,10 +30,7 @@
                 <a href="<varsql:url type="admin" suffix="appEnv" />"><spring:message code="admin.menu.appEnv" /></a>
             </li>
             <li>
-				<a href="<varsql:url type="admin" suffix="javaEnv" />"><spring:message code="admin.menu.javaEnv" /></a>
-			</li>
-            <li>
-				<a href="<varsql:url type="admin" suffix="osEnv" />"><spring:message code="admin.menu.osEnv" /></a>
+				<a href="<varsql:url type="admin" suffix="systemInfo" />"><spring:message code="admin.menu.systeminfo" /></a>
 			</li>
 		</ul>
 	</li>

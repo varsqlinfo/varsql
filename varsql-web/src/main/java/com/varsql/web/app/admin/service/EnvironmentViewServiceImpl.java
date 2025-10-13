@@ -1,11 +1,18 @@
 package com.varsql.web.app.admin.service;
+import java.lang.management.ManagementFactory;
+import java.lang.management.RuntimeMXBean;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
+import java.nio.charset.Charset;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
-import java.util.Properties;
 import java.util.Set;
+import java.util.TimeZone;
 import java.util.TreeMap;
 
 import org.slf4j.Logger;
@@ -46,6 +53,7 @@ public class EnvironmentViewServiceImpl  extends AbstractService{
         excludeMethods.add("getInstance");
         excludeMethods.add("getMailConfigBean");
         excludeMethods.add("getVarsqlDB");
+        excludeMethods.add("getDbPwSecurityKey");
 
 
         // 클래스 정보
@@ -80,31 +88,82 @@ public class EnvironmentViewServiceImpl  extends AbstractService{
 		return combinedMap; 
 	}
 
-	/**
-	 * os 환경 설정 정보 보기
-	 * 
-	 * @return
-	 */
-	public Map osEnvInfo() {
-		Map<String, String> envVars = System.getenv();
-		Map<String, String> combinedMap = new TreeMap<>(); // TreeMap은 key 기준으로 정렬
-		combinedMap.putAll(envVars);
+	public Map systemInfo() {
+		Map<String, String> systemInfoMap = getOsInfo(); // TreeMap은 key 기준으로 정렬
+		Map<String, String> javaInfoMap = javaEnvInfo(); // TreeMap은 key 기준으로 정렬
+		
+		Map<String, Object> combinedMap = new LinkedHashMap<>();
+		
+		combinedMap.putAll(systemInfoMap);
+		combinedMap.putAll(javaInfoMap);
 		
 		return combinedMap;
 	}
+	
+	private Map<String, String> getOsInfo() {
+		Map<String, String> systemInfoMap = new LinkedHashMap<>();
+		// 운영체제
+        String osName = System.getProperty("os.name");
+        String osArch = System.getProperty("os.arch");
+        String osVersion = System.getProperty("os.version");
+
+        // 언어/로케일
+        Locale locale = Locale.getDefault();
+        String language = locale.getLanguage();               // 예: "ko"
+        String country = locale.getCountry();                 // 예: "KR"
+        String displayLocale = locale.toString();             // 예: "ko_KR"
+
+        // 타임존 (여러 방법: System property, TimeZone, java.time)
+        String propUserTimezone = System.getProperty("user.timezone"); // may be null
+        TimeZone tz = TimeZone.getDefault();
+        ZoneId zoneId = ZoneId.systemDefault();
+        ZonedDateTime now = ZonedDateTime.now(zoneId);
+
+        // 출력
+        systemInfoMap.put("os.name", osName);        
+        systemInfoMap.put("os.arch", osArch);
+        systemInfoMap.put("os.version", osVersion);
+        
+        //systemInfoMap.put("user.name", System.getProperty("user.name"));    // 프로세스 실행 사용자
+        //systemInfoMap.put("user.home", System.getProperty("user.home"));    // 사용자 홈 디렉토리
+        //systemInfoMap.put("user.dir", System.getProperty("user.dir"));      // 현재 작업 디렉토리);
+
+        systemInfoMap.put("user.language", language);
+        systemInfoMap.put("user.country", country);
+        systemInfoMap.put("locale", displayLocale);
+
+        systemInfoMap.put("user.timezone", propUserTimezone);
+        systemInfoMap.put("TimeZone.getDefault().getID()", tz.getID());
+        systemInfoMap.put("ZoneId.systemDefault()", zoneId+"");
+        systemInfoMap.put("Current time (zone)", now+"");
+        
+        return systemInfoMap; 
+	}
+
 	
 	/**
 	 * java 설정 정보 보기
 	 * @return
 	 */
-	public Map javaEnvInfo() {
-		Properties sysProps = System.getProperties();
-		
-		Map<String, String> combinedMap = new TreeMap<>(); 
-		for (String key : sysProps.stringPropertyNames()) {
-			combinedMap.put(key, sysProps.getProperty(key));
-		}
+	public Map<String,String> javaEnvInfo() {
 
-		return combinedMap;
+        // 보완: Charset으로 얻기 (더 신뢰성 있음)
+        String charsetName = Charset.defaultCharset().name();
+
+        // 보완: RuntimeMXBean으로 VM 버전/명 얻기
+        RuntimeMXBean rb = ManagementFactory.getRuntimeMXBean();
+        String vmName = rb.getVmName();      // VM 이름 (예: "OpenJDK 64-Bit Server VM")
+        String vmVersion = rb.getVmVersion(); // VM 버전 (예: "17.0.10+7-LTS")
+
+        Map<String,String> info = new LinkedHashMap<>();
+        //info.put("java.home", System.getProperty("java.home"));
+        info.put("charset", charsetName);
+        info.put("file.encoding", System.getProperty("file.encoding"));             // 기본 문자 인코딩 (may be null)
+        info.put("java.runtime.version", System.getProperty("java.runtime.name"));       // 예: "OpenJDK Runtime Environment"
+        info.put("java.runtime.name", System.getProperty("java.runtime.version")); // JRE / JDK 런타임 버전 문자열
+        info.put("vm.name", vmName);
+        info.put("vm.version", vmVersion);
+
+		return info;
 	}
 }
