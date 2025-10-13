@@ -62,7 +62,7 @@
 <entry key="admin.menu.database">Database Management</entry>
 <entry key="admin.menu.databaseoptmgmt">Database Option Management</entry>
 <entry key="admin.menu.managermgmt">Manager Authorization Management</entry>
-<entry key="admin.menu.databaseusermgmt"><![CDATA[Database & Manager Management]]></entry>
+<entry key="admin.menu.databasemanagermgmt"><![CDATA[Database & Manager Management]]></entry>
 <entry key="admin.menu.report">Report</entry>
 <entry key="admin.menu.dbmenumgmt">Menu Management</entry>
 <entry key="admin.menu.errorlog">Error Logs</entry>

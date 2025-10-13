@@ -62,7 +62,7 @@
 <entry key="admin.menu.database">Database 管理</entry>
 <entry key="admin.menu.databaseoptmgmt">Database オプション 管理</entry>
 <entry key="admin.menu.managermgmt">マネージャー 権限 管理</entry>
-<entry key="admin.menu.databaseusermgmt"><![CDATA[Database & マネージャー 管理]]></entry>
+<entry key="admin.menu.databasemanagermgmt"><![CDATA[Database & マネージャー 管理]]></entry>
 <entry key="admin.menu.report">Report</entry>
 <entry key="admin.menu.dbmenumgmt">メニュー管理</entry>
 <entry key="admin.menu.errorlog">エラーログ</entry>

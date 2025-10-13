@@ -103,18 +103,18 @@ public class AdminController extends AbstractController{
 	}
 	
 	/**
-	 * database user 관리
+	 * database manager 관리
 	 * @param req
 	 * @param res
 	 * @param mav
 	 * @return
 	 * @throws Exception
 	 */
-	@GetMapping(value = "/databaseUserMgmt")
-	public ModelAndView databaseUserMgmt(HttpServletRequest req, HttpServletResponse res, ModelAndView mav) throws Exception {
+	@GetMapping(value = "/databaseManagerMgmt")
+	public ModelAndView databaseManagerMgmt(HttpServletRequest req, HttpServletResponse res, ModelAndView mav) throws Exception {
 		ModelMap model = mav.getModelMap();
-		model.addAttribute("selectMenu", "databaseUserMgmt");
-		return getModelAndView("/databaseUserMgmt", VIEW_PAGE.ADMIN, model);
+		model.addAttribute("selectMenu", "databaseManagerMgmt");
+		return getModelAndView("/databaseManagerMgmt", VIEW_PAGE.ADMIN, model);
 	}
 	
 	

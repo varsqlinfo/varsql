@@ -61,7 +61,7 @@
 <entry key="admin.menu.database">数据库管理</entry>
 <entry key="admin.menu.databaseoptmgmt">数据库选项管理</entry>
 <entry key="admin.menu.managermgmt">管理员权限管理</entry>
-<entry key="admin.menu.databaseusermgmt"><![CDATA[数据库 & 管理员管理]]></entry>
+<entry key="admin.menu.databasemanagermgmt"><![CDATA[数据库 & 管理员管理]]></entry>
 <entry key="admin.menu.report">报告</entry>
 <entry key="admin.menu.dbmenumgmt">菜单管理</entry>
 <entry key="admin.menu.errorlog">错误日志</entry>
