@@ -173,9 +173,27 @@ public class BoardMgmtController extends AbstractController {
 
 		ModelMap model = mav.getModelMap();
 		model.addAttribute("param", HttpUtils.getServletRequestParam(req));
-		model.addAttribute("articleInfo", VartechUtils.objectToJsonString(boardMgmtService.viewBoardInfo(boardCode, articleId)));
-
+		BoardResponseDTO dto = new BoardResponseDTO();
+		dto.setBoardCode(boardCode);
+		dto.setArticleId(articleId);
+		
+		model.addAttribute("articleInfo", VartechUtils.objectToJsonString(dto));
+		
 		return getModelAndView("/boardDetail", VIEW_PAGE.MANAGER_BOARD, model);
+	}
+	
+	@PostMapping(value = "/contents")
+	public  @ResponseBody ResponseResult contents(@RequestParam(value = HttpParamConstants.BOARD_CODE, required = true) String boardCode
+			, @RequestParam(value = "articleId" , required = true) long articleId
+			, HttpServletRequest req, ModelAndView mav) throws Exception {
+		
+		ModelMap model = mav.getModelMap();
+		model.addAttribute("param", HttpUtils.getServletRequestParam(req));
+		
+		
+		BoardResponseDTO dto = boardMgmtService.viewBoardInfo(boardCode, articleId);
+		
+		return ResponseResult.builder().item(dto).build();
 	}
 	
 	/**
@@ -220,8 +238,7 @@ public class BoardMgmtController extends AbstractController {
 
 		ModelMap model = mav.getModelMap();
 		model.addAttribute("param", HttpUtils.getServletRequestParam(req));
-		model.addAttribute("articleInfo", VartechUtils.objectToJsonString(dto));
-
+		
 		return getModelAndView("/boardWrite", VIEW_PAGE.MANAGER_BOARD, model);
 	}
 	
