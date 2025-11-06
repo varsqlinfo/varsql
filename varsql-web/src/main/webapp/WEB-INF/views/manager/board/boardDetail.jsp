@@ -161,7 +161,7 @@ VarsqlAPP.vueServiceBean({
 			var _this =this;
 			
 			this.$ajax({
-				url: {type:VARSQL.uri.manager, url:'/boardMgmt/contents'}
+				url: {type:VARSQL.uri.manager, url:'/boardMgmt/viewContents'}
 				,data: {
 					'articleId' : this.articleInfo.articleId
 					,boardCode : this.articleInfo.boardCode

@@ -163,7 +163,7 @@ VarsqlAPP.vueServiceBean({
 			
 			
 			this.$ajax({
-				url: '<varsql-app:boardUrl addUrl="contents" contextPath="false"/>'
+				url: '<varsql-app:boardUrl addUrl="viewContents" contextPath="false"/>'
 				,data: {
 					'articleId' : this.articleInfo.articleId
 					,boardCode : this.articleInfo.boardCode

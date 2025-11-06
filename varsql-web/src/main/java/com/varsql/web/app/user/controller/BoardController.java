@@ -162,20 +162,45 @@ public class BoardController extends AbstractController {
 		return getModelAndView("/boardDetail", VIEW_PAGE.BOARD, model);
 	}
 	
+	/**
+	 * xss 방어 컨텐츠 보기 
+	 * @param boardCode
+	 * @param articleId
+	 * @param req
+	 * @param mav
+	 * @return
+	 * @throws Exception
+	 */
+	@RequestMapping(value = "/{"+HttpParamConstants.BOARD_CODE+"}/viewContents", method = RequestMethod.POST)
+	public  @ResponseBody ResponseResult viewContent(@PathVariable(required = true, name=HttpParamConstants.BOARD_CODE) String boardCode
+			, @RequestParam(value = "articleId" , required = true) long articleId
+			, HttpServletRequest req, ModelAndView mav) throws Exception {
+
+		boardCode = VarsqlUtils.getVonnid(req);
+
+		BoardResponseDTO dto = boardService.viewBoardInfo(boardCode, articleId);
+		dto.setContents(MarkdownXssUtils.sanitizeAndSerializeHTML(dto.getContents()));
+
+		return ResponseResult.builder().item(dto).build();
+	}
+	
+	/**
+	 * 컨텐츠 보기 
+	 * @param boardCode
+	 * @param articleId
+	 * @param req
+	 * @param mav
+	 * @return
+	 * @throws Exception
+	 */
 	@PostMapping(value = "/{"+HttpParamConstants.BOARD_CODE+"}/contents")
 	public  @ResponseBody ResponseResult contents(@RequestParam(value = HttpParamConstants.BOARD_CODE, required = true) String boardCode
 			, @RequestParam(value = "articleId" , required = true) long articleId
 			, HttpServletRequest req, ModelAndView mav) throws Exception {
 		
-		ModelMap model = mav.getModelMap();
-		model.addAttribute("param", HttpUtils.getServletRequestParam(req));
+		boardCode = VarsqlUtils.getVonnid(req);
 		
-		
-		BoardResponseDTO dto = boardService.viewBoardInfo(boardCode, articleId);
-		
-		dto.setContents(MarkdownXssUtils.sanitizeAndSerializeHTML(dto.getContents()));
-		
-		return ResponseResult.builder().item(dto).build();
+		return ResponseResult.builder().item(boardService.viewBoardInfo(boardCode, articleId)).build();
 	}
 	
 	/**
