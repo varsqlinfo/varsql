@@ -1,4 +1,5 @@
 package com.varsql.web.util;
+
 import org.jsoup.Jsoup;
 import org.jsoup.safety.Safelist;
 
@@ -6,6 +7,9 @@ import com.vladsch.flexmark.html.HtmlRenderer;
 import com.vladsch.flexmark.parser.Parser;
 import com.vladsch.flexmark.util.ast.Node;
 
+/**
+ * markdown xss util
+ */
 public class MarkdownXssUtils {
 
 	private static final Safelist safeList = Safelist.basic()
@@ -28,30 +32,5 @@ public class MarkdownXssUtils {
         String cleanHtml = Jsoup.clean(html, safeList);
 
         return cleanHtml;
-    }
-    
-    // 테스트 main
-    public static void main(String[] args) {
-    	String markdown = """
-        		asdfasdf
-        		
-        		
-        		<script>
-        		
-        		alert('xss')
-        		
-        		</script>
-
-<b>허용 bold</b>
-<i>허용 italic</i>
-<iframe src="evil.com"></iframe>
-<img src=x onerror=alert('XSS')>
-<a href="javascript:alert('xss')">링크</a>
-
-inline <object data="xss" onload="evil()"></object> text
-        		""";
-        
-
-        System.out.println(sanitizeAndSerializeHTML(markdown));
     }
 }
