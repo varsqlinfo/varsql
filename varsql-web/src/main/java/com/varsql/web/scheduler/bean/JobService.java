@@ -1,4 +1,4 @@
-package com.varsql.web.app.scheduler.bean;
+package com.varsql.web.scheduler.bean;
 
 import org.quartz.JobExecutionContext;
 

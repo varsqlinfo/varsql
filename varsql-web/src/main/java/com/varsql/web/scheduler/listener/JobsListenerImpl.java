@@ -1,4 +1,4 @@
-package com.varsql.web.app.scheduler.listener;
+package com.varsql.web.scheduler.listener;
 
 import org.quartz.JobExecutionContext;
 import org.quartz.JobExecutionException;

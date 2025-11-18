@@ -1,4 +1,4 @@
-package com.varsql.web.app.scheduler.bean;
+package com.varsql.web.scheduler.bean;
 
 import java.util.concurrent.TimeUnit;
 
@@ -16,12 +16,12 @@ import org.springframework.stereotype.Component;
 
 import com.varsql.core.common.code.VarsqlAppCode;
 import com.varsql.core.exception.VarsqlRuntimeException;
-import com.varsql.web.app.scheduler.JOBServiceUtils;
 import com.varsql.web.common.service.CommonLogService;
 import com.varsql.web.dto.JobResultVO;
 import com.varsql.web.dto.scheduler.JobVO;
 import com.varsql.web.model.entity.scheduler.JobHistoryEntity;
 import com.varsql.web.model.entity.scheduler.JobHistoryLogEntity;
+import com.varsql.web.scheduler.JOBServiceUtils;
 import com.varsql.web.util.ConvertUtils;
 import com.vartech.common.utils.StringUtils;
 import com.vartech.common.utils.VartechUtils;

@@ -1,4 +1,4 @@
-package com.varsql.web.app.scheduler.job;
+package com.varsql.web.scheduler.job;
 import java.io.File;
 import java.nio.file.Files;
 import java.time.LocalDate;
@@ -12,10 +12,10 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.varsql.core.configuration.Configuration;
-import com.varsql.web.app.scheduler.JobType;
-import com.varsql.web.app.scheduler.bean.JobBean;
 import com.varsql.web.dto.JobResultVO;
 import com.varsql.web.dto.scheduler.JobVO;
+import com.varsql.web.scheduler.JobType;
+import com.varsql.web.scheduler.bean.JobBean;
 
 @Component
 public class BackupFileRemoveJob extends JobBean {

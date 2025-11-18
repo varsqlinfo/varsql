@@ -1,4 +1,4 @@
-package com.varsql.web.app.scheduler;
+package com.varsql.web.scheduler;
 
 import org.quartz.SchedulerException;
 import org.slf4j.Logger;
@@ -7,12 +7,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import com.varsql.core.configuration.Configuration;
 import com.varsql.web.app.manager.service.SchedulerMgmtServiceImpl;
-import com.varsql.web.app.scheduler.job.BackupFileRemoveJob;
 import com.varsql.web.dto.scheduler.JobRequestDTO;
 import com.varsql.web.dto.scheduler.JobVO;
 import com.varsql.web.model.entity.db.DBConnectionViewEntity;
 import com.varsql.web.model.entity.scheduler.JobEntity;
 import com.varsql.web.repository.scheduler.JobEntityRepository;
+import com.varsql.web.scheduler.job.BackupFileRemoveJob;
 
 /**
  * 

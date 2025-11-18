@@ -1,4 +1,4 @@
-package com.varsql.web.app.component;
+package com.varsql.web.component;
 
 import com.varsql.web.model.entity.db.DBConnectionEntity;
 import com.varsql.web.model.entity.db.DBTypeDriverEntity;

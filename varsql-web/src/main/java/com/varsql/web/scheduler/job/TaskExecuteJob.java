@@ -1,4 +1,4 @@
-package com.varsql.web.app.scheduler.job;
+package com.varsql.web.scheduler.job;
 import java.sql.Connection;
 
 import org.quartz.JobExecutionContext;
@@ -19,13 +19,13 @@ import com.varsql.core.sql.executor.handler.SelectExecutorHandler;
 import com.varsql.core.sql.executor.handler.SelectInfo;
 import com.varsql.core.sql.util.JdbcUtils;
 import com.varsql.core.sql.util.SQLUtils;
-import com.varsql.web.app.scheduler.JobType;
-import com.varsql.web.app.scheduler.bean.JobBean;
 import com.varsql.web.dto.JobResultVO;
 import com.varsql.web.dto.SqlExecuteJobVO;
 import com.varsql.web.dto.db.SqlExecuteDTO;
 import com.varsql.web.dto.scheduler.JobVO;
 import com.varsql.web.repository.db.DBConnectionEntityRepository;
+import com.varsql.web.scheduler.JobType;
+import com.varsql.web.scheduler.bean.JobBean;
 import com.vartech.common.utils.VartechUtils;
 
 @Component

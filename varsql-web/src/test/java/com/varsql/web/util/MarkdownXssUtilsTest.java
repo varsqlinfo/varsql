@@ -12,6 +12,8 @@ class MarkdownXssUtilsTest {
         		asdfasdf
         		
         		
+        		![image.png](/varsql/imageView/20251143377d01f3b8445d8a6d849ca7388aad)
+        		
         		<script>
         		
         		alert('xss')
@@ -26,6 +28,8 @@ class MarkdownXssUtilsTest {
 
 inline <object data="xss" onload="evil()"></object> text
         		""";
+		
+		System.out.println(MarkdownXssUtils.sanitizeAndSerializeHTML(markdown));
         
 		assertNotEquals(markdown, MarkdownXssUtils.sanitizeAndSerializeHTML(markdown));
 

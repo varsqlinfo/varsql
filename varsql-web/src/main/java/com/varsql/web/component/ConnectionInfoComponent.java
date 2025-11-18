@@ -1,4 +1,4 @@
-package com.varsql.web.app.component;
+package com.varsql.web.component;
 
 import java.io.IOException;
 import java.util.List;

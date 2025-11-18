@@ -23,13 +23,15 @@ import com.varsql.web.model.base.AbstractRegAuditorModel;
 import com.varsql.web.model.entity.task.TaskSqlEntity;
 import com.varsql.web.repository.db.DBConnectionEntityRepository;
 import com.varsql.web.repository.task.TaskSqlRepository;
+import com.varsql.web.scheduler.task.SqlTaskService;
 import com.varsql.web.util.VarsqlBeanUtils;
 import com.varsql.web.util.VarsqlUtils;
-import com.vartech.common.app.beans.DataMap;
 import com.vartech.common.app.beans.ResponseResult;
 import com.vartech.common.app.beans.SearchParameter;
 import com.vartech.common.constants.RequestResultCode;
 import com.vartech.common.utils.StringUtils;
+
+import lombok.RequiredArgsConstructor;
 
 /**
  * sql task service
@@ -38,14 +40,13 @@ import com.vartech.common.utils.StringUtils;
  *
  */
 @Component
+@RequiredArgsConstructor
 public class TaskSqlMgmtService {
 	private final static Logger logger = LoggerFactory.getLogger(TaskSqlMgmtService.class);
 	
-	@Autowired
-	private TaskSqlRepository taskSqlRepository;
+	final private TaskSqlRepository taskSqlRepository;
 	
-	@Autowired
-	private DBConnectionEntityRepository dbConnectionEntityRepository;
+	final private SqlTaskService sqlTaskService;
 	
 	/**
 	 * 목록 
@@ -133,39 +134,8 @@ public class TaskSqlMgmtService {
 	 * @return
 	 * @throws SQLException 
 	 */
-	public ResponseResult execute(String taskId, DataMap reqParam, String ip) {
-		ResponseResult result = new ResponseResult();
-		
-		TaskSqlEntity item = taskSqlRepository.findByTaskId(taskId);
-		
-		if(item == null) {
-			throw new NotFoundException(String.format("[%s] task not found ",  taskId));
-		}
-		
-		DatabaseInfo dbinfo = dbConnectionEntityRepository.findDatabaseInfo(item.getVconnid());
-		
-		if(dbinfo==null) {
-			throw new DatabaseNotFoundException(String.format("[%s] db not found ", item.getVconnid()));
-		}
-		
-		SqlStatementInfo ssi = new SqlStatementInfo();
-		
-		ssi.setDatabaseInfo(dbinfo);
-		ssi.setSql(item.getSql());
-		ssi.setSqlParamMap(SQLUtils.stringParamListToMap(item.getParameter()));
-		
-		ssi.setLimit(-1);
-
-		Task sqlTask = new SQLTask(ssi);
-		
-		try {
-			sqlTask.submit();
-			result = sqlTask.result().getCustomResult();
-		} catch (Exception e) {
-			result = ResponseResult.builder().status(RequestResultCode.ERROR.getCode()).message(e.getMessage()).build();
-		}
-		
-		return result; 
+	public ResponseResult execute(String taskId) {
+		return sqlTaskService.execute(taskId); 
 	}
 
 }

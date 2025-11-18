@@ -1,4 +1,4 @@
-package com.varsql.web.app.scheduler;
+package com.varsql.web.scheduler;
 
 import java.time.Instant;
 import java.util.Date;

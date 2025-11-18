@@ -59,7 +59,7 @@ public abstract class AbstractSsoHandler implements SsoHandler {
 
 	@Override
 	public List<String> getAdditionalAuthorities(String userId, HttpServletRequest request, HttpServletResponse response) {
-		return Collections.EMPTY_LIST;
+		return Collections.emptyList();
 	}
 	
 	@Override
