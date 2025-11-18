@@ -58,8 +58,8 @@ public interface SsoHandler {
 	 * 
 	 * @param request
 	 * @param response
-	 * @param auth
-	 * @return
+	 * @param auth 
+	 * @return false = 로그인 거부 failureRedirectUrl 로 redirect, true = 로그인
 	 */
 	public boolean afterSsoHandler(HttpServletRequest request, HttpServletResponse response, Object auth);
 	
