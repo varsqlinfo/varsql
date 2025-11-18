@@ -33,22 +33,22 @@ public abstract class AbstractSsoHandler implements SsoHandler {
 	
 	// sso 체크. 
 	@Override
-	public boolean beforeSsoHandler(HttpServletRequest request, HttpServletResponse response) {
+	public boolean beforeSso(HttpServletRequest request, HttpServletResponse response) {
 		return true;
 	}
 	
 	@Override
-	public Map<String, Object> customUserInfo(HttpServletRequest request, HttpServletResponse response,	@SuppressWarnings("rawtypes") Map userInfo) {
+	public Map<String, Object> getAdditionalUserInfo(HttpServletRequest request, HttpServletResponse response,	@SuppressWarnings("rawtypes") Map userInfo) {
 		return null;
 	}
 
 	@Override
-	public boolean afterSsoHandler(HttpServletRequest request, HttpServletResponse response, Object auth) {
+	public boolean afterSso(HttpServletRequest request, HttpServletResponse response, Object auth) {
 		return true;
 	}
 	
 	@Override
-	public String failureRedirectUrl(HttpServletRequest request, HttpServletResponse response, Object auth) {
+	public String failureRedirectURL(HttpServletRequest request, HttpServletResponse response, Object auth) {
 		String redirectURL = request.getParameter(FAILURE_REDIRECT_URL); 
 		if(!StringUtils.isBlank(redirectURL)) {
 			return redirectURL;
@@ -58,7 +58,7 @@ public abstract class AbstractSsoHandler implements SsoHandler {
 	}
 
 	@Override
-	public List<String> userAuthorities(String userId, HttpServletRequest request, HttpServletResponse response) {
+	public List<String> getAdditionalAuthorities(String userId, HttpServletRequest request, HttpServletResponse response) {
 		return Collections.EMPTY_LIST;
 	}
 	

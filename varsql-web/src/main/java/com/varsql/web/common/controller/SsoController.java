@@ -76,7 +76,7 @@ public class SsoController implements InitializingBean  {
 		}
 		*/
 
-		if(!ssoHandler.beforeSsoHandler(request, response)) {
+		if(!ssoHandler.beforeSso(request, response)) {
 			String loginUrl = ssoHandler.loginURL(request, response); 
 			if(StringUtils.isBlank(loginUrl)) {
 				return new ModelAndView("redirect:/");
@@ -84,22 +84,22 @@ public class SsoController implements InitializingBean  {
 			return new ModelAndView("redirect:"+ loginUrl);
 		}
 		
-		String usrid = ssoHandler.handler(request, response);
+		String usrid = ssoHandler.extractUserId(request, response);
 		
 		logger.debug("req ssoId : {}, uri : {} " , usrid, request.getRequestURI());
 
     	Authentication auth = ssoComponent.ssoLogin(usrid);
     	
-    	if(auth == null ) {
+    	if(auth == null) {
     		return getLoginRedirectMav(request, ssoHandler.loginURL(request, response));
     	}
     	
     	if(!SecurityUtil.isAdmin(auth)) {
     		
-    		if(!ssoHandler.afterSsoHandler(request, response, auth)) {
+    		if(!ssoHandler.afterSso(request, response, auth)) {
     			request.setAttribute("ssoId", usrid);
     			
-    			String failureRedirectUrl = ssoHandler.failureRedirectUrl(request, response, auth);
+    			String failureRedirectUrl = ssoHandler.failureRedirectURL(request, response, auth);
     			
     			logger.debug("failureRedirectUrl: {}, auth: {} ", failureRedirectUrl, auth);
     			

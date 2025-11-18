@@ -32,7 +32,7 @@ public interface SsoHandler {
 	 * @param response
 	 * @return
 	 */
-	public boolean beforeSsoHandler(HttpServletRequest request, HttpServletResponse response);
+	public boolean beforeSso(HttpServletRequest request, HttpServletResponse response);
 
 	/**
 	 * user id 추출
@@ -41,7 +41,7 @@ public interface SsoHandler {
 	 * @param response
 	 * @return
 	 */
-	public String handler(HttpServletRequest request, HttpServletResponse response);
+	public String extractUserId(HttpServletRequest request, HttpServletResponse response);
 
 	/**
 	 * 추가 사용자 정보 처리
@@ -51,7 +51,7 @@ public interface SsoHandler {
 	 * @param userInfo
 	 * @return
 	 */
-	public Map<String,Object> customUserInfo(HttpServletRequest request, HttpServletResponse response, Map userInfo);
+	public Map<String,Object> getAdditionalUserInfo(HttpServletRequest request, HttpServletResponse response, Map userInfo);
 
 	/**
 	 * sso 끝나고 난뒤 처리.
@@ -61,7 +61,7 @@ public interface SsoHandler {
 	 * @param auth 
 	 * @return false = 로그인 거부 failureRedirectUrl 로 redirect, true = 로그인
 	 */
-	public boolean afterSsoHandler(HttpServletRequest request, HttpServletResponse response, Object auth);
+	public boolean afterSso(HttpServletRequest request, HttpServletResponse response, Object auth);
 	
 	
 	/**
@@ -72,7 +72,7 @@ public interface SsoHandler {
 	 * @param auth
 	 * @return
 	 */
-	public String failureRedirectUrl(HttpServletRequest request, HttpServletResponse response, Object auth);
+	public String failureRedirectURL(HttpServletRequest request, HttpServletResponse response, Object auth);
 
 	/**
 	 * 추가 시용자 권한 처리
@@ -82,7 +82,7 @@ public interface SsoHandler {
 	 * @param response
 	 * @return
 	 */
-	public List<String> userAuthorities(String userId, HttpServletRequest request, HttpServletResponse response);
+	public List<String> getAdditionalAuthorities(String userId, HttpServletRequest request, HttpServletResponse response);
 	
 	/**
 	 * 로그인 성공후 redirectURL
