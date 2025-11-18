@@ -62,6 +62,17 @@ public interface SsoHandler {
 	 * @return
 	 */
 	public boolean afterSsoHandler(HttpServletRequest request, HttpServletResponse response, Object auth);
+	
+	
+	/**
+	 * 접근 거부
+	 * 
+	 * @param request
+	 * @param response
+	 * @param auth
+	 * @return
+	 */
+	public String failureRedirectUrl(HttpServletRequest request, HttpServletResponse response, Object auth);
 
 	/**
 	 * 추가 시용자 권한 처리

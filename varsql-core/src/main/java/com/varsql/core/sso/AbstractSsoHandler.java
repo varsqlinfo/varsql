@@ -19,7 +19,9 @@ import com.vartech.common.utils.StringUtils;
 */
 public abstract class AbstractSsoHandler implements SsoHandler {
 
-	final static String REDIRECT_URL ="redirectURL"; 
+	final static String REDIRECT_URL ="redirectURL";
+	
+	final static String FAILURE_REDIRECT_URL ="failureRedirectURL"; 
 	
 	/**
 	 * login page url
@@ -43,6 +45,16 @@ public abstract class AbstractSsoHandler implements SsoHandler {
 	@Override
 	public boolean afterSsoHandler(HttpServletRequest request, HttpServletResponse response, Object auth) {
 		return true;
+	}
+	
+	@Override
+	public String failureRedirectUrl(HttpServletRequest request, HttpServletResponse response, Object auth) {
+		String redirectURL = request.getParameter(FAILURE_REDIRECT_URL); 
+		if(!StringUtils.isBlank(redirectURL)) {
+			return redirectURL;
+		}
+		
+		return null;
 	}
 
 	@Override
