@@ -21,6 +21,14 @@ public abstract class AbstractSsoHandler implements SsoHandler {
 
 	final static String REDIRECT_URL ="redirectURL"; 
 	
+	/**
+	 * login page url
+	 */
+	@Override
+	public String loginURL(HttpServletRequest request, HttpServletResponse response) {
+		return "";
+	}
+	
 	// sso 체크. 
 	@Override
 	public boolean beforeSsoHandler(HttpServletRequest request, HttpServletResponse response) {
@@ -43,17 +51,12 @@ public abstract class AbstractSsoHandler implements SsoHandler {
 	}
 	
 	@Override
-	public String successRedirectURL(HttpServletRequest request, HttpServletResponse response) {
+	public String successRedirectURL(HttpServletRequest request, HttpServletResponse response, Object auth) {
 		String redirectURL = request.getParameter(REDIRECT_URL); 
 		if(!StringUtils.isBlank(redirectURL)) {
 			return redirectURL;
 		}
 		
 		return null;
-	}
-	
-	@Override
-	public String loginURL(HttpServletRequest request, HttpServletResponse response) {
-		return "";
 	}
 }

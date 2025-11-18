@@ -103,7 +103,7 @@ public class SsoController implements InitializingBean  {
     		return getLoginRedirectMav(request, ssoHandler.loginURL(request, response));
     	}
     	
-    	String redirectUrl = ssoHandler.successRedirectURL(request, response);
+    	String redirectUrl = ssoHandler.successRedirectURL(request, response, auth);
     	
     	if(StringUtils.isBlank(redirectUrl)) {
     		return new ModelAndView("redirect:" + AuthorityTypeImpl.USER.getMainPage());
