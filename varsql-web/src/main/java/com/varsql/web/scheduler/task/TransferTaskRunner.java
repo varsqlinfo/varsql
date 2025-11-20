@@ -1,5 +1,9 @@
 package com.varsql.web.scheduler.task;
 
+import java.util.HashMap;
+import java.util.Map;
+
+import org.springframework.batch.core.BatchStatus;
 import org.springframework.stereotype.Component;
 
 import com.varsql.core.connection.ConnectionInfoManager;
@@ -11,10 +15,13 @@ import com.varsql.core.task.transfer.TargetVO;
 import com.varsql.core.task.transfer.TaskResult;
 import com.varsql.core.task.transfer.TaskTransferBuilder;
 import com.varsql.core.task.transfer.TaskTransferExecutor;
+import com.varsql.web.common.service.CommonLogService;
 import com.varsql.web.dto.task.TaskExecutionVO;
+import com.varsql.web.model.entity.task.TaskHistoryEntity;
 import com.varsql.web.model.entity.task.TaskTransferEntity;
-import com.varsql.web.repository.task.TaskHistoryEntityRepository;
 import com.varsql.web.repository.task.TaskTransferRepository;
+import com.varsql.web.util.ConvertUtils;
+import com.vartech.common.utils.CommUtils;
 import com.vartech.common.utils.VartechUtils;
 
 import lombok.RequiredArgsConstructor;
@@ -27,45 +34,74 @@ public class TransferTaskRunner implements TaskRunner{
 	
 	final private TaskTransferRepository taskTransferRepository;
 	
-	final private TaskHistoryEntityRepository taskHistoryEntityRepository;
+	final private CommonLogService commonLogService;
 	
 	public TaskResult run(TaskExecutionVO vo) {
 		log.info("task execution vo {}", vo);
-		
 		String taskId = vo.getTaskId();
 		
-		TaskTransferEntity item = taskTransferRepository.findByTaskId(taskId);
+		long startTime = System.currentTimeMillis();
 		
-		if(item == null) {
-			throw new NotFoundException("task id not found : "+ taskId);
-		}
+		BatchStatus status = BatchStatus.COMPLETED;
 		
-		SourceVO sourceVo = VartechUtils.jsonStringToObject(item.getSourceConfig(), SourceVO.class, true); 
-		TargetVO targetVo = VartechUtils.jsonStringToObject(item.getTargetConfig(), TargetVO.class, true);
-		
-		sourceVo.setTypeInfo(DatabaseInfo.toDatabaseInfo(ConnectionInfoManager.getInstance().getConnectionInfo(item.getSourceVconnid())));
-		
-		targetVo.setTypeInfo(DatabaseInfo.toDatabaseInfo(ConnectionInfoManager.getInstance().getConnectionInfo(item.getTargetVconnid())));
-		
-		TaskResult taskResult = TaskResult.builder().build();
-		
+		TaskResult result=null;
+		String message = "";
 		try {
-			Task taskTransferExecutor = new TaskTransferExecutor(TaskTransferBuilder.builder()
-					.sourceVo(sourceVo)
-					.targetVo(targetVo)
-					.taskResult(taskResult)
-				.build());
-					
-			taskTransferExecutor.submit();
 			
-			return taskTransferExecutor.result();
-		} catch (Exception e) {
-			log.error(e.getMessage(), e);
+			TaskTransferEntity item = taskTransferRepository.findByTaskId(taskId);
 			
-			return TaskResult.builder()
-					.errorMessage(e.getMessage())
-					.build();
+			if(item == null) {
+				throw new NotFoundException("task id not found : "+ taskId);
+			}
+			
+			SourceVO sourceVo = VartechUtils.jsonStringToObject(item.getSourceConfig(), SourceVO.class, true); 
+			TargetVO targetVo = VartechUtils.jsonStringToObject(item.getTargetConfig(), TargetVO.class, true);
+			
+			sourceVo.setTypeInfo(DatabaseInfo.toDatabaseInfo(ConnectionInfoManager.getInstance().getConnectionInfo(item.getSourceVconnid())));
+			sourceVo.setProgressInfo(vo.getProgressInfo());
+			
+			targetVo.setTypeInfo(DatabaseInfo.toDatabaseInfo(ConnectionInfoManager.getInstance().getConnectionInfo(item.getTargetVconnid())));
+			
+			TaskResult taskResult = TaskResult.builder().build();
+			
+			try {
+				Task taskTransferExecutor = new TaskTransferExecutor(TaskTransferBuilder.builder()
+						.sourceVo(sourceVo)
+						.targetVo(targetVo)
+						.taskResult(taskResult)
+					.build());
+						
+				taskTransferExecutor.submit();
+				
+				result= taskTransferExecutor.result();
+				message = result.getErrorMessage();
+			} catch (Exception e) {
+				status = BatchStatus.FAILED;
+				log.error(e.getMessage(), e);
+				message = e.getMessage();
+				
+				result = TaskResult.builder()
+						.errorMessage(e.getMessage())
+						.build();
+			}
+			
+		}finally {
+			long endTime = System.currentTimeMillis();
+			commonLogService.saveTaskHistory(
+				TaskHistoryEntity.builder()
+				.instanceId(CommUtils.getHostname())
+				.taskId(taskId)
+				.runType(vo.getRunType().name())
+				.status(status.name())
+				.customInfo(VartechUtils.objectToJsonString(result))
+				.startTime(ConvertUtils.longToTimestamp(startTime))
+				.endTime(ConvertUtils.longToTimestamp(endTime))
+				.message(message)
+				.build()
+			);
 		}
+		
+		return result;
 
 	}
 }
