@@ -3,10 +3,15 @@ import java.sql.Timestamp;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Table;
+import javax.persistence.TableGenerator;
 
 import org.hibernate.annotations.DynamicUpdate;
+
+import com.varsql.web.constants.VarsqlJpaConstants;
 
 import lombok.Builder;
 import lombok.Getter;
@@ -24,7 +29,14 @@ public class TaskHistoryEntity{
 	public final static String _TB_NAME="VTTASK_HISTORY";
 
 	@Id
-	@Column(name ="HIST_SEQ")
+	@TableGenerator(
+		name = "taskHistoryIdGenerator"
+		,table= VarsqlJpaConstants.TABLE_SEQUENCE_NAME
+		,pkColumnValue = _TB_NAME
+		,allocationSize = 1
+	)
+	@GeneratedValue(strategy = GenerationType.TABLE, generator = "taskHistoryIdGenerator")
+	@Column(name = "HIST_SEQ", nullable = false)
 	private long histSeq; 
 
 	@Column(name ="INSTANCE_ID")

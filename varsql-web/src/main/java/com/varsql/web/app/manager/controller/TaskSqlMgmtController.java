@@ -150,4 +150,16 @@ public class TaskSqlMgmtController extends AbstractController {
 		
 		return taskSqlMgmtService.execute(taskId);
 	}
+	
+	/**
+	 * task 이력 조회
+	 * 
+	 * @param taskId
+	 * @param req
+	 * @return
+	 */
+	@PostMapping("/history")
+	public @ResponseBody ResponseResult history(@RequestParam(value = "taskId" , required = true) String taskId, HttpServletRequest req){
+		return taskSqlMgmtService.findHistory(taskId, HttpUtils.getSearchParameter(req));
+	}
 }

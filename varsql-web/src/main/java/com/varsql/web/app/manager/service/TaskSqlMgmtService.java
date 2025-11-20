@@ -5,30 +5,26 @@ import java.sql.SQLException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
 
-import com.varsql.core.db.valueobject.DatabaseInfo;
-import com.varsql.core.db.valueobject.SqlStatementInfo;
+import com.varsql.core.common.constants.ExecuteType;
 import com.varsql.core.exception.NotFoundException;
-import com.varsql.core.sql.util.SQLUtils;
-import com.varsql.core.task.Task;
-import com.varsql.core.task.sql.SQLTask;
+import com.varsql.web.dto.task.TaskExecutionVO;
+import com.varsql.web.dto.task.TaskHistoryResponseDTO;
 import com.varsql.web.dto.task.TaskSqlRequestDTO;
 import com.varsql.web.dto.task.TaskSqlResponseDTO;
-import com.varsql.web.exception.DatabaseNotFoundException;
 import com.varsql.web.model.base.AbstractRegAuditorModel;
+import com.varsql.web.model.entity.scheduler.JobHistoryEntity;
 import com.varsql.web.model.entity.task.TaskSqlEntity;
-import com.varsql.web.repository.db.DBConnectionEntityRepository;
+import com.varsql.web.repository.task.TaskHistoryEntityRepository;
 import com.varsql.web.repository.task.TaskSqlRepository;
-import com.varsql.web.scheduler.task.SqlTaskService;
+import com.varsql.web.scheduler.task.SqlTaskRunner;
 import com.varsql.web.util.VarsqlBeanUtils;
 import com.varsql.web.util.VarsqlUtils;
 import com.vartech.common.app.beans.ResponseResult;
 import com.vartech.common.app.beans.SearchParameter;
-import com.vartech.common.constants.RequestResultCode;
 import com.vartech.common.utils.StringUtils;
 
 import lombok.RequiredArgsConstructor;
@@ -46,7 +42,9 @@ public class TaskSqlMgmtService {
 	
 	final private TaskSqlRepository taskSqlRepository;
 	
-	final private SqlTaskService sqlTaskService;
+	final private SqlTaskRunner sqlTaskService;
+	
+	final private TaskHistoryEntityRepository taskHistoryEntityRepository;
 	
 	/**
 	 * 목록 
@@ -135,7 +133,21 @@ public class TaskSqlMgmtService {
 	 * @throws SQLException 
 	 */
 	public ResponseResult execute(String taskId) {
-		return sqlTaskService.execute(taskId); 
+		TaskExecutionVO vo = TaskExecutionVO.builder().taskId(taskId).runType(ExecuteType.NORMAL).build();
+		return sqlTaskService.run(vo).getCustomResult();
+	}
+	
+	/**
+	 * 이력 조회
+	 * 
+	 * @param taskId
+	 * @param schParam
+	 * @return
+	 */
+	public ResponseResult findHistory(String taskId, SearchParameter schParam) {
+		Page<TaskHistoryResponseDTO> result = taskHistoryEntityRepository.findByTaskId(taskId, VarsqlUtils.convertSearchInfoToPage(schParam, Sort.by(JobHistoryEntity.START_TIME).descending()));
+		
+		return VarsqlUtils.getResponseResult(result.getContent(), result.getTotalElements(), schParam);
 	}
 
 }

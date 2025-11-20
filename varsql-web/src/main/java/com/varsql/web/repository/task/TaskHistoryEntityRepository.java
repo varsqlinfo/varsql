@@ -38,11 +38,11 @@ public interface TaskHistoryEntityRepository extends DefaultJpaRepository, JpaRe
 		
 		@Override
 		public Page<TaskHistoryResponseDTO> findByTaskId(String taskId, Pageable convertSearchInfoToPage) {
-			final QTaskHistoryEntity TaskHistoryEntity = QTaskHistoryEntity.taskHistoryEntity;
+			final QTaskHistoryEntity taskHistoryEntity = QTaskHistoryEntity.taskHistoryEntity;
 			
-			JPQLQuery<TaskHistoryEntity> query = from(TaskHistoryEntity)
-					.select(TaskHistoryEntity)	
-					.where(TaskHistoryEntity.taskId.eq(taskId));
+			JPQLQuery<TaskHistoryEntity> query = from(taskHistoryEntity)
+					.select(taskHistoryEntity)	
+					.where(taskHistoryEntity.taskId.eq(taskId));
 			
 			long totalCount = query.fetchCount();
 			

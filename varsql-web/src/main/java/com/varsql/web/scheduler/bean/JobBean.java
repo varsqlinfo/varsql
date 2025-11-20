@@ -15,6 +15,7 @@ import org.springframework.scheduling.quartz.QuartzJobBean;
 import org.springframework.stereotype.Component;
 
 import com.varsql.core.common.code.VarsqlAppCode;
+import com.varsql.core.common.constants.ExecuteType;
 import com.varsql.core.exception.VarsqlRuntimeException;
 import com.varsql.web.common.service.CommonLogService;
 import com.varsql.web.dto.JobResultVO;
@@ -45,7 +46,7 @@ public abstract class JobBean extends QuartzJobBean implements JobService{
     @Override
     protected void executeInternal(JobExecutionContext context) throws JobExecutionException {
     	String message = "";
-    	String status = BatchStatus.COMPLETED.name();
+    	BatchStatus status = BatchStatus.COMPLETED;
     	
     	JobDataMap jobDataMap = context.getMergedJobDataMap();
     	
@@ -66,7 +67,7 @@ public abstract class JobBean extends QuartzJobBean implements JobService{
         	jobResultVo= doExecute(context, jsv);
         	message = jobResultVo.getMessage()==null? "" : jobResultVo.getMessage();
         }catch (Throwable e) {
-        	status = BatchStatus.FAILED.name();
+        	status = BatchStatus.FAILED;
         	message = e.getMessage();
         	logger.error("executeInternal : {} ", message, e);
         	jobResultVo = JobResultVO.builder().build();
@@ -89,9 +90,9 @@ public abstract class JobBean extends QuartzJobBean implements JobService{
 			.startTime(ConvertUtils.longToTimestamp(startTime))
 			.endTime(ConvertUtils.longToTimestamp(endTime))
 			.runTime(TimeUnit.MILLISECONDS.toSeconds(endTime - startTime))
-			.runType(context.getTrigger().getKey().getGroup().startsWith(JOBServiceUtils.RUN_SIMPLE_TIGGER_GROUP_PREFIX)?"run":"batch")
+			.runType(context.getTrigger().getKey().getGroup().startsWith(JOBServiceUtils.RUN_SIMPLE_TIGGER_GROUP_PREFIX) ? ExecuteType.NORMAL.name() : ExecuteType.BATCH.name())
 			.message(message)
-			.status(status)
+			.status(status.name())
 			.resultCount(jobResultVo.getResultCount())
 			.failCount(jobResultVo.getFailCount())
 			.customInfo(customInfo)
