@@ -156,7 +156,7 @@ VarsqlAPP.vueServiceBean( {
 		init(){
 			var _self = this; 
 			
-			this.form = new DaraForm(document.getElementById("addForm"), {
+			this.form = Daracl.form.create(document.getElementById("addForm"), {
 				message : "This value is not valid",
 				style : {
 					position : 'left-right',
@@ -798,12 +798,14 @@ VarsqlAPP.vueServiceBean( {
 			
 			var param = {
 				taskId : this.detailItem.taskId
-				,progressUid : VARSQL.generateUUID()
+				,progressUid : this.detailItem.taskId
+				,requid$$ : this.detailItem.taskId
 			};
 			
 			this.$ajax({
 				url : {type:VARSQL.uri.manager, url:'/task/dataMig/execute'}
 				,loadSelector : 'body'
+				,enableLoadSelectorBtn : true 
 				,data : param
 				,success:function (resData){
 					if(resData.resultCode != 200){

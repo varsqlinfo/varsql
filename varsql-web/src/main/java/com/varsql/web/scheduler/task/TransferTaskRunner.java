@@ -57,9 +57,11 @@ public class TransferTaskRunner implements TaskRunner{
 			SourceVO sourceVo = VartechUtils.jsonStringToObject(item.getSourceConfig(), SourceVO.class, true); 
 			TargetVO targetVo = VartechUtils.jsonStringToObject(item.getTargetConfig(), TargetVO.class, true);
 			
+			sourceVo.setRequid(taskId);
 			sourceVo.setTypeInfo(DatabaseInfo.toDatabaseInfo(ConnectionInfoManager.getInstance().getConnectionInfo(item.getSourceVconnid())));
 			sourceVo.setProgressInfo(vo.getProgressInfo());
 			
+			targetVo.setRequid(taskId);
 			targetVo.setTypeInfo(DatabaseInfo.toDatabaseInfo(ConnectionInfoManager.getInstance().getConnectionInfo(item.getTargetVconnid())));
 			
 			TaskResult taskResult = TaskResult.builder().build();

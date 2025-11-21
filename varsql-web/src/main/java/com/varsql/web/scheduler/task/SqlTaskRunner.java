@@ -64,6 +64,7 @@ public class SqlTaskRunner implements TaskRunner{
 			
 			SqlStatementInfo ssi = new SqlStatementInfo();
 			
+			ssi.setRequid$$(vo.getRequid());
 			ssi.setDatabaseInfo(dbinfo);
 			ssi.setSql(item.getSql());
 			ssi.setSqlParamMap(SQLUtils.stringParamListToMap(item.getParameter()));

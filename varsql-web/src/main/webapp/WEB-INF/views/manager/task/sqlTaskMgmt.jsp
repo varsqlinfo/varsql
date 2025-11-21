@@ -146,7 +146,7 @@ VarsqlAPP.vueServiceBean( {
 		init : function(){
 			var _self = this; 
 			
-			this.form = new DaraForm(document.getElementById("addForm"), {
+			this.form = Daracl.form.create(document.getElementById("addForm"), {
 				message : "This value is not valid",
 				style : {
 					position : 'left-right',
@@ -381,8 +381,11 @@ VarsqlAPP.vueServiceBean( {
 			
 			this.$ajax({
 				url : {type:VARSQL.uri.manager, url:'/task/sql/execute'}
+				,loadSelector : 'body'
+			 	,enableLoadSelectorBtn : true 
 				,data : {
 					taskId : this.detailItem.taskId
+					,requid$$ : this.detailItem.taskId
 				}
 				,success:function (resData){
 					if(resData.resultCode != 200){

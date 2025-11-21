@@ -128,12 +128,13 @@ public class TaskSqlMgmtService {
 	 * sql task 실행. 
 	 * 
 	 * @param taskId
+	 * @param object 
 	 * @param string 
 	 * @return
 	 * @throws SQLException 
 	 */
-	public ResponseResult execute(String taskId) {
-		TaskExecutionVO vo = TaskExecutionVO.builder().taskId(taskId).runType(ExecuteType.NORMAL).build();
+	public ResponseResult execute(String taskId, String requid) {
+		TaskExecutionVO vo = TaskExecutionVO.builder().taskId(taskId).requid(requid).runType(ExecuteType.NORMAL).build();
 		return sqlTaskService.run(vo).getCustomResult();
 	}
 	

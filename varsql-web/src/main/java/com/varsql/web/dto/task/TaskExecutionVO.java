@@ -20,13 +20,15 @@ public class TaskExecutionVO implements Serializable{
 	private static final long serialVersionUID = 1L;
 
 	private String taskId; 
+	private String requid; 
 	private ExecuteType runType; 
 	private ProgressInfo progressInfo; 
 	private Map params;
 	
 	@Builder
-	public TaskExecutionVO(String taskId, ExecuteType runType, Map params, ProgressInfo progressInfo){
+	public TaskExecutionVO(String taskId, String requid, ExecuteType runType, Map params, ProgressInfo progressInfo){
 		this.taskId = taskId;
+		this.requid = requid;
 		this.runType = runType;
 		this.progressInfo = progressInfo;
 		this.params = params;

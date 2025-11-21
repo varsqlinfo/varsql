@@ -16,6 +16,7 @@ import com.varsql.core.common.beans.ProgressInfo;
 import com.varsql.core.common.constants.ExecuteType;
 import com.varsql.core.exception.NotFoundException;
 import com.varsql.core.task.transfer.TaskResult;
+import com.varsql.web.constants.HttpParamConstants;
 import com.varsql.web.constants.HttpSessionConstants;
 import com.varsql.web.dto.task.TaskExecutionVO;
 import com.varsql.web.dto.task.TaskHistoryResponseDTO;
@@ -151,7 +152,7 @@ public class TaskDataMigMgmtService {
 		
 		session.setAttribute(sessAttrKey, progressInfo);
 		
-		TaskExecutionVO taskExecutionVO = TaskExecutionVO.builder().taskId(taskId).runType(ExecuteType.NORMAL).build();
+		TaskExecutionVO taskExecutionVO = TaskExecutionVO.builder().taskId(taskId).requid(reqParam.getString(HttpParamConstants.REQ_UID)).runType(ExecuteType.NORMAL).build();
 		taskExecutionVO.setProgressInfo(progressInfo);
 		TaskResult taskResult = transferTaskRunner.run(taskExecutionVO);
 		
