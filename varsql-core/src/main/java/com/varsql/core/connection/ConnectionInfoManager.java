@@ -78,6 +78,7 @@ public final class ConnectionInfoManager{
 				DataSource dataSource = JdbcUtils.getDataSource(connInfo);
 						
 				try(Connection conn = dataSource.getConnection()){
+					JdbcUtils.setNetworkTimeout(conn, connInfo.getType(), 10);
 					if(conn == null) {
 						throw new ConnectionFactoryException(VarsqlAppCode.EC_FACTORY_CONNECTION_ERROR ,"createConnectionInfo error : [" + connInfo.getConnid() + "]");
 					}
