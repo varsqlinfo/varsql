@@ -6,6 +6,7 @@ import org.slf4j.LoggerFactory;
 
 import com.varsql.core.common.util.JdbcDriverLoader;
 import com.varsql.core.connection.ConnectionFactory;
+import com.varsql.core.connection.ConnectionInfoManager;
 
 import ch.qos.logback.classic.LoggerContext;
 
@@ -21,6 +22,12 @@ public class ShutdownHookConfiguration {
 		}catch(Exception e) {
 			System.out.println("quartz shutdown error : "+ e.getMessage());
 		}
+		
+		try {
+            ConnectionInfoManager.getInstance().shutdown();
+        } catch (Exception e) {
+        	System.out.println("ConnectionInfoManager shutdown error : " +  e.getMessage());
+        }
 		
 		// pool shutdown
 		try {

@@ -4,7 +4,6 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.Map.Entry;
 import java.util.Set;
-import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -35,251 +34,233 @@ import com.vartech.common.utils.StringUtils;
  */
 public final class ConnectionInfoManager {
 
-	private final Logger logger = LoggerFactory.getLogger(ConnectionInfoManager.class);
+    private final int TIMEOUT;
+    private final Logger logger = LoggerFactory.getLogger(ConnectionInfoManager.class);
 
-	/** 캐시 */
-	private final ConcurrentHashMap<String, ConnectionInfo> connectionConfig = new ConcurrentHashMap<>();
+    /** 캐시 */
+    private final ConcurrentHashMap<String, ConnectionInfo> connectionConfig = new ConcurrentHashMap<>();
 
-	/** 로딩 중 중복 방지 */
-	private final ConcurrentHashMap<String, CompletableFuture<ConnectionInfo>> loadingMap = new ConcurrentHashMap<>();
+    /** connid별 lock 객체 */
+    private final ConcurrentHashMap<String, Object> poolLocks = new ConcurrentHashMap<>();
 
-	/** 순차 실행용 executor */
-	private final ExecutorService connectionInfoExecutor = Executors.newSingleThreadExecutor(r -> {
-		Thread t = new Thread(r);
-		t.setName("connection-info-executor");
-		t.setDaemon(false);
-		return t;
-	});
+    /** 순차 실행용 executor (shutdown 용도) */
+    private final ExecutorService executor = Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r);
+        t.setName("connection-info-executor");
+        t.setDaemon(false);
+        return t;
+    });
 
-	private static final AtomicBoolean shutdownHookAdded = new AtomicBoolean(false);
+    private static final AtomicBoolean shutdownHookAdded = new AtomicBoolean(false);
 
-	private ConnectionInfoDao connectionInfoDao;
+    private ConnectionInfoDao connectionInfoDao;
 
-	private ConnectionInfoManager() {
-		init();
-		addShutdownHook();
-	}
+    private ConnectionInfoManager() {
+        init();
+        addShutdownHook();
+        int dbNetworkTimeout = Configuration.getInstance().getDbNetworkTimeout();
+        TIMEOUT = dbNetworkTimeout > 0 ? dbNetworkTimeout : 60;
+    }
 
-	/*
-	 * ========================================================= 
-	 * Public API
-	 * =========================================================
-	 */
-	/** 비동기 API (웹 컨트롤러에서 사용 권장) */
-	public CompletableFuture<ConnectionInfo> getConnectionInfoAsync(String connid, boolean reloadFlag) {
+    /** connid별 lock 생성/조회 */
+    private Object getLock(String connid) {
+        return poolLocks.computeIfAbsent(connid, k -> new Object());
+    }
 
-		if (connectionInfoExecutor.isShutdown()) {
-			return rejectedFuture();
-		}
+    /*
+     * =========================================================
+     * Public API
+     * =========================================================
+     */
+    public ConnectionInfo getConnectionInfo(String connid) throws ConnectionFactoryException {
+        return getConnectionInfo(connid, false);
+    }
 
-		if (reloadFlag) {
-			connectionConfig.remove(connid);
-			loadingMap.remove(connid);
-		} else {
-			ConnectionInfo cached = connectionConfig.get(connid);
-			if (cached != null) {
-				return CompletableFuture.completedFuture(cached);
-			}
-		}
+    public ConnectionInfo getConnectionInfo(String connid, boolean reloadFlag) throws ConnectionFactoryException {
+        synchronized (getLock(connid)) {
+            if (reloadFlag) {
+                connectionConfig.remove(connid);
+            }
 
-		return loadingMap.computeIfAbsent(connid,
-				key -> CompletableFuture.supplyAsync(() -> loadConnectionInfo(key), connectionInfoExecutor)
-						.orTimeout(10, TimeUnit.SECONDS).whenComplete((r, e) -> {
-							loadingMap.remove(key);
-							if (e != null) {
-								connectionConfig.remove(key);
-							}
-						}));
-	}
+            ConnectionInfo cached = connectionConfig.get(connid);
+            if (cached != null) {
+                return cached;
+            }
 
-	public CompletableFuture<ConnectionInfo> getConnectionInfoAsync(String connid) {
-		return getConnectionInfoAsync(connid, false);
-	}
+            return loadConnectionInfo(connid);
+        }
+    }
 
-	/** 동기 API (컨트롤러 사용 비권장, 레거시용) */
-	public ConnectionInfo getConnectionInfo(String connid) throws ConnectionFactoryException {
-		return getConnectionInfo(connid, false);
-	}
+    /*
+     * =========================================================
+     * Internal Logic
+     * =========================================================
+     */
+    private ConnectionInfo loadConnectionInfo(String connid) {
+        try {
+            ConnectionInfo connInfo = connectionInfoDao.getConnectionInfo(connid);
 
-	public ConnectionInfo getConnectionInfo(String connid, boolean reloadFlag) throws ConnectionFactoryException {
-		try {
-			return getConnectionInfoAsync(connid, reloadFlag).get();
-		} catch (Exception e) {
-			throw new ConnectionFactoryException(e);
-		}
-	}
+            if (connInfo == null) {
+                logger.error("connection info not found : {}", connid);
+                throw new ConnectionFactoryException("connection info not found : " + connid);
+            }
 
-	/*
-	 * ========================================================= 
-	 * Internal Logic
-	 * (Serial Area) 
-	 * =========================================================
-	 */
-	private ConnectionInfo loadConnectionInfo(String connid) {
-		try {
-			ConnectionInfo connInfo = connectionInfoDao.getConnectionInfo(connid);
+            DataSource dataSource = JdbcUtils.getDataSource(connInfo);
 
-			if (connInfo == null) {
-				logger.error("connection info not found : {}", connid);
-				throw new ConnectionFactoryException("connection info not found : " + connid);
-			}
+            try (Connection conn = dataSource.getConnection()) {
 
-			DataSource dataSource = JdbcUtils.getDataSource(connInfo);
+                JdbcUtils.setNetworkTimeout(conn, connInfo.getType(), TIMEOUT - 5);
 
-			try (Connection conn = dataSource.getConnection()) {
+                // catalog
+                try {
+                    connInfo.setDatabaseName(conn.getCatalog());
+                } catch (SQLException e) {
+                    logger.warn("getCatalog error: {}", e.getMessage());
+                }
 
-				JdbcUtils.setNetworkTimeout(conn, connInfo.getType(), 10);
+                // schema
+                String schema = "";
+                try {
+                    schema = conn.getSchema();
+                    if (StringUtils.isBlank(schema)) {
+                        schema = conn.getMetaData().getUserName();
+                    }
+                } catch (SQLException e) {
+                    try {
+                        schema = conn.getMetaData().getUserName();
+                    } catch (SQLException ex) {
+                        logger.warn("getUserName error: {}", ex.getMessage());
+                    }
+                }
 
-				if (conn == null) {
-					throw new ConnectionFactoryException(VarsqlAppCode.EC_FACTORY_CONNECTION_ERROR,
-							"createConnectionInfo error : [" + connInfo.getConnid() + "]");
-				}
+                connInfo.setSchema(schema);
 
-				// catalog
-				try {
-					connInfo.setDatabaseName(conn.getCatalog());
-				} catch (SQLException e) {
-					logger.warn("getCatalog error: {}", e.getMessage());
-				}
+                if (DBVenderType.getDBType(connInfo.getType()).isUseDatabaseName()) {
+                    connInfo.setSchema(connInfo.getDatabaseName());
+                }
+            }
 
-				// schema
-				String schema = "";
-				try {
-					schema = conn.getSchema();
-					if (StringUtils.isBlank(schema)) {
-						schema = conn.getMetaData().getUserName();
-					}
-				} catch (SQLException e) {
-					try {
-						schema = conn.getMetaData().getUserName();
-					} catch (SQLException ex) {
-						logger.warn("getUserName error: {}", ex.getMessage());
-					}
-				}
+            connectionConfig.put(connid, connInfo);
+            return connInfo;
 
-				connInfo.setSchema(schema);
+        } catch (Exception e) {
+            throw new ConnectionFactoryException(e);
+        }
+    }
 
-				if (DBVenderType.getDBType(connInfo.getType()).isUseDatabaseName()) {
-					connInfo.setSchema(connInfo.getDatabaseName());
-				}
-			}
+    /*
+     * =========================================================
+     * Cache API
+     * =========================================================
+     */
+    public boolean exists(String connid) {
+        return connectionConfig.containsKey(connid);
+    }
 
-			connectionConfig.put(connid, connInfo);
-			return connInfo;
+    public void remove(String connid) {
+        connectionConfig.remove(connid);
+    }
 
-		} catch (Exception e) {
-			throw new ConnectionFactoryException(e);
-		}
-	}
+    public int size() {
+        return connectionConfig.size();
+    }
 
-	/*
-	 * ========================================================= 
-	 * Cache API
-	 * =========================================================
-	 */
-	public boolean exists(String connid) {
-		return connectionConfig.containsKey(connid);
-	}
+    public Set<Entry<String, ConnectionInfo>> entrySet() {
+        return connectionConfig.entrySet();
+    }
 
-	public void remove(String connid) {
-		connectionConfig.remove(connid);
-		loadingMap.remove(connid);
-	}
+    /*
+     * =========================================================
+     * Singleton
+     * =========================================================
+     */
+    private static class FactoryHolder {
+        private static final ConnectionInfoManager instance = new ConnectionInfoManager();
+    }
 
-	public int size() {
-		return connectionConfig.size();
-	}
+    public static ConnectionInfoManager getInstance() {
+        return FactoryHolder.instance;
+    }
 
-	public Set<Entry<String, ConnectionInfo>> entrySet() {
-		return connectionConfig.entrySet();
-	}
+    /*
+     * =========================================================
+     * Init
+     * =========================================================
+     */
+    private void init() {
+        logger.debug("connection info config scan package : {}", Configuration.getInstance().getConnectiondaoPackage());
 
-	/*
-	 * ========================================================= 
-	 * Singleton
-	 * =========================================================
-	 */
-	private static class FactoryHolder {
-		private static final ConnectionInfoManager instance = new ConnectionInfoManager();
-	}
+        try {
+            Reflections reflections = new Reflections(new ConfigurationBuilder()
+                    .setUrls(ClasspathHelper.forPackage(Configuration.getInstance().getConnectiondaoPackage()))
+                    .setScanners(new TypeAnnotationsScanner(), new SubTypesScanner()));
 
-	public static ConnectionInfoManager getInstance() {
-		return FactoryHolder.instance;
-	}
+            Set<Class<?>> types = reflections.getTypesAnnotatedWith(ConnectionInfoConfig.class);
 
-	/*
-	 * ========================================================= 
-	 * Init
-	 * =========================================================
-	 */
-	private void init() {
-		logger.debug("connection info config scan package : {}", Configuration.getInstance().getConnectiondaoPackage());
+            StringBuilder sb = new StringBuilder();
 
-		try {
-			Reflections reflections = new Reflections(new ConfigurationBuilder()
-					.setUrls(ClasspathHelper.forPackage(Configuration.getInstance().getConnectiondaoPackage()))
-					.setScanners(new TypeAnnotationsScanner(), new SubTypesScanner()));
+            for (Class<?> type : types) {
+                ConnectionInfoConfig anno = type.getAnnotation(ConnectionInfoConfig.class);
 
-			Set<Class<?>> types = reflections.getTypesAnnotatedWith(ConnectionInfoConfig.class);
+                sb.append("beanType: [").append(anno.beanType()).append("] primary: [").append(anno.primary())
+                        .append("] beanName: [").append(anno.beanName()).append("]");
 
-			StringBuilder sb = new StringBuilder();
+                connectionInfoDao = (ConnectionInfoDao) type.getDeclaredConstructor().newInstance();
 
-			for (Class<?> type : types) {
-				ConnectionInfoConfig anno = type.getAnnotation(ConnectionInfoConfig.class);
+                if (anno.primary()) {
+                    break;
+                }
+            }
 
-				sb.append("beanType: [").append(anno.beanType()).append("] primary: [").append(anno.primary())
-						.append("] beanName: [").append(anno.beanName()).append("]");
+            if (connectionInfoDao == null) {
+                throw new ConnectionFactoryException(VarsqlAppCode.EC_FACTORY_CONNECTION_INFO,
+                        "ConnectionInfoDao bean null; " + sb.toString());
+            }
 
-				connectionInfoDao = (ConnectionInfoDao) type.getDeclaredConstructor().newInstance();
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
+            throw new ConnectionFactoryException("ConnectionInfoDao bean: " + e.getMessage());
+        }
+    }
 
-				if (anno.primary()) {
-					break;
-				}
-			}
+    /*
+     * =========================================================
+     * Shutdown
+     * =========================================================
+     */
+    private void addShutdownHook() {
+        if (shutdownHookAdded.compareAndSet(false, true)) {
+            Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+                logger.info("ConnectionInfoManager shutdown start");
+                shutdownExecutor(executor, "connectionInfoExecutor");
+                logger.info("ConnectionInfoManager shutdown end");
+            }));
+        }
+    }
 
-			if (connectionInfoDao == null) {
-				throw new ConnectionFactoryException(VarsqlAppCode.EC_FACTORY_CONNECTION_INFO,
-						"ConnectionInfoDao bean null; " + sb.toString());
-			}
+    private void shutdownExecutor(ExecutorService executor, String name) {
+        executor.shutdown();
+        try {
+            if (!executor.awaitTermination(5, TimeUnit.SECONDS)) {
+                logger.warn("{} not terminated, forcing shutdown", name);
+                executor.shutdownNow();
+            }
+        } catch (InterruptedException e) {
+            executor.shutdownNow();
+            Thread.currentThread().interrupt();
+        }
+    }
 
-		} catch (Exception e) {
-			logger.error(e.getMessage(), e);
-			throw new ConnectionFactoryException("ConnectionInfoDao bean: " + e.getMessage());
-		}
-	}
-
-	/*
-	 * =========================================================
-	 * Shutdown 
-	 * =========================================================
-	 */
-	private void addShutdownHook() {
-		if (shutdownHookAdded.compareAndSet(false, true)) {
-			Runtime.getRuntime().addShutdownHook(new Thread(() -> {
-				logger.info("ConnectionInfoManager shutdown start");
-				shutdownExecutor(connectionInfoExecutor, "connectionInfoExecutor");
-				logger.info("ConnectionInfoManager shutdown end");
-			}));
-		}
-	}
-
-	private void shutdownExecutor(ExecutorService executor, String name) {
-
-		executor.shutdown();
-		try {
-			if (!executor.awaitTermination(5, TimeUnit.SECONDS)) {
-				logger.warn("{} not terminated, forcing shutdown", name);
-				executor.shutdownNow();
-			}
-		} catch (InterruptedException e) {
-			executor.shutdownNow();
-			Thread.currentThread().interrupt();
-		}
-	}
-
-	private CompletableFuture<ConnectionInfo> rejectedFuture() {
-		CompletableFuture<ConnectionInfo> f = new CompletableFuture<>();
-		f.completeExceptionally(new IllegalStateException("ConnectionInfoManager is shutting down"));
-		return f;
-	}
+    public void shutdown() {
+        logger.info("ConnectionInfoManager executor shutdown");
+        executor.shutdown();
+        try {
+            if (!executor.awaitTermination(5, TimeUnit.SECONDS)) {
+                executor.shutdownNow();
+            }
+        } catch (InterruptedException e) {
+            executor.shutdownNow();
+            Thread.currentThread().interrupt();
+        }
+    }
 }

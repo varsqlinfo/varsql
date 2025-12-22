@@ -3,9 +3,6 @@ package com.varsql.core.connection;
 import java.sql.Connection;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.TimeUnit;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,70 +16,84 @@ import com.varsql.core.db.mybatis.SQLManager;
 import com.varsql.core.exception.ConnectionFactoryException;
 
 /**
-*
-* @FileName  : ConnectionFactory.java
-* @프로그램 설명 : Connection Factory
-* @Date      : 2018. 2. 13.
-* @작성자      : ytkim
-* @변경이력 :
-*/
+ *
+ * @FileName  : ConnectionFactory.java
+ * @프로그램 설명 : Connection Factory
+ * @Date      : 2018. 2. 13.
+ * @작성자      : ytkim
+ */
 public final class ConnectionFactory implements ConnectionContext {
 
     private final Logger logger = LoggerFactory.getLogger(ConnectionFactory.class);
 
     private PoolType connectionPoolType = PoolType.DBCP2;
 
-    /** shutdown 관리용 Set */
+    /** shutdown 상태인 connid */
     private final Set<String> shutdownConnIds = ConcurrentHashMap.newKeySet();
 
     /** connid별 lock 객체 */
     private final ConcurrentHashMap<String, Object> poolLocks = new ConcurrentHashMap<>();
 
-    /** shutdown hook executor */
-    private final ExecutorService shutdownExecutor = Executors.newSingleThreadExecutor();
+    /** 전체 shutdown 여부 */
+    private volatile boolean shuttingDown = false;
 
     private ConnectionFactory() {
         addShutdownHook();
     }
 
-    /** connid별 lock 생성/조회 */
+    /* =========================================================
+     * Lock
+     * ========================================================= */
     private Object getLock(String connid) {
         return poolLocks.computeIfAbsent(connid, k -> new Object());
     }
 
-    /** Connection 획득 */
+    /* =========================================================
+     * Connection
+     * ========================================================= */
     @Override
     public Connection getConnection(String connid) throws ConnectionFactoryException {
+
+        if (shuttingDown) {
+            throw new ConnectionFactoryException(
+                VarsqlAppCode.EC_DB_POOL_CLOSE,
+                "ConnectionFactory is shutting down"
+            );
+        }
+
         ConnectionInfo connInfo = createPool(connid);
 
-        if (connInfo != null) {
-            if (isShutdown(connid)) {
-                throw new ConnectionFactoryException(VarsqlAppCode.EC_DB_POOL_CLOSE, "db connection refused");
-            }
-            return connectionPoolType.getPoolBean().getConnection(connInfo);
+        if (isShutdown(connid)) {
+            throw new ConnectionFactoryException(
+                VarsqlAppCode.EC_DB_POOL_CLOSE,
+                "db connection refused"
+            );
         }
-        throw new ConnectionFactoryException("null connection information: " + connid);
+
+        return connectionPoolType.getPoolBean().getConnection(connInfo);
     }
 
-    /** Pool 생성 */
+    /* =========================================================
+     * Pool Create
+     * ========================================================= */
     private ConnectionInfo createPool(String connid) throws ConnectionFactoryException {
         synchronized (getLock(connid)) {
             try {
-                // 기존 캐시 ConnectionInfo만 사용
-                ConnectionInfo connInfo = ConnectionInfoManager.getInstance().getConnectionInfo(connid);
+                ConnectionInfo connInfo =
+                    ConnectionInfoManager.getInstance().getConnectionInfo(connid);
 
                 if (connInfo.isCreateConnectionPool()) {
                     return connInfo;
                 }
 
-                // 실제 Pool 생성
                 getPoolBean().createDataSource(connInfo);
 
-                // Pool 생성 확인용 최소 Connection
                 try (Connection conn = getPoolBean().getConnection(connInfo)) {
                     if (conn == null) {
-                        throw new ConnectionFactoryException(VarsqlAppCode.EC_FACTORY_CONNECTION_ERROR,
-                                "createConnectionInfo error: [" + connInfo.getConnid() + "]");
+                        throw new ConnectionFactoryException(
+                            VarsqlAppCode.EC_FACTORY_CONNECTION_ERROR,
+                            "createConnectionInfo error : [" + connInfo.getConnid() + "]"
+                        );
                     }
                 }
 
@@ -94,47 +105,64 @@ public final class ConnectionFactory implements ConnectionContext {
                 if (e instanceof ConnectionFactoryException) {
                     throw (ConnectionFactoryException) e;
                 }
-                throw new ConnectionFactoryException(VarsqlAppCode.EC_FACTORY_CONNECTION_ERROR,
-                        "createConnectionInfo error: [" + connid + "]", e);
+                throw new ConnectionFactoryException(
+                    VarsqlAppCode.EC_FACTORY_CONNECTION_ERROR,
+                    "createConnectionInfo error : [" + connid + "]",
+                    e
+                );
             }
         }
     }
 
-    /** Pool Shutdown */
+    /* =========================================================
+     * Pool Shutdown
+     * ========================================================= */
     public void poolShutdown(String connid) {
         synchronized (getLock(connid)) {
             try {
+                if (shutdownConnIds.contains(connid)) {
+                    return;
+                }
+
                 logger.info("db pool shutdown: {}", connid);
 
                 if (ConnectionInfoManager.getInstance().exists(connid)) {
-                    getPoolBean().poolShutdown(ConnectionInfoManager.getInstance().getConnectionInfo(connid));
+                    getPoolBean().poolShutdown(
+                        ConnectionInfoManager.getInstance().getConnectionInfo(connid)
+                    );
                 }
 
                 closeMetaDataSource(connid);
                 shutdownConnIds.add(connid);
+
             } catch (Exception e) {
-                logger.warn("poolShutdown error for connid {}: {}", connid, e.getMessage());
+                logger.warn("poolShutdown error for connid {}: {}", connid, e.getMessage(), e);
+            } finally {
+                poolLocks.remove(connid); // 🔥 lock 메모리 릭 방지
             }
         }
     }
 
-    /** 모든 Pool Shutdown */
+    /* =========================================================
+     * All Pool Shutdown (Tomcat-safe)
+     * ========================================================= */
     public void allPoolShutdown() {
-        ConnectionInfoManager.getInstance().entrySet().parallelStream()
-                .forEach(entry -> poolShutdown(entry.getKey()));
 
-        shutdownExecutor.shutdown();
-        try {
-            if (!shutdownExecutor.awaitTermination(5, TimeUnit.SECONDS)) {
-                shutdownExecutor.shutdownNow();
-            }
-        } catch (InterruptedException e) {
-            shutdownExecutor.shutdownNow();
-            Thread.currentThread().interrupt();
+        if (shuttingDown) return;
+        shuttingDown = true;
+
+        logger.info("db pool allPoolShutdown start");
+
+        for (var entry : ConnectionInfoManager.getInstance().entrySet()) {
+            poolShutdown(entry.getKey());
         }
+
+        logger.info("db pool allPoolShutdown end");
     }
 
-    /** MetaDataSource Close */
+    /* =========================================================
+     * MetaData
+     * ========================================================= */
     public void closeMetaDataSource(String connid) {
         try {
             SQLManager.getInstance().close(connid);
@@ -144,7 +172,9 @@ public final class ConnectionFactory implements ConnectionContext {
         }
     }
 
-    /** Pool 상태 확인 */
+    /* =========================================================
+     * Status
+     * ========================================================= */
     @Override
     public boolean isShutdown(String connid) {
         return shutdownConnIds.contains(connid);
@@ -165,7 +195,28 @@ public final class ConnectionFactory implements ConnectionContext {
         return connectionPoolType.getPoolBean();
     }
 
-    /** singleton holder */
+    /* =========================================================
+     * Reset
+     * ========================================================= */
+    public void resetConnectionPool(String connid) throws ConnectionFactoryException {
+
+        if (shuttingDown) {
+            throw new ConnectionFactoryException(
+                VarsqlAppCode.EC_DB_POOL_CLOSE,
+                "reset not allowed during shutdown"
+            );
+        }
+
+        synchronized (getLock(connid)) {
+            poolShutdown(connid);
+            shutdownConnIds.remove(connid);
+            createPool(connid);
+        }
+    }
+
+    /* =========================================================
+     * Singleton
+     * ========================================================= */
     private static class FactoryHolder {
         private static final ConnectionFactory instance = new ConnectionFactory();
     }
@@ -174,27 +225,13 @@ public final class ConnectionFactory implements ConnectionContext {
         return FactoryHolder.instance;
     }
 
-    /** shutdown hook */
+    /* =========================================================
+     * JVM Shutdown Hook
+     * ========================================================= */
     private void addShutdownHook() {
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
             logger.info("JVM shutdown hook: closing all connection pools...");
             allPoolShutdown();
         }));
-    }
-    
-    /**
-     * 특정 connid의 connection pool 초기화
-     */
-    public void resetConnectionPool(String connid) throws ConnectionFactoryException {
-        synchronized (getLock(connid)) {
-            // 1. 기존 Pool 종료
-            poolShutdown(connid);
-
-            // 2. shutdown 상태 제거
-            shutdownConnIds.remove(connid);
-
-            // 3. 새 Pool 생성
-            createPool(connid);
-        }
     }
 }
