@@ -24,7 +24,7 @@ public class ShutdownHookConfiguration {
 		
 		// pool shutdown
 		try {
-			ConnectionFactory.poolShutdown();
+			ConnectionFactory.getInstance().allPoolShutdown();
 		} catch (Exception e) {
 			System.out.println("pool shutdown error : "+ e.getMessage());
 		}
