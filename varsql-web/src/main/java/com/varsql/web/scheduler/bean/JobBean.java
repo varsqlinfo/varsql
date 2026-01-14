@@ -1,5 +1,7 @@
 package com.varsql.web.scheduler.bean;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 import org.quartz.DisallowConcurrentExecution;
@@ -16,14 +18,21 @@ import org.springframework.stereotype.Component;
 
 import com.varsql.core.common.code.VarsqlAppCode;
 import com.varsql.core.common.constants.ExecuteType;
+import com.varsql.core.common.constants.VarsqlConstants;
 import com.varsql.core.exception.VarsqlRuntimeException;
+import com.varsql.web.app.user.service.UserMainServiceImpl;
 import com.varsql.web.common.service.CommonLogService;
+import com.varsql.web.constants.MessageType;
 import com.varsql.web.dto.JobResultVO;
+import com.varsql.web.dto.scheduler.JobDetailDTO;
 import com.varsql.web.dto.scheduler.JobVO;
+import com.varsql.web.dto.user.NoteRequestDTO;
 import com.varsql.web.model.entity.scheduler.JobHistoryEntity;
 import com.varsql.web.model.entity.scheduler.JobHistoryLogEntity;
+import com.varsql.web.repository.scheduler.JobEntityRepository;
 import com.varsql.web.scheduler.JOBServiceUtils;
 import com.varsql.web.util.ConvertUtils;
+import com.vartech.common.utils.DateUtils;
 import com.vartech.common.utils.StringUtils;
 import com.vartech.common.utils.VartechUtils;
 
@@ -42,6 +51,12 @@ public abstract class JobBean extends QuartzJobBean implements JobService{
 	
 	@Autowired
 	private CommonLogService commonLogService;
+	
+	@Autowired
+	private UserMainServiceImpl userMainServiceImpl;
+	
+	@Autowired
+	private JobEntityRepository jobEntityRepository;
 	
     @Override
     protected void executeInternal(JobExecutionContext context) throws JobExecutionException {
@@ -106,6 +121,24 @@ public abstract class JobBean extends QuartzJobBean implements JobService{
 					.build());
 		}else {
 			commonLogService.saveJobHistory(jobHistoryEntity);
+		}
+		
+		JobDetailDTO detailDto = jobEntityRepository.findJobDetailInfo(jsv.getJobUid());
+		
+		if(detailDto != null) {
+			Map cont = new HashMap();
+			cont.put("start", DateUtils.format(VarsqlConstants.TIMESTAMP_FORMAT, startTime));
+			cont.put("end", DateUtils.format(VarsqlConstants.TIMESTAMP_FORMAT, endTime));
+			cont.put("status", status);
+			cont.put("histSeq", jobHistoryEntity.getHistSeq());
+			
+			NoteRequestDTO noteInfo = new NoteRequestDTO();
+			noteInfo.setMesageType(MessageType.BATCH);
+			noteInfo.setNoteTitle(jsv.getJobName());
+			noteInfo.setNoteCont(VartechUtils.objectToJsonString(cont));
+			noteInfo.setRecvId(detailDto.getRegId());
+			
+			userMainServiceImpl.insertSendNoteInfo(noteInfo, false);
 		}
 		
 		

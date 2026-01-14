@@ -255,7 +255,7 @@ public class AppSetupService{
 			PropertyResource props = new PropertyResource(is);
 
 			props.replaceProperty("varsql.default.charset", StringUtils.isBlank(setupConfigDTO.getAppInfo().getCharset())? VarsqlConstants.CHAR_SET :setupConfigDTO.getAppInfo().getCharset());
-			props.replaceProperty("backup.expire.day", setupConfigDTO.getAppInfo().getFileRetentionPeriod()+"");
+			props.replaceProperty("backup.cleanup.retention.days", setupConfigDTO.getAppInfo().getFileRetentionPeriod()+"");
 			props.replaceProperty("file.upload.path", FileUtils.pathConcat(setupConfigDTO.getAppInfo().getDataPath(), Configuration.DEFAULT_UPLOAD_FOLDER));
 			
 			if(!isExsits) {

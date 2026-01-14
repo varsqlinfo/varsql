@@ -95,8 +95,12 @@ public class UserMainServiceImpl extends AbstractService{
 		String [] recvArr = noteInfo.getRecvId().split(";;");
 
 		List<NoteMappingUserEntity>  recvList = new ArrayList<>();
-
+		
 		String sendId = SecurityUtil.userViewId();
+		if(MessageType.BATCH.equals(noteInfo.getMesageType())) {
+			sendId = noteInfo.getRecvId();
+		}
+
 		for (int i = 0; i < recvArr.length; i++) {
 			recvList.add(NoteMappingUserEntity.builder()
 					.noteId(saveInfo.getNoteId())

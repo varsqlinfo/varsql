@@ -3,6 +3,7 @@ package com.varsql.web.dto.user;
 import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.Size;
 
+import com.varsql.web.constants.MessageType;
 import com.varsql.web.model.entity.app.NoteEntity;
 
 import lombok.Getter;
@@ -30,6 +31,8 @@ import lombok.Setter;
 @NoArgsConstructor
 public class NoteRequestDTO{
 	private String noteId;
+	
+	private MessageType mesageType;
 	
 	@NotEmpty
 	@Size(max=1000)
