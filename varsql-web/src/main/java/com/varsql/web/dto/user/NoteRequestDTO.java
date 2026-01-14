@@ -32,7 +32,7 @@ import lombok.Setter;
 public class NoteRequestDTO{
 	private String noteId;
 	
-	private MessageType mesageType;
+	private MessageType noteType;
 	
 	@NotEmpty
 	@Size(max=1000)
@@ -53,6 +53,7 @@ public class NoteRequestDTO{
 	public NoteEntity toEntity() {
 		return NoteEntity.builder()
 				.noteId(noteId)
+				.noteType(noteType)
 				.noteTitle(noteTitle)
 				.noteCont(noteCont)
 				.parentNoteId(parentNoteId)

@@ -27,6 +27,7 @@ import com.varsql.web.app.database.service.DatabaseServiceImpl;
 import com.varsql.web.app.user.service.UserMainServiceImpl;
 import com.varsql.web.common.controller.AbstractController;
 import com.varsql.web.common.service.UserCommonService;
+import com.varsql.web.constants.MessageType;
 import com.varsql.web.constants.VIEW_PAGE;
 import com.varsql.web.dto.user.NoteRequestDTO;
 import com.varsql.web.util.VarsqlUtils;
@@ -118,6 +119,8 @@ public class UserMainController extends AbstractController{
 			}
 			return VarsqlUtils.getResponseResultValidItem(result);
 		}
+		
+		noteInfo.setNoteType(MessageType.NOTE);
 
 		return userMainServiceImpl.insertSendNoteInfo(noteInfo, req.getRequestURI().indexOf("resendNote") > -1 ? true : false);
 	}
@@ -135,10 +138,9 @@ public class UserMainController extends AbstractController{
 	 * @throws Exception
 	 */
 	@RequestMapping(value={"/message"}, method = RequestMethod.POST)
-	public @ResponseBody ResponseResult message(@RequestParam(value = "messageType" , required = true)  String messageType, HttpServletRequest req) throws Exception {
+	public @ResponseBody ResponseResult message(@RequestParam(value = "viewMode" , required = true)  String viewMode, HttpServletRequest req) throws Exception {
 		SearchParameter searchParameter = HttpUtils.getSearchParameter(req);
-		
-		return userMainServiceImpl.selectMessageInfo(messageType, searchParameter);
+		return userMainServiceImpl.selectMessageInfo(viewMode, searchParameter);
 	}
 
 	/**

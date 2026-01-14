@@ -160,7 +160,7 @@ public class UserPreferencesServiceImpl extends AbstractService{
 
 	/**
 	 *
-	 * @param messageType
+	 * @param viewMode
 	 * @Method Name  : selectUserMsg
 	 * @Method 설명 : 사용자 메시지 목록 [환경 설정]
 	 * @작성자   : ytkim
@@ -169,10 +169,10 @@ public class UserPreferencesServiceImpl extends AbstractService{
 	 * @param searchParameter
 	 * @return
 	 */
-	public ResponseResult selectUserMsg(String messageType, SearchParameter searchParameter) {
+	public ResponseResult selectUserMsg(String viewMode, SearchParameter searchParameter) {
 
 		Page<NoteEntity> result =null;
-		if ("send".equals(messageType)) {
+		if ("send".equals(viewMode)) {
 			result = noteEntityRepository.findAll(NoteSpec.sendMsg(SecurityUtil.userViewId() ,searchParameter.getKeyword()) , VarsqlUtils.convertSearchInfoToPage(searchParameter));
 		}else {
 			result = noteEntityRepository.findAll(NoteSpec.recvMsg(SecurityUtil.userViewId() ,searchParameter.getKeyword()) , VarsqlUtils.convertSearchInfoToPage(searchParameter));
@@ -182,8 +182,6 @@ public class UserPreferencesServiceImpl extends AbstractService{
 		result.getContent().forEach(item ->{
 
 			NoteResponseDTO noteResDto = NoteMapper.INSTANCE.toDto(item);
-
-			noteResDto.setRegUserInfo(item.getRegInfo().getUname()+"("+item.getRegInfo().getUid()+")");
 
 			List<String> recvUsers = new ArrayList<>();
 

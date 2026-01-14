@@ -6,6 +6,7 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,10 +15,12 @@ import com.varsql.web.common.service.AbstractService;
 import com.varsql.web.constants.MessageType;
 import com.varsql.web.constants.ResourceConfigConstants;
 import com.varsql.web.dto.user.NoteRequestDTO;
+import com.varsql.web.dto.user.NoteResponseDTO;
 import com.varsql.web.dto.websocket.MessageDTO;
 import com.varsql.web.model.entity.app.NoteEntity;
 import com.varsql.web.model.entity.app.NoteMappingUserEntity;
 import com.varsql.web.model.entity.user.UserEntity;
+import com.varsql.web.model.mapper.app.NoteMapper;
 import com.varsql.web.model.mapper.user.UserMapper;
 import com.varsql.web.repository.app.NoteEntityRepository;
 import com.varsql.web.repository.app.NoteMappingUserEntityRepository;
@@ -97,7 +100,7 @@ public class UserMainServiceImpl extends AbstractService{
 		List<NoteMappingUserEntity>  recvList = new ArrayList<>();
 		
 		String sendId = SecurityUtil.userViewId();
-		if(MessageType.BATCH.equals(noteInfo.getMesageType())) {
+		if(MessageType.BATCH.equals(noteInfo.getNoteType())) {
 			sendId = noteInfo.getRecvId();
 		}
 
@@ -112,30 +115,41 @@ public class UserMainServiceImpl extends AbstractService{
 		noteMappingUserEntityRepository.saveAll(recvList);
 
 		webSocketServiceImpl.sendUserMessage(MessageDTO.builder()
-				.type(MessageType.NOTE).message("recv").build(), recvArr);
+				.type(noteInfo.getNoteType()).message("recv").build(), recvArr);
 
 		return VarsqlUtils.getResponseResultItemOne(1);
 	}
 
 	/**
 	 *
-	 * @param messageType
-	 * @param searchParameter
 	 * @Method Name  : selectMessageInfo
 	 * @Method 설명 : 쪽지 목록.
 	 * @작성자   : ytkim
 	 * @작성일   : 2019. 8. 16.
 	 * @변경이력  :
-	 * @param messageType
+	 * @param viewMode
 	 * @param searchParameter
 	 * @return
 	 */
-	public ResponseResult selectMessageInfo(String messageType, SearchParameter searchParameter) {
-		if("recv".equals(messageType)) {
-			return VarsqlUtils.getResponseResultItemList(noteEntityRepository.findAll(NoteSpec.recvMsg(SecurityUtil.userViewId() ,"" ), VarsqlUtils.convertSearchInfoToPage(searchParameter)).getContent());
+	public ResponseResult selectMessageInfo(String viewMode, SearchParameter searchParameter) {
+		List<NoteEntity> result =null;
+		long totalCount = 0;
+		if("recv".equals(viewMode)) {
+			Page<NoteEntity> pageData = noteEntityRepository.findAll(NoteSpec.recvMsg(SecurityUtil.userViewId(), ""), VarsqlUtils.convertSearchInfoToPage(searchParameter));
+			totalCount = pageData.getTotalElements();
+			result = pageData.getContent();
 		}else {
-			return VarsqlUtils.getResponseResultItemList(noteEntityRepository.findAll(NoteSpec.userNoteList(SecurityUtil.userViewId())));
+			result = noteEntityRepository.findAll(NoteSpec.userNoteList(SecurityUtil.userViewId()));
+			totalCount = result.size();
 		}
+		
+		List<NoteResponseDTO> noteList = new ArrayList<>();
+		result.forEach(item ->{
+			NoteResponseDTO noteResDto = NoteMapper.INSTANCE.toDto(item);
+			noteList.add(noteResDto);
+		});
+
+		return VarsqlUtils.getResponseResult(noteList, totalCount, searchParameter);
 	}
 
 	/**

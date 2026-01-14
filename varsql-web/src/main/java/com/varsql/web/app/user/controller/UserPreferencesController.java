@@ -213,10 +213,10 @@ public class UserPreferencesController extends AbstractController{
 	 * @throws Exception
 	 */
 	@RequestMapping(value="/listMsg", method = RequestMethod.POST)
-	public @ResponseBody ResponseResult listMsg(@RequestParam(value = "messageType" , required = true)  String messageType, HttpServletRequest req) throws Exception {
+	public @ResponseBody ResponseResult listMsg(@RequestParam(value = "viewMode" , required = true)  String viewMode, HttpServletRequest req) throws Exception {
 		SearchParameter searchParameter = HttpUtils.getSearchParameter(req);
 
-		return userPreferencesServiceImpl.selectUserMsg(messageType, searchParameter);
+		return userPreferencesServiceImpl.selectUserMsg(viewMode, searchParameter);
 	}
 
 	@RequestMapping(value="/msgReplyList", method = RequestMethod.POST)

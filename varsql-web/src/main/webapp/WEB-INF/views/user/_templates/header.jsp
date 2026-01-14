@@ -80,7 +80,7 @@
 		    <div class="col-xs-7 h100">
 		        <div style="height: 50%;" :style="tabInfo=='old'?'height:100%':'height:50%'">
 		        	<div style="padding: 0px 0px 5px;">
-			        	<div style="width: calc(50% - 5px);display: inline-block;"><spring:message code="send.user" text="보낸사람"/> : {{detailItem.regInfo.uname}} </div>
+			        	<div style="width: calc(50% - 5px);display: inline-block;"><spring:message code="send.user" text="보낸사람"/> : {{detailItem.regUserInfo}} </div>
 			        </div>
 		        	<textarea style="height: calc(100% - 21px);" :value="detailItem.noteCont" disabled="disabled"></textarea>
 		        </div>
@@ -145,7 +145,7 @@ var userTopObj = VarsqlAPP.vueServiceBean( {
 			this.$ajax({
 				url : {type : VARSQL.uri.user, url : '/message'},
 				data :{
-					messageType : 'new'
+					viewMode : 'new'
 				},
 				success : function(res) {
 					var items = res.list;
@@ -315,7 +315,7 @@ var userTopObj = VarsqlAPP.vueServiceBean( {
 
 			var param = {
 				pageNo : 1
-				,messageType : 'recv'
+				,viewMode : 'recv'
 				,rows: 20
 				,'searchVal':''
 			};
@@ -336,13 +336,13 @@ function userConnect(){
 	VARSQL.socket.connect('topic', {uid : $varsqlConfig.viewId}, function (data){
 		var msgType = data.type;
 
-		if(msgType== 'NOTE'){
-			userTopObj.alarmFlag =true;
-		}else if(msgType == 'USER_BLOCK'){
+		if(msgType == 'USER_BLOCK'){
 			location.href=VARSQL.getContextPathUrl("/logout?viewPage=/error/blockingUser");
 		}else if(msgType == 'USER_DB_BLOCK'){
 			userMain.blockTab(data.item);
 			userTopObj.getConnectionInfo(false);
+		}else{
+			userTopObj.alarmFlag =true;
 		}
 	});	
 }

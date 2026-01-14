@@ -30,6 +30,7 @@ import com.varsql.web.dto.user.NoteRequestDTO;
 import com.varsql.web.model.entity.scheduler.JobHistoryEntity;
 import com.varsql.web.model.entity.scheduler.JobHistoryLogEntity;
 import com.varsql.web.repository.scheduler.JobEntityRepository;
+import com.varsql.web.scheduler.ExecuteContextHolder;
 import com.varsql.web.scheduler.JOBServiceUtils;
 import com.varsql.web.util.ConvertUtils;
 import com.vartech.common.utils.DateUtils;
@@ -60,87 +61,95 @@ public abstract class JobBean extends QuartzJobBean implements JobService{
 	
     @Override
     protected void executeInternal(JobExecutionContext context) throws JobExecutionException {
-    	String message = "";
-    	BatchStatus status = BatchStatus.COMPLETED;
     	
-    	JobDataMap jobDataMap = context.getMergedJobDataMap();
-    	
-    	JobVO jsv = VartechUtils.jsonStringToObject(jobDataMap.getString("jobCustomVO"), JobVO.class);
-    	
-    	if(jsv == null) {
-    		throw new VarsqlRuntimeException(VarsqlAppCode.EC_SCHEDULER, "jobCustomVO not found : " + jsv);
-    	}
-    	
-    	if(logger.isDebugEnabled()) {
-    		logger.debug("jobCustomVO : {}", jsv);
-    	}
-    	
-    	long startTime = System.currentTimeMillis(); 
-    	
-    	JobResultVO jobResultVo;
-        try {
-        	jobResultVo= doExecute(context, jsv);
-        	message = jobResultVo.getMessage()==null? "" : jobResultVo.getMessage();
-        }catch (Throwable e) {
-        	status = BatchStatus.FAILED;
-        	message = e.getMessage();
-        	logger.error("executeInternal : {} ", message, e);
-        	jobResultVo = JobResultVO.builder().build();
-        }
-        
-        if(message != null) {
-        	message = message.length() > 1500 ? message.substring(0 , 1500) : message;
-        }
-        
-        String customInfo =null;
-        if(jobResultVo.getCustomInfo() != null) {
-        	customInfo = VartechUtils.objectToJsonString(jobResultVo.getCustomInfo());
-        }
-        
-        long endTime = System.currentTimeMillis(); 
-        
-		JobHistoryEntity jobHistoryEntity = JobHistoryEntity.builder()
-			.instanceId(context.getFireInstanceId())
-			.jobUid(jsv.getJobUid())
-			.startTime(ConvertUtils.longToTimestamp(startTime))
-			.endTime(ConvertUtils.longToTimestamp(endTime))
-			.runTime(TimeUnit.MILLISECONDS.toSeconds(endTime - startTime))
-			.runType(context.getTrigger().getKey().getGroup().startsWith(JOBServiceUtils.RUN_SIMPLE_TIGGER_GROUP_PREFIX) ? ExecuteType.NORMAL.name() : ExecuteType.BATCH.name())
-			.message(message)
-			.status(status.name())
-			.resultCount(jobResultVo.getResultCount())
-			.failCount(jobResultVo.getFailCount())
-			.customInfo(customInfo)
-			.build();
-		
-		if(!StringUtils.isBlank(jobResultVo.getLog())) {
-			commonLogService.saveJobHistory(jobHistoryEntity, JobHistoryLogEntity.builder()
-					.histSeq(jobHistoryEntity.getHistSeq())
-					.logType(jobResultVo.getJobType().name())
-					.log(jobResultVo.getLog())
-					.build());
-		}else {
-			commonLogService.saveJobHistory(jobHistoryEntity);
-		}
-		
-		JobDetailDTO detailDto = jobEntityRepository.findJobDetailInfo(jsv.getJobUid());
-		
-		if(detailDto != null) {
-			Map cont = new HashMap();
-			cont.put("start", DateUtils.format(VarsqlConstants.TIMESTAMP_FORMAT, startTime));
-			cont.put("end", DateUtils.format(VarsqlConstants.TIMESTAMP_FORMAT, endTime));
-			cont.put("status", status);
-			cont.put("histSeq", jobHistoryEntity.getHistSeq());
+    	 try {
+    		 
+    		 ExecuteType executeType = context.getTrigger().getKey().getGroup().startsWith(JOBServiceUtils.RUN_SIMPLE_TIGGER_GROUP_PREFIX) ? ExecuteType.NORMAL : ExecuteType.BATCH;
+    		 ExecuteContextHolder.set(executeType, context.getJobDetail().getKey().getName());
+    	        
+	    	String message = "";
+	    	BatchStatus status = BatchStatus.COMPLETED;
+	    	
+	    	JobDataMap jobDataMap = context.getMergedJobDataMap();
+	    	
+	    	JobVO jsv = VartechUtils.jsonStringToObject(jobDataMap.getString("jobCustomVO"), JobVO.class);
+	    	
+	    	if(jsv == null) {
+	    		throw new VarsqlRuntimeException(VarsqlAppCode.EC_SCHEDULER, "jobCustomVO not found : " + jsv);
+	    	}
+	    	
+	    	if(logger.isDebugEnabled()) {
+	    		logger.debug("jobCustomVO : {}", jsv);
+	    	}
+	    	
+	    	long startTime = System.currentTimeMillis(); 
+	    	
+	    	JobResultVO jobResultVo;
+	        try {
+	        	jobResultVo= doExecute(context, jsv);
+	        	message = jobResultVo.getMessage()==null? "" : jobResultVo.getMessage();
+	        }catch (Throwable e) {
+	        	status = BatchStatus.FAILED;
+	        	message = e.getMessage();
+	        	logger.error("executeInternal : {} ", message, e);
+	        	jobResultVo = JobResultVO.builder().build();
+	        }
+	        
+	        if(message != null) {
+	        	message = message.length() > 1500 ? message.substring(0 , 1500) : message;
+	        }
+	        
+	        String customInfo =null;
+	        if(jobResultVo.getCustomInfo() != null) {
+	        	customInfo = VartechUtils.objectToJsonString(jobResultVo.getCustomInfo());
+	        }
+	        
+	        long endTime = System.currentTimeMillis(); 
+	        
+			JobHistoryEntity jobHistoryEntity = JobHistoryEntity.builder()
+				.instanceId(context.getFireInstanceId())
+				.jobUid(jsv.getJobUid())
+				.startTime(ConvertUtils.longToTimestamp(startTime))
+				.endTime(ConvertUtils.longToTimestamp(endTime))
+				.runTime(TimeUnit.MILLISECONDS.toSeconds(endTime - startTime))
+				.runType(executeType.name())
+				.message(message)
+				.status(status.name())
+				.resultCount(jobResultVo.getResultCount())
+				.failCount(jobResultVo.getFailCount())
+				.customInfo(customInfo)
+				.build();
 			
-			NoteRequestDTO noteInfo = new NoteRequestDTO();
-			noteInfo.setMesageType(MessageType.BATCH);
-			noteInfo.setNoteTitle(jsv.getJobName());
-			noteInfo.setNoteCont(VartechUtils.objectToJsonString(cont));
-			noteInfo.setRecvId(detailDto.getRegId());
+			if(!StringUtils.isBlank(jobResultVo.getLog())) {
+				commonLogService.saveJobHistory(jobHistoryEntity, JobHistoryLogEntity.builder()
+						.histSeq(jobHistoryEntity.getHistSeq())
+						.logType(jobResultVo.getJobType().name())
+						.log(jobResultVo.getLog())
+						.build());
+			}else {
+				commonLogService.saveJobHistory(jobHistoryEntity);
+			}
 			
-			userMainServiceImpl.insertSendNoteInfo(noteInfo, false);
-		}
-		
+			JobDetailDTO detailDto = jobEntityRepository.findJobDetailInfo(jsv.getJobUid());
+			
+			if(detailDto != null) {
+				Map cont = new HashMap();
+				cont.put("start", DateUtils.format(VarsqlConstants.TIMESTAMP_FORMAT, startTime));
+				cont.put("end", DateUtils.format(VarsqlConstants.TIMESTAMP_FORMAT, endTime));
+				cont.put("status", status);
+				cont.put("histSeq", jobHistoryEntity.getHistSeq());
+				
+				NoteRequestDTO noteInfo = new NoteRequestDTO();
+				noteInfo.setNoteType(MessageType.BATCH);
+				noteInfo.setNoteTitle(jsv.getJobName());
+				noteInfo.setNoteCont(VartechUtils.objectToJsonString(cont));
+				noteInfo.setRecvId(detailDto.getRegId());
+				
+				userMainServiceImpl.insertSendNoteInfo(noteInfo, false);
+			}
+	    }finally {
+	    	ExecuteContextHolder.clear();
+	    }
 		
     }
     

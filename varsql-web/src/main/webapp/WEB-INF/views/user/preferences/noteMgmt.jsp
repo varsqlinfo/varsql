@@ -13,10 +13,10 @@
 		<div class="panel panel-default">
 			<div class="panel-heading">
 				<label>
-					<input type="radio" value="recv" v-model="message_type" @change="search()"><spring:message code="recv.msg" text="받은메시지" />
+					<input type="radio" value="recv" v-model="viewMode" @change="search()"><spring:message code="recv.msg" text="받은메시지" />
 				</label>
 				<label>
-					<input type="radio" value="send" v-model="message_type" @change="search()"><spring:message code="send.msg" text="보낸메시지"/>
+					<input type="radio" value="send" v-model="viewMode" @change="search()"><spring:message code="send.msg" text="보낸메시지"/>
 				</label>
 			</div>
 			<!-- /.panel-heading -->
@@ -56,7 +56,7 @@
 				<div class="table-responsive">
 					<div id="dataTables-example_wrapper"
 						class="dataTables_wrapper form-inline" role="grid">
-						<table :class="(message_type=='recv'?'view':'hidden')"
+						<table :class="(viewMode=='recv'?'view':'hidden')"
 							class="table table-striped table-bordered table-hover dataTable no-footer"
 							id="dataTables-example">
 							<thead>
@@ -92,7 +92,7 @@
 							</tbody>
 						</table>
 
-						<table :class="(message_type=='send'?'view':'hidden')"
+						<table :class="(viewMode=='send'?'view':'hidden')"
 							class="table table-striped table-bordered table-hover dataTable no-footer"
 							id="dataTables-example">
 							<thead>
@@ -145,7 +145,7 @@
 						</div>
 					</div>
 
-					<div v-if="message_type=='send'">
+					<div v-if="viewMode=='send'">
 					 	<div><spring:message code="recv.user" text="받는사람"/></div>
 						<div class="form-group">
 							<div class="col-sm-12">
@@ -212,7 +212,7 @@ VarsqlAPP.vueServiceBean( {
 	el: '#epViewArea'
 	,data: {
 		list_count :10
-		,message_type : 'recv'
+		,viewMode : 'recv'
 		,searchVal : ''
 		,pageInfo : {}
 		,gridData :  []
@@ -236,7 +236,7 @@ VarsqlAPP.vueServiceBean( {
 			}
 
 			var param = {
-				messageType : _self.message_type
+				viewMode : _self.viewMode
 				,selectItem : selectItem.join(',')
 			};
 
@@ -294,7 +294,7 @@ VarsqlAPP.vueServiceBean( {
 
 			var param = {
 				pageNo : (no?no:1)
-				,messageType : _self.message_type
+				,viewMode : _self.viewMode
 				,rows: _self.list_count
 				,'searchVal':_self.searchVal
 			};
