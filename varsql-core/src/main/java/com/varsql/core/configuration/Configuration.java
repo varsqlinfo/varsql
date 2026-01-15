@@ -234,7 +234,7 @@ public class Configuration extends AbstractConfiguration{
 		logger.info("file upload path : {}",fileUploadPath);
 		logger.info("backup path : {}",backupPath);
 		logger.info("file upload size:{}, MaxInMemorySize : {}, sizePerFile: {}, ", fileUploadSize, fileUploadMaxInMemorySize, fileUploadSizePerFile);
-		logger.info("backup file Cleanup day : {}", backupCleanupDay);
+		logger.info("backup file cleanup day : {}", backupCleanupDay);
 
 		passwordType = PasswordType.getType(props.getProperty(PASSWORD_INIT_TYPE,""));
 		

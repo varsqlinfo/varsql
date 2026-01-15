@@ -40,6 +40,8 @@ public class NoteResponseDTO{
 	private String regUserInfo;
 
 	private LocalDateTime regDt;
+	
+	private String viewDt;
 
 	private List<String> recvUsers;
 

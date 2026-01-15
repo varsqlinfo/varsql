@@ -64,15 +64,17 @@ public interface ExecutionHistoryEntityRepository extends DefaultJpaRepository, 
 		}
 
 		private List<CustomVO> getExecutionHistoryList(String targetId, Pageable pageInfo, ExecuteType targetType, QExecutionHistoryEntity ehe, QExecutionHistoryLogEntity eshle) {
-			 JPQLQuery<ExecutionHistoryEntity> tableQuery  = from(ehe).leftJoin(eshle).on(ehe.histSeq.eq(eshle.histSeq));
+			 JPQLQuery<CustomVO> tableQuery;
 			
 			if(ExecuteType.BATCH.equals(targetType)) {
-				tableQuery  = from(ehe).leftJoin(eshle).on(ehe.histSeq.eq(eshle.histSeq));
+				tableQuery = from(ehe).leftJoin(eshle).on(ehe.histSeq.eq(eshle.histSeq))
+						.select(Projections.constructor(CustomVO.class, ehe, eshle));
 			}else {
-				tableQuery  = from(ehe);
+				tableQuery = from(ehe).select(Projections.constructor(CustomVO.class, ehe));
 			}
 			
-			return	tableQuery.select(Projections.constructor(CustomVO.class, ehe, eshle)).where(ehe.targetId.eq(targetId)).offset(pageInfo.getOffset())
+			return tableQuery.where(ehe.targetId.eq(targetId).and(ehe.targetType.eq(targetType)))
+					.offset(pageInfo.getOffset())
 					.limit(pageInfo.getPageSize())
 					.orderBy(ehe.histSeq.desc())
 					.fetch();
@@ -84,6 +86,10 @@ public interface ExecutionHistoryEntityRepository extends DefaultJpaRepository, 
 	public class CustomVO{
 		private ExecutionHistoryEntity ehe;
 		private ExecutionHistoryLogEntity ehle;
+		
+		public CustomVO(ExecutionHistoryEntity ehe) {
+			this(ehe, null);
+		}
 		
 		public CustomVO(ExecutionHistoryEntity ehe, ExecutionHistoryLogEntity ehle) {
 			this.ehe = ehe; 

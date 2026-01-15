@@ -3,6 +3,7 @@ package com.varsql.web.app.user.service;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -10,6 +11,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.varsql.core.common.util.VarsqlDateUtils;
 import com.varsql.web.app.websocket.service.WebSocketServiceImpl;
 import com.varsql.web.common.service.AbstractService;
 import com.varsql.web.constants.MessageType;
@@ -69,10 +71,6 @@ public class UserNoteServiceImpl extends AbstractService{
 
 		if(resendFlag) {
 			NoteEntity orginNoteInfo= noteEntityRepository.findByNoteId(noteInfo.getNoteId());
-			noteInfo.setNoteCont(noteInfo.getReNoteCont());
-			noteInfo.setNoteTitle("[re]" + noteInfo.getNoteTitle());
-			noteInfo.setParentNoteId(noteInfo.getNoteId());
-			noteInfo.setRecvId(orginNoteInfo.getRegInfo().getViewid());
 			
 			if(MessageType.BATCH.equals(orginNoteInfo.getNoteType())){
 				ResponseResult resultObject = new ResponseResult();
@@ -80,6 +78,13 @@ public class UserNoteServiceImpl extends AbstractService{
 				resultObject.setMessage("Invalid message");
 				return resultObject;
 			}
+			
+			noteInfo.setNoteCont(noteInfo.getReNoteCont());
+			noteInfo.setNoteTitle("[re]" + noteInfo.getNoteTitle());
+			noteInfo.setParentNoteId(noteInfo.getNoteId());
+			noteInfo.setRecvId(orginNoteInfo.getRegInfo().getViewid());
+			
+			
 		}
 
 		NoteEntity saveInfo = noteInfo.toEntity();
@@ -177,8 +182,9 @@ public class UserNoteServiceImpl extends AbstractService{
 	 */
 	public ResponseResult selectUserMsg(String viewMode, SearchParameter searchParameter) {
 
+		boolean isSend = "send".equals(viewMode); 
 		Page<NoteEntity> result =null;
-		if ("send".equals(viewMode)) {
+		if (isSend) {
 			result = noteEntityRepository.findAll(NoteSpec.sendMsg(SecurityUtil.userViewId() ,searchParameter.getKeyword()) , VarsqlUtils.convertSearchInfoToPage(searchParameter));
 		}else {
 			result = noteEntityRepository.findAll(NoteSpec.recvMsg(SecurityUtil.userViewId() ,searchParameter.getKeyword()) , VarsqlUtils.convertSearchInfoToPage(searchParameter));
@@ -188,17 +194,22 @@ public class UserNoteServiceImpl extends AbstractService{
 		result.getContent().forEach(item ->{
 
 			NoteResponseDTO noteResDto = NoteMapper.INSTANCE.toDto(item);
-
-			List<String> recvUsers = new ArrayList<>();
-
-			if(item.getRecvList()!=null) {
-				item.getRecvList().stream().forEach(recvItem->{
-					RegInfoEntity recvInfo = recvItem.getRecvInfo();
-					if(recvInfo != null) {
-						recvUsers.add(recvInfo.getUname()+"("+recvInfo.getUid()+")");
-					}
-				});
-				noteResDto.setRecvUsers(recvUsers);
+			
+			Set<NoteMappingUserEntity> recvList = item.getRecvList();
+			
+			if(recvList!=null && !recvList.isEmpty()) {
+				if(isSend) {
+					List<String> recvUsers = new ArrayList<>();
+					recvList.stream().forEach(recvItem->{
+						RegInfoEntity recvInfo = recvItem.getRecvInfo();
+						if(recvInfo != null) {
+							recvUsers.add(recvInfo.getUname()+"("+recvInfo.getUid()+")");
+						}
+					});
+					noteResDto.setRecvUsers(recvUsers);
+				}else {
+					noteResDto.setViewDt(VarsqlDateUtils.timestampFormat(item.getRecvList().stream().findFirst().get().getViewDt()));
+				}
 			}
 
 			noteList.add(noteResDto);

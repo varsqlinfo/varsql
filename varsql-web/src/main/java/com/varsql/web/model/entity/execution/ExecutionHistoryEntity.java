@@ -4,6 +4,8 @@ import java.sql.Timestamp;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
+import javax.persistence.EnumType;
+import javax.persistence.Enumerated;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
@@ -49,6 +51,7 @@ public class ExecutionHistoryEntity {
 	private String instanceId;
 
 	@Column(name = "TARGET_TYPE")
+	@Enumerated(EnumType.STRING)
 	private ExecuteType targetType;
 	
 	@Column(name = "TARGET_ID")

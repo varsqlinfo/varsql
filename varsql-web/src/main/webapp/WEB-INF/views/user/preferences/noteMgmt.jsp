@@ -141,6 +141,10 @@
 					</div>
 					<div class="form-group">
 						<div class="col-sm-12">
+							<template v-if="detailItem.noteType=='BATCH'">
+					    		<div>BATCH Result : <a href="javascript:;" @click="batchHistDetail()">{{detailItem.noteTitle}}</a></div>
+					    	</template>
+					    	
 							<textarea class="form-control text required" rows="5" readonly="readonly">{{detailItem.noteCont}}</textarea>
 						</div>
 					</div>
@@ -157,7 +161,7 @@
 							</div>
 						</div>
 					</div>
-					<div v-else>
+					<div v-else-if="viewMode != 'send' && detailItem.noteType != 'BATCH'">
 						<div class="pull-right" style="margin-bottom:10px;">
 							<button type="button" class="btn btn-sm btn-primary" @click="resendNote()"><spring:message code="reply" text="답장"/></button>
 						</div>
@@ -248,11 +252,27 @@ VarsqlAPP.vueServiceBean( {
 				}
 			});
 		}
+		// 배치 상세 보기. 
+		,batchHistDetail(){
+			const detailItem = this.detailItem;
+			const url = VARSQL.getContextPathUrl('/user/batch/hist/'+detailItem.batchInfo.histSeq);
+			
+		
+			console.log('url : ', detailItem, url)
+		}
 		,viewItem : function (item){
 			var _self =this;
 			item.reNoteCont ='';
-			this.detailItem = item;
 			this.replyList = [];
+			
+			if(item.noteType=='BATCH'){
+				let reItem = VARSQL.util.objectMerge(item);
+				reItem.batchInfo = JSON.parse(reItem.noteCont)
+				reItem.noteCont = VARSQLTemplate.render.html(VARSQLTemplate.format.noteBatch, reItem);
+				this.detailItem = reItem;
+			}else{
+				this.detailItem = item;	
+			}
 
 			this.$ajax({
 			    url:{type:VARSQL.uri.user, url:'/note/msgReplyList'}
