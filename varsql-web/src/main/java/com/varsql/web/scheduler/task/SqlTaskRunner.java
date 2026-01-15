@@ -3,6 +3,7 @@ package com.varsql.web.scheduler.task;
 import org.springframework.batch.core.BatchStatus;
 import org.springframework.stereotype.Component;
 
+import com.varsql.core.common.constants.ExecuteType;
 import com.varsql.core.db.valueobject.DatabaseInfo;
 import com.varsql.core.db.valueobject.SqlStatementInfo;
 import com.varsql.core.exception.NotFoundException;
@@ -13,7 +14,7 @@ import com.varsql.core.task.transfer.TaskResult;
 import com.varsql.web.common.service.CommonLogService;
 import com.varsql.web.dto.task.TaskExecutionVO;
 import com.varsql.web.exception.DatabaseNotFoundException;
-import com.varsql.web.model.entity.task.TaskHistoryEntity;
+import com.varsql.web.model.entity.execution.ExecutionHistoryEntity;
 import com.varsql.web.model.entity.task.TaskSqlEntity;
 import com.varsql.web.repository.db.DBConnectionEntityRepository;
 import com.varsql.web.repository.task.TaskSqlRepository;
@@ -31,11 +32,11 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class SqlTaskRunner implements TaskRunner{
 	
-	final private TaskSqlRepository taskSqlRepository;
+	private final TaskSqlRepository taskSqlRepository;
 	
-	final private DBConnectionEntityRepository dbConnectionEntityRepository;
+	private final DBConnectionEntityRepository dbConnectionEntityRepository;
 	
-	final private CommonLogService commonLogService;
+	private final CommonLogService commonLogService;
 	
 	public TaskResult run(TaskExecutionVO vo) {
 		log.info("task execution vo {}", vo);
@@ -88,10 +89,11 @@ public class SqlTaskRunner implements TaskRunner{
 		
 		}finally {
 			long endTime = System.currentTimeMillis();
-			commonLogService.saveTaskHistory(
-				TaskHistoryEntity.builder()
+			commonLogService.saveExecutionHistory(
+				ExecutionHistoryEntity.builder()
 				.instanceId(CommUtils.getHostname())
-				.taskId(taskId)
+				.targetType(ExecuteType.TASK)
+				.targetId(taskId)
 				.runType(vo.getRunType().name())
 				.status(status.name())
 				.startTime(ConvertUtils.longToTimestamp(startTime))

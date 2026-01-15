@@ -1,4 +1,4 @@
-package com.varsql.web.dto.scheduler;
+package com.varsql.web.dto.execution;
 
 import java.io.Serializable;
 
@@ -9,7 +9,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @NoArgsConstructor
-public class JobHistoryResponseDTO implements Serializable{
+public class ExecutionHistoryResponseDTO implements Serializable{
 	
 	private static final long serialVersionUID = 1L;
 	

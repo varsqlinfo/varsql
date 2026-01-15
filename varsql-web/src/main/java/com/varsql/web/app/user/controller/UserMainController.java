@@ -100,68 +100,6 @@ public class UserMainController extends AbstractController{
 
 	/**
 	 *
-	 * @Method Name  : sendNote
-	 * @Method 설명 : 쪽지 보내기
-	 * @작성자   : ytkim
-	 * @작성일   : 2019. 5. 2.
-	 * @변경이력  :
-	 * @param noteInfo
-	 * @param result
-	 * @param req
-	 * @return
-	 * @throws Exception
-	 */
-	@RequestMapping(value={"/sendNote", "/resendNote"}, method = RequestMethod.POST)
-	public @ResponseBody ResponseResult sendNote(@Valid NoteRequestDTO noteInfo, BindingResult result, HttpServletRequest req) throws Exception {
-		if(result.hasErrors()){
-			for(ObjectError errorVal :result.getAllErrors()){
-				logger.warn("###  UserMainController sendNote check {}",errorVal.toString());
-			}
-			return VarsqlUtils.getResponseResultValidItem(result);
-		}
-		
-		noteInfo.setNoteType(MessageType.NOTE);
-
-		return userMainServiceImpl.insertSendNoteInfo(noteInfo, req.getRequestURI().indexOf("resendNote") > -1 ? true : false);
-	}
-
-	/**
-	 *
-	 * @Method Name  : message
-	 * @Method 설명 : 사용자 메모 목록.
-	 * @작성자   : ytkim
-	 * @작성일   : 2019. 8. 16.
-	 * @변경이력  :
-	 * @param req
-	 * @param response
-	 * @return
-	 * @throws Exception
-	 */
-	@RequestMapping(value={"/message"}, method = RequestMethod.POST)
-	public @ResponseBody ResponseResult message(@RequestParam(value = "viewMode" , required = true)  String viewMode, HttpServletRequest req) throws Exception {
-		SearchParameter searchParameter = HttpUtils.getSearchParameter(req);
-		return userMainServiceImpl.selectMessageInfo(viewMode, searchParameter);
-	}
-
-	/**
-	 *
-	 * @Method Name  : updMsgViewDt
-	 * @Method 설명 : 메시지 확인 날짜 업데이트
-	 * @작성자   : ytkim
-	 * @작성일   : 2019. 8. 16.
-	 * @변경이력  :
-	 * @param req
-	 * @param response
-	 * @return
-	 * @throws Exception
-	 */
-	@RequestMapping(value={"/updMsgViewDt"}, method = RequestMethod.POST)
-	public @ResponseBody ResponseResult updMsgViewDt(@RequestParam(value = "noteId" , required = true) String noteId) throws Exception {
-		return userMainServiceImpl.updateNoteViewDate(noteId);
-	}
-
-	/**
-	 *
 	 * @Method Name  : connectionInfo
 	 * @Method 설명 : 사용자 권한 있는 db 정보.
 	 * @작성자   : ytkim

@@ -73,7 +73,7 @@ import com.varsql.web.security.rememberme.RememberMeUserService;
 
 public class SecurityConfigurer extends WebSecurityConfigurerAdapter {
 
-	final private String CSRF_TOKEN_NAME = "varsql_ct";
+	private final String CSRF_TOKEN_NAME = "varsql_ct";
 	
 	public static final String WEB_RESOURCES = "/webstatic/**";
 

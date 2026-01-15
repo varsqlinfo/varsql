@@ -54,7 +54,7 @@ public final class SQLManager {
 
 	private static Logger logger = LoggerFactory.getLogger(SQLManager.class);
 
-	final private static String LOG_PREFIX = "com.varsql.core.varsql_query";
+	private final static String LOG_PREFIX = "com.varsql.core.varsql_query";
 
 	private Map<String, SqlSessionFactory> sqlSessionFactoryMap = new ConcurrentHashMap<String, SqlSessionFactory>();
 

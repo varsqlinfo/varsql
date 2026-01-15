@@ -78,19 +78,27 @@
 		    	</div>
 		    </div>
 		    <div class="col-xs-7 h100">
-		        <div style="height: 50%;" :style="tabInfo=='old'?'height:100%':'height:50%'">
-		        	<div style="padding: 0px 0px 5px;">
-			        	<div style="width: calc(50% - 5px);display: inline-block;"><spring:message code="send.user" text="보낸사람"/> : {{detailItem.regUserInfo}} </div>
-			        </div>
-		        	<textarea style="height: calc(100% - 21px);" :value="detailItem.noteCont" disabled="disabled"></textarea>
+	    		<div style="padding: 0px 0px 5px;">
+		        	<div style="width: calc(50% - 5px);display: inline-block;"><spring:message code="send.user" text="보낸사람"/> : {{detailItem.regUserInfo}} </div>
 		        </div>
-		        <div style="height:50%;" v-if="tabInfo != 'old'">
-		        	<div style="padding: 5px 0px;">
-			        	<div style="width: calc(50% - 5px);display: inline-block;"><spring:message code="content" text="내용"/> </div>
-			        	<span style="width: 50%;text-align: right;display: inline-block;"><button type="button" :disabled="tabInfo=='old'?true:false" @click="resendNote()"><spring:message code="reply" text="답장"/></button></span>
-			        </div>
-		        	<textarea v-model="detailItem.reNoteCont" style="height: calc(100% - 34px);"></textarea>
-		        </div>
+		    	<template v-if="detailItem.noteType=='BATCH'">
+		    		<div>BATCH : <a href="javascript:;" @click="batchHistDetail()">{{detailItem.noteTitle}}</a></div>
+		    		<textarea style="height: calc(100% - 41px);" :value="detailItem.noteCont" disabled="disabled"></textarea>
+		    	</template>
+		    	<template v-else>
+		    		<div style="height: calc(100% - 21px);">
+				        <div style="height: 50%;" :style="tabInfo=='old'?'height:100%':'height:50%'">
+				        	<textarea style="height: 100%" :value="detailItem.noteCont" disabled="disabled"></textarea>
+				        </div>
+				        <div style="height:50%;" v-if="tabInfo != 'old'">
+				        	<div style="padding: 5px 0px;">
+					        	<div style="width: calc(50% - 5px);display: inline-block;"><spring:message code="content" text="내용"/> </div>
+					        	<span style="width: 50%;text-align: right;display: inline-block;"><button type="button" :disabled="tabInfo=='old'?true:false" @click="resendNote()"><spring:message code="reply" text="답장"/></button></span>
+					        </div>
+				        	<textarea v-model="detailItem.reNoteCont" style="height: calc(100% - 34px);"></textarea>
+				        </div>
+				     </div>
+		        </template>
 		    </div>
 		</div>
 	</div>
@@ -143,7 +151,7 @@ var userTopObj = VarsqlAPP.vueServiceBean( {
 			this.tabInfo = 'new';
 			_this.allNoteIds = [];
 			this.$ajax({
-				url : {type : VARSQL.uri.user, url : '/message'},
+				url : {type : VARSQL.uri.user, url : '/note/message'},
 				data :{
 					viewMode : 'new'
 				},
@@ -174,6 +182,14 @@ var userTopObj = VarsqlAPP.vueServiceBean( {
 		// more 더보기
 		,moreNote : function(){
 			VARSQLUI.popup.open(VARSQL.getContextPathUrl('/user/preferences/message'));
+		}
+		// 배치 상세 보기. 
+		,batchHistDetail(){
+			const detailItem = this.detailItem;
+			const url = VARSQL.getContextPathUrl('/user/batch/hist/'+detailItem.batchInfo.histSeq);
+			
+		
+			console.log('url : ', detailItem, url)
 		}
 		// note tab click
 		,tabView : function (tabInfo){
@@ -228,7 +244,15 @@ var userTopObj = VarsqlAPP.vueServiceBean( {
 			if(VARSQL.isUndefined(item)){
 				this.detailItem = {regInfo:{}};
 			}else{
-				this.detailItem = item;
+				
+				if(item.noteType=='BATCH'){
+					let reItem = VARSQL.util.objectMerge(item);
+					reItem.batchInfo = JSON.parse(reItem.noteCont)
+					reItem.noteCont = VARSQLTemplate.render.html(VARSQLTemplate.format.noteBatch, reItem);
+					this.detailItem = reItem;
+				}else{
+					this.detailItem = item;	
+				}
 			}
 		}
 		// note view
@@ -252,7 +276,7 @@ var userTopObj = VarsqlAPP.vueServiceBean( {
 			if (item.updDt == null) {
 				item.updDt = new Date();
 				VARSQL.req.ajax({
-					url : {type : VARSQL.uri.user,url : '/updMsgViewDt'},
+					url : {type : VARSQL.uri.user,url : '/note/updMsgViewDt'},
 					data : {noteId : item.noteId},
 					success : function(res) {
 
@@ -298,14 +322,17 @@ var userTopObj = VarsqlAPP.vueServiceBean( {
 				return ;
 			}
 
-			var params = VARSQL.util.copyObject(this.detailItem);
-
-			params.recvId = 'resend';
-
+			const param = VARSQL.util.copyObject(this.detailItem);
+			param.recvId = 'resend';
+			
 			this.$ajax({
-			    url:{type:VARSQL.uri.user, url:'/resendNote'}
-			    ,data:params
+			    url:{type:VARSQL.uri.user, url:'/note/resend'}
+			    ,data:param
 			    ,success:function (resData){
+			    	if(resData.resultCode != 200){
+			    		VARSQL.toastMessage(resData.message);
+			    		return; 
+			    	}
 			    	VARSQL.toastMessage('msg.save.success');
 				}
 			});
@@ -321,7 +348,7 @@ var userTopObj = VarsqlAPP.vueServiceBean( {
 			};
 
 			this.$ajax({
-				url : {type:VARSQL.uri.user, url:'/message'}
+				url : {type:VARSQL.uri.user, url:'/note/message'}
 				,data : param
 				,success: function(resData) {
 					_this.noteItems = resData.list;

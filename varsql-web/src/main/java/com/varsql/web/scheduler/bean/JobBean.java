@@ -20,15 +20,15 @@ import com.varsql.core.common.code.VarsqlAppCode;
 import com.varsql.core.common.constants.ExecuteType;
 import com.varsql.core.common.constants.VarsqlConstants;
 import com.varsql.core.exception.VarsqlRuntimeException;
-import com.varsql.web.app.user.service.UserMainServiceImpl;
+import com.varsql.web.app.user.service.UserNoteServiceImpl;
 import com.varsql.web.common.service.CommonLogService;
 import com.varsql.web.constants.MessageType;
 import com.varsql.web.dto.JobResultVO;
 import com.varsql.web.dto.scheduler.JobDetailDTO;
 import com.varsql.web.dto.scheduler.JobVO;
 import com.varsql.web.dto.user.NoteRequestDTO;
-import com.varsql.web.model.entity.scheduler.JobHistoryEntity;
-import com.varsql.web.model.entity.scheduler.JobHistoryLogEntity;
+import com.varsql.web.model.entity.execution.ExecutionHistoryEntity;
+import com.varsql.web.model.entity.execution.ExecutionHistoryLogEntity;
 import com.varsql.web.repository.scheduler.JobEntityRepository;
 import com.varsql.web.scheduler.ExecuteContextHolder;
 import com.varsql.web.scheduler.JOBServiceUtils;
@@ -54,7 +54,7 @@ public abstract class JobBean extends QuartzJobBean implements JobService{
 	private CommonLogService commonLogService;
 	
 	@Autowired
-	private UserMainServiceImpl userMainServiceImpl;
+	private UserNoteServiceImpl userNoteServiceImpl;
 	
 	@Autowired
 	private JobEntityRepository jobEntityRepository;
@@ -106,9 +106,10 @@ public abstract class JobBean extends QuartzJobBean implements JobService{
 	        
 	        long endTime = System.currentTimeMillis(); 
 	        
-			JobHistoryEntity jobHistoryEntity = JobHistoryEntity.builder()
+			ExecutionHistoryEntity executionHistoryEntity = ExecutionHistoryEntity.builder()
 				.instanceId(context.getFireInstanceId())
-				.jobUid(jsv.getJobUid())
+				.targetType(ExecuteType.BATCH)
+				.targetId(jsv.getJobUid())
 				.startTime(ConvertUtils.longToTimestamp(startTime))
 				.endTime(ConvertUtils.longToTimestamp(endTime))
 				.runTime(TimeUnit.MILLISECONDS.toSeconds(endTime - startTime))
@@ -121,13 +122,13 @@ public abstract class JobBean extends QuartzJobBean implements JobService{
 				.build();
 			
 			if(!StringUtils.isBlank(jobResultVo.getLog())) {
-				commonLogService.saveJobHistory(jobHistoryEntity, JobHistoryLogEntity.builder()
-						.histSeq(jobHistoryEntity.getHistSeq())
+				commonLogService.saveExecutionHistory(executionHistoryEntity, ExecutionHistoryLogEntity.builder()
+						.histSeq(executionHistoryEntity.getHistSeq())
 						.logType(jobResultVo.getJobType().name())
 						.log(jobResultVo.getLog())
 						.build());
 			}else {
-				commonLogService.saveJobHistory(jobHistoryEntity);
+				commonLogService.saveExecutionHistory(executionHistoryEntity);
 			}
 			
 			JobDetailDTO detailDto = jobEntityRepository.findJobDetailInfo(jsv.getJobUid());
@@ -137,7 +138,7 @@ public abstract class JobBean extends QuartzJobBean implements JobService{
 				cont.put("start", DateUtils.format(VarsqlConstants.TIMESTAMP_FORMAT, startTime));
 				cont.put("end", DateUtils.format(VarsqlConstants.TIMESTAMP_FORMAT, endTime));
 				cont.put("status", status);
-				cont.put("histSeq", jobHistoryEntity.getHistSeq());
+				cont.put("histSeq", executionHistoryEntity.getHistSeq());
 				
 				NoteRequestDTO noteInfo = new NoteRequestDTO();
 				noteInfo.setNoteType(MessageType.BATCH);
@@ -145,7 +146,7 @@ public abstract class JobBean extends QuartzJobBean implements JobService{
 				noteInfo.setNoteCont(VartechUtils.objectToJsonString(cont));
 				noteInfo.setRecvId(detailDto.getRegId());
 				
-				userMainServiceImpl.insertSendNoteInfo(noteInfo, false);
+				userNoteServiceImpl.insertSendNoteInfo(noteInfo, false);
 			}
 	    }finally {
 	    	ExecuteContextHolder.clear();

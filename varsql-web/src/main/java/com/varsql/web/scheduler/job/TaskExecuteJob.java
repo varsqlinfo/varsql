@@ -23,7 +23,7 @@ import lombok.RequiredArgsConstructor;
 public class TaskExecuteJob extends JobBean {
 	private final Logger logger = LoggerFactory.getLogger(TaskExecuteJob.class);
 	
-	final private SqlTaskRunner sqlTaskService; 
+	private final SqlTaskRunner sqlTaskService; 
 
 	@Override
 	public JobResultVO doExecute(JobExecutionContext context, JobVO jsv) throws Exception {

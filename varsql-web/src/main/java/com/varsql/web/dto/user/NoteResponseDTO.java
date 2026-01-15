@@ -30,6 +30,8 @@ public class NoteResponseDTO{
 	private String noteId;
 
 	private String noteTitle;
+	
+	private String noteType;
 
 	private String noteCont;
 

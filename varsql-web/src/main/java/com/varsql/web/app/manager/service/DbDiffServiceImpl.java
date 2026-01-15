@@ -44,7 +44,7 @@ public class DbDiffServiceImpl{
 
 	private final Logger logger = LoggerFactory.getLogger(DbDiffServiceImpl.class);
 
-	final private DBConnectionEntityRepository  dbConnectionEntityRepository;
+	private final DBConnectionEntityRepository  dbConnectionEntityRepository;
 
 	/**
 	 *

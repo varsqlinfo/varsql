@@ -242,7 +242,7 @@ VarsqlAPP.vueServiceBean( {
 
 			this.$ajax({
 				data:param
-				,url : {type:VARSQL.uri.user, url:'/preferences/deleteMsg'}
+				,url : {type:VARSQL.uri.user, url:'/note/deleteMsg'}
 				,success:function (response){
 					_self.search();
 				}
@@ -255,7 +255,7 @@ VarsqlAPP.vueServiceBean( {
 			this.replyList = [];
 
 			this.$ajax({
-			    url:{type:VARSQL.uri.user, url:'/preferences/msgReplyList'}
+			    url:{type:VARSQL.uri.user, url:'/note/msgReplyList'}
 			    ,data : VARSQL.util.copyObject(item)
 			    ,success:function (resData){
 			    	_self.replyList = resData.list;
@@ -272,7 +272,7 @@ VarsqlAPP.vueServiceBean( {
 			params.recvId = 'resend';
 
 			this.$ajax({
-			    url:{type:VARSQL.uri.user, url:'/resendNote'}
+			    url:{type:VARSQL.uri.user, url:'/note/resend'}
 			    ,data:params
 			    ,success:function (resData){
 			    	VARSQL.toastMessage('msg.save.success');
@@ -300,7 +300,7 @@ VarsqlAPP.vueServiceBean( {
 			};
 
 			this.$ajax({
-				url : {type:VARSQL.uri.user, url:'/preferences/listMsg'}
+				url : {type:VARSQL.uri.user, url:'/note/list'}
 				,data : param
 				,success: function(resData) {
 					_self.gridData = resData.list;

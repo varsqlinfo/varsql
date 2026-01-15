@@ -50,13 +50,13 @@ public class DataBackupMgmtServiceImpl extends AbstractService{
 	
 	private String TABLE_BACKUP_JOB_GROUP = "TABLE_DATA_BACKUP";
 	
-	final private DBConnectionViewEntityRepository dbConnectionViewEntityRepository;
+	private final DBConnectionViewEntityRepository dbConnectionViewEntityRepository;
 	
-	final private DBConnectionEntityRepository dbConnectionEntityRepository;
+	private final DBConnectionEntityRepository dbConnectionEntityRepository;
 
-	final private JobEntityRepository jobEntityRepository;
+	private final JobEntityRepository jobEntityRepository;
 	
-	final private SchedulerMgmtServiceImpl schedulerMgmtServiceImpl;
+	private final SchedulerMgmtServiceImpl schedulerMgmtServiceImpl;
 	
 	/**
 	 * 목록보기
