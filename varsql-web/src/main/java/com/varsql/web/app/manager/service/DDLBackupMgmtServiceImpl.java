@@ -43,7 +43,7 @@ public class DDLBackupMgmtServiceImpl extends AbstractService{
 	
 	private final Logger logger = LoggerFactory.getLogger(DDLBackupMgmtServiceImpl.class);
 	
-	private String DDL_BACKUP_JOB_GROUP = "DDL_BACKUP";
+	private final String DDL_BACKUP_JOB_GROUP = "DDL_BACKUP";
 	
 	private final DBConnectionViewEntityRepository dbConnectionViewEntityRepository;
 	

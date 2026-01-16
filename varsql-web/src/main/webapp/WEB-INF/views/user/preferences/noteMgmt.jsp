@@ -141,11 +141,39 @@
 					</div>
 					<div class="form-group">
 						<div class="col-sm-12">
-							<template v-if="detailItem.noteType=='BATCH'">
-					    		<div>BATCH Result : <a href="javascript:;" @click="batchHistDetail()">{{detailItem.noteTitle}}</a></div>
-					    	</template>
 					    	
 							<textarea class="form-control text required" rows="5" readonly="readonly">{{detailItem.noteCont}}</textarea>
+							<div v-if="detailItem.noteType=='BATCH'" >
+					    		<div style="padding:10px 0px 10px;" class="text-center">
+					    			<button class="btn btn-sm" @click="batchHistDetail()"  :class="detailItem.batchInfo.status =='FAILED'?'bg-danger':''" >Result View</button>
+					    		</div>
+					    		
+					    		<table class="table table-striped table-bordered table-hover dataTable no-footer" :class="detailItem.batchInfo.status =='FAILED'?'bg-danger':''" >
+									<colgroup>
+										<col style="width:140px;">
+										<col style="width:calc(100% - 140px);">
+									</colgroup>
+									<thead>
+										<tr role="row">
+											<th>
+												<spring:message	code="key" />
+											</th>
+											<th>
+												<spring:message	code="value" />
+											</th>
+										</tr>
+									</thead>
+									<tbody class="dataTableContent">
+										<tr v-for="(value, key, index) in batchInfo" :key="key"  class="gradeA" :class="index % 2 === 0 ? 'add' : 'even'">
+										  <td class="center">{{ key }}</td>
+										  <td >{{ value }}</td>
+										</tr>
+										<tr v-if="Object.keys(batchInfo).length === 0">
+											<td colspan="2"><div class="text-center"><spring:message code="msg.nodata"/></div></td>
+										</tr>
+									</tbody>
+								</table>
+					    	</div>
 						</div>
 					</div>
 
@@ -174,7 +202,6 @@
 								<colgroup>
 									<col style="width:calc(100% - 140px);">
 									<col style="width:140px;">
-
 								</colgroup>
 								<thead>
 									<tr role="row">
@@ -224,6 +251,7 @@ VarsqlAPP.vueServiceBean( {
 		,selectItem :[]
 		,replyList :[]
 		,reNoteItem :{}
+		,batchInfo : {}
 	}
 	,methods:{
 		deleteMsg : function(){
@@ -255,15 +283,22 @@ VarsqlAPP.vueServiceBean( {
 		// 배치 상세 보기. 
 		,batchHistDetail(){
 			const detailItem = this.detailItem;
-			const url = VARSQL.getContextPathUrl('/user/batch/hist/'+detailItem.batchInfo.histSeq);
 			
-		
-			console.log('url : ', detailItem, url)
+			this.$ajax({
+			    url:{type:VARSQL.uri.user, url:'/detail/batch/hist/'+detailItem.batchInfo.histSeq}
+				,method:'get'
+			    ,data : {}
+			    ,success:(resData)=>{
+			    	this.batchInfo =resData.item;
+				}
+			});
 		}
 		,viewItem : function (item){
 			var _self =this;
 			item.reNoteCont ='';
+			item.batchInfo = {};
 			this.replyList = [];
+			this.batchInfo = {};
 			
 			if(item.noteType=='BATCH'){
 				let reItem = VARSQL.util.objectMerge(item);
@@ -273,6 +308,8 @@ VarsqlAPP.vueServiceBean( {
 			}else{
 				this.detailItem = item;	
 			}
+			
+			if(item.noteType == 'BATCH' || this.viewMode == 'send') return; 
 
 			this.$ajax({
 			    url:{type:VARSQL.uri.user, url:'/note/msgReplyList'}

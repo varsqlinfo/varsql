@@ -48,7 +48,7 @@ public class DataBackupMgmtServiceImpl extends AbstractService{
 	
 	private final Logger logger = LoggerFactory.getLogger(DataBackupMgmtServiceImpl.class);
 	
-	private String TABLE_BACKUP_JOB_GROUP = "TABLE_DATA_BACKUP";
+	private final String TABLE_BACKUP_JOB_GROUP = "TABLE_DATA_BACKUP";
 	
 	private final DBConnectionViewEntityRepository dbConnectionViewEntityRepository;
 	

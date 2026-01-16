@@ -82,8 +82,13 @@
 		        	<div style="width: calc(50% - 5px);display: inline-block;"><spring:message code="send.user" text="보낸사람"/> : {{detailItem.regUserInfo}} </div>
 		        </div>
 		    	<template v-if="detailItem.noteType=='BATCH'">
-		    		<div>BATCH : <a href="javascript:;" @click="batchHistDetail()">{{detailItem.noteTitle}}</a></div>
-		    		<textarea style="height: calc(100% - 41px);" :value="detailItem.noteCont" disabled="disabled"></textarea>
+		    		<textarea style="height: calc(50% - 70px);" :value="detailItem.noteCont" disabled="disabled"></textarea>
+		    		<div style="padding:10px 0px 10px;" class="text-left" :class="detailItem.batchInfo.status =='FAILED'?'error':''" >
+		    			Batch result: {{detailItem.noteTitle}} 
+		    		</div>
+		    		<div style="height:50%;">
+		    			<div id="batchItemList" style="height:100%;"></div>
+		    		</div>
 		    	</template>
 		    	<template v-else>
 		    		<div style="height: calc(100% - 21px);">
@@ -119,6 +124,7 @@ var userTopObj = VarsqlAPP.vueServiceBean( {
 		,tabInfo :'new'
 		,alarmTimer :''
 		,alarmMsgAeraCls : ''
+		,batchDetailGrid:false
 	}
 	,created : function (){
 		this.setDetailItem();
@@ -186,10 +192,33 @@ var userTopObj = VarsqlAPP.vueServiceBean( {
 		// 배치 상세 보기. 
 		,batchHistDetail(){
 			const detailItem = this.detailItem;
-			const url = VARSQL.getContextPathUrl('/user/batch/hist/'+detailItem.batchInfo.histSeq);
 			
-		
-			console.log('url : ', detailItem, url)
+			this.$ajax({
+			    url:{type:VARSQL.uri.user, url:'/detail/batch/hist/'+detailItem.batchInfo.histSeq}
+				,method:'get'
+			    ,data : {}
+			    ,success:(resData)=>{
+			    	const batchInfo =resData.item;
+			    	const itemList = [];
+			    	for(let key in batchInfo){
+			    		itemList.push({key: key, value: batchInfo[key]})
+			    	}
+			    	
+			    	this.$nextTick(()=>{
+			    		if(this.batchDetailGrid) $.pubGrid('#batchItemList').destroy();
+				    	this.batchDetailGrid = $.pubGrid('#batchItemList',{
+				    		headerOptions: {
+					            redraw: false
+					        },
+							tColItem : [
+								{label: VARSQL.message('key'), key: 'key', width: 80}
+					        	, {label: VARSQL.message('value'), key: 'value', width: 160}
+							],
+							tbodyItem :itemList
+						})
+			    	});
+				}
+			});
 		}
 		// note tab click
 		,tabView : function (tabInfo){
@@ -250,6 +279,9 @@ var userTopObj = VarsqlAPP.vueServiceBean( {
 					reItem.batchInfo = JSON.parse(reItem.noteCont)
 					reItem.noteCont = VARSQLTemplate.render.html(VARSQLTemplate.format.noteBatch, reItem);
 					this.detailItem = reItem;
+					if(reItem.batchInfo.status != 'COMPLETED'){
+						this.batchHistDetail();
+					}
 				}else{
 					this.detailItem = item;	
 				}

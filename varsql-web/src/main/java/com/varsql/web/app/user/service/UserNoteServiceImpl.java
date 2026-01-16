@@ -2,7 +2,6 @@ package com.varsql.web.app.user.service;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 
 import org.slf4j.Logger;
@@ -16,19 +15,15 @@ import com.varsql.web.app.websocket.service.WebSocketServiceImpl;
 import com.varsql.web.common.service.AbstractService;
 import com.varsql.web.constants.MessageType;
 import com.varsql.web.constants.ResourceConfigConstants;
-import com.varsql.web.dto.execution.ExecutionHistoryResponseDTO;
 import com.varsql.web.dto.user.NoteRequestDTO;
 import com.varsql.web.dto.user.NoteResponseDTO;
 import com.varsql.web.dto.websocket.MessageDTO;
 import com.varsql.web.model.entity.app.NoteEntity;
 import com.varsql.web.model.entity.app.NoteMappingUserEntity;
-import com.varsql.web.model.entity.execution.ExecutionHistoryEntity;
 import com.varsql.web.model.entity.user.RegInfoEntity;
 import com.varsql.web.model.mapper.app.NoteMapper;
-import com.varsql.web.model.mapper.execution.ExecutionHistoryMapper;
 import com.varsql.web.repository.app.NoteEntityRepository;
 import com.varsql.web.repository.app.NoteMappingUserEntityRepository;
-import com.varsql.web.repository.execution.ExecutionHistoryEntityRepository;
 import com.varsql.web.repository.spec.NoteSpec;
 import com.varsql.web.util.DefaultValueUtils;
 import com.varsql.web.util.SecurityUtil;
@@ -51,7 +46,6 @@ public class UserNoteServiceImpl extends AbstractService{
 
     private final WebSocketServiceImpl webSocketServiceImpl;
     
-    private final ExecutionHistoryEntityRepository executionHistoryEntityRepository;
 	
 	/**
 	 *
@@ -256,15 +250,5 @@ public class UserNoteServiceImpl extends AbstractService{
     	}
 
 		return VarsqlUtils.getResponseResultItemOne(1);
-	}
-	
-	/**
-	 * batch 상세 보기
-	 * @param histSeq
-	 * @return
-	 */
-	public ResponseResult batchHistoryDetail(long histSeq) {
-		ExecutionHistoryEntity jhe = executionHistoryEntityRepository.findById(histSeq).get();
-		return VarsqlUtils.getResponseResultItemOne(ExecutionHistoryMapper.INSTANCE.toDto(jhe));
 	}
 }

@@ -3,7 +3,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.domain.Page;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -43,6 +42,8 @@ import com.vartech.common.crypto.EncryptDecryptException;
 import com.vartech.common.crypto.password.PasswordUtil;
 import com.vartech.common.utils.StringUtils;
 
+import lombok.RequiredArgsConstructor;
+
 /**
  *
  *
@@ -59,32 +60,25 @@ import com.vartech.common.utils.StringUtils;
 *-----------------------------------------------------------------------------
  */
 @Service
+@RequiredArgsConstructor
 public class UserMgmtServiceImpl extends AbstractService{
 
-	@Autowired
-	private UserMgmtRepository userMgmtRepository;
+	private final UserMgmtRepository userMgmtRepository;
 
-	@Autowired
-	private DBManagerEntityRepository dbManagerEntityRepository;
+	private final DBManagerEntityRepository dbManagerEntityRepository;
 
-	@Autowired
-	private DBBlockingUserEntityRepository dbBlockingUserEntityRepository;
+	private final DBBlockingUserEntityRepository dbBlockingUserEntityRepository;
 
-	@Autowired
-	private DBGroupMappingUserEntityRepository dbGroupMappingUserEntityRepository;
+	private final DBGroupMappingUserEntityRepository dbGroupMappingUserEntityRepository;
 
-	@Autowired
-	private DBGroupEntityRepository dbGroupEntityRepository;
+	private final DBGroupEntityRepository dbGroupEntityRepository;
 
-	@Autowired
-	private UserDBConnectionEntityRepository userDBConnectionEntityRepository;
+	private final UserDBConnectionEntityRepository userDBConnectionEntityRepository;
 
-	@Autowired
-	private WebSocketServiceImpl webSocketServiceImpl;
+	private final WebSocketServiceImpl webSocketServiceImpl;
 
-	@Autowired
 	@Qualifier(ResourceConfigConstants.APP_PASSWORD_ENCODER)
-	private PasswordEncoder passwordEncoder;
+	private final PasswordEncoder passwordEncoder;
 
 	/**
 	 *

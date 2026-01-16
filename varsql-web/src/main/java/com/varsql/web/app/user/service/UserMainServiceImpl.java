@@ -4,7 +4,6 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.varsql.web.common.service.AbstractService;
@@ -23,8 +22,7 @@ import lombok.RequiredArgsConstructor;
 public class UserMainServiceImpl extends AbstractService{
 	private final Logger logger = LoggerFactory.getLogger(UserMainServiceImpl.class);
 
-	@Autowired
-	private UserInfoRepository userInfoRepository;
+	private final UserInfoRepository userInfoRepository;
 
 	/**
 	 *

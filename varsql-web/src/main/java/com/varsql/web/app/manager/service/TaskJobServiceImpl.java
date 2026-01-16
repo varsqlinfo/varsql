@@ -40,7 +40,7 @@ public class TaskJobServiceImpl extends AbstractService{
 	
 	private final Logger logger = LoggerFactory.getLogger(TaskJobServiceImpl.class);
 	
-	private String JOB_GROUP = "TASK_EXECUTE_JOB";
+	private final String JOB_GROUP = "TASK_EXECUTE_JOB";
 	
 	private final JobEntityRepository jobEntityRepository;
 	

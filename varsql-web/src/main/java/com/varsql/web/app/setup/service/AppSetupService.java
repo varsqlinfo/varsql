@@ -47,7 +47,6 @@ import com.vartech.common.utils.StringUtils;
 public class AppSetupService{
 	private final static Logger logger = LoggerFactory.getLogger(AppSetupService.class);
 
-
 	public ResponseResult install(SetupConfigDTO setupConfigDTO) {
 		
 		logger.info("install start ");
@@ -95,7 +94,6 @@ public class AppSetupService{
 		resultObject.setItemOne("success");
 		return resultObject;
 	}
-
 
 	private void createTestDbInfo(SetupConfigDTO setupConfigDTO, DatabaseChangeExecutor mainDce) throws IOException, Exception {
 		

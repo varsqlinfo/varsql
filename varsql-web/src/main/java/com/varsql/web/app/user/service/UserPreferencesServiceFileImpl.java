@@ -47,12 +47,13 @@ public class UserPreferencesServiceFileImpl extends AbstractService {
 	
 	private final int MAX_LINE = 5000;
 
-	private FileInfoEntityRepository fileInfoEntityRepository;
+	private final FileInfoEntityRepository fileInfoEntityRepository;
 
 	public ResponseResult importFileList(UploadFileType fileType, String vconnid, SearchParameter searchParameter) {
 		Page<FileInfoEntity> result = fileInfoEntityRepository.findAll(
-				FileInfoSpec.fileTypeSearch(fileType, SecurityUtil.userViewId(), vconnid, searchParameter),
-				VarsqlUtils.convertSearchInfoToPage(searchParameter));
+			FileInfoSpec.fileTypeSearch(fileType, SecurityUtil.userViewId(), vconnid, searchParameter),
+			VarsqlUtils.convertSearchInfoToPage(searchParameter)
+		);
 		
 		List<Map> fileList = new ArrayList<>();
 	    result.getContent().forEach(entity -> {
