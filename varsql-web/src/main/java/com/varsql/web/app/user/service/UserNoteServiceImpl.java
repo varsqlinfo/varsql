@@ -15,6 +15,7 @@ import com.varsql.web.app.websocket.service.WebSocketServiceImpl;
 import com.varsql.web.common.service.AbstractService;
 import com.varsql.web.constants.MessageType;
 import com.varsql.web.constants.ResourceConfigConstants;
+import com.varsql.web.constants.SecurityConstants;
 import com.varsql.web.dto.user.NoteRequestDTO;
 import com.varsql.web.dto.user.NoteResponseDTO;
 import com.varsql.web.dto.websocket.MessageDTO;
@@ -89,9 +90,11 @@ public class UserNoteServiceImpl extends AbstractService{
 
 		List<NoteMappingUserEntity>  recvList = new ArrayList<>();
 		
-		String sendId = SecurityUtil.userViewId();
-		if(MessageType.BATCH.equals(noteInfo.getNoteType())) {
-			sendId = noteInfo.getRecvId();
+		String sendId;
+		if(!MessageType.NOTE.equals(noteInfo.getNoteType())) {
+			sendId = SecurityConstants.SYSTEM_ID;
+		}else {
+			sendId = SecurityUtil.userViewId();
 		}
 
 		for (int i = 0; i < recvArr.length; i++) {

@@ -3,6 +3,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.domain.Page;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -43,6 +45,7 @@ import com.vartech.common.crypto.password.PasswordUtil;
 import com.vartech.common.utils.StringUtils;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  *
@@ -61,8 +64,9 @@ import lombok.RequiredArgsConstructor;
  */
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class UserMgmtServiceImpl extends AbstractService{
-
+	
 	private final UserMgmtRepository userMgmtRepository;
 
 	private final DBManagerEntityRepository dbManagerEntityRepository;
@@ -115,6 +119,8 @@ public class UserMgmtServiceImpl extends AbstractService{
 	public ResponseResult updateAccept(String acceptyn, String selectItem) {
 		String[] viewidArr = StringUtils.split(selectItem,",");
 		AuthorityType role = "Y".equals(acceptyn)?AuthorityTypeImpl.USER:AuthorityTypeImpl.GUEST;
+		
+		log.info("user: {}, acceptyn: {}, view ids: {}", SecurityUtil.userViewId(), acceptyn, selectItem);
 
 		List<UserEntity> users= userMgmtRepository.findByViewidIn(Arrays.asList(viewidArr)).stream().map(item -> {
 			item.setUserRole(role.getName());
@@ -143,6 +149,8 @@ public class UserMgmtServiceImpl extends AbstractService{
 		if(!Configuration.getInstance().getPasswordResetMode().equals(VarsqlConstants.PASSWORD_RESET_MODE.MANAGER)) {
 			throw new VarsqlAppException(RequestResultCode.BAD_REQUEST.name());
 		}
+		
+		log.info("init password user: {}, user id: {}", SecurityUtil.userViewId(), viewid);
 		
 		String passwordInfo = PasswordUtil.createPassword(Configuration.getInstance().passwordType(), Configuration.getInstance().passwordInitSize());
 
@@ -198,6 +206,8 @@ public class UserMgmtServiceImpl extends AbstractService{
 				chkFlag =true;
 			}
 		}
+		
+		log.info("user db block user: {}, user id: {}, vconnid: {}", SecurityUtil.userViewId(), viewid, vconnid);
 
 		if(chkFlag){
 			if("block".equals(param.getString("mode"))) {
@@ -239,6 +249,8 @@ public class UserMgmtServiceImpl extends AbstractService{
 				chkFlag =true;
 			}
 		}
+		
+		log.info("user block user: {}, user id: {}, blockYn: {}", SecurityUtil.userViewId(), viewid, blockYn);
 
 		if(chkFlag){
 			UserEntity userInfo =userMgmtRepository.findByViewid(viewid);
@@ -285,6 +297,8 @@ public class UserMgmtServiceImpl extends AbstractService{
 		if(SecurityUtil.isAdmin() || SecurityUtil.isManager()){
 			chkFlag =true;
 		}
+		
+		log.info("remove user db group  user: {}, user id: {}, groupId: {}", SecurityUtil.userViewId(), viewid, groupId);
 
 		if(chkFlag){
 			dbGroupMappingUserEntityRepository.deleteByGroupIdAndViewid(groupId, viewid);
