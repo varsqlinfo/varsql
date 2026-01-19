@@ -59,8 +59,12 @@ public class UserNoteServiceImpl extends AbstractService{
 	 * @param resendFlag
 	 * @return
 	 */
-	@Transactional(value=ResourceConfigConstants.APP_TRANSMANAGER, rollbackFor=Exception.class)
 	public ResponseResult insertSendNoteInfo(NoteRequestDTO noteInfo, boolean resendFlag) {
+		return this.insertSendNoteInfo(noteInfo, noteInfo.getRecvId().split(";;"), resendFlag);
+	}
+	
+	@Transactional(value=ResourceConfigConstants.APP_TRANSMANAGER, rollbackFor=Exception.class)
+	public ResponseResult insertSendNoteInfo(NoteRequestDTO noteInfo, String[] recvIds,boolean resendFlag) {
 
 		logger.debug("insertSendNoteInfo resendFlag : {} , noteInfo : {} ", resendFlag, noteInfo );
 
@@ -78,37 +82,33 @@ public class UserNoteServiceImpl extends AbstractService{
 			noteInfo.setNoteTitle("[re]" + noteInfo.getNoteTitle());
 			noteInfo.setParentNoteId(noteInfo.getNoteId());
 			noteInfo.setRecvId(orginNoteInfo.getRegInfo().getViewid());
-			
-			
 		}
 
 		NoteEntity saveInfo = noteInfo.toEntity();
 		saveInfo.setNoteId(resendFlag ? null : saveInfo.getNoteId());
 		saveInfo = noteEntityRepository.save(saveInfo);
 
-		String [] recvArr = noteInfo.getRecvId().split(";;");
-
 		List<NoteMappingUserEntity>  recvList = new ArrayList<>();
 		
 		String sendId;
-		if(!MessageType.NOTE.equals(noteInfo.getNoteType())) {
-			sendId = SecurityConstants.SYSTEM_ID;
-		}else {
+		if(MessageType.NOTE.equals(noteInfo.getNoteType())) {
 			sendId = SecurityUtil.userViewId();
+		}else {
+			sendId = SecurityConstants.SYSTEM_ID;
 		}
 
-		for (int i = 0; i < recvArr.length; i++) {
+		for (int i = 0; i < recvIds.length; i++) {
 			recvList.add(NoteMappingUserEntity.builder()
 					.noteId(saveInfo.getNoteId())
 					.sendId(sendId)
-					.recvId(recvArr[i])
+					.recvId(recvIds[i])
 					.build());
 		}
 
 		noteMappingUserEntityRepository.saveAll(recvList);
 
 		webSocketServiceImpl.sendUserMessage(MessageDTO.builder()
-				.type(noteInfo.getNoteType()).message("recv").build(), recvArr);
+				.type(noteInfo.getNoteType()).message("recv").recvIds(recvIds).build());
 
 		return VarsqlUtils.getResponseResultItemOne(1);
 	}

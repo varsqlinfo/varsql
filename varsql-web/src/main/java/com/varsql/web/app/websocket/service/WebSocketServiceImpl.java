@@ -38,7 +38,9 @@ public class WebSocketServiceImpl{
 	
 	
 	@Async(ResourceConfigConstants.APP_WEB_SOCKET_TASK_EXECUTOR)
-	public void sendUserMessage(MessageDTO msg , String... usrIds) {
+	public void sendUserMessage(MessageDTO msg) {
+		
+		String[] usrIds = msg.getRecvIds(); 
 		
 		if(logger.isDebugEnabled()) {
 			logger.debug("websocket send message : {} , receivers : {}", msg, StringUtils.join(',',usrIds));

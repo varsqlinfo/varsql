@@ -1,7 +1,5 @@
 package com.varsql.web.scheduler.bean;
 
-import java.util.HashMap;
-import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 import org.quartz.DisallowConcurrentExecution;
@@ -18,22 +16,19 @@ import org.springframework.stereotype.Component;
 
 import com.varsql.core.common.code.VarsqlAppCode;
 import com.varsql.core.common.constants.ExecuteType;
-import com.varsql.core.common.constants.VarsqlConstants;
 import com.varsql.core.exception.VarsqlRuntimeException;
-import com.varsql.web.app.user.service.UserNoteServiceImpl;
 import com.varsql.web.common.service.CommonLogService;
-import com.varsql.web.constants.MessageType;
 import com.varsql.web.dto.JobResultVO;
 import com.varsql.web.dto.scheduler.JobDetailDTO;
 import com.varsql.web.dto.scheduler.JobVO;
-import com.varsql.web.dto.user.NoteRequestDTO;
+import com.varsql.web.dto.user.RegInfoDTO;
+import com.varsql.web.dto.websocket.MessageDTO;
 import com.varsql.web.model.entity.execution.ExecutionHistoryEntity;
 import com.varsql.web.model.entity.execution.ExecutionHistoryLogEntity;
 import com.varsql.web.repository.scheduler.JobEntityRepository;
 import com.varsql.web.scheduler.ExecuteContextHolder;
 import com.varsql.web.scheduler.JOBServiceUtils;
 import com.varsql.web.util.ConvertUtils;
-import com.vartech.common.utils.DateUtils;
 import com.vartech.common.utils.StringUtils;
 import com.vartech.common.utils.VartechUtils;
 
@@ -54,9 +49,6 @@ public abstract class JobBean extends QuartzJobBean implements JobService{
 	private CommonLogService commonLogService;
 	
 	@Autowired
-	private UserNoteServiceImpl userNoteServiceImpl;
-	
-	@Autowired
 	private JobEntityRepository jobEntityRepository;
 	
     @Override
@@ -64,8 +56,8 @@ public abstract class JobBean extends QuartzJobBean implements JobService{
     	
     	 try {
     		 
-    		 ExecuteType executeType = context.getTrigger().getKey().getGroup().startsWith(JOBServiceUtils.RUN_SIMPLE_TIGGER_GROUP_PREFIX) ? ExecuteType.NORMAL : ExecuteType.BATCH;
-    		 ExecuteContextHolder.set(executeType, context.getJobDetail().getKey().getName());
+			ExecuteType executeType = context.getTrigger().getKey().getGroup().startsWith(JOBServiceUtils.RUN_SIMPLE_TIGGER_GROUP_PREFIX) ? ExecuteType.NORMAL : ExecuteType.BATCH;
+			ExecuteContextHolder.set(executeType, context.getJobDetail().getKey().getName());
     	        
 	    	String message = "";
 	    	BatchStatus status = BatchStatus.COMPLETED;
@@ -85,6 +77,7 @@ public abstract class JobBean extends QuartzJobBean implements JobService{
 	    	long startTime = System.currentTimeMillis(); 
 	    	
 	    	JobResultVO jobResultVo;
+	    	
 	        try {
 	        	jobResultVo= doExecute(context, jsv);
 	        	message = jobResultVo.getMessage()==null? "" : jobResultVo.getMessage();
@@ -121,32 +114,24 @@ public abstract class JobBean extends QuartzJobBean implements JobService{
 				.customInfo(customInfo)
 				.build();
 			
+			JobDetailDTO detailDto = jobEntityRepository.findJobDetailInfo(jsv.getJobUid());
+			
+			MessageDTO messageDTO = null;
+			if(detailDto != null) {
+				messageDTO = MessageDTO.builder()
+				.title(jsv.getJobName())
+				.recvIds(new String[] {detailDto.getRegId()})
+				.build();
+			}
+			
 			if(!StringUtils.isBlank(jobResultVo.getLog())) {
-				commonLogService.saveExecutionHistory(executionHistoryEntity, ExecutionHistoryLogEntity.builder()
+				commonLogService.saveExecutionHistory(messageDTO, executionHistoryEntity, ExecutionHistoryLogEntity.builder()
 						.histSeq(executionHistoryEntity.getHistSeq())
 						.logType(jobResultVo.getJobType().name())
 						.log(jobResultVo.getLog())
 						.build());
 			}else {
-				commonLogService.saveExecutionHistory(executionHistoryEntity);
-			}
-			
-			JobDetailDTO detailDto = jobEntityRepository.findJobDetailInfo(jsv.getJobUid());
-			
-			if(detailDto != null) {
-				Map cont = new HashMap();
-				cont.put("start", DateUtils.format(VarsqlConstants.TIMESTAMP_FORMAT, startTime));
-				cont.put("end", DateUtils.format(VarsqlConstants.TIMESTAMP_FORMAT, endTime));
-				cont.put("status", status);
-				cont.put("histSeq", executionHistoryEntity.getHistSeq());
-				
-				NoteRequestDTO noteInfo = new NoteRequestDTO();
-				noteInfo.setNoteType(MessageType.BATCH);
-				noteInfo.setNoteTitle(jsv.getJobName());
-				noteInfo.setNoteCont(VartechUtils.objectToJsonString(cont));
-				noteInfo.setRecvId(detailDto.getRegId());
-				
-				userNoteServiceImpl.insertSendNoteInfo(noteInfo, false);
+				commonLogService.saveExecutionHistory(messageDTO, executionHistoryEntity);
 			}
 	    }finally {
 	    	ExecuteContextHolder.clear();

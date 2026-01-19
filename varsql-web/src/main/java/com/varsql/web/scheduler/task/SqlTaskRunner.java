@@ -13,6 +13,8 @@ import com.varsql.core.task.sql.SQLTask;
 import com.varsql.core.task.transfer.TaskResult;
 import com.varsql.web.common.service.CommonLogService;
 import com.varsql.web.dto.task.TaskExecutionVO;
+import com.varsql.web.dto.user.RegInfoDTO;
+import com.varsql.web.dto.websocket.MessageDTO;
 import com.varsql.web.exception.DatabaseNotFoundException;
 import com.varsql.web.model.entity.execution.ExecutionHistoryEntity;
 import com.varsql.web.model.entity.task.TaskSqlEntity;
@@ -49,6 +51,7 @@ public class SqlTaskRunner implements TaskRunner{
 		
 		TaskResult result;
 		String message = "";
+		MessageDTO messageDTO = null;
 		try {
 			
 			TaskSqlEntity item = taskSqlRepository.findByTaskId(taskId);
@@ -56,6 +59,11 @@ public class SqlTaskRunner implements TaskRunner{
 			if(item == null) {
 				throw new NotFoundException(String.format("[%s] task not found ",  taskId));
 			}
+			
+			messageDTO = MessageDTO.builder()
+					.title(item.getTaskName())
+					.recvIds(new String[] {item.getRegId()})
+					.build();
 			
 			DatabaseInfo dbinfo = dbConnectionEntityRepository.findDatabaseInfo(item.getVconnid());
 			
@@ -90,6 +98,7 @@ public class SqlTaskRunner implements TaskRunner{
 		}finally {
 			long endTime = System.currentTimeMillis();
 			commonLogService.saveExecutionHistory(
+				messageDTO,
 				ExecutionHistoryEntity.builder()
 				.instanceId(CommUtils.getHostname())
 				.targetType(ExecuteType.TASK)

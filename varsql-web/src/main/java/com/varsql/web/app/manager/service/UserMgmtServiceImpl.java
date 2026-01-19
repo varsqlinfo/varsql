@@ -3,8 +3,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.domain.Page;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -213,7 +211,7 @@ public class UserMgmtServiceImpl extends AbstractService{
 			if("block".equals(param.getString("mode"))) {
 				dbBlockingUserEntityRepository.save(DBBlockingUserEntity.builder().viewid(viewid).vconnid(vconnid).build());
 
-				webSocketServiceImpl.sendUserMessage(MessageDTO.builder().type(MessageType.USER_DB_BLOCK).message("block").build().addItem("vconuid", UUIDUtil.vconnidUUID(viewid, vconnid)), viewid);
+				webSocketServiceImpl.sendUserMessage(MessageDTO.builder().type(MessageType.USER_DB_BLOCK).message("block").recvIds(new String[] {viewid}).build().addItem("vconuid", UUIDUtil.vconnidUUID(viewid, vconnid)));
 			}else {
 				dbBlockingUserEntityRepository.deleteByVconnidAndViewid(vconnid, viewid);
 			}
@@ -267,7 +265,7 @@ public class UserMgmtServiceImpl extends AbstractService{
 
 				if(blockYFlag) {
 					webSocketServiceImpl.sendUserMessage(MessageDTO.builder()
-							.type(MessageType.USER_BLOCK).message("block").build(), userInfo.getViewid());
+							.type(MessageType.USER_BLOCK).message("block").recvIds(new String[] {userInfo.getViewid()}).build());
 				}
 			}
 

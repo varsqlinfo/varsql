@@ -49,7 +49,6 @@ public class NoteRequestDTO{
 	@NotEmpty
 	private String recvId;
 	
-	
 	public NoteEntity toEntity() {
 		return NoteEntity.builder()
 				.noteId(noteId)

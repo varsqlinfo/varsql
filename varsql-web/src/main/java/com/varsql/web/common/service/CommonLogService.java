@@ -1,18 +1,30 @@
 package com.varsql.web.common.service;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
+import com.varsql.core.common.constants.VarsqlConstants;
+import com.varsql.web.app.user.service.UserNoteServiceImpl;
+import com.varsql.web.constants.MessageType;
 import com.varsql.web.constants.ResourceConfigConstants;
+import com.varsql.web.dto.execution.ExecutionHistoryResponseDTO;
+import com.varsql.web.dto.scheduler.JobDetailDTO;
+import com.varsql.web.dto.user.NoteRequestDTO;
+import com.varsql.web.dto.user.RegInfoDTO;
+import com.varsql.web.dto.websocket.MessageDTO;
 import com.varsql.web.model.entity.app.ExceptionLogEntity;
 import com.varsql.web.model.entity.db.DBConnHistEntity;
 import com.varsql.web.model.entity.execution.ExecutionHistoryEntity;
 import com.varsql.web.model.entity.execution.ExecutionHistoryLogEntity;
 import com.varsql.web.model.entity.sql.SqlHistoryEntity;
 import com.varsql.web.model.entity.sql.SqlStatisticsEntity;
+import com.varsql.web.model.mapper.execution.ExecutionHistoryMapper;
 import com.varsql.web.repository.db.DBConnHistEntityRepository;
 import com.varsql.web.repository.execution.ExecutionHistoryEntityRepository;
 import com.varsql.web.repository.execution.ExecutionHistoryLogEntityRepository;
@@ -20,6 +32,8 @@ import com.varsql.web.repository.sql.SqlExceptionLogEntityRepository;
 import com.varsql.web.repository.sql.SqlHistoryEntityRepository;
 import com.varsql.web.repository.sql.SqlStatisticsEntityRepository;
 import com.vartech.common.utils.CommUtils;
+import com.vartech.common.utils.DateUtils;
+import com.vartech.common.utils.VartechUtils;
 
 import lombok.RequiredArgsConstructor;
 
@@ -45,6 +59,8 @@ public class CommonLogService{
 	private final ExecutionHistoryEntityRepository scheduleHistoryEntityRepository;
 	
 	private final ExecutionHistoryLogEntityRepository executionHistoryLogEntityRepository;
+	
+	private final UserNoteServiceImpl userNoteServiceImpl;
 	
 	/**
 	 * error log insert
@@ -115,16 +131,13 @@ public class CommonLogService{
 	
 	/**
 	 * 실행 이력 등록.
+	 * @param regInfoDTO 
 	 * 
 	 * @param executionHistoryEntity
+	 * @param executionHistoryLogEntity 
 	 */
-	@Async(ResourceConfigConstants.APP_LOG_TASK_EXECUTOR)
-	public void saveExecutionHistory(ExecutionHistoryEntity executionHistoryEntity) {
-		try{
-			executionHistoryEntity = scheduleHistoryEntityRepository.save(executionHistoryEntity);
-		}catch(Exception e){
-			logger.error("saveExecutionHistory {}", e.getMessage(), e);
-		}
+	public void saveExecutionHistory(MessageDTO messageDTO, ExecutionHistoryEntity executionHistoryEntity) {
+		this.saveExecutionHistory(messageDTO, executionHistoryEntity, null);
 	}
 	
 	/**
@@ -134,11 +147,23 @@ public class CommonLogService{
 	 * @param executionHistoryLogEntity
 	 */
 	@Async(ResourceConfigConstants.APP_LOG_TASK_EXECUTOR)
-	public void saveExecutionHistory(ExecutionHistoryEntity executionHistoryEntity, ExecutionHistoryLogEntity executionHistoryLogEntity) {
+	public void saveExecutionHistory(MessageDTO messageDTO, ExecutionHistoryEntity executionHistoryEntity, ExecutionHistoryLogEntity executionHistoryLogEntity) {
 		try{
 			executionHistoryEntity = scheduleHistoryEntityRepository.save(executionHistoryEntity);
-			executionHistoryLogEntity.setHistSeq(executionHistoryEntity.getHistSeq());
-			executionHistoryLogEntityRepository.save(executionHistoryLogEntity);
+			if(executionHistoryLogEntity != null) {
+				executionHistoryLogEntity.setHistSeq(executionHistoryEntity.getHistSeq());
+				executionHistoryLogEntityRepository.save(executionHistoryLogEntity);
+			}
+			
+			ExecutionHistoryResponseDTO dto = ExecutionHistoryMapper.INSTANCE.toDto(executionHistoryEntity);
+			
+			NoteRequestDTO noteInfo = new NoteRequestDTO();
+			noteInfo.setNoteType(MessageType.fromString(dto.getTargetType()));
+			noteInfo.setNoteTitle(messageDTO.getTitle());
+			noteInfo.setNoteCont(VartechUtils.objectToJsonString(dto));
+			
+			userNoteServiceImpl.insertSendNoteInfo(noteInfo, messageDTO.getRecvIds(), false);
+			
 		}catch(Exception e){
 			logger.error("saveExecutionHistory {}", e.getMessage());
 		}

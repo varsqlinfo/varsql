@@ -15,6 +15,7 @@ import com.varsql.core.task.transfer.TaskTransferBuilder;
 import com.varsql.core.task.transfer.TaskTransferExecutor;
 import com.varsql.web.common.service.CommonLogService;
 import com.varsql.web.dto.task.TaskExecutionVO;
+import com.varsql.web.dto.websocket.MessageDTO;
 import com.varsql.web.model.entity.execution.ExecutionHistoryEntity;
 import com.varsql.web.model.entity.task.TaskTransferEntity;
 import com.varsql.web.repository.task.TaskTransferRepository;
@@ -44,6 +45,7 @@ public class TransferTaskRunner implements TaskRunner{
 		
 		TaskResult result=null;
 		String message = "";
+		MessageDTO messageDTO = null;
 		try {
 			
 			TaskTransferEntity item = taskTransferRepository.findByTaskId(taskId);
@@ -51,6 +53,12 @@ public class TransferTaskRunner implements TaskRunner{
 			if(item == null) {
 				throw new NotFoundException("task id not found : "+ taskId);
 			}
+			
+			messageDTO = MessageDTO.builder()
+					.title(item.getTaskName())
+					.recvIds(new String[] {item.getRegId()})
+					.build();
+			
 			
 			SourceVO sourceVo = VartechUtils.jsonStringToObject(item.getSourceConfig(), SourceVO.class, true); 
 			TargetVO targetVo = VartechUtils.jsonStringToObject(item.getTargetConfig(), TargetVO.class, true);
@@ -88,6 +96,7 @@ public class TransferTaskRunner implements TaskRunner{
 		}finally {
 			long endTime = System.currentTimeMillis();
 			commonLogService.saveExecutionHistory(
+				messageDTO,
 				ExecutionHistoryEntity.builder()
 				.instanceId(CommUtils.getHostname())
 				.targetType(ExecuteType.TASK)

@@ -81,10 +81,10 @@
 	    		<div style="padding: 0px 0px 5px;">
 		        	<div style="width: calc(50% - 5px);display: inline-block;"><spring:message code="send.user" text="보낸사람"/> : {{detailItem.regUserInfo}} </div>
 		        </div>
-		    	<template v-if="detailItem.noteType=='BATCH'">
+		    	<template v-if="detailItem.noteType != 'NOTE' && detailItem.batchInfo">
 		    		<textarea style="height: calc(50% - 70px);" :value="detailItem.noteCont" disabled="disabled"></textarea>
 		    		<div style="padding:10px 0px 10px;" class="text-left" :class="detailItem.batchInfo.status =='FAILED'?'error':''" >
-		    			Batch result: {{detailItem.noteTitle}} 
+		    			Name : {{detailItem.noteTitle}} 
 		    		</div>
 		    		<div style="height:50%;">
 		    			<div id="batchItemList" style="height:100%;"></div>
@@ -205,7 +205,6 @@ var userTopObj = VarsqlAPP.vueServiceBean( {
 			    	}
 			    	
 			    	this.$nextTick(()=>{
-			    		if(this.batchDetailGrid) $.pubGrid('#batchItemList').destroy();
 				    	this.batchDetailGrid = $.pubGrid('#batchItemList',{
 				    		headerOptions: {
 					            redraw: false
@@ -273,11 +272,12 @@ var userTopObj = VarsqlAPP.vueServiceBean( {
 			if(VARSQL.isUndefined(item)){
 				this.detailItem = {regInfo:{}};
 			}else{
-				
-				if(item.noteType=='BATCH'){
+				if(this.batchDetailGrid && $.pubGrid('#batchItemList')) $.pubGrid('#batchItemList').destroy();
+				if(item.noteType != 'NOTE'){
 					let reItem = VARSQL.util.objectMerge(item);
 					reItem.batchInfo = JSON.parse(reItem.noteCont)
 					reItem.noteCont = VARSQLTemplate.render.html(VARSQLTemplate.format.noteBatch, reItem);
+					
 					this.detailItem = reItem;
 					if(reItem.batchInfo.status != 'COMPLETED'){
 						this.batchHistDetail();
