@@ -72,7 +72,7 @@ public class DatabaseController extends AbstractController {
 	private final PreferencesServiceImpl preferencesServiceImpl;
 
 	@Qualifier(ResourceConfigConstants.CACHE_MANAGER)
-	private CacheManager cacheManager;
+	private final CacheManager cacheManager;
 	
 	@RequestMapping(value={"/","/main"}, method = RequestMethod.GET)
 	public ModelAndView mainpage(PreferencesRequestDTO preferencesInfo, ModelAndView mav, HttpServletRequest req) throws Exception {
