@@ -95,6 +95,7 @@ public class DDLBackupMgmtController extends AbstractController {
 			}
 			return VarsqlUtils.getResponseResultValidItem(result);
 		}
+		
 		return ddlBackupMgmtServiceImpl.save(jobRequestDTO);
 	}
 }

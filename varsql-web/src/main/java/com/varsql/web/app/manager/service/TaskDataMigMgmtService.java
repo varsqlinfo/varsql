@@ -13,6 +13,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
 
 import com.varsql.core.common.beans.ProgressInfo;
+import com.varsql.core.common.code.VarsqlAppCode;
 import com.varsql.core.common.constants.ExecuteType;
 import com.varsql.core.exception.NotFoundException;
 import com.varsql.core.task.transfer.TaskResult;
@@ -154,11 +155,15 @@ public class TaskDataMigMgmtService {
 		
 		TaskExecutionVO taskExecutionVO = TaskExecutionVO.builder().taskId(taskId).requid(reqParam.getString(HttpParamConstants.REQ_UID)).runType(ExecuteType.NORMAL).build();
 		taskExecutionVO.setProgressInfo(progressInfo);
-		TaskResult taskResult = transferTaskRunner.run(taskExecutionVO);
+		TaskResult taskResult;
+		try {
+			taskResult = transferTaskRunner.run(taskExecutionVO);
+		} catch (Exception e) {
+			result.setResultCode(VarsqlAppCode.EC_TASK);
+			result.setMessage(e.getMessage());
+		}
 		
 		session.setAttribute(sessAttrKey, "complete");
-		
-		result.setItemOne(taskResult);
 		
 		return result; 
 	}

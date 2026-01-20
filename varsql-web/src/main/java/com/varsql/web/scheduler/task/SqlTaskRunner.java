@@ -40,7 +40,7 @@ public class SqlTaskRunner implements TaskRunner{
 	
 	private final CommonLogService commonLogService;
 	
-	public TaskResult run(TaskExecutionVO vo) {
+	public TaskResult run(TaskExecutionVO vo) throws Exception {
 		log.info("task execution vo {}", vo);
 		
 		String taskId = vo.getTaskId();
@@ -79,22 +79,22 @@ public class SqlTaskRunner implements TaskRunner{
 			ssi.setSqlParamMap(SQLUtils.stringParamListToMap(item.getParameter()));
 			
 			Task sqlTask = new SQLTask(ssi);
-			
-			try {
-				sqlTask.submit();
-				
-				result= sqlTask.result();
-				message = result.getErrorMessage();
-			} catch (Exception e) {
-				status = BatchStatus.FAILED;
-				log.error(e.getMessage(), e);
-				message = e.getMessage();
-				
-				result = TaskResult.builder()
-						.errorMessage(e.getMessage())
-						.build();
-			}
 		
+			sqlTask.submit();
+			
+			result= sqlTask.result();
+			message = result.getErrorMessage();
+			
+		} catch (Exception e) {
+			status = BatchStatus.FAILED;
+			log.error(e.getMessage(), e);
+			message = e.getMessage();
+			
+			result = TaskResult.builder()
+					.errorMessage(e.getMessage())
+					.build();
+			
+			throw e;
 		}finally {
 			long endTime = System.currentTimeMillis();
 			commonLogService.saveExecutionHistory(

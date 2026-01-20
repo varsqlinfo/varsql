@@ -35,7 +35,7 @@ public class TransferTaskRunner implements TaskRunner{
 	
 	private final CommonLogService commonLogService;
 	
-	public TaskResult run(TaskExecutionVO vo) {
+	public TaskResult run(TaskExecutionVO vo) throws Exception {
 		log.info("task execution vo {}", vo);
 		String taskId = vo.getTaskId();
 		
@@ -72,27 +72,25 @@ public class TransferTaskRunner implements TaskRunner{
 			
 			TaskResult taskResult = TaskResult.builder().build();
 			
-			try {
-				Task taskTransferExecutor = new TaskTransferExecutor(TaskTransferBuilder.builder()
-						.sourceVo(sourceVo)
-						.targetVo(targetVo)
-						.taskResult(taskResult)
-					.build());
-						
-				taskTransferExecutor.submit();
-				
-				result= taskTransferExecutor.result();
-				message = result.getErrorMessage();
-			} catch (Exception e) {
-				status = BatchStatus.FAILED;
-				log.error(e.getMessage(), e);
-				message = e.getMessage();
-				
-				result = TaskResult.builder()
-						.errorMessage(e.getMessage())
-						.build();
-			}
+			Task taskTransferExecutor = new TaskTransferExecutor(TaskTransferBuilder.builder()
+					.sourceVo(sourceVo)
+					.targetVo(targetVo)
+					.taskResult(taskResult)
+				.build());
+					
+			taskTransferExecutor.submit();
 			
+			result= taskTransferExecutor.result();
+			message = result.getErrorMessage();
+		} catch (Exception e) {
+			status = BatchStatus.FAILED;
+			log.error(e.getMessage(), e);
+			message = e.getMessage();
+			
+			result = TaskResult.builder()
+					.errorMessage(e.getMessage())
+					.build();
+			throw e;
 		}finally {
 			long endTime = System.currentTimeMillis();
 			commonLogService.saveExecutionHistory(

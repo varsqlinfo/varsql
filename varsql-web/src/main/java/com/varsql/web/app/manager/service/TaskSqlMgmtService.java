@@ -9,8 +9,10 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
 
+import com.varsql.core.common.code.VarsqlAppCode;
 import com.varsql.core.common.constants.ExecuteType;
 import com.varsql.core.exception.NotFoundException;
+import com.varsql.core.task.transfer.TaskResult;
 import com.varsql.web.dto.execution.ExecutionHistoryResponseDTO;
 import com.varsql.web.dto.task.TaskExecutionVO;
 import com.varsql.web.dto.task.TaskSqlRequestDTO;
@@ -136,7 +138,16 @@ public class TaskSqlMgmtService {
 	 */
 	public ResponseResult execute(String taskId, String requid) {
 		TaskExecutionVO vo = TaskExecutionVO.builder().taskId(taskId).requid(requid).runType(ExecuteType.NORMAL).build();
-		return sqlTaskService.run(vo).getCustomResult();
+		TaskResult taskResult;
+		ResponseResult result = new ResponseResult();
+		try {
+			taskResult = sqlTaskService.run(vo);
+		} catch (Exception e) {
+			result.setResultCode(VarsqlAppCode.EC_TASK);
+			result.setMessage(e.getMessage());
+		}
+		
+		return result; 
 	}
 	
 	/**
