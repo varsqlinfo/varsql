@@ -101,6 +101,10 @@ values('013', 'mariadb','org.mariadb.jdbc.Driver', 'select 1','mariadb','jdbc:ma
 
 insert into VTDBTYPE_DRIVER_TYPE (DRIVER_ID,DBTYPE,DBDRIVER,VALIDATION_QUERY,DRIVER_DESC  ,URL_FORMAT, DEFAULT_PORT, SCHEMA_TYPE)
 values('014', 'cubrid','cubrid.jdbc.driver.CUBRIDDriver', 'select 1','cubrid','jdbc:cubrid:{serverIp}{if(port)}:{port}{endif}:{databaseName}:::',-1,'db');
+
+insert into VTDBTYPE_DRIVER_TYPE (DRIVER_ID,DBTYPE,DBDRIVER,VALIDATION_QUERY,DRIVER_DESC ,URL_FORMAT, DEFAULT_PORT, SCHEMA_TYPE)
+values('016' ,'oracle','oracle.jdbc.OracleDriver', 'select 1 from dual','ojdbc 11 이상' ,'jdbc:oracle:thin:@{serverIp}{if(port)}:{port}{endif}/{databaseName}',1521,'user');
+
 ]]>
         </sql>
     </apply>
