@@ -197,9 +197,15 @@ public final class ConnectionInfoManager {
         }
 
         try {
-            Reflections reflections = new Reflections(new ConfigurationBuilder()
-                    .setUrls(ClasspathHelper.forPackage(connectiondaoPackage))
-                    .setScanners(new TypeAnnotationsScanner(), new SubTypesScanner()));
+        	
+        	ClassLoader classLoader = ConnectionInfoManager.class.getClassLoader();
+
+        	ConfigurationBuilder builder = new ConfigurationBuilder();
+        	builder.setClassLoaders(new ClassLoader[] { classLoader });
+        	builder.setUrls(ClasspathHelper.forPackage(connectiondaoPackage, classLoader));
+        	builder.setScanners(new TypeAnnotationsScanner(), new SubTypesScanner());
+            
+            Reflections reflections = new Reflections(builder);
 
             Set<Class<?>> types = reflections.getTypesAnnotatedWith(ConnectionInfoConfig.class);
 
