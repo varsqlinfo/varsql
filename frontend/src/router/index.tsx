@@ -2,6 +2,8 @@ import type { Authority } from '@/common/types/user';
 import { createBrowserRouter, Navigate } from 'react-router';
 import MainLayout from '@/layouts/MainLayout';
 import AdminLayout from '@/pages/admin';
+import AiModelsPage from '@/pages/admin/pages/AiModelsPage';
+import AiProvidersPage from '@/pages/admin/pages/AiProvidersPage';
 import DatabasesPage from '@/pages/admin/pages/DatabasesPage';
 import DbManagersPage from '@/pages/admin/pages/DbManagersPage';
 import DriversPage from '@/pages/admin/pages/DriversPage';
@@ -82,6 +84,8 @@ export const router = createBrowserRouter(
             { path: 'database-managers', element: <DbManagersPage /> },
             { path: 'error-logs', element: <ErrorLogsPage /> },
             { path: 'drivers', element: <DriversPage /> },
+            { path: 'ai/providers', element: <AiProvidersPage /> },
+            { path: 'ai/models', element: <AiModelsPage /> },
             { path: 'env/app', element: <AppEnvPage /> },
             { path: 'env/system', element: <SystemInfoPage /> },
           ],

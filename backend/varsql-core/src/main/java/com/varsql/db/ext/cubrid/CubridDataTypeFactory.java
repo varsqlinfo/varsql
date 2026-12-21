@@ -16,7 +16,7 @@ import com.varsql.core.db.meta.MetaBeanConfig;
  * @작성자      : ytkim
  * @변경이력 :
  */
-@MetaBeanConfig(dbVenderType = DBVenderType.CUBRID, metaBean = CubridDBMeta.class, ddlBean = CubridDDLScript.class, dataTypeBean = CubridDataTypeFactory.class)
+@MetaBeanConfig(dbVenderType = DBVenderType.CUBRID, metaBean = CubridDBMeta.class, ddlBean = CubridDDLScript.class, dataTypeBean = CubridDataTypeFactory.class, executionPlanBean = CubridExecutionPlan.class)
 public class CubridDataTypeFactory extends AbstractDataTypeFactory{
 	
 	// 버전별 데이타를 체크 하기위해서 버전을 받음. 

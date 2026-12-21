@@ -35,3 +35,25 @@ JPA Entity 는 `varsql-web/.../model/entity/**` 에 위 테이블과 1:1 로 매
   2. **Spring Batch 5 / Quartz**: Batch 메타 테이블을 사용 중이라면 Batch 5 스키마 변경 필요(사용 여부 추가 확인). Quartz 테이블 구조는 2.3.x 와 동일하여 변경 불필요 예상.
   3. **Hibernate 6 ID 생성**: `VTSEQUENCE` 기반 커스텀 generator 동작 검증 필요(스키마 변경은 불필요 목표).
 - 모든 변경은 changeset `varsql_4.xml` 이후로 추가하고, 변경 사유·기존/변경 구조·마이그레이션·롤백을 이 문서에 기록한다.
+
+## 4. 기본 데이터 적재 (config/db/data/table)
+
+- 위치: `varsql-core/src/main/resources/config/db/data/table/*.json`. 파일 하나가 테이블 하나이고, 파일 이름은 테이블 이름과 같게 둔다(`VTAI_PROVIDER.json`, `VTAI_MODEL.json`).
+- 형식: 테이블 데이터 내보내기 JSON(`metadata.exportInfo.tableName`, `columns[name, alias, typeCode]`, `items[{alias: 값}]`). 날짜 컬럼의 숫자 값은 epoch 밀리초다.
+- 시점: 설치와 서버 시작 때 changeset 을 적용한 뒤 `DatabaseChangeExecutor` 가 `TableDataLoader` 로 넣는다. 테스트 DB 처럼 다른 changeset 경로를 쓰는 실행기는 넣지 않는다.
+- 한 번만: 넣은 파일은 `VTDATABASE_CHANGELOG` 에 `TYPE = 'data'` 로 남긴다. 이력이 있는 파일은 다시 넣지 않으므로 관리자가 지운 행이 재시작 때 되살아나지 않는다. 데이터를 더 넣으려면 새 이름의 파일을 추가한다.
+- 기존 데이터 보호: 기본 키가 같은 행이 있으면 그 행은 건너뛰고 바꾸지 않는다.
+- 실패: 파일 하나가 실패하면(예: unique 제약) 그 파일만 되돌리고 로그를 남긴다. 서버 시작은 막지 않고 다음 시작 때 다시 시도한다.
+- 현재 데이터: AI Provider 8건, AI 모델 21건(API Key 는 비어 있다).
+
+## 5. AI SQL 대화 이력 (varsql_5.xml)
+
+- 사유: 사용자 SQL 화면의 AI SQL 도우미 대화를 서버에 남겨 다시 열었을 때 이어서 볼 수 있게 한다.
+- 기존 구조: 없음(새 테이블). 기존 테이블은 바꾸지 않는다.
+- 변경 구조: `VTAI_CHAT_MESSAGE`
+  - `MESSAGE_ID VARCHAR(36)` PK, `VIEWID`(사용자), `VCONNID`(접속 DB), `ROLE`(USER / ASSISTANT), `KIND`(generate / refine / fix), `CONTENT CLOB`(JSON), `MODEL_ID`, `STATUS`(PENDING / COMPLETED / FAILED), `TOKEN_COUNT`, `REG_DT`
+  - 인덱스 `IX_VTAI_CHAT_MESSAGE_01 (VIEWID, VCONNID, REG_DT, MESSAGE_ID)`
+  - 대화방은 사용자 + 접속 DB 하나다. `REG_DT` 는 밀리초 단위이고 한 서버 안에서 항상 증가하게 넣는다(대화 순서와 쪽 나누기 기준).
+- 마이그레이션: 서버 시작 때 changeset 이 자동으로 만든다. 옮길 기존 데이터는 없다.
+- 롤백: `DROP TABLE VTAI_CHAT_MESSAGE` 후 `VTDATABASE_CHANGELOG` 에서 `varsql_5.xml` 행 삭제. 다른 테이블에 영향이 없다.
+- 저장하는 내용: 질문, AI 가 만든 SQL 과 설명. API Key 와 테이블 데이터는 저장하지 않는다.

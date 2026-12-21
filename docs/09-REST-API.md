@@ -59,6 +59,7 @@ React 화면이 쓰는 API 목록이다. 컨트롤러 코드의 매핑에서 뽑
 | POST | `/api/databases/{conuid}/sql/cancel` | SQLController |
 | POST | `/api/databases/{conuid}/sql/execute` | SQLController |
 | POST | `/api/databases/{conuid}/sql/export` | SQLController |
+| POST | `/api/databases/{conuid}/sql/explain` | SQLController (실행계획. sql, sqlParam, analyze. body.list = 문장별 { sql, dbType, analyze, nodes 트리, columns + rows 표, text 글 }. 지원 여부는 workspace 의 executionPlan.supported / analyze) |
 | POST | `/api/databases/{conuid}/sql/format` | SQLController |
 | POST | `/api/databases/{conuid}/sql/grid-download` | SQLController |
 | DELETE | `/api/databases/{conuid}/sql-files/{sqlId}` | SQLFileController |
@@ -67,6 +68,25 @@ React 화면이 쓰는 API 목록이다. 컨트롤러 코드의 매핑에서 뽑
 | GET | `/api/databases/{conuid}/sql-files/{sqlId}` | SQLFileController |
 | POST | `/api/databases/{conuid}/sql-files` | SQLFileController |
 | POST | `/api/databases/{conuid}/sql-files/save-all` | SQLFileController |
+
+### AI SQL 도우미 (/api/databases/{conuid}/ai)
+
+| Method | URL | Controller |
+|---|---|---|
+| GET | `/api/databases/{conuid}/ai/models` | AiSqlController |
+| POST | `/api/databases/{conuid}/ai/sql/generate` | AiSqlController |
+| POST | `/api/databases/{conuid}/ai/sql/refine` | AiSqlController |
+| POST | `/api/databases/{conuid}/ai/sql/fix` | AiSqlController |
+| GET | `/api/databases/{conuid}/ai/messages` | AiSqlController |
+| DELETE | `/api/databases/{conuid}/ai/messages` | AiSqlController |
+
+- `models`: 지금 호출할 수 있는 SQL 용 모델(`{enabled, items[{value, label, providerCode, providerName, default}]}`). 사용 중이고 SQL 용으로 표시된 모델 가운데 Provider 가 사용 중이고 Base URL 과 API Key 가 있는 것만 나온다. API Key 는 내려가지 않는다.
+- `generate` / `refine` / `fix` 파라미터(form): `requestId`(질문 메시지 ID), `schema`, `modelId`, `message`, `currentSql`, `selectedSql` + `selectionStart` + `selectionEnd`(선택 영역만 고칠 때), `selectedTables[]`, `baseMessageId`(이전 답을 고칠 때), `sql` + `errorMessage`(fix).
+- 응답 `item`: `resultStatus`(SUCCESS / NEED_MORE_SCHEMA / NEED_CLARIFICATION / FAILED), `message`, `sql`, `selectionSql`, `tables`, `parameters`, `warnings`, `syntaxWarning`, `missingTables`, `question`, `failCode`, `messageId`, `userMessageId`, `modelName`, `regDt`, `elapsed`.
+- 실패도 200 으로 내려가고 `failCode` 로 구분한다: INVALID, TOO_LONG, NOT_CONFIGURED, DUPLICATE, BUSY, ERROR, FORMAT, 그리고 Provider 오류(AUTH, RATE_LIMIT, SERVER, BAD_REQUEST, TIMEOUT, CONNECT, EMPTY). Provider 가 돌려준 원문과 API Key 는 응답에 넣지 않고 서버 로그에만 남긴다.
+- `messages`: `limit`(기본 30), `cursor`(앞 쪽의 `nextCursor`) 로 오래된 쪽을 더 읽는다. DELETE 는 이 사용자 + 접속 DB 의 대화를 모두 지우고 지운 건수를 준다(처리 중인 요청이 있으면 -1).
+- 외부로 나가는 것: 테이블 / 컬럼 이름과 설명, 사용자가 보낸 질문과 SQL, 실행 오류 메시지. 테이블의 데이터는 보내지 않는다.
+- 한 대화방(사용자 + 접속 DB)에서 요청은 한 번에 하나만 처리한다. 만든 SQL 은 파서로 검사하고 통과하지 못하면 두 번까지 다시 만든다. 끝까지 통과하지 못하면 SQL 과 함께 `syntaxWarning` 을 준다.
 
 ## 사용자 (/api/user)
 
@@ -188,6 +208,15 @@ React 화면이 쓰는 API 목록이다. 컨트롤러 코드의 매핑에서 뽑
 
 | 메서드 | 경로 | 컨트롤러 |
 |---|---|---|
+| GET | `/api/admin/ai/providers` | AiMgmtController (AI Provider 목록. searchValue, enabledYn=Y/N. API Key 는 apiKeySaved 로 저장 여부만) |
+| GET | `/api/admin/ai/providers/names` | AiMgmtController (선택 목록, 전체) |
+| GET | `/api/admin/ai/providers/{providerId}` | AiMgmtController |
+| POST | `/api/admin/ai/providers` | AiMgmtController (저장. providerId 가 있으면 수정. apiKey 는 암호화 저장, 수정은 apiKeyChange=true 일 때만 교체) |
+| DELETE | `/api/admin/ai/providers/{providerId}` | AiMgmtController (모델이 남아 있으면 거부) |
+| GET | `/api/admin/ai/models` | AiMgmtController (AI 모델 목록. searchValue, providerId, enabledYn) |
+| GET | `/api/admin/ai/models/{modelId}` | AiMgmtController |
+| POST | `/api/admin/ai/models` | AiMgmtController (저장. modelId 가 있으면 수정, Provider 는 바꾸지 않는다. 기본 모델은 Provider 마다 하나) |
+| DELETE | `/api/admin/ai/models/{modelId}` | AiMgmtController |
 | GET | `/api/admin/db-types` | AdminController |
 | GET | `/api/admin/env/app-config` | AdminController |
 | GET | `/api/admin/env/system-info` | AdminController |

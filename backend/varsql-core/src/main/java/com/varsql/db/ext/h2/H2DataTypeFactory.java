@@ -14,7 +14,7 @@ import com.varsql.core.db.meta.MetaBeanConfig;
  * @author ytkim
  *
  */
-@MetaBeanConfig(dbVenderType = DBVenderType.H2, metaBean = H2DBMeta.class, ddlBean = H2DDLScript.class, dataTypeBean = H2DataTypeFactory.class)
+@MetaBeanConfig(dbVenderType = DBVenderType.H2, metaBean = H2DBMeta.class, ddlBean = H2DDLScript.class, dataTypeBean = H2DataTypeFactory.class, executionPlanBean = H2ExecutionPlan.class)
 public class H2DataTypeFactory extends AbstractDataTypeFactory{
 	
 	// 버전별 데이타를 체크 하기위해서 버전을 받음. 

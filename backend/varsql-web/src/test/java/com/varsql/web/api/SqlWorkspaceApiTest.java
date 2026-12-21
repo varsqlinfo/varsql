@@ -40,6 +40,12 @@ import com.varsql.core.common.code.VarsqlAppCode;
 import com.varsql.test.BaseTestCase;
 import com.varsql.test.TestDataFactory;
 import com.varsql.web.VarsqlApplication;
+import com.varsql.web.app.ai.provider.AiHttpTransport;
+import com.varsql.web.model.entity.ai.AiModelEntity;
+import com.varsql.web.model.entity.ai.AiProviderEntity;
+import com.varsql.web.repository.ai.AiChatMessageRepository;
+import com.varsql.web.repository.ai.AiModelRepository;
+import com.varsql.web.repository.ai.AiProviderRepository;
 import com.varsql.web.model.entity.db.DBConnectionEntity;
 import com.varsql.web.model.entity.db.DBTypeDriverProviderEntity;
 import com.varsql.web.model.entity.sql.SqlFileEntity;
@@ -92,6 +98,18 @@ class SqlWorkspaceApiTest extends BaseTestCase {
 
 	@Autowired
 	private SqlFileEntityRepository sqlFileEntityRepository;
+
+	@Autowired
+	private AiProviderRepository aiProviderRepository;
+
+	@Autowired
+	private AiModelRepository aiModelRepository;
+
+	@Autowired
+	private AiChatMessageRepository aiChatMessageRepository;
+
+	@Autowired
+	private com.varsql.web.app.ai.provider.AiModelRouter aiModelRouter;
 
 	private String vconnid;
 
@@ -260,6 +278,28 @@ class SqlWorkspaceApiTest extends BaseTestCase {
 		assertTrue(otherColumns.at("/body/list/0/colList").isMissingNode() || otherColumns.at("/body/list/0/colList").size() == 0, "다른 스키마에는 API_TEST 컬럼이 없다 : " + otherColumns);
 		JsonNode baseColumns = json(mockMvc.perform(get(base + "/objects/metadata").param("objectType", "table").param("objectName", "API_TEST").param("schema", "").session(session)).andReturn());
 		assertTrue(baseColumns.at("/body/list/0/colList").size() > 0, "빈 스키마는 기본 스키마 : " + baseColumns);
+
+		// 실행계획: 지원 여부는 workspace 정보로, 계획은 /sql/explain
+		assertTrue(workspace.at("/body/item/executionPlan/supported").asBoolean(), "H2 는 실행계획 지원 : " + workspace);
+		assertTrue(workspace.at("/body/item/executionPlan/analyze").asBoolean());
+		JsonNode plan = json(mockMvc.perform(post(base + "/sql/explain").session(session).with(csrf()).param("sql", "select * from API_TEST where NAME = 'one';\nselect * from API_TEST where ID = 1")).andReturn());
+		assertSuccess(plan);
+		assertEquals(2, plan.at("/body/list").size(), "문장마다 계획 하나 : " + plan);
+		assertEquals("H2", plan.at("/body/list/0/dbType").asText());
+		assertTrue(plan.at("/body/list/0/nodes/0/fullScan").asBoolean(), "인덱스 없는 조건은 테이블 전체 읽기 : " + plan);
+		assertFalse(plan.at("/body/list/1/nodes/0/fullScan").asBoolean());
+		assertTrue(plan.at("/body/list/0/text").asText().contains("tableScan"));
+		// 실제 실행 계획은 조회 문장만
+		JsonNode analyzeUpdate = json(mockMvc.perform(post(base + "/sql/explain").session(session).with(csrf()).param("analyze", "true").param("sql", "update API_TEST set NAME = 'x' where ID = 1")).andReturn());
+		assertTrue(analyzeUpdate.at("/header/resultCode").asInt() >= VarsqlAppCode.EC_SQL.getCode(), "변경 문장의 analyze 는 거부 : " + analyzeUpdate);
+		JsonNode analyzeSelect = json(mockMvc.perform(post(base + "/sql/explain").session(session).with(csrf()).param("analyze", "true").param("sql", "select * from API_TEST")).andReturn());
+		assertSuccess(analyzeSelect);
+		assertTrue(analyzeSelect.at("/body/list/0/analyze").asBoolean());
+		// 오류 SQL / 값이 없는 파라미터는 실행하지 않고 오류
+		JsonNode planError = json(mockMvc.perform(post(base + "/sql/explain").session(session).with(csrf()).param("sql", "select * from NOT_EXISTS_TABLE")).andReturn());
+		assertTrue(planError.at("/header/resultCode").asInt() >= VarsqlAppCode.EC_SQL.getCode(), "plan error : " + planError);
+		JsonNode planTemplate = json(mockMvc.perform(post(base + "/sql/explain").session(session).with(csrf()).param("sql", "select * from API_TEST where NAME = #{a}")).andReturn());
+		assertTrue(planTemplate.at("/header/resultCode").asInt() >= VarsqlAppCode.EC_SQL.getCode(), "missing parameter : " + planTemplate);
 
 		// SQL 실행: 조회
 		JsonNode select = json(execute(session, base, "select ID, NAME from API_TEST order by ID"));
@@ -475,6 +515,131 @@ class SqlWorkspaceApiTest extends BaseTestCase {
 			ids.add(item.path("sqlId").asText());
 		}
 		return ids;
+	}
+
+	/** AI SQL 채팅 : 모델 선택지 -> 생성 -> 선택 영역 수정 -> 오류 수정 -> 대화 이력 -> 초기화 */
+	@Test
+	void aiSqlChatFlow() throws Exception {
+		MockHttpSession session = login();
+		String base = "/api/databases/" + findConuid(session) + "/ai";
+		String apiKey = "sk-test-secret-key";
+
+		// 호출할 수 있는 모델이 없으면 꺼져 있다(설치 기본 데이터는 API Key 가 없다)
+		JsonNode none = json(mockMvc.perform(get(base + "/models").session(session)).andReturn());
+		assertSuccess(none);
+		assertFalse(none.at("/body/item/enabled").asBoolean(), "models : " + none);
+		JsonNode notConfigured = json(mockMvc.perform(post(base + "/sql/generate").session(session).with(csrf()).param("message", "목록")).andReturn());
+		assertEquals("NOT_CONFIGURED", notConfigured.at("/body/item/failCode").asText(), "response : " + notConfigured);
+
+		AiProviderEntity aiProvider = aiProviderRepository.save(AiProviderEntity.builder().providerCode("test-ai").providerName("Test AI")
+				.apiBaseUrl("https://ai.example.test/v1").apiKey(com.varsql.core.crypto.PasswordCryptionFactory.getInstance().encrypt(apiKey)).enabledYn(true).sortOrder(0).build());
+		AiModelEntity aiModel = aiModelRepository.save(AiModelEntity.builder().providerId(aiProvider.getProviderId()).modelCode("test-model").modelName("Test Model")
+				.enabledYn(true).defaultYn(true).sqlEnabledYn(true).supportsStructuredOutputYn(true).sortOrder(0).modelOptions("{}").build());
+		// SQL 용이 아닌 모델은 선택지에 없다
+		aiModelRepository.save(AiModelEntity.builder().providerId(aiProvider.getProviderId()).modelCode("chat-only").modelName("Chat Only")
+				.enabledYn(true).sqlEnabledYn(false).sortOrder(1).modelOptions("{}").build());
+
+		JsonNode models = json(mockMvc.perform(get(base + "/models").session(session)).andReturn());
+		assertTrue(models.at("/body/item/enabled").asBoolean(), "models : " + models);
+		assertEquals(1, models.at("/body/item/items").size());
+		assertEquals(aiModel.getModelId(), models.at("/body/item/items/0/value").asText());
+		assertTrue(models.at("/body/item/items/0/default").asBoolean());
+		assertFalse(models.toString().contains(apiKey), "api key leaked");
+
+		// AI Provider 로 나가는 호출은 가짜로 바꾼다(외부로 보내지 않는다). 다른 테스트와 컨텍스트를 같이 쓰므로 끝나면 되돌린다
+		AiHttpTransport originalTransport = aiModelRouter.getTransport();
+		AiHttpTransport aiHttpTransport = org.mockito.Mockito.mock(AiHttpTransport.class);
+		aiModelRouter.setTransport(aiHttpTransport);
+		try {
+		java.util.List<String[]> calls = new java.util.ArrayList<>();
+		java.util.Deque<String> answers = new java.util.ArrayDeque<>();
+		org.mockito.Mockito.when(aiHttpTransport.post(org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.anyMap(),
+				org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.anyInt())).thenAnswer((invocation) -> {
+			java.util.Map<String, String> headers = invocation.getArgument(1);
+			calls.add(new String[] { invocation.getArgument(0), headers.get("Authorization"), invocation.getArgument(2) });
+			com.fasterxml.jackson.databind.node.ObjectNode response = objectMapper.createObjectNode();
+			response.putArray("choices").addObject().putObject("message").put("content", answers.poll());
+			response.putObject("usage").put("total_tokens", 10);
+			return new AiHttpTransport.Response(200, response.toString());
+		});
+
+		// 생성 : 첫 답은 문법이 틀려 다시 만들게 한다
+		answers.add("{\"status\":\"SUCCESS\",\"sql\":\"select * frm API_TEST where\",\"explanation\":\"x\"}");
+		answers.add("```json\n{\"status\":\"SUCCESS\",\"sql\":\"select ID, NAME from API_TEST;\",\"explanation\":\"목록\",\"usedTables\":[\"API_TEST\"]}\n```");
+		JsonNode generated = json(mockMvc.perform(post(base + "/sql/generate").session(session).with(csrf())
+				.param("message", "API_TEST 목록").param("requestId", "req-00000001")).andReturn());
+		assertSuccess(generated);
+		assertEquals("SUCCESS", generated.at("/body/item/resultStatus").asText(), "response : " + generated);
+		assertEquals("select ID, NAME from API_TEST", generated.at("/body/item/sql").asText());
+		assertEquals("Test Model", generated.at("/body/item/modelName").asText());
+		assertEquals(20, generated.at("/body/item/tokenCount").asInt());
+		assertEquals(2, calls.size());
+		assertEquals("https://ai.example.test/v1/chat/completions", calls.get(0)[0]);
+		assertEquals("Bearer " + apiKey, calls.get(0)[1]);
+		// 테이블 / 컬럼 이름은 보내고 데이터는 보내지 않는다
+		assertTrue(calls.get(0)[2].contains("API_TEST") && calls.get(0)[2].contains("NAME"), "prompt : " + calls.get(0)[2]);
+		assertFalse(calls.get(0)[2].contains("three"), "row data sent");
+		assertTrue(calls.get(1)[2].contains("rejected by the SQL checker"));
+		assertFalse(generated.toString().contains(apiKey), "api key leaked");
+
+		// 같은 요청 ID 는 거부한다
+		JsonNode duplicate = json(mockMvc.perform(post(base + "/sql/generate").session(session).with(csrf())
+				.param("message", "다시").param("requestId", "req-00000001")).andReturn());
+		assertEquals("DUPLICATE", duplicate.at("/body/item/failCode").asText());
+
+		// 선택 영역 수정 : 조각을 선택 위치에 넣은 전체 SQL 을 돌려준다. 이전 대화가 프롬프트에 들어간다
+		String current = "select ID, NAME from API_TEST where ID = 1";
+		int start = current.indexOf("ID = 1");
+		answers.add("{\"status\":\"SUCCESS\",\"selectionSql\":\"ID in (1, 2)\",\"explanation\":\"조건 변경\"}");
+		JsonNode refined = json(mockMvc.perform(post(base + "/sql/refine").session(session).with(csrf())
+				.param("message", "1, 2 로").param("currentSql", current).param("selectedSql", "ID = 1")
+				.param("selectionStart", String.valueOf(start)).param("selectionEnd", String.valueOf(current.length()))).andReturn());
+		assertEquals("select ID, NAME from API_TEST where ID in (1, 2)", refined.at("/body/item/sql").asText(), "response : " + refined);
+		assertEquals("ID in (1, 2)", refined.at("/body/item/selectionSql").asText());
+		assertTrue(calls.get(2)[2].contains("API_TEST 목록"), "history : " + calls.get(2)[2]);
+
+		// 오류 수정
+		answers.add("{\"status\":\"SUCCESS\",\"sql\":\"select NAME from API_TEST\",\"explanation\":\"컬럼 이름 수정\"}");
+		JsonNode fixed = json(mockMvc.perform(post(base + "/sql/fix").session(session).with(csrf())
+				.param("sql", "select NAMEE from API_TEST").param("errorMessage", "Column NAMEE not found")).andReturn());
+		assertEquals("select NAME from API_TEST", fixed.at("/body/item/sql").asText(), "response : " + fixed);
+		assertTrue(calls.get(3)[2].contains("Column NAMEE not found"));
+
+		// Provider 오류 : 질문은 FAILED 로 남고 오류 본문은 응답에 없다
+		org.mockito.Mockito.when(aiHttpTransport.post(org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.anyMap(),
+				org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.anyInt())).thenReturn(new AiHttpTransport.Response(401, "{\"error\":\"bad key detail\"}"));
+		JsonNode failed = json(mockMvc.perform(post(base + "/sql/generate").session(session).with(csrf()).param("message", "실패")).andReturn());
+		assertEquals("FAILED", failed.at("/body/item/resultStatus").asText());
+		assertEquals("AUTH", failed.at("/body/item/failCode").asText());
+		assertFalse(failed.toString().contains("bad key detail"));
+
+		// 대화 이력(오래된 것부터). 질문 4 + 답 3
+		JsonNode history = json(mockMvc.perform(get(base + "/messages").session(session)).andReturn());
+		assertSuccess(history);
+		assertEquals(7, history.at("/body/item/items").size(), "history : " + history);
+		assertEquals("USER", history.at("/body/item/items/0/role").asText());
+		assertEquals("API_TEST 목록", history.at("/body/item/items/0/content/message").asText());
+		assertEquals("select ID, NAME from API_TEST", history.at("/body/item/items/1/content/sql").asText());
+		assertTrue(history.at("/body/item/items/2/content/selectionOnly").asBoolean());
+		assertEquals("FAILED", history.at("/body/item/items/6/status").asText());
+		assertFalse(history.at("/body/item/hasMore").asBoolean());
+
+		// 쪽 나누기 : 최신 3건, 그 이전 쪽
+		JsonNode page1 = json(mockMvc.perform(get(base + "/messages").session(session).param("limit", "3")).andReturn());
+		assertEquals(3, page1.at("/body/item/items").size());
+		assertTrue(page1.at("/body/item/hasMore").asBoolean());
+		JsonNode page2 = json(mockMvc.perform(get(base + "/messages").session(session).param("limit", "3")
+				.param("cursor", page1.at("/body/item/nextCursor").asText())).andReturn());
+		assertEquals(3, page2.at("/body/item/items").size());
+		assertEquals(history.at("/body/item/items/1/messageId").asText(), page2.at("/body/item/items/0/messageId").asText());
+
+		// 초기화
+		JsonNode reset = json(mockMvc.perform(delete(base + "/messages").session(session).with(csrf())).andReturn());
+		assertEquals(7, reset.at("/body/item").asInt(), "reset : " + reset);
+		assertEquals(0, aiChatMessageRepository.count());
+		} finally {
+			aiModelRouter.setTransport(originalTransport);
+		}
 	}
 
 	@Test

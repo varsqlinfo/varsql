@@ -8,7 +8,7 @@ import { DaraGrid } from '@daracl/grid-react';
 import { Database, RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { GRID_SEARCH } from '@/common/components/grid/gridSearch';
+import { GRID_SEARCH, WORKSPACE_GRID_BODY } from '@/common/components/grid/gridSearch';
 import { Button } from '@/common/components/ui/button';
 import { ContextMenu } from '@/common/components/ui/menu';
 import { useHorizontalWheel } from '@/common/hooks/useHorizontalWheel';
@@ -182,6 +182,7 @@ export function ObjectPanel({ panel }: PanelComponentProps) {
     if (info.field?.name === 'name' && COLUMN_TYPES.has(type)) run(name);
   }, []);
   const gridOptions = useMemo(() => ({
+    body: WORKSPACE_GRID_BODY,
     // 이름 검색은 그리드 search 기능(머리글 검색 아이콘 / Ctrl+F)
     search: GRID_SEARCH,
     // 셀 여러 개 선택(끌기 / Shift / Ctrl, Ctrl+C 복사)

@@ -1,4 +1,4 @@
-import type { SqlResult, WorkspaceInfo } from './apis';
+import type { PlanResult, SqlResult, WorkspaceInfo } from './apis';
 import { createContext, useContext } from 'react';
 import { useStore } from 'zustand';
 import { createStore } from 'zustand/vanilla';
@@ -26,6 +26,11 @@ export interface ResultView {
   results: SqlResult[];
   activeResult: number;
   error: SqlError | null;
+  /** 이 탭에서 마지막으로 구한 실행계획(문장별) */
+  plans: PlanResult[];
+  planError: string | null;
+  /** 이 탭에서 마지막으로 계획을 구한 SQL(같은 SQL 로 다시 구할 때 쓴다) */
+  planRequest: { sql: string; sqlParam?: string } | null;
 }
 
 /** 실행 로그 한 줄(기존 화면의 결과 > 로그 탭) */
@@ -64,7 +69,7 @@ export function resultLogMessage(result: SqlResult): string {
   return result.resultMessage ?? t('{0}건 처리{1}', result.resultCnt ?? 0, delay);
 }
 
-const EMPTY_VIEW: ResultView = { results: [], activeResult: 0, error: null };
+const EMPTY_VIEW: ResultView = { results: [], activeResult: 0, error: null, plans: [], planError: null, planRequest: null };
 
 export interface RunOptions {
   /** SQL 파라미터(JSON 문자열, #{이름} 값) */
@@ -152,6 +157,19 @@ export interface WorkspaceState {
   clearSelectHistory: () => void;
   /** 실행할 때마다 1 씩 는다(결과 패널이 결과 / 로그 탭을 고르는 데 쓴다) */
   runSeq: number;
+  /** 지금 보는 SQL 파일 탭의 실행계획(문장별). 결과와 같이 탭마다 따로 둔다 */
+  plans: PlanResult[];
+  planLoading: boolean;
+  /** 계획을 구하고 있는 SQL 파일 탭 */
+  planTarget: string | null;
+  planError: string | null;
+  /** 실행계획을 구할 때마다 1 씩 는다(결과 패널이 실행계획 탭으로 옮기는 데 쓴다) */
+  planSeq: number;
+  /** 마지막으로 계획을 구한 SQL(같은 SQL 로 다시 구할 때 쓴다) */
+  planRequest: { sql: string; sqlParam?: string } | null;
+  /** 실행계획 구하기. analyze 면 실제로 실행해서 구한다 */
+  /** key 는 계획을 둘 SQL 파일 탭(없으면 지금 보는 탭) */
+  explainSql: (sql: string, options?: { key?: string | null; sqlParam?: string; analyze?: boolean }) => Promise<void>;
   /** SQL 실행 LIMIT(편집기 위 선택) */
   limit: number;
   setLimit: (limit: number) => void;
@@ -175,117 +193,143 @@ export interface WorkspaceState {
 export type WorkspaceStore = ReturnType<typeof createWorkspaceStore>;
 
 /** DB 작업 공간(탭) 하나의 상태. 탭마다 따로 만든다 */
-export function createWorkspaceStore(info: WorkspaceInfo, deps: Pick<typeof api, 'executeSql' | 'cancelSql'> = api) {
-  return createStore<WorkspaceState>((set, get) => ({
-    conuid: info.conuid,
-    info,
-    schema: initialSchema(info),
-    setSchema: (schema) => {
-      if (!schema || schema === get().schema) return;
-      set({ schema, selectedObject: null });
-    },
-    // 저장한 값이 없으면 사용자 테마(사용자 메뉴)에서 시작한다
-    theme: initialTheme(info, readUserTheme()),
-    setTheme: (theme) => set({ theme }),
-    selectedObject: null,
-    results: [],
-    activeResult: 0,
-    executing: false,
-    requid: null,
-    error: null,
-    resultKey: null,
-    resultViews: {},
-    logs: [],
-    selectHistory: [],
-    showSelectHistory: (id) => {
-      const entry = get().selectHistory.find((item) => item.id === id);
-      if (entry) set({ results: [entry.result], activeResult: 0, error: null });
-    },
-    clearSelectHistory: () => set({ selectHistory: [] }),
-    runSeq: 0,
-    limit: defaultLimit(info.limitSelectRow),
-    setLimit: (limit) => set({ limit: Math.min(limit, info.limitSelectRow > 0 ? info.limitSelectRow : limit) }),
-    editorInsert: null,
-    editorCommand: null,
-    selectObject: (selectedObject) => set({ selectedObject }),
-    clearLogs: () => set({ logs: [] }),
-    setActiveResult: (activeResult) => set({ activeResult }),
-    setEditorInsert: (editorInsert) => set({ editorInsert }),
-    setEditorCommand: (editorCommand) => set({ editorCommand }),
-    setResultKey: (key) => {
-      const state = get();
-      if (state.resultKey === key) return;
-      const views = { ...state.resultViews };
-      if (state.resultKey) views[state.resultKey] = { results: state.results, activeResult: state.activeResult, error: state.error };
-      const next = (key && views[key]) || EMPTY_VIEW;
-      if (key) delete views[key];
-      set({ resultKey: key, resultViews: views, ...next });
-    },
-    dropResults: (keys) => {
-      const views = { ...get().resultViews };
-      keys.forEach((key) => delete views[key]);
-      set({ resultViews: views });
-      // 보이던 탭을 닫았으면 결과를 비우고 연결도 끊는다(다음 탭으로 바꿀 때 닫은 탭 결과를 다시 저장하지 않게)
-      if (keys.includes(get().resultKey ?? '')) set({ ...EMPTY_VIEW, resultKey: null });
-    },
-    runSql: async (sql, options = {}) => {
-      const text = sql.trim();
-      if (!text || get().executing) return;
-      const key = options.key === undefined ? get().resultKey : options.key;
-      // 실행 중에 다른 탭으로 옮겨도 결과는 실행한 탭에 둔다
-      const apply = (view: Partial<ResultView>) => {
-        if (get().resultKey === key) {
-          set(view);
-        } else if (key) {
-          const views = get().resultViews;
-          set({ resultViews: { ...views, [key]: { ...(views[key] ?? EMPTY_VIEW), ...view } } });
-        }
-      };
-      const addLogs = (entries: Omit<SqlLogEntry, 'id'>[]) => {
-        const { logs } = get();
-        let id = logs[0]?.id ?? 0;
-        // 문장 순서대로 들어오므로 뒤집어 최근 것이 앞에 오게 한다
-        const added = entries.map((entry) => ({ ...entry, id: ++id })).reverse();
-        set({ logs: [...added, ...logs].slice(0, MAX_SQL_LOGS) });
-      };
-      const requid = createUid();
-      set({ executing: true, requid });
-      apply({ error: null });
-      try {
-        const results = await deps.executeSql(info.conuid, { sql: text, limit: get().limit, requid, schema: get().schema || undefined, sqlParam: options.sqlParam });
-        apply({ results, activeResult: 0 });
-        // 조회 결과(컬럼이 있는 결과)만 이력에 둔다
-        const grids = results.filter((result) => (result.column?.length ?? 0) > 0);
-        if (grids.length > 0) {
-          const { selectHistory } = get();
-          let id = selectHistory[0]?.id ?? 0;
-          const shortSql = text.length > 500 ? `${text.slice(0, 500)}…` : text;
-          const added = grids.map((result) => ({ id: ++id, time: result.endtime || Date.now(), sql: shortSql, seq: results.length > 1 ? results.indexOf(result) + 1 : undefined, result })).reverse();
-          set({ selectHistory: [...added, ...selectHistory].slice(0, MAX_SELECT_HISTORY) });
-        }
-        addLogs(results.map((result) => ({ time: result.endtime || Date.now(), ok: result.resultType !== 'fail', message: resultLogMessage(result) })));
-      } catch (e) {
-        const index = e instanceof ApiError ? Number(e.body?.metadata?.errorLine ?? Number.NaN) : Number.NaN;
-        const error = {
-          message: unescapeHtml(e instanceof Error ? e.message : String(e)),
-          statementIndex: Number.isFinite(index) && index >= 0 ? index : undefined,
-        };
-        apply({ results: [], error });
-        addLogs([{
-          time: Date.now(),
-          ok: false,
-          message: `${error.statementIndex != null ? t('[{0}번째 문장] ', error.statementIndex + 1) : ''}${error.message}`,
-          sql: text.length > 500 ? `${text.slice(0, 500)}…` : text,
-        }]);
-      } finally {
-        set({ executing: false, requid: null, runSeq: get().runSeq + 1 });
+export function createWorkspaceStore(info: WorkspaceInfo, deps: Pick<typeof api, 'executeSql' | 'cancelSql'> & Partial<Pick<typeof api, 'explainSql'>> = api) {
+  return createStore<WorkspaceState>((set, get) => {
+    // 실행 중에 다른 탭으로 옮겨도 결과 / 계획은 실행한 탭에 둔다
+    const applyView = (key: string | null, view: Partial<ResultView>) => {
+      if (get().resultKey === key) {
+        set(view);
+      } else if (key) {
+        const views = get().resultViews;
+        set({ resultViews: { ...views, [key]: { ...(views[key] ?? EMPTY_VIEW), ...view } } });
       }
-    },
-    cancel: async () => {
-      const { requid } = get();
-      if (requid) await deps.cancelSql(info.conuid, requid);
-    },
-  }));
+    };
+    return {
+      conuid: info.conuid,
+      info,
+      schema: initialSchema(info),
+      setSchema: (schema) => {
+        if (!schema || schema === get().schema) return;
+        set({ schema, selectedObject: null });
+      },
+      // 저장한 값이 없으면 사용자 테마(사용자 메뉴)에서 시작한다
+      theme: initialTheme(info, readUserTheme()),
+      setTheme: (theme) => set({ theme }),
+      selectedObject: null,
+      results: [],
+      activeResult: 0,
+      executing: false,
+      requid: null,
+      error: null,
+      resultKey: null,
+      resultViews: {},
+      logs: [],
+      selectHistory: [],
+      showSelectHistory: (id) => {
+        const entry = get().selectHistory.find((item) => item.id === id);
+        if (entry) set({ results: [entry.result], activeResult: 0, error: null });
+      },
+      clearSelectHistory: () => set({ selectHistory: [] }),
+      runSeq: 0,
+      plans: [],
+      planLoading: false,
+      planError: null,
+      planSeq: 0,
+      planRequest: null,
+      planTarget: null,
+      explainSql: async (sql, options = {}) => {
+        const text = sql.trim();
+        if (!text || get().planLoading) return;
+        const key = options.key === undefined ? get().resultKey : options.key;
+        set({ planLoading: true, planTarget: key, planSeq: get().planSeq + 1 });
+        applyView(key, { planError: null, planRequest: { sql: text, sqlParam: options.sqlParam } });
+        try {
+          const plans = await (deps.explainSql ?? api.explainSql)(info.conuid, { sql: text, sqlParam: options.sqlParam, schema: get().schema || undefined, analyze: options.analyze });
+          applyView(key, { plans });
+        } catch (e) {
+          const index = e instanceof ApiError ? Number(e.body?.metadata?.errorLine ?? Number.NaN) : Number.NaN;
+          const message = unescapeHtml(e instanceof Error ? e.message : String(e));
+          applyView(key, { plans: [], planError: `${Number.isFinite(index) && index >= 0 ? t('[{0}번째 문장] ', index + 1) : ''}${message}` });
+        } finally {
+          set({ planLoading: false, planTarget: null });
+        }
+      },
+      limit: defaultLimit(info.limitSelectRow),
+      setLimit: (limit) => set({ limit: Math.min(limit, info.limitSelectRow > 0 ? info.limitSelectRow : limit) }),
+      editorInsert: null,
+      editorCommand: null,
+      selectObject: (selectedObject) => set({ selectedObject }),
+      clearLogs: () => set({ logs: [] }),
+      setActiveResult: (activeResult) => set({ activeResult }),
+      setEditorInsert: (editorInsert) => set({ editorInsert }),
+      setEditorCommand: (editorCommand) => set({ editorCommand }),
+      setResultKey: (key) => {
+        const state = get();
+        if (state.resultKey === key) return;
+        const views = { ...state.resultViews };
+        if (state.resultKey) views[state.resultKey] = { results: state.results, activeResult: state.activeResult, error: state.error, plans: state.plans, planError: state.planError, planRequest: state.planRequest };
+        const next = (key && views[key]) || EMPTY_VIEW;
+        if (key) delete views[key];
+        set({ resultKey: key, resultViews: views, ...next });
+      },
+      dropResults: (keys) => {
+        const views = { ...get().resultViews };
+        keys.forEach((key) => delete views[key]);
+        set({ resultViews: views });
+        // 보이던 탭을 닫았으면 결과를 비우고 연결도 끊는다(다음 탭으로 바꿀 때 닫은 탭 결과를 다시 저장하지 않게)
+        if (keys.includes(get().resultKey ?? '')) set({ ...EMPTY_VIEW, resultKey: null });
+      },
+      runSql: async (sql, options = {}) => {
+        const text = sql.trim();
+        if (!text || get().executing) return;
+        const key = options.key === undefined ? get().resultKey : options.key;
+        const apply = (view: Partial<ResultView>) => applyView(key, view);
+        const addLogs = (entries: Omit<SqlLogEntry, 'id'>[]) => {
+          const { logs } = get();
+          let id = logs[0]?.id ?? 0;
+          // 문장 순서대로 들어오므로 뒤집어 최근 것이 앞에 오게 한다
+          const added = entries.map((entry) => ({ ...entry, id: ++id })).reverse();
+          set({ logs: [...added, ...logs].slice(0, MAX_SQL_LOGS) });
+        };
+        const requid = createUid();
+        set({ executing: true, requid });
+        apply({ error: null });
+        try {
+          const results = await deps.executeSql(info.conuid, { sql: text, limit: get().limit, requid, schema: get().schema || undefined, sqlParam: options.sqlParam });
+          apply({ results, activeResult: 0 });
+          // 조회 결과(컬럼이 있는 결과)만 이력에 둔다
+          const grids = results.filter((result) => (result.column?.length ?? 0) > 0);
+          if (grids.length > 0) {
+            const { selectHistory } = get();
+            let id = selectHistory[0]?.id ?? 0;
+            const shortSql = text.length > 500 ? `${text.slice(0, 500)}…` : text;
+            const added = grids.map((result) => ({ id: ++id, time: result.endtime || Date.now(), sql: shortSql, seq: results.length > 1 ? results.indexOf(result) + 1 : undefined, result })).reverse();
+            set({ selectHistory: [...added, ...selectHistory].slice(0, MAX_SELECT_HISTORY) });
+          }
+          addLogs(results.map((result) => ({ time: result.endtime || Date.now(), ok: result.resultType !== 'fail', message: resultLogMessage(result) })));
+        } catch (e) {
+          const index = e instanceof ApiError ? Number(e.body?.metadata?.errorLine ?? Number.NaN) : Number.NaN;
+          const error = {
+            message: unescapeHtml(e instanceof Error ? e.message : String(e)),
+            statementIndex: Number.isFinite(index) && index >= 0 ? index : undefined,
+          };
+          apply({ results: [], error });
+          addLogs([{
+            time: Date.now(),
+            ok: false,
+            message: `${error.statementIndex != null ? t('[{0}번째 문장] ', error.statementIndex + 1) : ''}${error.message}`,
+            sql: text.length > 500 ? `${text.slice(0, 500)}…` : text,
+          }]);
+        } finally {
+          set({ executing: false, requid: null, runSeq: get().runSeq + 1 });
+        }
+      },
+      cancel: async () => {
+        const { requid } = get();
+        if (requid) await deps.cancelSql(info.conuid, requid);
+      },
+    };
+  });
 }
 
 export const WorkspaceContext = createContext<WorkspaceStore | null>(null);

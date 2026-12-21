@@ -15,7 +15,7 @@ import com.varsql.db.ext.oracle.OracleDBMeta;
  * @author ytkim
  *
  */
-@MetaBeanConfig(dbVenderType = DBVenderType.POSTGRESQL, metaBean = OracleDBMeta.class, ddlBean = PostgresqlDDLScript.class, dataTypeBean = PostgresqlDataTypeFactory.class)
+@MetaBeanConfig(dbVenderType = DBVenderType.POSTGRESQL, metaBean = OracleDBMeta.class, ddlBean = PostgresqlDDLScript.class, dataTypeBean = PostgresqlDataTypeFactory.class, executionPlanBean = PostgresqlExecutionPlan.class)
 public class PostgresqlDataTypeFactory extends AbstractDataTypeFactory{
 	
 	// 버전별 데이타를 체크 하기위해서 버전을 받음. 

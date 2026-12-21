@@ -12,6 +12,8 @@ import com.varsql.core.db.report.table.TableReport;
 import com.varsql.core.db.report.table.TableReportOTHER;
 import com.varsql.core.sql.StatementSetter;
 import com.varsql.core.sql.StatementSetterOther;
+import com.varsql.core.sql.plan.ExecutionPlan;
+import com.varsql.core.sql.plan.ExecutionPlanOther;
 import com.varsql.core.sql.type.CommandTypeFactory;
 import com.varsql.core.sql.type.CommandTypeFactoryOther;
 import com.varsql.db.ext.other.DBMetaOTHER;
@@ -37,6 +39,9 @@ public @interface MetaBeanConfig {
 	Class<? extends CommandTypeFactory> commandTypeBean() default CommandTypeFactoryOther.class;
 
 	Class<? extends StatementSetter> statementSetterBean() default StatementSetterOther.class;
+
+	/** 실행계획 제공자. 없으면 지원하지 않는 것으로 본다 */
+	Class<? extends ExecutionPlan> executionPlanBean() default ExecutionPlanOther.class;
 
 	DBVenderType dbVenderType();
 

@@ -24,6 +24,8 @@ import com.varsql.core.db.valueobject.ddl.DDLInfo;
 import com.varsql.core.exception.DBMetadataException;
 import com.varsql.core.exception.VarsqlMethodNotFoundException;
 import com.varsql.core.sql.StatementSetter;
+import com.varsql.core.sql.plan.ExecutionPlan;
+import com.varsql.core.sql.plan.ExecutionPlanOther;
 import com.varsql.core.sql.type.CommandTypeFactory;
 import com.daracl.common.utils.StringUtils;
 import com.daracl.common.utils.DaraclReflectionUtils;
@@ -47,6 +49,7 @@ public class MetaControlBean {
 	private TableReport tableReport;
 	private CommandTypeFactory commandTypeFactory;
 	private StatementSetter statementSetter;
+	private ExecutionPlan executionPlan;
 
 	private String dbVenderName;
 
@@ -91,6 +94,13 @@ public class MetaControlBean {
 			this.statementSetter = getBeanObject(annoInfo.statementSetterBean());
 		} catch (Exception e) {
 			logger.error("@@@ varsql bean error statementSetter :{} ", e.getMessage(), e);
+		}
+
+		// 실행계획 제공자
+		try {
+			this.executionPlan = getBeanObject(annoInfo.executionPlanBean());
+		} catch (Exception e) {
+			logger.error("@@@ varsql bean error executionPlan :{} ", e.getMessage(), e);
 		}
 	}
 
@@ -318,6 +328,11 @@ public class MetaControlBean {
 	 * sql command type factory
 	 * @return CommandTypeFactory
 	 */
+	/** 실행계획 제공자(지원하지 않는 DB 는 ExecutionPlanOther) */
+	public ExecutionPlan getExecutionPlan() {
+		return executionPlan == null ? new ExecutionPlanOther() : executionPlan;
+	}
+
 	public CommandTypeFactory getCommandTypeFactory() {
 		return commandTypeFactory;
 	}

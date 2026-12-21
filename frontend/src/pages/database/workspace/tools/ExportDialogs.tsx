@@ -5,7 +5,7 @@ import { Download } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { NumberField, TextField } from '@/common/components/form/fields';
-import { GRID_SEARCH } from '@/common/components/grid/gridSearch';
+import { GRID_SEARCH, WORKSPACE_GRID_BODY } from '@/common/components/grid/gridSearch';
 import { TransferList } from '@/common/components/TransferList';
 import { Button } from '@/common/components/ui/button';
 import { Dialog } from '@/common/components/ui/dialog';
@@ -108,7 +108,7 @@ const SPEC_GRID_OPTIONS = {
   editable: true,
   search: GRID_SEARCH,
   aside: { rowCheckbox: { enabled: true, width: 30 } },
-  body: { rowMove: { enabled: true, enabledDragHandle: true } },
+  body: { ...WORKSPACE_GRID_BODY, rowMove: { enabled: true, enabledDragHandle: true } },
 } as unknown as DaraGridOptions;
 
 type SpecRow = SpecColumn & { checked: boolean };
@@ -248,6 +248,7 @@ const DDL_FIELDS = [
   { name: 'remarks', label: t('설명'), width: 300 },
 ];
 const DDL_GRID_OPTIONS = {
+  body: WORKSPACE_GRID_BODY,
   rowIdField: 'name',
   search: GRID_SEARCH,
   aside: { rowCheckbox: { enabled: true, width: 30 } },

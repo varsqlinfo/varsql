@@ -18,7 +18,7 @@ export interface SideItem {
 }
 
 /** 세로 줄마다 기억하는 이름 */
-export const SIDE_KEYS = { editor: 'varsql.editorSide.active', result: 'varsql.resultSide.active' } as const;
+export const SIDE_KEYS = { editor: 'varsql.editorSide.active', result: 'varsql.resultSide.active', aiPanel: 'varsql.aiSql.open' } as const;
 type SideKey = (typeof SIDE_KEYS)[keyof typeof SIDE_KEYS];
 
 /** 펴 둔 항목(없으면 null). 브라우저에 기억한다(기존 screenSetting.sqlFileConfig.enable) */

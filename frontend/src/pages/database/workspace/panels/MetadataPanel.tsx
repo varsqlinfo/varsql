@@ -7,7 +7,7 @@ import type { MenuEntry } from '@/common/components/ui/menu';
 import { DaraGrid } from '@daracl/grid-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { GRID_SEARCH } from '@/common/components/grid/gridSearch';
+import { GRID_SEARCH, WORKSPACE_GRID_BODY } from '@/common/components/grid/gridSearch';
 import { selectedRowIds } from '@/common/components/grid/gridSelection';
 import { LazyCodeViewer } from '@/common/components/SqlEditor/LazyCodeViewer';
 import { ContextMenu } from '@/common/components/ui/menu';
@@ -118,6 +118,7 @@ export function MetadataPanel({ panel }: PanelComponentProps) {
     setMenu(state);
   };
   const gridOptions = useMemo(() => ({
+    body: WORKSPACE_GRID_BODY,
     rowIdField: 'name',
     // 셀 여러 개 선택(끌기 / Shift / Ctrl). 메뉴의 컬럼은 선택 영역의 행(기존 getSelectionItem)
     selectionMode: 'multiCell',

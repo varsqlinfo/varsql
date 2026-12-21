@@ -51,6 +51,15 @@ public class SQLController {
 		return sqlServiceImpl.sqlExecute(sqlExecuteInfo, VarsqlUtils.getClientIp(req));
 	}
 
+	/**
+	 * 실행계획. 파라미터: sql, sqlParam, analyze(true 면 실제로 실행해서 얻는다. 조회 문장만).
+	 * 성공: body.list(문장별 계획: nodes 트리 / columns + rows 표 / text 글), 실패: sqlExecute 와 같은 형식
+	 */
+	@PostMapping("/explain")
+	public ResponseResult<?> sqlExplain(SqlExecuteDTO sqlExecuteInfo, @RequestParam(value = "analyze", required = false, defaultValue = "false") boolean analyze) throws Exception {
+		return sqlServiceImpl.sqlExplain(sqlExecuteInfo, analyze);
+	}
+
 	/** sql 포맷. 파라미터: sql, formatType(varsql 이면 varsql formatter) */
 	@PostMapping("/format")
 	public ResponseResult<?> sqlFormat(SqlExecuteDTO sqlExecuteInfo, HttpServletRequest req) throws Exception {

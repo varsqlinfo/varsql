@@ -324,6 +324,17 @@ cd <varsql>/frontend && pnpm install
   - 보고 있는 DB 탭(`DatabaseWorkspace` 의 `active`)이 `requestTheme(theme)` 로 본문 테마(html.dark)를 정한다. 탭을 바꾸면 그 탭의 테마로 바뀌고, SQL 작업 화면을 떠나면 `requestTheme(null)` 로 사용자 테마로 돌아간다. 대화상자 / 메뉴(body 에 그리는 것)는 본문 테마를 따른다(상단 바에서 연 사용자 메뉴 / 쪽지 포함).
   - CSS: `.light` 는 `:root` 와 같은 밝은 토큰을 다시 정하고, `dark:` 변형은 `.light` 안에서 꺼진다. `useDarkMode()` 는 본문 테마를 `useSyncExternalStore` 로 읽는다(편집기 / ERD / 뷰어).
 - DB 탭 단위 오류 경계(`common/components/ErrorBoundary.tsx`): 한 DB 화면의 렌더링 오류는 그 탭에서 멈추고 오류 화면(다시 시도)을 보인다. 다른 DB 탭과 상단 메뉴는 그대로 동작한다. 이벤트 처리기 / 비동기 오류는 원래 화면을 내리지 않는다. 무한 루프처럼 브라우저 스레드를 붙잡는 문제는 막지 못한다(같은 출처 iframe 도 같다).
+- AI 설정(새 기능, 관리자 메뉴 > AI 설정): AI Provider(`pages/admin/pages/AiProvidersPage.tsx`), AI 모델(`AiModelsPage.tsx`), API 는 `pages/admin/aiApis.ts`. 테이블은 `VTAI_PROVIDER` / `VTAI_MODEL`(`changeset/h2/varsql_4.xml`, 시작할 때 자동 적용).
+  - Provider: 코드(영문 / 숫자 / - / _, 중복 불가), 이름, API Base URL, API 버전, API Key, 정렬순서, 사용 여부, 설명. API Key 는 DB 비밀번호와 같은 방식으로 암호화해 저장하고 화면에는 저장 여부만 보여 준다. 수정은 "API Key 변경" 을 체크했을 때만 바꾼다(비우면 삭제). 모델이 남은 Provider 는 지울 수 없다.
+  - 모델: Provider(수정 때는 바꿀 수 없음), 모델 코드(공백 불가, 같은 Provider 안에서 중복 불가), 이름, 사용 여부, 기본 모델(Provider 마다 하나, 사용 안 함 불가), SQL 생성에 사용, 구조화 출력 지원, 최대 출력 토큰, 요청 제한 시간, 모델 옵션(JSON 객체), 설명.
+  - 지금은 설정을 저장만 한다. 이 설정으로 AI 를 부르는 기능(SQL 생성 등)은 아직 없다.
+- 실행계획(새 기능): SQL 도구 모음의 실행계획 버튼 / 편집기 우클릭 메뉴를 눌렀을 때만 구한다(단축키 없음. SQL 실행이나 탭 이동으로는 구하지 않는다) → 결과 패널의 실행계획 탭(`panels/SqlPlanView.tsx`). 선택 영역(없으면 전체)의 문장마다 계획을 구한다.
+  - 백엔드: DB 마다 얻는 방법이 달라 `com.varsql.core.sql.plan.ExecutionPlan` 구현을 `com.varsql.db.ext.{db}` 에 두고 `@MetaBeanConfig(executionPlanBean = …)` 로 등록한다. 구현이 없는 DB 는 지원하지 않음(버튼 / 탭을 숨긴다).
+    - H2: `EXPLAIN [ANALYZE]` (글, 접근 경로 주석을 단계로) / MySQL: `EXPLAIN` 표, `EXPLAIN ANALYZE` 글 / MariaDB: `EXPLAIN`, `ANALYZE` 표 / PostgreSQL: `EXPLAIN (FORMAT JSON[, ANALYZE])` 트리
+    - Oracle · Tibero: `EXPLAIN PLAN SET STATEMENT_ID … FOR` + PLAN_TABLE 트리(+ DBMS_XPLAN 글) / SQL Server: `SET SHOWPLAN_ALL ON` 표 → 트리 / Sybase: `SET SHOWPLAN ON` + `SET NOEXEC ON` 메시지 / CUBRID: 드라이버 `getQueryplan`
+    - 실제 실행 계획(analyze)은 H2 · MySQL · MariaDB · PostgreSQL 의 조회 문장만. 계획을 구한 뒤에는 항상 rollback 하고, 세션 설정(SHOWPLAN 등)은 되돌린다. H2 만 실제 DB 로 확인했고 나머지는 변환 로직만 테스트했다.
+  - 화면: 트리(작업 / 객체 / 비용 / 예상 행 / 실제 행 / 시간 / 상세, 값이 없는 열은 숨김) · 표 · 원문 중 DB 가 준 것만 고를 수 있다. 테이블 전체 읽기 단계와 자기 비용(누적 비용 − 자식 비용)이 가장 큰 단계를 표시한다. 계획은 결과와 같이 SQL 파일 탭마다 따로 둔다(`ResultView.plans / planError / planRequest`). 구하는 중에 탭을 옮겨도 구한 탭에 남고, 탭을 닫으면 버린다.
+  - 다른 작업 보호: 문장마다 시간 제한 30초(`AbstractExecutionPlan.TIMEOUT_SECONDS`), 계획 줄 5,000 / 글 50만 자 / 문장 20개 제한, DB 접속마다 동시에 2건(`SQLServiceImpl.EXPLAIN_CONCURRENCY`, 넘으면 기다리지 않고 busy 오류), SQL 실행 로그 · 이력 · 통계는 남기지 않는다. SHOWPLAN / NOEXEC 를 되돌리지 못하면 그 물리 커넥션을 닫아 풀이 다시 쓰지 못하게 한다. 화면은 SQL 실행과 따로 움직이고(실행 중에도 계획, 계획 중에도 실행), 1,000줄까지만 그리며, 계획 탭을 `ErrorBoundary` 로 감쌌다.
 - SQL 편집기 자동완성(기존 addSuggestionInfo / sql-hint, `workspace/sqlCompletion.ts`): 입력 중 또는 Ctrl+Space 로 뜬다.
   - 키워드 / 함수, 보고 있는 스키마의 테이블 / 뷰, SQL 문(; 단위)에 쓴 테이블의 컬럼과 별칭.
   - `테이블.` / `별칭.` / `스키마.테이블.` 뒤에는 그 컬럼만, `스키마.` 뒤에는 그 스키마의 테이블 / 뷰.
@@ -332,6 +343,23 @@ cd <varsql>/frontend && pnpm install
   - 객체 목록은 DB 탭 / 스키마마다 한 번 읽어 둔다(객체 패널 새로 고침 때 버린다). 컬럼이 목록에 없으면 필요할 때 읽는다.
   - Monaco 는 `features/suggest/register` 만으로는 목록이 뜨지 않는다(인라인 제안만 등록). `SqlEditor/monaco.ts` 에서 `suggestController` 를 직접 가져온다.
 - SQL 편집기 우클릭 메뉴(기존 codeEditor 메뉴): 실행(Ctrl+Enter) / 포맷(Shift+Alt+F) / Diff 를 맨 위에 둔다(`editor.addAction`). Diff 는 고른 글(없으면 전체)을 Text Diff 왼쪽에 넣어 연다. 잘라내기 / 복사 / 붙여넣기는 편집기 기본 항목(영문)이다.
+
+### 3.0.16 AI SQL 도우미 (2026-12-21)
+
+- 위치: `pages/database/workspace/ai/`. SQL 편집기 도구 모음의 "AI" 버튼으로 편집기 오른쪽에 패널을 편다(펴 둔 상태는 `varsql.aiSql.open` 에 기억).
+  - `aiSql.ts`: 타입, API(`/databases/{conuid}/ai/…`), 화면 로직(요청 만들기, 선택 영역 교체 조건, 이력 변환 등 순수 함수).
+  - `aiChatStore.ts`: 접속 DB 마다 하나인 zustand 저장소. 패널을 닫아도 대화 / 입력 중인 질문이 남는다. 고른 모델은 `varsql.aiSql.model` 에 기억.
+  - `AiSqlChatPanel.tsx`: 패널, 답 카드, 비교 대화상자.
+- 요청 대상: "새 SQL"(generate) / "현재 SQL 수정"(refine). 편집기에 선택 영역이 있으면 선택 영역만 고친다. 답의 "이 SQL 수정"을 누르면 다음 질문이 그 답을 고친다. 고칠 SQL 이 없으면 항상 새 SQL 이다.
+- 오류 수정: 가장 최근 실행이 오류면 입력란 위에 오류와 "AI 로 오류 수정" 버튼이 나온다(fix).
+- 답은 자동으로 편집기에 넣거나 실행하지 않는다. 답 카드의 버튼으로만 적용한다.
+  - SQL 바꾸기: 편집기 전체를 바꾼다. 요청한 뒤 편집기가 바뀌었거나 되살린 이력의 답이면 비교 화면에서 확인한 뒤 바꾼다.
+  - 커서에 넣기: 커서 위치(선택 영역이 있으면 선택 영역)에 넣는다.
+  - 선택 영역 바꾸기: 요청할 때 선택했던 위치의 내용이 그대로일 때만 바꾼다. 바뀌었으면 비교 화면을 연다.
+  - 비교: 편집기 SQL 과 답의 SQL 을 나란히 보고 바꾼다. 복사.
+  - 적용은 편집기 되돌리기(Ctrl+Z) 기록에 남는다. 답의 파라미터 가운데 없는 이름은 파라미터 패널에 줄을 더한다.
+- 취소는 화면에서만 응답을 버린다. 서버는 처리를 마치고 이력에 남긴다.
+- 쓸 수 있는 모델이 없으면 안내만 보이고 입력할 수 없다. 모델과 API Key 는 관리자 > AI 설정에서 넣는다.
 
 ## 4. 배포
 - `backend/` 에서 `./gradlew :varsql-web:bootWar`: `../frontend/dist` 가 있으면 war 의 `WEB-INF/classes/static/app` 에 넣는다. `-PwithFrontend` 를 주면 먼저 `pnpm install --frozen-lockfile`, `pnpm build` 를 실행한다.

@@ -1,5 +1,5 @@
 import type { SideMenu } from '@/common/components/layout/SideMenuLayout';
-import { Bug, Database, DatabaseZap, Info, Plug, UserCog } from 'lucide-react';
+import { Bot, Bug, Database, DatabaseZap, Info, Plug, UserCog } from 'lucide-react';
 import { SideMenuLayout } from '@/common/components/layout/SideMenuLayout';
 import { t } from '@/common/i18n';
 
@@ -10,6 +10,15 @@ export const ADMIN_MENUS: SideMenu[] = [
   { to: '/admin/database-managers', label: t('Database & 매니저 관리'), icon: DatabaseZap },
   { to: '/admin/error-logs', label: t('에러 로그'), icon: Bug },
   { to: '/admin/drivers', label: t('JDBC 제공자 관리'), icon: Plug },
+  {
+    // AI 설정(새 기능): Provider 연결 정보와 모델
+    label: t('AI 설정'),
+    icon: Bot,
+    items: [
+      { to: '/admin/ai/providers', label: t('AI Provider') },
+      { to: '/admin/ai/models', label: t('AI 모델') },
+    ],
+  },
   {
     label: t('환경정보'),
     icon: Info,

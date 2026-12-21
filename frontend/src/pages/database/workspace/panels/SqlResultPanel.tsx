@@ -8,7 +8,8 @@ import { DaraGrid } from '@daracl/grid-react';
 import { Eraser, History } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { GRID_SEARCH, GRID_SEARCH_OPTIONS } from '@/common/components/grid/gridSearch';
+import { ErrorBoundary } from '@/common/components/ErrorBoundary';
+import { GRID_SEARCH, GRID_SEARCH_OPTIONS, WORKSPACE_GRID_BODY } from '@/common/components/grid/gridSearch';
 import { t } from '@/common/i18n';
 import { cn } from '@/common/utils/cn';
 import { escapeHtml } from '@/common/utils/html';
@@ -17,6 +18,7 @@ import { readSide, SIDE_KEYS, SideBar, writeSide } from '../components/SideBar';
 import { MAX_SELECT_HISTORY, useWorkspace } from '../store';
 import { columnInsertText } from '../tools/resultColumnText';
 import { RowDetailDialog } from '../tools/RowDetailDialog';
+import { SqlPlanView } from './SqlPlanView';
 
 /** 결과 컬럼(GridColumnInfo) → 그리드 field. 헤더 help(▲)에 마우스를 올리면 타입을, 누르면 이름을 편집기에 넣는다 */
 export function toGridFields(result: SqlResult) {
@@ -52,7 +54,7 @@ export function logTime(time: number): string {
   return `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}.${pad(date.getMilliseconds(), 3)}`;
 }
 
-type ResultTab = 'data' | 'column' | 'log';
+type ResultTab = 'data' | 'column' | 'log' | 'plan';
 
 interface SelectHistoryPaneProps {
   entries: SelectHistoryEntry[];
@@ -149,6 +151,7 @@ const RESULT_TABS: { id: ResultTab; label: string }[] = [
   { id: 'data', label: t('결과') },
   { id: 'column', label: t('컬럼') },
   { id: 'log', label: t('로그') },
+  { id: 'plan', label: t('실행계획') },
 ];
 
 /** 실행 로그(최근 것이 위) */
@@ -188,6 +191,14 @@ export function SqlResultPanel({ panel }: PanelComponentProps) {
   const logs = useWorkspace((state) => state.logs);
   const runSeq = useWorkspace((state) => state.runSeq);
   const clearLogs = useWorkspace((state) => state.clearLogs);
+  const plans = useWorkspace((state) => state.plans);
+  // 계획을 구하는 탭을 볼 때만 "구하는 중" 을 보여 준다
+  const planLoading = useWorkspace((state) => state.planLoading && state.planTarget === state.resultKey);
+  const planError = useWorkspace((state) => state.planError);
+  const planSeq = useWorkspace((state) => state.planSeq);
+  const planRequest = useWorkspace((state) => state.planRequest);
+  const explainSql = useWorkspace((state) => state.explainSql);
+  const planInfo = useWorkspace((state) => state.info.executionPlan);
   const editorInsert = useWorkspace((state) => state.editorInsert);
   const [tab, setTab] = useState<ResultTab>('data');
   const selectHistory = useWorkspace((state) => state.selectHistory);
@@ -213,6 +224,11 @@ export function SqlResultPanel({ panel }: PanelComponentProps) {
     const hasGrid = results.some((result) => (result.column?.length ?? 0) > 0);
     setTab(error || (!hasGrid && results.length > 0) ? 'log' : 'data');
   }, [runSeq]);
+
+  // 실행계획을 구하면 실행계획 탭으로
+  useEffect(() => {
+    if (planSeq > 0) setTab('plan');
+  }, [planSeq]);
 
   const insertColumn = (column: ResultColumn | undefined) => {
     if (!column) return;
@@ -299,6 +315,7 @@ export function SqlResultPanel({ panel }: PanelComponentProps) {
   const insertRef = useRef({ current, insertColumn });
   insertRef.current = { current, insertColumn };
   const dataOptions = useMemo(() => ({
+    body: WORKSPACE_GRID_BODY,
     // 결과 검색(머리글 검색 아이콘 / Ctrl+F)
     search: GRID_SEARCH,
     // 셀 범위 선택(끌기 / Shift / Ctrl). 선택 내려받기 / 컬럼명 메뉴가 이 영역을 쓴다(기존 pubGrid 선택)
@@ -317,7 +334,7 @@ export function SqlResultPanel({ panel }: PanelComponentProps) {
     },
     header: { help: { enabled: true, showDelay: 300, click: (info: { field?: { name?: string } }) => insertRef.current.insertColumn(findColumn(insertRef.current.current, info?.field?.name)) } },
   }), []);
-  const columnOptions = useMemo(() => ({ ...GRID_SEARCH_OPTIONS, contextMenu: { items: [{ key: 'copy', label: 'Copy', hotkey: 'Ctrl+C' }] } }), []);
+  const columnOptions = useMemo(() => ({ ...GRID_SEARCH_OPTIONS, body: WORKSPACE_GRID_BODY, contextMenu: { items: [{ key: 'copy', label: 'Copy', hotkey: 'Ctrl+C' }] } }), []);
   // 결과 셀 두 번 누르면 값을 편집기에(기존 bodyOptions.cellDblClick)
   const insertTextRef = useRef(insertText);
   insertTextRef.current = insertText;
@@ -354,6 +371,19 @@ export function SqlResultPanel({ panel }: PanelComponentProps) {
   let body;
   if (tab === 'log') {
     body = <SqlLogList logs={logs} />;
+  } else if (tab === 'plan') {
+    body = (
+      // 계획을 그리다 오류가 나도 결과 패널의 다른 탭은 그대로 쓴다
+      <ErrorBoundary title={t('실행계획을 표시하지 못했습니다.')}>
+        <SqlPlanView
+          plans={plans}
+          loading={planLoading}
+          error={planError}
+          analyzeSupported={planInfo?.analyze === true}
+          onRerun={(analyze) => planRequest && void explainSql(planRequest.sql, { sqlParam: planRequest.sqlParam, analyze })}
+        />
+      </ErrorBoundary>
+    );
   } else if (tab === 'column') {
     body = current?.column?.length
       ? (
@@ -397,7 +427,7 @@ export function SqlResultPanel({ panel }: PanelComponentProps) {
     <div className="flex h-full flex-col" style={{ height: panel.height }}>
       <div className="flex h-7 shrink-0 items-center gap-1 overflow-x-auto border-b px-1 text-xs" data-testid="result-tabs">
         <div role="tablist" aria-label={t('결과 보기')} className="mr-1 flex shrink-0 items-center gap-0.5 border-r pr-1">
-          {RESULT_TABS.map((item) => (
+          {RESULT_TABS.filter((item) => item.id !== 'plan' || planInfo?.supported).map((item) => (
             <button
               key={item.id}
               type="button"
@@ -411,7 +441,7 @@ export function SqlResultPanel({ panel }: PanelComponentProps) {
             </button>
           ))}
         </div>
-        {tab !== 'log' && results.map((result, index) => (
+        {tab !== 'log' && tab !== 'plan' && results.map((result, index) => (
           <button
             // 결과는 실행할 때마다 통째로 바뀌므로 순번이 식별자다
             key={index}

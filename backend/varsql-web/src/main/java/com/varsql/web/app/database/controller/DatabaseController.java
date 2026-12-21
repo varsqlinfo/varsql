@@ -86,7 +86,7 @@ public class DatabaseController {
 	 * SQL 작업 공간 진입 정보(기존 database 메인 화면).
 	 * 접근 승인 / 사용자 차단 / DB 차단 검사와 접속 이력 저장은 기존과 같다.
 	 *
-	 * body.item: vname, limitSelectRow, maxExportCount, screenConfigInfo(스키마 정보), screenSetting(사용자 화면 설정)
+	 * body.item: vname, limitSelectRow, maxExportCount, executionPlan(실행계획 지원 여부), screenConfigInfo(스키마 정보), screenSetting(사용자 화면 설정)
 	 */
 	@GetMapping({ "", "/workspace" })
 	public ResponseResult<?> workspace(PreferencesRequestDTO preferencesInfo, HttpServletRequest req) throws Exception {
@@ -127,6 +127,9 @@ public class DatabaseController {
 		item.put("type", databaseinfo.getType());
 		item.put("limitSelectRow", databaseinfo.getMaxSelectCount());
 		item.put("maxExportCount", databaseinfo.getMaxExportCount());
+		// 실행계획: DB 종류마다 지원 여부가 다르다(supported: 예상 계획, analyze: 실제 실행 계획)
+		com.varsql.core.sql.plan.ExecutionPlan executionPlan = com.varsql.core.db.MetaControlFactory.getDbInstanceFactory(com.varsql.core.db.DBVenderType.getDBType(databaseinfo.getType())).getExecutionPlan();
+		item.put("executionPlan", Map.of("supported", executionPlan.isSupported(), "analyze", executionPlan.isAnalyzeSupported()));
 		item.put("screenConfigInfo", databaseServiceImpl.schemas(preferencesInfo));
 		item.put("screenSetting", toJsonValueMap(preferencesServiceImpl.findMainSettingInfo(preferencesInfo)));
 

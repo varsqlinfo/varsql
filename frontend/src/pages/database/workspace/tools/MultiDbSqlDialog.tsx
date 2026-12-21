@@ -7,7 +7,7 @@ import { LayoutTemplate, Play } from 'lucide-react';
 import { createContext, use, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { VarSqlLayout } from 'varsql-layout/react';
 import { confirmDialog } from '@/common/components/ConfirmDialog';
-import { GRID_SEARCH } from '@/common/components/grid/gridSearch';
+import { GRID_SEARCH, WORKSPACE_GRID_BODY } from '@/common/components/grid/gridSearch';
 import { LazyCodeViewer } from '@/common/components/SqlEditor/LazyCodeViewer';
 import { Button } from '@/common/components/ui/button';
 import { Dialog } from '@/common/components/ui/dialog';
@@ -166,7 +166,7 @@ function SqlPanel({ panel }: PanelComponentProps) {
   );
 }
 
-const GRID_OPTIONS = { search: GRID_SEARCH, aside: { lineNumber: { enabled: true, width: 40 } } } as unknown as DaraGridOptions;
+const GRID_OPTIONS = { body: WORKSPACE_GRID_BODY, search: GRID_SEARCH, aside: { lineNumber: { enabled: true, width: 40 } } } as unknown as DaraGridOptions;
 /** 결과 패널 위 상태 줄 높이 */
 const STATUS_HEIGHT = 24;
 

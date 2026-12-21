@@ -13,7 +13,7 @@ import com.varsql.core.db.meta.MetaBeanConfig;
  * @author User
  *
  */
-@MetaBeanConfig(dbVenderType = DBVenderType.MARIADB, metaBean = MariadbDBMeta.class, ddlBean = MariadbDDLScript.class, dataTypeBean = MariadbDataTypeFactory.class)
+@MetaBeanConfig(dbVenderType = DBVenderType.MARIADB, metaBean = MariadbDBMeta.class, ddlBean = MariadbDDLScript.class, dataTypeBean = MariadbDataTypeFactory.class, executionPlanBean = MariadbExecutionPlan.class)
 public class MariadbDataTypeFactory extends AbstractDataTypeFactory{
 	
 	// 버전별 데이타를 체크 하기위해서 버전을 받음. 

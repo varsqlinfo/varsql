@@ -7,6 +7,8 @@ export interface WorkspaceInfo {
   type: string;
   limitSelectRow: number;
   maxExportCount: number;
+  /** 실행계획 지원 여부(DB 종류마다 다르다). analyze 는 실제 실행 계획 */
+  executionPlan?: { supported: boolean; analyze: boolean };
   screenConfigInfo?: Record<string, unknown> | null;
   screenSetting?: Record<string, unknown> | null;
 }
@@ -104,6 +106,43 @@ export async function executeSql(conuid: string, params: ExecuteParams): Promise
     data: toForm({ sql: params.sql, limit: params.limit, schema: params.schema, sqlParam: params.sqlParam, requid$$: params.requid }),
   });
   return (result.list ?? []) as SqlResult[];
+}
+
+/** 실행계획의 한 단계 */
+export interface PlanNode {
+  id?: string;
+  operation?: string;
+  object?: string;
+  cost?: number | null;
+  rows?: number | null;
+  actualRows?: number | null;
+  /** 실제 걸린 시간(ms) */
+  actualTime?: number | null;
+  detail?: string;
+  /** 테이블 전체를 읽는 단계 */
+  fullScan?: boolean;
+  children?: PlanNode[];
+}
+
+/** 문장 하나의 실행계획. DB 마다 주는 형태가 달라 있는 것만 온다(nodes 트리 / columns + rows 표 / text 글) */
+export interface PlanResult {
+  sql: string;
+  dbType?: string;
+  analyze?: boolean;
+  nodes?: PlanNode[];
+  columns?: string[];
+  rows?: Record<string, unknown>[];
+  text?: string;
+}
+
+/** 실행계획(문장별). analyze 면 실제로 실행해서 구한다(조회 문장만). 오류면 ApiError */
+export async function explainSql(conuid: string, params: { sql: string; sqlParam?: string; schema?: string; analyze?: boolean }): Promise<PlanResult[]> {
+  const result = await request({
+    url: `${base(conuid)}/sql/explain`,
+    method: 'post',
+    data: toForm({ sql: params.sql, sqlParam: params.sqlParam, schema: params.schema, analyze: params.analyze ? 'true' : 'false' }),
+  });
+  return (result.list ?? []) as PlanResult[];
 }
 
 /** 실행 취소 */

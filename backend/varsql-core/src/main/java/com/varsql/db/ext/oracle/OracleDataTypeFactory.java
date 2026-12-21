@@ -16,7 +16,7 @@ import com.varsql.core.db.meta.MetaBeanConfig;
  * @작성자      : ytkim
  * @변경이력 :
  */
-@MetaBeanConfig(dbVenderType = DBVenderType.ORACLE, metaBean = OracleDBMeta.class, ddlBean = OracleDDLScript.class, dataTypeBean = OracleDataTypeFactory.class)
+@MetaBeanConfig(dbVenderType = DBVenderType.ORACLE, metaBean = OracleDBMeta.class, ddlBean = OracleDDLScript.class, dataTypeBean = OracleDataTypeFactory.class, executionPlanBean = OracleExecutionPlan.class)
 public class OracleDataTypeFactory extends AbstractDataTypeFactory{
 	
 	// 버전별 데이타를 체크 하기위해서 버전을 받음. 

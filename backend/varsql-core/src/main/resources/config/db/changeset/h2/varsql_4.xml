@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<database>
+    <description>ai 설정 테이블 생성</description>
+    <apply>
+         <sql description="add ai provider, model 테이블">
+<![CDATA[
+-- AI 서비스 제공자의 연결 설정
+CREATE TABLE VTAI_PROVIDER(
+	PROVIDER_ID VARCHAR(36) NOT NULL			-- provider id
+	,PROVIDER_CODE VARCHAR(50) NOT NULL			-- provider 코드(영문, 숫자, -, _)
+	,PROVIDER_NAME VARCHAR(100) NOT NULL		-- provider 이름
+	,API_BASE_URL VARCHAR(500)					-- api 주소
+	,API_KEY VARCHAR(2000)						-- api key(암호화)
+	,API_VERSION VARCHAR(50)					-- api 버전
+	,ENABLED_YN CHAR(1) DEFAULT 'Y' NOT NULL	-- 사용여부
+	,SORT_ORDER INTEGER DEFAULT 0				-- 정렬순서
+	,DESCRIPTION VARCHAR(1000)					-- 설명
+	,REG_ID VARCHAR(36)							-- 등록자
+	,REG_DT TIMESTAMP DEFAULT CURRENT_TIMESTAMP	-- 등록일
+	,UPD_ID VARCHAR(36)							-- 수정자
+	,UPD_DT TIMESTAMP DEFAULT CURRENT_TIMESTAMP	-- 수정일
+	,CONSTRAINT PK_VTAI_PROVIDER PRIMARY KEY (PROVIDER_ID)
+	,CONSTRAINT UK_VTAI_PROVIDER_01 UNIQUE (PROVIDER_CODE)
+);
+
+-- AI 모델
+CREATE TABLE VTAI_MODEL(
+	MODEL_ID VARCHAR(36) NOT NULL				-- model id
+	,PROVIDER_ID VARCHAR(36) NOT NULL			-- provider id
+	,MODEL_CODE VARCHAR(100) NOT NULL			-- 모델 코드(api 호출 때 쓰는 모델명)
+	,MODEL_NAME VARCHAR(150) NOT NULL			-- 모델 이름
+	,DESCRIPTION VARCHAR(1000)					-- 설명
+	,ENABLED_YN CHAR(1) DEFAULT 'Y' NOT NULL	-- 사용여부
+	,DEFAULT_YN CHAR(1) DEFAULT 'N' NOT NULL	-- 기본 모델 여부(provider 마다 하나)
+	,SQL_ENABLED_YN CHAR(1) DEFAULT 'N' NOT NULL	-- sql 생성에 사용
+	,SUPPORTS_STRUCTURED_OUTPUT_YN CHAR(1) DEFAULT 'N' NOT NULL	-- 구조화 출력 지원
+	,SORT_ORDER INTEGER DEFAULT 0 NOT NULL		-- 정렬순서
+	,MAX_OUTPUT_TOKENS INTEGER					-- 최대 출력 토큰
+	,MODEL_OPTIONS VARCHAR(2000) DEFAULT '{}'	-- 모델 옵션(json 객체)
+	,REQUEST_TIMEOUT_MS INTEGER					-- 요청 제한 시간(ms)
+	,REG_ID VARCHAR(36)							-- 등록자
+	,REG_DT TIMESTAMP DEFAULT CURRENT_TIMESTAMP	-- 등록일
+	,UPD_ID VARCHAR(36)							-- 수정자
+	,UPD_DT TIMESTAMP DEFAULT CURRENT_TIMESTAMP	-- 수정일
+	,CONSTRAINT PK_VTAI_MODEL PRIMARY KEY (MODEL_ID)
+);
+
+CREATE INDEX IX_VTAI_MODEL_01 ON VTAI_MODEL (PROVIDER_ID);
+
+]]>
+        </sql>
+    </apply>
+    <revert>
+        <sql description="ai 설정 revert">
+drop table VTAI_MODEL;
+drop table VTAI_PROVIDER;
+        </sql>
+    </revert>
+</database>

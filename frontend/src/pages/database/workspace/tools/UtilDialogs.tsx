@@ -5,7 +5,7 @@ import { Copy, Download, Plus, Search } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { TextField } from '@/common/components/form/fields';
-import { GRID_SEARCH } from '@/common/components/grid/gridSearch';
+import { GRID_SEARCH, WORKSPACE_GRID_BODY } from '@/common/components/grid/gridSearch';
 import { Button } from '@/common/components/ui/button';
 import { Dialog } from '@/common/components/ui/dialog';
 import { Input } from '@/common/components/ui/input';
@@ -121,7 +121,7 @@ export function GenTableDialog({ conuid, open, onClose, dbType, onInsert }: Dial
   const options = useMemo(() => ({
     rowIdField: 'id',
     editable: true,
-    body: { rowMove: { enabled: true, enabledDragHandle: true } },
+    body: { ...WORKSPACE_GRID_BODY, rowMove: { enabled: true, enabledDragHandle: true } },
   }) as unknown as DaraGridOptions, []);
 
   const addRow = () => {
@@ -264,6 +264,7 @@ const HIT_FIELDS = [
   { name: 'comment', label: t('설명'), width: 220 },
 ];
 const HIT_OPTIONS = {
+  body: WORKSPACE_GRID_BODY,
   rowIdField: 'id',
   search: GRID_SEARCH,
   aside: { lineNumber: { enabled: true, width: 44 } },

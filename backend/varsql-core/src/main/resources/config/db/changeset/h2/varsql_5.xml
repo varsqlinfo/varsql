@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<database>
+    <description>ai sql 대화 이력 테이블 생성</description>
+    <apply>
+         <sql description="add ai chat message 테이블">
+<![CDATA[
+-- AI SQL 대화 이력. 사용자(VIEWID) + 접속 db(VCONNID) 가 대화방 하나다
+CREATE TABLE VTAI_CHAT_MESSAGE(
+	MESSAGE_ID VARCHAR(36) NOT NULL				-- message id
+	,VIEWID VARCHAR(36) NOT NULL				-- 사용자
+	,VCONNID VARCHAR(36) NOT NULL				-- 접속 db
+	,ROLE VARCHAR(20) NOT NULL					-- USER / ASSISTANT
+	,KIND VARCHAR(20)							-- generate / refine / fix
+	,CONTENT CLOB								-- 내용(json)
+	,MODEL_ID VARCHAR(36)						-- 답을 만든 모델
+	,STATUS VARCHAR(20) DEFAULT 'PENDING' NOT NULL	-- PENDING / COMPLETED / FAILED
+	,TOKEN_COUNT INTEGER DEFAULT 0 NOT NULL		-- 사용 토큰
+	,REG_DT TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL	-- 등록일
+	,CONSTRAINT PK_VTAI_CHAT_MESSAGE PRIMARY KEY (MESSAGE_ID)
+);
+
+CREATE INDEX IX_VTAI_CHAT_MESSAGE_01 ON VTAI_CHAT_MESSAGE (VIEWID, VCONNID, REG_DT, MESSAGE_ID);
+
+]]>
+        </sql>
+    </apply>
+    <revert>
+        <sql description="ai chat message revert">
+drop table VTAI_CHAT_MESSAGE;
+        </sql>
+    </revert>
+</database>

@@ -24,7 +24,7 @@ import com.varsql.db.ext.oracle.OracleDBMeta;
  * @author ytkim
  *
  */
-@MetaBeanConfig(dbVenderType = DBVenderType.SQLSERVER, metaBean = OracleDBMeta.class, ddlBean = SqlserverDDLScript.class, dataTypeBean = SqlserverDataTypeFactory.class, statementSetterBean = SqlserverStatementSetter.class, commandTypeBean = SqlserverCommandTypeFactory.class)
+@MetaBeanConfig(dbVenderType = DBVenderType.SQLSERVER, metaBean = OracleDBMeta.class, ddlBean = SqlserverDDLScript.class, dataTypeBean = SqlserverDataTypeFactory.class, statementSetterBean = SqlserverStatementSetter.class, commandTypeBean = SqlserverCommandTypeFactory.class, executionPlanBean = SqlserverExecutionPlan.class)
 public class SqlserverDataTypeFactory extends AbstractDataTypeFactory{
 	
 	public SqlserverDataTypeFactory() {

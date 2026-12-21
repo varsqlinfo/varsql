@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.file.Path;
 import java.sql.Connection;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -320,6 +321,102 @@ public class SQLServiceImpl{
 		}
 
 		return  result;
+	}
+
+	/** DB 접속마다 동시에 구할 수 있는 실행계획 수. 계획이 커넥션 풀을 차지해 SQL 실행이 밀리지 않게 한다 */
+	private static final int EXPLAIN_CONCURRENCY = 2;
+	/** 한 번에 계획을 구하는 문장 수 */
+	private static final int EXPLAIN_MAX_STATEMENTS = 20;
+	/** 돌려주는 계획 글 길이 */
+	private static final int EXPLAIN_MAX_TEXT = 500_000;
+	private static final java.util.concurrent.ConcurrentHashMap<String, java.util.concurrent.Semaphore> EXPLAIN_PERMITS = new java.util.concurrent.ConcurrentHashMap<>();
+
+	/**
+	 * 실행계획. 문장마다 DB 별 제공자(ExecutionPlan)로 계획을 구한다.
+	 * 다른 작업에 영향을 주지 않게: 접속마다 동시 실행 수 제한, 문장마다 시간 제한(ExecutionPlan 구현), 문장 수 / 결과 크기 제한,
+	 * SQL 실행 로그 / 이력 / 통계는 남기지 않는다.
+	 * <ul>
+	 *   <li>템플릿(#{} 등) 오류가 있으면 실행하지 않고 오류를 돌려준다.</li>
+	 *   <li>analyze(실제 실행 계획)는 조회 문장만 허용한다. 끝나면 항상 rollback 한다.</li>
+	 * </ul>
+	 */
+	public ResponseResult sqlExplain(SqlExecuteDTO sqlExecuteInfo, boolean analyze) throws Exception {
+		DatabaseInfo dbinfo = sqlExecuteInfo.getDatabaseInfo();
+		DBVenderType dbType = DBVenderType.getDBType(dbinfo.getType());
+		com.varsql.core.sql.plan.ExecutionPlan executionPlan = com.varsql.core.db.MetaControlFactory.getDbInstanceFactory(dbType).getExecutionPlan();
+
+		if(!executionPlan.isSupported() || (analyze && !executionPlan.isAnalyzeSupported())) {
+			return ResponseResult.of(ResponseHeader.builder().resultCode(VarsqlAppCode.EC_SQL_EXECUTOR)
+					.resultMessage(String.format("%s : %s", dbType.getName(), analyze && executionPlan.isSupported() ? "analyze execution plan is not supported" : "execution plan is not supported")).build(),
+					ItemResponse.of(sqlExecuteInfo.getSql()));
+		}
+
+		ResponseResult<ListResponse<SqlSource>> parseInfo = SqlSourceBuilder.parseResponseResult(sqlExecuteInfo.getSql(), sqlExecuteInfo.getSqlParam(), dbType);
+
+		// 파라미터 누락 / 템플릿 오류 : 실행하지 않는다
+		String parseMessage = parseInfo.getHeader().getResultMessage();
+		if(!StringUtils.isBlank(parseMessage)) {
+			return ResponseResult.of(ResponseHeader.builder().resultCode(parseInfo.getHeader().getResultCode()).resultMessage(StringUtils.escape(parseMessage, EscapeType.html)).build(),
+					ItemResponse.of(sqlExecuteInfo.getSql(), parseInfo.getBody().getMetadata()));
+		}
+
+		List<SqlSource> sqlList = parseInfo.getBody().getList();
+		List<com.varsql.core.sql.plan.ExecutionPlanResult> plans = new ArrayList<>();
+
+		if(sqlList.size() > EXPLAIN_MAX_STATEMENTS) {
+			return ResponseResult.of(ResponseHeader.builder().resultCode(VarsqlAppCode.EC_SQL_EXECUTOR)
+					.resultMessage(String.format("execution plan allows up to %s statements : %s", EXPLAIN_MAX_STATEMENTS, sqlList.size())).build(), ItemResponse.of(sqlExecuteInfo.getSql()));
+		}
+
+		// 같은 접속에서 이미 계획을 구하는 중이면 기다리지 않고 돌려보낸다
+		java.util.concurrent.Semaphore permits = EXPLAIN_PERMITS.computeIfAbsent(dbinfo.getVconnid(), key -> new java.util.concurrent.Semaphore(EXPLAIN_CONCURRENCY));
+		if(!permits.tryAcquire()) {
+			return ResponseResult.of(ResponseHeader.builder().resultCode(VarsqlAppCode.EC_SQL_EXECUTOR)
+					.resultMessage("execution plan is busy. try again later").build(), ItemResponse.of(sqlExecuteInfo.getSql()));
+		}
+
+		Connection conn = null;
+		int sqldx = 0;
+		try {
+			conn = ConnectionFactory.getInstance().getConnection(dbinfo.getVconnid());
+			conn.setAutoCommit(false);
+
+			for (sqldx = 0; sqldx < sqlList.size(); sqldx++) {
+				SqlSource sqlSource = sqlList.get(sqldx);
+				if(analyze && !sqlSource.getCommand().isSelectCommand()) {
+					throw new SQLException("analyze execution plan allows only select statement : " + sqlSource.getCommand().getCommandName());
+				}
+				com.varsql.core.sql.plan.ExecutionPlanResult plan = executionPlan.explain(conn, sqlSource, analyze);
+				plan.setDbType(dbType.getName());
+				if(plan.getText() != null && plan.getText().length() > EXPLAIN_MAX_TEXT) {
+					plan.setText(plan.getText().substring(0, EXPLAIN_MAX_TEXT) + "\n...");
+				}
+				plans.add(plan);
+			}
+			return ResponseResult.list(plans);
+		} catch (Throwable e) {
+			String message = e instanceof SQLException
+					? String.format("error code :%s ;\nsql state : %s ;\nmessage : %s", ((SQLException)e).getErrorCode(), ((SQLException)e).getSQLState(), e.getMessage())
+					: e.getMessage();
+			VarsqlAppCode resultCode = e instanceof ConnectionFactoryException ? VarsqlAppCode.EC_DB_POOL : VarsqlAppCode.EC_SQL;
+			logger.warn("sqlExplain errorLine : {}, message : {}", sqldx, e.getMessage());
+			return ResponseResult.of(ResponseHeader.builder().resultCode(resultCode).resultMessage(StringUtils.escape(message, EscapeType.html)).build(),
+					ItemResponse.of(sqldx < sqlList.size() ? sqlList.get(sqldx) : sqlExecuteInfo.getSql(), Map.of(SQLTask.ERROR_LINE_KEY, sqldx)));
+		} finally {
+			permits.release();
+			// 정리 중 오류가 나도 요청은 정상 응답한다(계획 결과 / 오류는 이미 정해졌다)
+			try {
+				if (conn != null && !conn.isClosed()) {
+					// 계획을 구하면서 생긴 변경(PLAN_TABLE 등)은 남기지 않는다
+					try { conn.rollback(); } catch (SQLException e) { logger.warn("sqlExplain rollback error : {}", e.getMessage()); }
+					conn.setAutoCommit(true);
+				}
+			} catch (SQLException e) {
+				logger.warn("sqlExplain cleanup error : {}", e.getMessage());
+			} finally {
+				if (conn != null) JdbcUtils.close(conn);
+			}
+		}
 	}
 
 	/**

@@ -9,7 +9,7 @@ allowBuilds:
 # - @daracl/grid       : F:/09.opensource/daracl/ui-grid (pnpm pack)
 # - @daracl/grid-react : F:/09.opensource/daracl/ui-grid-react (pnpm pack). @daracl/grid 1.0.1 에 의존하므로 같은 tgz 로 맞춘다
 overrides:
-  "@daracl/grid": "file:vendor/daracl-grid-1.0.1.tgz"
+  "@daracl/grid": "file:vendor/daracl-grid-1.0.2.tgz"
   "@daracl/grid-react": "file:vendor/daracl-grid-react-1.0.1.tgz"
   "varsql-layout": "file:vendor/varsql-layout-0.1.0.tgz"
 

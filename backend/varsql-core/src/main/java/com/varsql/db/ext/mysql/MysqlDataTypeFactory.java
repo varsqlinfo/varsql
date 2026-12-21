@@ -13,7 +13,7 @@ import com.varsql.core.db.meta.MetaBeanConfig;
  * @author User
  *
  */
-@MetaBeanConfig(dbVenderType = DBVenderType.MYSQL, metaBean = MysqlDBMeta.class, ddlBean = MysqlDDLScript.class, dataTypeBean = MysqlDataTypeFactory.class)
+@MetaBeanConfig(dbVenderType = DBVenderType.MYSQL, metaBean = MysqlDBMeta.class, ddlBean = MysqlDDLScript.class, dataTypeBean = MysqlDataTypeFactory.class, executionPlanBean = MysqlExecutionPlan.class)
 public class MysqlDataTypeFactory extends AbstractDataTypeFactory{
 	
 	// 버전별 데이타를 체크 하기위해서 버전을 받음. 

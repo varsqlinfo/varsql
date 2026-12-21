@@ -1,9 +1,10 @@
 import type { OnMount } from '@monaco-editor/react';
 import type { PanelComponentProps } from 'varsql-layout/react';
+import type { AiChatMessage, EditorCapture } from '../ai/aiSql';
 import type { SideItem } from '../components/SideBar';
 import type { SqlFileSummary } from '../sqlFileApis';
 import Editor from '@monaco-editor/react';
-import { AlignLeft, Braces, FilePlus, FolderOpen, Map as MapIcon, Play, Redo2, Replace, Save, SaveAll, Send, Square, Undo2, WrapText } from 'lucide-react';
+import { AlignLeft, Bot, Braces, FilePlus, FolderOpen, ListTree, Map as MapIcon, Play, Redo2, Replace, Save, SaveAll, Send, Square, Undo2, WrapText } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { choiceDialog } from '@/common/components/ConfirmDialog';
@@ -14,6 +15,8 @@ import { useDarkMode } from '@/common/hooks/useDarkMode';
 import { t } from '@/common/i18n';
 import { SendNoteDialog } from '@/common/notes/SendNoteDialog';
 import { sqlParamNames, statementStartLines } from '@/common/utils/sql';
+import { canReplaceSelection, isEditorChanged, missingParameterNames } from '../ai/aiSql';
+import { AiSqlChatPanel, AiSqlDiffDialog } from '../ai/AiSqlChatPanel';
 import { fetchObjectColumns, fetchObjects, formatSql } from '../apis';
 import { ExecutingOverlay } from '../components/ExecutingOverlay';
 import { readSide, SIDE_KEYS, SideBar, writeSide } from '../components/SideBar';
@@ -89,6 +92,12 @@ export function SqlEditorPanel({ panel }: PanelComponentProps) {
   // 자동완성(기존 편집기 hint): 보고 있는 스키마의 테이블 / 뷰 / 컬럼
   const schema = useWorkspace((state) => state.schema);
   const info = useWorkspace((state) => state.info);
+  // 실행계획: 지원하는 DB 에서만 버튼 / 메뉴를 보여 준다
+  const explainSql = useWorkspace((state) => state.explainSql);
+  const planLoading = useWorkspace((state) => state.planLoading);
+  const planSupported = info.executionPlan?.supported === true;
+  const planSupportedRef = useRef(planSupported);
+  planSupportedRef.current = planSupported;
   useEffect(() => {
     registerSqlCompletion();
     setCompletionSource(conuid, {
@@ -125,6 +134,13 @@ export function SqlEditorPanel({ panel }: PanelComponentProps) {
     setSideActiveState(id);
   };
   const [paramOpen, setParamOpen] = useState(false);
+  // AI SQL 도우미(편집기 오른쪽). 펴 둔 상태를 기억한다
+  const [aiOpen, setAiOpenState] = useState(() => readSide(SIDE_KEYS.aiPanel) === 'open');
+  const setAiOpen = (open: boolean) => {
+    writeSide(SIDE_KEYS.aiPanel, open ? 'open' : null);
+    setAiOpenState(open);
+  };
+  const [aiDiff, setAiDiff] = useState<{ original: string; message: AiChatMessage } | null>(null);
 
   // SQL 보내기(쪽지): 선택 영역이 있으면 선택 영역, 없으면 전체
   const [sendSql, setSendSql] = useState<string | null>(null);
@@ -163,6 +179,30 @@ export function SqlEditorPanel({ panel }: PanelComponentProps) {
     editor.focus();
     lastRunRef.current.set(sqlId, target);
     void runSql(target.sql, { key: sqlId, sqlParam: serializeSqlParam(tab.params) });
+  };
+
+  /**
+   * 실행계획(선택 영역 또는 전체). 실행과 같이 파라미터 값을 먼저 확인한다.
+   * 실행계획 버튼 / 편집기 메뉴를 눌렀을 때만 구한다(단축키나 SQL 실행, 탭 이동으로는 구하지 않는다).
+   */
+  const explain = () => {
+    const editor = editorRef.current;
+    const sqlId = activeIdRef.current;
+    const tab = tabStore.getState().tabs.find((item) => item.sqlId === sqlId);
+    if (!editor || !sqlId || !tab) return;
+    const target = getExecuteTarget(editor);
+    const missing = missingParams(sqlParamNames(target.sql), tab.params);
+    if (missing.length > 0) {
+      const kept = tab.params.filter((row) => row.key.trim() !== '' || row.value.trim() !== '');
+      const added = missing.map((name) => newParamRow(name));
+      tabStore.getState().setParams(sqlId, [...kept, ...added]);
+      setParamOpen(true);
+      toast.warning(t('파라미터 값을 입력하세요: {0}', missing.join(', ')));
+      requestAnimationFrame(() => document.getElementById(paramValueId(added[0].id))?.focus());
+      return;
+    }
+    editor.focus();
+    void explainSql(target.sql, { key: sqlId, sqlParam: serializeSqlParam(tab.params) });
   };
 
   const format = async () => {
@@ -251,8 +291,95 @@ export function SqlEditorPanel({ panel }: PanelComponentProps) {
     const selected = selection && !selection.isEmpty() ? editor.getModel()?.getValueInRange(selection) : '';
     setDiffText(selected || editor.getValue());
   };
-  const actionsRef = useRef({ run, format, save, saveAll, openDiff });
-  actionsRef.current = { run, format, save, saveAll, openDiff };
+  /** AI 요청 / 적용에 쓰는 지금 편집기 상태(탭, 전체 SQL, 선택 영역의 문자 위치) */
+  const aiCapture = (): EditorCapture => {
+    const editor = editorRef.current;
+    const model = editor?.getModel();
+    const tab = activeIdRef.current ?? '';
+    if (!editor || !model) return { tab, sql: '', selection: null };
+    const selection = editor.getSelection();
+    return {
+      tab,
+      sql: model.getValue(),
+      selection: selection && !selection.isEmpty()
+        ? { start: model.getOffsetAt(selection.getStartPosition()), end: model.getOffsetAt(selection.getEndPosition()), text: model.getValueInRange(selection) }
+        : null,
+    };
+  };
+  const aiContext = () => ({ schema, capture: aiCapture(), selectedTables: [] });
+
+  /** AI 답의 파라미터 중 값 줄이 없는 것을 파라미터 패널에 더한다 */
+  const addAiParams = (message: AiChatMessage) => {
+    const sqlId = activeIdRef.current;
+    const tab = tabStore.getState().tabs.find((item) => item.sqlId === sqlId);
+    if (!sqlId || !tab) return;
+    const names = missingParameterNames(message.parameters, tab.params.map((row) => row.key));
+    if (names.length === 0) return;
+    const kept = tab.params.filter((row) => row.key.trim() !== '' || row.value.trim() !== '');
+    tabStore.getState().setParams(sqlId, [...kept, ...names.map((name) => newParamRow(name))]);
+    setParamOpen(true);
+  };
+
+  /** 편집기 내용을 바꾼다(되돌리기 기록에 남는다) */
+  const aiEdit = (startOffset: number, endOffset: number, text: string) => {
+    const editor = editorRef.current;
+    const model = editor?.getModel();
+    if (!editor || !model) return;
+    const start = model.getPositionAt(startOffset);
+    const end = model.getPositionAt(endOffset);
+    editor.pushUndoStop();
+    editor.executeEdits('ai-sql', [{ range: new monaco.Range(start.lineNumber, start.column, end.lineNumber, end.column), text, forceMoveMarkers: true }]);
+    editor.pushUndoStop();
+    editor.focus();
+  };
+
+  const aiReplaceAll = (message: AiChatMessage) => {
+    const model = editorRef.current?.getModel();
+    if (!model || !message.sql) return;
+    aiEdit(0, model.getValueLength(), message.sql);
+    addAiParams(message);
+  };
+
+  /** SQL 바꾸기: 요청한 뒤 편집기가 바뀌었으면 비교 화면에서 확인하고 바꾼다 */
+  const aiReplace = (message: AiChatMessage) => {
+    const capture = aiCapture();
+    if (!message.sql) return;
+    if (capture.sql.trim() !== '' && (!message.capture || isEditorChanged(message.capture, capture.tab, capture.sql))) {
+      setAiDiff({ original: capture.sql, message });
+      return;
+    }
+    aiReplaceAll(message);
+  };
+
+  /** 커서 위치(선택 영역이 있으면 선택 영역)에 넣기 */
+  const aiInsert = (message: AiChatMessage) => {
+    const editor = editorRef.current;
+    const model = editor?.getModel();
+    const selection = editor?.getSelection();
+    if (!editor || !model || !selection || !message.sql) return;
+    aiEdit(model.getOffsetAt(selection.getStartPosition()), model.getOffsetAt(selection.getEndPosition()), message.sql);
+    addAiParams(message);
+  };
+
+  /** 선택 영역 바꾸기: 요청할 때 선택했던 위치의 내용이 그대로일 때만 */
+  const aiReplaceSelection = (message: AiChatMessage) => {
+    const capture = aiCapture();
+    if (!message.selectionSql || !message.capture?.selection) return;
+    if (!canReplaceSelection(message.capture, capture.tab, capture.sql)) {
+      toast.warning(t('요청한 뒤 편집기 내용이 바뀌어 선택 영역을 바꿀 수 없습니다. 비교 화면에서 확인하세요.'));
+      if (message.sql) setAiDiff({ original: capture.sql, message });
+      return;
+    }
+    aiEdit(message.capture.selection.start, message.capture.selection.end, message.selectionSql);
+    addAiParams(message);
+  };
+
+  // 가장 최근 실행 오류(이 탭에서 실행한 SQL)
+  const lastRun = activeId ? lastRunRef.current.get(activeId) : undefined;
+  const aiLastError = error && lastRun ? { sql: lastRun.sql, message: error.message } : null;
+
+  const actionsRef = useRef({ run, explain, format, save, saveAll, openDiff });
+  actionsRef.current = { run, explain, format, save, saveAll, openDiff };
 
   const onMount: OnMount = (editor) => {
     editorRef.current = editor;
@@ -261,6 +388,7 @@ export function SqlEditorPanel({ panel }: PanelComponentProps) {
     editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyMod.Shift | monaco.KeyCode.KeyS, () => void actionsRef.current.saveAll());
     // 우클릭 메뉴(기존 편집기 메뉴: 실행 / 포맷 / 잘라내기 · 복사 · 붙여넣기 / Diff). 잘라내기 · 복사 · 붙여넣기는 편집기 기본 항목
     editor.addAction({ id: 'varsql.execute', label: t('실행'), keybindings: [monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter], contextMenuGroupId: '0_varsql', contextMenuOrder: 1, run: () => actionsRef.current.run() });
+    if (planSupportedRef.current) editor.addAction({ id: 'varsql.explain', label: t('실행계획'), contextMenuGroupId: '0_varsql', contextMenuOrder: 1.5, run: () => actionsRef.current.explain() });
     editor.addAction({ id: 'varsql.format', label: t('포맷'), keybindings: [monaco.KeyMod.Shift | monaco.KeyMod.Alt | monaco.KeyCode.KeyF], contextMenuGroupId: '0_varsql', contextMenuOrder: 2, run: () => void actionsRef.current.format() });
     editor.addAction({ id: 'varsql.diff', label: 'Diff', contextMenuGroupId: '0_varsql', contextMenuOrder: 3, run: () => actionsRef.current.openDiff() });
     editor.onDidChangeCursorPosition((event) => {
@@ -413,6 +541,11 @@ export function SqlEditorPanel({ panel }: PanelComponentProps) {
         <Button size="sm" variant="ghost" onClick={() => void cancel()} disabled={!executing} title={t('실행 중인 SQL 취소')} aria-label={t('실행 중인 SQL 취소')}>
           <Square />
         </Button>
+        {planSupported && (
+          <Button size="sm" variant="ghost" onClick={explain} disabled={planLoading || noFile} title={t('실행계획')} aria-label={t('실행계획')}>
+            <ListTree />
+          </Button>
+        )}
         <ToolbarDivider />
         <Button size="sm" variant="ghost" onClick={() => setNameDialog({ mode: 'new' })} title={t('새 SQL 파일')} aria-label={t('새 SQL 파일')}>
           <FilePlus />
@@ -469,8 +602,20 @@ export function SqlEditorPanel({ panel }: PanelComponentProps) {
         </Button>
         <Button
           size="sm"
-          variant={paramOpen ? 'secondary' : 'outline'}
+          variant={aiOpen ? 'secondary' : 'outline'}
           className="ml-auto shrink-0"
+          onClick={() => setAiOpen(!aiOpen)}
+          title={t('AI SQL 도우미: 말로 SQL 을 만들고 고친다')}
+          aria-pressed={aiOpen}
+          data-testid="ai-sql-toggle"
+        >
+          <Bot />
+          AI
+        </Button>
+        <Button
+          size="sm"
+          variant={paramOpen ? 'secondary' : 'outline'}
+          className="shrink-0"
           onClick={() => setParamOpen((value) => !value)}
           disabled={noFile}
           title={t('SQL 파라미터: #{이름} 과 {{if 조건}} 변수에 넣을 값')}
@@ -538,8 +683,32 @@ export function SqlEditorPanel({ panel }: PanelComponentProps) {
               )}
         </div>
         {activeTab && paramOpen && <SqlParamPanel rows={activeTab.params} onChange={(rows) => tabStore.getState().setParams(activeTab.sqlId, rows)} />}
+        {aiOpen && (
+          <AiSqlChatPanel
+            conuid={conuid}
+            hasEditor={activeTab !== null}
+            getContext={aiContext}
+            lastError={aiLastError}
+            onReplace={aiReplace}
+            onInsert={aiInsert}
+            onSelection={aiReplaceSelection}
+            onCompare={(message) => setAiDiff({ original: aiCapture().sql, message })}
+            onClose={() => setAiOpen(false)}
+          />
+        )}
       </div>
       {diffText !== null && <TextDiffDialog open original={diffText} onClose={() => setDiffText(null)} />}
+      {aiDiff && (
+        <AiSqlDiffDialog
+          original={aiDiff.original}
+          modified={aiDiff.message.sql ?? ''}
+          onClose={() => setAiDiff(null)}
+          onApply={() => {
+            aiReplaceAll(aiDiff.message);
+            setAiDiff(null);
+          }}
+        />
+      )}
       <SqlFileNameDialog
         mode={nameDialog?.mode ?? null}
         initialTitle={nameDialog?.mode === 'rename' ? nameDialog.title : ''}
