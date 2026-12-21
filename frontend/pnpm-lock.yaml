@@ -182,8 +182,8 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  '@daracl/grid': file:vendor/daracl-grid-1.0.0.tgz
-  '@daracl/grid-react': file:vendor/daracl-grid-react-1.0.0.tgz
+  '@daracl/grid': file:vendor/daracl-grid-1.0.1.tgz
+  '@daracl/grid-react': file:vendor/daracl-grid-react-1.0.1.tgz
   varsql-layout: file:vendor/varsql-layout-0.1.0.tgz
 
 importers:
@@ -206,14 +206,14 @@ importers:
         specifier: 0.0.33
         version: 0.0.33(@daracl/core@0.0.15)(@daracl/datetimepicker@0.0.21(@daracl/core@0.0.15))(@daracl/toast@0.0.14(@daracl/core@0.0.15))
       '@daracl/grid':
-        specifier: file:vendor/daracl-grid-1.0.0.tgz
-        version: file:vendor/daracl-grid-1.0.0.tgz
+        specifier: file:vendor/daracl-grid-1.0.1.tgz
+        version: file:vendor/daracl-grid-1.0.1.tgz
       '@daracl/grid-react':
-        specifier: file:vendor/daracl-grid-react-1.0.0.tgz
-        version: file:vendor/daracl-grid-react-1.0.0.tgz(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: file:vendor/daracl-grid-react-1.0.1.tgz
+        version: file:vendor/daracl-grid-react-1.0.1.tgz(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@daracl/sql-parser':
-        specifier: file:vendor/daracl-sql-parser-0.1.2.tgz
-        version: file:vendor/daracl-sql-parser-0.1.2.tgz
+        specifier: file:vendor/daracl-sql-parser-0.1.3.tgz
+        version: file:vendor/daracl-sql-parser-0.1.3.tgz
       '@daracl/toast':
         specifier: 0.0.14
         version: 0.0.14(@daracl/core@0.0.15)
@@ -419,17 +419,17 @@ packages:
       '@daracl/datetimepicker': ^0.0.19
       '@daracl/toast': ^0.0.10
 
-  '@daracl/grid-react@file:vendor/daracl-grid-react-1.0.0.tgz':
-    resolution: {integrity: sha512-AI05TpCuP3YgLZFuNV1F9NeuC/hUV3sUw3eHQK6vD/ThwNsOaQP7uz7zIzAK7zYkAmGFmUNxG1clh1uIJgX97Q==, tarball: file:vendor/daracl-grid-react-1.0.0.tgz}
-    version: 1.0.0
+  '@daracl/grid-react@file:vendor/daracl-grid-react-1.0.1.tgz':
+    resolution: {integrity: sha512-flDxwdztGiaHbi3+JftdGC/47qjFz056Dl9AcX7SkgOebkvubT8IA2JPJNK7gAWexcqwo0Kn93ZhazGuOOVoVA==, tarball: file:vendor/daracl-grid-react-1.0.1.tgz}
+    version: 1.0.1
     engines: {node: ^20.19.0 || >=22.12.0}
     peerDependencies:
       react: ^18.2.0 || ^19.0.0
       react-dom: ^18.2.0 || ^19.0.0
 
-  '@daracl/grid@file:vendor/daracl-grid-1.0.0.tgz':
-    resolution: {integrity: sha512-o5fX/lpFN1vI1mFoi039E9XO87bwYo8v56S10QQAoi+23PvgmKxrGNwiLtB/rYK5HVaoQhypufGlqo7FU3PMNA==, tarball: file:vendor/daracl-grid-1.0.0.tgz}
-    version: 1.0.0
+  '@daracl/grid@file:vendor/daracl-grid-1.0.1.tgz':
+    resolution: {integrity: sha512-79XNtF2m/1149zPKmKKmIgqbcQt6QEe8tQ2tMIIWGyhDarvPslK1s9PU9CUZbOl5AwUqMPTIhFSaFCMyZYsqkg==, tarball: file:vendor/daracl-grid-1.0.1.tgz}
+    version: 1.0.1
     engines: {node: ^20.19.0 || >=22.12.0}
 
   '@daracl/lint-config@0.0.7':
@@ -445,9 +445,9 @@ packages:
       typescript:
         optional: true
 
-  '@daracl/sql-parser@file:vendor/daracl-sql-parser-0.1.2.tgz':
-    resolution: {integrity: sha512-OcxkNKFHVC+wczSRW3/mLqnTeNduE82+JeAXyow6kc204qJWO+1KXBMyXpXA5D0FWlyA0Hqhjkz/9+zdoUogTQ==, tarball: file:vendor/daracl-sql-parser-0.1.2.tgz}
-    version: 0.1.2
+  '@daracl/sql-parser@file:vendor/daracl-sql-parser-0.1.3.tgz':
+    resolution: {integrity: sha512-i9kVeWDXSZnRkClJIcOawDLQw+Tz4PwXI2vDPjlzQCq8TKXgFRzlo1rh2DYpzsx4RhbGWHq6OqvWujil4AKTCw==, tarball: file:vendor/daracl-sql-parser-0.1.3.tgz}
+    version: 0.1.3
     engines: {node: ^20.19.0 || >=22.12.0}
 
   '@daracl/toast@0.0.14':
@@ -2211,15 +2211,15 @@ snapshots:
     transitivePeerDependencies:
       - sass
 
-  '@daracl/grid-react@file:vendor/daracl-grid-react-1.0.0.tgz(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@daracl/grid-react@file:vendor/daracl-grid-react-1.0.1.tgz(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@daracl/grid': file:vendor/daracl-grid-1.0.0.tgz
+      '@daracl/grid': file:vendor/daracl-grid-1.0.1.tgz
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
     transitivePeerDependencies:
       - sass
 
-  '@daracl/grid@file:vendor/daracl-grid-1.0.0.tgz':
+  '@daracl/grid@file:vendor/daracl-grid-1.0.1.tgz':
     dependencies:
       '@daracl/core': 0.0.15
       '@daracl/ui-style': 0.0.8
@@ -2260,7 +2260,7 @@ snapshots:
       - supports-color
       - tsrs
 
-  '@daracl/sql-parser@file:vendor/daracl-sql-parser-0.1.2.tgz': {}
+  '@daracl/sql-parser@file:vendor/daracl-sql-parser-0.1.3.tgz': {}
 
   '@daracl/toast@0.0.14(@daracl/core@0.0.15)':
     dependencies:

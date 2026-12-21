@@ -90,3 +90,17 @@ describe('결과 컬럼 / 로그 도우미', () => {
     expect(logTime(new Date(2026, 11, 20, 9, 5, 7, 42).getTime())).toBe('09:05:07.042');
   });
 });
+
+describe('결과 우클릭 메뉴', () => {
+  it('기존 메뉴와 같은 구성: 다운로드에 "선택 데이터" 체크박스와 형식 4개', async () => {
+    const { resultMenuItems } = await import('@/pages/database/workspace/panels/SqlResultPanel');
+    const items = resultMenuItems();
+    expect(items.filter((item) => !item.divider).map((item) => item.key)).toEqual(['copy', 'select_col', 'detail', 'download']);
+    expect(items.find((item) => item.key === 'select_col')?.children?.map((item) => item.key)).toEqual(['select_col_copy', 'select_col_editor', 'select_col_val_editor']);
+    const download = items.find((item) => item.key === 'download')?.children ?? [];
+    // 체크박스는 처음에 꺼져 있다(전체 내려받기)
+    expect(download[0]).toEqual({ key: 'sqlGridResultSelect', label: '선택 데이터', checkbox: true });
+    expect(download[1]).toEqual({ divider: true });
+    expect(download.slice(2).map((item) => item.key)).toEqual(['download_EXCEL', 'download_CSV', 'download_XML', 'download_JSON']);
+  });
+});

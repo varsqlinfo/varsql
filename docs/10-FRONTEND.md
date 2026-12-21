@@ -304,7 +304,7 @@ cd <varsql>/frontend && pnpm install
 
 ### 3.0.15 결과 다운로드 메뉴, SQL 파일 목록, 용어집 그리드 (2026-12-21)
 
-- 결과 그리드 우클릭 > 다운로드 > 전체 내려받기 / 선택 내려받기 > EXCEL / CSV / XML / JSON. 결과 탭 오른쪽 위 내려받기 버튼은 없앴다.
+- 결과 그리드 우클릭 > 다운로드 > [선택 데이터 체크박스] / EXCEL / CSV / XML / JSON (기존 메뉴와 같다). 체크하면 선택한 영역만, 아니면 전체를 내려받는다. 메뉴는 그리드 자체 메뉴(`@daracl/grid` 1.0.1 의 contextMenu checkbox, `resultMenuItems`)를 쓰고, 선택 영역이 없으면 컬럼명 / 행 밖이면 상세 보기를 `disableItem` 으로 막는다. 결과 탭 오른쪽 위 내려받기 버튼은 없앴다.
   - 기존은 다운로드 하위 메뉴의 "선택 데이터" 체크박스였다. 메뉴 컴포넌트에 체크박스 항목이 없어 전체 / 선택을 한 단계로 나눴다.
   - 전체 EXCEL / CSV / JSON 은 그리드 자체 내보내기(`exportExcel` / `exportCsv` / `exportJson`, 브라우저에서 만든다).
   - XML 과 선택 내려받기는 서버(`/sql/grid-download`). 그리드에 XML 이 없고, `selectedOnly` 는 행만 걸러 선택한 컬럼만 내보내지 못하며 Excel 에는 선택 옵션이 없다.
@@ -327,7 +327,8 @@ cd <varsql>/frontend && pnpm install
 - SQL 편집기 자동완성(기존 addSuggestionInfo / sql-hint, `workspace/sqlCompletion.ts`): 입력 중 또는 Ctrl+Space 로 뜬다.
   - 키워드 / 함수, 보고 있는 스키마의 테이블 / 뷰, SQL 문(; 단위)에 쓴 테이블의 컬럼과 별칭.
   - `테이블.` / `별칭.` / `스키마.테이블.` 뒤에는 그 컬럼만, `스키마.` 뒤에는 그 스키마의 테이블 / 뷰.
-  - SQL 규칙으로 커서 자리에 올 것부터 보여 준다(`sqlContext`, 파싱 라이브러리 없이 토큰만 본다): from / join / update / insert into / delete from 뒤 → 테이블, select / where / on / set / group by / order by 뒤와 `insert into T (` 안 → 컬럼, `values (` 안과 `set 컬럼 =` 뒤 → 값, 그 밖에는 다음 절 키워드(`from T` 뒤 WHERE / JOIN, `update T` 뒤 SET, `insert into T (..)` 뒤 VALUES, `delete` 뒤 FROM, 조건 뒤 AND / OR …). 문자열 / 주석 / 닫힌 괄호(서브쿼리) 안은 절로 보지 않는다. 자리에 안 맞는 후보도 목록 아래쪽에 남는다.
+  - 커서 자리에 올 것은 `@daracl/sql-parser`(`F:\09.opensource\daracl\ui-sql-parser`, `frontend/vendor/daracl-sql-parser-*.tgz`)의 `complete(sql, offset, { dialect })` 가 SQL 문법으로 알아낸다. 방언은 DB 종류(`info.type`)로 고른다(H2, MySQL, MariaDB, Oracle, SQL Server, PostgreSQL, CUBRID, Tibero. 모르는 DB 는 standard). `sqlCompletion.ts` 는 그 결과(`names` 이름 종류 / 한정자, `tables` 쓸 수 있는 테이블 · 별칭 · CTE · 서브쿼리, `keywords`)에 이 DB 의 테이블 / 뷰 / 컬럼을 채운다: from / join / update / insert into / delete from 뒤 → 테이블, select / where / on / set / group by / order by 뒤와 `insert into T (` 안 → 컬럼, `values (` 안과 `set 컬럼 =` 뒤 → 값, 그 밖에는 다음 절 키워드. 서브쿼리는 안쪽 테이블이 먼저이고 닫힌 서브쿼리의 테이블은 빠진다. CTE / FROM 서브쿼리는 내보내는 컬럼을 보여 준다. 자리에 안 맞는 후보는 주지 않는다.
+  - 새 DB 방언은 라이브러리의 `registerDialect({ id, extends, features, … })` 로 더한다(라이브러리 README). 라이브러리를 고치면 버전을 올려 tgz 를 바꾸고 Vite 를 다시 띄운다(같은 버전이면 사전 번들이 남는다).
   - 객체 목록은 DB 탭 / 스키마마다 한 번 읽어 둔다(객체 패널 새로 고침 때 버린다). 컬럼이 목록에 없으면 필요할 때 읽는다.
   - Monaco 는 `features/suggest/register` 만으로는 목록이 뜨지 않는다(인라인 제안만 등록). `SqlEditor/monaco.ts` 에서 `suggestController` 를 직접 가져온다.
 - SQL 편집기 우클릭 메뉴(기존 codeEditor 메뉴): 실행(Ctrl+Enter) / 포맷(Shift+Alt+F) / Diff 를 맨 위에 둔다(`editor.addAction`). Diff 는 고른 글(없으면 전체)을 Text Diff 왼쪽에 넣어 연다. 잘라내기 / 복사 / 붙여넣기는 편집기 기본 항목(영문)이다.

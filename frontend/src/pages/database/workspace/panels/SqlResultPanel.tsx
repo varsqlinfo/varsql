@@ -4,13 +4,11 @@ import type { ResultColumn, SqlResult } from '../apis';
 import type { GridFileType } from '../apis/tools';
 import type { SideItem } from '../components/SideBar';
 import type { SelectHistoryEntry, SqlLogEntry } from '../store';
-import type { MenuEntry } from '@/common/components/ui/menu';
 import { DaraGrid } from '@daracl/grid-react';
 import { Eraser, History } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { GRID_SEARCH, GRID_SEARCH_OPTIONS } from '@/common/components/grid/gridSearch';
-import { ContextMenu } from '@/common/components/ui/menu';
 import { t } from '@/common/i18n';
 import { cn } from '@/common/utils/cn';
 import { escapeHtml } from '@/common/utils/html';
@@ -104,13 +102,41 @@ function SelectHistoryPane({ entries, activeResult, onSelect, onClear }: SelectH
 
 type GridRow = Record<string, unknown>;
 type GridCellInfo = { item?: GridRow; rowIndex?: number; field?: { name?: string } };
-/** 우클릭 메뉴 상태(어느 그리드, 누른 행) */
-interface ResultMenuState {
-  x: number;
-  y: number;
-  grid: 'data' | 'column';
-  /** 누른 행의 화면 순번(검색 / 정렬 반영) */
-  rowIndex?: number;
+/** 그리드 우클릭 메뉴 항목(@daracl/grid contextMenu.items) */
+interface GridMenuItem { key?: string; label?: string; hotkey?: string; divider?: boolean; checkbox?: boolean; checked?: boolean; children?: GridMenuItem[] }
+/** 다운로드 메뉴의 "선택 데이터" 체크박스 key(기존 sqlGridResultSelect) */
+const SELECT_DATA_KEY = 'sqlGridResultSelect';
+const DOWNLOAD_TYPES: GridFileType[] = ['EXCEL', 'CSV', 'XML', 'JSON'];
+
+/**
+ * 결과 그리드 우클릭 메뉴(기존 initResultDataContentMenu 와 같은 구성).
+ * 다운로드는 "선택 데이터" 를 체크하면 선택한 영역만, 아니면 전체를 내려받는다.
+ */
+export function resultMenuItems(): GridMenuItem[] {
+  return [
+    { key: 'copy', label: 'Copy', hotkey: 'Ctrl+C' },
+    { divider: true },
+    {
+      key: 'select_col',
+      label: t('컬럼명'),
+      children: [
+        { key: 'select_col_copy', label: t('컬럼명 복사') },
+        { key: 'select_col_editor', label: t('컬럼명 추가') },
+        { key: 'select_col_val_editor', label: t('컬럼명 & 값 추가') },
+      ],
+    },
+    { divider: true },
+    { key: 'detail', label: t('상세 보기') },
+    {
+      key: 'download',
+      label: t('다운로드'),
+      children: [
+        { key: SELECT_DATA_KEY, label: t('선택 데이터'), checkbox: true },
+        { divider: true },
+        ...DOWNLOAD_TYPES.map((type) => ({ key: `download_${type}`, label: type })),
+      ],
+    },
+  ];
 }
 
 /** 클립보드 복사(실패하면 알림) */
@@ -206,21 +232,12 @@ export function SqlResultPanel({ panel }: PanelComponentProps) {
     editorInsert(text);
   };
 
-  // 우클릭 메뉴(기존 initResultDataContentMenu): 복사 / 컬럼명 / 상세 보기 / 다운로드
+  // 우클릭 메뉴(기존 initResultDataContentMenu): 복사 / 컬럼명 / 상세 보기 / 다운로드. 그리드 자체 메뉴를 쓴다
   const dataGridRef = useRef<DaraGridHandle>(null);
   const columnGridRef = useRef<DaraGridHandle>(null);
-  const [menu, setMenu] = useState<ResultMenuState | null>(null);
   const [detail, setDetail] = useState<{ index: number; rows: GridRow[] } | null>(null);
-  // 그리드 자체 메뉴 틀(빈 목록)은 CSS(.dg-contextmenu:empty)로 숨긴다
-  const openMenuRef = useRef((state: ResultMenuState) => setMenu(state));
-  const contextMenuOptions = (grid: ResultMenuState['grid']) => ({
-    items: [],
-    beforeActivate: (info: GridCellInfo, ctx?: { evt?: MouseEvent }) => {
-      const evt = ctx?.evt ?? (info as unknown as { evt?: MouseEvent }).evt;
-      if (!evt) return;
-      openMenuRef.current({ x: evt.clientX, y: evt.clientY, grid, rowIndex: info?.item ? info.rowIndex : undefined });
-    },
-  });
+  // 우클릭한 자리: 행 위인지(메뉴를 열기 전에 안다)와 그 행의 화면 순번(검색 / 정렬 반영)
+  const menuTargetRef = useRef<{ onRow: boolean; rowIndex: number }>({ onRow: false, rowIndex: -1 });
 
   /** 선택한 영역의 컬럼(과 행 값) */
   const selectionInfo = () => {
@@ -262,46 +279,22 @@ export function SqlResultPanel({ panel }: PanelComponentProps) {
       .catch((e: Error) => toast.error(e.message));
   };
 
-  const menuItems = (state: ResultMenuState): MenuEntry[] => {
-    if (state.grid === 'column') return [{ label: 'Copy', onSelect: () => columnGridRef.current?.grid?.copyData() }];
-    const hasSelection = selectionInfo().columns.length > 0;
-    const rowIndex = state.rowIndex ?? -1;
-    const fileTypes: GridFileType[] = ['EXCEL', 'CSV', 'XML', 'JSON'];
-    return [
-      { label: 'Copy', shortcut: 'Ctrl+C', onSelect: () => dataGridRef.current?.grid?.copyData() },
-      { label: '', divider: true },
-      {
-        label: t('컬럼명'),
-        disabled: !hasSelection,
-        children: [
-          { label: t('컬럼명 복사'), onSelect: () => copyText(selectionInfo().columns.map((column) => column.label).join('\t')) },
-          { label: t('컬럼명 추가'), onSelect: () => insertText(columnInsertText(selectionInfo().columns)) },
-          {
-            label: t('컬럼명 & 값 추가'),
-            onSelect: () => {
-              const selected = selectionInfo();
-              insertText(columnInsertText(selected.columns, selected.rows));
-            },
-          },
-        ],
-      },
-      { label: '', divider: true },
-      {
-        label: t('상세 보기'),
-        disabled: rowIndex < 0,
-        // 화면에 보이는 행(검색 / 정렬 반영) 기준으로 이전 / 다음
-        onSelect: () => setDetail({ index: rowIndex, rows: (dataGridRef.current?.grid?.getItems() as GridRow[] | undefined) ?? current?.data ?? [] }),
-      },
-      {
-        label: t('다운로드'),
-        // 기존은 하위 메뉴의 "선택 데이터" 체크박스로 골랐다. 여기서는 전체 / 선택을 한 단계로 나눈다
-        children: [
-          { label: t('전체 내려받기'), children: fileTypes.map((type) => ({ label: type, onSelect: () => download(type, false) })) },
-          { label: t('선택 내려받기'), disabled: !hasSelection, children: fileTypes.map((type) => ({ label: type, onSelect: () => download(type, true) })) },
-        ],
-      },
-    ];
+  /** 메뉴 항목 실행. checks 는 누른 항목과 같은 메뉴에 있는 체크박스 값이다 */
+  const runMenu = (key: string, checks: Record<string, boolean>) => {
+    if (key === 'copy') dataGridRef.current?.grid?.copyData();
+    else if (key === 'select_col_copy') copyText(selectionInfo().columns.map((column) => column.label).join('\t'));
+    else if (key === 'select_col_editor') insertText(columnInsertText(selectionInfo().columns));
+    else if (key === 'select_col_val_editor') {
+      const selected = selectionInfo();
+      insertText(columnInsertText(selected.columns, selected.rows));
+    } else if (key === 'detail') {
+      const rowIndex = menuTargetRef.current.rowIndex;
+      // 화면에 보이는 행(검색 / 정렬 반영) 기준으로 이전 / 다음
+      if (rowIndex >= 0) setDetail({ index: rowIndex, rows: (dataGridRef.current?.grid?.getItems() as GridRow[] | undefined) ?? current?.data ?? [] });
+    } else if (key.startsWith('download_')) download(key.slice('download_'.length) as GridFileType, checks[SELECT_DATA_KEY] === true);
   };
+  const menuRef = useRef({ runMenu, selectionInfo });
+  menuRef.current = { runMenu, selectionInfo };
   // 그리드 옵션은 고정하고(다시 만들지 않게) 콜백은 ref 로 최신 값을 쓴다
   const insertRef = useRef({ current, insertColumn });
   insertRef.current = { current, insertColumn };
@@ -310,10 +303,21 @@ export function SqlResultPanel({ panel }: PanelComponentProps) {
     search: GRID_SEARCH,
     // 셀 범위 선택(끌기 / Shift / Ctrl). 선택 내려받기 / 컬럼명 메뉴가 이 영역을 쓴다(기존 pubGrid 선택)
     selectionMode: 'multiCell' as const,
-    contextMenu: contextMenuOptions('data'),
+    contextMenu: {
+      items: resultMenuItems(),
+      // 선택한 영역이 없으면 컬럼명, 행 밖이면 상세 보기를 막는다
+      disableItem: () => [
+        ...(menuRef.current.selectionInfo().columns.length > 0 ? [] : [{ key: 'select_col', depth: 0 }]),
+        ...(menuTargetRef.current.onRow ? [] : [{ key: 'detail', depth: 0 }]),
+      ],
+      beforeActivate: (info: GridCellInfo) => {
+        menuTargetRef.current.rowIndex = info?.item && info.rowIndex != null ? info.rowIndex : -1;
+      },
+      callback: (item: GridMenuItem | undefined, checks: Record<string, boolean>) => item?.key && menuRef.current.runMenu(item.key, checks ?? {}),
+    },
     header: { help: { enabled: true, showDelay: 300, click: (info: { field?: { name?: string } }) => insertRef.current.insertColumn(findColumn(insertRef.current.current, info?.field?.name)) } },
   }), []);
-  const columnOptions = useMemo(() => ({ ...GRID_SEARCH_OPTIONS, contextMenu: contextMenuOptions('column') }), []);
+  const columnOptions = useMemo(() => ({ ...GRID_SEARCH_OPTIONS, contextMenu: { items: [{ key: 'copy', label: 'Copy', hotkey: 'Ctrl+C' }] } }), []);
   // 결과 셀 두 번 누르면 값을 편집기에(기존 bodyOptions.cellDblClick)
   const insertTextRef = useRef(insertText);
   insertTextRef.current = insertText;
@@ -426,11 +430,18 @@ export function SqlResultPanel({ panel }: PanelComponentProps) {
         )}
       </div>
       <div className="flex min-h-0 flex-1">
-        <div className="min-w-0 flex-1">{body}</div>
+        <div
+          className="min-w-0 flex-1"
+          // 그리드가 메뉴를 열기 전에 누른 자리가 행인지 적어 둔다
+          onContextMenuCapture={(e) => {
+            menuTargetRef.current = { onRow: !!(e.target as HTMLElement).closest?.('.dg-body .dg-cell'), rowIndex: -1 };
+          }}
+        >
+          {body}
+        </div>
         {/* 이력은 오른쪽 끝: 버튼 줄이 맨 오른쪽, 목록은 그 왼쪽 */}
         <SideBar side="right" items={sideItems} active={sideActive} onChange={setSideActive} />
       </div>
-      {menu && <ContextMenu x={menu.x} y={menu.y} label={t('결과 메뉴')} items={menuItems(menu)} onClose={() => setMenu(null)} />}
       {detail && current && <RowDetailDialog columns={current.column ?? []} rows={detail.rows} index={detail.index} onClose={() => setDetail(null)} />}
     </div>
   );

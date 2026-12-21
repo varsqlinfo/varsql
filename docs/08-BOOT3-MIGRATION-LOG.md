@@ -375,7 +375,7 @@ varhub-core 는 varsql-core 에서 갈라진 코드라 공통 파일 250개를 �
 
 ## SQL 엔진 / 템플릿 교체 (2026-12-20)
 
-- 라이브러리: `varsql-token-converter`, druid, handlebars(서버) 를 빼고 `libs/daracl-sql-parser-0.0.6.jar`, `libs/daracl-sql-formatter-0.0.2.jar`(varhub 와 같은 jar), antlr4-runtime, commons-jexl3 을 넣었다.
+- 라이브러리: `varsql-token-converter`, druid, handlebars(서버) 를 빼고 `libs/daracl-sql-parser-0.0.7.jar`, `libs/daracl-sql-formatter-0.0.2.jar`(varhub 와 같은 jar), antlr4-runtime, commons-jexl3 을 넣었다.
 - SQL 파싱(varhub 와 같게): `SQLParserUtils`, `SQLParamUtils`, `ParameterMapping` 을 옮기고 `SqlSourceBuilder` 는 이 위의 얇은 창구로 바꿨다. 파싱이 실패하면 이전처럼 SQL 을 그대로 실행 목록으로 돌린다.
   - 동적 SQL: `#{name}`, `{{if}}`, `{{where}}`, `{{set}}`, `{{trim}}`, `{{choose}}/{{when}}/{{otherwise}}`, `{{foreach}}`, `{{@fn:uuid()}}`(`VarsqlSqlFunctions`). `${}` 문자 치환은 막는다.
   - 오류 코드: EC_SQL_MISSING_PARAMETER(10004) ~ EC_SQL_TYPE_MISMATCH(10008). 값이 빠진 파라미터는 실행하지 않고 이 코드로 알린다.
