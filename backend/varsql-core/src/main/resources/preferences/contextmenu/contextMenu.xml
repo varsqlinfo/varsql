@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE preferences SYSTEM  "../../dtd/contextmenu.dtd">
+
+<!--
+	객체 메뉴 사용자 템플릿 기본값. 문법은 JEXL 템플릿(도움말 : SQL 화면 > 설정 > DB 설정 > 코드 템플릿 > 도움말)
+	  ${식}         값 출력
+	  $$ 문장       0열에서 $$ 로 시작하는 줄은 스크립트(if / for / var). 출력되지 않는다
+	  ${h:함수()}   도우미 함수(camelCase, pascalCase, bind, join, names, pkColumns …)
+	변수 : table(name, remarks), columns(name, typeName, typeCode, constraints, comment, nullable …)
+-->
+<preferences key="main.contextmenu.serviceobject">
+	<item name="mybatis">
+		<templateInfo name="selectWhere" viewMode="editor">
+			<main>
+			<![CDATA[
+select * from ${table.name}
+$$ for (var i = 0; i < size(columns); ++i) { var c = columns[i];
+${i == 0 ? 'where' : '  and'} ${c.name} = ${h:bind(h:camelCase(c.name))}
+$$ }
+;
+				]]>
+			</main>
+		</templateInfo>
+		<templateInfo name="insert" viewMode="editor">
+			<main>
+			<![CDATA[
+insert into ${table.name} (${h:join(h:names(columns), ', ')})
+values (${h:join(h:bind(h:names(columns)), ', ')});
+				]]>
+			</main>
+		</templateInfo>
+		<templateInfo name="update" viewMode="editor">
+			<main>
+			<![CDATA[
+$$ var cols = h:pkExcludeColumns(columns);
+$$ var pks = h:pkColumns(columns);
+update ${table.name}
+set
+$$ for (var i = 0; i < size(cols); ++i) { var c = cols[i];
+	${h:sep(i, ', ')}${c.name} = ${h:bind(c.name)}
+$$ }
+$$ for (var i = 0; i < size(pks); ++i) { var c = pks[i];
+${i == 0 ? 'where' : '  and'} ${c.name} = ${h:bind(c.name)}
+$$ }
+;
+				]]>
+			</main>
+		</templateInfo>
+		<templateInfo name="delete" viewMode="editor">
+			<main>
+			<![CDATA[
+$$ var pks = h:pkColumns(columns);
+delete from ${table.name}
+$$ for (var i = 0; i < size(pks); ++i) { var c = pks[i];
+${i == 0 ? 'where' : '  and'} ${c.name} = ${h:bind(c.name)}
+$$ }
+;
+				]]>
+			</main>
+		</templateInfo>
+		<templateInfo name="insertCamelcase" viewMode="editor">
+			<main>
+			<![CDATA[
+insert into ${table.name} (${h:join(h:names(columns), ', ')})
+values (${h:join(h:bind(h:camelCase(h:names(columns))), ', ')});
+				]]>
+			</main>
+		</templateInfo>
+		<templateInfo name="updateCamelcase" viewMode="editor">
+			<main>
+			<![CDATA[
+$$ var cols = h:pkExcludeColumns(columns);
+$$ var pks = h:pkColumns(columns);
+update ${table.name}
+set
+$$ for (var i = 0; i < size(cols); ++i) { var c = cols[i];
+	${h:sep(i, ', ')}${c.name} = ${h:bind(h:camelCase(c.name))}
+$$ }
+$$ for (var i = 0; i < size(pks); ++i) { var c = pks[i];
+${i == 0 ? 'where' : '  and'} ${c.name} = ${h:bind(h:camelCase(c.name))}
+$$ }
+;
+				]]>
+			</main>
+		</templateInfo>
+		<templateInfo name="deleteCamelcase" viewMode="editor">
+			<main>
+			<![CDATA[
+$$ var pks = h:pkColumns(columns);
+delete from ${table.name}
+$$ for (var i = 0; i < size(pks); ++i) { var c = pks[i];
+${i == 0 ? 'where' : '  and'} ${c.name} = ${h:bind(h:camelCase(c.name))}
+$$ }
+;
+				]]>
+			</main>
+		</templateInfo>
+	</item>
+
+	<!-- java start -->
+	<item name="java">
+		<templateInfo name="java_bean" viewMode="dialog">
+			<main>
+			<![CDATA[
+$$ var cols = h:excludeColumns(columns, ['REG_ID', 'REG_DT', 'UPD_ID', 'UPD_DT']);
+public class ${h:pascalCase(table.name)} {
+
+$$ for (var c : cols) {
+	private ${h:javaType(c)} ${h:camelCase(c.name)};${empty(c.comment) ? '' : ' // ' + c.comment}
+$$ }
+
+$$ for (var c : cols) {
+	public ${h:javaType(c)} get${h:pascalCase(c.name)}() {
+		return this.${h:camelCase(c.name)};
+	}
+
+	public void set${h:pascalCase(c.name)}(${h:javaType(c)} ${h:camelCase(c.name)}) {
+		this.${h:camelCase(c.name)} = ${h:camelCase(c.name)};
+	}
+
+$$ }
+}
+				]]>
+			</main>
+		</templateInfo>
+
+		<templateInfo name="java_jpa" viewMode="dialog">
+			<main>
+			<![CDATA[
+$$ var cols = h:excludeColumns(columns, ['REG_ID', 'REG_DT', 'UPD_ID', 'UPD_DT']);
+$$ var cls = h:pascalCase(table.name) + 'Entity';
+import java.sql.Timestamp;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+import org.hibernate.annotations.DynamicUpdate;
+
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Getter
+@Setter
+@DynamicUpdate
+@NoArgsConstructor
+@Entity
+@Table(name = ${cls}._TB_NAME)
+public class ${cls} {
+
+	public final static String _TB_NAME = "${table.name}";
+
+$$ for (var c : cols) {
+$$   if (h:isPk(c)) {
+	@Id
+$$   }
+	@Column(name = "${c.name}")
+	private ${h:javaType(c)} ${h:camelCase(c.name)};${empty(c.comment) ? '' : ' // ' + c.comment}
+
+$$ }
+	@Builder
+	public ${cls}(
+$$ for (var i = 0; i < size(cols); ++i) { var c = cols[i];
+		${h:javaType(c)} ${h:camelCase(c.name)}${i < size(cols) - 1 ? ',' : ''}
+$$ }
+	) {
+$$ for (var c : cols) {
+		this.${h:camelCase(c.name)} = ${h:camelCase(c.name)};
+$$ }
+	}
+
+$$ for (var c : cols) {
+	public final static String ${h:upperCase(c.name)} = "${h:camelCase(c.name)}";
+$$ }
+}
+				]]>
+			</main>
+		</templateInfo>
+
+		<templateInfo name="java_req_dto" viewMode="dialog">
+			<main>
+			<![CDATA[
+$$ var cols = h:excludeColumns(columns, ['REG_ID', 'REG_DT', 'UPD_ID', 'UPD_DT']);
+$$ var cls = h:pascalCase(table.name) + 'RequestDTO';
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Getter
+@Setter
+@NoArgsConstructor
+public class ${cls} {
+
+$$ for (var c : cols) {
+	private ${h:javaType(c)} ${h:camelCase(c.name)};${empty(c.comment) ? '' : ' // ' + c.comment}
+$$ }
+
+	@Builder
+	public ${cls}(
+$$ for (var i = 0; i < size(cols); ++i) { var c = cols[i];
+		${h:javaType(c)} ${h:camelCase(c.name)}${i < size(cols) - 1 ? ',' : ''}
+$$ }
+	) {
+$$ for (var c : cols) {
+		this.${h:camelCase(c.name)} = ${h:camelCase(c.name)};
+$$ }
+	}
+}
+				]]>
+			</main>
+		</templateInfo>
+
+		<templateInfo name="java_res_dto" viewMode="dialog">
+			<main>
+			<![CDATA[
+$$ var cols = h:excludeColumns(columns, ['REG_ID', 'REG_DT', 'UPD_ID', 'UPD_DT']);
+import java.io.Serializable;
+
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Getter
+@Setter
+@NoArgsConstructor
+public class ${h:pascalCase(table.name)}ResponseDTO implements Serializable {
+
+$$ for (var c : cols) {
+	private ${h:javaType(c)} ${h:camelCase(c.name)};${empty(c.comment) ? '' : ' // ' + c.comment}
+$$ }
+}
+				]]>
+			</main>
+		</templateInfo>
+	</item>
+
+	<item name="javascript">
+		<templateInfo name="json" viewMode="dialog">
+			<main>
+			<![CDATA[
+$$ var cols = h:excludeColumns(columns, ['REG_ID', 'REG_DT', 'UPD_ID', 'UPD_DT']);
+{
+$$ for (var i = 0; i < size(cols); ++i) {
+	${h:camelCase(cols[i].name)}: ''${i < size(cols) - 1 ? ',' : ''}
+$$ }
+}
+				]]>
+			</main>
+		</templateInfo>
+	</item>
+</preferences>

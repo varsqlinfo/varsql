@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE templateConfig SYSTEM  "sqlTemplate.dtd">
+
+<templateConfig>
+	<table>
+		<select>
+		<![CDATA[
+select * from ${objectName}
+		]]>
+		</select>
+		
+		<selectCount>
+		<![CDATA[
+SELECT COUNT(*) as "cnt" FROM (${selectQuery}) AS count_table
+		]]>
+		</selectCount>
+		
+		<selectPaging>
+		<![CDATA[
+${selectQuery} 
+$$ if (h:isNotEmpty(sortColumn)) {
+ORDER BY ${sortColumn}
+$$ }
+LIMIT \#{pageSize} OFFSET \#{startRow} 
+		]]>
+		</selectPaging>
+
+        <!-- insert query -->
+        <insert>
+        <![CDATA[
+insert into ${objectName} ( 
+$$ var i = 0;
+$$ for (var c : columnList) {
+    ${h:addChar(i, '', ',')}${c.name}
+$$ i = i + 1; }
+)values(
+$$ var i = 0;
+$$ for (var c : columnList) {
+	    ${h:addChar(i, '', ',')} ?
+$$ i = i + 1; }
+)
+		]]>
+        </insert>
+            
+        <update>
+        <![CDATA[
+update ${objectName} 
+ set 
+$$ var i = 0;
+$$ for (var c : columnList) {
+    ${h:addChar(i, '', ',')}${c.name} = ?
+$$ i = i + 1; }
+		]]>
+        </update>    
+		
+        <delete>
+        <![CDATA[
+delete from ${objectName}
+		]]>
+        </delete>    
+		
+        <createSelect>
+        <![CDATA[
+CREATE TABLE ${objectName}_backup AS
+SELECT
+	*
+FROM ${objectName}
+WHERE condition;
+		]]>
+        </createSelect>    
+		
+        <merge>
+        <![CDATA[
+MERGE INTO ${objectName} a
+USING dual on (
+	
+)
+when matched then 
+	update 
+	set 
+$$ var i = 0;
+$$ for (var c : columnList) {
+		    ${h:addChar(i, '', ',')}${c.name} = ?
+$$ i = i + 1; }
+when not matched then
+	insert(
+$$ var i = 0;
+$$ for (var c : columnList) {
+		    ${h:addChar(i, '', ',')}${c.name}
+$$ i = i + 1; }
+	)values(
+$$ var i = 0;
+$$ for (var c : columnList) {
+		    ${h:addChar(i, '', ',')} ?
+$$ i = i + 1; }
+	)
+		]]>
+        </merge>
+            
+		
+	</table>
+</templateConfig>

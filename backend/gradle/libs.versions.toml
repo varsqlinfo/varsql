@@ -1,0 +1,221 @@
+[versions]
+
+# ============================================================
+# App
+# ============================================================
+
+varsql = "2.0.0"
+
+
+# ============================================================
+# Language & Frameworks (varhub 와 같은 기준)
+# ============================================================
+
+java = "21"
+servlet = "6.0"
+
+springBoot = "3.5.16"
+springDependencyManagement = "1.1.7"
+sonarQube = "7.0.0.6105"
+
+
+# ============================================================
+# Jakarta
+# ============================================================
+
+servletApi = "6.0.0"
+jspApi = "3.1.1"
+validationApi = "3.0.2"
+
+
+# ============================================================
+# Jakarta JAXB
+# Java 21에서는 JAXB가 JDK에서 제거됨
+# ============================================================
+
+jaxbApi = "4.0.2"
+jaxbRuntime = "4.0.5"
+
+
+# ============================================================
+# Libraries
+# ============================================================
+
+poi = "5.4.1"
+
+lombok = "1.18.38"
+lombokMapstruct = "0.2.0"
+mapstruct = "1.6.3"
+
+querydsl = "5.1.0"
+
+mybatis = "3.5.19"
+mybatisSpring = "3.0.4"
+
+guava = "33.4.0-jre"
+reflections = "0.10.2"
+xstream = "1.4.21"
+jsoup = "1.18.3"
+jdom = "2.0.6.1"
+
+antlr = "4.0.2"
+jodaTime = "2.14.3"
+
+# SQL 문 분리 / 명령 판별 / 동적 SQL / 포맷은 libs 의 daracl-sql-parser, daracl-sql-formatter(파일 jar, varhub 와 같음).
+# 파일 jar 라 전이 의존성이 없어 런타임(antlr4-runtime)을 직접 선언한다. druid, varsql-token-converter 는 제거했다.
+antlr4 = "4.13.2"
+# DDL / SQL / 사용자 템플릿(TemplateFactory) : Apache Commons JEXL 템플릿(JXLT). varhub 와 같다
+commonsJexl3 = "3.7.0"
+
+# 메타 DB(H2) : 기존 설치본 DB 파일이 2.1.x 형식(write format 2)이라 2.2 이상은 열지 못한다.
+# varhub 는 2.5.x(format 3)를 쓰지만 varsql 은 export/import 업그레이드 절차가 준비될 때까지 고정한다.
+h2 = "2.5.252"
+
+
+# ============================================================
+# Apache Commons
+# ============================================================
+
+commonsDbcp2 = "2.13.0"
+commonsCollections4 = "4.4"
+commonsLang3 = "3.17.0"
+commonsCsv = "1.14.1"
+commonsCompress = "1.27.1"
+commonsText = "1.13.0"
+commonsIo = "2.18.0"
+commonsCodec = "1.17.2"
+commonsBeanutils = "1.11.0"
+
+
+# ============================================================
+# Plugins
+# ============================================================
+
+[plugins]
+
+spring-boot = { id = "org.springframework.boot", version.ref = "springBoot" }
+
+spring-dependency-management = { id = "io.spring.dependency-management", version.ref = "springDependencyManagement" }
+
+sonarqube = { id = "org.sonarqube", version.ref = "sonarQube" }
+
+
+# ============================================================
+# Libraries
+# ============================================================
+
+[libraries]
+
+
+# ============================================================
+# Jakarta
+# ============================================================
+
+jakarta-servlet-api = { module = "jakarta.servlet:jakarta.servlet-api", version.ref = "servletApi" }
+
+jakarta-jsp-api = { module = "jakarta.servlet.jsp:jakarta.servlet.jsp-api", version.ref = "jspApi" }
+
+jakarta-validation-api = { module = "jakarta.validation:jakarta.validation-api", version.ref = "validationApi" }
+
+
+# ============================================================
+# Jakarta JAXB
+# ============================================================
+
+jakarta-xml-bind-api = { module = "jakarta.xml.bind:jakarta.xml.bind-api", version.ref = "jaxbApi" }
+
+jaxb-runtime = { module = "org.glassfish.jaxb:jaxb-runtime", version.ref = "jaxbRuntime" }
+
+
+# ============================================================
+# Apache Commons
+# ============================================================
+
+commons-dbcp2 = { module = "org.apache.commons:commons-dbcp2", version.ref = "commonsDbcp2" }
+
+commons-collections4 = { module = "org.apache.commons:commons-collections4", version.ref = "commonsCollections4" }
+
+commons-lang3 = { module = "org.apache.commons:commons-lang3", version.ref = "commonsLang3" }
+
+commons-csv = { module = "org.apache.commons:commons-csv", version.ref = "commonsCsv" }
+
+commons-compress = { module = "org.apache.commons:commons-compress", version.ref = "commonsCompress" }
+
+commons-text = { module = "org.apache.commons:commons-text", version.ref = "commonsText" }
+
+commons-io = { module = "commons-io:commons-io", version.ref = "commonsIo" }
+
+commons-codec = { module = "commons-codec:commons-codec", version.ref = "commonsCodec" }
+
+commons-beanutils = { module = "commons-beanutils:commons-beanutils", version.ref = "commonsBeanutils" }
+
+
+# ============================================================
+# Apache POI
+# ============================================================
+
+poi = { module = "org.apache.poi:poi", version.ref = "poi" }
+
+poi-ooxml = { module = "org.apache.poi:poi-ooxml", version.ref = "poi" }
+
+
+# ============================================================
+# Lombok & MapStruct
+# ============================================================
+
+lombok = { module = "org.projectlombok:lombok", version.ref = "lombok" }
+
+mapstruct = { module = "org.mapstruct:mapstruct", version.ref = "mapstruct" }
+
+mapstruct-processor = { module = "org.mapstruct:mapstruct-processor", version.ref = "mapstruct" }
+
+lombok-mapstruct-binding = { module = "org.projectlombok:lombok-mapstruct-binding", version.ref = "lombokMapstruct" }
+
+
+# ============================================================
+# MyBatis
+# ============================================================
+
+mybatis = { module = "org.mybatis:mybatis", version.ref = "mybatis" }
+
+mybatis-spring = { module = "org.mybatis:mybatis-spring", version.ref = "mybatisSpring" }
+
+
+# ============================================================
+# QueryDSL
+# ============================================================
+
+querydsl-core = { module = "com.querydsl:querydsl-core", version.ref = "querydsl" }
+
+querydsl-jpa = { module = "com.querydsl:querydsl-jpa", version.ref = "querydsl" }
+
+querydsl-sql = { module = "com.querydsl:querydsl-sql", version.ref = "querydsl" }
+
+querydsl-sql-spring = { module = "com.querydsl:querydsl-sql-spring", version.ref = "querydsl" }
+
+querydsl-apt = { module = "com.querydsl:querydsl-apt", version.ref = "querydsl" }
+
+
+# ============================================================
+# Others
+# ============================================================
+
+guava = { module = "com.google.guava:guava", version.ref = "guava" }
+
+reflections = { module = "org.reflections:reflections", version.ref = "reflections" }
+
+xstream = { module = "com.thoughtworks.xstream:xstream", version.ref = "xstream" }
+
+jsoup = { module = "org.jsoup:jsoup", version.ref = "jsoup" }
+
+joda-time = { module = "joda-time:joda-time", version.ref = "jodaTime" }
+
+jdom2 = { module = "org.jdom:jdom2", version.ref = "jdom" }
+
+stringtemplate = { module = "org.antlr:stringtemplate", version.ref = "antlr" }
+
+antlr4-runtime = { module = "org.antlr:antlr4-runtime", version.ref = "antlr4" }
+
+commons-jexl3 = { module = "org.apache.commons:commons-jexl3", version.ref = "commonsJexl3" }
+
+h2 = { module = "com.h2database:h2", version.ref = "h2" }

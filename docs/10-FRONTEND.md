@@ -1,0 +1,348 @@
+# 10. React 화면 (`frontend/`)
+
+JSP 화면을 대체하는 React + TypeScript 화면이다. 백엔드는 09 문서의 REST API(`{컨텍스트}/api/**`)만 사용한다.
+기존 JSP / Golden Layout 소스는 기준 소스로 그대로 두고, 이 폴더에 새로 작성했다 (복사 없음).
+
+## 1. 구성
+
+| 항목 | 선택 | 비고 |
+|---|---|---|
+| 런타임 | React 19, TypeScript 5.9 (strict) | TS 7 은 typescript-eslint peer 범위 밖이라 5.9 고정 |
+| 빌드 | Vite 8 (`@vitejs/plugin-react`), pnpm 12 | `pnpm-workspace.yaml` 에 `saveExact`, 빌드 허용(esbuild) |
+| 라우팅 / 상태 | react-router 8, zustand 5 | |
+| HTTP | axios | `{header, body}` 응답을 `unwrapApiResult` 로 풀고 실패는 `ApiError` |
+| UI | Tailwind 4 + shadcn 방식 컴포넌트(`common/components/ui`), lucide-react, sonner | shadcn-admin 규칙, 다크 테마 |
+| 그리드 | `@daracl/grid`, `@daracl/grid-react` | 로컬 소스(`F:\09.opensource\daracl\ui-grid`)를 `pnpm pack` 한 tgz |
+| 레이아웃 | `varsql-layout` | Golden Layout 대체. 로컬 소스(`F:\02.varsql\03.source\varsql-layout`)를 pack 한 tgz |
+| SQL 편집기 | monaco-editor 0.58 + `@monaco-editor/react` | CDN 을 쓰지 않고 번들에 포함(`common/components/SqlEditor/monaco.ts`) |
+| 테스트 | vitest 5 + happy-dom + Testing Library | `tests/` |
+| lint | eslint 10 + `@daracl/lint-config` | varhub 와 같은 규칙 |
+
+### 1.1 경로
+- 화면: `{컨텍스트}/app/` (`VITE_PUBLIC_PATH=/varsql/app/`). 기존 JSP 경로(`/login`, `/user`, `/database` …)와 겹치지 않게 분리했다.
+- API: `VITE_BASE_URL=/varsql/api`. 로그인(`/login_check`), 로그아웃(`/logout`)은 컨텍스트 경로 기준(`getContextUrl`).
+- CSRF: 백엔드 쿠키 `varsql_ct` 값을 같은 이름의 헤더로 보낸다. 모든 요청에 `X-Requested-With: XMLHttpRequest` (백엔드가 JSON 오류 응답을 주는 조건).
+
+### 1.2 폴더
+```
+frontend/
+  vendor/                  로컬 라이브러리 tgz (daracl-grid, daracl-grid-react, varsql-layout)
+  src/
+    http/                  axios 래퍼(request, toForm), 응답 형식(api-result)
+    stores/user.ts         로그인 사용자 / 권한, 인증 오류(401·440) 처리
+    router/                라우트, 로그인·권한 가드
+    layouts/MainLayout.tsx 상단 바(사용자, 테마, 로그아웃)
+    common/                ui 컴포넌트, 유틸(context-path, html, sql, uid), 메시지
+    pages/
+      login/               로그인
+      user/main/           DB 목록 + DB 탭(열린 탭은 유지)
+      database/workspace/  SQL 작업 화면(varsql-layout 패널: 객체, 메타 정보, SQL, 결과)
+      guest/               승인 대기 안내
+      error/               404
+  tests/                   단위 / 화면 테스트
+```
+
+## 2. 개발 실행
+
+저장소 구조: `backend/`(Gradle 루트: varsql-core, varsql-web, gradle, libs, helpers, jdbcDriver) + `frontend/`(React). 개발용 설치 폴더는 `backend/build/dev-*`.
+
+백엔드(설치 경로는 `~/.varsql` 이 아닌 개발용 경로를 쓴다 — 사용자 데이터 보호):
+```bash
+cd backend
+./gradlew :varsql-web:bootWar
+# Git Bash 에서는 /varsql 인자가 Windows 경로로 바뀌지 않도록 MSYS_NO_PATHCONV=1
+MSYS_NO_PATHCONV=1 java \
+  -Dcom.varsql.resource.root=F:/02.varsql/03.source/varsql/backend/build/dev-varsql-home \
+  -Dvarsql.quartz.config.disable=Y -Dfile.encoding=UTF-8 \
+  -jar varsql-web/build/libs/varsql2.0.0.war \
+  --server.port=12346 --server.servlet.context-path=/varsql
+```
+- 설치 전이면 설치 모드로 뜬다. `POST /api/setup/install` (예제 DB 포함 `useTestDb=Y`)로 설치한 뒤 다시 띄운다.
+- `bootRun` 은 devtools 재시작 클래스로더 때문에 DB 를 열 때 `ConnectionInfoManager$FactoryHolder` 초기화 오류가 난다
+  (core 의 Reflections 탐색이 `ConnectionInfoManager.class.getClassLoader()` 기준이라 web 의 DAO 를 다른 클래스로더로 만든다).
+  core 는 바꾸지 않고, 개발 확인은 devtools 가 없는 war 로 한다. 운영 war / Docker 는 영향 없음.
+
+화면:
+```bash
+cd frontend
+pnpm install
+VITE_PROXY_TARGET=http://localhost:12346 pnpm dev   # http://localhost:5334/varsql/app/
+```
+- 개발 서버는 `{컨텍스트}/api`, `/login_check`, `/logout`, `/i18nMessage`, `/invalidLogin` 을 백엔드로 프록시한다.
+
+검사:
+```bash
+pnpm lint && pnpm typecheck && pnpm test && pnpm build
+```
+
+### 2.1 로컬 라이브러리 갱신
+원본 저장소는 수정하지 않고 pack 결과만 `vendor/` 에 둔다.
+```bash
+cd F:/09.opensource/daracl/ui-grid && pnpm build && pnpm pack --pack-destination <varsql>/frontend/vendor
+cd F:/09.opensource/daracl/ui-grid-react && pnpm build && pnpm pack --pack-destination <varsql>/frontend/vendor
+cd F:/02.varsql/03.source/varsql-layout && pnpm build && pnpm pack --pack-destination <varsql>/frontend/vendor
+cd <varsql>/frontend && pnpm install
+```
+버전이 바뀌면 `package.json` 과 `pnpm-workspace.yaml` 의 `overrides` 파일명을 함께 바꾼다.
+
+## 3. 구현 / 검증 현황
+
+브라우저 확인(Chrome, 실제 백엔드 war + 예제 testdb(H2 2.5.252)):
+
+| 기능 | 상태 |
+|---|---|
+| 로그인 / 로그인 유지 / 로그인 실패 메시지 | 완료 |
+| 비로그인 접근 → 로그인 화면, 로그인 후 원래 경로 | 완료 |
+| 권한별 첫 화면(GUEST → `/guest`, 그 외 → `/user`) | 완료 |
+| 로그아웃 | 완료 |
+| DB 목록, DB 탭 열기 / 닫기(열린 탭 상태 유지) | 완료 |
+| 객체 유형 선택, 목록, 이름 검색, 새로고침 | 완료 |
+| 객체 선택 → 메타 정보(컬럼) 그리드 | 완료 |
+| 객체 더블클릭 → 편집기에 이름 넣기 | 완료 |
+| SQL 실행(Ctrl+Enter, 선택 영역 / 전체), 결과 그리드 | 완료 |
+| 오류 메시지 표시, 오류 문장 위치 표시 | 완료 (아래 3.1) |
+| SQL 포맷(서버, Shift+Alt+F / 버튼) | 완료 |
+| 실행 취소 | 화면 / 단위 테스트만. 오래 걸리는 SQL 로 실제 취소 확인 필요 |
+| 회원 가입(`/join`): 입력 검증, 아이디 / 이메일 중복 확인, 가입 후 자동 로그인 | 완료 |
+| 비밀번호 찾기(`/lost-password`): MANAGER 모드 안내 / EMAIL 모드 메일 발송 | MANAGER 모드 완료. EMAIL 모드는 메일 서버가 없어 단위 테스트만 |
+| 비밀번호 재설정(`/reset-password?token=`): 토큰 확인, 새 비밀번호 | 잘못된 토큰 안내 확인. 정상 토큰은 메일 서버가 필요해 단위 테스트만 |
+| 설치(`/setup`): 관리자 계정 → 사이트 설정 → 예제 DB → 확인 → 설치 | 완료 (war + 빈 설치 경로, 재기동 후 로그인 / SQL 실행까지. 08 문서 3.7) |
+| 설치 전 접근(로그인 등) → `/setup`, 설치된 서버의 `/setup` → 안내 | 완료 |
+
+| 사용자 환경설정(`/user/preferences/**`): 일반(사용자 정보), 비밀번호 | 완료 |
+| 쪽지: 받은 / 보낸 쪽지, 제목 검색, 읽음 표시, 답장 / 답장 목록, 선택 삭제, 배치 알림 쪽지 실행 정보 / 결과 보기 | 완료 (배치 알림은 단위 테스트만) |
+| 문의(QnA): 사용자(`/user/preferences/qna`), 승인 대기 사용자(`/guest`) | 완료 |
+| SQL 파일: DB 별 목록, 검색, 내용 보기(읽기 전용 Monaco), 선택 삭제 | 완료 |
+| 가져온 / 내보낸 파일: DB 별 목록, 내려받기, zip 항목 보기 / 항목 내용, 일반 파일 내용, 선택 삭제 | 내보낸 파일 완료. 가져온 파일은 가져오기 화면이 아직 없어 빈 목록과 단위 테스트만 |
+| 상단 `환경설정` 링크(GUEST 제외). SQL 작업 화면에서는 새 탭으로 열어 DB 탭을 유지(기존 동작) | 완료 |
+
+| 상단 쪽지 알림: 읽지 않은 쪽지 수, 목록, 열면 읽음 표시 + 상세 / 답장, 쪽지함 열기. 실시간 알림(새 쪽지, 사용자 차단 → 로그아웃, DB 차단 → 목록 / 탭에서 빼기) | 완료 (DB 차단은 단위 동작만, 관리 화면이 아직 없어 브라우저 확인 못 함) |
+| 쪽지 보내기: SQL 편집기 `보내기`(선택 영역 또는 전체 SQL), 받는 사람 검색 / 추가 / 빼기 | 완료 |
+
+| SQL 파일 탭: 열린 탭 / 순서 / 마지막 탭 / 커서 복원, 새 파일, 저장(Ctrl+S), 모두 저장(Ctrl+Shift+S), 이름 바꾸기, 닫기 / 다른 탭 닫기 / 모두 닫기(저장 안 한 변경은 저장 / 버리기 / 취소 선택), 순서 바꾸기(끌기, Ctrl+Shift+← →, 탭 메뉴), 파일 목록(검색, 열기, 이름 바꾸기, 삭제). 탭마다 편집기 모델을 따로 두어 되돌리기 기록 유지. 저장 안 한 변경이 있으면 창을 닫을 때 묻는다 | 완료 |
+| SQL 파라미터: 파라미터 영역(이름 / 값 줄 추가·빼기, `{}` 버튼으로 열고 닫기), 파일마다 저장(`sqlParam`, 기존 형식), 값 변경도 저장 안 됨 표시. 실행 전 SQL 의 `#{이름}` / `${이름}`(주석 제외, `mode=` 같은 속성 제외) 중 줄이 없는 이름이 있으면 줄을 만들고 영역을 열어 값 입력으로 초점을 옮기며 실행하지 않는다(기존 sqlParamCheck). 실행 시 `sqlParam` 전송 | 완료 |
+| 탭별 결과 영역: 결과 / 오류 / 오류 줄 표시가 SQL 파일 탭을 따라간다. 실행 중 다른 탭으로 옮겨도 결과는 실행한 탭에 남고, 탭을 닫으면 그 결과를 버린다 | 완료 |
+
+| 작업 화면 상단 메뉴(파일 / 편집 / 찾기 / 도구 / 설정): 새 파일, 파일 목록, 저장, 모두 저장, 파일 가져오기(SQL / JSON / XML), 새 창, 실행 취소 / 다시 실행, 실행, 포맷, 찾기 / 바꾸기 | 완료 |
+| 내보내기: 테이블 명세서(엑셀, 마지막 설정 복원), DDL(객체 유형별), 테이블 데이터(zip, 조건 / 최대 행 / 문자셋) | 완료 (응답 파일은 curl 로 확인) |
+| 유틸: 테이블 생성 SQL 만들기, 테이블 DDL 변환, 테이블 컬럼 찾기(* ? 와일드카드), 여러 DB 에 SQL 실행 | 완료 |
+| 패널: 용어집, SQL 이력(두 번 누르면 편집기에 넣기), 게시판 | 완료 |
+| 객체 메뉴(오른쪽 클릭 / Shift+F10): 이름 넣기, SELECT / INSERT / UPDATE / DELETE 넣기, 데이터 내보내기, 새로고침 | 완료 |
+| 결과 내려받기(CSV / JSON / XML / Excel) | 완료 |
+| 레이아웃 저장 / 초기화: `main.database.setting` 의 새 속성 `varsqlLayoutConfig` 에 저장. 기존 `layoutConfig`(Golden Layout)는 읽어서 변환만 하고 지우거나 덮어쓰지 않는다. 기본 4 패널은 닫을 수 없다 | 완료 |
+| DB 설정(코드 생성 설정 화면: 메뉴 트리 / 템플릿 편집 / 결과 확인 / 가져오기 / 내보내기, 고급 설정 JSON), DB 정보 | 완료 |
+| 매니저 화면 / 관리자 화면 | 완료 |
+| 매니저 / 관리자 목록 grid: 제목이나 이름 열만 링크로 누를 수 있다(ListGrid rowClickFields, 값이 빈 칸은 제외). DB 관리 · DB 매니저(DB 이름), JDBC 제공자(이름), 에러 로그(오류 메시지), DB 그룹(그룹 이름), 게시판 · Q&A(제목), 용어집(용어), Task · Job(이름), SQL 로그(SQL), SQL 통계 표(항목), 실행 이력(메시지), 사용자 관리(아이디) | 완료 |
+| 목록 grid 상태 열 배경색: @daracl/grid 필드 옵션 cellClassName 으로 grid 가 제공하는 색 class(dg-success / dg-info / dg-warning / dg-danger / dg-secondary)를 준다(src/common/components/grid/status.ts statusCell). 마우스 올림 / 선택 / 테마 / Excel · PDF 내보내기 색은 grid 가 처리. DB 상태(사용 중 / 중지 / 종료), 사용자 승인 · 차단, 사용자 DB 사용(가능 / 차단), Q&A 답변(완료 / 대기), SQL 로그 결과(성공 / 실패), Task 사용(Y / N), Job 상태(Quartz), 백업 실행 이력 상태. DB 비교 컬럼 그리드도 같은 방식(다른 값 dg-warning, 한쪽에만 있는 컬럼 dg-danger) | 완료 |
+| 폼 드롭다운: @daracl/form 이 맨 앞에 "선택"(빈 값)을 넣으므로 화면에서 빈 값 항목을 따로 넣지 않는다 | 완료 |
+| 사용자 관리: 목록에서 아이디 열만 링크(ListGrid rowClickFields, varsql-link-cell). 누르면 오른쪽에 사용자 정보 표(아이디, 이름, 메일, 회사 / 부서, 권한, 상태, 가입일, 설명)와 차단 버튼, 그 아래 DB 그룹(그룹, 설명, 빼기)과 사용할 수 있는 DB(사용, 차단 / 해제) | 완료 |
+| 게시판 편집기: HugeRTE(MIT, @hugerte/hugerte-react)를 CDN 없이 번들(별도 hugerte chunk, 처음 열 때 읽음). 글쓰기는 전체 도구, 댓글 / 답글 / 댓글 고치기는 작은 편집기. 새 글은 HTML 로 저장하고 이전 markdown 글은 그대로 보여 주며 고칠 때 HTML 로 바꾼다. 보여 줄 때 DOMPurify 로 서버 jsoup Safelist 와 같은 태그만 남긴다(style 속성 없음 → 밑줄 u, 취소선 strike 태그). 다크 모드면 oxide-dark 스킨 | 완료 |
+| 게시판 관리: 왼쪽 글 목록 그리드(DB 선택, 제목 / 내용 검색, 글쓰기, 공지 / 댓글 수 표시), 오른쪽에 고른 글 상세(본문, 첨부, 댓글, 고치기 / 삭제)와 글쓰기. 상세 / 쓰기는 작업 화면 게시판과 같은 `ArticleDetail` / `ArticleWrite`(BoardPanel.tsx) | 완료 |
+| DB 비교(기존 dbCompareMgmt 동작): 원천 / 대상 DB + 스키마(기본 스키마 → 원천과 같은 이름), 객체 유형, 좌우 객체 목록 그리드(줄 번호, [검색 수/전체 수], 스크롤 동기화), 이름 / 설명 검색, Compare view, 대소문자 무시, Select compare(이름이 다른 두 객체), Reverse compare, 비교결과(상태별 타일 = 다름 / 대상에 없음 / 원천에 없음 / 동일, 누르면 거르기 + 비율 막대 + 객체별 결과, 펼치면 다른 점 표, 이름 누르면 상세), 결과 다운로드 HTML / Excel / PDF(`dbCompareReport.ts`, PDF 는 pdfkit + @daracl/grid 의 NotoSansKR 글꼴, 받을 때만 불러옴 `dbComparePdf.ts`, Excel 은 `common/utils/xlsx.ts`), 상세: 테이블은 좌우 컬럼 그리드(다른 칸 강조, 빈 행 -----, 대상에만 있는 컬럼 분홍), 그 밖에는 DDL diff, 좌우 나누기 막대. 규칙은 `pages/manager/dbCompare.ts` | 완료 |
+| 배포: war 가 `frontend/dist` 를 `{컨텍스트}/app/**` 로 제공(SPA fallback) | 완료 |
+
+자동 테스트: 49 파일 211건(happy-dom 에서 DOMPurify 검사 2건 건너뜀, 브라우저에서 확인) (응답 형식, axios CSRF/오류, 작업 화면 store, 로그인, 문장 분리, 오류 줄 변환, 입력 검증, 가입, 비밀번호, 설치, 라우트 가드, 마크다운, 매니저 / 관리자 로직, 작업 화면 도구 / 레이아웃 저장, 상단 사용자 메뉴 / 왼쪽 메뉴 / 반응형, daracl grid / form 래퍼, SQL 통계 차트 옵션, cron 검사, 결과 로그, 텍스트 변환 / 사용자 템플릿).
+
+### 3.0.2 대화상자 / 실시간 알림
+- `ui/dialog`: 모달(Esc / 바깥 클릭 닫기, Tab 초점 가둠, 닫으면 이전 초점 복귀).
+- `common/ws/stomp`: 라이브러리 없는 최소 STOMP 1.2 클라이언트(SockJS 엔드포인트의 `/websocket` 경로로 일반 WebSocket 접속, 끊기면 5초 뒤 다시 연결). `useUserRealtime` 이 MainLayout 에서 로그인 사용자 알림을 구독한다.
+- 개발 서버는 `{컨텍스트}/ws` 를 WebSocket 프록시한다(vite.config.ts).
+
+### 3.0.1 목록 화면 공통
+- `common/hooks/usePagedList`(검색어 입력과 실제 검색 값 분리, 조건이 바뀌면 1페이지), `useSelection`(체크 선택), `common/components/Paginator`, `ui/table`.
+- 삭제 등 되돌릴 수 없는 작업은 `confirmDialog()`(`ConfirmHost`, 초점은 취소 버튼). 브라우저 `confirm` 은 쓰지 않는다.
+- 파일 / SQL 내용 보기는 `LazyCodeViewer`(Monaco 를 처음 쓸 때 불러옴, sql / xml 강조).
+
+### 3.0.3 매니저 / 관리자 목록과 입력(@daracl/grid, @daracl/form)
+- 목록은 `common/components/grid/ListGrid`(@daracl/grid-react). 위쪽 grid toolbar 에 조건(dropdown), 검색, 한 페이지 건수, 버튼을 둔다. 서버 목록은 `load(PageQuery)` 로 서버 페이지(page / pageSize / searchValue), 화면 목록은 `items` + `onSearch`.
+  - 버튼 열은 `renderer: { type: 'button' }` + `onCellButton(열 이름, 행)`(버튼 열을 눌러도 줄 선택 이벤트는 부르지 않는다). 줄 선택은 `onRowClick`.
+  - grid-react 는 옵션을 값으로 비교하므로 콜백은 ref 로 연결한다(옵션 모양이 바뀔 때만 grid 를 다시 만든다). toolbar 버튼은 늘 눌리고, 고른 줄이 없으면 안내 toast.
+  - toolbar 가 없는 grid 에서 `getToolbarValues()` 를 부르면 오류가 나므로 래퍼가 막는다.
+- 입력은 `common/components/form/DaraFormView`(@daracl/form). `validate()` 는 오류를 필드 아래에 보이고 첫 필드로 초점을 옮긴 뒤 null. 조건에 따라 필드가 바뀌면(URL 직접 입력, 경로 방식 등) 필드 목록을 바꾸고 래퍼가 값을 유지한 채 다시 만든다. 코드로 값을 넣는 동안의 onChange 는 무시한다(DatabasesPage / DriversPage 의 `syncing`).
+  - daracl form 은 input name 앞에 `df_` 를 붙인다. 초점 이동은 `focus(name)` 을 쓴다.
+  - 사용자 정의 검사는 field `validator(field, value)` 가 `{ message }` 를 돌려주면 오류(예: cron).
+- form 으로 나타내기 어려운 부분은 React 로 둔다: 두 목록 옮기기(TransferList), 파라미터 행 편집, 데이터 Mig 원본 / 대상 설정, 백업 스키마 / 테이블 고르기, jar 파일 올리기, SQL 통계 막대 그래프, 게시판(사용자 화면과 같은 BoardPanel).
+- 의존성: `@daracl/form@0.0.33`, `@daracl/core@0.0.15`, `@daracl/datetimepicker@0.0.21`, `@daracl/toast@0.0.14`. form 이 요구하는 datetimepicker ^0.0.19 / toast ^0.0.10 은 옛 core 를 요구해 함께 맞출 수 없어 peer 경고가 난다(동작에는 문제 없음).
+
+### 3.0 로그인 전 화면 규칙
+- 화면: `layouts/AuthLayout`(제목, 설명, 하단 링크) + `FormAlert`(오류 `role=alert`, 안내 `role=status`), 입력 칸은 `common/components/form/FormField`(라벨, 필수 `*`, 오류 / 도움말을 `aria-describedby` 로 연결).
+- 입력 검증은 `common/utils/validate.ts` 로 화면에서 먼저 하고, 서버 422(`body.item` 필드) / 409(중복) 응답도 해당 칸 오류로 보여 준다. 규칙은 기존 JSP 와 같다(가입: 아이디 3~100, 비밀번호 4자 이상·아이디와 다름 / 설치: 관리자 비밀번호 3자 이상·숫자와 문자 포함).
+- 로그인 화면의 "비밀번호를 잊으셨나요?" 는 `reset-mode` 가 EMAIL 일 때만 보인다. "회원가입" 은 항상 보인다.
+- 설치 모드: `/api/auth/me` 가 412(`app.setup.required`)이면 사용자 상태가 `setup` 이 되고 라우트 가드가 `/setup` 으로 보낸다.
+
+### 3.1 SQL 실행 동작 (기존 엔진 그대로)
+- 여러 문장을 실행하면 **첫 조회(그리드) 결과에서 멈춘다** (`SQLServiceImpl` 의 `break`, master 와 같음). 결과 탭은 그 전까지의 변경 문장 결과와 첫 조회 결과다.
+- 오류 응답의 `body.metadata.errorLine` 은 편집기 줄이 아니라 **오류가 난 문장 순번(0부터)** 이다. 화면은 실행한 범위(선택 영역 시작 줄)와 `;` 분리(문자열·주석 안의 `;` 제외)로 실제 줄을 구해 표시한다.
+- 백엔드 오류 메시지는 HTML escape 되어 온다. 화면은 알려진 엔티티만 텍스트로 되돌려 텍스트 노드로 출력한다(마크업 해석 없음).
+- 결과 `delay` 는 초 단위다.
+
+### 3.2 화면 틀 / 동작(기존 화면과 같은 방식)
+- 상단 사용자 이름을 누르면 드롭다운: 화면(사용자 화면 / 매니저 / 관리자, 권한으로 갈 수 있는 화면이 2개 이상일 때만, 현재 화면 표시), 환경설정, 테마, 로그아웃. SQL 작업 화면(`/user`)에서는 다른 화면을 새 탭으로 연다(기존 popup_yn=y). 키보드 ↑ ↓ Home End Esc.
+- 매니저 / 관리자 / 환경설정 왼쪽 메뉴: 그룹 접기 / 펼치기(현재 화면이 속한 그룹은 자동으로 펼침), 메뉴 전체를 아이콘만 보이게 접기. 상태는 `localStorage` `varsql.sidemenu.{메뉴 이름}`.
+- 스크롤 막대는 8px(편집기 10px)로 얇게.
+- 너비 1024px 이상은 데스크톱 화면 그대로. 1024px 미만에서만 반응형: 왼쪽 메뉴와 DB 목록은 `메뉴` / `DB 목록` 버튼으로 여는 서랍(Esc / 바깥 / 메뉴 선택 시 닫힘), 640px 미만은 상단 사용자 이름을 숨긴다.
+
+### 3.0.4 SQL 통계 차트, SQL 로그, 실행 주기, SQL 결과 탭
+
+- SQL 통계(`manager/stats/sql`): Apache ECharts 6(모듈 import, `common/components/chart/EChart.tsx`). 날짜별 세로 막대(조회 기간의 빈 날은 0) + 명령 유형 / 사용자 순위 가로 막대. 한 계열 색은 파랑(밝은 #257de0 / 어두운 #338ced), 글자는 글자 색, 막대 두께 24px 이하. 막대를 누르면 그 날짜 / 유형으로 좁히고, 카드마다 "표로 보기"(그리드) 전환이 있다. 어두운 화면은 `useDarkMode` 로 색을 바꾼다. vite `manualChunks` 로 `echarts` 청크를 나눈다.
+- SQL 로그(`manager/stats/logs`): 왼쪽 그리드, 오른쪽 상세(사용자, IP, 시간, 실행 SQL, 오류).
+- 실행 주기(데이터 / DDL 백업, Task Job): `@daracl/cron-builder`(Quartz) 대화상자 `pages/manager/CronBuilderDialog.tsx`. 입력 칸 옆 "주기 설정" 버튼. 다음 실행 시각은 서버 `GET /api/manager/jobs/cron-preview?expression=&count=`(`CronPreviewUtils`, `org.quartz.CronExpression`)가 검사해 준다. 패키지는 `frontend/vendor/daracl-cron-builder-0.0.2.tgz`(원본 `F:\09.opensource\daracl\ui-cron-builder` 에서 `pnpm pack`, 바꾸면 다시 pack 후 `pnpm install`).
+- SQL 실행 결과 패널: "결과 / 컬럼 / 로그" 탭(기존 화면과 같음). 결과 그리드 헤더의 help(▲)에 마우스를 올리면 컬럼 타입, 누르면 컬럼 이름을 SQL 편집기 커서 위치에 넣는다. 컬럼 탭은 이름 / DB 타입 / 분류, 행을 두 번 누르면 이름을 넣는다. 로그 탭은 문장별 성공 / 실패를 최근 것부터 최대 300줄(작업 공간마다), 오류나 메시지 결과면 실행 후 로그 탭으로 바뀐다.
+
+### 3.0.5 사용자 템플릿(JEXL): 텍스트 변환, 객체 메뉴 템플릿
+
+- 2026-12-20 에 handlebars 를 빼고 JEXL(JXLT) 로 바꿨다. 템플릿은 서버에서 실행한다(`apis/tools.ts` 의 `renderTemplate` → `/utils/template-render`). 문법은 `${식}`, 줄 맨 앞 `$$` 스크립트 줄, 헬퍼는 `h:` 네임스페이스(camelCase, pascalCase, upperCase, lowerCase, capitalize, bind, quote, join, names, sep, addChar, isPk, pkColumns, pkExcludeColumns, excludeColumns, javaType).
+- `common/utils/template.ts`: 결과 형식과 이전(handlebars) 템플릿 판별 `isLegacyTemplate`. 이전 템플릿은 실행하지 않고 "기본값으로" 를 안내한다.
+- 도움말: `tools/TemplateHelpDialog.tsx`(문법, 코드 생성, 텍스트 변환, 헬퍼, 동적 SQL). DB 설정과 텍스트 변환 창에서 연다. 편집기 언어는 `jexl-template`(`SqlEditor/jexlTemplate.ts`).
+- SQL 파라미터 이름(`sqlParamNames`): `#{}`, `{{if}}/{{when}}` 조건 변수, foreach collection, @fn 인자를 모은다(foreach item 은 뺀다).
+- 텍스트 변환: SQL 편집기 툴바 "텍스트 변환". 선택한 텍스트를 나누는 문자(줄바꿈 / 탭 / 쉼표 / 공백)로 나눠 템플릿(`datas[].text`, `items`)에 넣는다. 템플릿 목록은 DB 설정 `main.converttext.sqleditor`.
+- 객체 메뉴 템플릿: 객체(테이블 / 뷰) 우클릭 메뉴에 DB 설정 `main.contextmenu.serviceobject` 의 그룹과 템플릿이 붙는다. 기본 템플릿 결과는 서버 테스트(`UserTemplateFactoryTest`)가 확인한다.
+- 우클릭 메뉴(ContextMenu)는 body 에 portal 로 그리고 실제 크기로 위치를 맞춘다(길면 메뉴 안 스크롤).
+
+- DB 설정(작업 화면 메뉴 설정 → DB 설정, `tools/DbPreferencesDialog.tsx`): 기존 database/preferences 화면처럼 왼쪽 메뉴와 설정 내용으로 나눴다.
+  - 코드 생성 설정(기존 contextMenuSetting.jsp): 메뉴 / 하위 메뉴 트리(추가, 삭제, 위 / 아래 이동), 하위 메뉴 이름과 보기 방식(편집기에 넣기 / 결과 창), 템플릿 편집기(Monaco jexl-template), 예제 테이블(test_table)로 결과 확인(서버 실행, 400ms 뒤 미리 보기, 오류는 줄 / 열과 함께). 적용 전에 이름 누락과 템플릿 오류를 확인하고 그 항목을 연다. 기본값으로, 가져오기(JSON 파일. 기존 화면은 버튼만 있고 동작하지 않았다), 내보내기(contextmenu-template.json), 적용. 적용하지 않은 변경이 있으면 닫거나 메뉴를 바꿀 때 묻는다. 도움말은 새 JEXL 도움말 창(TemplateHelpDialog)을 연다.
+  - 저장 형식은 기존과 같고, 화면이 모르는 속성도 그대로 저장한다(`contextMenuSettings.ts`).
+  - 고급 설정(JSON): 이전 React 화면의 설정 6종 JSON 보기 / 저장 / 기본값을 그대로 옮겼다.
+  - 테스트: `tests/workspace/context-menu-settings.test.ts`(변환, 확인, 기본 템플릿 전체 실행), `db-preferences-dialog.test.tsx`(트리, 편집, 적용, 오류, 기본값, 고급 설정).
+
+### 3.0.6 사용자 화면 / APP 정보 배치(기존 화면에 맞춤)
+
+- 사용자 메인: 데이터베이스 선택은 상단 바 VarSQL 옆 select(`MainLayout` 의 `HEADER_SLOT_ID` 자리에 portal). 왼쪽 DB 목록 / 좁은 화면의 DB 목록 서랍은 없앴다.
+- 객체 패널: 목록을 @daracl/grid(객체명 / 설명)로. 객체명을 누르면 메타 정보와 함께 table / view 는 `select * from 이름` 을 실행해 결과 패널에 보인다(건수는 DB 의 limitSelectRow). 설명을 누르면 메타 정보만. 우클릭은 그리드 `contextMenu.beforeActivate` 로 행을 받아 기존 메뉴를 띄운다(메뉴 맨 위 "SELECT 결과 보기"). 객체 유형은 위쪽 탭(기존 화면과 같음, 마우스 휠로 좌우 이동 `useHorizontalWheel`). 검색은 그리드 자체 search 기능(머리글 왼쪽 검색 아이콘 / Ctrl+F, 맞지 않는 행 숨김). 같은 설정(`GRID_SEARCH`)을 메타 정보, SQL 결과, 컬럼 정보 그리드에도 쓴다.
+- SQL 툴바 순서(기존 main.jsp): 실행 · 취소 | 새 파일 · 파일 목록 · 저장 · 모두 저장 | 실행 취소 · 다시 실행 · 자동 줄바꿈 · 미니맵 · 텍스트 변환 | 포맷 · 보내기 … 오른쪽 끝 "파라미터". 아이콘 버튼은 title / aria-label 로 이름을 준다.
+- SQL 작업 화면 상단 메뉴: `MenuEntry.children` 로 하위 메뉴(2레벨에 마우스를 올리거나 → 키로 옆에 3레벨, ← / Esc 로 닫음, 오른쪽에 자리가 없으면 왼쪽). 도구 메뉴는 기존 header.jsp 와 같이 가져오기 / 내보내기 ▸ / 보기 ▸ / 유틸 ▸. `divider` 로 구분선.
+- SQL 결과 우클릭(기존 initResultDataContentMenu): Copy / 컬럼명 ▸ (컬럼명 복사, 컬럼명 추가, 컬럼명 & 값 추가 — `columnInsertText` 가 기존 addTextChangeFormat 과 같은 문장을 만든다) / 상세 보기(`RowDetailDialog`, 보이는 행 기준 이전 / 다음) / 다운로드 ▸ (전체 또는 선택 데이터 × EXCEL / CSV / XML / JSON). 컬럼 탭 우클릭은 Copy. 결과 셀을 두 번 누르면 값을 편집기 커서 위치에 넣는다(기존 cellDblClick, null 은 넣지 않음). 그리드 `contextMenu.beforeActivate` 로 셀을 받고 화면 메뉴(ContextMenu)를 띄우며, 그리드 자체 빈 메뉴 틀은 `.dg-contextmenu:empty` 로 숨긴다. 하위 메뉴는 화면 기준(fixed)이라 스크롤 영역 메뉴 안에서도 잘리지 않는다.
+- 객체 고르기(`TransferList`, 기존 pubMultiselect): 두 @daracl/grid. 왼쪽 행 [추가] / 두 번 누르기, 오른쪽 행 [삭제], 전체 추가 / 전체 삭제, 두 그리드 모두 그리드 검색. `onReorder` 가 있으면 오른쪽에 끌기 손잡이(☰, rowMove enabledDragHandle)로 순서를 바꾸고, `targetColumns` 의 editable 칸은 오른쪽 그리드에서 고친다(`onEdit`, 나갈 때 / 추가·삭제·이동 전에 값을 올림). 쓰는 곳: 테이블 명세서의 테이블(이름 / 설명), 테이블 데이터 내보내기, DDL 변환, 매니저 작업(백업 테이블 / 객체 유형 / 실행 Task 순서), DB 매니저, DB 그룹 DB / 사용자.
+- 테이블 명세서 컬럼: 그리드 하나(앞 체크박스 = 넣기 / 빼기, ☰ 로 순서, 이름 / 너비 두 번 눌러 수정). 내려받을 때 그리드의 행 순서와 체크(`getCheckedItemByName('code')`)를 읽어 체크한 것만 code / title / width 로 보낸다. 저장한 설정이 있으면 그 컬럼만 체크(순서 유지), 없으면 전부 체크.
+- DDL 내보내기: 객체 유형 탭마다 체크박스 그리드 하나(객체명 / 설명, 그리드 검색). 체크는 유형별로 기억해 탭을 오가도 유지하고, 체크한 것만 목록 순서대로 보낸다.
+- 메타 정보 그리드 우클릭(기존 rowOptions.contextMenu): 여러 행 선택(multiRow). 테이블 = Copy / 컬럼명 추가 / sql ▸ select·selectWhere·insert·update / 사용자 템플릿 그룹 ▸, 뷰 = Copy / Select query, 그 밖 = Copy. 고른 컬럼은 선택한 행(목록 순서), 선택 밖을 우클릭하면 그 행만(`pickColumns`, `generateColumnSql`).
+- DB 탭(사용자 메인): 열린 탭 / 순서 / 마지막에 보던 탭을 서버에 저장(기존 connTabInfo: `PUT /api/databases/{conuid}/tab` mode add·view·del·moveTab)하고, 다시 로그인하거나 새로 고치면 `GET /api/user/connection-tabs` 로 그대로 연다. 탭은 끌어서 순서를 바꾼다. 탭의 ↻ 는 그 DB 작업 화면만 새로 만든다(기존 iframe 다시 읽기와 같은 효과: DB 탭마다 store / 레이아웃 / 편집기 모델이 따로라 React key 만 바꾸면 된다). 저장 안 한 SQL 탭이 있으면 저장 후 / 저장 없이 / 취소를 묻는다(`workspaceHandles`). F5 / Ctrl+F5 / Ctrl+R 도 보고 있는 DB 만 다시 부른다(기존 VARSQL.unload('top') → pageRefresh, iframe 불필요). 열린 DB 가 없으면 브라우저 새로 고침. 다시 부르기 전에 실행 중인 SQL 은 취소한다.
+- 로딩 / 오류 / 빈 상태: 공통 `StatusView`(LoadingView: 영역 가운데 스피너 + 문구, ErrorView: 다시 시도, EmptyView). DB 작업 화면, 사용자 메인, 라우터 대기, 지연 편집기, 설정 화면 등에 쓴다.
+- LIMIT: 파일 탭 왼쪽 선택(기존 main.jsp). 100 / 500 / 1000 / 5000 / 10000 중 DB 최대 조회 건수보다 작은 것 + 최대 건수, 기본 100. store `limit` / `setLimit`(최대 건수를 넘지 않음).
+- SQL 실행 중: 편집기 영역 위에 로딩(경과 초 + 취소 버튼, `ExecutingOverlay`). 실행 요청의 식별자는 `requid$`(서버 `SqlStatementInfo.requid$`)로 보내야 취소가 실행 중인 문장을 찾는다.
+- SQL 파라미터: 편집기 오른쪽에 Key | Value(최대 2000자) | + 머리글, 한 줄에 키와 값(값 칸은 세로로 늘릴 수 있음).
+- APP 정보(관리자 > 환경정보): 그리드 대신 표(`KeyValueTable`). db / mail 같은 객체 값은 칸 안에 하위 표로 펼친다. 비밀번호는 서버 bean 의 `@JsonIgnore` 로 내려오지 않는다.
+
+### 3.0.7 처음 로드 / 도구 그리드 (2026-12-20)
+
+- 사용자 메인: 저장된 DB 탭은 목록만 그리고, 작업 화면은 보고 있던 탭만 만든다. 다른 탭은 처음 누를 때 만들고, 한 번 만든 탭은 숨겨도 유지한다. 닫았다 다시 열면 새로 만든다(`tests/user/user-main-tabs.test.tsx`).
+- 작업 화면 패널(객체, 메타 정보, SQL, 결과, 용어집, 이력, 게시판)은 varsql-layout 의 `lazy: true` 로 처음 보일 때 만든다(같은 스택의 다른 탭은 누를 때).
+- 테이블 생성 SQL 만들기: 컬럼 표를 DaraGrid 로 바꿨다(PK 체크박스, 길이 number, NULL Y/N dropdown, 두 번 눌러 고치기, ☰ 로 순서 바꾸기, 빼기 버튼). 행은 `getAllItems()` → `toGenColumns` 로 읽는다.
+- 테이블 컬럼 찾기: 결과를 DaraGrid(번호, 그리드 검색)로 바꿨다.
+- 여러 DB 에 SQL 실행: 이전처럼 SQL 편집기(Monaco)와 DB 별 결과 그리드(결과 패널과 같은 `toGridFields`)로 바꿨다. DB 목록에 전체 선택을 넣었다.
+
+### 3.0.8 다국어 (2026-12-21)
+
+- 기존과 같이 ko / en / ja / zh 를 지원한다. 원문(한국어)이 키: `t('저장')`, 값 자리는 `t('{0}건', count)`. 문장 안에 코드 / 굵은 글씨가 들어가면 `tn('{0} 을 누르세요', <b>…</b>)`(`common/i18n/rich.tsx`)로 문장을 나누지 않는다.
+- 사전: `src/common/i18n/locales/{en,ja,zh}.json`(한국어는 사전 없음). 고른 언어의 사전만 시작할 때 불러온다(main.tsx 가 `loadLanguage()` 뒤에 App 을 불러온다).
+- 언어 정하기: 로그인 사용자 언어(프로필 lang, `LoginUser.locale`) → localStorage `varsql.lang` → 브라우저 언어 → en(기존 LocaleConstants 기본값). 로그인 화면에 언어 선택을 두고, 로그인 / 환경설정 > 일반에서 언어를 바꾸면 저장 후 다시 읽는다(기존과 같음).
+- API 요청에는 `Accept-Language` 를 붙인다. @daracl/grid 문구(`setGridMessage`), HugeRTE(ko 만), cron builder(ko / en) 도 언어를 따른다.
+- 저장된 작업 화면 레이아웃의 패널 이름은 불러올 때 지금 언어 이름으로 바꾼다(`PANEL_TITLES`).
+- 문구를 새로 쓰면 en / ja / zh 사전에도 넣어야 한다. `tests/common/i18n.test.ts` 가 소스의 모든 `t()` / `tn()` 원문이 사전에 있는지, 세 사전의 키와 `{n}` 자리가 같은지 확인한다(원문은 글자 그대로만 쓴다).
+- 서버 메시지도 요청 언어로 온다(아래 08 문서 "서버 메시지 다국어"). 토스트는 줄바꿈(\n)을 그대로 보여 준다.
+- 알려진 한계: DB / JDBC 드라이버가 만든 오류 문구와 SQL 파서의 상세 내용은 원문 그대로다. HugeRTE 는 en / ja / zh 에서 영어로 나온다.
+
+### 3.0.9 SQL 작업 화면 상단 메뉴 (2026-12-21)
+
+- 기존 `database/_templates/header.jsp` 와 같은 구성: 파일 / 편집 / 검색 / 도구 / 도움말, 오른쪽에 게시판 / 게시판 새로 고침.
+  - 파일: 새 파일, SQL 파일 목록, 저장, 모두 저장 | 가져오기... | 새창보기 | 닫기(이 DB 탭을 닫는다. 저장하지 않은 SQL 이 있으면 묻는다)
+  - 편집: 실행 취소, 다시 실행 | SQL 실행, SQL 포맷 / 검색: 찾기, 바꾸기
+  - 도구: 내보내기 ▸ (테이블 명세서 / DDL / 데이터) | 컴포넌트보기 ▸ (용어집 / History) | 테마설정 ▸ (light / dark), Text Diff | 레이아웃 초기화 | 유틸리티 ▸ (테이블 생성 / 멀티 DB SQL 실행 / 테이블 DDL 변환 / 테이블 컬럼 조회) | 설정
+  - 도움말: DB 정보, VARSQL 정보(버전은 `backend/gradle/libs.versions.toml` 의 varsql, vite `__APP_VERSION__`)
+- 1단계 메뉴는 아래 화살표 없이 그린다(`MenuButton caret={false}`). 결과 패널의 내려받기 같은 다른 메뉴 버튼은 그대로 화살표가 있다.
+- Text Diff: 두 쪽을 고칠 수 있는 비교 편집기(`DiffViewer editable`), 이전 / 다음 차이로 이동. `DiffViewer` 는 닫을 때 Monaco 모델을 편집기가 지워진 뒤에 지운다(DB 비교 화면의 같은 콘솔 오류도 사라진다).
+- 테마설정은 상단 바의 테마 전환과 같은 설정(`requestTheme` → MainLayout)이다.
+- 게시판 새창보기(기존 boardList.jsp / boardDetail.jsp 의 새창보기 링크): 게시판 패널의 목록 / 글 읽기에 [새창보기]. 새 창은 `/app/database/board?conuid=…[&articleId=…]`(`pages/database/board`, 같은 `BoardPanel`, 글 번호가 있으면 그 글을 먼저 연다). 매니저 게시판 관리에는 버튼이 없다(`onNewWindow` 를 넘길 때만).
+
+### 3.0.10 객체 패널 스키마 선택 (2026-12-21)
+
+- 기존 `dbObjectComponentTemplate` 의 db-schema 와 같이 객체 패널 맨 위에 [기본 스키마 보기] 버튼 + 스키마 선택. 스키마가 하나면 고를 수 없게(비활성) 이름만 보인다. 기본 스키마에는 "(기본)" 을 붙인다.
+- 상태: `WorkspaceState.schema` / `setSchema`(바꾸면 고른 객체를 비운다). 처음 값은 화면 설정 `main.database.setting` 의 `selectSchema`(목록에 있을 때) → 접속 기본 스키마(기존 initSchema). 바꾸면 같은 설정에 저장한다(`createLayoutStorage().update`, 레이아웃 값과 서로 덮어쓰지 않는다).
+- 요청: 객체 목록 / 메타 정보 / DDL / 데이터 내보내기 / SQL 실행에 schema 를 넣는다(기존 `_getParam`).
+- SQL 에 쓰는 이름: 기본 스키마가 아닌 스키마를 보고 있으면 `스키마.이름`(기존 `getTableName`). 이름 누름 SELECT, SQL 만들기, 컬럼 SQL, 사용자 템플릿의 `table.name`.
+- 백엔드 수정: REST 경로의 `{conuid}` 가 요청 파라미터 schema 다음에 바인딩되어 `DatabaseParamInfo.setDatabaseInfo` 가 고른 스키마를 기본 스키마로 덮어쓰던 문제(기존 화면은 conuid 가 파라미터라 순서가 달랐다). 이제 순서와 상관없이 요청한 스키마를 쓰고, 비어 있으면 기본 스키마.
+
+### 3.0.11 여러 DB 에 SQL 실행 화면 (2026-12-21)
+
+- varsql-layout 기반(`tools/MultiDbSqlDialog.tsx`, 기존 multiDbSqlExecute.jsp 의 Golden Layout 구성과 같다).
+  - 위 SQL 패널(`mdbSql`, 닫기 없음): 실행 버튼(Ctrl+Enter) / LIMIT / 레이아웃 초기화 + 왼쪽 DB 목록 + 편집기.
+  - 아래 DB 별 결과 패널(`mdbResult`, id `mdbResult-{conuid}`, 탭 이름 = DB 이름)을 가로로. 지금 DB 결과 패널은 닫을 수 없다.
+  - DB 를 체크하면 마지막 결과 패널 오른쪽에 패널을 넣고, 체크를 풀거나 패널을 닫으면 빠진다(고른 DB = 레이아웃의 결과 패널).
+  - 크기 / 위치 / 탭 겹치기 / 최대화는 레이아웃 기능. 결과 그리드는 패널 크기를 따른다.
+- 저장: 기존 설정 키 `multiple.database.sqlexecute` 의 `layout`(다른 값 sql / conuids 는 그대로). 기존 Golden Layout 저장값은 컴포넌트가 달라 쓰지 않고 기본 레이아웃으로 연다. 저장된 레이아웃에 없어진 DB 패널은 뺀다.
+
+- 결과 패널 크기: DB 를 체크하거나 풀 때, 결과 패널 탭을 닫을 때 결과 패널이 나란히 있는 분할(row)의 크기를 같게 다시 나눈다(`equalizeResults`). 마지막 패널 자리만 반씩 나눠 점점 작아지던 문제 수정.
+
+### 3.0.12 객체 우클릭 메뉴 (2026-12-21)
+
+- 기존 varsql.db.ui.js 컨텍스트 메뉴와 같은 구성(`ObjectPanel.menuItems`).
+  - 테이블: 객체 이름(제목) / 데이터 보기 ▸ 데이터·건수(실행) / 복사(객체 이름) / sql ▸ select * · select column · select count · insert · update · delete · drop(편집기에 넣기) / 사용자 템플릿 그룹 ▸ / 내보내기 ▸ 데이터 내보내기 / 새로고침.
+  - 뷰: 데이터 보기 ▸ / 복사 / sql ▸ select * · select column / 사용자 템플릿 ▸ / 새로고침.
+  - 그 밖의 객체(프로시저, 함수, 인덱스, 트리거, 시퀀스): 이름 / 복사 / 새로고침.
+  - 편집기가 없으면 sql ▸ 은 비활성(기존 disableItemKey). DDL 보기는 새 화면에서 더한 항목이라 남겼다.
+- 객체 / 메타 정보 그리드 selectionMode = multiCell(끌기 / Shift / Ctrl 로 셀 영역 선택, Ctrl+C 복사). 메타 정보 메뉴의 컬럼은 선택 영역의 행. 단 getSelectedRowIds() 는 최소~최대 행을 모두 주므로(Ctrl 로 1, 3 행을 고르면 1~3 행) 셀이 실제로 선택된 행만 고르는 `selectedRowIds`(common/components/grid/gridSelection.ts, 그리드 내부 isSelection 사용)를 쓴다.
+
+### 3.0.13 ERD 보기 (2026-12-21)
+
+- 도구 > 유틸리티 > ERD 보기(`tools/ErdDialog.tsx`). 스키마를 고르면 그 스키마의 테이블(컬럼 포함)과 FK 관계를 그린다.
+  - 테이블: 기존 `/objects?objectType=table&schema=`(컬럼 검색과 같은 API). 관계: `/utils/erd/relations?schema=`. 스키마 목록: `/utils/erd`.
+  - 휠 확대 / 축소, 배경 끌어 이동, 테이블 끌어 옮기기, 테이블 누르면 관계 강조, 머리글 세모로 접기, 화면 맞춤 / 자동 배치 버튼.
+  - 테이블 찾기(이름 일부, 가운데로 이동), 모두 접기 / 펴기, "이름으로 관계 추정"(FK 가 없는 DB 용: 다른 테이블의 단일 PK 와 이름이 같은 컬럼).
+  - 테마(밝게 / 어둡게)는 화면 테마를 따른다.
+- 그림은 `@daracl/diagram`(`frontend/vendor/daracl-diagram-0.2.0.tgz`, 원본 `F:\09.opensource\daracl\ui-diagram`). D3 기반, 프레임워크 독립(d3 를 번들에 포함해 런타임 의존성 없음). 화면을 처음 열 때 동적 import 로 불러온다.
+  - 코어(Diagram: 확대·축소, 끌기, 연결선 경로, 자동 배치) + 모듈(ERD). flowchart 등은 같은 코어에 렌더러 모듈로 붙인다(ui-diagram README).
+- 테이블 위치는 저장하지 않는다(열 때마다 자동 배치).
+
+### 3.0.14 ERD 새창보기 / 이미지 다운로드, 객체 더블클릭, 메타 정보 탭 (2026-12-21)
+
+- ERD 화면을 `ErdView`(대화상자와 새 창이 같이 쓴다)로 나눴다.
+  - 새창보기: `/database/erd?conuid=&schema=`(`pages/database/erd`, 게시판 새창보기와 같은 방식). 지금 보는 스키마로 연다. 새 창에는 새창보기 버튼이 없다.
+  - 이미지 다운로드: PNG(`erd-{스키마}.png`, 2 배 해상도) / SVG. 화면 배율 / 이동과 상관없이 전체 그림, 화면 테마의 색 그대로. 라이브러리의 `download()`(`toSVG` / `toImageBlob`)를 쓴다(@daracl/diagram 0.2.0).
+  - vendor tgz 를 같은 버전으로 바꾸면 Vite 개발 서버가 예전 번들(node_modules/.vite)을 계속 쓴다. 내용이 바뀌면 버전을 올린다.
+- 객체 목록: 객체명을 한 번 누르면 선택(메타 정보)만, 더블클릭하면 테이블 / 뷰의 데이터를 조회한다(`onCellDblClick`).
+- 메타 정보: Column / DDL 탭(기존 dbObjectMetadata). DDL 은 탭을 볼 때 `/objects/ddl` 로 읽고, 객체를 바꿔도 보던 탭을 유지한다. 객체 이름 줄은 두지 않는다.
+
+### 3.0.15 결과 다운로드 메뉴, SQL 파일 목록, 용어집 그리드 (2026-12-21)
+
+- 결과 그리드 우클릭 > 다운로드 > 전체 내려받기 / 선택 내려받기 > EXCEL / CSV / XML / JSON. 결과 탭 오른쪽 위 내려받기 버튼은 없앴다.
+  - 기존은 다운로드 하위 메뉴의 "선택 데이터" 체크박스였다. 메뉴 컴포넌트에 체크박스 항목이 없어 전체 / 선택을 한 단계로 나눴다.
+  - 전체 EXCEL / CSV / JSON 은 그리드 자체 내보내기(`exportExcel` / `exportCsv` / `exportJson`, 브라우저에서 만든다).
+  - XML 과 선택 내려받기는 서버(`/sql/grid-download`). 그리드에 XML 이 없고, `selectedOnly` 는 행만 걸러 선택한 컬럼만 내보내지 못하며 Excel 에는 선택 옵션이 없다.
+  - 결과 그리드도 `selectionMode: 'multiCell'`(셀 범위 선택). 선택 내려받기 / 컬럼명 메뉴가 이 영역을 쓴다.
+- 패널 끝의 세로 줄(`components/SideBar.tsx`, 너비 40px): 버튼을 누르면 줄 옆에 그 항목의 패널이 펴지고, 다시 누르면 접힌다. 한 번에 하나만 편다. `side` 로 왼쪽(기본) / 오른쪽을 고른다.
+  - 항목은 그 패널의 `sideItems`(`{ id, label, title, icon, render }`). 새 기능은 여기에 한 줄을 더하면 버튼 / 패널 / 기억이 따라온다. 편집기(왼쪽): `SqlEditorPanel`, 결과(오른쪽): `SqlResultPanel`.
+  - 펴 둔 항목은 브라우저(localStorage `varsql.editorSide.active` / `varsql.resultSide.active`)에 기억한다. 기존은 서버 화면 설정(sqlFileConfig)에 저장했다.
+  - 이력(결과 패널 오른쪽 끝): 조회(SELECT) 결과를 최근 것부터 10건(`MAX_SELECT_HISTORY`)까지 둔다(store `selectHistory`). 누르면 SQL 을 다시 실행하지 않고 그때의 결과를 보여 준다. 보고 있던 탭(결과 / 컬럼)을 유지하고, 로그 탭에서만 결과 탭으로 넘어간다.
+    - 변경 문장과 실패한 실행은 넣지 않는다. 여러 문장이면 조회 결과마다 한 건(몇 번째 문장인지 표시). 작업 공간(DB 탭)마다 따로이고 화면을 닫거나 새로 고치면 없어진다(서버에 저장하지 않는다).
+  - File: SQL 파일 목록(`components/SqlFileListPane.tsx`, 기존 varsql-file-save-list). 입력하는 대로 이름으로 거르고, 누르면 열며, 이름 바꾸기 / 삭제는 줄에 마우스를 올리면 나온다. 파일 > SQL 파일 목록 메뉴도 이 패널을 편다.
+- 용어집: 공통 목록 그리드(`ListGrid`)로 바꿨다. 검색은 그리드 toolbar, 쪽 번호는 그리드 footer(서버 페이지). 더블클릭하면 약어(없으면 영문 / 용어)를 편집기에 넣는다.
+- 객체 패널: 우클릭 메뉴의 DDL 보기는 뺐다(DDL 은 메타 정보의 DDL 탭에서 본다). 스키마가 하나뿐이면 선택 상자 대신 읽기 전용 입력으로 보인다.
+- 어두운 테마: varsql-layout 은 기본이 밝은 색이라 `assets/styles/index.css` 의 `.dark .varsql-layout` 에서 레이아웃 색 변수(--vl-*)를 앱 색(--background, --card, --border …)에 연결한다. 레이아웃을 쓰는 화면(SQL 작업 화면, 여러 DB SQL 실행 등)에 모두 적용된다.
+- 테마는 두 가지다(상단 바와 본문이 따로).
+  - 사용자 테마: 사용자 메뉴(이름 클릭)의 밝은 / 어두운 테마. localStorage `varsql.theme`. 상단 바는 늘 이 테마다(`MainLayout` 이 상단 바를 `.dark` / `.light` 로 감싼다). SQL 작업 화면이 아닌 화면은 본문도 이 테마.
+  - DB 테마(기존 screenSetting.mainTheme): 도구 > 테마설정. DB 마다 따로 가지고 DB 별 화면 설정(main.database.setting 의 `mainTheme`)에 저장한다. 저장한 값이 없으면 사용자 테마에서 시작한다.
+  - 보고 있는 DB 탭(`DatabaseWorkspace` 의 `active`)이 `requestTheme(theme)` 로 본문 테마(html.dark)를 정한다. 탭을 바꾸면 그 탭의 테마로 바뀌고, SQL 작업 화면을 떠나면 `requestTheme(null)` 로 사용자 테마로 돌아간다. 대화상자 / 메뉴(body 에 그리는 것)는 본문 테마를 따른다(상단 바에서 연 사용자 메뉴 / 쪽지 포함).
+  - CSS: `.light` 는 `:root` 와 같은 밝은 토큰을 다시 정하고, `dark:` 변형은 `.light` 안에서 꺼진다. `useDarkMode()` 는 본문 테마를 `useSyncExternalStore` 로 읽는다(편집기 / ERD / 뷰어).
+- DB 탭 단위 오류 경계(`common/components/ErrorBoundary.tsx`): 한 DB 화면의 렌더링 오류는 그 탭에서 멈추고 오류 화면(다시 시도)을 보인다. 다른 DB 탭과 상단 메뉴는 그대로 동작한다. 이벤트 처리기 / 비동기 오류는 원래 화면을 내리지 않는다. 무한 루프처럼 브라우저 스레드를 붙잡는 문제는 막지 못한다(같은 출처 iframe 도 같다).
+- SQL 편집기 자동완성(기존 addSuggestionInfo / sql-hint, `workspace/sqlCompletion.ts`): 입력 중 또는 Ctrl+Space 로 뜬다.
+  - 키워드 / 함수, 보고 있는 스키마의 테이블 / 뷰, SQL 문(; 단위)에 쓴 테이블의 컬럼과 별칭.
+  - `테이블.` / `별칭.` / `스키마.테이블.` 뒤에는 그 컬럼만, `스키마.` 뒤에는 그 스키마의 테이블 / 뷰.
+  - SQL 규칙으로 커서 자리에 올 것부터 보여 준다(`sqlContext`, 파싱 라이브러리 없이 토큰만 본다): from / join / update / insert into / delete from 뒤 → 테이블, select / where / on / set / group by / order by 뒤와 `insert into T (` 안 → 컬럼, `values (` 안과 `set 컬럼 =` 뒤 → 값, 그 밖에는 다음 절 키워드(`from T` 뒤 WHERE / JOIN, `update T` 뒤 SET, `insert into T (..)` 뒤 VALUES, `delete` 뒤 FROM, 조건 뒤 AND / OR …). 문자열 / 주석 / 닫힌 괄호(서브쿼리) 안은 절로 보지 않는다. 자리에 안 맞는 후보도 목록 아래쪽에 남는다.
+  - 객체 목록은 DB 탭 / 스키마마다 한 번 읽어 둔다(객체 패널 새로 고침 때 버린다). 컬럼이 목록에 없으면 필요할 때 읽는다.
+  - Monaco 는 `features/suggest/register` 만으로는 목록이 뜨지 않는다(인라인 제안만 등록). `SqlEditor/monaco.ts` 에서 `suggestController` 를 직접 가져온다.
+- SQL 편집기 우클릭 메뉴(기존 codeEditor 메뉴): 실행(Ctrl+Enter) / 포맷(Shift+Alt+F) / Diff 를 맨 위에 둔다(`editor.addAction`). Diff 는 고른 글(없으면 전체)을 Text Diff 왼쪽에 넣어 연다. 잘라내기 / 복사 / 붙여넣기는 편집기 기본 항목(영문)이다.
+
+## 4. 배포
+- `backend/` 에서 `./gradlew :varsql-web:bootWar`: `../frontend/dist` 가 있으면 war 의 `WEB-INF/classes/static/app` 에 넣는다. `-PwithFrontend` 를 주면 먼저 `pnpm install --frozen-lockfile`, `pnpm build` 를 실행한다.
+- 백엔드(`VarsqlWebMvcConfigurer`): `/app/assets/**` 1년 캐시, 그 밖의 `/app/**` 는 파일이 없으면 `index.html`(no-cache). 확장자가 있는 없는 파일은 404.
+- 보안: `/app`, `/app/**` 는 정적 자원(permitAll). 화면 권한은 API 응답(401 / 403)으로 처리한다.
+- 설치 모드(`AppInitFilter`): war 에 React 화면이 있으면 화면 요청을 `/app/setup` 으로, 없으면 기존 `/setup` 으로 보낸다.
+- 컨텍스트 경로는 빌드 시 `.env` 의 `VITE_CONTEXT_PATH`(기본 `/varsql`)로 정해진다. 다른 경로로 배포하면 다시 빌드해야 한다.
+- Docker: `Dockerfile` 을 node 22(frontend) → JDK 21(gradle wrapper) → Tomcat 10.1 로 바꿨다. 이 PC 에 docker 가 없어 이미지 빌드는 확인하지 못했다.
+
+## 5. 남은 일
+- 다국어(`/i18nMessage`): 화면 문구는 한국어만 있다. 미구현.
+- 객체 메뉴 사용자 템플릿: 메타 정보(컬럼 목록)에서 고른 컬럼으로 템플릿 실행(기존 컬럼 그리드 메뉴)은 아직 없다. 객체 목록 메뉴만 있다(3.0.5).
+- CSV 가져오기: 기존 서버도 처리기가 없었다(`csvImport` 가 null 반환). 화면에서 빼고, 서버는 NPE 대신 "not supported" 결과를 준다.
+- 오래 걸리는 SQL 실행 취소: 브라우저 확인 못 함(단위 테스트만).
+- React 화면 검증이 끝난 기능부터 JSP / 화면 전용 컨트롤러 정리 (기존 소스는 그 전까지 유지).

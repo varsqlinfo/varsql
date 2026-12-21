@@ -1,0 +1,347 @@
+import type { PageQuery, PageResult } from '@/common/hooks/usePagedList';
+import { request, toForm } from '@/http/axios';
+import { fileIdFromUrl, postDownload } from '@/http/download';
+import { pageParams, pageRequest } from '@/http/paged';
+
+/* SQL 작업 화면 도구(내보내기, 유틸, 플러그인, 설정). 기존 database/tools, database/utils 화면 */
+
+const base = (conuid: string) => `/databases/${encodeURIComponent(conuid)}`;
+
+async function item<T>(url: string, params?: Record<string, unknown>): Promise<T> {
+  return (await request({ url, method: 'get', params })).item as T;
+}
+
+/** 저장된 사용자 설정(JSON 문자열, 없으면 '{}') 읽기 */
+export function parseSetting<T extends object>(value: unknown, fallback: T): T {
+  if (value && typeof value === 'object') return { ...fallback, ...(value as object) };
+  if (typeof value !== 'string' || !value.trim()) return fallback;
+  try {
+    const parsed = JSON.parse(value) as unknown;
+    return parsed && typeof parsed === 'object' ? { ...fallback, ...(parsed as object) } : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+export interface NamedItem {
+  name: string;
+  remarks?: string | null;
+  [key: string]: unknown;
+}
+
+/* ---------- 설정(DB 별 사용자 설정) ---------- */
+
+export type PrefKey = 'main.database.setting' | 'tool.table.export' | 'main.converttext.sqleditor' | 'main.contextmenu.serviceobject' | 'tool.table_data.export' | 'multiple.database.sqlexecute';
+
+/** 설정 값(JSON 문자열) */
+export async function fetchPreference(conuid: string, prefKey: PrefKey): Promise<string> {
+  const value = await item<unknown>(`${base(conuid)}/preferences/${prefKey}`);
+  if (value === null || value === undefined) return '';
+  return typeof value === 'string' ? value : JSON.stringify(value);
+}
+
+export async function savePreference(conuid: string, prefKey: PrefKey, prefVal: string): Promise<void> {
+  await request({ url: `${base(conuid)}/preferences/${prefKey}`, method: 'put', data: toForm({ prefVal }) });
+}
+
+/* ---------- 내보내기 ---------- */
+
+export interface SpecColumn {
+  code: string;
+  title: string;
+  /** 엑셀 컬럼 너비(명세서 컬럼 그리드에서 고친다. 서버 VarsqlReportConfig.MapperKey.width) */
+  width?: number;
+  custom?: { width?: number };
+}
+
+export interface SpecInfo {
+  currentSchemaName: string;
+  schemaList: string[];
+  userSettingInfo: string | Record<string, unknown> | null;
+  columnInfo: SpecColumn[];
+}
+
+export async function fetchSpecInfo(conuid: string): Promise<SpecInfo> {
+  return item<SpecInfo>(`${base(conuid)}/export/spec`);
+}
+
+export async function fetchExportTables(conuid: string, schema: string): Promise<NamedItem[]> {
+  return ((await request({ url: `${base(conuid)}/export/spec/tables`, method: 'get', params: { schema } })).list ?? []) as NamedItem[];
+}
+
+export interface SpecExport {
+  exportName: string;
+  schema: string;
+  sheetFlag: 'true' | 'false';
+  addTableDefinitionFlag: boolean;
+  tables: { name: string }[];
+  columns: SpecColumn[];
+}
+
+/** 테이블 명세서(엑셀) 내려받기 */
+export async function downloadSpec(conuid: string, value: SpecExport): Promise<string> {
+  return postDownload(`${base(conuid)}/export/spec/download`, { prefVal: JSON.stringify(value), schema: value.schema }, `${value.exportName || 'table_spec'}.xlsx`);
+}
+
+export interface DdlExportInfo {
+  currentSchemaName: string;
+  schemaList: string[];
+  exportServiceMenu: { name: string; contentid: string }[];
+}
+
+export async function fetchDdlExportInfo(conuid: string): Promise<DdlExportInfo> {
+  return item<DdlExportInfo>(`${base(conuid)}/export/ddl`);
+}
+
+/** 객체 유형별 목록(body.metadata[유형]) */
+export async function fetchDdlObjects(conuid: string, schema: string, types: string[]): Promise<Record<string, NamedItem[]>> {
+  const result = await request({ url: `${base(conuid)}/export/ddl/objects`, method: 'get', params: { schema, ddlObjInfo: types.join(',') } });
+  const metadata = (result.metadata ?? {}) as Record<string, unknown>;
+  return Object.fromEntries(types.map((type) => [type, Array.isArray(metadata[type]) ? metadata[type] as NamedItem[] : []]));
+}
+
+export async function downloadDdl(conuid: string, schema: string, exportName: string, exportInfo: Record<string, { name: string }[]>): Promise<string> {
+  return postDownload(`${base(conuid)}/export/ddl/download`, { prefVal: JSON.stringify({ exportName, exportInfo }), schema }, `${exportName || 'ddl'}.sql`);
+}
+
+export async function fetchTableDataInfo(conuid: string): Promise<SpecInfo> {
+  return item<SpecInfo>(`${base(conuid)}/export/table-data`);
+}
+
+export type DataExportType = 'json' | 'xml' | 'csv' | 'sql';
+
+export interface TableDataExport {
+  schema: string;
+  exportType: DataExportType;
+  fileName: string;
+  limit: number;
+  charset: string;
+  exportItems: { name: string; condition?: string }[];
+}
+
+/** 테이블 데이터 내보내기: 서버가 zip 을 만들고 내 파일에 저장한다. 돌려준 fileId 로 내려받는다 */
+export async function exportTableData(conuid: string, value: TableDataExport, progressUid: string): Promise<string | null> {
+  const result = await request({
+    url: `${base(conuid)}/export/table-data/download`,
+    method: 'post',
+    data: toForm({ prefVal: JSON.stringify({ ...value, conuid }), progressUid, schema: value.schema, isDataDownload: true }),
+    timeout: 0,
+  });
+  return fileIdFromUrl(result.item);
+}
+
+/* ---------- 유틸 ---------- */
+
+export interface SchemaInfo {
+  currentSchemaName: string;
+  schemaList: string[];
+  dbTypeList?: string[];
+}
+
+export async function fetchDdlConvertInfo(conuid: string): Promise<SchemaInfo> {
+  return item<SchemaInfo>(`${base(conuid)}/utils/table-ddl-convert`);
+}
+
+export async function fetchColumnSearchInfo(conuid: string): Promise<SchemaInfo> {
+  return item<SchemaInfo>(`${base(conuid)}/utils/table-column-search`);
+}
+
+/** 테이블 DDL 을 다른 DB 문법으로 */
+export async function convertTableDdl(conuid: string, schema: string, convertDb: string, tables: string[]): Promise<string[]> {
+  const result = await request({
+    url: `${base(conuid)}/utils/gen/convert-table-ddl`,
+    method: 'post',
+    data: toForm({ schema, convertDb, prefVal: JSON.stringify({ schema, tables: tables.map((name) => ({ name })) }) }),
+  });
+  return ((result.list ?? []) as { createScript?: string }[]).map((row) => row.createScript ?? '');
+}
+
+export interface GenColumn {
+  name: string;
+  typeName: string;
+  length: number | null;
+  nullable: 'Y' | 'N';
+  defaultVal: string;
+  comment: string;
+  primaryKey: boolean;
+}
+
+/** 테이블 생성 DDL 템플릿 값(기존 genTable 의 templateParam) */
+export function tableTemplateParam(dbType: string, tableName: string, columns: GenColumn[], tableComment = '') {
+  const named = columns.filter((column) => column.name.trim());
+  return {
+    dbType,
+    objectName: tableName.trim(),
+    keyList: named.filter((column) => column.primaryKey).map((column) => ({ columnName: column.name.trim(), constraintName: `pk_${tableName.trim()}`, type: 'PK' })),
+    columnList: named.map(({ primaryKey: _primaryKey, ...column }) => ({ ...column, name: column.name.trim(), length: column.length || null })),
+    commentsList: [
+      ...(tableComment.trim() ? [{ type: 'TBL', name: tableName.trim(), comment: tableComment.trim() }] : []),
+      ...named.filter((column) => column.comment.trim()).map((column) => ({ type: 'COL', name: column.name.trim(), comment: column.comment.trim() })),
+    ],
+    ddlOpt: { addDropClause: true, addLastSemicolon: true },
+  };
+}
+
+export async function createTableDdl(conuid: string, schema: string, convertDb: string, templateParam: ReturnType<typeof tableTemplateParam>): Promise<string> {
+  const result = await request({
+    url: `${base(conuid)}/utils/gen/create-table-ddl`,
+    method: 'post',
+    data: toForm({ schema, convertDb, templateParam: JSON.stringify(templateParam) }),
+  });
+  return ((result.list ?? []) as { createScript?: string }[]).map((row) => row.createScript ?? '').join('\n');
+}
+
+export interface MultiDbInfo {
+  dblist: { conuid: string; type: string; name: string }[];
+  settingInfo: string | Record<string, unknown> | null;
+}
+
+export async function fetchMultiDbInfo(conuid: string): Promise<MultiDbInfo> {
+  return item<MultiDbInfo>(`${base(conuid)}/utils/multi-db-sql-execute`);
+}
+
+/* ---------- ERD 보기 ---------- */
+
+/** FK 한 줄(컬럼 하나). 여러 컬럼 FK 는 fkName 이 같고 keySeq 순 */
+export interface ForeignKeyRow {
+  fkName: string | null;
+  fkTable: string;
+  fkColumn: string;
+  pkSchema?: string | null;
+  pkTable: string;
+  pkColumn: string;
+  keySeq: number;
+}
+
+/** ERD 보기 화면 정보(현재 스키마, 스키마 목록) */
+export async function fetchErdInfo(conuid: string): Promise<SchemaInfo> {
+  return item<SchemaInfo>(`${base(conuid)}/utils/erd`);
+}
+
+/** 스키마의 테이블 관계(FK) */
+export async function fetchErdRelations(conuid: string, schema: string): Promise<ForeignKeyRow[]> {
+  return ((await request({ url: `${base(conuid)}/utils/erd/relations`, method: 'get', params: { schema } })).list ?? []) as ForeignKeyRow[];
+}
+
+/** 테이블(컬럼 포함) 목록. 컬럼 검색에 쓴다 */
+export async function fetchTablesWithColumns(conuid: string, schema: string): Promise<NamedItem[]> {
+  return ((await request({ url: `${base(conuid)}/objects`, method: 'get', params: { objectType: 'table', schema } })).list ?? []) as NamedItem[];
+}
+
+/* ---------- 플러그인 ---------- */
+
+export interface GlossaryRow {
+  wordIdx: number;
+  word: string | null;
+  wordEn: string | null;
+  wordAbbr: string | null;
+  wordType?: string | null;
+  wordDesc: string | null;
+}
+
+export async function searchGlossary(conuid: string, query: PageQuery): Promise<PageResult<GlossaryRow>> {
+  return pageRequest<GlossaryRow>(`${base(conuid)}/plugins/glossary`, pageParams(query));
+}
+
+export interface HistoryRow {
+  historyId?: string;
+  logSql: string | null;
+  startTime: string | null;
+  delayTime?: number;
+  errorLog?: string | null;
+}
+
+export async function searchSqlHistory(conuid: string, query: PageQuery): Promise<PageResult<HistoryRow>> {
+  return pageRequest<HistoryRow>(`${base(conuid)}/plugins/history`, pageParams(query));
+}
+
+/* ---------- 객체 / 결과 / 파일 ---------- */
+
+/** 객체 생성 스크립트(DDL) */
+export async function fetchObjectDdl(conuid: string, objectType: string, objectName: string, schema?: string): Promise<string> {
+  const value = await item<{ createScript?: string } | null>(`${base(conuid)}/objects/ddl`, { objectType, objectName, schema: schema || undefined });
+  return value?.createScript ?? '';
+}
+
+/** DB 정보(버전 등) */
+export async function fetchDbInfo(conuid: string): Promise<Record<string, unknown>[]> {
+  return ((await request({ url: `${base(conuid)}/info`, method: 'get' })).list ?? []) as Record<string, unknown>[];
+}
+
+export type GridFileType = 'CSV' | 'JSON' | 'XML' | 'EXCEL';
+
+/** 결과 그리드 내려받기(기존 gridDownload). headerInfo: GridColumnInfo 목록 */
+export async function downloadGrid(conuid: string, exportType: GridFileType, column: unknown[], rows: unknown[], fileName = 'varsql-select-data'): Promise<string> {
+  return postDownload(`${base(conuid)}/sql/grid-download`, { exportType, headerInfo: JSON.stringify(column), gridData: JSON.stringify(rows), fileName }, fileName);
+}
+
+export type ObjectExportType = 'SQL' | 'CSV' | 'JSON' | 'XML' | 'EXCEL';
+
+export interface ObjectDataExport {
+  objectName: string;
+  exportObjectName: string;
+  exportType: ObjectExportType;
+  charset: string;
+  limit: number;
+  conditionQuery: string;
+  schema: string;
+  columnInfo: { name: string; alias?: string }[];
+}
+
+/** 테이블 하나 데이터 파일로(기존 dataExport). 서버가 파일을 만든 뒤 fileId 를 돌려준다 */
+export async function exportObjectData(conuid: string, value: ObjectDataExport, progressUid: string): Promise<string | null> {
+  const result = await request({
+    url: `${base(conuid)}/sql/export`,
+    method: 'post',
+    data: toForm({ ...value, columnInfo: JSON.stringify(value.columnInfo), progressUid }),
+    timeout: 0,
+  });
+  return fileIdFromUrl(result.item) ?? (typeof result.item === 'string' && !result.item.includes('/') ? result.item : null);
+}
+
+export type ImportType = 'sql' | 'json' | 'xml';
+
+export interface UploadedFile {
+  fileId: string;
+  fileName: string;
+  fileExt?: string;
+  fileSize?: number;
+}
+
+/** 가져올 파일 올리기 */
+export async function uploadImportFiles(conuid: string, importType: ImportType, files: File[]): Promise<UploadedFile[]> {
+  const form = new FormData();
+  form.append('div', 'import');
+  form.append('fileExtensions', importType);
+  files.forEach((file) => form.append('file', file));
+  return ((await request({ url: `${base(conuid)}/files/upload`, method: 'post', data: form, timeout: 0 })).list ?? []) as UploadedFile[];
+}
+
+export interface ImportResult {
+  fileId: string;
+  fileName: string;
+  message: string | null;
+  resultCount: number;
+  resultCode: string | number;
+}
+
+export async function importFiles(conuid: string, importType: ImportType, fileIds: string[], progressUid: string): Promise<ImportResult[]> {
+  const result = await request({ url: `${base(conuid)}/files/import`, method: 'post', data: toForm({ conuid, importType, fileIds: fileIds.join(','), progressUid }), timeout: 0 });
+  return (result.list ?? []) as ImportResult[];
+}
+
+/** 가져오기 결과가 성공인지(resultCode 는 SUCCESS 코드 이름 또는 200) */
+export function importSucceeded(result: Pick<ImportResult, 'resultCode'>): boolean {
+  return result.resultCode === 200 || result.resultCode === '200' || result.resultCode === 'SUCCESS';
+}
+
+/* ---------- 사용자 템플릿(JEXL) ---------- */
+
+/**
+ * 사용자 템플릿 실행(서버). 코드 생성 : data = { table, columns }, 텍스트 변환 : data = { datas, items }.
+ * 템플릿 오류는 ApiError(메시지 : 오류 위치와 내용)
+ */
+export async function renderTemplate(conuid: string, template: string, data: Record<string, unknown>, trim = false): Promise<string> {
+  const result = await request({ url: `${base(conuid)}/utils/template-render`, method: 'post', data: { template, data, trim } });
+  return typeof result.item === 'string' ? result.item : '';
+}

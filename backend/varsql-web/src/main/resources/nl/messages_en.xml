@@ -1,0 +1,267 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE properties SYSTEM "http://java.sun.com/dtd/properties.dtd" >
+<properties>
+
+<comment>varsql</comment>
+
+<!-- guest -->
+<entry key="msg.welcome">Welcome.</entry>
+<entry key="msg.guest.permission"><![CDATA[Your permissions have not been processed yet.<br/>Please contact the administrator.]]></entry>
+
+<entry key="msg.analyzing">Analyzing...</entry>
+<entry key="msg.auth.db.list">Authorized DB List</entry>
+
+<!-- editor msg -->
+<entry key="msg.editor.info">Click on a new file to open an editor where you can execute queries.</entry>
+<entry key="msg.editor.empty.warning">No editor window found.\nPlease click on New File to add one.</entry>
+<entry key="msg.editor.change.count.param">{count} occurrences were changed.</entry>
+<entry key="msg.editor.not.found">The following text could not be found:\n{findText}</entry>
+<entry key="msg.editor.find.line">find line:{line}, ch:{ch}</entry>
+
+<entry key="msg.email.empty">Please enter your email</entry>
+<entry key="msg.title.empty">Please enter a title</entry>
+<entry key="msg.contactus.empty">Please enter your inquiry</entry>
+<entry key="msg.name.empty">Please enter your name</entry>
+<entry key="msg.password.empty">Please enter your password</entry>
+<entry key="msg.password.differrent">Passwords do not match</entry>
+<entry key="msg.password.length.check">Password must be at least 6 characters</entry>
+<entry key="msg.login.fail">Incorrect username or password</entry>
+<entry key="msg.saveandclose.confirm">Save and close?</entry>
+<entry key="msg.saveandreload">Save?\nChanges will take effect after the page is refreshed.</entry>
+<entry key="msg.create.confirm">Create?</entry>
+<entry key="msg.create.confirm.param">Create {item}?</entry>
+<entry key="msg.create.success">Created</entry>
+<entry key="msg.save.confirm">Save?</entry>
+<entry key="msg.save.success">Saved</entry>
+<entry key="msg.delete.confirm">Delete?</entry>
+<entry key="msg.delete.confirm.param">Delete {item}?</entry>
+<entry key="msg.delete.success">Deleted</entry>
+<entry key="msg.apply.confirm">Apply?</entry>
+<entry key="msg.apply.success">Applied</entry>
+<entry key="msg.copy.confirm">Do you want to copy?</entry>
+<entry key="msg.copy.success">Copied</entry>
+<entry key="msg.change.confirm">Change?</entry>
+<entry key="msg.change.success">Changed</entry>
+<entry key="msg.confirm.param">Continue with {item}?</entry>
+<entry key="msg.confirm.success.param">{item} successful</entry>
+<entry key="msg.block.confirm">Block?</entry>
+<entry key="msg.block.success">Blocked</entry>
+<entry key="msg.release.confirm">Release?</entry>
+<entry key="msg.release.success">Released</entry>
+<entry key="msg.send.confirm">Send?</entry>
+<entry key="msg.send.confirm.param">Send {item}?</entry>
+<entry key="msg.cancel.confirm">Are you sure you want to cancel?</entry>
+<entry key="msg.cancel.success">Cancellation successful</entry>
+<entry key="msg.refresh.confirm">Do you want to refresh?</entry>
+<entry key="msg.refresh.please">Please refresh.</entry>
+<entry key="msg.refresh.success">Refresh completed.</entry>
+
+<entry key="msg.close.confirm">Close?</entry>
+<entry key="msg.close.confirm.param">Close [{name}]?</entry>
+<entry key="msg.export.confirm">Export?</entry>
+<entry key="msg.export.confirm.param">Export {item}?</entry>
+<entry key="msg.init.restore.confirm">Restore to initial settings?</entry>
+<entry key="msg.setting.fail">Invalid setting information</entry>
+<entry key="msg.setting.fail.restore">Invalid setting information\nRestore to initial settings?</entry>
+<entry key="msg.layout.restore.confirm">Resetting will revert to default layout and refresh the page.\nReset?</entry>
+
+<entry key="msg.setting.fail">Invalid setting information</entry>
+<entry key="msg.setting.fail.restore">Invalid setting information\nRestore to initial settings?</entry>
+<entry key="msg.setting.fail.check">Invalid setting information\nPlease check the settings.</entry>
+<entry key="msg.setting.invalid">Invalid settings.</entry>
+
+<entry key="msg.password.change.confirm">Change password?</entry>
+<entry key="msg.password.change.success">Password changed</entry>
+<entry key="msg.password.re.enter">Please re-enter your password</entry>
+<entry key="msg.password.lost">Forgot your password?</entry>
+
+<entry key="msg.fail">Failed</entry>
+<entry key="msg.nodata">No data available</entry>
+<entry key="msg.search.placeholder">Enter search term</entry>
+<entry key="msg.data.select">Please select data</entry>
+<entry key="msg.accept.msg">Accept selected user?</entry>
+<entry key="msg.denial.msg">Deny selected user?</entry>
+<entry key="msg.add.manager.confirm">Register selected user as manager?</entry>
+<entry key="msg.del.manager.confirm">Remove selected user from managers?</entry>
+<entry key="msg.saveAndpoolInit.confirm"><![CDATA[If you save, the current pool information will be reset and a new pool will be created. Continue?]]></entry>
+<entry key="msg.note.arrived">Memo arrived</entry>
+
+<!-- export table spec -->
+<entry key="msg.export.spec.step1">Export Information</entry>
+<entry key="msg.export.spec.step2">Table Selection</entry>
+<entry key="msg.export.spec.step3">Complete</entry>
+<entry key="msg.export.spec.table.definition">Table Definition</entry>
+<entry key="msg.export.spec.table.multi.sheet">Multi-Sheet Tables</entry>
+<entry key="msg.export.spec.column.detail">Column Details</entry>
+<entry key="msg.export.spec.column.title">Export Column Information</entry>
+<entry key="msg.export.spec.schema.select">Please select a schema.</entry>
+
+<entry key="msg.table.dbclick.move">* Double-click to move or select and use arrow keys to register.</entry>
+<entry key="msg.column.dbclick.move">* Double-click columns to move or select and use arrow keys to register.</entry>
+
+<entry key="msg.export.ddl.step1">Object Selection</entry>
+<entry key="msg.export.ddl.step2">Detailed Selection</entry>
+<entry key="msg.export.ddl.step3">Complete</entry>
+<entry key="msg.export.multi.file">Multi-File</entry>
+<entry key="msg.export.multi.file.single">Single File</entry>
+<entry key="msg.export.multi.file.multi">Separate File per Object</entry>
+<entry key="msg.select.object">Selected Object</entry>
+<entry key="msg.export.ddl.object.select.title">Select Export Object</entry>
+<entry key="msg.export.ddl.object.desc">Please select the objects to export.</entry>
+<entry key="msg.export.ddl.object.nodata">Please select objects.</entry>
+
+<entry key="msg.retry">Please try again</entry>
+<entry key="msg.refresh.connnection.info">Refresh Connection Information</entry>
+<entry key="msg.refresh.connnection.info.confirm">Would you like to refresh the connection information?</entry>
+
+<entry key="msg.limit.file.msg">Up to {0} attachments are allowed.</entry>
+
+<entry key="msg.driver.path.desc">Please separate paths with semicolons (";") if there are multiple.</entry>
+
+<entry key="msg.download.history.help"><![CDATA[You can check the history in <span style="font-weight: bold;">Settings -> Files</span>.]]></entry>
+
+<entry key="msg.send.mail.password.fail"><![CDATA[Failed to send email. <br/> Incorrect password reset request.]]></entry>
+<entry key="msg.send.mail"><![CDATA[Email has been sent.]]></entry>
+<entry key="invalid.token">Invalid token.</entry>
+
+<entry key="msg.close.window">Would you like to close the window?</entry>
+<entry key="msg.loading">Loading...</entry>
+<entry key="msg.refresh">Would you like to refresh?</entry>
+
+<entry key="msg.content.enter">Please enter.</entry>
+<entry key="msg.content.enter.param">Please enter {item}.</entry>
+
+<entry key="msg.leave.confirm">Are you sure you want to leave?</entry>
+<entry key="msg.item.added">Item added.</entry>
+<entry key="msg.item.select">Please select an item.</entry>
+<entry key="msg.item.select.param">Please select {msg}.</entry>
+<entry key="msg.select.param">Please select {0}.</entry>
+<entry key="msg.add">Please add.</entry>
+<entry key="msg.add.param">Please add {0}.</entry>
+
+<entry key="msg.select.file.import.confirm">Would you like to import the selected file?</entry>
+<entry key="msg.file.uploadandexecute">Please upload the file and execute.</entry>
+
+<entry key="msg.file.allowed.param">Allowed extensions: {accept}</entry>
+<entry key="msg.capsLock">CapsLock is on.</entry>
+<entry key="msg.user.group.remove.confirm">Would you like to remove the {itemName} group of the user?\nIf you remove the group, you will not be able to access any databases belonging to the group.</entry>
+<entry key="msg.user.password.init">Would you like to change the password for {userName}?\nThe changed password will disappear after 5 seconds.</entry>
+<entry key="msg.group.delete.confirm">If you remove the {groupName} group, all database mapping information and user information belonging to the group will be deleted.\nWould you like to delete the group?</entry>
+
+<!-- validator -->
+<entry key="msg.valid.required">This field is required.</entry>
+<entry key="msg.valid.size.param">Size must be {size}.</entry>
+<entry key="msg.valid.id.diffrent">Must be different from the ID.</entry>
+<entry key="msg.valid.password.identical">Passwords must be identical.</entry>
+<entry key="msg.valid.recvid">Please select a valid recipient.</entry>
+<entry key="msg.valid.min.size.param">Must be at least {size} characters long.</entry>
+<entry key="msg.valid.duplicated">Item already exists.</entry>
+<entry key="msg.valid.duplicated.param">{item} already exists.</entry>
+<entry key="msg.valid.range.param">Size must be within {range}.</entry>
+<entry key="msg.valid.invalid.param">Invalid {item}.</entry>
+<entry key="msg.valid.enter">Please enter.</entry>
+<entry key="msg.valid.enter.param">Please enter {item}.</entry>
+<entry key="msg.valid.search">Please search.</entry>
+<entry key="msg.valid.search.param">Please search for {item}.</entry>
+<entry key="msg.valid.string.min">You must enter at least {size} characters.</entry>
+<entry key="msg.valid.string.max">You cannot enter more than {size} characters.</entry>
+<entry key="msg.valid.number.min">It must be greater than {size}.</entry>
+<entry key="msg.valid.number.max">It must be less than {size}.</entry>
+<entry key="msg.valid.regexp.email">The email is invalid.</entry>
+<entry key="msg.valid.regexp.url">The URL is invalid.</entry>
+
+
+<!-- db -->
+<entry key="msg.db.load">Loading database information.</entry>
+<entry key="msg.db.connect.select"><![CDATA[Select the database to connect <img src="{0}/webstatic/imgs/Database.gif">.]]></entry>
+<entry key="msg.db.pool.close.confirm">Do you want to close the DB connection?</entry>
+<entry key="msg.db.pool.init">Success\nPlease initialize the pool if you want to reconnect.</entry>
+<entry key="msg.db.pool.init.confirm">Do you want to initialize all?</entry>
+<entry key="msg.db.pool.init.warning">This requires a pool initialization.</entry>
+
+<!-- db compare -->
+<entry key="msg.db.compare.001">Table descriptions are different. Source: [{sourceRemark}], Target: [{targetRemark}]</entry>
+<entry key="msg.db.compare.002">Column counts Source: {sourceLen}, Target: {targetLen}</entry>
+<entry key="msg.db.compare.003">Table information is not identical.</entry>
+<entry key="msg.db.compare.004">{columnLabel} Source: [{sourceValue}], Target: [{targetValue}]</entry>
+<entry key="msg.db.compare.005">Column [{sourceKey}] does not exist in the target table.</entry>
+<entry key="msg.db.compare.006">In the source</entry>
+<entry key="msg.db.compare.007">Table does not exist</entry>
+<entry key="msg.db.compare.008">In the target</entry>
+<entry key="msg.db.compare.009">[{key}] is not the same.</entry>
+<entry key="msg.db.compare.010">[{key}] is not the same. Source: {sourceValue}, Target: {targetValue}</entry>
+<entry key="msg.db.compare.011">does not exist</entry>
+<entry key="msg.db.compare.012">Column [{targetKey}] does not exist in the source table.</entry>
+
+<!-- db data import -->
+<entry key="msg.file.import.001">Please select the format of the import operation below.</entry>
+<entry key="msg.file.import.002">Input data by executing SQL files</entry>
+<entry key="msg.file.import.003">Input data using XML files</entry>
+<entry key="msg.file.import.004">Input data using JSON files</entry>
+<entry key="msg.file.import.002">Input data by executing SQL files</entry>
+
+<!-- board -->
+<entry key="msg.brd.comment.delete">Once deleted, comments cannot be recovered. Are you sure you want to delete?</entry>
+<entry key="msg.brd.article.delete">Once deleted, articles cannot be recovered. Are you sure you want to delete?</entry>
+
+<!-- error -->
+<entry key="error.400">Bad request.</entry>
+<entry key="error.403">Access forbidden.</entry>
+<entry key="error.404">Page not found.</entry>
+<entry key="error.500"><![CDATA[System error.<br/>Please try again later.]]></entry>
+<entry key="error.0001">You have been logged out. Would you like to go to the login page?</entry>
+<entry key="error.0002">Invalid request. Would you like to refresh?</entry>
+<entry key="error.0003">Invalid database. Would you like to go to the main page?</entry>
+<entry key="error.0004">Connection refused. Please contact the administrator.</entry>
+<entry key="error.80000">Connection [80000] refused. Please contact the administrator.</entry>
+<entry key="error.80001">Connection [80001] is closed. Please contact the administrator.</entry>
+<entry key="error.80002">Error code: {errorCode}\nThe connection is not valid. Please contact the administrator.</entry>
+<entry key="error.default">Error code: {errorCode}\nAn error has occurred. Please contact the administrator.</entry>
+<entry key="error.blocking.database">Blocked database.</entry>
+<entry key="error.blocking.user">Access forbidden user.</entry>
+<entry key="error.boardError">Board error.</entry>
+<entry key="error.connection.create.error">DB connection issue occurred.</entry>
+<entry key="error.connection.error">Connection error.</entry>
+<entry key="error.data.download.error">Download error.</entry>
+<entry key="error.default.admin">Please contact the administrator.</entry>
+<entry key="error.default.error.page"><![CDATA[System error.<br/>Please try again later.]]></entry>
+<entry key="error.invalid.database">Invalid database.</entry>
+<entry key="error.invalid.token">Invalid request.</entry>
+
+<entry key="msg.sqlfile.limit.view">Up to 5000 lines are visible, please download for further content.</entry>
+<entry key="msg.file.add">Please add file.</entry>
+<entry key="msg.deleted.info">Deleted information.</entry>
+<entry key="msg.deleted.param">The {item} has been deleted.</entry>
+
+<!-- setup  -->
+<entry key="msg.setting.code.template.desc">Create a template that can automatically generate code using the column information of the DB table.</entry>
+<entry key="msg.install.end">Please restart the server after installation is complete.</entry>
+<entry key="msg.install.complete">Installation complete</entry>
+
+<entry key="msg.execute.confirm">Are you sure you want to execute?</entry>
+<entry key="msg.execute.success">Execution completed successfully.</entry>
+<entry key="msg.execute.db.error">The connection information is not available.</entry>
+
+<!-- task -->
+<entry key="msg.sql.create.warning.msg"><![CDATA[
+1. When writing the query, the column names of the Target table and the select query must be the same.<br/>
+2. Please include the sorting query.
+]]></entry>
+
+<!-- 서버 응답 메시지(header.resultMessage) -->
+<entry key="msg.data.notfound">No data found.</entry>
+<entry key="msg.file.notfound">File not found.</entry>
+<entry key="answer.msg.notdelete">A post that has an answer cannot be deleted.</entry>
+<entry key="app.setup.required">Installation is required.</entry>
+<entry key="template.error.too.long">The template is too long (max {0} characters).</entry>
+<entry key="template.error.syntax">Syntax error : {0}</entry>
+<entry key="template.error.syntax.at">Syntax error (line {0}, column {1}) : {2}</entry>
+<entry key="template.error.busy">Too many template requests. Please try again shortly.</entry>
+<entry key="template.error.timeout">Exceeded the time limit ({0}s). Check for loops that never end.</entry>
+<entry key="template.error.interrupted">The run was interrupted.</entry>
+<entry key="template.error.output.too.long">The result is too long (max {0} characters).</entry>
+<entry key="template.error.run">Runtime error : {0}</entry>
+<entry key="template.error.run.at">Runtime error (line {0}, column {1}) : {2}</entry>
+<entry key="template.error.stack">Runtime error : the call stack is too deep.</entry>
+
+</properties>

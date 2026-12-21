@@ -1,0 +1,17 @@
+# pnpm 설정(varhub/frontend 와 같은 방식). pnpm 11 부터 package.json 의 "pnpm" 필드를 읽지 않아 여기에 둔다
+
+# 설치 스크립트를 실행해도 되는 의존성
+allowBuilds:
+  esbuild: true
+
+# npm 에 없는 로컬 라이브러리는 vendor/*.tgz 로 설치한다(로컬 폴더 link: 는 쓰지 않는다)
+# - varsql-layout     : F:/02.varsql/03.source/varsql-layout (pnpm pack)
+# - @daracl/grid       : F:/09.opensource/daracl/ui-grid (pnpm pack)
+# - @daracl/grid-react : F:/09.opensource/daracl/ui-grid-react (pnpm pack). @daracl/grid 1.0.0 에 의존하므로 같은 tgz 로 맞춘다
+overrides:
+  "@daracl/grid": "file:vendor/daracl-grid-1.0.0.tgz"
+  "@daracl/grid-react": "file:vendor/daracl-grid-react-1.0.0.tgz"
+  "varsql-layout": "file:vendor/varsql-layout-0.1.0.tgz"
+
+# 의존성을 정확한 버전으로 기록한다
+saveExact: true

@@ -1,36 +1,43 @@
-###### // gradle build ##### 
-FROM gradle:7.3.3-jdk11-alpine as gradleBuilder
+###### // frontend(React) build #####
+# 2026. 12. Boot 3 / React 전환: 화면(frontend/dist)을 먼저 만들고 war 의 {컨텍스트}/app/** 로 넣는다
+FROM node:22-alpine AS frontendBuilder
+WORKDIR /build/frontend
+RUN corepack enable
+
+# package.json / lock 이 바뀌었을 때만 의존 패키지를 다시 받는다
+COPY frontend/package.json frontend/pnpm-lock.yaml frontend/pnpm-workspace.yaml* /build/frontend/
+COPY frontend/vendor /build/frontend/vendor
+RUN pnpm install --frozen-lockfile
+
+COPY frontend /build/frontend
+RUN pnpm build
+
+###### // gradle build #####
+# Java 21 / Spring Boot 3(Jakarta). gradle 은 wrapper(gradle/wrapper) 버전을 쓴다
+FROM eclipse-temurin:21-jdk AS gradleBuilder
 WORKDIR /build
 
-# 그래들 파일이 변경되었을 때만 새롭게 의존패키지 다운로드 받게함.
-COPY build.gradle settings.gradle /build/
-RUN gradle build -x test --parallel --continue > /dev/null 2>&1 || true
-
-# 빌더 이미지에서 애플리케이션 빌드
 COPY . /build
-RUN gradle clean build -x test
+# frontend 빌드 결과(backend/varsql-web/build.gradle 의 bootWar 가 ../frontend/dist 를 war 에 넣는다)
+COPY --from=frontendBuilder /build/frontend/dist /build/frontend/dist
+# Windows 에서 받은 소스는 gradlew 줄 끝이 CRLF 일 수 있다
+# Gradle 루트는 backend/ (저장소: backend/ + frontend/)
+WORKDIR /build/backend
+RUN sed -i "s/\r$//" ./gradlew && chmod +x ./gradlew && ./gradlew :varsql-web:bootWar -x test --no-daemon
 
-###### // 톰켓 구성 ##### 
-FROM tomcat:9-jdk11-temurin-focal
-
-#ENV JAVA_HOME=/opt/java/openjdk
+###### // 톰캣 구성 #####
+# Spring Boot 3 는 Jakarta Servlet 6 이므로 Tomcat 10.1 이상이 필요하다
+FROM tomcat:10.1-jdk21-temurin
 
 ENV CATALINA_HOME=/usr/local/tomcat
-ENV PATH $CATALINA_HOME/bin:$PATH
-
+ENV PATH=$CATALINA_HOME/bin:$PATH
 
 ENV JAVA_OPTS="-Xms512m -Xmx1024m"
 ENV CATALINA_OPTS="-Dfile.encoding=UTF8"
 
-#추후 간단한 파일 편집을 위해 컨테이너 내부에 vim 설치
-#RUN ["apt-get", "update"]
-
-#컨테이너 내부에 필요한 파일을 복사한다. 예를들어 war, 위 타임존 세팅할 때 사용할 setenv.sh 파일
-#COPY {복사할 파일} {복사하여 붙여넣을 컨테이너 내 위치}
-COPY --from=gradleBuilder /build/varsql-web/build/libs/varsql-docker.war $CATALINA_HOME/webapps/varsql.war
+# 컨텍스트 경로 /varsql (React 화면은 /varsql/app/, API 는 /varsql/api)
+COPY --from=gradleBuilder /build/backend/varsql-web/build/libs/varsql-docker.war $CATALINA_HOME/webapps/varsql.war
 
 #start tomcat
 EXPOSE 8080
 CMD ["catalina.sh", "run"]
-
-#ENTRYPOINT ["/bin/bash", "/usr/local/tomcat/bin/catalina.sh", "run"]

@@ -24,8 +24,8 @@ Spring Boot Tools
 Spring Boot Dashboard
 Spring Boot Extension Pack
 
-varsql 폴더로 이동후 아래 커맨드 입력후 엔터  
-gradle clean build 
+varsql/backend 폴더로 이동후 아래 커맨드 입력후 엔터 (backend: Gradle 프로젝트, frontend: React 화면)  
+gradlew clean build 
 ```
 
 

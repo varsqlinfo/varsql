@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE templateConfig SYSTEM  "ddlTemplate.dtd">
+
+<templateConfig>
+	<!-- 테이블 생성-->
+	<table>
+		<create>
+		<![CDATA[
+$$ if (ddlOpt.addDropClause) {
+/* DROP TABLE ${objectName}; */
+$$ }
+CREATE TABLE ${objectName}(
+$$ var i = 0;
+$$ for (var c : columnList) {
+    ${h:addChar(i, '', ',')} ${c.name} ${h:ddlTableValue('typeAndLength', c, dbType)} ${h:ddlTableValue('default', c, dbType)} ${h:ddlTableValue('nullable', c, dbType)}
+$$ i = i + 1; }
+);
+
+${sourceText}
+
+$$ for (var m : commentsList) {
+$$   if (m.type == 'TBL') {
+COMMENT ON TABLE ${objectName} IS '${h:sqlStr(m.comment)}';
+$$   } else if (m.type == 'COL') {
+COMMENT ON COLUMN ${objectName}.${m.name} is '${h:sqlStr(m.comment)}';
+$$   }
+$$ }
+		]]>
+		</create>
+		
+		<!-- 테이블명 수정 추가-->
+		<rename>
+ALTER TABLE ${TABLE_NAME} RENAME ${NEW_TABLE_NAME}
+		</rename>
+
+        <!-- table comment 추가-->
+        <addComment>
+ALTER TABLE ${TABLE_NAME} COMMENT = '${h:sqlStr(comment)}';
+        </addComment>
+        
+        <select>
+SELECT * FROM ${TABLE_NAME};
+        </select>
+		
+		<insert>
+INSERT INTO  ${TABLE_NAME}(
+$$ var i = 0;
+$$ for (var c : columnList) {
+    ${h:addChar(i, '', ',')} ${c.COLUMN_NAME}
+$$ i = i + 1; }
+) 
+values (
+$$ var i = 0;
+$$ for (var c : columnList) {
+    ${h:addChar(i, '', ',')} ''
+$$ i = i + 1; }
+);
+		</insert>
+		
+		<update>
+UPDATE  ${TABLE_NAME}
+SET 
+$$ var i = 0;
+$$ for (var c : columnList) {
+    ${h:addChar(i, '', ',')} ${c.COLUMN_NAME} =''
+$$ i = i + 1; }
+		</update>
+        
+		<delete>
+DELETE FROM ${TABLE_NAME};
+		</delete>
+		
+		<selectInsert>
+INSERT INTO ${TABLE_NAME}
+SELECT * from ${TABLE_NAME}
+		</selectInsert>
+		
+		<createSelect>
+CREATE TABLE ${NEW_TABLE_NAME} AS 
+SELECT
+$$ var i = 0;
+$$ for (var c : columnList) {
+    ${h:addChar(i, '', ',')} ${c.COLUMN_NAME}
+$$ i = i + 1; }
+ FROM ${TABLE_NAME};
+		</createSelect>
+		
+		<merge>
+MERGE INTO ${TABLE_NAME} AS a
+USING (SELECT 1 AS dual) AS b
+   ON (a.deptno = 50)
+ WHEN MATCHED THEN
+   UPDATE SET 
+$$ var i = 0;
+$$ for (var c : columnList) {
+		    ${h:addChar(i, '', ',')} a.${c.COLUMN_NAME} =''
+$$ i = i + 1; }
+ WHEN NOT MATCHED THEN
+   INSERT(
+$$ var i = 0;
+$$ for (var c : columnList) {
+		    ${h:addChar(i, '', ',')} ${c.COLUMN_NAME}
+$$ i = i + 1; }
+	) VALUES(
+$$ var i = 0;
+$$ for (var c : columnList) {
+		    ${h:addChar(i, '', ',')} ''
+$$ i = i + 1; }
+	)
+		</merge>
+		
+		
+		<!-- 컬럼 추가-->
+		<columnAdd>
+alter table ${TABLE_NAME} add column ${COLUMN_NAME} ${TYPE_NAME} ${DEFAULT_VALUE}
+		</columnAdd>
+		
+		<!-- 컬럼명 수정 추가-->
+		<columnRename>
+ALTER TABLE ${TABLE_NAME} RENAME COLUMN ${COLUMN_NAME} TO ${NEW_COLUMN_NAME}
+		</columnRename>
+		
+		<!-- 컬럼 수정 추가-->
+		<columnModify>
+alter table ${TABLE_NAME} modify ${COLUMN_NAME} ${TYPE_NAME} ${ddlOption.isNotNull === true ? ' not null ' : ''} ${DEFAULT_VALUE}
+		</columnModify>
+		
+		<!-- 컬럼 삭제-->
+		<columnDrop>
+alter table ${TABLE_NAME} drop  ${COLUMN_NAME}
+		</columnDrop>
+		
+		<!-- 컬럼 주석 추가 -->
+		<columnAddComment>
+ALTER TABLE ${TABLE_NAME} MODIFY ${COLUMN_NAME} ${TYPE_NAME} COMMENT '${h:sqlStr(comment)}';
+		</columnAddComment>
+		
+		<constraintKey>
+$$ for (var k : h:constraintKeys(keyList)) {
+$$   if (k.type == 'PK') {
+ALTER TABLE ${objectName} ADD CONSTRAINT ${k.name} PRIMARY KEY (${k.columns});
+$$   } else if (k.type == 'FK') {
+ALTER TABLE ${objectName} ADD CONSTRAINT ${k.name} FOREIGN KEY (${k.columns}) REFERENCES ${k.referencedTable}(${k.referencedColumns});
+$$   } else if (k.type == 'UQ') {
+CREATE UNIQUE INDEX ${k.name} ON ${objectName} (${k.columns});
+$$   }
+$$ }
+		</constraintKey>
+	</table>
+
+    <!-- view 생성-->
+    <view>
+        <create>
+$$ if (ddlOpt.addDropClause) {
+/* DROP VIEW ${objectName}; */
+$$ }
+
+CREATE VIEW ${objectName} as
+${sourceText}
+        </create>
+    </view>
+
+    <!-- function 생성-->
+    <function>
+        <create>
+$$ if (ddlOpt.addDropClause) {
+/* DROP FUNCTION ${objectName}; */
+$$ }
+
+${sourceText}
+        </create>
+    </function>
+
+    <!-- procedure 생성-->
+    <procedure>
+        <create>
+$$ if (ddlOpt.addDropClause) {
+/* DROP PROCEDURE ${objectName}; */
+$$ }
+
+${sourceText}
+        </create>
+    </procedure>
+
+    <!-- trigger 생성-->
+    <trigger>
+        <create>
+$$ if (ddlOpt.addDropClause) {
+/* DROP TRIGGER ${objectName}; */
+$$ }
+
+${sourceText}
+        </create>
+    </trigger>
+
+
+	<!-- index 생성-->
+	<index>
+		<create>
+$$ if (ddlOpt.addDropClause) {
+/* DROP INDEX ${objectName}; */
+$$ }
+
+$$ var x = empty(items) ? null : items[0];
+$$ if (x != null) {
+create ${h:ddlIndexKeyword('unique', x)} index ${x.objectName ?? objectName}
+on
+${schema}.${x.tableName}
+$$ }
+(${h:indexColumns(items)})
+		</create>
+	</index>
+
+    <!-- sequence 생성-->
+	<sequence>
+		<create>
+$$ if (ddlOpt.addDropClause) {
+/* DROP SEQUENCE ${objectName}; */
+$$ }
+
+CREATE SEQUENCE ${objectName}
+START WITH 1
+INCREMENT BY ${item.increment}
+MINVALUE ${item.minValue}
+MAXVALUE ${item.maxValue}
+		</create>
+	</sequence>
+	
+	
+</templateConfig>

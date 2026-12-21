@@ -1,0 +1,25 @@
+package com.varsql.core.crypto;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import org.junit.jupiter.api.Test;
+
+import com.daracl.common.crypto.EncryptDecryptException;
+
+class DBPasswordCryptionFactoryTest {
+
+	@Test
+	void test() throws EncryptDecryptException {
+		String inputStr = "passwordIm";
+
+		String enc = PasswordCryptionFactory.getInstance().encrypt(inputStr);
+		String dec = PasswordCryptionFactory.getInstance().decrypt(enc);
+
+		System.out.println("input : "+ inputStr);
+		System.out.println("enc : "+ enc);
+		System.out.println("dec : "+ dec);
+
+		assertEquals(dec, inputStr);
+	}
+
+}

@@ -1,0 +1,160 @@
+/*
+ * varsql-web : Spring Boot 애플리케이션(REST API, 인증/권한, WebSocket, 스케줄러)
+ *
+ * 산출물
+ *  - bootWar : 실행 가능한 war(java -jar) 이면서 외부 Tomcat 10.1+ 에도 배포할 수 있다.
+ *              Docker 용 복사본 build/libs/varsql-docker.war 를 함께 만든다.
+ *  - 컨텍스트 경로 /varsql 은 application.properties(server.servlet.context-path) 와 war 이름으로 유지한다.
+ */
+apply plugin: 'war'
+apply plugin: 'org.springframework.boot'
+apply from: "$rootDir/helpers/common-methods.gradle"
+
+dependencies {
+	implementation project(':varsql-core')
+
+	// Spring Boot
+	implementation 'org.springframework.boot:spring-boot-starter-web'
+	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+	implementation 'org.springframework.boot:spring-boot-starter-security'
+	implementation 'org.springframework.boot:spring-boot-starter-websocket'
+	implementation 'org.springframework.boot:spring-boot-starter-cache'
+	implementation 'org.springframework.boot:spring-boot-starter-mail'
+	implementation 'org.springframework.boot:spring-boot-starter-validation'
+	implementation 'org.springframework.boot:spring-boot-starter-quartz'
+	implementation 'org.springframework.security:spring-security-messaging'
+	implementation 'org.springframework.data:spring-data-envers'
+	// CUBRID dialect 는 Hibernate 6 에서 community 모듈로 이동
+	implementation 'org.hibernate.orm:hibernate-community-dialects'
+	// BatchStatus 만 사용한다(배치 자동 구성/메타 테이블 불필요)
+	implementation 'org.springframework.batch:spring-batch-core'
+	developmentOnly 'org.springframework.boot:spring-boot-devtools'
+	providedRuntime 'org.springframework.boot:spring-boot-starter-tomcat'
+
+	// MyBatis (애플리케이션 메타 DB)
+	implementation libs.mybatis.spring
+
+	// QueryDSL (jakarta)
+	implementation libs.querydsl.core
+	implementation(variantOf(libs.querydsl.jpa) { classifier("jakarta") })
+	implementation libs.querydsl.sql
+	implementation libs.querydsl.sql.spring
+
+	// MapStruct
+	implementation libs.mapstruct
+
+	// 기존 JSP 커스텀 태그(화면은 React 로 전환 중, 컴파일 호환만 유지)
+	compileOnly libs.jakarta.jsp.api
+
+	annotationProcessor(variantOf(libs.querydsl.apt) { classifier("jakarta") })
+	annotationProcessor 'jakarta.persistence:jakarta.persistence-api'
+	annotationProcessor 'jakarta.annotation:jakarta.annotation-api'
+	annotationProcessor libs.mapstruct.processor
+	annotationProcessor libs.lombok.mapstruct.binding
+
+	testImplementation 'org.springframework.security:spring-security-test'
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.compilerArgs += [
+		'-Amapstruct.suppressGeneratorTimestamp=true',
+		'-Amapstruct.suppressGeneratorVersionInfoComment=true',
+		'-Amapstruct.disableBuilders=true',
+	]
+}
+
+springBoot {
+	mainClass = 'com.varsql.web.VarsqlApplication'
+	buildInfo()
+}
+
+/*
+ * React 화면(frontend) 묶기.
+ * - frontend/dist 가 있으면 war 의 WEB-INF/classes/static/app 에 넣는다({컨텍스트}/app/** 로 제공, VarsqlWebMvcConfigurer).
+ * - -PwithFrontend 를 주면 war 를 만들기 전에 frontend 를 빌드한다(pnpm install --frozen-lockfile, pnpm build).
+ *   주지 않으면 이미 만든 dist 를 그대로 쓴다(없으면 React 화면 없이 기존 JSP 화면만 들어간다).
+ */
+// Gradle 루트는 backend/, 화면 소스는 저장소 루트의 frontend/ (backend 와 나란히)
+def frontendDir = rootProject.file('../frontend')
+def isWindows = System.getProperty('os.name').toLowerCase().contains('windows')
+
+tasks.register('frontendInstall', Exec) {
+	group = 'frontend'
+	description = 'frontend 의존성 설치(pnpm install --frozen-lockfile)'
+	workingDir frontendDir
+	commandLine(isWindows ? ['cmd', '/c', 'pnpm', 'install', '--frozen-lockfile'] : ['pnpm', 'install', '--frozen-lockfile'])
+}
+
+tasks.register('frontendBuild', Exec) {
+	group = 'frontend'
+	description = 'frontend 빌드(pnpm build → frontend/dist)'
+	dependsOn 'frontendInstall'
+	workingDir frontendDir
+	commandLine(isWindows ? ['cmd', '/c', 'pnpm', 'build'] : ['pnpm', 'build'])
+	inputs.dir(new File(frontendDir, 'src'))
+	inputs.files(new File(frontendDir, 'package.json'), new File(frontendDir, 'pnpm-lock.yaml'), new File(frontendDir, 'vite.config.ts'))
+	outputs.dir(new File(frontendDir, 'dist'))
+}
+
+bootWar {
+	if (project.hasProperty('withFrontend')) {
+		dependsOn 'frontendBuild'
+	}
+	from(new File(frontendDir, 'dist')) {
+		into 'WEB-INF/classes/static/app'
+	}
+	archiveFileName = "varsql${project.version}.war"
+	doLast {
+		// Docker 이미지에서 사용하는 이름으로 복사
+		copy {
+			from archiveFile
+			into destinationDirectory
+			rename { 'varsql-docker.war' }
+		}
+		println "war : ${archiveFile.get().asFile}"
+	}
+}
+
+// plain war 는 만들지 않는다(bootWar 하나만 사용)
+war {
+	enabled = false
+}
+
+/*
+ * 테스트용 설치 디렉터리(build/test-varsql-home)를 매번 새로 만든다.
+ * - 사용자 설치 경로(~/.varsql)와 개발 경로를 쓰지 않는다.
+ * - 메타 DB 는 H2 파일 DB 이며, 스키마/기본 데이터는 기동 시 기존 changeset(DatabaseChangeExecutor)이 만든다.
+ */
+tasks.named('test') {
+	// quartz 스케줄러 미기동(SchedulerCondition)
+	systemProperty 'varsql.quartz.config.disable', 'Y'
+	doFirst {
+		def home = layout.buildDirectory.dir('test-varsql-home').get().asFile
+		project.delete(home)
+		def configDir = new File(home, 'config')
+		configDir.mkdirs()
+
+		def props = rootProject.file('varsql-core/src/main/resources/config/varsql.properties').getText('UTF-8')
+		props = props.replaceAll(/(?m)^varsql\.db\.pw\.secret\.key=.*$/, 'varsql.db.pw.secret.key=' + UUID.randomUUID().toString().replace('-', '') + UUID.randomUUID().toString().replace('-', ''))
+		new File(configDir, 'varsql.properties').setText(props, 'UTF-8')
+
+		def dbPath = new File(home, 'varsql').absolutePath.replace('\\', '/')
+		new File(configDir, 'db.xml').setText("""<?xml version="1.0" encoding="UTF-8"?>
+<dataSource name="varsql">
+	<type>h2</type>
+	<driver>org.h2.Driver</driver>
+	<url>jdbc:h2:file:${dbPath}</url>
+	<username>sa</username>
+	<password></password>
+	<initial_size>2</initial_size>
+	<max_active>10</max_active>
+	<min_idle>1</min_idle>
+	<max_idle>5</max_idle>
+	<timebetweenevictionrunsmillis>60000</timebetweenevictionrunsmillis>
+	<test_while_idle>true</test_while_idle>
+	<pool_option></pool_option>
+	<connection_option></connection_option>
+</dataSource>
+""", 'UTF-8')
+	}
+}

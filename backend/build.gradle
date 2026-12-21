@@ -1,0 +1,126 @@
+/*
+ * VarSQL 빌드 설정 (Spring Boot 3.5 / Java 21 / Jakarta EE 10)
+ *
+ * - varhub(backend) 와 같은 방식: 버전은 gradle/libs.versions.toml(버전 카탈로그)에서 관리하고,
+ *   Spring Boot BOM 이 관리하는 라이브러리는 버전을 적지 않는다.
+ * - 사내 라이브러리 jar(daracl-common 등)는 libs/ 디렉터리(flatDir)에서 가져온다.
+ * - varsql-core 는 java-library, varsql-web 은 Spring Boot 애플리케이션이다.
+ */
+plugins {
+	alias(libs.plugins.spring.boot) apply false
+	alias(libs.plugins.spring.dependency.management) apply false
+	alias(libs.plugins.sonarqube)
+}
+
+allprojects {
+	group = 'com.varsql'
+	version = System.getenv('VARSQL_BASE_VERSION') ?: libs.versions.varsql.get()
+
+	repositories {
+		mavenCentral()
+		flatDir {
+			dirs rootProject.file('libs')
+		}
+	}
+}
+
+sonarqube {
+	properties {
+		property 'sonar.sourceEncoding', 'UTF-8'
+	}
+}
+
+/* -------------------------------------------------------------------------- */
+/* 공통 설정                                                                   */
+/* -------------------------------------------------------------------------- */
+subprojects {
+	apply plugin: 'java'
+	apply plugin: 'eclipse'
+	apply plugin: 'io.spring.dependency-management'
+
+	java {
+		toolchain {
+			languageVersion = JavaLanguageVersion.of(libs.versions.java.get().toInteger())
+		}
+	}
+
+	dependencyManagement {
+		imports {
+			mavenBom "org.springframework.boot:spring-boot-dependencies:${libs.versions.springBoot.get()}"
+		}
+		// Boot BOM 이 관리하는 버전보다 카탈로그 버전을 우선해야 하는 라이브러리.
+		// h2: 메타 DB 파일 형식이 H2 버전에 묶여 있으므로 BOM 기본값(2.3.x)이 아닌 카탈로그 버전(2.5.252)을 쓴다.
+		//     2.1.x 로 만든 기존 메타 DB 는 2.5.x 에서 바로 열리지 않는다(docs/08 의 H2 이전 절차 참고).
+		dependencies {
+			dependency "com.h2database:h2:${libs.versions.h2.get()}"
+		}
+	}
+
+	configurations {
+		compileOnly {
+			extendsFrom annotationProcessor
+		}
+	}
+
+	dependencies {
+		compileOnly libs.lombok
+		annotationProcessor libs.lombok
+		testCompileOnly libs.lombok
+		testAnnotationProcessor libs.lombok
+
+		testImplementation 'org.springframework.boot:spring-boot-starter-test'
+		testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+	}
+
+	tasks.withType(JavaCompile).configureEach {
+		options.encoding = 'UTF-8'
+		options.release = libs.versions.java.get().toInteger()
+		// Spring 6 은 파라미터 이름을 -parameters 로만 읽는다(@RequestParam 등 이름 생략 호환, 같은 타입 빈 구분)
+		options.compilerArgs += ['-parameters']
+	}
+
+	tasks.withType(Test).configureEach {
+		useJUnitPlatform()
+		systemProperty 'file.encoding', 'UTF-8'
+		// 테스트는 사용자 설치 경로(~/.varsql)의 메타 DB/설정을 절대 사용하지 않는다.
+		def testHome = layout.buildDirectory.dir('test-varsql-home').get().asFile
+		systemProperty 'com.varsql.resource.root', testHome.absolutePath
+		doFirst {
+			testHome.mkdirs()
+		}
+	}
+
+	eclipse {
+		/*
+		 * STS/Eclipse(JDT) 컴파일러도 파라미터 이름을 class 파일에 남기도록 한다(varhub 와 동일).
+		 * 그렇지 않으면 IDE 실행 시 같은 타입 빈을 파라미터 이름으로 구분하지 못한다.
+		 */
+		jdt {
+			file {
+				withProperties { props ->
+					props['org.eclipse.jdt.core.compiler.codegen.methodParameters'] = 'generate'
+				}
+			}
+		}
+		classpath {
+			defaultOutputDir = file('target-notused')
+			file.whenMerged {
+				entries.removeAll { it.kind == 'src' && it.path.startsWith('bin/generated') }
+				entries.each { entry ->
+					if (entry.kind == 'src' && entry.hasProperty('output')) {
+						entry.output = entry.output.replace('bin/', 'target/')
+					}
+				}
+			}
+		}
+	}
+
+	sonarqube {
+		properties {
+			property 'sonar.sources', 'src/main'
+			property 'sonar.exclusions', '**/*Test*.*, **/Q*.java, **/generated/**'
+			property 'sonar.coverage.exclusions', '**/*Test*.*, **/Q*.java, **/generated/**'
+			property 'sonar.java.junit.reportPaths', "${layout.buildDirectory.get()}/test-results/test"
+		}
+	}
+}

@@ -19,10 +19,10 @@ bin/
 .class
 
 #eclipse sub project config file
-*/.project
-*/.classpath
-*/.settings
+backend/*/.project
+backend/*/.classpath
+backend/*/.settings
 
 #compile directory
-*/target
+backend/*/target
 

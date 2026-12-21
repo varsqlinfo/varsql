@@ -1,0 +1,225 @@
+@import 'tailwindcss';
+
+/* shadcn/ui 와 같은 CSS 변수 테마(밝은 / 어두운). 컴포넌트는 이 변수만 쓴다 */
+/* 영역마다 테마를 따로 줄 수 있다: 어두운 화면 안의 .light 영역(상단 바)은 밝게 */
+@custom-variant dark (&:is(.dark *):not(:is(.light *)));
+
+:root,
+.light {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --radius: 0.5rem;
+  /* 왼쪽 메뉴 / 상단 바 */
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.955 0 0);
+  --header: oklch(1 0 0 / 85%);
+  /* 스크롤 막대 */
+  --scrollbar-thumb: oklch(0.82 0 0);
+  --scrollbar-thumb-hover: oklch(0.68 0 0);
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --sidebar: oklch(0.175 0 0);
+  --sidebar-accent: oklch(0.26 0 0);
+  --header: oklch(0.145 0 0 / 85%);
+  --scrollbar-thumb: oklch(0.38 0 0);
+  --scrollbar-thumb-hover: oklch(0.5 0 0);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-header: var(--header);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    @apply bg-background text-foreground text-sm antialiased;
+  }
+}
+
+/*
+ * 얇은 스크롤 막대(그리드 / 목록 / 대화상자 공통).
+ * Chromium 은 scrollbar-width 를 주면 ::-webkit-scrollbar 를 무시하므로, 지원하지 않는 브라우저(Firefox)에만 표준 속성을 준다
+ */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 9999px;
+  background-color: var(--scrollbar-thumb);
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scrollbar-thumb-hover);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+  }
+}
+
+/* 드롭다운 / 메뉴가 열릴 때 */
+@keyframes menu-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+
+@keyframes drawer-slide {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes drawer-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@layer utilities {
+  .menu-pop {
+    animation: menu-pop 0.12s ease-out;
+  }
+
+  .drawer-slide {
+    animation: drawer-slide 0.2s ease-out;
+  }
+
+  .drawer-fade {
+    animation: drawer-fade 0.2s ease-out;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-pop,
+  .drawer-slide,
+  .drawer-fade {
+    animation: none;
+  }
+}
+
+/* 스크롤바를 숨긴 가로 스크롤 영역(휠로 이동하는 탭 줄 등) */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* 그리드 우클릭을 화면 메뉴로 띄우는 곳(contextMenu.items 가 빈 그리드)은 그리드 자체 메뉴 틀을 숨긴다 */
+.dg-contextmenu:empty {
+  display: none !important;
+}
+
+/* 게시판 글 / 댓글 내용(HugeRTE HTML, 이전 markdown 변환) */
+.board-content > * + * { margin-top: 0.6em; }
+.board-content h1 { font-size: 1.5em; font-weight: 700; }
+.board-content h2 { font-size: 1.3em; font-weight: 700; }
+.board-content h3 { font-size: 1.15em; font-weight: 600; }
+.board-content h4, .board-content h5, .board-content h6 { font-weight: 600; }
+.board-content ul { list-style: disc; padding-left: 1.5em; }
+.board-content ol { list-style: decimal; padding-left: 1.5em; }
+.board-content li + li { margin-top: 0.2em; }
+.board-content a { color: var(--color-primary); text-decoration: underline; }
+.board-content blockquote { border-left: 3px solid var(--color-border); padding-left: 0.8em; color: var(--color-muted-foreground); }
+.board-content code { font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.9em; background: var(--color-muted); border-radius: 3px; padding: 0 0.25em; }
+.board-content pre { background: var(--color-muted); border-radius: 4px; padding: 0.7em 0.9em; overflow-x: auto; white-space: pre-wrap; }
+.board-content pre code { background: none; padding: 0; }
+.board-content hr { border: 0; border-top: 1px solid var(--color-border); }
+.board-content img { max-width: 100%; height: auto; }
+.board-content table { border-collapse: collapse; max-width: 100%; }
+.board-content th, .board-content td { border: 1px solid var(--color-border); padding: 0.3em 0.6em; vertical-align: top; }
+.board-content th { background: var(--color-muted); font-weight: 600; }
+
+/* HugeRTE 대화 상자가 화면 위 레이어(dialog 등)보다 위에 오게 */
+.tox.tox-silver-sink, .tox-tinymce-aux { z-index: 1400 !important; }
+
+/* 목록 grid 에서 누를 수 있는 열(사용자 관리의 아이디 등) */
+.dg-cell.varsql-link-cell { color: var(--color-primary); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; font-weight: 500; }
+
+
+/* varsql-layout(도킹 레이아웃): 어두운 테마에서는 앱 색을 따른다(레이아웃 기본은 밝은 색) */
+.dark .varsql-layout {
+  --vl-bg: var(--background);
+  --vl-border: var(--border);
+  --vl-header-bg: var(--card);
+  --vl-tab-color: var(--muted-foreground);
+  --vl-tab-active-color: var(--foreground);
+  --vl-tab-active-bg: var(--background);
+  --vl-tab-hover-bg: var(--accent);
+  --vl-splitter-hover-bg: oklch(0.45 0.08 265);
+  color: var(--foreground);
+}

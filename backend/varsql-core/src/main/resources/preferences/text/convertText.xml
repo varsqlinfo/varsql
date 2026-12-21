@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE preferences SYSTEM  "../../dtd/convert.text.dtd">
+
+<!--
+	텍스트 변환 템플릿 기본값. 문법은 JEXL 템플릿(도움말 : 텍스트 변환 창 > 도움말)
+	변수 : datas(나눈 텍스트 목록, 항목은 text), items(나눈 텍스트 문자열 목록)
+-->
+<preferences key="main.converttext.sqleditor">
+	<propItems>
+		<key>single</key>
+		<name>(')Single</name>
+		<code><![CDATA[
+$$ for (var i = 0; i < size(datas); ++i) {
+${h:sep(i, ',')}'${datas[i].text}'
+$$ }
+		]]></code>
+	</propItems>
+
+	<propItems>
+		<key>double</key>
+		<name>(")Double</name>
+		<code><![CDATA[
+$$ for (var i = 0; i < size(datas); ++i) {
+${h:sep(i, ',')}"${datas[i].text}"
+$$ }
+		]]></code>
+	</propItems>
+
+	<propItems>
+		<key>javascript</key>
+		<name>Javascript</name>
+		<code><![CDATA[
+var strArr = [];
+$$ for (var d : datas) {
+strArr.push(' ${d.text} ');
+$$ }
+		]]></code>
+	</propItems>
+
+	<propItems>
+		<key>java</key>
+		<name>Java</name>
+		<code><![CDATA[
+StringBuilder sb = new StringBuilder();
+$$ for (var d : datas) {
+sb.append(" ${d.text} ");
+$$ }
+		]]></code>
+	</propItems>
+
+	<propItems>
+		<key>direct</key>
+		<name>Direct</name>
+		<code><![CDATA[
+$$ for (var i = 0; i < size(datas); ++i) {
+${h:sep(i, ',')}'${datas[i].text}'
+$$ }
+		]]></code>
+	</propItems>
+
+</preferences>

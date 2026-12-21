@@ -1,0 +1,7 @@
+# Docker 빌드 컨텍스트에서 뺄 것(이미지 안에서 다시 만든다)
+**/node_modules
+frontend/dist
+**/build
+**/.gradle
+.git
+**/*.log

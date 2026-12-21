@@ -1,0 +1,508 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+	 PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	 "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cubrid.mata">
+	<!-- db 정보보기. -->
+	<select id="dbSystemView" parameterType="databaseParamInfo" resultType="hashmap">
+		SELECT 'VERSION : CUBRID ' || VERSION() ||  ' , charset = ' || CHARSET('abc')
+	</select>	
+	
+	<select id="schemaList" parameterType="databaseParamInfo" resultType="string">
+		select name from db_user
+	</select>
+
+	<!-- ================= table start ================= -->
+	<!--  tableList 목록 보기. -->
+	<select id="tableList" parameterType="databaseParamInfo" resultType="tableInfo">
+		SELECT class_name "NAME"
+			, comment "REMARKS"
+		FROM DB_CLASS tbl
+		WHERE  tbl.is_system_class = 'NO' 
+		AND tbl.class_type = 'CLASS'
+		and tbl.owner_name = upper(#{schema})
+		<if test="custom != null and custom.objectNameList != null">
+			and 
+			<foreach item="item" index="index" collection="custom.objectNameList" open="(" close=")" separator="or">
+				tbl.class_name in <foreach item="name" collection="item" open="(" separator="," close=")">#{name}</foreach>
+			</foreach>
+		</if>
+		ORDER BY tbl.class_name
+	</select>
+	
+	<!-- table adn column info -->
+	<select id="tableMetadata" parameterType="databaseParamInfo" resultType="dataMap">
+		select 
+			tbl.class_name as "TABLE_NAME"
+			,col.attr_name as "COLUMN_NAME"
+			,col.data_type as "TYPE_NAME"
+			,(CASE WHEN  col.is_nullable = 'NO'  then 'N' ELSE 'Y' END)  as "IS_NULLABLE"
+			,col.prec as "COLUMN_SIZE" 
+			,col.prec as "DATA_PRECISION" 
+			,col.scale as "DECIMAL_DIGITS" 
+			, col.default_value as "COLUMN_DEF"
+			,col.comment AS "COMMENT"
+			, col.attr_type as "extra"
+			, k.col_const as "CONSTRAINTS"
+		from db_attribute col LEFT JOIN db_class tbl ON col.class_name = tbl.class_name and col.owner_name = tbl.owner_name
+		    left join  (
+				select key_attr_name, x.class_name,  CASE WHEN max(x.is_primary_key) =  'YES' THEN 'PK'
+						 WHEN max(x.is_foreign_key) = 'YES' THEN 'FK'
+						 WHEN max(x.is_unique) = 'YES' then 'UQ'
+						ELSE ' ' END as "COL_CONST" 
+					, max (k.key_order) as key_order , max(k.asc_desc) as asc_desc
+				from db_index x , db_index_key k
+				where x.index_name = k.index_name and x.class_name = k.class_name and x.owner_name = k.owner_name
+				 and k.owner_name = upper(#{schema})
+				group by key_attr_name , x.class_name
+			) k on tbl.class_name = k.class_name and col.attr_name = k.key_attr_name
+		where  1=1
+		AND tbl.is_system_class = 'NO'
+		AND tbl.class_type = 'CLASS'
+		and tbl.owner_name = upper(#{schema})
+		<if test="custom != null and custom.objectNameList != null">
+			and 
+			<foreach item="item" index="index" collection="custom.objectNameList" open="(" close=")" separator="or">
+				col.class_name in <foreach item="name" collection="item" open="(" separator="," close=")">#{name}</foreach> 
+			</foreach>
+		</if>
+		order BY tbl.class_name , col.def_order
+	</select>
+	
+	<!-- ================= table end ================= -->
+	
+	<!-- ================= view start ================= -->
+	
+	<!-- view 목록 보기 -->
+	<select id="viewList" parameterType="databaseParamInfo" resultType="tableInfo">
+		SELECT class_name "NAME"
+			, comment "REMARKS"
+		FROM DB_CLASS tbl
+		WHERE  tbl.is_system_class = 'NO' 
+		AND tbl.class_type = 'VCLASS'
+		and tbl.owner_name = upper(#{schema})
+		<if test="custom != null and custom.objectNameList != null">
+			and 
+			<foreach item="item" index="index" collection="custom.objectNameList" open="(" close=")" separator="or">
+				tbl.class_name in <foreach item="name" collection="item" open="(" separator="," close=")">#{name}</foreach>
+			</foreach>
+		</if>
+		ORDER BY tbl.class_name
+	</select>
+	
+	<!-- view and column info -->
+	<select id="viewMetadata" parameterType="databaseParamInfo" resultType="dataMap">
+		select 
+			tbl.class_name as "TABLE_NAME"
+			,col.attr_name as "COLUMN_NAME"
+			,col.data_type as "TYPE_NAME"
+			,(CASE WHEN  col.is_nullable = 'NO'  then 'N' ELSE 'Y' END)  as "IS_NULLABLE"
+			,col.prec as "COLUMN_SIZE" 
+			,col.prec as "DATA_PRECISION" 
+			,col.scale as "DECIMAL_DIGITS" 
+			, col.default_value as "COLUMN_DEF"
+			,col.comment AS "COMMENT"
+			, col.attr_type as "extra"
+			, k.col_const as "CONSTRAINTS"
+		from db_attribute col LEFT JOIN db_class tbl ON col.class_name = tbl.class_name and col.owner_name = tbl.owner_name
+		    left join  (
+				select key_attr_name, x.class_name,  CASE WHEN max(x.is_primary_key) =  'YES' THEN 'PK'
+						 WHEN max(x.is_foreign_key) = 'YES' THEN 'FK'
+						 WHEN max(x.is_unique) = 'YES' then 'UQ'
+						ELSE ' ' END as "COL_CONST" 
+					, max (k.key_order) as key_order , max(k.asc_desc) as asc_desc
+				from db_index x , db_index_key k
+				where x.index_name = k.index_name and x.class_name = k.class_name and x.owner_name = k.owner_name
+				and k.owner_name = upper(#{schema})
+				AND k.class_name  IN (
+					SELECT class_name "NAME" FROM DB_CLASS tbl WHERE  tbl.is_system_class = 'NO' 
+					AND tbl.class_type = 'VCLASS'
+					and tbl.owner_name = upper(#{schema})
+				)
+				group by key_attr_name , x.class_name
+			) k on tbl.class_name = k.class_name and col.attr_name = k.key_attr_name
+		where  1=1
+		AND tbl.is_system_class = 'NO'
+		AND tbl.class_type = 'VCLASS'
+		and tbl.owner_name = upper(#{schema})
+		<if test="custom != null and custom.objectNameList != null">
+			and 
+			<foreach item="item" index="index" collection="custom.objectNameList" open="(" close=")" separator="or">
+				col.class_name in <foreach item="name" collection="item" open="(" separator="," close=")">#{name}</foreach> 
+			</foreach>
+		</if>
+		order BY tbl.class_name , col.def_order
+	</select>
+	
+	<!-- ================= view end ================= -->
+	
+	<!-- object info  info map start  -->
+	<resultMap id="objectInfoMap" type="objectInfo">
+	    <id property="name" column="OBJECT_NAME" />
+	    <result property="type" column="OBJECT_TYPE"/>
+	    <result property="created" column="CREATED"/>
+	    <result property="status" column="STATUS"/>
+	    <result property="returnType" column="RETURN_TYPE"/>
+	    <collection property="colList" javaType="java.util.ArrayList" resultMap="objectColInfoMap"/>
+	</resultMap>
+
+	<resultMap id="objectColInfoMap" type="objectColumnInfo">
+	    <id property="no" column="SEQUENCE" />
+	    <result property="name" column="ARGUMENT_NAME"/>
+	    <result property="typeName" column="TYPE_NAME"/>
+	    <result property="columnType" column="IN_OUT"/>
+	</resultMap>
+	<!-- object info info map end  -->
+	
+	<!-- function list -->
+	<select id="functionList" parameterType="databaseParamInfo" resultMap="objectInfoMap">
+		select dsp.sp_name AS "OBJECT_NAME" 
+			,dsp.sp_type as "TYPE"
+			, dsp.comment AS "REMARKS"
+			, '' as "CREATED"
+			, '' as "STATUS"
+		FROM db_stored_procedure   dsp
+		WHERE sp_type = 'FUNCTION'
+		and dsp.owner = upper(#{schema})
+	</select>
+	
+	<select id="functionMeta" parameterType="databaseParamInfo" resultMap="objectInfoMap">
+		SELECT dsp.sp_name as "OBJECT_NAME",
+			dsp.sp_type as "OBJECT_TYPE",
+			dsp.return_type as "RETURN_TYPE",
+			dsp.arg_count,
+			dsp.lang as "LANG",
+			dsp.target as "SOURCE",
+			dspa.arg_name AS "ARGUMENT_NAME",
+			dspa.data_type AS "TYPE_NAME",
+			dspa.mode as "IN_OUT",
+			dsp.COMMENT as "COMMENT"
+		FROM db_stored_procedure dsp LEFT JOIN db_stored_procedure_args dspa
+		ON dsp.sp_name = dspa.sp_name
+		WHERE 1=1
+		and dsp.owner = upper(#{schema})
+		AND dsp.sp_type = 'FUNCTION'
+		<if test="custom != null and custom.objectNameList != null">
+			and 
+			<foreach item="item" index="index" collection="custom.objectNameList" open="(" close=")" separator="or">
+				dsp.sp_name in <foreach item="name" collection="item" open="(" separator="," close=")">#{name}</foreach> 
+			</foreach>
+		</if>
+		ORDER BY  dspa.sp_name , dspa.index_of
+	</select>
+	
+	
+	<!-- procedure list -->
+	<select id="procedureList" parameterType="databaseParamInfo" resultMap="objectInfoMap">
+		select dsp.sp_name AS "OBJECT_NAME" 
+			,dsp.sp_type as "OBJECT_TYPE"
+			, dsp.comment AS "REMARKS"
+			, '' as "CREATED"
+			, '' as "STATUS"
+		FROM db_stored_procedure   dsp
+		WHERE sp_type = 'PROCEDURE'
+		and dsp.owner = upper(#{schema})
+	</select>
+	
+	<select id="procedureMeta" parameterType="databaseParamInfo" resultMap="objectInfoMap">
+		SELECT dsp.sp_name as "OBJECT_NAME",
+			dsp.sp_type as "OBJECT_TYPE",
+			dsp.return_type as "RETURN_TYPE",
+			dsp.arg_count,
+			dsp.lang as "LANG",
+			dsp.target as "SOURCE",
+			dspa.arg_name AS "ARGUMENT_NAME",
+			dspa.data_type AS "TYPE_NAME",
+			dspa.mode as "IN_OUT",
+			dsp.COMMENT as "COMMENT"
+		FROM db_stored_procedure dsp LEFT JOIN db_stored_procedure_args dspa
+		ON dsp.sp_name = dspa.sp_name
+		WHERE 1=1
+		and dsp.owner = upper(#{schema})
+		AND dsp.sp_type = 'PROCEDURE'
+		<if test="custom != null and custom.objectNameList != null">
+			and 
+			<foreach item="item" index="index" collection="custom.objectNameList" open="(" close=")" separator="or">
+				dsp.sp_name in <foreach item="name" collection="item" open="(" separator="," close=")">#{name}</foreach> 
+			</foreach>
+		</if>
+		ORDER BY  dspa.sp_name , dspa.index_of
+	</select>
+	
+	<!-- index list -->
+	<select id="indexList" parameterType="databaseParamInfo" resultType="objectInfo">
+		SELECT 
+			ind.index_name as "NAME"
+			,'' as "STATUS"
+		FROM 
+			db_index ind
+			WHERE ind.class_name IN (
+				SELECT class_name "NAME" FROM DB_CLASS tbl WHERE  tbl.is_system_class = 'NO' 
+				AND tbl.class_type = 'CLASS'
+				and tbl.owner_name = upper(#{schema})
+			)
+			and ind.is_primary_key !=  'YES'
+			and ind.owner_name = upper(#{schema})
+		ORDER BY ind.class_name,  ind.index_name
+	</select>
+	
+	<!-- index and column info -->
+	 <select id="indexMetadata" parameterType="databaseParamInfo" resultType="dataMap">
+		SELECT 
+			a.class_name AS "TABLE_NAME",
+			a.index_name AS "INDEX_NAME",
+			b.key_attr_name AS "COLUMN_NAME",
+			b.key_order AS "ORDINAL_POSITION",
+			b.key_prefix_length AS column_length,
+			CASE WHEN a.is_primary_key =  'YES' THEN 'PK'
+	         WHEN a.is_foreign_key = 'YES' THEN 'FK'
+	         WHEN a.is_unique = 'YES' then 'UQ'
+	        ELSE ' ' END as "TYPE",
+			b.asc_desc  as "ASC_OR_DESC",
+			'' as "STATUS"
+		from db_index a , db_index_key b
+		where a.index_name = b.index_name and a.class_name = b.class_name and a.owner_name = b.owner_name
+		    <if test="custom != null and custom.objectNameList != null">
+				<foreach item="item" index="index" collection="custom.objectNameList" open="and (" close=")" separator="or">
+					a.index_name in <foreach item="name" collection="item" open="(" separator="," close=")">#{name}</foreach>
+				</foreach>
+			</if>
+			and a.is_primary_key !=  'YES'
+			and b.owner_name = upper(#{schema})
+		    AND a.class_name  IN (
+				SELECT class_name "NAME" FROM DB_CLASS tbl WHERE  tbl.is_system_class = 'NO' 
+				AND tbl.class_type = 'CLASS'
+				and tbl.owner_name = upper(#{schema})
+			)
+		ORDER BY a.class_name,  a.index_name , b.key_order
+	</select>
+
+	
+	
+	<!-- trigger list -->
+	<select id="triggerList" parameterType="databaseParamInfo" resultType="objectInfo">
+		SELECT 
+			trigger_name AS "NAME"
+			, target_class_name AS "TABLE_NAME"
+			, comment AS "REMARKS"
+			, action_type 
+		 	, action_time AS statement
+		 	,a.*
+		FROM db_trig a
+		where a.owner_name = upper(#{schema})
+		ORDER BY target_class_name , trigger_name
+	</select>
+	
+	<!--
+		trigger script: CubridDDLScript.getTriggers 가 호출한다(템플릿이 'CREATE OR REPLACE TRIGGER 이름' 뒤에 붙인다).
+		db_trigger 의 코드 값(CUBRID 시스템 카탈로그 문서 기준)
+		  status 1 INACTIVE / 2 ACTIVE
+		  event 0 UPDATE, 1 STATEMENT UPDATE, 2 DELETE, 3 STATEMENT DELETE, 4 INSERT, 5 STATEMENT INSERT, 8 COMMIT, 9 ROLLBACK
+		  condition_time / action_time 1 BEFORE, 2 AFTER, 3 DEFERRED
+		  action_type 1 실행문, 2 REJECT, 3 INVALIDATE TRANSACTION, 4 PRINT
+	 -->
+	<select id="objectScriptSource" parameterType="databaseParamInfo" resultType="string">
+		SELECT
+			'STATUS ' || (CASE t.status WHEN 1 THEN 'INACTIVE' ELSE 'ACTIVE' END)
+			|| CHR(10) || 'PRIORITY ' || IFNULL(CAST(t.priority AS VARCHAR), '0')
+			|| CHR(10) || (CASE IFNULL(t.condition_time, t.action_time) WHEN 1 THEN 'BEFORE' WHEN 2 THEN 'AFTER' ELSE 'DEFERRED' END)
+			|| ' ' || (CASE t.event WHEN 0 THEN 'UPDATE' WHEN 1 THEN 'STATEMENT UPDATE' WHEN 2 THEN 'DELETE' WHEN 3 THEN 'STATEMENT DELETE'
+				WHEN 4 THEN 'INSERT' WHEN 5 THEN 'STATEMENT INSERT' WHEN 8 THEN 'COMMIT' WHEN 9 THEN 'ROLLBACK' ELSE '' END)
+			|| IFNULL(' ON ' || t.target_class.class_name || IFNULL('(' || t.target_attribute || ')', ''), '')
+			|| IFNULL(CHR(10) || 'IF ' || t.condition, '')
+			|| CHR(10) || 'EXECUTE '
+			|| (CASE WHEN t.condition_time IS NOT NULL AND t.action_time &lt;&gt; t.condition_time
+				THEN (CASE t.action_time WHEN 2 THEN 'AFTER ' WHEN 3 THEN 'DEFERRED ' ELSE '' END) ELSE '' END)
+			|| (CASE t.action_type WHEN 2 THEN 'REJECT' WHEN 3 THEN 'INVALIDATE TRANSACTION'
+				WHEN 4 THEN 'PRINT ''' || REPLACE(IFNULL(t.action_definition, ''), '''', '''''') || ''''
+				ELSE IFNULL(t.action_definition, '') END)
+			|| ';' AS "SOURCE"
+		FROM db_trigger t
+		WHERE t.name = #{objectName}
+	</select>
+
+	<!-- trigger info map -->
+	<resultMap id="triggerInfoMap" type="triggerInfo">
+	    <result property="name" column="OBJECT_NAME" />
+	    <result property="tblName" column="TABLE_NAME"/>
+	    <result property="eventType" column="EVENTTYPE"/>
+	    <result property="timing" column="TIMING"/>
+	    <result property="created" column="CREATED"/>
+	    <result property="status" column="STATUS"/>
+	</resultMap>
+	
+	<!-- trigger metadata -->
+	<select id="triggerMetadata" parameterType="databaseParamInfo" resultMap="triggerInfoMap">
+	 	SELECT 
+			trigger_name AS "OBJECT_NAME"
+			, target_class_name AS "TABLE_NAME"
+			, comment AS "REMARKS"
+			, action_type  as "EVENTTYPE"
+		 	, '' as "STATUS"
+		FROM db_trig a	
+		where a.owner_name = upper(#{schema})
+		<if test="custom != null and custom.objectNameList != null">
+			<foreach item="item" index="index" collection="custom.objectNameList" open="and (" close=")" separator="or">
+				a.trigger_name in <foreach item="name" collection="item" open="(" separator="," close=")">#{name}</foreach>
+			</foreach>
+		</if>
+		ORDER BY target_class_name , trigger_name
+	</select>
+
+	
+	<!-- sequence info map -->
+	<resultMap id="sequenceInfoMap" type="sequenceInfo">
+	    <result property="name" column="OBJECT_NAME" />
+	    <result property="minValue" column="MIN_VALUE"/>
+	    <result property="maxValue" column="MAX_VALUE"/>
+	    <result property="incrementBy" column="INCREMENT_BY"/>
+	    <result property="created" column="CREATED"/>
+	    <result property="status" column="STATUS"/>
+
+	    <result property="cacheSize" column="CACHE_SIZE"/>
+	    <result property="cycleFlag" column="CYCLE_FLAG"/>
+	    <result property="orderFlag" column="ORDER_FLAG"/>
+	    <result property="lastDdlTime" column="LAST_DDL_TIME"/>
+	    <result property="lastNumber" column="LAST_NUMBER"/>
+	</resultMap>
+	
+	<!-- sequence list -->
+	<select id="sequenceList" parameterType="databaseParamInfo" resultType="objectInfo">
+		SELECT 
+			NAME as  "NAME",
+			owner,
+			current_val as "current_value",
+			increment_val as  "increment",
+			max_val,
+			min_val,
+			cyclic,
+			started,
+			class_name,
+			att_name,
+			cached_num,
+			COMMENT
+		FROM db_serial
+		where owner.name = upper(#{schema})
+	</select> 
+	
+	<!-- 
+		시퀸스 목록 보기.
+	 -->
+	<select id="sequenceMetadata" parameterType="databaseParamInfo" resultMap="sequenceInfoMap">
+		SELECT 
+			name as  "OBJECT_NAME",
+			owner,
+			current_val as "LAST_NUMBER",
+			increment_val as  "INCREMENT_BY",
+			max_val as "MAX_VALUE",
+			min_val as "MIN_VALUE",
+			comment AS "COMMENT",
+			cached_num as "CACHED"
+		FROM db_serial seq
+		where owner.name = upper(#{schema})
+		<if test="custom != null and custom.objectNameList != null">
+			<foreach item="item" index="index" collection="custom.objectNameList" open="and (" close=")" separator="or">
+				seq.NAME in <foreach item="name" collection="item" open="(" separator="," close=")">#{name}</foreach>
+			</foreach>
+		</if>
+		order by NAME
+	</select>    
+	
+	<!-- 
+		시퀸스 script
+	 -->
+	<select id="sequenceScript" parameterType="databaseParamInfo" resultType="hashmap">
+		SELECT 
+			NAME as  "objectName",
+			owner,
+			current_val as "lastNumber",
+			increment_val as  "increment",
+			max_val as "maxValue",
+			min_val as "minValue",
+			COMMENT AS "comment",
+			cached_num as "cached"
+		FROM db_serial seq
+		where owner.name = upper(#{schema})
+		and seq.NAME = #{objectName}
+	</select>    
+	
+	<!-- 
+	 view script 생성  create 문	
+	 -->
+	<select id="tableScript" parameterType="databaseParamInfo" resultType="dataMap">
+		SHOW CREATE TABLE ${quotedSchema}.${quotedObjectName}
+	</select>
+	
+	<!-- 
+	 view script 생성  create 문	
+	 -->
+	<select id="viewScript" parameterType="databaseParamInfo" resultType="dataMap">
+		SHOW CREATE VIEW ${quotedSchema}.${quotedObjectName}
+	</select>
+
+	<!-- 
+		create index  Script 
+	 -->
+	<select id="indexScript" parameterType="databaseParamInfo" resultType="dataMap">
+		SELECT 
+			a.index_name AS "indexName",
+			a.class_name AS "tableName",
+			b.key_attr_name AS "columnName",
+			b.key_order AS "ordinal",
+			b.key_prefix_length AS "columnLength",
+			CASE WHEN a.is_primary_key =  'YES' THEN 'PK'
+	         WHEN a.is_foreign_key = 'YES' THEN 'FK'
+	         WHEN a.is_unique = 'YES' then 'UQ'
+	        ELSE '' END as "INDEX_TYPE",
+			b.asc_desc  as "ascOrDesc"
+		FROM 
+			db_index a left join db_index_key b on  a.index_name = b.index_name
+		WHERE 1=1
+			and a.owner_name = #{schema}
+			and b.owner_name = #{schema}
+		    AND a.index_name = #{objectName}
+		ORDER BY a.class_name,  a.index_name , b.key_order
+	</select>
+	
+	<!-- create function script -->
+	<select id="functionScript" parameterType="databaseParamInfo" resultType="dataMap">
+		SELECT dsp.sp_name as "objectName",
+			dsp.sp_type as "type",
+			dsp.return_type as "returnType",
+			dsp.arg_count,
+			dsp.lang as "lang",
+			dsp.target as "source",
+			dspa.arg_name AS "name",
+			dspa.data_type AS "typeName",
+			dspa.mode as "inOuut",
+			dsp.COMMENT as "comment"
+		FROM db_stored_procedure dsp LEFT JOIN db_stored_procedure_args dspa
+		ON dsp.sp_name = dspa.sp_name
+		WHERE 1=1
+		and dsp.owner =  #{schema}
+		AND dsp.sp_type = 'FUNCTION'
+		AND dsp.sp_name= #{objectName}
+	</select>
+	
+	<!-- create procedure script -->
+	<select id="procedureScript" parameterType="databaseParamInfo" resultType="dataMap">
+		SELECT dsp.sp_name as "objectName",
+			dsp.sp_type as "type",
+			dsp.return_type as "returnType",
+			dsp.arg_count,
+			dsp.lang as "lang",
+			dsp.target as "source",
+			dspa.arg_name AS "name",
+			dspa.data_type AS "typeName",
+			dspa.mode as "inOuut",
+			dsp.COMMENT as "comment"
+		FROM db_stored_procedure dsp LEFT JOIN db_stored_procedure_args dspa
+		ON dsp.sp_name = dspa.sp_name
+		WHERE 1=1
+		and dsp.owner =  #{schema}
+		AND dsp.sp_type = 'PROCEDURE'
+		AND dsp.sp_name= #{objectName}
+	</select>
+
+</mapper>

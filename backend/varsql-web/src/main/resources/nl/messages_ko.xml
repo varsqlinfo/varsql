@@ -1,0 +1,269 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE properties SYSTEM "http://java.sun.com/dtd/properties.dtd" >
+<properties>
+
+<comment>varsql</comment>
+
+<!-- guest  -->
+<entry key="msg.welcome">환영합니다.</entry>
+<entry key="msg.guest.permission"><![CDATA[님 아직 권한이 처리 되지 않았습니다<br/> 관리자에게 문의하시기 바랍니다.]]></entry>
+
+<entry key="msg.analyzing">분석 중입니다.</entry>
+<entry key="msg.auth.db.list">권한 있는 DB 목록</entry>
+
+<!-- editor msg -->
+<entry key="msg.editor.info">새 파일을 클릭하시면 쿼리를 실행하실수 있는 에디터가 열립니다.</entry>
+<entry key="msg.editor.empty.warning">에디터 창이 없습니다.\n새파일을 클릭후에 추가해주세요.</entry>
+<entry key="msg.editor.change.count.param">일치하는 내용이 {count}회 변경되었습니다.</entry>
+<entry key="msg.editor.not.found">다음 문자열을 찾을수 없습니다.\n{findText}</entry>
+<entry key="msg.editor.find.line">find line:{line}, ch:{ch}</entry>
+
+<entry key="msg.email.empty">이메일을 입력해주세요</entry>
+<entry key="msg.title.empty">제목을 입력해주세요</entry>
+<entry key="msg.contactus.empty">문의사항을 입력해주세요</entry>
+<entry key="msg.name.empty">이름을 입력해주세요</entry>
+<entry key="msg.password.empty">패스워드를 입력해주세요</entry>
+<entry key="msg.password.differrent">패스워드가 같지 않습니다</entry>
+<entry key="msg.password.length.check">패스워드는 6자리 이상되어야 합니다</entry>
+<entry key="msg.login.fail">아이디 또는 비밀번호를 잘못 입력하셨습니다</entry>
+<entry key="msg.saveandclose.confirm">저장하고 닫으시겠습니까?</entry>
+<entry key="msg.saveandreload">저장 하시겠습니까?\n저장후 페이지 새로고침 이후 반영됩니다.</entry>
+<entry key="msg.create.confirm">생성 하시겠습니까?</entry>
+<entry key="msg.create.confirm.param">{item} 생성하시겠습니까?</entry>
+<entry key="msg.create.success">생성되었습니다</entry>
+<entry key="msg.save.confirm">저장 하시겠습니까?</entry>
+<entry key="msg.save.success">저장 되었습니다</entry>
+<entry key="msg.delete.confirm">삭제 하시겠습니까?</entry>
+<entry key="msg.delete.confirm.param">{item} 삭제 하시겠습니까?</entry>
+<entry key="msg.delete.success">삭제되었습니다</entry>
+<entry key="msg.apply.confirm">적용 하시겠습니까?</entry>
+<entry key="msg.apply.success">적용되었습니다.</entry>
+<entry key="msg.copy.confirm">복사 하시겠습니까?</entry>
+<entry key="msg.copy.success">복사되었습니다</entry>
+<entry key="msg.change.confirm">변경 하시겠습니까?</entry>
+<entry key="msg.change.success">변경되었습니다</entry>
+<entry key="msg.confirm.param">{item} 하시겠습니까?</entry>
+<entry key="msg.confirm.success.param">{item} 되었습니다</entry>
+<entry key="msg.block.confirm">차단 하시겠습니까?</entry>
+<entry key="msg.block.success">차단 되었습니다</entry>
+<entry key="msg.release.confirm">해제 하시겠습니까?</entry>
+<entry key="msg.release.success">해제되었습니다</entry>
+<entry key="msg.send.confirm">보내시겠습니까?</entry>
+<entry key="msg.send.confirm.param">{item} 을(를) 보내시겠습니까?</entry>
+<entry key="msg.cancel.confirm">취소 하시겠습니까?</entry>
+<entry key="msg.cancel.success">취소 되었습니다</entry>
+<entry key="msg.refresh.confirm">새로고침 하시겠습니까?</entry>
+<entry key="msg.refresh.please">새로고침 해주세요.</entry>
+<entry key="msg.refresh.success">새로고침 되었습니다.</entry>
+
+<entry key="msg.close.confirm">닫으시겠습니까?</entry>
+<entry key="msg.close.confirm.param">[{name}] 을(를) 닫으시겠습니까?</entry>
+<entry key="msg.export.confirm">내보내기 하시겠습니까</entry>
+<entry key="msg.export.confirm.param">{item} 내보내기 하시겠습니까</entry>
+<entry key="msg.init.restore.confirm">초기 설정으로 복구하시겠습니까?</entry>
+<entry key="msg.setting.fail">설정 정보가 잘못되었습니다</entry>
+<entry key="msg.setting.fail.restore">설정 정보가 잘못되었습니다\n초기 설정으로 복구 하시겠습니까?</entry>
+<entry key="msg.layout.restore.confirm">초기화 하시면 기본 레이아웃으로 구성되고 새로고침 됩니다.\n초기화 하시겠습니까?</entry>
+
+<entry key="msg.setting.fail">설정 정보가 잘못되었습니다</entry>
+<entry key="msg.setting.fail.restore">설정 정보가 잘못되었습니다\n초기 설정으로 복구 하시겠습니까?</entry>
+<entry key="msg.setting.fail.check">설정 정보가 잘못되었습니다\n 설정 정보를 확인해주세요.</entry>
+<entry key="msg.setting.invalid">유효 하지 않은 설정입니다.</entry>
+
+
+<entry key="msg.password.change.confirm">비밀번호를 변경 하시겠습니까?</entry>
+<entry key="msg.password.change.success">비밀번호가 변경되었습니다</entry>
+<entry key="msg.password.re.enter">비밀번호를 다시 입력해주세요</entry>
+<entry key="msg.password.lost">비밀번호를 잊어버리셨나요?</entry>
+
+<entry key="msg.fail">실패 하였습니다</entry>
+<entry key="msg.nodata">데이터가 없습니다.</entry>
+<entry key="msg.search.placeholder">검색어를 입력해주세요.</entry>
+<entry key="msg.data.select">데이터를 선택해주세요.</entry>
+<entry key="msg.accept.msg">선택된 사용자를 수락 하시겠습니까?</entry>
+<entry key="msg.denial.msg">선택된 사용자를 거부 하시겠습니까?</entry>
+<entry key="msg.add.manager.confirm">선택된 사용자를 매니저로 등록 하시겠습니까?</entry>
+<entry key="msg.del.manager.confirm">선택된 사용자를 매니저에서 삭제 하시겠습니까?</entry>
+<entry key="msg.saveAndpoolInit.confirm"><![CDATA[저장하시면 현재 풀정보가 초기화 되고 새로운 풀이 생성 됩니다.\n계속 하시겠습니까?]]></entry>
+<entry key="msg.note.arrived">메모가 도착했습니다.</entry>
+
+<!-- export table spec -->
+<entry key="msg.export.spec.step1">내보내기 정보</entry>
+<entry key="msg.export.spec.step2">테이블 선택</entry>
+<entry key="msg.export.spec.step3">완료</entry>
+<entry key="msg.export.spec.table.definition">테이블정의서</entry>
+<entry key="msg.export.spec.table.multi.sheet">테이블 다중시트여부</entry>
+<entry key="msg.export.spec.column.detail">컬럼 상세정보</entry>
+<entry key="msg.export.spec.column.title">Export 컬럼 정보</entry>
+<entry key="msg.export.spec.schema.select">스키마를 선택해주세요.</entry>
+
+<entry key="msg.table.dbclick.move">* 더블클릭 해서 이동 하시거나 선택후 방향키로 등록 해주세요.</entry>
+<entry key="msg.column.dbclick.move">* 컬럼을 더블클릭 해서 이동 하시거나 선택후 방향키로 등록 해주세요.</entry>
+
+<entry key="msg.export.ddl.step1">object 선택</entry>
+<entry key="msg.export.ddl.step2">상세선택</entry>
+<entry key="msg.export.ddl.step3">완료</entry>
+<entry key="msg.export.multi.file">다중파일여부</entry>
+<entry key="msg.export.multi.file.single">한파일</entry>
+<entry key="msg.export.multi.file.multi">object별 파일</entry>
+<entry key="msg.select.object">선택된 object</entry>
+<entry key="msg.export.ddl.object.select.title">Export Object 선택</entry>
+<entry key="msg.export.ddl.object.desc">내보내기할 object 를 선택해주세요.</entry>
+<entry key="msg.export.ddl.object.nodata">object를 선택해주세요.</entry>
+
+<entry key="msg.retry">다시 시도 해주세요</entry>
+<entry key="msg.refresh.connnection.info">커넥션 정보 새로고침</entry>
+<entry key="msg.refresh.connnection.info.confirm">커넥션 정보를 새로고침 하시겠습니까?</entry>
+
+<entry key="msg.limit.file.msg">최대 {0}대까지 첨부 가능합니다.</entry>
+
+<entry key="msg.driver.path.desc">경로가 다수일 경우 세미콜론(";")으로 분리해주세요</entry>
+
+<entry key="msg.download.history.help"><![CDATA[다운로드 항목은 <span style="font-weight: bold;">환경설정 -> 파일 </span> 에서 이력을 조회 할수 있습니다.]]></entry>
+
+<entry key="msg.send.mail.password.fail"><![CDATA[메일 발송에 실패했습니다. <br/> 잘못된 비밀번호 재 설정 요청입니다.]]></entry>
+<entry key="msg.send.mail"><![CDATA[메일을 발송하였습니다.]]></entry>
+<entry key="invalid.token">유효하지 않은 토근입니다.</entry>
+
+<entry key="msg.close.window">창을 닫으시겠습니까?</entry>
+<entry key="msg.loading">로딩중 입니다.</entry>
+<entry key="msg.refresh">새로고침 하시겠습니까?</entry>
+
+<entry key="msg.content.enter">입력해주세요.</entry>
+<entry key="msg.content.enter.param">{item} 을(를) 입력해주세요</entry>
+
+<entry key="msg.leave.confirm">나가시겠습니까?</entry>
+<entry key="msg.item.added">추가된 항목 입니다</entry>
+<entry key="msg.item.select">항목을 선택해주세요.</entry>
+<entry key="msg.item.select.param">{msg} 항목을 선택해주세요.</entry>
+<entry key="msg.select.param">{0}을(를) 선택해주세요.</entry>
+<entry key="msg.add">추가해주세요.</entry>
+<entry key="msg.add.param">{0}을(를) 추가해주세요.</entry>
+
+<entry key="msg.select.file.import.confirm">선택한 파일을 import 하시겠습니까?</entry>
+<entry key="msg.file.uploadandexecute">파일 업로드후 처리 실행해주세요.</entry>
+
+<entry key="msg.file.allowed.param">허용하는 확장자 : {accept}</entry>
+<entry key="msg.capsLock">CapsLock이 켜져 있습니다</entry>
+<entry key="msg.user.group.remove.confirm">사용자의 {itemName} 그룹을 제거 하시겠습니까?\n그룹을 제거 하시면 그룹에 속한 모든 db를 접근할수 없습니다.</entry>
+<entry key="msg.user.password.init">{userName}님의 비밀번호를 변경 하시겠습니까?\n변경된 패스워드는 5초후에 사라집니다.</entry>
+<entry key="msg.group.delete.confirm">{groupName} 그룹을 제거 하시면 그룹에 속한 모든 db맵핑 정보와 사용자 정보가 삭제 됩니다.\n그룹을 삭제 하시겠습니까?</entry>
+
+<!-- validator -->
+<entry key="msg.valid.required">필수 입력사항입니다</entry>
+<entry key="msg.valid.size.param">사이즈는 {size} 사이여야 합니다</entry>
+<entry key="msg.valid.id.diffrent">아이디와 달라야 합니다.</entry>
+<entry key="msg.valid.password.identical">비밀번호가 같아야합니다.</entry>
+<entry key="msg.valid.recvid">받는 사람을 올바르게 선택해주세요.</entry>
+<entry key="msg.valid.min.size.param">최소 {size}글자 이상 이여야 합니다</entry>
+<entry key="msg.valid.duplicated">존재하는 항목 입니다.</entry>
+<entry key="msg.valid.duplicated.param">존재하는 {item} 입니다.</entry>
+<entry key="msg.valid.range.param">크기는 {range} 사이여야 합니다</entry>
+<entry key="msg.valid.invalid.param">유효하지않은 {item} 입니다.</entry>
+<entry key="msg.valid.enter">입력해주세요</entry>
+<entry key="msg.valid.enter.param">{item} 을(를) 입력해주세요</entry>
+<entry key="msg.valid.search">검색해주세요</entry>
+<entry key="msg.valid.search.param">{item} 을(를) 검색해주세요</entry>
+<entry key="msg.valid.string.min">{size} 글자 이상 입력해야합니다.</entry>
+<entry key="msg.valid.string.max">{size} 글자 이상 입력할 수 없습니다.</entry>
+<entry key="msg.valid.number.min">{size} 보다 커야 합니다</entry>
+<entry key="msg.valid.number.max">{size} 보다 작아야 합니다.</entry>
+<entry key="msg.valid.regexp.email">이메일이 유효하지 않습니다.</entry>
+<entry key="msg.valid.regexp.url">URL이 유효하지 않습니다.</entry>
+
+
+<!-- db -->
+<entry key="msg.db.load">db 정보를 로드중입니다.</entry>
+<entry key="msg.db.connect.select"><![CDATA[접속할 db <img src="{0}/webstatic/imgs/Database.gif"> 선택해주세요.]]></entry>
+<entry key="msg.db.pool.close.confirm">DB 연결을 닫으시겠습니까?</entry>
+<entry key="msg.db.pool.init">성공\n다시 연결을 하실경우 풀 초기화를 해주세요.</entry>
+<entry key="msg.db.pool.init.confirm">모두 초기화 하시겠습니까?</entry>
+<entry key="msg.db.pool.init.warning">[풀 초기화]를 해야 적용 됩니다.</entry>
+
+<!-- db compare -->
+<entry key="msg.db.compare.001">테이블의 설명이 같지 않습니다. 원천 : [{sourceRemark}] 대상 : [{targetRemark}]</entry>
+<entry key="msg.db.compare.002">컬럼 카운트 원천 : {sourceLen} 대상 : {targetLen}</entry>
+<entry key="msg.db.compare.003">테이블 정보가 동일하지 않습니다.</entry>
+<entry key="msg.db.compare.004">{columnLabel} 원천 : [{sourceValue}] 대상 : [{targetValue}]</entry>
+<entry key="msg.db.compare.005">대상 테이블에 [{sourceKey}] 컬럼이 존재 하지 않습니다.</entry>
+<entry key="msg.db.compare.006">원천에</entry>
+<entry key="msg.db.compare.007">테이블이 존재 하지 않습니다</entry>
+<entry key="msg.db.compare.008">대상에</entry>
+<entry key="msg.db.compare.009">[{key}] 같지 않습니다.</entry>
+<entry key="msg.db.compare.010">[{key}] 같지 않습니다. 원천 : {sourceValue} 타켓 : {targetValue}</entry>
+<entry key="msg.db.compare.011">존재 하지 않습니다</entry>
+<entry key="msg.db.compare.012">원천 테이블에 [{targetKey}] 컬럼이 존재 하지 않습니다.</entry>
+
+<!-- db data import -->
+<entry key="msg.file.import.001">가져오기할 작업의 형식을 아래에서 선택해주세요.</entry>
+<entry key="msg.file.import.002">SQL 파일을 실행해서 입력합니다</entry>
+<entry key="msg.file.import.003">XML 파일을 이용하여 데이터를 입력합니다</entry>
+<entry key="msg.file.import.004">JSON 파일을 이용하여 데이터를 입력합니다</entry>
+<entry key="msg.file.import.002">SQL 파일을 실행해서 입력합니다</entry>
+
+<!-- board -->
+<entry key="msg.brd.comment.delete">댓글이 삭제되면 복구할 수 없습니다. 그래도 삭제 하시겠습니까?</entry>
+<entry key="msg.brd.article.delete">게시글이 삭제되면 복구할 수 없습니다. 그래도 삭제 하시겠습니까?</entry>
+
+<!-- error -->
+<entry key="error.400">잘못된 요청 입니다.</entry>
+<entry key="error.403">권한이 없습니다.</entry>
+<entry key="error.404">등록되지 않은 페이지 입니다.</entry>
+<entry key="error.500"><![CDATA[시스템 에러 입니다.<br/>잠시후 다시 접속해주세요]]></entry>
+<entry key="error.0001">로그아웃 되었습니다.\n로그인 창으로 이동 하시겠습니까?</entry>
+<entry key="error.0002">유효하지않은 요청입니다. 새로고침 하시겠습니까?</entry>
+<entry key="error.0003">유효하지않은 database 입니다.\n메인 페이지로 이동 하시겠습니까?</entry>
+<entry key="error.0004">연결이 거부 되었습니다.관리자에게 문의해주세요.</entry>
+<entry key="error.80000">연결[80000]이 거부되었습니다.\n관리자에게 문의해주세요.</entry>
+<entry key="error.80001">연결[80001]이 닫혀 있습니다.\n관리자에게 문의해주세요.</entry>
+<entry key="error.80002">에러코드 : {errorCode}\n연결이 유효하지 않습니다.\n관리자에게 문의해주세요.</entry>
+<entry key="error.default">에러코드 : {errorCode}\n에러가 발생하였습니다\n관리자에게 문의해주세요.</entry>
+<entry key="error.blocking.database">차단된 데이터 베이스 입니다.</entry>
+<entry key="error.blocking.user">접근 금지 사용자 입니다</entry>
+<entry key="error.boardError">게시판 에러 입니다</entry>
+<entry key="error.connection.create.error">DB connection 문제가 발생했습니다.</entry>
+<entry key="error.connection.error">Connection Error 입니다</entry>
+<entry key="error.data.download.error">다운로드 에러</entry>
+<entry key="error.default.admin">관리자에게 문의하세요</entry>
+<entry key="error.default.error.page"><![CDATA[시스템 에러 입니다.<br/>잠시후 다시 접속해주세요]]></entry>
+<entry key="error.invalid.database">유효하지 않은 데이터 베이스 입니다.</entry>
+<entry key="error.invalid.token">유효하지 않은 요청입니다.</entry>
+
+<entry key="msg.sqlfile.limit.view">최대 5000라인 까지 보이며 더 많은 내용은 다운로드 후 확인 바랍니다.</entry>
+<entry key="msg.file.add">파일을 추가 해주세요.</entry>
+<entry key="msg.deleted.info">삭제된 정보 입니댜.</entry>
+<entry key="msg.deleted.param">삭제된 {item} 입니댜.</entry>
+
+<!-- install  -->
+<entry key="msg.setting.code.template.desc">DB table 의 컬럼정보를 가지고 코드를 자동 으로 생성할수있게 템플릿을 작성</entry>
+<entry key="msg.install.end">설치 완료 후 서버를 재기동 해주세요.</entry>
+<entry key="msg.install.complete">설치 완료</entry>
+
+<entry key="msg.execute.confirm">실행 하시겠습니까?</entry>
+<entry key="msg.execute.success">실행 되었습니다.</entry>
+<entry key="msg.execute.db.error">사용 할 수 없는 연결 정보 입니다.</entry>
+
+<!-- task -->
+<entry key="msg.sql.create.warning.msg"><![CDATA[
+1.쿼리 작성시 Target테이블의 컬럼명 과<br/> select 쿼리 컬럼명이 동일해야합니다.<br/> 
+2.정렬쿼리 포함해서 작성해주세요.
+]]></entry>
+
+
+<!-- 서버 응답 메시지(header.resultMessage) -->
+<entry key="msg.data.notfound">데이터가 없습니다.</entry>
+<entry key="msg.file.notfound">파일이 없습니다.</entry>
+<entry key="answer.msg.notdelete">답변이 등록된 글은 삭제할 수 없습니다.</entry>
+<entry key="app.setup.required">설치가 필요합니다.</entry>
+<entry key="template.error.too.long">템플릿이 너무 깁니다(최대 {0}자).</entry>
+<entry key="template.error.syntax">문법 오류 : {0}</entry>
+<entry key="template.error.syntax.at">문법 오류 ({0}줄 {1}열) : {2}</entry>
+<entry key="template.error.busy">템플릿 실행 요청이 많습니다. 잠시 후 다시 실행하세요.</entry>
+<entry key="template.error.timeout">실행 시간({0}초)을 넘었습니다. 끝나지 않는 반복문이 있는지 확인하세요.</entry>
+<entry key="template.error.interrupted">실행이 중단되었습니다.</entry>
+<entry key="template.error.output.too.long">결과가 너무 깁니다(최대 {0}자).</entry>
+<entry key="template.error.run">실행 오류 : {0}</entry>
+<entry key="template.error.run.at">실행 오류 ({0}줄 {1}열) : {2}</entry>
+<entry key="template.error.stack">실행 오류 : 호출이 너무 깊습니다.</entry>
+
+</properties>

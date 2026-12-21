@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE templateConfig SYSTEM  "ddlTemplate.dtd">
+
+<templateConfig>
+	<!-- 테이블 생성-->
+	<table>
+		<create>
+		<![CDATA[
+$$ if (ddlOpt.addDropClause) {
+/* DROP TABLE ${objectName}; */
+$$ }
+CREATE TABLE ${objectName}(
+$$ var i = 0;
+$$ for (var c : columnList) {
+    ${h:addChar(i, '', ',')} ${c.name} ${h:ddlTableValue('typeAndLength', c, dbType)} ${h:ddlTableValue('default', c, dbType)} ${h:ddlTableValue('nullable', c, dbType)}
+$$ i = i + 1; }
+);
+
+${sourceText}
+
+$$ for (var m : commentsList) {
+$$   if (m.type == 'TBL') {
+COMMENT ON TABLE ${objectName} IS '${h:sqlStr(m.comment)}';
+$$   } else if (m.type == 'COL') {
+COMMENT ON COLUMN ${objectName}.${m.name} is '${h:sqlStr(m.comment)}';
+$$   }
+$$ }
+		]]>
+		</create>
+
+        <!-- table comment 추가-->
+        <addComment>
+COMMENT ON TABLE ${TABLE_NAME}  IS '${h:sqlStr(comment)}'
+        </addComment>    
+		
+		<!-- 테이블명 수정 추가-->
+		<rename>
+sp_rename '${TABLE_NAME}', '${NEW_TABLE_NAME}'
+		</rename>
+		
+		<!-- 컬럼 추가-->
+		<columnAdd>
+alter table ${TABLE_NAME} add column ${COLUMN_NAME} ${TYPE_NAME} ${DEFAULT_VALUE}
+		</columnAdd>
+		
+		<!-- 컬럼명 수정 추가-->
+		<columnRename>
+sp_rename '${TABLE_NAME}.[${COLUMN_NAME}]', '${NEW_COLUMN_NAME}'
+		</columnRename>
+		
+		<!-- 컬럼 수정 추가-->
+		<columnModify>
+alter table ${TABLE_NAME} modify ${COLUMN_NAME} ${TYPE_NAME} ${ddlOption.isNotNull === true ? ' not null ' : ''} ${DEFAULT_VALUE}
+		</columnModify>
+		
+		<!-- 컬럼 삭제-->
+		<columnDrop>
+alter table ${TABLE_NAME} drop  ${COLUMN_NAME}
+		</columnDrop>
+		
+		<!-- 컬럼 주석 추가 -->
+		<columnAddComment>
+COMMENT ON COLUMN ${TABLE_NAME}.${COLUMN_NAME} IS '${h:sqlStr(comment)}';
+		</columnAddComment>
+	
+		
+	</table>
+
+    <!-- view 생성-->
+    <view>
+        <create>
+$$ if (ddlOpt.addDropClause) {
+/* DROP VIEW ${objectName}; */
+$$ }
+
+${sourceText}
+        </create>
+    </view>
+
+    <!-- function 생성-->
+    <function>
+        <create>
+$$ if (ddlOpt.addDropClause) {
+/* DROP FUNCTION ${objectName}; */
+$$ }
+
+${sourceText}
+        </create>
+    </function>
+
+    <!-- procedure 생성-->
+    <procedure>
+        <create>
+$$ if (ddlOpt.addDropClause) {
+/* DROP PROCEDURE ${objectName}; */
+$$ }
+
+${sourceText}
+        </create>
+    </procedure>
+
+    <!-- trigger 생성-->
+    <trigger>
+        <create>
+$$ if (ddlOpt.addDropClause) {
+/* DROP TRIGGER ${objectName}; */
+$$ }
+${sourceText}
+        </create>
+    </trigger>
+
+
+	<!-- index 생성-->
+	<index>
+		<create>
+$$ if (ddlOpt.addDropClause) {
+/* DROP INDEX ${objectName}; */
+$$ }
+
+$$ var x = empty(items) ? null : items[0];
+$$ if (x != null) {
+create ${h:ddlIndexKeyword('unique', x)} index ${x.objectName ?? objectName}
+on
+${schema}.${x.tableName}
+$$ }
+(${h:indexColumns(items)})
+		</create>
+	</index>
+	
+</templateConfig>

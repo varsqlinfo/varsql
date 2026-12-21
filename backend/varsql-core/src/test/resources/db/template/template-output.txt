@@ -1,0 +1,5203 @@
+### MYSQL | sequenceCreate | seq-cycle
+/* DROP SEQUENCE SEQ_USER; */
+
+CREATE SEQUENCE SEQ_USER
+START WITH 1
+INCREMENT BY 1
+MINVALUE 1
+MAXVALUE 99999
+### MYSQL | sequenceCreate | seq-nocycle
+/* DROP SEQUENCE SEQ_USER; */
+
+CREATE SEQUENCE SEQ_USER
+START WITH 1
+INCREMENT BY 1
+MINVALUE 1
+MAXVALUE 99999
+### MYSQL | sequenceRename | seq-cycle
+ERROR VarsqlRuntimeException
+### MYSQL | sequenceRename | seq-nocycle
+ERROR VarsqlRuntimeException
+### MYSQL | sequenceAddComment | seq-cycle
+ERROR VarsqlRuntimeException
+### MYSQL | sequenceAddComment | seq-nocycle
+ERROR VarsqlRuntimeException
+### MYSQL | sequenceModifyComment | seq-cycle
+ERROR VarsqlRuntimeException
+### MYSQL | sequenceModifyComment | seq-nocycle
+ERROR VarsqlRuntimeException
+### MYSQL | sequenceDropComment | seq-cycle
+ERROR VarsqlRuntimeException
+### MYSQL | sequenceDropComment | seq-nocycle
+ERROR VarsqlRuntimeException
+### MYSQL | indexCreate | index-items
+/* DROP INDEX IDX_USER; */
+
+create unique index IDX_USER
+on
+PUBLIC.TB_USER
+(A ,B desc)
+### MYSQL | indexCreate | index-source
+/* DROP INDEX IDX_USER; */
+
+create  index IDX_USER
+on
+PUBLIC.TB_USER
+(A ,B desc)
+### MYSQL | indexCreate | index-nullsource
+/* DROP INDEX IDX_USER; */
+
+create unique index IDX_USER
+on
+PUBLIC.TB_USER
+(A ,B desc)
+### MYSQL | indexRename | index-items
+ERROR VarsqlRuntimeException
+### MYSQL | indexRename | index-source
+ERROR VarsqlRuntimeException
+### MYSQL | indexRename | index-nullsource
+ERROR VarsqlRuntimeException
+### MYSQL | indexAddComment | index-items
+ERROR VarsqlRuntimeException
+### MYSQL | indexAddComment | index-source
+ERROR VarsqlRuntimeException
+### MYSQL | indexAddComment | index-nullsource
+ERROR VarsqlRuntimeException
+### MYSQL | indexModifyComment | index-items
+ERROR VarsqlRuntimeException
+### MYSQL | indexModifyComment | index-source
+ERROR VarsqlRuntimeException
+### MYSQL | indexModifyComment | index-nullsource
+ERROR VarsqlRuntimeException
+### MYSQL | indexDropComment | index-items
+ERROR VarsqlRuntimeException
+### MYSQL | indexDropComment | index-source
+ERROR VarsqlRuntimeException
+### MYSQL | indexDropComment | index-nullsource
+ERROR VarsqlRuntimeException
+### MYSQL | triggerCreate | source
+/* DROP TRIGGER FN_USER; */
+
+FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### MYSQL | triggerCreate | source-nodrop
+FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### MYSQL | triggerRename | source
+ERROR VarsqlRuntimeException
+### MYSQL | triggerRename | source-nodrop
+ERROR VarsqlRuntimeException
+### MYSQL | triggerAddComment | source
+ERROR VarsqlRuntimeException
+### MYSQL | triggerAddComment | source-nodrop
+ERROR VarsqlRuntimeException
+### MYSQL | triggerModifyComment | source
+ERROR VarsqlRuntimeException
+### MYSQL | triggerModifyComment | source-nodrop
+ERROR VarsqlRuntimeException
+### MYSQL | triggerDropComment | source
+ERROR VarsqlRuntimeException
+### MYSQL | triggerDropComment | source-nodrop
+ERROR VarsqlRuntimeException
+### MYSQL | packageCreate | source
+ERROR VarsqlRuntimeException
+### MYSQL | packageCreate | source-nodrop
+ERROR VarsqlRuntimeException
+### MYSQL | packageRename | source
+ERROR VarsqlRuntimeException
+### MYSQL | packageRename | source-nodrop
+ERROR VarsqlRuntimeException
+### MYSQL | packageAddComment | source
+ERROR VarsqlRuntimeException
+### MYSQL | packageAddComment | source-nodrop
+ERROR VarsqlRuntimeException
+### MYSQL | packageModifyComment | source
+ERROR VarsqlRuntimeException
+### MYSQL | packageModifyComment | source-nodrop
+ERROR VarsqlRuntimeException
+### MYSQL | packageDropComment | source
+ERROR VarsqlRuntimeException
+### MYSQL | packageDropComment | source-nodrop
+ERROR VarsqlRuntimeException
+### MYSQL | procedureCreate | source
+/* DROP PROCEDURE FN_USER; */
+
+FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### MYSQL | procedureCreate | source-nodrop
+FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### MYSQL | procedureRename | source
+ERROR VarsqlRuntimeException
+### MYSQL | procedureRename | source-nodrop
+ERROR VarsqlRuntimeException
+### MYSQL | procedureAddComment | source
+ERROR VarsqlRuntimeException
+### MYSQL | procedureAddComment | source-nodrop
+ERROR VarsqlRuntimeException
+### MYSQL | procedureModifyComment | source
+ERROR VarsqlRuntimeException
+### MYSQL | procedureModifyComment | source-nodrop
+ERROR VarsqlRuntimeException
+### MYSQL | procedureDropComment | source
+ERROR VarsqlRuntimeException
+### MYSQL | procedureDropComment | source-nodrop
+ERROR VarsqlRuntimeException
+### MYSQL | functionCreate | source
+/* DROP FUNCTION FN_USER; */
+
+FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### MYSQL | functionCreate | source-nodrop
+FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### MYSQL | functionRename | source
+ERROR VarsqlRuntimeException
+### MYSQL | functionRename | source-nodrop
+ERROR VarsqlRuntimeException
+### MYSQL | functionAddComment | source
+ERROR VarsqlRuntimeException
+### MYSQL | functionAddComment | source-nodrop
+ERROR VarsqlRuntimeException
+### MYSQL | functionModifyComment | source
+ERROR VarsqlRuntimeException
+### MYSQL | functionModifyComment | source-nodrop
+ERROR VarsqlRuntimeException
+### MYSQL | functionDropComment | source
+ERROR VarsqlRuntimeException
+### MYSQL | functionDropComment | source-nodrop
+ERROR VarsqlRuntimeException
+### MYSQL | viewCreate | view
+/* DROP VIEW TB_USER; */
+
+select A, B from TB_USER
+### MYSQL | viewCreate | view-nodrop
+select 1
+### MYSQL | viewRename | view
+ERROR VarsqlRuntimeException
+### MYSQL | viewRename | view-nodrop
+ERROR VarsqlRuntimeException
+### MYSQL | viewAddComment | view
+ERROR VarsqlRuntimeException
+### MYSQL | viewAddComment | view-nodrop
+ERROR VarsqlRuntimeException
+### MYSQL | viewModifyComment | view
+ERROR VarsqlRuntimeException
+### MYSQL | viewModifyComment | view-nodrop
+ERROR VarsqlRuntimeException
+### MYSQL | viewDropComment | view
+ERROR VarsqlRuntimeException
+### MYSQL | viewDropComment | view-nodrop
+ERROR VarsqlRuntimeException
+### MYSQL | tableCreate | table-full
+/* DROP TABLE TB_USER; */
+
+ALTER TABLE TB_USER ADD X;
+### MYSQL | tableCreate | table-nodrop
+
+### MYSQL | tableCreate | table-nullopt
+
+### MYSQL | tableCreateConversion | table-full
+/* DROP TABLE TB_USER; */
+CREATE TABLE TB_USER(
+	 ID NUMBER   NOT NULL 
+	, NAME VARCHAR(100)  DEFAULT 'abc' 
+	, REG_DT TIMESTAMP  
+);
+
+ALTER TABLE TB_USER ADD X;
+
+ALTER TABLE TB_USER COMMENT '사용자 테이블';
+ALTER TABLE TB_USER MODIFY  ID NUMBER  NOT NULL   COMMENT '아이디';
+ALTER TABLE TB_USER MODIFY  REG_DT TIMESTAMP   COMMENT '등록일 ''x''';
+### MYSQL | tableCreateConversion | table-nodrop
+CREATE TABLE TB_USER(
+	 ID NUMBER   NOT NULL 
+	, NAME VARCHAR(100)  DEFAULT 'abc' 
+	, REG_DT TIMESTAMP  
+);
+
+
+
+ALTER TABLE TB_USER COMMENT '사용자 테이블';
+ALTER TABLE TB_USER MODIFY  ID NUMBER  NOT NULL   COMMENT '아이디';
+ALTER TABLE TB_USER MODIFY  REG_DT TIMESTAMP   COMMENT '등록일 ''x''';
+### MYSQL | tableCreateConversion | table-nullopt
+CREATE TABLE TB_USER(
+	 ID NUMBER   NOT NULL 
+	, NAME VARCHAR(100)  DEFAULT 'abc' 
+	, REG_DT TIMESTAMP  
+);
+
+
+
+ALTER TABLE TB_USER COMMENT '사용자 테이블';
+ALTER TABLE TB_USER MODIFY  ID NUMBER  NOT NULL   COMMENT '아이디';
+ALTER TABLE TB_USER MODIFY  REG_DT TIMESTAMP   COMMENT '등록일 ''x''';
+### MYSQL | tableRename | map-notnull
+ALTER TABLE TB_USER RENAME TB_USER2
+### MYSQL | tableRename | map-null
+ALTER TABLE TB_USER RENAME TB_USER2
+### MYSQL | tableAddComment | map-notnull
+ALTER TABLE TB_USER COMMENT = '이름 ''x''';
+### MYSQL | tableAddComment | map-null
+ALTER TABLE TB_USER COMMENT = '이름 ''x''';
+### MYSQL | tableModifyComment | map-notnull
+ERROR VarsqlRuntimeException
+### MYSQL | tableModifyComment | map-null
+ERROR VarsqlRuntimeException
+### MYSQL | tableDropComment | map-notnull
+ERROR VarsqlRuntimeException
+### MYSQL | tableDropComment | map-null
+ERROR VarsqlRuntimeException
+### MYSQL | tableColumnAdd | map-notnull
+alter table TB_USER ADD COLUMN NAME VARCHAR(100)  not null  DEFAULT 'abc'
+### MYSQL | tableColumnAdd | map-null
+alter table TB_USER ADD COLUMN NAME VARCHAR(100)  DEFAULT 'abc'
+### MYSQL | tableColumnRename | map-notnull
+ALTER TABLE TB_USER CHANGE COLUMN NAME NAME2 VARCHAR(100)
+### MYSQL | tableColumnRename | map-null
+ALTER TABLE TB_USER CHANGE COLUMN NAME NAME2 VARCHAR(100)
+### MYSQL | tableColumnModify | map-notnull
+alter table TB_USER MODIFY COLUMN NAME VARCHAR(100)  not null  DEFAULT 'abc'
+### MYSQL | tableColumnModify | map-null
+alter table TB_USER MODIFY COLUMN NAME VARCHAR(100)  DEFAULT 'abc'
+### MYSQL | tableColumnDrop | map-notnull
+alter table TB_USER DROP COLUMN NAME
+### MYSQL | tableColumnDrop | map-null
+alter table TB_USER DROP COLUMN NAME
+### MYSQL | tableColumnAddComment | map-notnull
+ALTER TABLE TB_USER MODIFY NAME VARCHAR(100) COMMENT '이름 ''x''';
+### MYSQL | tableColumnAddComment | map-null
+ALTER TABLE TB_USER MODIFY NAME VARCHAR(100) COMMENT '이름 ''x''';
+### MYSQL | tableColumnModifyComment | map-notnull
+ERROR VarsqlRuntimeException
+### MYSQL | tableColumnModifyComment | map-null
+ERROR VarsqlRuntimeException
+### MYSQL | tableColumnDropComment | map-notnull
+ERROR VarsqlRuntimeException
+### MYSQL | tableColumnDropComment | map-null
+ERROR VarsqlRuntimeException
+### MYSQL | tableConstraintKey | table-full
+ALTER TABLE TB_USER ADD CONSTRAINT TB_USER_PK PRIMARY KEY (ID, NAME);
+CREATE UNIQUE INDEX TB_USER_UQ ON TB_USER (NAME);
+ALTER TABLE TB_USER ADD CONSTRAINT TB_USER_FK FOREIGN KEY (ID, NAME) REFERENCES TB_DEPT(DEPT_ID, DEPT_NM);
+### MYSQL | tableConstraintKey | table-nodrop
+
+### MYSQL | tableConstraintKey | table-nullopt
+
+### MYSQL | sql.tableSelect | sort
+select * from TB_SQL
+### MYSQL | sql.tableSelect | nosort
+select * from TB_SQL
+### MYSQL | sql.tableSelectCount | sort
+SELECT COUNT(*) as "cnt" FROM (select * from TB_SQL where a = 'x' and b < 3) AS count_table
+### MYSQL | sql.tableSelectCount | nosort
+SELECT COUNT(*) as "cnt" FROM (select * from TB_SQL where a = 'x' and b < 3) AS count_table
+### MYSQL | sql.tableSelectPaging | sort
+select * from TB_SQL where a = 'x' and b < 3 
+ORDER BY A ,B
+LIMIT #{pageSize} OFFSET #{startRow}
+### MYSQL | sql.tableSelectPaging | nosort
+select * from TB_SQL where a = 'x' and b < 3 
+LIMIT #{pageSize} OFFSET #{startRow}
+### MYSQL | sql.tableInsert | sort
+insert into TB_SQL ( 
+    ID
+    ,NAME
+    ,REG_DT
+)values(
+	     ?
+	    , ?
+	    , ?
+)
+### MYSQL | sql.tableInsert | nosort
+insert into TB_SQL ( 
+    ID
+    ,NAME
+    ,REG_DT
+)values(
+	     ?
+	    , ?
+	    , ?
+)
+### MYSQL | sql.tableUpdate | sort
+update TB_SQL 
+ set 
+    ID = ?
+    ,NAME = ?
+    ,REG_DT = ?
+### MYSQL | sql.tableUpdate | nosort
+update TB_SQL 
+ set 
+    ID = ?
+    ,NAME = ?
+    ,REG_DT = ?
+### MYSQL | sql.tableDelete | sort
+delete from TB_SQL
+### MYSQL | sql.tableDelete | nosort
+delete from TB_SQL
+### MYSQL | sql.tableSelectInsert | sort
+ERROR VarsqlRuntimeException
+### MYSQL | sql.tableSelectInsert | nosort
+ERROR VarsqlRuntimeException
+### MYSQL | sql.tableMerge | sort
+MERGE INTO TB_SQL a
+USING dual on (
+	
+)
+when matched then 
+	update 
+	set 
+		    ID = ?
+		    ,NAME = ?
+		    ,REG_DT = ?
+when not matched then
+	insert(
+		    ID
+		    ,NAME
+		    ,REG_DT
+	)values(
+		     ?
+		    , ?
+		    , ?
+	)
+### MYSQL | sql.tableMerge | nosort
+MERGE INTO TB_SQL a
+USING dual on (
+	
+)
+when matched then 
+	update 
+	set 
+		    ID = ?
+		    ,NAME = ?
+		    ,REG_DT = ?
+when not matched then
+	insert(
+		    ID
+		    ,NAME
+		    ,REG_DT
+	)values(
+		     ?
+		    , ?
+		    , ?
+	)
+### MYSQL | sql.tableCreateSelect | sort
+CREATE TABLE TB_SQL_backup AS
+SELECT
+	*
+FROM TB_SQL
+WHERE condition;
+### MYSQL | sql.tableCreateSelect | nosort
+CREATE TABLE TB_SQL_backup AS
+SELECT
+	*
+FROM TB_SQL
+WHERE condition;
+### DB2 | sequenceCreate | seq-cycle
+/* DROP SEQUENCE SEQ_USER; */
+
+CREATE SEQUENCE SEQ_USER
+START WITH 1
+INCREMENT BY 1
+MINVALUE 1
+MAXVALUE 99999
+### DB2 | sequenceCreate | seq-nocycle
+/* DROP SEQUENCE SEQ_USER; */
+
+CREATE SEQUENCE SEQ_USER
+START WITH 1
+INCREMENT BY 1
+MINVALUE 1
+MAXVALUE 99999
+### DB2 | sequenceRename | seq-cycle
+ERROR VarsqlRuntimeException
+### DB2 | sequenceRename | seq-nocycle
+ERROR VarsqlRuntimeException
+### DB2 | sequenceAddComment | seq-cycle
+ERROR VarsqlRuntimeException
+### DB2 | sequenceAddComment | seq-nocycle
+ERROR VarsqlRuntimeException
+### DB2 | sequenceModifyComment | seq-cycle
+ERROR VarsqlRuntimeException
+### DB2 | sequenceModifyComment | seq-nocycle
+ERROR VarsqlRuntimeException
+### DB2 | sequenceDropComment | seq-cycle
+ERROR VarsqlRuntimeException
+### DB2 | sequenceDropComment | seq-nocycle
+ERROR VarsqlRuntimeException
+### DB2 | indexCreate | index-items
+/* DROP INDEX IDX_USER; */
+
+create unique index IDX_USER
+on
+PUBLIC.TB_USER
+(A ,B desc)
+### DB2 | indexCreate | index-source
+/* DROP INDEX IDX_USER; */
+
+create  index IDX_USER
+on
+PUBLIC.TB_USER
+(A ,B desc)
+### DB2 | indexCreate | index-nullsource
+/* DROP INDEX IDX_USER; */
+
+create unique index IDX_USER
+on
+PUBLIC.TB_USER
+(A ,B desc)
+### DB2 | indexRename | index-items
+ERROR VarsqlRuntimeException
+### DB2 | indexRename | index-source
+ERROR VarsqlRuntimeException
+### DB2 | indexRename | index-nullsource
+ERROR VarsqlRuntimeException
+### DB2 | indexAddComment | index-items
+ERROR VarsqlRuntimeException
+### DB2 | indexAddComment | index-source
+ERROR VarsqlRuntimeException
+### DB2 | indexAddComment | index-nullsource
+ERROR VarsqlRuntimeException
+### DB2 | indexModifyComment | index-items
+ERROR VarsqlRuntimeException
+### DB2 | indexModifyComment | index-source
+ERROR VarsqlRuntimeException
+### DB2 | indexModifyComment | index-nullsource
+ERROR VarsqlRuntimeException
+### DB2 | indexDropComment | index-items
+ERROR VarsqlRuntimeException
+### DB2 | indexDropComment | index-source
+ERROR VarsqlRuntimeException
+### DB2 | indexDropComment | index-nullsource
+ERROR VarsqlRuntimeException
+### DB2 | triggerCreate | source
+/* DROP TRIGGER FN_USER; */
+
+FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### DB2 | triggerCreate | source-nodrop
+FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### DB2 | triggerRename | source
+ERROR VarsqlRuntimeException
+### DB2 | triggerRename | source-nodrop
+ERROR VarsqlRuntimeException
+### DB2 | triggerAddComment | source
+ERROR VarsqlRuntimeException
+### DB2 | triggerAddComment | source-nodrop
+ERROR VarsqlRuntimeException
+### DB2 | triggerModifyComment | source
+ERROR VarsqlRuntimeException
+### DB2 | triggerModifyComment | source-nodrop
+ERROR VarsqlRuntimeException
+### DB2 | triggerDropComment | source
+ERROR VarsqlRuntimeException
+### DB2 | triggerDropComment | source-nodrop
+ERROR VarsqlRuntimeException
+### DB2 | packageCreate | source
+ERROR VarsqlRuntimeException
+### DB2 | packageCreate | source-nodrop
+ERROR VarsqlRuntimeException
+### DB2 | packageRename | source
+ERROR VarsqlRuntimeException
+### DB2 | packageRename | source-nodrop
+ERROR VarsqlRuntimeException
+### DB2 | packageAddComment | source
+ERROR VarsqlRuntimeException
+### DB2 | packageAddComment | source-nodrop
+ERROR VarsqlRuntimeException
+### DB2 | packageModifyComment | source
+ERROR VarsqlRuntimeException
+### DB2 | packageModifyComment | source-nodrop
+ERROR VarsqlRuntimeException
+### DB2 | packageDropComment | source
+ERROR VarsqlRuntimeException
+### DB2 | packageDropComment | source-nodrop
+ERROR VarsqlRuntimeException
+### DB2 | procedureCreate | source
+/* DROP PROCEDURE FN_USER; */
+
+FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### DB2 | procedureCreate | source-nodrop
+FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### DB2 | procedureRename | source
+ERROR VarsqlRuntimeException
+### DB2 | procedureRename | source-nodrop
+ERROR VarsqlRuntimeException
+### DB2 | procedureAddComment | source
+ERROR VarsqlRuntimeException
+### DB2 | procedureAddComment | source-nodrop
+ERROR VarsqlRuntimeException
+### DB2 | procedureModifyComment | source
+ERROR VarsqlRuntimeException
+### DB2 | procedureModifyComment | source-nodrop
+ERROR VarsqlRuntimeException
+### DB2 | procedureDropComment | source
+ERROR VarsqlRuntimeException
+### DB2 | procedureDropComment | source-nodrop
+ERROR VarsqlRuntimeException
+### DB2 | functionCreate | source
+/* DROP FUNCTION FN_USER; */
+
+FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### DB2 | functionCreate | source-nodrop
+FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### DB2 | functionRename | source
+ERROR VarsqlRuntimeException
+### DB2 | functionRename | source-nodrop
+ERROR VarsqlRuntimeException
+### DB2 | functionAddComment | source
+ERROR VarsqlRuntimeException
+### DB2 | functionAddComment | source-nodrop
+ERROR VarsqlRuntimeException
+### DB2 | functionModifyComment | source
+ERROR VarsqlRuntimeException
+### DB2 | functionModifyComment | source-nodrop
+ERROR VarsqlRuntimeException
+### DB2 | functionDropComment | source
+ERROR VarsqlRuntimeException
+### DB2 | functionDropComment | source-nodrop
+ERROR VarsqlRuntimeException
+### DB2 | viewCreate | view
+/* DROP VIEW TB_USER; */
+
+CREATE VIEW TB_USER as
+select A, B from TB_USER
+### DB2 | viewCreate | view-nodrop
+CREATE VIEW TB_USER as
+select 1
+### DB2 | viewRename | view
+ERROR VarsqlRuntimeException
+### DB2 | viewRename | view-nodrop
+ERROR VarsqlRuntimeException
+### DB2 | viewAddComment | view
+ERROR VarsqlRuntimeException
+### DB2 | viewAddComment | view-nodrop
+ERROR VarsqlRuntimeException
+### DB2 | viewModifyComment | view
+ERROR VarsqlRuntimeException
+### DB2 | viewModifyComment | view-nodrop
+ERROR VarsqlRuntimeException
+### DB2 | viewDropComment | view
+ERROR VarsqlRuntimeException
+### DB2 | viewDropComment | view-nodrop
+ERROR VarsqlRuntimeException
+### DB2 | tableCreate | table-full
+/* DROP TABLE TB_USER; */
+CREATE TABLE TB_USER(
+     ID NUMBER   NOT NULL 
+    , NAME VARCHAR(100)  DEFAULT 'abc' 
+    , REG_DT TIMESTAMP  
+);
+
+ALTER TABLE TB_USER ADD X;
+
+COMMENT ON TABLE TB_USER IS '사용자 테이블';
+COMMENT ON COLUMN TB_USER.ID is '아이디';
+COMMENT ON COLUMN TB_USER.REG_DT is '등록일 ''x''';
+### DB2 | tableCreate | table-nodrop
+CREATE TABLE TB_USER(
+     ID NUMBER   NOT NULL 
+    , NAME VARCHAR(100)  DEFAULT 'abc' 
+    , REG_DT TIMESTAMP  
+);
+
+
+
+COMMENT ON TABLE TB_USER IS '사용자 테이블';
+COMMENT ON COLUMN TB_USER.ID is '아이디';
+COMMENT ON COLUMN TB_USER.REG_DT is '등록일 ''x''';
+### DB2 | tableCreate | table-nullopt
+CREATE TABLE TB_USER(
+     ID NUMBER   NOT NULL 
+    , NAME VARCHAR(100)  DEFAULT 'abc' 
+    , REG_DT TIMESTAMP  
+);
+
+
+
+COMMENT ON TABLE TB_USER IS '사용자 테이블';
+COMMENT ON COLUMN TB_USER.ID is '아이디';
+COMMENT ON COLUMN TB_USER.REG_DT is '등록일 ''x''';
+### DB2 | tableCreateConversion | table-full
+ERROR VarsqlRuntimeException
+### DB2 | tableCreateConversion | table-nodrop
+ERROR VarsqlRuntimeException
+### DB2 | tableCreateConversion | table-nullopt
+ERROR VarsqlRuntimeException
+### DB2 | tableRename | map-notnull
+ALTER TABLE TB_USER RENAME TB_USER2
+### DB2 | tableRename | map-null
+ALTER TABLE TB_USER RENAME TB_USER2
+### DB2 | tableAddComment | map-notnull
+ALTER TABLE TB_USER COMMENT = '이름 ''x''';
+### DB2 | tableAddComment | map-null
+ALTER TABLE TB_USER COMMENT = '이름 ''x''';
+### DB2 | tableModifyComment | map-notnull
+ERROR VarsqlRuntimeException
+### DB2 | tableModifyComment | map-null
+ERROR VarsqlRuntimeException
+### DB2 | tableDropComment | map-notnull
+ERROR VarsqlRuntimeException
+### DB2 | tableDropComment | map-null
+ERROR VarsqlRuntimeException
+### DB2 | tableColumnAdd | map-notnull
+alter table TB_USER add column NAME VARCHAR(100) 'abc'
+### DB2 | tableColumnAdd | map-null
+alter table TB_USER add column NAME VARCHAR(100) 'abc'
+### DB2 | tableColumnRename | map-notnull
+ALTER TABLE TB_USER RENAME COLUMN NAME TO NAME2
+### DB2 | tableColumnRename | map-null
+ALTER TABLE TB_USER RENAME COLUMN NAME TO NAME2
+### DB2 | tableColumnModify | map-notnull
+alter table TB_USER modify NAME VARCHAR(100)  not null  'abc'
+### DB2 | tableColumnModify | map-null
+alter table TB_USER modify NAME VARCHAR(100)  'abc'
+### DB2 | tableColumnDrop | map-notnull
+alter table TB_USER drop  NAME
+### DB2 | tableColumnDrop | map-null
+alter table TB_USER drop  NAME
+### DB2 | tableColumnAddComment | map-notnull
+ALTER TABLE TB_USER MODIFY NAME VARCHAR(100) COMMENT '이름 ''x''';
+### DB2 | tableColumnAddComment | map-null
+ALTER TABLE TB_USER MODIFY NAME VARCHAR(100) COMMENT '이름 ''x''';
+### DB2 | tableColumnModifyComment | map-notnull
+ERROR VarsqlRuntimeException
+### DB2 | tableColumnModifyComment | map-null
+ERROR VarsqlRuntimeException
+### DB2 | tableColumnDropComment | map-notnull
+ERROR VarsqlRuntimeException
+### DB2 | tableColumnDropComment | map-null
+ERROR VarsqlRuntimeException
+### DB2 | tableConstraintKey | table-full
+ALTER TABLE TB_USER ADD CONSTRAINT TB_USER_PK PRIMARY KEY (ID, NAME);
+CREATE UNIQUE INDEX TB_USER_UQ ON TB_USER (NAME);
+ALTER TABLE TB_USER ADD CONSTRAINT TB_USER_FK FOREIGN KEY (ID, NAME) REFERENCES TB_DEPT(DEPT_ID, DEPT_NM);
+### DB2 | tableConstraintKey | table-nodrop
+
+### DB2 | tableConstraintKey | table-nullopt
+
+### DB2 | sql.tableSelect | sort
+select * from TB_SQL
+### DB2 | sql.tableSelect | nosort
+select * from TB_SQL
+### DB2 | sql.tableSelectCount | sort
+SELECT COUNT(*) as "cnt" FROM (select * from TB_SQL where a = 'x' and b < 3) AS count_table
+### DB2 | sql.tableSelectCount | nosort
+SELECT COUNT(*) as "cnt" FROM (select * from TB_SQL where a = 'x' and b < 3) AS count_table
+### DB2 | sql.tableSelectPaging | sort
+SELECT * FROM ( 
+	SELECT a.*, ROW_NUMBER() OVER (
+		ORDER BY A ,B
+	) AS rnum 
+	FROM ( 
+		select * from TB_SQL where a = 'x' and b < 3 
+	) a  
+) AS tmp WHERE rnum BETWEEN #{startRow} AND #{endRow}
+### DB2 | sql.tableSelectPaging | nosort
+SELECT * FROM ( 
+	SELECT a.*, ROW_NUMBER() OVER (
+	) AS rnum 
+	FROM ( 
+		select * from TB_SQL where a = 'x' and b < 3 
+	) a  
+) AS tmp WHERE rnum BETWEEN #{startRow} AND #{endRow}
+### DB2 | sql.tableInsert | sort
+insert into TB_SQL ( 
+    ID
+    ,NAME
+    ,REG_DT
+)values(
+	     ?
+	    , ?
+	    , ?
+)
+### DB2 | sql.tableInsert | nosort
+insert into TB_SQL ( 
+    ID
+    ,NAME
+    ,REG_DT
+)values(
+	     ?
+	    , ?
+	    , ?
+)
+### DB2 | sql.tableUpdate | sort
+update TB_SQL 
+ set 
+    ID = ?
+    ,NAME = ?
+    ,REG_DT = ?
+### DB2 | sql.tableUpdate | nosort
+update TB_SQL 
+ set 
+    ID = ?
+    ,NAME = ?
+    ,REG_DT = ?
+### DB2 | sql.tableDelete | sort
+delete from TB_SQL
+### DB2 | sql.tableDelete | nosort
+delete from TB_SQL
+### DB2 | sql.tableSelectInsert | sort
+ERROR VarsqlRuntimeException
+### DB2 | sql.tableSelectInsert | nosort
+ERROR VarsqlRuntimeException
+### DB2 | sql.tableMerge | sort
+MERGE INTO TB_SQL a
+USING dual on (
+	
+)
+when matched then 
+	update 
+	set 
+		    ID = ?
+		    ,NAME = ?
+		    ,REG_DT = ?
+when not matched then
+	insert(
+		    ID
+		    ,NAME
+		    ,REG_DT
+	)values(
+		     ?
+		    , ?
+		    , ?
+	)
+### DB2 | sql.tableMerge | nosort
+MERGE INTO TB_SQL a
+USING dual on (
+	
+)
+when matched then 
+	update 
+	set 
+		    ID = ?
+		    ,NAME = ?
+		    ,REG_DT = ?
+when not matched then
+	insert(
+		    ID
+		    ,NAME
+		    ,REG_DT
+	)values(
+		     ?
+		    , ?
+		    , ?
+	)
+### DB2 | sql.tableCreateSelect | sort
+CREATE TABLE TB_SQL_backup AS
+SELECT
+	*
+FROM TB_SQL
+WHERE condition;
+### DB2 | sql.tableCreateSelect | nosort
+CREATE TABLE TB_SQL_backup AS
+SELECT
+	*
+FROM TB_SQL
+WHERE condition;
+### ORACLE | sequenceCreate | seq-cycle
+/* DROP SEQUENCE SEQ_USER; */
+
+CREATE SEQUENCE SEQ_USER
+START WITH 1
+INCREMENT BY 1
+MINVALUE 1
+MAXVALUE 99999
+### ORACLE | sequenceCreate | seq-nocycle
+/* DROP SEQUENCE SEQ_USER; */
+
+CREATE SEQUENCE SEQ_USER
+START WITH 1
+INCREMENT BY 1
+MINVALUE 1
+MAXVALUE 99999
+### ORACLE | sequenceRename | seq-cycle
+ERROR VarsqlRuntimeException
+### ORACLE | sequenceRename | seq-nocycle
+ERROR VarsqlRuntimeException
+### ORACLE | sequenceAddComment | seq-cycle
+ERROR VarsqlRuntimeException
+### ORACLE | sequenceAddComment | seq-nocycle
+ERROR VarsqlRuntimeException
+### ORACLE | sequenceModifyComment | seq-cycle
+ERROR VarsqlRuntimeException
+### ORACLE | sequenceModifyComment | seq-nocycle
+ERROR VarsqlRuntimeException
+### ORACLE | sequenceDropComment | seq-cycle
+ERROR VarsqlRuntimeException
+### ORACLE | sequenceDropComment | seq-nocycle
+ERROR VarsqlRuntimeException
+### ORACLE | indexCreate | index-items
+/* DROP INDEX IDX_USER; */
+
+create unique index PUBLIC.IDX_USER
+on
+PUBLIC.TB_USER
+(A ,B desc)
+### ORACLE | indexCreate | index-source
+/* DROP INDEX IDX_USER; */
+
+CREATE INDEX IDX_A ON TB_USER (A)
+### ORACLE | indexCreate | index-nullsource
+/* DROP INDEX IDX_USER; */
+### ORACLE | indexRename | index-items
+ERROR VarsqlRuntimeException
+### ORACLE | indexRename | index-source
+ERROR VarsqlRuntimeException
+### ORACLE | indexRename | index-nullsource
+ERROR VarsqlRuntimeException
+### ORACLE | indexAddComment | index-items
+ERROR VarsqlRuntimeException
+### ORACLE | indexAddComment | index-source
+ERROR VarsqlRuntimeException
+### ORACLE | indexAddComment | index-nullsource
+ERROR VarsqlRuntimeException
+### ORACLE | indexModifyComment | index-items
+ERROR VarsqlRuntimeException
+### ORACLE | indexModifyComment | index-source
+ERROR VarsqlRuntimeException
+### ORACLE | indexModifyComment | index-nullsource
+ERROR VarsqlRuntimeException
+### ORACLE | indexDropComment | index-items
+ERROR VarsqlRuntimeException
+### ORACLE | indexDropComment | index-source
+ERROR VarsqlRuntimeException
+### ORACLE | indexDropComment | index-nullsource
+ERROR VarsqlRuntimeException
+### ORACLE | triggerCreate | source
+/* DROP TRIGGER FN_USER; */
+
+CREATE OR REPLACE FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### ORACLE | triggerCreate | source-nodrop
+CREATE OR REPLACE FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### ORACLE | triggerRename | source
+ERROR VarsqlRuntimeException
+### ORACLE | triggerRename | source-nodrop
+ERROR VarsqlRuntimeException
+### ORACLE | triggerAddComment | source
+ERROR VarsqlRuntimeException
+### ORACLE | triggerAddComment | source-nodrop
+ERROR VarsqlRuntimeException
+### ORACLE | triggerModifyComment | source
+ERROR VarsqlRuntimeException
+### ORACLE | triggerModifyComment | source-nodrop
+ERROR VarsqlRuntimeException
+### ORACLE | triggerDropComment | source
+ERROR VarsqlRuntimeException
+### ORACLE | triggerDropComment | source-nodrop
+ERROR VarsqlRuntimeException
+### ORACLE | packageCreate | source
+/* 
+DROP PACKAGE BODY FN_USER; 
+DROP PACKAGE FN_USER;
+*/
+
+CREATE OR REPLACE PACKAGE PK_USER IS END;
+
+CREATE OR REPLACE PACKAGE BODY PK_USER IS END;
+### ORACLE | packageCreate | source-nodrop
+CREATE OR REPLACE PACKAGE PK_USER IS END;
+
+CREATE OR REPLACE PACKAGE BODY PK_USER IS END;
+### ORACLE | packageRename | source
+ERROR VarsqlRuntimeException
+### ORACLE | packageRename | source-nodrop
+ERROR VarsqlRuntimeException
+### ORACLE | packageAddComment | source
+ERROR VarsqlRuntimeException
+### ORACLE | packageAddComment | source-nodrop
+ERROR VarsqlRuntimeException
+### ORACLE | packageModifyComment | source
+ERROR VarsqlRuntimeException
+### ORACLE | packageModifyComment | source-nodrop
+ERROR VarsqlRuntimeException
+### ORACLE | packageDropComment | source
+ERROR VarsqlRuntimeException
+### ORACLE | packageDropComment | source-nodrop
+ERROR VarsqlRuntimeException
+### ORACLE | procedureCreate | source
+/* DROP PROCEDURE FN_USER; */
+
+CREATE OR REPLACE FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### ORACLE | procedureCreate | source-nodrop
+CREATE OR REPLACE FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### ORACLE | procedureRename | source
+ERROR VarsqlRuntimeException
+### ORACLE | procedureRename | source-nodrop
+ERROR VarsqlRuntimeException
+### ORACLE | procedureAddComment | source
+ERROR VarsqlRuntimeException
+### ORACLE | procedureAddComment | source-nodrop
+ERROR VarsqlRuntimeException
+### ORACLE | procedureModifyComment | source
+ERROR VarsqlRuntimeException
+### ORACLE | procedureModifyComment | source-nodrop
+ERROR VarsqlRuntimeException
+### ORACLE | procedureDropComment | source
+ERROR VarsqlRuntimeException
+### ORACLE | procedureDropComment | source-nodrop
+ERROR VarsqlRuntimeException
+### ORACLE | functionCreate | source
+/* DROP FUNCTION FN_USER; */
+
+CREATE OR REPLACE FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### ORACLE | functionCreate | source-nodrop
+CREATE OR REPLACE FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### ORACLE | functionRename | source
+ERROR VarsqlRuntimeException
+### ORACLE | functionRename | source-nodrop
+ERROR VarsqlRuntimeException
+### ORACLE | functionAddComment | source
+ERROR VarsqlRuntimeException
+### ORACLE | functionAddComment | source-nodrop
+ERROR VarsqlRuntimeException
+### ORACLE | functionModifyComment | source
+ERROR VarsqlRuntimeException
+### ORACLE | functionModifyComment | source-nodrop
+ERROR VarsqlRuntimeException
+### ORACLE | functionDropComment | source
+ERROR VarsqlRuntimeException
+### ORACLE | functionDropComment | source-nodrop
+ERROR VarsqlRuntimeException
+### ORACLE | viewCreate | view
+/* DROP VIEW TB_USER; */
+CREATE OR REPLACE VIEW TB_USER (A, B)
+AS
+select A, B from TB_USER where A < 1
+;
+
+COMMENT ON TABLE TB_USER IS '사용자 테이블';
+COMMENT ON COLUMN TB_USER.ID is '아이디';
+COMMENT ON COLUMN TB_USER.REG_DT is '등록일 ''x''';
+### ORACLE | viewCreate | view-nodrop
+CREATE OR REPLACE VIEW TB_USER (A)
+AS
+select 1
+;
+### ORACLE | viewRename | view
+ERROR VarsqlRuntimeException
+### ORACLE | viewRename | view-nodrop
+ERROR VarsqlRuntimeException
+### ORACLE | viewAddComment | view
+ERROR VarsqlRuntimeException
+### ORACLE | viewAddComment | view-nodrop
+ERROR VarsqlRuntimeException
+### ORACLE | viewModifyComment | view
+ERROR VarsqlRuntimeException
+### ORACLE | viewModifyComment | view-nodrop
+ERROR VarsqlRuntimeException
+### ORACLE | viewDropComment | view
+ERROR VarsqlRuntimeException
+### ORACLE | viewDropComment | view-nodrop
+ERROR VarsqlRuntimeException
+### ORACLE | tableCreate | table-full
+/* DROP TABLE TB_USER; */
+CREATE TABLE TB_USER(
+     ID NUMBER   NOT NULL 
+    , NAME VARCHAR(100)  DEFAULT 'abc' 
+    , REG_DT TIMESTAMP  
+)
+
+ALTER TABLE TB_USER ADD X;
+
+COMMENT ON TABLE TB_USER IS '사용자 테이블';
+COMMENT ON COLUMN TB_USER.ID is '아이디';
+COMMENT ON COLUMN TB_USER.REG_DT is '등록일 ''x''';
+### ORACLE | tableCreate | table-nodrop
+CREATE TABLE TB_USER(
+     ID NUMBER   NOT NULL 
+    , NAME VARCHAR(100)  DEFAULT 'abc' 
+    , REG_DT TIMESTAMP  
+)
+
+
+
+COMMENT ON TABLE TB_USER IS '사용자 테이블';
+COMMENT ON COLUMN TB_USER.ID is '아이디';
+COMMENT ON COLUMN TB_USER.REG_DT is '등록일 ''x''';
+### ORACLE | tableCreate | table-nullopt
+CREATE TABLE TB_USER(
+     ID NUMBER   NOT NULL 
+    , NAME VARCHAR(100)  DEFAULT 'abc' 
+    , REG_DT TIMESTAMP  
+)
+
+
+
+COMMENT ON TABLE TB_USER IS '사용자 테이블';
+COMMENT ON COLUMN TB_USER.ID is '아이디';
+COMMENT ON COLUMN TB_USER.REG_DT is '등록일 ''x''';
+### ORACLE | tableCreateConversion | table-full
+ERROR VarsqlRuntimeException
+### ORACLE | tableCreateConversion | table-nodrop
+ERROR VarsqlRuntimeException
+### ORACLE | tableCreateConversion | table-nullopt
+ERROR VarsqlRuntimeException
+### ORACLE | tableRename | map-notnull
+rename table  TB_USER as  TB_USER2
+### ORACLE | tableRename | map-null
+rename table  TB_USER as  TB_USER2
+### ORACLE | tableAddComment | map-notnull
+COMMENT ON TABLE TB_USER  IS '이름 ''x'''
+### ORACLE | tableAddComment | map-null
+COMMENT ON TABLE TB_USER  IS '이름 ''x'''
+### ORACLE | tableModifyComment | map-notnull
+ERROR VarsqlRuntimeException
+### ORACLE | tableModifyComment | map-null
+ERROR VarsqlRuntimeException
+### ORACLE | tableDropComment | map-notnull
+ERROR VarsqlRuntimeException
+### ORACLE | tableDropComment | map-null
+ERROR VarsqlRuntimeException
+### ORACLE | tableColumnAdd | map-notnull
+alter table TB_USER add column NAME VARCHAR(100) 'abc'
+### ORACLE | tableColumnAdd | map-null
+alter table TB_USER add column NAME VARCHAR(100) 'abc'
+### ORACLE | tableColumnRename | map-notnull
+alter table TB_USER rename column NAME as NAME2
+### ORACLE | tableColumnRename | map-null
+alter table TB_USER rename column NAME as NAME2
+### ORACLE | tableColumnModify | map-notnull
+alter table TB_USER modify NAME VARCHAR(100)  not null  'abc'
+### ORACLE | tableColumnModify | map-null
+alter table TB_USER modify NAME VARCHAR(100)  'abc'
+### ORACLE | tableColumnDrop | map-notnull
+alter table TB_USER drop  NAME
+### ORACLE | tableColumnDrop | map-null
+alter table TB_USER drop  NAME
+### ORACLE | tableColumnAddComment | map-notnull
+COMMENT ON COLUMN TB_USER.NAME IS '이름 ''x''';
+### ORACLE | tableColumnAddComment | map-null
+COMMENT ON COLUMN TB_USER.NAME IS '이름 ''x''';
+### ORACLE | tableColumnModifyComment | map-notnull
+ERROR VarsqlRuntimeException
+### ORACLE | tableColumnModifyComment | map-null
+ERROR VarsqlRuntimeException
+### ORACLE | tableColumnDropComment | map-notnull
+ERROR VarsqlRuntimeException
+### ORACLE | tableColumnDropComment | map-null
+ERROR VarsqlRuntimeException
+### ORACLE | tableConstraintKey | table-full
+ALTER TABLE TB_USER ADD CONSTRAINT TB_USER_PK PRIMARY KEY (ID, NAME);
+CREATE UNIQUE INDEX TB_USER_UQ ON TB_USER (NAME);
+ALTER TABLE TB_USER ADD CONSTRAINT TB_USER_FK FOREIGN KEY (ID, NAME) REFERENCES TB_DEPT(DEPT_ID, DEPT_NM);
+### ORACLE | tableConstraintKey | table-nodrop
+
+### ORACLE | tableConstraintKey | table-nullopt
+
+### ORACLE | sql.tableSelect | sort
+select * from TB_SQL
+### ORACLE | sql.tableSelect | nosort
+select * from TB_SQL
+### ORACLE | sql.tableSelectCount | sort
+SELECT COUNT(*) as "cnt" FROM (select * from TB_SQL where a = 'x' and b < 3)
+### ORACLE | sql.tableSelectCount | nosort
+SELECT COUNT(*) as "cnt" FROM (select * from TB_SQL where a = 'x' and b < 3)
+### ORACLE | sql.tableSelectPaging | sort
+SELECT * FROM ( 
+	SELECT a.*, ROWNUM rnum 
+	FROM ( 
+		select * from TB_SQL where a = 'x' and b < 3 
+		ORDER BY A ,B
+	) a WHERE ROWNUM <= #{endRow} 
+) WHERE rnum > #{startRow}
+### ORACLE | sql.tableSelectPaging | nosort
+SELECT * FROM ( 
+	SELECT a.*, ROWNUM rnum 
+	FROM ( 
+		select * from TB_SQL where a = 'x' and b < 3 
+	) a WHERE ROWNUM <= #{endRow} 
+) WHERE rnum > #{startRow}
+### ORACLE | sql.tableInsert | sort
+insert into TB_SQL ( 
+    ID
+    ,NAME
+    ,REG_DT
+)values(
+	     ?
+	    , ?
+	    , ?
+)
+### ORACLE | sql.tableInsert | nosort
+insert into TB_SQL ( 
+    ID
+    ,NAME
+    ,REG_DT
+)values(
+	     ?
+	    , ?
+	    , ?
+)
+### ORACLE | sql.tableUpdate | sort
+update TB_SQL 
+ set 
+    ID = ?
+    ,NAME = ?
+    ,REG_DT = ?
+### ORACLE | sql.tableUpdate | nosort
+update TB_SQL 
+ set 
+    ID = ?
+    ,NAME = ?
+    ,REG_DT = ?
+### ORACLE | sql.tableDelete | sort
+delete from TB_SQL
+### ORACLE | sql.tableDelete | nosort
+delete from TB_SQL
+### ORACLE | sql.tableSelectInsert | sort
+ERROR VarsqlRuntimeException
+### ORACLE | sql.tableSelectInsert | nosort
+ERROR VarsqlRuntimeException
+### ORACLE | sql.tableMerge | sort
+MERGE INTO TB_SQL a
+USING dual on (
+	
+)
+when matched then 
+	update 
+	set 
+		    ID = ?
+		    ,NAME = ?
+		    ,REG_DT = ?
+when not matched then
+	insert(
+		    ID
+		    ,NAME
+		    ,REG_DT
+	)values(
+		     ?
+		    , ?
+		    , ?
+	)
+### ORACLE | sql.tableMerge | nosort
+MERGE INTO TB_SQL a
+USING dual on (
+	
+)
+when matched then 
+	update 
+	set 
+		    ID = ?
+		    ,NAME = ?
+		    ,REG_DT = ?
+when not matched then
+	insert(
+		    ID
+		    ,NAME
+		    ,REG_DT
+	)values(
+		     ?
+		    , ?
+		    , ?
+	)
+### ORACLE | sql.tableCreateSelect | sort
+CREATE TABLE TB_SQL_backup AS
+SELECT
+	*
+FROM TB_SQL
+WHERE condition;
+### ORACLE | sql.tableCreateSelect | nosort
+CREATE TABLE TB_SQL_backup AS
+SELECT
+	*
+FROM TB_SQL
+WHERE condition;
+### SQLSERVER | sequenceCreate | seq-cycle
+/* DROP SEQUENCE SEQ_USER; */
+
+CREATE SEQUENCE SEQ_USER
+START WITH 1
+INCREMENT BY 1
+MINVALUE 1
+MAXVALUE 99999
+### SQLSERVER | sequenceCreate | seq-nocycle
+/* DROP SEQUENCE SEQ_USER; */
+
+CREATE SEQUENCE SEQ_USER
+START WITH 1
+INCREMENT BY 1
+MINVALUE 1
+MAXVALUE 99999
+### SQLSERVER | sequenceRename | seq-cycle
+ERROR VarsqlRuntimeException
+### SQLSERVER | sequenceRename | seq-nocycle
+ERROR VarsqlRuntimeException
+### SQLSERVER | sequenceAddComment | seq-cycle
+ERROR VarsqlRuntimeException
+### SQLSERVER | sequenceAddComment | seq-nocycle
+ERROR VarsqlRuntimeException
+### SQLSERVER | sequenceModifyComment | seq-cycle
+ERROR VarsqlRuntimeException
+### SQLSERVER | sequenceModifyComment | seq-nocycle
+ERROR VarsqlRuntimeException
+### SQLSERVER | sequenceDropComment | seq-cycle
+ERROR VarsqlRuntimeException
+### SQLSERVER | sequenceDropComment | seq-nocycle
+ERROR VarsqlRuntimeException
+### SQLSERVER | indexCreate | index-items
+/* DROP INDEX IDX_USER; */
+
+create unique index IDX_USER
+on
+PUBLIC.TB_USER
+(A ,B desc)
+### SQLSERVER | indexCreate | index-source
+/* DROP INDEX IDX_USER; */
+
+create  index IDX_USER
+on
+PUBLIC.TB_USER
+(A ,B desc)
+### SQLSERVER | indexCreate | index-nullsource
+/* DROP INDEX IDX_USER; */
+
+create unique index IDX_USER
+on
+PUBLIC.TB_USER
+(A ,B desc)
+### SQLSERVER | indexRename | index-items
+ERROR VarsqlRuntimeException
+### SQLSERVER | indexRename | index-source
+ERROR VarsqlRuntimeException
+### SQLSERVER | indexRename | index-nullsource
+ERROR VarsqlRuntimeException
+### SQLSERVER | indexAddComment | index-items
+ERROR VarsqlRuntimeException
+### SQLSERVER | indexAddComment | index-source
+ERROR VarsqlRuntimeException
+### SQLSERVER | indexAddComment | index-nullsource
+ERROR VarsqlRuntimeException
+### SQLSERVER | indexModifyComment | index-items
+ERROR VarsqlRuntimeException
+### SQLSERVER | indexModifyComment | index-source
+ERROR VarsqlRuntimeException
+### SQLSERVER | indexModifyComment | index-nullsource
+ERROR VarsqlRuntimeException
+### SQLSERVER | indexDropComment | index-items
+ERROR VarsqlRuntimeException
+### SQLSERVER | indexDropComment | index-source
+ERROR VarsqlRuntimeException
+### SQLSERVER | indexDropComment | index-nullsource
+ERROR VarsqlRuntimeException
+### SQLSERVER | triggerCreate | source
+/* DROP TRIGGER FN_USER; */
+
+FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### SQLSERVER | triggerCreate | source-nodrop
+FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### SQLSERVER | triggerRename | source
+ERROR VarsqlRuntimeException
+### SQLSERVER | triggerRename | source-nodrop
+ERROR VarsqlRuntimeException
+### SQLSERVER | triggerAddComment | source
+ERROR VarsqlRuntimeException
+### SQLSERVER | triggerAddComment | source-nodrop
+ERROR VarsqlRuntimeException
+### SQLSERVER | triggerModifyComment | source
+ERROR VarsqlRuntimeException
+### SQLSERVER | triggerModifyComment | source-nodrop
+ERROR VarsqlRuntimeException
+### SQLSERVER | triggerDropComment | source
+ERROR VarsqlRuntimeException
+### SQLSERVER | triggerDropComment | source-nodrop
+ERROR VarsqlRuntimeException
+### SQLSERVER | packageCreate | source
+ERROR VarsqlRuntimeException
+### SQLSERVER | packageCreate | source-nodrop
+ERROR VarsqlRuntimeException
+### SQLSERVER | packageRename | source
+ERROR VarsqlRuntimeException
+### SQLSERVER | packageRename | source-nodrop
+ERROR VarsqlRuntimeException
+### SQLSERVER | packageAddComment | source
+ERROR VarsqlRuntimeException
+### SQLSERVER | packageAddComment | source-nodrop
+ERROR VarsqlRuntimeException
+### SQLSERVER | packageModifyComment | source
+ERROR VarsqlRuntimeException
+### SQLSERVER | packageModifyComment | source-nodrop
+ERROR VarsqlRuntimeException
+### SQLSERVER | packageDropComment | source
+ERROR VarsqlRuntimeException
+### SQLSERVER | packageDropComment | source-nodrop
+ERROR VarsqlRuntimeException
+### SQLSERVER | procedureCreate | source
+/* DROP PROCEDURE FN_USER; */
+
+FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### SQLSERVER | procedureCreate | source-nodrop
+FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### SQLSERVER | procedureRename | source
+ERROR VarsqlRuntimeException
+### SQLSERVER | procedureRename | source-nodrop
+ERROR VarsqlRuntimeException
+### SQLSERVER | procedureAddComment | source
+ERROR VarsqlRuntimeException
+### SQLSERVER | procedureAddComment | source-nodrop
+ERROR VarsqlRuntimeException
+### SQLSERVER | procedureModifyComment | source
+ERROR VarsqlRuntimeException
+### SQLSERVER | procedureModifyComment | source-nodrop
+ERROR VarsqlRuntimeException
+### SQLSERVER | procedureDropComment | source
+ERROR VarsqlRuntimeException
+### SQLSERVER | procedureDropComment | source-nodrop
+ERROR VarsqlRuntimeException
+### SQLSERVER | functionCreate | source
+/* DROP FUNCTION FN_USER; */
+
+FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### SQLSERVER | functionCreate | source-nodrop
+FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### SQLSERVER | functionRename | source
+ERROR VarsqlRuntimeException
+### SQLSERVER | functionRename | source-nodrop
+ERROR VarsqlRuntimeException
+### SQLSERVER | functionAddComment | source
+ERROR VarsqlRuntimeException
+### SQLSERVER | functionAddComment | source-nodrop
+ERROR VarsqlRuntimeException
+### SQLSERVER | functionModifyComment | source
+ERROR VarsqlRuntimeException
+### SQLSERVER | functionModifyComment | source-nodrop
+ERROR VarsqlRuntimeException
+### SQLSERVER | functionDropComment | source
+ERROR VarsqlRuntimeException
+### SQLSERVER | functionDropComment | source-nodrop
+ERROR VarsqlRuntimeException
+### SQLSERVER | viewCreate | view
+/* DROP VIEW TB_USER; */
+
+select A, B from TB_USER
+;
+EXEC sp_addextendedproperty 'MS_Description', '사용자 테이블', 'SCHEMA', PUBLIC, 'TABLE', TB_USER;
+EXEC sp_addextendedproperty 'MS_Description', '아이디', 'SCHEMA', PUBLIC, 'TABLE', TB_USER, 'COLUMN', ID;
+EXEC sp_addextendedproperty 'MS_Description', '등록일 ''x''', 'SCHEMA', PUBLIC, 'TABLE', TB_USER, 'COLUMN', REG_DT;
+### SQLSERVER | viewCreate | view-nodrop
+select 1
+;
+### SQLSERVER | viewRename | view
+ERROR VarsqlRuntimeException
+### SQLSERVER | viewRename | view-nodrop
+ERROR VarsqlRuntimeException
+### SQLSERVER | viewAddComment | view
+ERROR VarsqlRuntimeException
+### SQLSERVER | viewAddComment | view-nodrop
+ERROR VarsqlRuntimeException
+### SQLSERVER | viewModifyComment | view
+ERROR VarsqlRuntimeException
+### SQLSERVER | viewModifyComment | view-nodrop
+ERROR VarsqlRuntimeException
+### SQLSERVER | viewDropComment | view
+ERROR VarsqlRuntimeException
+### SQLSERVER | viewDropComment | view-nodrop
+ERROR VarsqlRuntimeException
+### SQLSERVER | tableCreate | table-full
+/* DROP TABLE TB_USER; */
+CREATE TABLE TB_USER(
+	 ID NUMBER   NOT NULL 
+	, NAME VARCHAR(100)  DEFAULT 'abc' 
+	, REG_DT TIMESTAMP  
+);
+
+ALTER TABLE TB_USER ADD X;
+
+EXEC sp_addextendedproperty 'MS_Description', '사용자 테이블', 'SCHEMA', PUBLIC, 'TABLE', TB_USER;
+EXEC sp_addextendedproperty 'MS_Description', '아이디', 'SCHEMA', PUBLIC, 'TABLE', TB_USER, 'COLUMN', ID;
+EXEC sp_addextendedproperty 'MS_Description', '등록일 ''x''', 'SCHEMA', PUBLIC, 'TABLE', TB_USER, 'COLUMN', REG_DT;
+### SQLSERVER | tableCreate | table-nodrop
+CREATE TABLE TB_USER(
+	 ID NUMBER   NOT NULL 
+	, NAME VARCHAR(100)  DEFAULT 'abc' 
+	, REG_DT TIMESTAMP  
+);
+
+
+
+EXEC sp_addextendedproperty 'MS_Description', '사용자 테이블', 'SCHEMA', PUBLIC, 'TABLE', TB_USER;
+EXEC sp_addextendedproperty 'MS_Description', '아이디', 'SCHEMA', PUBLIC, 'TABLE', TB_USER, 'COLUMN', ID;
+EXEC sp_addextendedproperty 'MS_Description', '등록일 ''x''', 'SCHEMA', PUBLIC, 'TABLE', TB_USER, 'COLUMN', REG_DT;
+### SQLSERVER | tableCreate | table-nullopt
+CREATE TABLE TB_USER(
+	 ID NUMBER   NOT NULL 
+	, NAME VARCHAR(100)  DEFAULT 'abc' 
+	, REG_DT TIMESTAMP  
+);
+
+
+
+EXEC sp_addextendedproperty 'MS_Description', '사용자 테이블', 'SCHEMA', PUBLIC, 'TABLE', TB_USER;
+EXEC sp_addextendedproperty 'MS_Description', '아이디', 'SCHEMA', PUBLIC, 'TABLE', TB_USER, 'COLUMN', ID;
+EXEC sp_addextendedproperty 'MS_Description', '등록일 ''x''', 'SCHEMA', PUBLIC, 'TABLE', TB_USER, 'COLUMN', REG_DT;
+### SQLSERVER | tableCreateConversion | table-full
+ERROR VarsqlRuntimeException
+### SQLSERVER | tableCreateConversion | table-nodrop
+ERROR VarsqlRuntimeException
+### SQLSERVER | tableCreateConversion | table-nullopt
+ERROR VarsqlRuntimeException
+### SQLSERVER | tableRename | map-notnull
+rename table  TB_USER as  TB_USER2
+### SQLSERVER | tableRename | map-null
+rename table  TB_USER as  TB_USER2
+### SQLSERVER | tableAddComment | map-notnull
+ALTER TABLE TB_USER COMMENT = '이름 ''x''';
+### SQLSERVER | tableAddComment | map-null
+ALTER TABLE TB_USER COMMENT = '이름 ''x''';
+### SQLSERVER | tableModifyComment | map-notnull
+ERROR VarsqlRuntimeException
+### SQLSERVER | tableModifyComment | map-null
+ERROR VarsqlRuntimeException
+### SQLSERVER | tableDropComment | map-notnull
+ERROR VarsqlRuntimeException
+### SQLSERVER | tableDropComment | map-null
+ERROR VarsqlRuntimeException
+### SQLSERVER | tableColumnAdd | map-notnull
+alter table TB_USER add column NAME VARCHAR(100) 'abc'
+### SQLSERVER | tableColumnAdd | map-null
+alter table TB_USER add column NAME VARCHAR(100) 'abc'
+### SQLSERVER | tableColumnRename | map-notnull
+alter table TB_USER rename column NAME as NAME2
+### SQLSERVER | tableColumnRename | map-null
+alter table TB_USER rename column NAME as NAME2
+### SQLSERVER | tableColumnModify | map-notnull
+alter table TB_USER modify NAME VARCHAR(100)  not null  'abc'
+### SQLSERVER | tableColumnModify | map-null
+alter table TB_USER modify NAME VARCHAR(100)  'abc'
+### SQLSERVER | tableColumnDrop | map-notnull
+alter table TB_USER drop  NAME
+### SQLSERVER | tableColumnDrop | map-null
+alter table TB_USER drop  NAME
+### SQLSERVER | tableColumnAddComment | map-notnull
+EXEC sp_addextendedproperty 'MS_Description', '이름 ''x''', 'SCHEMA', dbo, 'TABLE', TB_USER, 'COLUMN', NAME
+### SQLSERVER | tableColumnAddComment | map-null
+EXEC sp_addextendedproperty 'MS_Description', '이름 ''x''', 'SCHEMA', dbo, 'TABLE', TB_USER, 'COLUMN', NAME
+### SQLSERVER | tableColumnModifyComment | map-notnull
+EXEC sp_updateextendedproperty 'MS_Description', '이름 ''x''', 'SCHEMA', dbo, 'TABLE', TB_USER, 'COLUMN', NAME
+### SQLSERVER | tableColumnModifyComment | map-null
+EXEC sp_updateextendedproperty 'MS_Description', '이름 ''x''', 'SCHEMA', dbo, 'TABLE', TB_USER, 'COLUMN', NAME
+### SQLSERVER | tableColumnDropComment | map-notnull
+EXEC sp_dropextendedproperty 'MS_Description', 'SCHEMA', dbo, 'TABLE', TB_USER, 'COLUMN ' , NAME
+### SQLSERVER | tableColumnDropComment | map-null
+EXEC sp_dropextendedproperty 'MS_Description', 'SCHEMA', dbo, 'TABLE', TB_USER, 'COLUMN ' , NAME
+### SQLSERVER | tableConstraintKey | table-full
+ALTER TABLE TB_USER ADD CONSTRAINT TB_USER_PK PRIMARY KEY (ID, NAME);
+CREATE UNIQUE INDEX TB_USER_UQ ON TB_USER (NAME);
+ALTER TABLE TB_USER ADD CONSTRAINT TB_USER_FK FOREIGN KEY (ID, NAME) REFERENCES TB_DEPT(DEPT_ID, DEPT_NM);
+### SQLSERVER | tableConstraintKey | table-nodrop
+
+### SQLSERVER | tableConstraintKey | table-nullopt
+
+### SQLSERVER | sql.tableSelect | sort
+select * from TB_SQL
+### SQLSERVER | sql.tableSelect | nosort
+select * from TB_SQL
+### SQLSERVER | sql.tableSelectCount | sort
+SELECT COUNT(*) as "cnt" FROM (select * from TB_SQL where a = 'x' and b < 3) AS count_table
+### SQLSERVER | sql.tableSelectCount | nosort
+SELECT COUNT(*) as "cnt" FROM (select * from TB_SQL where a = 'x' and b < 3) AS count_table
+### SQLSERVER | sql.tableSelectPaging | sort
+select * from TB_SQL where a = 'x' and b < 3 
+ORDER BY A ,B
+OFFSET #{startRow} ROWS FETCH NEXT #{pageSize} ROWS ONLY
+### SQLSERVER | sql.tableSelectPaging | nosort
+select * from TB_SQL where a = 'x' and b < 3 
+OFFSET #{startRow} ROWS FETCH NEXT #{pageSize} ROWS ONLY
+### SQLSERVER | sql.tableInsert | sort
+insert into TB_SQL ( 
+    ID
+    ,NAME
+    ,REG_DT
+)values(
+	     ?
+	    , ?
+	    , ?
+)
+### SQLSERVER | sql.tableInsert | nosort
+insert into TB_SQL ( 
+    ID
+    ,NAME
+    ,REG_DT
+)values(
+	     ?
+	    , ?
+	    , ?
+)
+### SQLSERVER | sql.tableUpdate | sort
+update TB_SQL 
+ set 
+    ID = ?
+    ,NAME = ?
+    ,REG_DT = ?
+### SQLSERVER | sql.tableUpdate | nosort
+update TB_SQL 
+ set 
+    ID = ?
+    ,NAME = ?
+    ,REG_DT = ?
+### SQLSERVER | sql.tableDelete | sort
+delete from TB_SQL
+### SQLSERVER | sql.tableDelete | nosort
+delete from TB_SQL
+### SQLSERVER | sql.tableSelectInsert | sort
+ERROR VarsqlRuntimeException
+### SQLSERVER | sql.tableSelectInsert | nosort
+ERROR VarsqlRuntimeException
+### SQLSERVER | sql.tableMerge | sort
+MERGE INTO TB_SQL a
+USING dual on (
+	
+)
+when matched then 
+	update 
+	set 
+		    ID = ?
+		    ,NAME = ?
+		    ,REG_DT = ?
+when not matched then
+	insert(
+		    ID
+		    ,NAME
+		    ,REG_DT
+	)values(
+		     ?
+		    , ?
+		    , ?
+	)
+### SQLSERVER | sql.tableMerge | nosort
+MERGE INTO TB_SQL a
+USING dual on (
+	
+)
+when matched then 
+	update 
+	set 
+		    ID = ?
+		    ,NAME = ?
+		    ,REG_DT = ?
+when not matched then
+	insert(
+		    ID
+		    ,NAME
+		    ,REG_DT
+	)values(
+		     ?
+		    , ?
+		    , ?
+	)
+### SQLSERVER | sql.tableCreateSelect | sort
+CREATE TABLE TB_SQL_backup AS
+SELECT
+	*
+FROM TB_SQL
+WHERE condition;
+### SQLSERVER | sql.tableCreateSelect | nosort
+CREATE TABLE TB_SQL_backup AS
+SELECT
+	*
+FROM TB_SQL
+WHERE condition;
+### MARIADB | sequenceCreate | seq-cycle
+/* DROP SEQUENCE SEQ_USER; */
+
+CREATE SEQUENCE SEQ_USER
+START WITH 1
+INCREMENT BY 1
+MINVALUE 1
+MAXVALUE 99999
+### MARIADB | sequenceCreate | seq-nocycle
+/* DROP SEQUENCE SEQ_USER; */
+
+CREATE SEQUENCE SEQ_USER
+START WITH 1
+INCREMENT BY 1
+MINVALUE 1
+MAXVALUE 99999
+### MARIADB | sequenceRename | seq-cycle
+ERROR VarsqlRuntimeException
+### MARIADB | sequenceRename | seq-nocycle
+ERROR VarsqlRuntimeException
+### MARIADB | sequenceAddComment | seq-cycle
+ERROR VarsqlRuntimeException
+### MARIADB | sequenceAddComment | seq-nocycle
+ERROR VarsqlRuntimeException
+### MARIADB | sequenceModifyComment | seq-cycle
+ERROR VarsqlRuntimeException
+### MARIADB | sequenceModifyComment | seq-nocycle
+ERROR VarsqlRuntimeException
+### MARIADB | sequenceDropComment | seq-cycle
+ERROR VarsqlRuntimeException
+### MARIADB | sequenceDropComment | seq-nocycle
+ERROR VarsqlRuntimeException
+### MARIADB | indexCreate | index-items
+/* DROP INDEX IDX_USER; */
+
+create unique index IDX_USER
+on
+PUBLIC.TB_USER
+(A ,B desc)
+### MARIADB | indexCreate | index-source
+/* DROP INDEX IDX_USER; */
+
+create  index IDX_USER
+on
+PUBLIC.TB_USER
+(A ,B desc)
+### MARIADB | indexCreate | index-nullsource
+/* DROP INDEX IDX_USER; */
+
+create unique index IDX_USER
+on
+PUBLIC.TB_USER
+(A ,B desc)
+### MARIADB | indexRename | index-items
+ERROR VarsqlRuntimeException
+### MARIADB | indexRename | index-source
+ERROR VarsqlRuntimeException
+### MARIADB | indexRename | index-nullsource
+ERROR VarsqlRuntimeException
+### MARIADB | indexAddComment | index-items
+ERROR VarsqlRuntimeException
+### MARIADB | indexAddComment | index-source
+ERROR VarsqlRuntimeException
+### MARIADB | indexAddComment | index-nullsource
+ERROR VarsqlRuntimeException
+### MARIADB | indexModifyComment | index-items
+ERROR VarsqlRuntimeException
+### MARIADB | indexModifyComment | index-source
+ERROR VarsqlRuntimeException
+### MARIADB | indexModifyComment | index-nullsource
+ERROR VarsqlRuntimeException
+### MARIADB | indexDropComment | index-items
+ERROR VarsqlRuntimeException
+### MARIADB | indexDropComment | index-source
+ERROR VarsqlRuntimeException
+### MARIADB | indexDropComment | index-nullsource
+ERROR VarsqlRuntimeException
+### MARIADB | triggerCreate | source
+/* DROP TRIGGER FN_USER; */
+
+FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### MARIADB | triggerCreate | source-nodrop
+FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### MARIADB | triggerRename | source
+ERROR VarsqlRuntimeException
+### MARIADB | triggerRename | source-nodrop
+ERROR VarsqlRuntimeException
+### MARIADB | triggerAddComment | source
+ERROR VarsqlRuntimeException
+### MARIADB | triggerAddComment | source-nodrop
+ERROR VarsqlRuntimeException
+### MARIADB | triggerModifyComment | source
+ERROR VarsqlRuntimeException
+### MARIADB | triggerModifyComment | source-nodrop
+ERROR VarsqlRuntimeException
+### MARIADB | triggerDropComment | source
+ERROR VarsqlRuntimeException
+### MARIADB | triggerDropComment | source-nodrop
+ERROR VarsqlRuntimeException
+### MARIADB | packageCreate | source
+ERROR VarsqlRuntimeException
+### MARIADB | packageCreate | source-nodrop
+ERROR VarsqlRuntimeException
+### MARIADB | packageRename | source
+ERROR VarsqlRuntimeException
+### MARIADB | packageRename | source-nodrop
+ERROR VarsqlRuntimeException
+### MARIADB | packageAddComment | source
+ERROR VarsqlRuntimeException
+### MARIADB | packageAddComment | source-nodrop
+ERROR VarsqlRuntimeException
+### MARIADB | packageModifyComment | source
+ERROR VarsqlRuntimeException
+### MARIADB | packageModifyComment | source-nodrop
+ERROR VarsqlRuntimeException
+### MARIADB | packageDropComment | source
+ERROR VarsqlRuntimeException
+### MARIADB | packageDropComment | source-nodrop
+ERROR VarsqlRuntimeException
+### MARIADB | procedureCreate | source
+/* DROP PROCEDURE FN_USER; */
+
+FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### MARIADB | procedureCreate | source-nodrop
+FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### MARIADB | procedureRename | source
+ERROR VarsqlRuntimeException
+### MARIADB | procedureRename | source-nodrop
+ERROR VarsqlRuntimeException
+### MARIADB | procedureAddComment | source
+ERROR VarsqlRuntimeException
+### MARIADB | procedureAddComment | source-nodrop
+ERROR VarsqlRuntimeException
+### MARIADB | procedureModifyComment | source
+ERROR VarsqlRuntimeException
+### MARIADB | procedureModifyComment | source-nodrop
+ERROR VarsqlRuntimeException
+### MARIADB | procedureDropComment | source
+ERROR VarsqlRuntimeException
+### MARIADB | procedureDropComment | source-nodrop
+ERROR VarsqlRuntimeException
+### MARIADB | functionCreate | source
+/* DROP FUNCTION FN_USER; */
+
+FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### MARIADB | functionCreate | source-nodrop
+FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### MARIADB | functionRename | source
+ERROR VarsqlRuntimeException
+### MARIADB | functionRename | source-nodrop
+ERROR VarsqlRuntimeException
+### MARIADB | functionAddComment | source
+ERROR VarsqlRuntimeException
+### MARIADB | functionAddComment | source-nodrop
+ERROR VarsqlRuntimeException
+### MARIADB | functionModifyComment | source
+ERROR VarsqlRuntimeException
+### MARIADB | functionModifyComment | source-nodrop
+ERROR VarsqlRuntimeException
+### MARIADB | functionDropComment | source
+ERROR VarsqlRuntimeException
+### MARIADB | functionDropComment | source-nodrop
+ERROR VarsqlRuntimeException
+### MARIADB | viewCreate | view
+/* DROP VIEW TB_USER; */
+
+select A, B from TB_USER
+### MARIADB | viewCreate | view-nodrop
+select 1
+### MARIADB | viewRename | view
+ERROR VarsqlRuntimeException
+### MARIADB | viewRename | view-nodrop
+ERROR VarsqlRuntimeException
+### MARIADB | viewAddComment | view
+ERROR VarsqlRuntimeException
+### MARIADB | viewAddComment | view-nodrop
+ERROR VarsqlRuntimeException
+### MARIADB | viewModifyComment | view
+ERROR VarsqlRuntimeException
+### MARIADB | viewModifyComment | view-nodrop
+ERROR VarsqlRuntimeException
+### MARIADB | viewDropComment | view
+ERROR VarsqlRuntimeException
+### MARIADB | viewDropComment | view-nodrop
+ERROR VarsqlRuntimeException
+### MARIADB | tableCreate | table-full
+/* DROP TABLE TB_USER; */
+
+ALTER TABLE TB_USER ADD X;
+### MARIADB | tableCreate | table-nodrop
+
+### MARIADB | tableCreate | table-nullopt
+
+### MARIADB | tableCreateConversion | table-full
+/* DROP TABLE TB_USER; */
+CREATE TABLE TB_USER(
+	 ID NUMBER   NOT NULL 
+	, NAME VARCHAR(100)  DEFAULT 'abc' 
+	, REG_DT TIMESTAMP  
+);
+
+ALTER TABLE TB_USER ADD X;
+
+ALTER TABLE TB_USER COMMENT '사용자 테이블';
+ALTER TABLE TB_USER MODIFY  ID NUMBER  NOT NULL   COMMENT '아이디';
+ALTER TABLE TB_USER MODIFY  REG_DT TIMESTAMP   COMMENT '등록일 ''x''';
+### MARIADB | tableCreateConversion | table-nodrop
+CREATE TABLE TB_USER(
+	 ID NUMBER   NOT NULL 
+	, NAME VARCHAR(100)  DEFAULT 'abc' 
+	, REG_DT TIMESTAMP  
+);
+
+
+
+ALTER TABLE TB_USER COMMENT '사용자 테이블';
+ALTER TABLE TB_USER MODIFY  ID NUMBER  NOT NULL   COMMENT '아이디';
+ALTER TABLE TB_USER MODIFY  REG_DT TIMESTAMP   COMMENT '등록일 ''x''';
+### MARIADB | tableCreateConversion | table-nullopt
+CREATE TABLE TB_USER(
+	 ID NUMBER   NOT NULL 
+	, NAME VARCHAR(100)  DEFAULT 'abc' 
+	, REG_DT TIMESTAMP  
+);
+
+
+
+ALTER TABLE TB_USER COMMENT '사용자 테이블';
+ALTER TABLE TB_USER MODIFY  ID NUMBER  NOT NULL   COMMENT '아이디';
+ALTER TABLE TB_USER MODIFY  REG_DT TIMESTAMP   COMMENT '등록일 ''x''';
+### MARIADB | tableRename | map-notnull
+ALTER TABLE TB_USER RENAME TB_USER2
+### MARIADB | tableRename | map-null
+ALTER TABLE TB_USER RENAME TB_USER2
+### MARIADB | tableAddComment | map-notnull
+ALTER TABLE TB_USER COMMENT = '이름 ''x''';
+### MARIADB | tableAddComment | map-null
+ALTER TABLE TB_USER COMMENT = '이름 ''x''';
+### MARIADB | tableModifyComment | map-notnull
+ERROR VarsqlRuntimeException
+### MARIADB | tableModifyComment | map-null
+ERROR VarsqlRuntimeException
+### MARIADB | tableDropComment | map-notnull
+ERROR VarsqlRuntimeException
+### MARIADB | tableDropComment | map-null
+ERROR VarsqlRuntimeException
+### MARIADB | tableColumnAdd | map-notnull
+alter table TB_USER ADD COLUMN NAME VARCHAR(100)  not null  DEFAULT 'abc'
+### MARIADB | tableColumnAdd | map-null
+alter table TB_USER ADD COLUMN NAME VARCHAR(100)  DEFAULT 'abc'
+### MARIADB | tableColumnRename | map-notnull
+ALTER TABLE TB_USER CHANGE COLUMN NAME NAME2 VARCHAR(100)
+### MARIADB | tableColumnRename | map-null
+ALTER TABLE TB_USER CHANGE COLUMN NAME NAME2 VARCHAR(100)
+### MARIADB | tableColumnModify | map-notnull
+alter table TB_USER MODIFY COLUMN NAME VARCHAR(100)  not null  DEFAULT 'abc'
+### MARIADB | tableColumnModify | map-null
+alter table TB_USER MODIFY COLUMN NAME VARCHAR(100)  DEFAULT 'abc'
+### MARIADB | tableColumnDrop | map-notnull
+alter table TB_USER DROP COLUMN NAME
+### MARIADB | tableColumnDrop | map-null
+alter table TB_USER DROP COLUMN NAME
+### MARIADB | tableColumnAddComment | map-notnull
+ALTER TABLE TB_USER MODIFY NAME VARCHAR(100) COMMENT '이름 ''x''';
+### MARIADB | tableColumnAddComment | map-null
+ALTER TABLE TB_USER MODIFY NAME VARCHAR(100) COMMENT '이름 ''x''';
+### MARIADB | tableColumnModifyComment | map-notnull
+ERROR VarsqlRuntimeException
+### MARIADB | tableColumnModifyComment | map-null
+ERROR VarsqlRuntimeException
+### MARIADB | tableColumnDropComment | map-notnull
+ERROR VarsqlRuntimeException
+### MARIADB | tableColumnDropComment | map-null
+ERROR VarsqlRuntimeException
+### MARIADB | tableConstraintKey | table-full
+ALTER TABLE TB_USER ADD CONSTRAINT TB_USER_PK PRIMARY KEY (ID, NAME);
+CREATE UNIQUE INDEX TB_USER_UQ ON TB_USER (NAME);
+ALTER TABLE TB_USER ADD CONSTRAINT TB_USER_FK FOREIGN KEY (ID, NAME) REFERENCES TB_DEPT(DEPT_ID, DEPT_NM);
+### MARIADB | tableConstraintKey | table-nodrop
+
+### MARIADB | tableConstraintKey | table-nullopt
+
+### MARIADB | sql.tableSelect | sort
+select * from TB_SQL
+### MARIADB | sql.tableSelect | nosort
+select * from TB_SQL
+### MARIADB | sql.tableSelectCount | sort
+SELECT COUNT(*) as "cnt" FROM (select * from TB_SQL where a = 'x' and b < 3) AS count_table
+### MARIADB | sql.tableSelectCount | nosort
+SELECT COUNT(*) as "cnt" FROM (select * from TB_SQL where a = 'x' and b < 3) AS count_table
+### MARIADB | sql.tableSelectPaging | sort
+select * from TB_SQL where a = 'x' and b < 3 
+ORDER BY A ,B
+LIMIT #{pageSize} OFFSET #{startRow}
+### MARIADB | sql.tableSelectPaging | nosort
+select * from TB_SQL where a = 'x' and b < 3 
+LIMIT #{pageSize} OFFSET #{startRow}
+### MARIADB | sql.tableInsert | sort
+insert into TB_SQL ( 
+    ID
+    ,NAME
+    ,REG_DT
+)values(
+	     ?
+	    , ?
+	    , ?
+)
+### MARIADB | sql.tableInsert | nosort
+insert into TB_SQL ( 
+    ID
+    ,NAME
+    ,REG_DT
+)values(
+	     ?
+	    , ?
+	    , ?
+)
+### MARIADB | sql.tableUpdate | sort
+update TB_SQL 
+ set 
+    ID = ?
+    ,NAME = ?
+    ,REG_DT = ?
+### MARIADB | sql.tableUpdate | nosort
+update TB_SQL 
+ set 
+    ID = ?
+    ,NAME = ?
+    ,REG_DT = ?
+### MARIADB | sql.tableDelete | sort
+delete from TB_SQL
+### MARIADB | sql.tableDelete | nosort
+delete from TB_SQL
+### MARIADB | sql.tableSelectInsert | sort
+ERROR VarsqlRuntimeException
+### MARIADB | sql.tableSelectInsert | nosort
+ERROR VarsqlRuntimeException
+### MARIADB | sql.tableMerge | sort
+MERGE INTO TB_SQL a
+USING dual on (
+	
+)
+when matched then 
+	update 
+	set 
+		    ID = ?
+		    ,NAME = ?
+		    ,REG_DT = ?
+when not matched then
+	insert(
+		    ID
+		    ,NAME
+		    ,REG_DT
+	)values(
+		     ?
+		    , ?
+		    , ?
+	)
+### MARIADB | sql.tableMerge | nosort
+MERGE INTO TB_SQL a
+USING dual on (
+	
+)
+when matched then 
+	update 
+	set 
+		    ID = ?
+		    ,NAME = ?
+		    ,REG_DT = ?
+when not matched then
+	insert(
+		    ID
+		    ,NAME
+		    ,REG_DT
+	)values(
+		     ?
+		    , ?
+		    , ?
+	)
+### MARIADB | sql.tableCreateSelect | sort
+CREATE TABLE TB_SQL_backup AS
+SELECT
+	*
+FROM TB_SQL
+WHERE condition;
+### MARIADB | sql.tableCreateSelect | nosort
+CREATE TABLE TB_SQL_backup AS
+SELECT
+	*
+FROM TB_SQL
+WHERE condition;
+### DERBY | sequenceCreate | seq-cycle
+/* DROP SEQUENCE SEQ_USER; */
+
+CREATE SEQUENCE SEQ_USER
+START WITH 1
+INCREMENT BY 1
+MINVALUE 1
+MAXVALUE 99999
+### DERBY | sequenceCreate | seq-nocycle
+/* DROP SEQUENCE SEQ_USER; */
+
+CREATE SEQUENCE SEQ_USER
+START WITH 1
+INCREMENT BY 1
+MINVALUE 1
+MAXVALUE 99999
+### DERBY | sequenceRename | seq-cycle
+ERROR VarsqlRuntimeException
+### DERBY | sequenceRename | seq-nocycle
+ERROR VarsqlRuntimeException
+### DERBY | sequenceAddComment | seq-cycle
+ERROR VarsqlRuntimeException
+### DERBY | sequenceAddComment | seq-nocycle
+ERROR VarsqlRuntimeException
+### DERBY | sequenceModifyComment | seq-cycle
+ERROR VarsqlRuntimeException
+### DERBY | sequenceModifyComment | seq-nocycle
+ERROR VarsqlRuntimeException
+### DERBY | sequenceDropComment | seq-cycle
+ERROR VarsqlRuntimeException
+### DERBY | sequenceDropComment | seq-nocycle
+ERROR VarsqlRuntimeException
+### DERBY | indexCreate | index-items
+/* DROP INDEX IDX_USER; */
+
+create unique index IDX_USER
+on
+PUBLIC.TB_USER
+(A ,B desc)
+### DERBY | indexCreate | index-source
+/* DROP INDEX IDX_USER; */
+
+create  index IDX_USER
+on
+PUBLIC.TB_USER
+(A ,B desc)
+### DERBY | indexCreate | index-nullsource
+/* DROP INDEX IDX_USER; */
+
+create unique index IDX_USER
+on
+PUBLIC.TB_USER
+(A ,B desc)
+### DERBY | indexRename | index-items
+ERROR VarsqlRuntimeException
+### DERBY | indexRename | index-source
+ERROR VarsqlRuntimeException
+### DERBY | indexRename | index-nullsource
+ERROR VarsqlRuntimeException
+### DERBY | indexAddComment | index-items
+ERROR VarsqlRuntimeException
+### DERBY | indexAddComment | index-source
+ERROR VarsqlRuntimeException
+### DERBY | indexAddComment | index-nullsource
+ERROR VarsqlRuntimeException
+### DERBY | indexModifyComment | index-items
+ERROR VarsqlRuntimeException
+### DERBY | indexModifyComment | index-source
+ERROR VarsqlRuntimeException
+### DERBY | indexModifyComment | index-nullsource
+ERROR VarsqlRuntimeException
+### DERBY | indexDropComment | index-items
+ERROR VarsqlRuntimeException
+### DERBY | indexDropComment | index-source
+ERROR VarsqlRuntimeException
+### DERBY | indexDropComment | index-nullsource
+ERROR VarsqlRuntimeException
+### DERBY | triggerCreate | source
+/* DROP TRIGGER FN_USER; */
+
+FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### DERBY | triggerCreate | source-nodrop
+FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### DERBY | triggerRename | source
+ERROR VarsqlRuntimeException
+### DERBY | triggerRename | source-nodrop
+ERROR VarsqlRuntimeException
+### DERBY | triggerAddComment | source
+ERROR VarsqlRuntimeException
+### DERBY | triggerAddComment | source-nodrop
+ERROR VarsqlRuntimeException
+### DERBY | triggerModifyComment | source
+ERROR VarsqlRuntimeException
+### DERBY | triggerModifyComment | source-nodrop
+ERROR VarsqlRuntimeException
+### DERBY | triggerDropComment | source
+ERROR VarsqlRuntimeException
+### DERBY | triggerDropComment | source-nodrop
+ERROR VarsqlRuntimeException
+### DERBY | packageCreate | source
+ERROR VarsqlRuntimeException
+### DERBY | packageCreate | source-nodrop
+ERROR VarsqlRuntimeException
+### DERBY | packageRename | source
+ERROR VarsqlRuntimeException
+### DERBY | packageRename | source-nodrop
+ERROR VarsqlRuntimeException
+### DERBY | packageAddComment | source
+ERROR VarsqlRuntimeException
+### DERBY | packageAddComment | source-nodrop
+ERROR VarsqlRuntimeException
+### DERBY | packageModifyComment | source
+ERROR VarsqlRuntimeException
+### DERBY | packageModifyComment | source-nodrop
+ERROR VarsqlRuntimeException
+### DERBY | packageDropComment | source
+ERROR VarsqlRuntimeException
+### DERBY | packageDropComment | source-nodrop
+ERROR VarsqlRuntimeException
+### DERBY | procedureCreate | source
+/* DROP PROCEDURE FN_USER; */
+
+FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### DERBY | procedureCreate | source-nodrop
+FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### DERBY | procedureRename | source
+ERROR VarsqlRuntimeException
+### DERBY | procedureRename | source-nodrop
+ERROR VarsqlRuntimeException
+### DERBY | procedureAddComment | source
+ERROR VarsqlRuntimeException
+### DERBY | procedureAddComment | source-nodrop
+ERROR VarsqlRuntimeException
+### DERBY | procedureModifyComment | source
+ERROR VarsqlRuntimeException
+### DERBY | procedureModifyComment | source-nodrop
+ERROR VarsqlRuntimeException
+### DERBY | procedureDropComment | source
+ERROR VarsqlRuntimeException
+### DERBY | procedureDropComment | source-nodrop
+ERROR VarsqlRuntimeException
+### DERBY | functionCreate | source
+/* DROP FUNCTION FN_USER; */
+
+FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### DERBY | functionCreate | source-nodrop
+FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### DERBY | functionRename | source
+ERROR VarsqlRuntimeException
+### DERBY | functionRename | source-nodrop
+ERROR VarsqlRuntimeException
+### DERBY | functionAddComment | source
+ERROR VarsqlRuntimeException
+### DERBY | functionAddComment | source-nodrop
+ERROR VarsqlRuntimeException
+### DERBY | functionModifyComment | source
+ERROR VarsqlRuntimeException
+### DERBY | functionModifyComment | source-nodrop
+ERROR VarsqlRuntimeException
+### DERBY | functionDropComment | source
+ERROR VarsqlRuntimeException
+### DERBY | functionDropComment | source-nodrop
+ERROR VarsqlRuntimeException
+### DERBY | viewCreate | view
+/* DROP VIEW TB_USER; */
+
+CREATE VIEW TB_USER as
+select A, B from TB_USER
+### DERBY | viewCreate | view-nodrop
+CREATE VIEW TB_USER as
+select 1
+### DERBY | viewRename | view
+ERROR VarsqlRuntimeException
+### DERBY | viewRename | view-nodrop
+ERROR VarsqlRuntimeException
+### DERBY | viewAddComment | view
+ERROR VarsqlRuntimeException
+### DERBY | viewAddComment | view-nodrop
+ERROR VarsqlRuntimeException
+### DERBY | viewModifyComment | view
+ERROR VarsqlRuntimeException
+### DERBY | viewModifyComment | view-nodrop
+ERROR VarsqlRuntimeException
+### DERBY | viewDropComment | view
+ERROR VarsqlRuntimeException
+### DERBY | viewDropComment | view-nodrop
+ERROR VarsqlRuntimeException
+### DERBY | tableCreate | table-full
+/* DROP TABLE TB_USER; */
+CREATE TABLE TB_USER(
+     ID NUMBER   NOT NULL 
+    , NAME VARCHAR(100)  DEFAULT 'abc' 
+    , REG_DT TIMESTAMP  
+);
+
+ALTER TABLE TB_USER ADD X;
+
+COMMENT ON TABLE TB_USER IS '사용자 테이블';
+COMMENT ON COLUMN TB_USER.ID is '아이디';
+COMMENT ON COLUMN TB_USER.REG_DT is '등록일 ''x''';
+### DERBY | tableCreate | table-nodrop
+CREATE TABLE TB_USER(
+     ID NUMBER   NOT NULL 
+    , NAME VARCHAR(100)  DEFAULT 'abc' 
+    , REG_DT TIMESTAMP  
+);
+
+
+
+COMMENT ON TABLE TB_USER IS '사용자 테이블';
+COMMENT ON COLUMN TB_USER.ID is '아이디';
+COMMENT ON COLUMN TB_USER.REG_DT is '등록일 ''x''';
+### DERBY | tableCreate | table-nullopt
+CREATE TABLE TB_USER(
+     ID NUMBER   NOT NULL 
+    , NAME VARCHAR(100)  DEFAULT 'abc' 
+    , REG_DT TIMESTAMP  
+);
+
+
+
+COMMENT ON TABLE TB_USER IS '사용자 테이블';
+COMMENT ON COLUMN TB_USER.ID is '아이디';
+COMMENT ON COLUMN TB_USER.REG_DT is '등록일 ''x''';
+### DERBY | tableCreateConversion | table-full
+ERROR VarsqlRuntimeException
+### DERBY | tableCreateConversion | table-nodrop
+ERROR VarsqlRuntimeException
+### DERBY | tableCreateConversion | table-nullopt
+ERROR VarsqlRuntimeException
+### DERBY | tableRename | map-notnull
+ALTER TABLE TB_USER RENAME TB_USER2
+### DERBY | tableRename | map-null
+ALTER TABLE TB_USER RENAME TB_USER2
+### DERBY | tableAddComment | map-notnull
+ALTER TABLE TB_USER COMMENT = '이름 ''x''';
+### DERBY | tableAddComment | map-null
+ALTER TABLE TB_USER COMMENT = '이름 ''x''';
+### DERBY | tableModifyComment | map-notnull
+ERROR VarsqlRuntimeException
+### DERBY | tableModifyComment | map-null
+ERROR VarsqlRuntimeException
+### DERBY | tableDropComment | map-notnull
+ERROR VarsqlRuntimeException
+### DERBY | tableDropComment | map-null
+ERROR VarsqlRuntimeException
+### DERBY | tableColumnAdd | map-notnull
+alter table TB_USER add column NAME VARCHAR(100) 'abc'
+### DERBY | tableColumnAdd | map-null
+alter table TB_USER add column NAME VARCHAR(100) 'abc'
+### DERBY | tableColumnRename | map-notnull
+ALTER TABLE TB_USER RENAME COLUMN NAME TO NAME2
+### DERBY | tableColumnRename | map-null
+ALTER TABLE TB_USER RENAME COLUMN NAME TO NAME2
+### DERBY | tableColumnModify | map-notnull
+alter table TB_USER modify NAME VARCHAR(100)  not null  'abc'
+### DERBY | tableColumnModify | map-null
+alter table TB_USER modify NAME VARCHAR(100)  'abc'
+### DERBY | tableColumnDrop | map-notnull
+alter table TB_USER drop  NAME
+### DERBY | tableColumnDrop | map-null
+alter table TB_USER drop  NAME
+### DERBY | tableColumnAddComment | map-notnull
+ALTER TABLE TB_USER MODIFY NAME VARCHAR(100) COMMENT '이름 ''x''';
+### DERBY | tableColumnAddComment | map-null
+ALTER TABLE TB_USER MODIFY NAME VARCHAR(100) COMMENT '이름 ''x''';
+### DERBY | tableColumnModifyComment | map-notnull
+ERROR VarsqlRuntimeException
+### DERBY | tableColumnModifyComment | map-null
+ERROR VarsqlRuntimeException
+### DERBY | tableColumnDropComment | map-notnull
+ERROR VarsqlRuntimeException
+### DERBY | tableColumnDropComment | map-null
+ERROR VarsqlRuntimeException
+### DERBY | tableConstraintKey | table-full
+ALTER TABLE TB_USER ADD CONSTRAINT TB_USER_PK PRIMARY KEY (ID, NAME);
+CREATE UNIQUE INDEX TB_USER_UQ ON TB_USER (NAME);
+ALTER TABLE TB_USER ADD CONSTRAINT TB_USER_FK FOREIGN KEY (ID, NAME) REFERENCES TB_DEPT(DEPT_ID, DEPT_NM);
+### DERBY | tableConstraintKey | table-nodrop
+
+### DERBY | tableConstraintKey | table-nullopt
+
+### DERBY | sql.tableSelect | sort
+select * from TB_SQL
+### DERBY | sql.tableSelect | nosort
+select * from TB_SQL
+### DERBY | sql.tableSelectCount | sort
+SELECT COUNT(*) as "cnt" FROM (select * from TB_SQL where a = 'x' and b < 3) AS count_table
+### DERBY | sql.tableSelectCount | nosort
+SELECT COUNT(*) as "cnt" FROM (select * from TB_SQL where a = 'x' and b < 3) AS count_table
+### DERBY | sql.tableSelectPaging | sort
+SELECT * FROM ( 
+	SELECT a.*, ROW_NUMBER() OVER (
+		ORDER BY A ,B
+	) AS rnum 
+	FROM ( 
+		select * from TB_SQL where a = 'x' and b < 3 
+	) a  
+) AS tmp WHERE rnum BETWEEN #{startRow} AND #{endRow}
+### DERBY | sql.tableSelectPaging | nosort
+SELECT * FROM ( 
+	SELECT a.*, ROW_NUMBER() OVER (
+	) AS rnum 
+	FROM ( 
+		select * from TB_SQL where a = 'x' and b < 3 
+	) a  
+) AS tmp WHERE rnum BETWEEN #{startRow} AND #{endRow}
+### DERBY | sql.tableInsert | sort
+insert into TB_SQL ( 
+    ID
+    ,NAME
+    ,REG_DT
+)values(
+	     ?
+	    , ?
+	    , ?
+)
+### DERBY | sql.tableInsert | nosort
+insert into TB_SQL ( 
+    ID
+    ,NAME
+    ,REG_DT
+)values(
+	     ?
+	    , ?
+	    , ?
+)
+### DERBY | sql.tableUpdate | sort
+update TB_SQL 
+ set 
+    ID = ?
+    ,NAME = ?
+    ,REG_DT = ?
+### DERBY | sql.tableUpdate | nosort
+update TB_SQL 
+ set 
+    ID = ?
+    ,NAME = ?
+    ,REG_DT = ?
+### DERBY | sql.tableDelete | sort
+delete from TB_SQL
+### DERBY | sql.tableDelete | nosort
+delete from TB_SQL
+### DERBY | sql.tableSelectInsert | sort
+ERROR VarsqlRuntimeException
+### DERBY | sql.tableSelectInsert | nosort
+ERROR VarsqlRuntimeException
+### DERBY | sql.tableMerge | sort
+MERGE INTO TB_SQL a
+USING dual on (
+	
+)
+when matched then 
+	update 
+	set 
+		    ID = ?
+		    ,NAME = ?
+		    ,REG_DT = ?
+when not matched then
+	insert(
+		    ID
+		    ,NAME
+		    ,REG_DT
+	)values(
+		     ?
+		    , ?
+		    , ?
+	)
+### DERBY | sql.tableMerge | nosort
+MERGE INTO TB_SQL a
+USING dual on (
+	
+)
+when matched then 
+	update 
+	set 
+		    ID = ?
+		    ,NAME = ?
+		    ,REG_DT = ?
+when not matched then
+	insert(
+		    ID
+		    ,NAME
+		    ,REG_DT
+	)values(
+		     ?
+		    , ?
+		    , ?
+	)
+### DERBY | sql.tableCreateSelect | sort
+CREATE TABLE TB_SQL_backup AS
+SELECT
+	*
+FROM TB_SQL
+WHERE condition;
+### DERBY | sql.tableCreateSelect | nosort
+CREATE TABLE TB_SQL_backup AS
+SELECT
+	*
+FROM TB_SQL
+WHERE condition;
+### HSQLDB | sequenceCreate | seq-cycle
+/* DROP SEQUENCE SEQ_USER; */
+
+CREATE SEQUENCE SEQ_USER
+START WITH 1
+INCREMENT BY 1
+MINVALUE 1
+MAXVALUE 99999
+### HSQLDB | sequenceCreate | seq-nocycle
+/* DROP SEQUENCE SEQ_USER; */
+
+CREATE SEQUENCE SEQ_USER
+START WITH 1
+INCREMENT BY 1
+MINVALUE 1
+MAXVALUE 99999
+### HSQLDB | sequenceRename | seq-cycle
+ERROR VarsqlRuntimeException
+### HSQLDB | sequenceRename | seq-nocycle
+ERROR VarsqlRuntimeException
+### HSQLDB | sequenceAddComment | seq-cycle
+ERROR VarsqlRuntimeException
+### HSQLDB | sequenceAddComment | seq-nocycle
+ERROR VarsqlRuntimeException
+### HSQLDB | sequenceModifyComment | seq-cycle
+ERROR VarsqlRuntimeException
+### HSQLDB | sequenceModifyComment | seq-nocycle
+ERROR VarsqlRuntimeException
+### HSQLDB | sequenceDropComment | seq-cycle
+ERROR VarsqlRuntimeException
+### HSQLDB | sequenceDropComment | seq-nocycle
+ERROR VarsqlRuntimeException
+### HSQLDB | indexCreate | index-items
+/* DROP INDEX IDX_USER; */
+
+create unique index IDX_USER
+on
+PUBLIC.TB_USER
+(A ,B desc)
+### HSQLDB | indexCreate | index-source
+/* DROP INDEX IDX_USER; */
+
+create  index IDX_USER
+on
+PUBLIC.TB_USER
+(A ,B desc)
+### HSQLDB | indexCreate | index-nullsource
+/* DROP INDEX IDX_USER; */
+
+create unique index IDX_USER
+on
+PUBLIC.TB_USER
+(A ,B desc)
+### HSQLDB | indexRename | index-items
+ERROR VarsqlRuntimeException
+### HSQLDB | indexRename | index-source
+ERROR VarsqlRuntimeException
+### HSQLDB | indexRename | index-nullsource
+ERROR VarsqlRuntimeException
+### HSQLDB | indexAddComment | index-items
+ERROR VarsqlRuntimeException
+### HSQLDB | indexAddComment | index-source
+ERROR VarsqlRuntimeException
+### HSQLDB | indexAddComment | index-nullsource
+ERROR VarsqlRuntimeException
+### HSQLDB | indexModifyComment | index-items
+ERROR VarsqlRuntimeException
+### HSQLDB | indexModifyComment | index-source
+ERROR VarsqlRuntimeException
+### HSQLDB | indexModifyComment | index-nullsource
+ERROR VarsqlRuntimeException
+### HSQLDB | indexDropComment | index-items
+ERROR VarsqlRuntimeException
+### HSQLDB | indexDropComment | index-source
+ERROR VarsqlRuntimeException
+### HSQLDB | indexDropComment | index-nullsource
+ERROR VarsqlRuntimeException
+### HSQLDB | triggerCreate | source
+/* DROP TRIGGER FN_USER; */
+
+FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### HSQLDB | triggerCreate | source-nodrop
+FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### HSQLDB | triggerRename | source
+ERROR VarsqlRuntimeException
+### HSQLDB | triggerRename | source-nodrop
+ERROR VarsqlRuntimeException
+### HSQLDB | triggerAddComment | source
+ERROR VarsqlRuntimeException
+### HSQLDB | triggerAddComment | source-nodrop
+ERROR VarsqlRuntimeException
+### HSQLDB | triggerModifyComment | source
+ERROR VarsqlRuntimeException
+### HSQLDB | triggerModifyComment | source-nodrop
+ERROR VarsqlRuntimeException
+### HSQLDB | triggerDropComment | source
+ERROR VarsqlRuntimeException
+### HSQLDB | triggerDropComment | source-nodrop
+ERROR VarsqlRuntimeException
+### HSQLDB | packageCreate | source
+ERROR VarsqlRuntimeException
+### HSQLDB | packageCreate | source-nodrop
+ERROR VarsqlRuntimeException
+### HSQLDB | packageRename | source
+ERROR VarsqlRuntimeException
+### HSQLDB | packageRename | source-nodrop
+ERROR VarsqlRuntimeException
+### HSQLDB | packageAddComment | source
+ERROR VarsqlRuntimeException
+### HSQLDB | packageAddComment | source-nodrop
+ERROR VarsqlRuntimeException
+### HSQLDB | packageModifyComment | source
+ERROR VarsqlRuntimeException
+### HSQLDB | packageModifyComment | source-nodrop
+ERROR VarsqlRuntimeException
+### HSQLDB | packageDropComment | source
+ERROR VarsqlRuntimeException
+### HSQLDB | packageDropComment | source-nodrop
+ERROR VarsqlRuntimeException
+### HSQLDB | procedureCreate | source
+/* DROP PROCEDURE FN_USER; */
+
+FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### HSQLDB | procedureCreate | source-nodrop
+FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### HSQLDB | procedureRename | source
+ERROR VarsqlRuntimeException
+### HSQLDB | procedureRename | source-nodrop
+ERROR VarsqlRuntimeException
+### HSQLDB | procedureAddComment | source
+ERROR VarsqlRuntimeException
+### HSQLDB | procedureAddComment | source-nodrop
+ERROR VarsqlRuntimeException
+### HSQLDB | procedureModifyComment | source
+ERROR VarsqlRuntimeException
+### HSQLDB | procedureModifyComment | source-nodrop
+ERROR VarsqlRuntimeException
+### HSQLDB | procedureDropComment | source
+ERROR VarsqlRuntimeException
+### HSQLDB | procedureDropComment | source-nodrop
+ERROR VarsqlRuntimeException
+### HSQLDB | functionCreate | source
+/* DROP FUNCTION FN_USER; */
+
+FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### HSQLDB | functionCreate | source-nodrop
+FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### HSQLDB | functionRename | source
+ERROR VarsqlRuntimeException
+### HSQLDB | functionRename | source-nodrop
+ERROR VarsqlRuntimeException
+### HSQLDB | functionAddComment | source
+ERROR VarsqlRuntimeException
+### HSQLDB | functionAddComment | source-nodrop
+ERROR VarsqlRuntimeException
+### HSQLDB | functionModifyComment | source
+ERROR VarsqlRuntimeException
+### HSQLDB | functionModifyComment | source-nodrop
+ERROR VarsqlRuntimeException
+### HSQLDB | functionDropComment | source
+ERROR VarsqlRuntimeException
+### HSQLDB | functionDropComment | source-nodrop
+ERROR VarsqlRuntimeException
+### HSQLDB | viewCreate | view
+/* DROP VIEW TB_USER; */
+
+CREATE VIEW TB_USER as
+select A, B from TB_USER
+### HSQLDB | viewCreate | view-nodrop
+CREATE VIEW TB_USER as
+select 1
+### HSQLDB | viewRename | view
+ERROR VarsqlRuntimeException
+### HSQLDB | viewRename | view-nodrop
+ERROR VarsqlRuntimeException
+### HSQLDB | viewAddComment | view
+ERROR VarsqlRuntimeException
+### HSQLDB | viewAddComment | view-nodrop
+ERROR VarsqlRuntimeException
+### HSQLDB | viewModifyComment | view
+ERROR VarsqlRuntimeException
+### HSQLDB | viewModifyComment | view-nodrop
+ERROR VarsqlRuntimeException
+### HSQLDB | viewDropComment | view
+ERROR VarsqlRuntimeException
+### HSQLDB | viewDropComment | view-nodrop
+ERROR VarsqlRuntimeException
+### HSQLDB | tableCreate | table-full
+/* DROP TABLE TB_USER; */
+CREATE TABLE TB_USER(
+     ID NUMBER   NOT NULL 
+    , NAME VARCHAR(100)  DEFAULT 'abc' 
+    , REG_DT TIMESTAMP  
+);
+
+ALTER TABLE TB_USER ADD X;
+
+COMMENT ON TABLE TB_USER IS '사용자 테이블';
+COMMENT ON COLUMN TB_USER.ID is '아이디';
+COMMENT ON COLUMN TB_USER.REG_DT is '등록일 ''x''';
+### HSQLDB | tableCreate | table-nodrop
+CREATE TABLE TB_USER(
+     ID NUMBER   NOT NULL 
+    , NAME VARCHAR(100)  DEFAULT 'abc' 
+    , REG_DT TIMESTAMP  
+);
+
+
+
+COMMENT ON TABLE TB_USER IS '사용자 테이블';
+COMMENT ON COLUMN TB_USER.ID is '아이디';
+COMMENT ON COLUMN TB_USER.REG_DT is '등록일 ''x''';
+### HSQLDB | tableCreate | table-nullopt
+CREATE TABLE TB_USER(
+     ID NUMBER   NOT NULL 
+    , NAME VARCHAR(100)  DEFAULT 'abc' 
+    , REG_DT TIMESTAMP  
+);
+
+
+
+COMMENT ON TABLE TB_USER IS '사용자 테이블';
+COMMENT ON COLUMN TB_USER.ID is '아이디';
+COMMENT ON COLUMN TB_USER.REG_DT is '등록일 ''x''';
+### HSQLDB | tableCreateConversion | table-full
+ERROR VarsqlRuntimeException
+### HSQLDB | tableCreateConversion | table-nodrop
+ERROR VarsqlRuntimeException
+### HSQLDB | tableCreateConversion | table-nullopt
+ERROR VarsqlRuntimeException
+### HSQLDB | tableRename | map-notnull
+ALTER TABLE TB_USER RENAME TB_USER2
+### HSQLDB | tableRename | map-null
+ALTER TABLE TB_USER RENAME TB_USER2
+### HSQLDB | tableAddComment | map-notnull
+ALTER TABLE TB_USER COMMENT = '이름 ''x''';
+### HSQLDB | tableAddComment | map-null
+ALTER TABLE TB_USER COMMENT = '이름 ''x''';
+### HSQLDB | tableModifyComment | map-notnull
+ERROR VarsqlRuntimeException
+### HSQLDB | tableModifyComment | map-null
+ERROR VarsqlRuntimeException
+### HSQLDB | tableDropComment | map-notnull
+ERROR VarsqlRuntimeException
+### HSQLDB | tableDropComment | map-null
+ERROR VarsqlRuntimeException
+### HSQLDB | tableColumnAdd | map-notnull
+alter table TB_USER add column NAME VARCHAR(100) 'abc'
+### HSQLDB | tableColumnAdd | map-null
+alter table TB_USER add column NAME VARCHAR(100) 'abc'
+### HSQLDB | tableColumnRename | map-notnull
+ALTER TABLE TB_USER RENAME COLUMN NAME TO NAME2
+### HSQLDB | tableColumnRename | map-null
+ALTER TABLE TB_USER RENAME COLUMN NAME TO NAME2
+### HSQLDB | tableColumnModify | map-notnull
+alter table TB_USER modify NAME VARCHAR(100)  not null  'abc'
+### HSQLDB | tableColumnModify | map-null
+alter table TB_USER modify NAME VARCHAR(100)  'abc'
+### HSQLDB | tableColumnDrop | map-notnull
+alter table TB_USER drop  NAME
+### HSQLDB | tableColumnDrop | map-null
+alter table TB_USER drop  NAME
+### HSQLDB | tableColumnAddComment | map-notnull
+ALTER TABLE TB_USER MODIFY NAME VARCHAR(100) COMMENT '이름 ''x''';
+### HSQLDB | tableColumnAddComment | map-null
+ALTER TABLE TB_USER MODIFY NAME VARCHAR(100) COMMENT '이름 ''x''';
+### HSQLDB | tableColumnModifyComment | map-notnull
+ERROR VarsqlRuntimeException
+### HSQLDB | tableColumnModifyComment | map-null
+ERROR VarsqlRuntimeException
+### HSQLDB | tableColumnDropComment | map-notnull
+ERROR VarsqlRuntimeException
+### HSQLDB | tableColumnDropComment | map-null
+ERROR VarsqlRuntimeException
+### HSQLDB | tableConstraintKey | table-full
+ALTER TABLE TB_USER ADD CONSTRAINT TB_USER_PK PRIMARY KEY (ID, NAME);
+CREATE UNIQUE INDEX TB_USER_UQ ON TB_USER (NAME);
+ALTER TABLE TB_USER ADD CONSTRAINT TB_USER_FK FOREIGN KEY (ID, NAME) REFERENCES TB_DEPT(DEPT_ID, DEPT_NM);
+### HSQLDB | tableConstraintKey | table-nodrop
+
+### HSQLDB | tableConstraintKey | table-nullopt
+
+### HSQLDB | sql.tableSelect | sort
+select * from TB_SQL
+### HSQLDB | sql.tableSelect | nosort
+select * from TB_SQL
+### HSQLDB | sql.tableSelectCount | sort
+SELECT COUNT(*) as "cnt" FROM (select * from TB_SQL where a = 'x' and b < 3) AS count_table
+### HSQLDB | sql.tableSelectCount | nosort
+SELECT COUNT(*) as "cnt" FROM (select * from TB_SQL where a = 'x' and b < 3) AS count_table
+### HSQLDB | sql.tableSelectPaging | sort
+SELECT * FROM ( 
+	SELECT a.*, ROW_NUMBER() OVER (
+		ORDER BY A ,B
+	) AS rnum 
+	FROM ( 
+		select * from TB_SQL where a = 'x' and b < 3 
+	) a  
+) AS tmp WHERE rnum BETWEEN #{startRow} AND #{endRow}
+### HSQLDB | sql.tableSelectPaging | nosort
+SELECT * FROM ( 
+	SELECT a.*, ROW_NUMBER() OVER (
+	) AS rnum 
+	FROM ( 
+		select * from TB_SQL where a = 'x' and b < 3 
+	) a  
+) AS tmp WHERE rnum BETWEEN #{startRow} AND #{endRow}
+### HSQLDB | sql.tableInsert | sort
+insert into TB_SQL ( 
+    ID
+    ,NAME
+    ,REG_DT
+)values(
+	     ?
+	    , ?
+	    , ?
+)
+### HSQLDB | sql.tableInsert | nosort
+insert into TB_SQL ( 
+    ID
+    ,NAME
+    ,REG_DT
+)values(
+	     ?
+	    , ?
+	    , ?
+)
+### HSQLDB | sql.tableUpdate | sort
+update TB_SQL 
+ set 
+    ID = ?
+    ,NAME = ?
+    ,REG_DT = ?
+### HSQLDB | sql.tableUpdate | nosort
+update TB_SQL 
+ set 
+    ID = ?
+    ,NAME = ?
+    ,REG_DT = ?
+### HSQLDB | sql.tableDelete | sort
+delete from TB_SQL
+### HSQLDB | sql.tableDelete | nosort
+delete from TB_SQL
+### HSQLDB | sql.tableSelectInsert | sort
+ERROR VarsqlRuntimeException
+### HSQLDB | sql.tableSelectInsert | nosort
+ERROR VarsqlRuntimeException
+### HSQLDB | sql.tableMerge | sort
+MERGE INTO TB_SQL a
+USING dual on (
+	
+)
+when matched then 
+	update 
+	set 
+		    ID = ?
+		    ,NAME = ?
+		    ,REG_DT = ?
+when not matched then
+	insert(
+		    ID
+		    ,NAME
+		    ,REG_DT
+	)values(
+		     ?
+		    , ?
+		    , ?
+	)
+### HSQLDB | sql.tableMerge | nosort
+MERGE INTO TB_SQL a
+USING dual on (
+	
+)
+when matched then 
+	update 
+	set 
+		    ID = ?
+		    ,NAME = ?
+		    ,REG_DT = ?
+when not matched then
+	insert(
+		    ID
+		    ,NAME
+		    ,REG_DT
+	)values(
+		     ?
+		    , ?
+		    , ?
+	)
+### HSQLDB | sql.tableCreateSelect | sort
+CREATE TABLE TB_SQL_backup AS
+SELECT
+	*
+FROM TB_SQL
+WHERE condition;
+### HSQLDB | sql.tableCreateSelect | nosort
+CREATE TABLE TB_SQL_backup AS
+SELECT
+	*
+FROM TB_SQL
+WHERE condition;
+### POSTGRESQL | sequenceCreate | seq-cycle
+/* DROP SEQUENCE SEQ_USER; */
+
+CREATE SEQUENCE SEQ_USER
+START WITH 5
+INCREMENT BY 1
+MINVALUE 1
+MAXVALUE 99999
+CYCLE
+### POSTGRESQL | sequenceCreate | seq-nocycle
+/* DROP SEQUENCE SEQ_USER; */
+
+CREATE SEQUENCE SEQ_USER
+START WITH 5
+INCREMENT BY 1
+MINVALUE 1
+MAXVALUE 99999
+### POSTGRESQL | sequenceRename | seq-cycle
+ERROR VarsqlRuntimeException
+### POSTGRESQL | sequenceRename | seq-nocycle
+ERROR VarsqlRuntimeException
+### POSTGRESQL | sequenceAddComment | seq-cycle
+ERROR VarsqlRuntimeException
+### POSTGRESQL | sequenceAddComment | seq-nocycle
+ERROR VarsqlRuntimeException
+### POSTGRESQL | sequenceModifyComment | seq-cycle
+ERROR VarsqlRuntimeException
+### POSTGRESQL | sequenceModifyComment | seq-nocycle
+ERROR VarsqlRuntimeException
+### POSTGRESQL | sequenceDropComment | seq-cycle
+ERROR VarsqlRuntimeException
+### POSTGRESQL | sequenceDropComment | seq-nocycle
+ERROR VarsqlRuntimeException
+### POSTGRESQL | indexCreate | index-items
+/* DROP INDEX IDX_USER; */
+### POSTGRESQL | indexCreate | index-source
+/* DROP INDEX IDX_USER; */
+
+CREATE INDEX IDX_A ON TB_USER (A)
+### POSTGRESQL | indexCreate | index-nullsource
+/* DROP INDEX IDX_USER; */
+### POSTGRESQL | indexRename | index-items
+ERROR VarsqlRuntimeException
+### POSTGRESQL | indexRename | index-source
+ERROR VarsqlRuntimeException
+### POSTGRESQL | indexRename | index-nullsource
+ERROR VarsqlRuntimeException
+### POSTGRESQL | indexAddComment | index-items
+ERROR VarsqlRuntimeException
+### POSTGRESQL | indexAddComment | index-source
+ERROR VarsqlRuntimeException
+### POSTGRESQL | indexAddComment | index-nullsource
+ERROR VarsqlRuntimeException
+### POSTGRESQL | indexModifyComment | index-items
+ERROR VarsqlRuntimeException
+### POSTGRESQL | indexModifyComment | index-source
+ERROR VarsqlRuntimeException
+### POSTGRESQL | indexModifyComment | index-nullsource
+ERROR VarsqlRuntimeException
+### POSTGRESQL | indexDropComment | index-items
+ERROR VarsqlRuntimeException
+### POSTGRESQL | indexDropComment | index-source
+ERROR VarsqlRuntimeException
+### POSTGRESQL | indexDropComment | index-nullsource
+ERROR VarsqlRuntimeException
+### POSTGRESQL | triggerCreate | source
+/* DROP TRIGGER FN_USER; */
+
+FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### POSTGRESQL | triggerCreate | source-nodrop
+FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### POSTGRESQL | triggerRename | source
+ERROR VarsqlRuntimeException
+### POSTGRESQL | triggerRename | source-nodrop
+ERROR VarsqlRuntimeException
+### POSTGRESQL | triggerAddComment | source
+ERROR VarsqlRuntimeException
+### POSTGRESQL | triggerAddComment | source-nodrop
+ERROR VarsqlRuntimeException
+### POSTGRESQL | triggerModifyComment | source
+ERROR VarsqlRuntimeException
+### POSTGRESQL | triggerModifyComment | source-nodrop
+ERROR VarsqlRuntimeException
+### POSTGRESQL | triggerDropComment | source
+ERROR VarsqlRuntimeException
+### POSTGRESQL | triggerDropComment | source-nodrop
+ERROR VarsqlRuntimeException
+### POSTGRESQL | packageCreate | source
+ERROR VarsqlRuntimeException
+### POSTGRESQL | packageCreate | source-nodrop
+ERROR VarsqlRuntimeException
+### POSTGRESQL | packageRename | source
+ERROR VarsqlRuntimeException
+### POSTGRESQL | packageRename | source-nodrop
+ERROR VarsqlRuntimeException
+### POSTGRESQL | packageAddComment | source
+ERROR VarsqlRuntimeException
+### POSTGRESQL | packageAddComment | source-nodrop
+ERROR VarsqlRuntimeException
+### POSTGRESQL | packageModifyComment | source
+ERROR VarsqlRuntimeException
+### POSTGRESQL | packageModifyComment | source-nodrop
+ERROR VarsqlRuntimeException
+### POSTGRESQL | packageDropComment | source
+ERROR VarsqlRuntimeException
+### POSTGRESQL | packageDropComment | source-nodrop
+ERROR VarsqlRuntimeException
+### POSTGRESQL | procedureCreate | source
+/* DROP PROCEDURE FN_USER; */
+
+FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### POSTGRESQL | procedureCreate | source-nodrop
+FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### POSTGRESQL | procedureRename | source
+ERROR VarsqlRuntimeException
+### POSTGRESQL | procedureRename | source-nodrop
+ERROR VarsqlRuntimeException
+### POSTGRESQL | procedureAddComment | source
+ERROR VarsqlRuntimeException
+### POSTGRESQL | procedureAddComment | source-nodrop
+ERROR VarsqlRuntimeException
+### POSTGRESQL | procedureModifyComment | source
+ERROR VarsqlRuntimeException
+### POSTGRESQL | procedureModifyComment | source-nodrop
+ERROR VarsqlRuntimeException
+### POSTGRESQL | procedureDropComment | source
+ERROR VarsqlRuntimeException
+### POSTGRESQL | procedureDropComment | source-nodrop
+ERROR VarsqlRuntimeException
+### POSTGRESQL | functionCreate | source
+/* DROP FUNCTION FN_USER; */
+
+FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### POSTGRESQL | functionCreate | source-nodrop
+FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### POSTGRESQL | functionRename | source
+ERROR VarsqlRuntimeException
+### POSTGRESQL | functionRename | source-nodrop
+ERROR VarsqlRuntimeException
+### POSTGRESQL | functionAddComment | source
+ERROR VarsqlRuntimeException
+### POSTGRESQL | functionAddComment | source-nodrop
+ERROR VarsqlRuntimeException
+### POSTGRESQL | functionModifyComment | source
+ERROR VarsqlRuntimeException
+### POSTGRESQL | functionModifyComment | source-nodrop
+ERROR VarsqlRuntimeException
+### POSTGRESQL | functionDropComment | source
+ERROR VarsqlRuntimeException
+### POSTGRESQL | functionDropComment | source-nodrop
+ERROR VarsqlRuntimeException
+### POSTGRESQL | viewCreate | view
+/* DROP VIEW TB_USER; */
+
+CREATE OR REPLACE VIEW TB_USER AS
+select A, B from TB_USER
+
+COMMENT ON TABLE TB_USER IS '사용자 테이블';
+COMMENT ON COLUMN TB_USER.ID is '아이디';
+COMMENT ON COLUMN TB_USER.REG_DT is '등록일 ''x''';
+### POSTGRESQL | viewCreate | view-nodrop
+CREATE OR REPLACE VIEW TB_USER AS
+select 1
+### POSTGRESQL | viewRename | view
+ERROR VarsqlRuntimeException
+### POSTGRESQL | viewRename | view-nodrop
+ERROR VarsqlRuntimeException
+### POSTGRESQL | viewAddComment | view
+ERROR VarsqlRuntimeException
+### POSTGRESQL | viewAddComment | view-nodrop
+ERROR VarsqlRuntimeException
+### POSTGRESQL | viewModifyComment | view
+ERROR VarsqlRuntimeException
+### POSTGRESQL | viewModifyComment | view-nodrop
+ERROR VarsqlRuntimeException
+### POSTGRESQL | viewDropComment | view
+ERROR VarsqlRuntimeException
+### POSTGRESQL | viewDropComment | view-nodrop
+ERROR VarsqlRuntimeException
+### POSTGRESQL | tableCreate | table-full
+/* DROP TABLE TB_USER; */
+CREATE TABLE TB_USER(
+     ID NUMBER   NOT NULL 
+    , NAME VARCHAR(100)  DEFAULT 'abc' 
+    , REG_DT TIMESTAMP  
+);
+
+ALTER TABLE TB_USER ADD X;
+
+COMMENT ON TABLE TB_USER IS '사용자 테이블';
+COMMENT ON COLUMN TB_USER.ID is '아이디';
+COMMENT ON COLUMN TB_USER.REG_DT is '등록일 ''x''';
+### POSTGRESQL | tableCreate | table-nodrop
+CREATE TABLE TB_USER(
+     ID NUMBER   NOT NULL 
+    , NAME VARCHAR(100)  DEFAULT 'abc' 
+    , REG_DT TIMESTAMP  
+);
+
+
+
+COMMENT ON TABLE TB_USER IS '사용자 테이블';
+COMMENT ON COLUMN TB_USER.ID is '아이디';
+COMMENT ON COLUMN TB_USER.REG_DT is '등록일 ''x''';
+### POSTGRESQL | tableCreate | table-nullopt
+CREATE TABLE TB_USER(
+     ID NUMBER   NOT NULL 
+    , NAME VARCHAR(100)  DEFAULT 'abc' 
+    , REG_DT TIMESTAMP  
+);
+
+
+
+COMMENT ON TABLE TB_USER IS '사용자 테이블';
+COMMENT ON COLUMN TB_USER.ID is '아이디';
+COMMENT ON COLUMN TB_USER.REG_DT is '등록일 ''x''';
+### POSTGRESQL | tableCreateConversion | table-full
+ERROR VarsqlRuntimeException
+### POSTGRESQL | tableCreateConversion | table-nodrop
+ERROR VarsqlRuntimeException
+### POSTGRESQL | tableCreateConversion | table-nullopt
+ERROR VarsqlRuntimeException
+### POSTGRESQL | tableRename | map-notnull
+rename table  TB_USER as  TB_USER2
+### POSTGRESQL | tableRename | map-null
+rename table  TB_USER as  TB_USER2
+### POSTGRESQL | tableAddComment | map-notnull
+COMMENT ON TABLE TB_USER  IS '이름 ''x'''
+### POSTGRESQL | tableAddComment | map-null
+COMMENT ON TABLE TB_USER  IS '이름 ''x'''
+### POSTGRESQL | tableModifyComment | map-notnull
+ERROR VarsqlRuntimeException
+### POSTGRESQL | tableModifyComment | map-null
+ERROR VarsqlRuntimeException
+### POSTGRESQL | tableDropComment | map-notnull
+ERROR VarsqlRuntimeException
+### POSTGRESQL | tableDropComment | map-null
+ERROR VarsqlRuntimeException
+### POSTGRESQL | tableColumnAdd | map-notnull
+alter table TB_USER add column NAME VARCHAR(100) 'abc'
+### POSTGRESQL | tableColumnAdd | map-null
+alter table TB_USER add column NAME VARCHAR(100) 'abc'
+### POSTGRESQL | tableColumnRename | map-notnull
+alter table TB_USER rename column NAME as NAME2
+### POSTGRESQL | tableColumnRename | map-null
+alter table TB_USER rename column NAME as NAME2
+### POSTGRESQL | tableColumnModify | map-notnull
+alter table TB_USER modify NAME VARCHAR(100)  not null  'abc'
+### POSTGRESQL | tableColumnModify | map-null
+alter table TB_USER modify NAME VARCHAR(100)  'abc'
+### POSTGRESQL | tableColumnDrop | map-notnull
+alter table TB_USER drop  NAME
+### POSTGRESQL | tableColumnDrop | map-null
+alter table TB_USER drop  NAME
+### POSTGRESQL | tableColumnAddComment | map-notnull
+COMMENT ON COLUMN TB_USER.NAME IS '이름 ''x''';
+### POSTGRESQL | tableColumnAddComment | map-null
+COMMENT ON COLUMN TB_USER.NAME IS '이름 ''x''';
+### POSTGRESQL | tableColumnModifyComment | map-notnull
+ERROR VarsqlRuntimeException
+### POSTGRESQL | tableColumnModifyComment | map-null
+ERROR VarsqlRuntimeException
+### POSTGRESQL | tableColumnDropComment | map-notnull
+ERROR VarsqlRuntimeException
+### POSTGRESQL | tableColumnDropComment | map-null
+ERROR VarsqlRuntimeException
+### POSTGRESQL | tableConstraintKey | table-full
+ALTER TABLE TB_USER ADD CONSTRAINT TB_USER_PK PRIMARY KEY (ID, NAME);
+CREATE UNIQUE INDEX TB_USER_UQ ON TB_USER (NAME);
+ALTER TABLE TB_USER ADD CONSTRAINT TB_USER_FK FOREIGN KEY (ID, NAME) REFERENCES TB_DEPT(DEPT_ID, DEPT_NM);
+### POSTGRESQL | tableConstraintKey | table-nodrop
+
+### POSTGRESQL | tableConstraintKey | table-nullopt
+
+### POSTGRESQL | sql.tableSelect | sort
+select * from TB_SQL
+### POSTGRESQL | sql.tableSelect | nosort
+select * from TB_SQL
+### POSTGRESQL | sql.tableSelectCount | sort
+SELECT COUNT(*) as "cnt" FROM (select * from TB_SQL where a = 'x' and b < 3) AS count_table
+### POSTGRESQL | sql.tableSelectCount | nosort
+SELECT COUNT(*) as "cnt" FROM (select * from TB_SQL where a = 'x' and b < 3) AS count_table
+### POSTGRESQL | sql.tableSelectPaging | sort
+select * from TB_SQL where a = 'x' and b < 3 
+ORDER BY A ,B
+LIMIT #{pageSize} OFFSET #{startRow}
+### POSTGRESQL | sql.tableSelectPaging | nosort
+select * from TB_SQL where a = 'x' and b < 3 
+LIMIT #{pageSize} OFFSET #{startRow}
+### POSTGRESQL | sql.tableInsert | sort
+insert into TB_SQL ( 
+    ID
+    ,NAME
+    ,REG_DT
+)values(
+	     ?
+	    , ?
+	    , ?
+)
+### POSTGRESQL | sql.tableInsert | nosort
+insert into TB_SQL ( 
+    ID
+    ,NAME
+    ,REG_DT
+)values(
+	     ?
+	    , ?
+	    , ?
+)
+### POSTGRESQL | sql.tableUpdate | sort
+update TB_SQL 
+ set 
+    ID = ?
+    ,NAME = ?
+    ,REG_DT = ?
+### POSTGRESQL | sql.tableUpdate | nosort
+update TB_SQL 
+ set 
+    ID = ?
+    ,NAME = ?
+    ,REG_DT = ?
+### POSTGRESQL | sql.tableDelete | sort
+delete from TB_SQL
+### POSTGRESQL | sql.tableDelete | nosort
+delete from TB_SQL
+### POSTGRESQL | sql.tableSelectInsert | sort
+ERROR VarsqlRuntimeException
+### POSTGRESQL | sql.tableSelectInsert | nosort
+ERROR VarsqlRuntimeException
+### POSTGRESQL | sql.tableMerge | sort
+MERGE INTO TB_SQL a
+USING dual on (
+	
+)
+when matched then 
+	update 
+	set 
+		    ID = ?
+		    ,NAME = ?
+		    ,REG_DT = ?
+when not matched then
+	insert(
+		    ID
+		    ,NAME
+		    ,REG_DT
+	)values(
+		     ?
+		    , ?
+		    , ?
+	)
+### POSTGRESQL | sql.tableMerge | nosort
+MERGE INTO TB_SQL a
+USING dual on (
+	
+)
+when matched then 
+	update 
+	set 
+		    ID = ?
+		    ,NAME = ?
+		    ,REG_DT = ?
+when not matched then
+	insert(
+		    ID
+		    ,NAME
+		    ,REG_DT
+	)values(
+		     ?
+		    , ?
+		    , ?
+	)
+### POSTGRESQL | sql.tableCreateSelect | sort
+CREATE TABLE TB_SQL_backup AS
+SELECT
+	*
+FROM TB_SQL
+WHERE condition;
+### POSTGRESQL | sql.tableCreateSelect | nosort
+CREATE TABLE TB_SQL_backup AS
+SELECT
+	*
+FROM TB_SQL
+WHERE condition;
+### H2 | sequenceCreate | seq-cycle
+/* DROP SEQUENCE SEQ_USER; */
+
+CREATE SEQUENCE SEQ_USER
+START WITH 1
+INCREMENT BY 1
+MINVALUE 1
+MAXVALUE 99999
+### H2 | sequenceCreate | seq-nocycle
+/* DROP SEQUENCE SEQ_USER; */
+
+CREATE SEQUENCE SEQ_USER
+START WITH 1
+INCREMENT BY 1
+MINVALUE 1
+MAXVALUE 99999
+### H2 | sequenceRename | seq-cycle
+ERROR VarsqlRuntimeException
+### H2 | sequenceRename | seq-nocycle
+ERROR VarsqlRuntimeException
+### H2 | sequenceAddComment | seq-cycle
+ERROR VarsqlRuntimeException
+### H2 | sequenceAddComment | seq-nocycle
+ERROR VarsqlRuntimeException
+### H2 | sequenceModifyComment | seq-cycle
+ERROR VarsqlRuntimeException
+### H2 | sequenceModifyComment | seq-nocycle
+ERROR VarsqlRuntimeException
+### H2 | sequenceDropComment | seq-cycle
+ERROR VarsqlRuntimeException
+### H2 | sequenceDropComment | seq-nocycle
+ERROR VarsqlRuntimeException
+### H2 | indexCreate | index-items
+/* DROP INDEX IDX_USER; */
+
+create unique index IDX_USER
+on
+PUBLIC.TB_USER
+(A ,B desc)
+### H2 | indexCreate | index-source
+/* DROP INDEX IDX_USER; */
+
+create  index IDX_USER
+on
+PUBLIC.TB_USER
+(A ,B desc)
+### H2 | indexCreate | index-nullsource
+/* DROP INDEX IDX_USER; */
+
+create unique index IDX_USER
+on
+PUBLIC.TB_USER
+(A ,B desc)
+### H2 | indexRename | index-items
+ERROR VarsqlRuntimeException
+### H2 | indexRename | index-source
+ERROR VarsqlRuntimeException
+### H2 | indexRename | index-nullsource
+ERROR VarsqlRuntimeException
+### H2 | indexAddComment | index-items
+ERROR VarsqlRuntimeException
+### H2 | indexAddComment | index-source
+ERROR VarsqlRuntimeException
+### H2 | indexAddComment | index-nullsource
+ERROR VarsqlRuntimeException
+### H2 | indexModifyComment | index-items
+ERROR VarsqlRuntimeException
+### H2 | indexModifyComment | index-source
+ERROR VarsqlRuntimeException
+### H2 | indexModifyComment | index-nullsource
+ERROR VarsqlRuntimeException
+### H2 | indexDropComment | index-items
+ERROR VarsqlRuntimeException
+### H2 | indexDropComment | index-source
+ERROR VarsqlRuntimeException
+### H2 | indexDropComment | index-nullsource
+ERROR VarsqlRuntimeException
+### H2 | triggerCreate | source
+/* DROP TRIGGER FN_USER; */
+
+FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### H2 | triggerCreate | source-nodrop
+FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### H2 | triggerRename | source
+ERROR VarsqlRuntimeException
+### H2 | triggerRename | source-nodrop
+ERROR VarsqlRuntimeException
+### H2 | triggerAddComment | source
+ERROR VarsqlRuntimeException
+### H2 | triggerAddComment | source-nodrop
+ERROR VarsqlRuntimeException
+### H2 | triggerModifyComment | source
+ERROR VarsqlRuntimeException
+### H2 | triggerModifyComment | source-nodrop
+ERROR VarsqlRuntimeException
+### H2 | triggerDropComment | source
+ERROR VarsqlRuntimeException
+### H2 | triggerDropComment | source-nodrop
+ERROR VarsqlRuntimeException
+### H2 | packageCreate | source
+ERROR VarsqlRuntimeException
+### H2 | packageCreate | source-nodrop
+ERROR VarsqlRuntimeException
+### H2 | packageRename | source
+ERROR VarsqlRuntimeException
+### H2 | packageRename | source-nodrop
+ERROR VarsqlRuntimeException
+### H2 | packageAddComment | source
+ERROR VarsqlRuntimeException
+### H2 | packageAddComment | source-nodrop
+ERROR VarsqlRuntimeException
+### H2 | packageModifyComment | source
+ERROR VarsqlRuntimeException
+### H2 | packageModifyComment | source-nodrop
+ERROR VarsqlRuntimeException
+### H2 | packageDropComment | source
+ERROR VarsqlRuntimeException
+### H2 | packageDropComment | source-nodrop
+ERROR VarsqlRuntimeException
+### H2 | procedureCreate | source
+/* DROP PROCEDURE FN_USER; */
+
+FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### H2 | procedureCreate | source-nodrop
+FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### H2 | procedureRename | source
+ERROR VarsqlRuntimeException
+### H2 | procedureRename | source-nodrop
+ERROR VarsqlRuntimeException
+### H2 | procedureAddComment | source
+ERROR VarsqlRuntimeException
+### H2 | procedureAddComment | source-nodrop
+ERROR VarsqlRuntimeException
+### H2 | procedureModifyComment | source
+ERROR VarsqlRuntimeException
+### H2 | procedureModifyComment | source-nodrop
+ERROR VarsqlRuntimeException
+### H2 | procedureDropComment | source
+ERROR VarsqlRuntimeException
+### H2 | procedureDropComment | source-nodrop
+ERROR VarsqlRuntimeException
+### H2 | functionCreate | source
+/* DROP ALIAS FN_USER; */
+
+CREATE ALIAS FN_USER as '
+FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+';
+### H2 | functionCreate | source-nodrop
+CREATE ALIAS FN_USER as '
+FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+';
+### H2 | functionRename | source
+ERROR VarsqlRuntimeException
+### H2 | functionRename | source-nodrop
+ERROR VarsqlRuntimeException
+### H2 | functionAddComment | source
+ERROR VarsqlRuntimeException
+### H2 | functionAddComment | source-nodrop
+ERROR VarsqlRuntimeException
+### H2 | functionModifyComment | source
+ERROR VarsqlRuntimeException
+### H2 | functionModifyComment | source-nodrop
+ERROR VarsqlRuntimeException
+### H2 | functionDropComment | source
+ERROR VarsqlRuntimeException
+### H2 | functionDropComment | source-nodrop
+ERROR VarsqlRuntimeException
+### H2 | viewCreate | view
+/* DROP VIEW TB_USER; */
+
+select A, B from TB_USER
+### H2 | viewCreate | view-nodrop
+select 1
+### H2 | viewRename | view
+ERROR VarsqlRuntimeException
+### H2 | viewRename | view-nodrop
+ERROR VarsqlRuntimeException
+### H2 | viewAddComment | view
+ERROR VarsqlRuntimeException
+### H2 | viewAddComment | view-nodrop
+ERROR VarsqlRuntimeException
+### H2 | viewModifyComment | view
+ERROR VarsqlRuntimeException
+### H2 | viewModifyComment | view-nodrop
+ERROR VarsqlRuntimeException
+### H2 | viewDropComment | view
+ERROR VarsqlRuntimeException
+### H2 | viewDropComment | view-nodrop
+ERROR VarsqlRuntimeException
+### H2 | tableCreate | table-full
+/* DROP TABLE TB_USER; */
+CREATE TABLE TB_USER(
+     ID NUMBER   NOT NULL 
+    , NAME VARCHAR(100)  DEFAULT 'abc' 
+    , REG_DT TIMESTAMP  
+);
+
+ALTER TABLE TB_USER ADD X;
+
+COMMENT ON TABLE TB_USER IS '사용자 테이블';
+COMMENT ON COLUMN TB_USER.ID is '아이디';
+COMMENT ON COLUMN TB_USER.REG_DT is '등록일 ''x''';
+### H2 | tableCreate | table-nodrop
+CREATE TABLE TB_USER(
+     ID NUMBER   NOT NULL 
+    , NAME VARCHAR(100)  DEFAULT 'abc' 
+    , REG_DT TIMESTAMP  
+);
+
+
+
+COMMENT ON TABLE TB_USER IS '사용자 테이블';
+COMMENT ON COLUMN TB_USER.ID is '아이디';
+COMMENT ON COLUMN TB_USER.REG_DT is '등록일 ''x''';
+### H2 | tableCreate | table-nullopt
+CREATE TABLE TB_USER(
+     ID NUMBER   NOT NULL 
+    , NAME VARCHAR(100)  DEFAULT 'abc' 
+    , REG_DT TIMESTAMP  
+);
+
+
+
+COMMENT ON TABLE TB_USER IS '사용자 테이블';
+COMMENT ON COLUMN TB_USER.ID is '아이디';
+COMMENT ON COLUMN TB_USER.REG_DT is '등록일 ''x''';
+### H2 | tableCreateConversion | table-full
+ERROR VarsqlRuntimeException
+### H2 | tableCreateConversion | table-nodrop
+ERROR VarsqlRuntimeException
+### H2 | tableCreateConversion | table-nullopt
+ERROR VarsqlRuntimeException
+### H2 | tableRename | map-notnull
+ALTER TABLE TB_USER RENAME TB_USER2
+### H2 | tableRename | map-null
+ALTER TABLE TB_USER RENAME TB_USER2
+### H2 | tableAddComment | map-notnull
+ALTER TABLE TB_USER COMMENT = '이름 ''x''';
+### H2 | tableAddComment | map-null
+ALTER TABLE TB_USER COMMENT = '이름 ''x''';
+### H2 | tableModifyComment | map-notnull
+ERROR VarsqlRuntimeException
+### H2 | tableModifyComment | map-null
+ERROR VarsqlRuntimeException
+### H2 | tableDropComment | map-notnull
+ERROR VarsqlRuntimeException
+### H2 | tableDropComment | map-null
+ERROR VarsqlRuntimeException
+### H2 | tableColumnAdd | map-notnull
+alter table TB_USER add column NAME VARCHAR(100) 'abc'
+### H2 | tableColumnAdd | map-null
+alter table TB_USER add column NAME VARCHAR(100) 'abc'
+### H2 | tableColumnRename | map-notnull
+ALTER TABLE TB_USER RENAME COLUMN NAME TO NAME2
+### H2 | tableColumnRename | map-null
+ALTER TABLE TB_USER RENAME COLUMN NAME TO NAME2
+### H2 | tableColumnModify | map-notnull
+alter table TB_USER modify NAME VARCHAR(100)  not null  'abc'
+### H2 | tableColumnModify | map-null
+alter table TB_USER modify NAME VARCHAR(100)  'abc'
+### H2 | tableColumnDrop | map-notnull
+alter table TB_USER drop  NAME
+### H2 | tableColumnDrop | map-null
+alter table TB_USER drop  NAME
+### H2 | tableColumnAddComment | map-notnull
+ALTER TABLE TB_USER MODIFY NAME VARCHAR(100) COMMENT '이름 ''x''';
+### H2 | tableColumnAddComment | map-null
+ALTER TABLE TB_USER MODIFY NAME VARCHAR(100) COMMENT '이름 ''x''';
+### H2 | tableColumnModifyComment | map-notnull
+ERROR VarsqlRuntimeException
+### H2 | tableColumnModifyComment | map-null
+ERROR VarsqlRuntimeException
+### H2 | tableColumnDropComment | map-notnull
+ERROR VarsqlRuntimeException
+### H2 | tableColumnDropComment | map-null
+ERROR VarsqlRuntimeException
+### H2 | tableConstraintKey | table-full
+ALTER TABLE TB_USER ADD CONSTRAINT TB_USER_PK PRIMARY KEY (ID, NAME);
+CREATE UNIQUE INDEX TB_USER_UQ ON TB_USER (NAME);
+ALTER TABLE TB_USER ADD CONSTRAINT TB_USER_FK FOREIGN KEY (ID, NAME) REFERENCES TB_DEPT(DEPT_ID, DEPT_NM);
+### H2 | tableConstraintKey | table-nodrop
+
+### H2 | tableConstraintKey | table-nullopt
+
+### H2 | sql.tableSelect | sort
+select * from TB_SQL
+### H2 | sql.tableSelect | nosort
+select * from TB_SQL
+### H2 | sql.tableSelectCount | sort
+SELECT COUNT(*)  as "cnt" FROM (select * from TB_SQL where a = 'x' and b < 3) AS count_table
+### H2 | sql.tableSelectCount | nosort
+SELECT COUNT(*)  as "cnt" FROM (select * from TB_SQL where a = 'x' and b < 3) AS count_table
+### H2 | sql.tableSelectPaging | sort
+select * from TB_SQL where a = 'x' and b < 3 
+ORDER BY A ,B
+LIMIT #{pageSize} OFFSET #{startRow}
+### H2 | sql.tableSelectPaging | nosort
+select * from TB_SQL where a = 'x' and b < 3 
+LIMIT #{pageSize} OFFSET #{startRow}
+### H2 | sql.tableInsert | sort
+insert into TB_SQL ( 
+    ID
+    ,NAME
+    ,REG_DT
+)values(
+	     ?
+	    , ?
+	    , ?
+)
+### H2 | sql.tableInsert | nosort
+insert into TB_SQL ( 
+    ID
+    ,NAME
+    ,REG_DT
+)values(
+	     ?
+	    , ?
+	    , ?
+)
+### H2 | sql.tableUpdate | sort
+update TB_SQL 
+ set 
+    ID = ?
+    ,NAME = ?
+    ,REG_DT = ?
+### H2 | sql.tableUpdate | nosort
+update TB_SQL 
+ set 
+    ID = ?
+    ,NAME = ?
+    ,REG_DT = ?
+### H2 | sql.tableDelete | sort
+delete from TB_SQL
+### H2 | sql.tableDelete | nosort
+delete from TB_SQL
+### H2 | sql.tableSelectInsert | sort
+ERROR VarsqlRuntimeException
+### H2 | sql.tableSelectInsert | nosort
+ERROR VarsqlRuntimeException
+### H2 | sql.tableMerge | sort
+MERGE INTO TB_SQL a
+USING dual on (
+	
+)
+when matched then 
+	update 
+	set 
+		    ID = ?
+		    ,NAME = ?
+		    ,REG_DT = ?
+when not matched then
+	insert(
+		    ID
+		    ,NAME
+		    ,REG_DT
+	)values(
+		     ?
+		    , ?
+		    , ?
+	)
+### H2 | sql.tableMerge | nosort
+MERGE INTO TB_SQL a
+USING dual on (
+	
+)
+when matched then 
+	update 
+	set 
+		    ID = ?
+		    ,NAME = ?
+		    ,REG_DT = ?
+when not matched then
+	insert(
+		    ID
+		    ,NAME
+		    ,REG_DT
+	)values(
+		     ?
+		    , ?
+		    , ?
+	)
+### H2 | sql.tableCreateSelect | sort
+CREATE TABLE TB_SQL_backup AS
+SELECT
+	*
+FROM TB_SQL
+WHERE condition;
+### H2 | sql.tableCreateSelect | nosort
+CREATE TABLE TB_SQL_backup AS
+SELECT
+	*
+FROM TB_SQL
+WHERE condition;
+### TIBERO | sequenceCreate | seq-cycle
+/* DROP SEQUENCE SEQ_USER; */
+
+CREATE SEQUENCE SEQ_USER
+START WITH 1
+INCREMENT BY 1
+MINVALUE 1
+MAXVALUE 99999
+### TIBERO | sequenceCreate | seq-nocycle
+/* DROP SEQUENCE SEQ_USER; */
+
+CREATE SEQUENCE SEQ_USER
+START WITH 1
+INCREMENT BY 1
+MINVALUE 1
+MAXVALUE 99999
+### TIBERO | sequenceRename | seq-cycle
+ERROR VarsqlRuntimeException
+### TIBERO | sequenceRename | seq-nocycle
+ERROR VarsqlRuntimeException
+### TIBERO | sequenceAddComment | seq-cycle
+ERROR VarsqlRuntimeException
+### TIBERO | sequenceAddComment | seq-nocycle
+ERROR VarsqlRuntimeException
+### TIBERO | sequenceModifyComment | seq-cycle
+ERROR VarsqlRuntimeException
+### TIBERO | sequenceModifyComment | seq-nocycle
+ERROR VarsqlRuntimeException
+### TIBERO | sequenceDropComment | seq-cycle
+ERROR VarsqlRuntimeException
+### TIBERO | sequenceDropComment | seq-nocycle
+ERROR VarsqlRuntimeException
+### TIBERO | indexCreate | index-items
+/* DROP INDEX IDX_USER; */
+
+create unique index IDX_USER
+on PUBLIC.TB_USER
+(A, UPPER(B))
+LOGGING
+TABLESPACE USERS
+PCTFREE 10
+MAXTRANS 255
+  INITIAL 65536
+  MINEXTENTS 1
+  MAXEXTENTS 2147483645
+  PCTINCREASE 0
+  BUFFER_POOL DEFAULT;
+### TIBERO | indexCreate | index-source
+/* DROP INDEX IDX_USER; */
+
+create  index IDX_USER
+on PUBLIC.TB_USER
+(A, UPPER(B))
+LOGGING
+TABLESPACE USERS
+PCTFREE 10
+MAXTRANS 255
+  INITIAL 65536
+  MINEXTENTS 1
+  MAXEXTENTS 2147483645
+  PCTINCREASE 0
+  BUFFER_POOL DEFAULT;
+### TIBERO | indexCreate | index-nullsource
+/* DROP INDEX IDX_USER; */
+
+create unique index IDX_USER
+on PUBLIC.TB_USER
+(A, UPPER(B))
+LOGGING
+TABLESPACE USERS
+PCTFREE 10
+MAXTRANS 255
+  INITIAL 65536
+  MINEXTENTS 1
+  MAXEXTENTS 2147483645
+  PCTINCREASE 0
+  BUFFER_POOL DEFAULT;
+### TIBERO | indexRename | index-items
+ERROR VarsqlRuntimeException
+### TIBERO | indexRename | index-source
+ERROR VarsqlRuntimeException
+### TIBERO | indexRename | index-nullsource
+ERROR VarsqlRuntimeException
+### TIBERO | indexAddComment | index-items
+ERROR VarsqlRuntimeException
+### TIBERO | indexAddComment | index-source
+ERROR VarsqlRuntimeException
+### TIBERO | indexAddComment | index-nullsource
+ERROR VarsqlRuntimeException
+### TIBERO | indexModifyComment | index-items
+ERROR VarsqlRuntimeException
+### TIBERO | indexModifyComment | index-source
+ERROR VarsqlRuntimeException
+### TIBERO | indexModifyComment | index-nullsource
+ERROR VarsqlRuntimeException
+### TIBERO | indexDropComment | index-items
+ERROR VarsqlRuntimeException
+### TIBERO | indexDropComment | index-source
+ERROR VarsqlRuntimeException
+### TIBERO | indexDropComment | index-nullsource
+ERROR VarsqlRuntimeException
+### TIBERO | triggerCreate | source
+/* DROP TRIGGER FN_USER; */
+
+CREATE OR REPLACE FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### TIBERO | triggerCreate | source-nodrop
+CREATE OR REPLACE FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### TIBERO | triggerRename | source
+ERROR VarsqlRuntimeException
+### TIBERO | triggerRename | source-nodrop
+ERROR VarsqlRuntimeException
+### TIBERO | triggerAddComment | source
+ERROR VarsqlRuntimeException
+### TIBERO | triggerAddComment | source-nodrop
+ERROR VarsqlRuntimeException
+### TIBERO | triggerModifyComment | source
+ERROR VarsqlRuntimeException
+### TIBERO | triggerModifyComment | source-nodrop
+ERROR VarsqlRuntimeException
+### TIBERO | triggerDropComment | source
+ERROR VarsqlRuntimeException
+### TIBERO | triggerDropComment | source-nodrop
+ERROR VarsqlRuntimeException
+### TIBERO | packageCreate | source
+/* 
+DROP PACKAGE BODY FN_USER; 
+DROP PACKAGE FN_USER;
+*/
+
+CREATE OR REPLACE PACKAGE PK_USER IS END;
+
+CREATE OR REPLACE PACKAGE BODY PK_USER IS END;
+### TIBERO | packageCreate | source-nodrop
+CREATE OR REPLACE PACKAGE PK_USER IS END;
+
+CREATE OR REPLACE PACKAGE BODY PK_USER IS END;
+### TIBERO | packageRename | source
+ERROR VarsqlRuntimeException
+### TIBERO | packageRename | source-nodrop
+ERROR VarsqlRuntimeException
+### TIBERO | packageAddComment | source
+ERROR VarsqlRuntimeException
+### TIBERO | packageAddComment | source-nodrop
+ERROR VarsqlRuntimeException
+### TIBERO | packageModifyComment | source
+ERROR VarsqlRuntimeException
+### TIBERO | packageModifyComment | source-nodrop
+ERROR VarsqlRuntimeException
+### TIBERO | packageDropComment | source
+ERROR VarsqlRuntimeException
+### TIBERO | packageDropComment | source-nodrop
+ERROR VarsqlRuntimeException
+### TIBERO | procedureCreate | source
+/* DROP PROCEDURE FN_USER; */
+
+CREATE OR REPLACE FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### TIBERO | procedureCreate | source-nodrop
+CREATE OR REPLACE FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### TIBERO | procedureRename | source
+ERROR VarsqlRuntimeException
+### TIBERO | procedureRename | source-nodrop
+ERROR VarsqlRuntimeException
+### TIBERO | procedureAddComment | source
+ERROR VarsqlRuntimeException
+### TIBERO | procedureAddComment | source-nodrop
+ERROR VarsqlRuntimeException
+### TIBERO | procedureModifyComment | source
+ERROR VarsqlRuntimeException
+### TIBERO | procedureModifyComment | source-nodrop
+ERROR VarsqlRuntimeException
+### TIBERO | procedureDropComment | source
+ERROR VarsqlRuntimeException
+### TIBERO | procedureDropComment | source-nodrop
+ERROR VarsqlRuntimeException
+### TIBERO | functionCreate | source
+/* DROP FUNCTION FN_USER; */
+
+CREATE OR REPLACE FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### TIBERO | functionCreate | source-nodrop
+CREATE OR REPLACE FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### TIBERO | functionRename | source
+ERROR VarsqlRuntimeException
+### TIBERO | functionRename | source-nodrop
+ERROR VarsqlRuntimeException
+### TIBERO | functionAddComment | source
+ERROR VarsqlRuntimeException
+### TIBERO | functionAddComment | source-nodrop
+ERROR VarsqlRuntimeException
+### TIBERO | functionModifyComment | source
+ERROR VarsqlRuntimeException
+### TIBERO | functionModifyComment | source-nodrop
+ERROR VarsqlRuntimeException
+### TIBERO | functionDropComment | source
+ERROR VarsqlRuntimeException
+### TIBERO | functionDropComment | source-nodrop
+ERROR VarsqlRuntimeException
+### TIBERO | viewCreate | view
+/* DROP VIEW TB_USER; */
+CREATE OR REPLACE VIEW TB_USER (A, B)
+AS
+select A, B from TB_USER where A < 1
+;
+
+COMMENT ON TABLE TB_USER IS '사용자 테이블';
+COMMENT ON COLUMN TB_USER.ID is '아이디';
+COMMENT ON COLUMN TB_USER.REG_DT is '등록일 ''x''';
+### TIBERO | viewCreate | view-nodrop
+CREATE OR REPLACE VIEW TB_USER (A)
+AS
+select 1
+;
+### TIBERO | viewRename | view
+ERROR VarsqlRuntimeException
+### TIBERO | viewRename | view-nodrop
+ERROR VarsqlRuntimeException
+### TIBERO | viewAddComment | view
+ERROR VarsqlRuntimeException
+### TIBERO | viewAddComment | view-nodrop
+ERROR VarsqlRuntimeException
+### TIBERO | viewModifyComment | view
+ERROR VarsqlRuntimeException
+### TIBERO | viewModifyComment | view-nodrop
+ERROR VarsqlRuntimeException
+### TIBERO | viewDropComment | view
+ERROR VarsqlRuntimeException
+### TIBERO | viewDropComment | view-nodrop
+ERROR VarsqlRuntimeException
+### TIBERO | tableCreate | table-full
+/* DROP TABLE TB_USER; */
+CREATE TABLE TB_USER(
+     ID NUMBER   NOT NULL 
+    , NAME VARCHAR(100)  DEFAULT 'abc' 
+    , REG_DT TIMESTAMP  
+)
+
+ALTER TABLE TB_USER ADD X;
+
+COMMENT ON TABLE TB_USER IS '사용자 테이블';
+COMMENT ON COLUMN TB_USER.ID is '아이디';
+COMMENT ON COLUMN TB_USER.REG_DT is '등록일 ''x''';
+### TIBERO | tableCreate | table-nodrop
+CREATE TABLE TB_USER(
+     ID NUMBER   NOT NULL 
+    , NAME VARCHAR(100)  DEFAULT 'abc' 
+    , REG_DT TIMESTAMP  
+)
+
+
+
+COMMENT ON TABLE TB_USER IS '사용자 테이블';
+COMMENT ON COLUMN TB_USER.ID is '아이디';
+COMMENT ON COLUMN TB_USER.REG_DT is '등록일 ''x''';
+### TIBERO | tableCreate | table-nullopt
+CREATE TABLE TB_USER(
+     ID NUMBER   NOT NULL 
+    , NAME VARCHAR(100)  DEFAULT 'abc' 
+    , REG_DT TIMESTAMP  
+)
+
+
+
+COMMENT ON TABLE TB_USER IS '사용자 테이블';
+COMMENT ON COLUMN TB_USER.ID is '아이디';
+COMMENT ON COLUMN TB_USER.REG_DT is '등록일 ''x''';
+### TIBERO | tableCreateConversion | table-full
+ERROR VarsqlRuntimeException
+### TIBERO | tableCreateConversion | table-nodrop
+ERROR VarsqlRuntimeException
+### TIBERO | tableCreateConversion | table-nullopt
+ERROR VarsqlRuntimeException
+### TIBERO | tableRename | map-notnull
+rename table  TB_USER as  TB_USER2
+### TIBERO | tableRename | map-null
+rename table  TB_USER as  TB_USER2
+### TIBERO | tableAddComment | map-notnull
+COMMENT ON TABLE TB_USER  IS '이름 ''x'''
+### TIBERO | tableAddComment | map-null
+COMMENT ON TABLE TB_USER  IS '이름 ''x'''
+### TIBERO | tableModifyComment | map-notnull
+ERROR VarsqlRuntimeException
+### TIBERO | tableModifyComment | map-null
+ERROR VarsqlRuntimeException
+### TIBERO | tableDropComment | map-notnull
+ERROR VarsqlRuntimeException
+### TIBERO | tableDropComment | map-null
+ERROR VarsqlRuntimeException
+### TIBERO | tableColumnAdd | map-notnull
+alter table TB_USER add column NAME VARCHAR(100) 'abc'
+### TIBERO | tableColumnAdd | map-null
+alter table TB_USER add column NAME VARCHAR(100) 'abc'
+### TIBERO | tableColumnRename | map-notnull
+alter table TB_USER rename column NAME as NAME2
+### TIBERO | tableColumnRename | map-null
+alter table TB_USER rename column NAME as NAME2
+### TIBERO | tableColumnModify | map-notnull
+alter table TB_USER modify NAME VARCHAR(100)  not null  'abc'
+### TIBERO | tableColumnModify | map-null
+alter table TB_USER modify NAME VARCHAR(100)  'abc'
+### TIBERO | tableColumnDrop | map-notnull
+alter table TB_USER drop  NAME
+### TIBERO | tableColumnDrop | map-null
+alter table TB_USER drop  NAME
+### TIBERO | tableColumnAddComment | map-notnull
+COMMENT ON COLUMN TB_USER.NAME IS '이름 ''x''';
+### TIBERO | tableColumnAddComment | map-null
+COMMENT ON COLUMN TB_USER.NAME IS '이름 ''x''';
+### TIBERO | tableColumnModifyComment | map-notnull
+ERROR VarsqlRuntimeException
+### TIBERO | tableColumnModifyComment | map-null
+ERROR VarsqlRuntimeException
+### TIBERO | tableColumnDropComment | map-notnull
+ERROR VarsqlRuntimeException
+### TIBERO | tableColumnDropComment | map-null
+ERROR VarsqlRuntimeException
+### TIBERO | tableConstraintKey | table-full
+ALTER TABLE TB_USER ADD CONSTRAINT TB_USER_PK PRIMARY KEY (ID, NAME);
+CREATE UNIQUE INDEX TB_USER_UQ ON TB_USER (NAME);
+ALTER TABLE TB_USER ADD CONSTRAINT TB_USER_FK FOREIGN KEY (ID, NAME) REFERENCES TB_DEPT(DEPT_ID, DEPT_NM);
+### TIBERO | tableConstraintKey | table-nodrop
+
+### TIBERO | tableConstraintKey | table-nullopt
+
+### TIBERO | sql.tableSelect | sort
+select * from TB_SQL
+### TIBERO | sql.tableSelect | nosort
+select * from TB_SQL
+### TIBERO | sql.tableSelectCount | sort
+SELECT COUNT(*) as "cnt" FROM (select * from TB_SQL where a = 'x' and b < 3)
+### TIBERO | sql.tableSelectCount | nosort
+SELECT COUNT(*) as "cnt" FROM (select * from TB_SQL where a = 'x' and b < 3)
+### TIBERO | sql.tableSelectPaging | sort
+SELECT * FROM ( 
+	SELECT a.*, ROWNUM rnum 
+	FROM ( 
+		select * from TB_SQL where a = 'x' and b < 3 
+		ORDER BY A ,B
+	) a WHERE ROWNUM <= #{endRow} 
+) WHERE rnum > #{startRow}
+### TIBERO | sql.tableSelectPaging | nosort
+SELECT * FROM ( 
+	SELECT a.*, ROWNUM rnum 
+	FROM ( 
+		select * from TB_SQL where a = 'x' and b < 3 
+	) a WHERE ROWNUM <= #{endRow} 
+) WHERE rnum > #{startRow}
+### TIBERO | sql.tableInsert | sort
+insert into TB_SQL ( 
+    ID
+    ,NAME
+    ,REG_DT
+)values(
+	     ?
+	    , ?
+	    , ?
+)
+### TIBERO | sql.tableInsert | nosort
+insert into TB_SQL ( 
+    ID
+    ,NAME
+    ,REG_DT
+)values(
+	     ?
+	    , ?
+	    , ?
+)
+### TIBERO | sql.tableUpdate | sort
+update TB_SQL 
+ set 
+    ID = ?
+    ,NAME = ?
+    ,REG_DT = ?
+### TIBERO | sql.tableUpdate | nosort
+update TB_SQL 
+ set 
+    ID = ?
+    ,NAME = ?
+    ,REG_DT = ?
+### TIBERO | sql.tableDelete | sort
+delete from TB_SQL
+### TIBERO | sql.tableDelete | nosort
+delete from TB_SQL
+### TIBERO | sql.tableSelectInsert | sort
+ERROR VarsqlRuntimeException
+### TIBERO | sql.tableSelectInsert | nosort
+ERROR VarsqlRuntimeException
+### TIBERO | sql.tableMerge | sort
+MERGE INTO TB_SQL a
+USING dual on (
+	
+)
+when matched then 
+	update 
+	set 
+		    ID = ?
+		    ,NAME = ?
+		    ,REG_DT = ?
+when not matched then
+	insert(
+		    ID
+		    ,NAME
+		    ,REG_DT
+	)values(
+		     ?
+		    , ?
+		    , ?
+	)
+### TIBERO | sql.tableMerge | nosort
+MERGE INTO TB_SQL a
+USING dual on (
+	
+)
+when matched then 
+	update 
+	set 
+		    ID = ?
+		    ,NAME = ?
+		    ,REG_DT = ?
+when not matched then
+	insert(
+		    ID
+		    ,NAME
+		    ,REG_DT
+	)values(
+		     ?
+		    , ?
+		    , ?
+	)
+### TIBERO | sql.tableCreateSelect | sort
+CREATE TABLE TB_SQL_backup AS
+SELECT
+	*
+FROM TB_SQL
+WHERE condition;
+### TIBERO | sql.tableCreateSelect | nosort
+CREATE TABLE TB_SQL_backup AS
+SELECT
+	*
+FROM TB_SQL
+WHERE condition;
+### CUBRID | sequenceCreate | seq-cycle
+/* DROP SERIAL SEQ_USER; */
+
+CREATE SERIAL SEQ_USER
+START WITH 1
+INCREMENT BY 1
+MINVALUE 1
+MAXVALUE 99999
+### CUBRID | sequenceCreate | seq-nocycle
+/* DROP SERIAL SEQ_USER; */
+
+CREATE SERIAL SEQ_USER
+START WITH 1
+INCREMENT BY 1
+MINVALUE 1
+MAXVALUE 99999
+### CUBRID | sequenceRename | seq-cycle
+ERROR VarsqlRuntimeException
+### CUBRID | sequenceRename | seq-nocycle
+ERROR VarsqlRuntimeException
+### CUBRID | sequenceAddComment | seq-cycle
+ERROR VarsqlRuntimeException
+### CUBRID | sequenceAddComment | seq-nocycle
+ERROR VarsqlRuntimeException
+### CUBRID | sequenceModifyComment | seq-cycle
+ERROR VarsqlRuntimeException
+### CUBRID | sequenceModifyComment | seq-nocycle
+ERROR VarsqlRuntimeException
+### CUBRID | sequenceDropComment | seq-cycle
+ERROR VarsqlRuntimeException
+### CUBRID | sequenceDropComment | seq-nocycle
+ERROR VarsqlRuntimeException
+### CUBRID | indexCreate | index-items
+/* DROP INDEX IDX_USER; */
+
+create unique index IDX_USER
+on
+PUBLIC.TB_USER
+(A ,B desc)
+### CUBRID | indexCreate | index-source
+/* DROP INDEX IDX_USER; */
+
+create  index IDX_USER
+on
+PUBLIC.TB_USER
+(A ,B desc)
+### CUBRID | indexCreate | index-nullsource
+/* DROP INDEX IDX_USER; */
+
+create unique index IDX_USER
+on
+PUBLIC.TB_USER
+(A ,B desc)
+### CUBRID | indexRename | index-items
+ERROR VarsqlRuntimeException
+### CUBRID | indexRename | index-source
+ERROR VarsqlRuntimeException
+### CUBRID | indexRename | index-nullsource
+ERROR VarsqlRuntimeException
+### CUBRID | indexAddComment | index-items
+ERROR VarsqlRuntimeException
+### CUBRID | indexAddComment | index-source
+ERROR VarsqlRuntimeException
+### CUBRID | indexAddComment | index-nullsource
+ERROR VarsqlRuntimeException
+### CUBRID | indexModifyComment | index-items
+ERROR VarsqlRuntimeException
+### CUBRID | indexModifyComment | index-source
+ERROR VarsqlRuntimeException
+### CUBRID | indexModifyComment | index-nullsource
+ERROR VarsqlRuntimeException
+### CUBRID | indexDropComment | index-items
+ERROR VarsqlRuntimeException
+### CUBRID | indexDropComment | index-source
+ERROR VarsqlRuntimeException
+### CUBRID | indexDropComment | index-nullsource
+ERROR VarsqlRuntimeException
+### CUBRID | triggerCreate | source
+/* DROP TRIGGER FN_USER; */
+
+CREATE OR REPLACE  TRIGGER FN_USER
+FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### CUBRID | triggerCreate | source-nodrop
+CREATE OR REPLACE  TRIGGER FN_USER
+FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### CUBRID | triggerRename | source
+ERROR VarsqlRuntimeException
+### CUBRID | triggerRename | source-nodrop
+ERROR VarsqlRuntimeException
+### CUBRID | triggerAddComment | source
+ERROR VarsqlRuntimeException
+### CUBRID | triggerAddComment | source-nodrop
+ERROR VarsqlRuntimeException
+### CUBRID | triggerModifyComment | source
+ERROR VarsqlRuntimeException
+### CUBRID | triggerModifyComment | source-nodrop
+ERROR VarsqlRuntimeException
+### CUBRID | triggerDropComment | source
+ERROR VarsqlRuntimeException
+### CUBRID | triggerDropComment | source-nodrop
+ERROR VarsqlRuntimeException
+### CUBRID | packageCreate | source
+ERROR VarsqlRuntimeException
+### CUBRID | packageCreate | source-nodrop
+ERROR VarsqlRuntimeException
+### CUBRID | packageRename | source
+ERROR VarsqlRuntimeException
+### CUBRID | packageRename | source-nodrop
+ERROR VarsqlRuntimeException
+### CUBRID | packageAddComment | source
+ERROR VarsqlRuntimeException
+### CUBRID | packageAddComment | source-nodrop
+ERROR VarsqlRuntimeException
+### CUBRID | packageModifyComment | source
+ERROR VarsqlRuntimeException
+### CUBRID | packageModifyComment | source-nodrop
+ERROR VarsqlRuntimeException
+### CUBRID | packageDropComment | source
+ERROR VarsqlRuntimeException
+### CUBRID | packageDropComment | source-nodrop
+ERROR VarsqlRuntimeException
+### CUBRID | procedureCreate | source
+/* DROP PROCEDURE FN_USER; */
+
+CREATE PROCEDURE FN_USER (
+	 A INTEGER
+	, B STRING
+) RETURN INTEGER
+AS LANGUAGE JAVA
+NAME 'Cls.fn(int) return int'
+### CUBRID | procedureCreate | source-nodrop
+CREATE PROCEDURE FN_USER (
+	 A INTEGER
+	, B STRING
+) RETURN INTEGER
+AS LANGUAGE JAVA
+NAME 'Cls.fn(int) return int'
+### CUBRID | procedureRename | source
+ERROR VarsqlRuntimeException
+### CUBRID | procedureRename | source-nodrop
+ERROR VarsqlRuntimeException
+### CUBRID | procedureAddComment | source
+ERROR VarsqlRuntimeException
+### CUBRID | procedureAddComment | source-nodrop
+ERROR VarsqlRuntimeException
+### CUBRID | procedureModifyComment | source
+ERROR VarsqlRuntimeException
+### CUBRID | procedureModifyComment | source-nodrop
+ERROR VarsqlRuntimeException
+### CUBRID | procedureDropComment | source
+ERROR VarsqlRuntimeException
+### CUBRID | procedureDropComment | source-nodrop
+ERROR VarsqlRuntimeException
+### CUBRID | functionCreate | source
+/* DROP FUNCTION FN_USER; */
+
+CREATE FUNCTION FN_USER (
+	 A INTEGER
+	, B STRING
+) RETURN INTEGER
+AS LANGUAGE JAVA
+NAME 'Cls.fn(int) return int'
+### CUBRID | functionCreate | source-nodrop
+CREATE FUNCTION FN_USER (
+	 A INTEGER
+	, B STRING
+) RETURN INTEGER
+AS LANGUAGE JAVA
+NAME 'Cls.fn(int) return int'
+### CUBRID | functionRename | source
+ERROR VarsqlRuntimeException
+### CUBRID | functionRename | source-nodrop
+ERROR VarsqlRuntimeException
+### CUBRID | functionAddComment | source
+ERROR VarsqlRuntimeException
+### CUBRID | functionAddComment | source-nodrop
+ERROR VarsqlRuntimeException
+### CUBRID | functionModifyComment | source
+ERROR VarsqlRuntimeException
+### CUBRID | functionModifyComment | source-nodrop
+ERROR VarsqlRuntimeException
+### CUBRID | functionDropComment | source
+ERROR VarsqlRuntimeException
+### CUBRID | functionDropComment | source-nodrop
+ERROR VarsqlRuntimeException
+### CUBRID | viewCreate | view
+/* DROP VIEW TB_USER; */
+
+CREATE OR REPLACE VIEW TB_USER as
+select A, B from TB_USER
+### CUBRID | viewCreate | view-nodrop
+CREATE OR REPLACE VIEW TB_USER as
+select 1
+### CUBRID | viewRename | view
+ERROR VarsqlRuntimeException
+### CUBRID | viewRename | view-nodrop
+ERROR VarsqlRuntimeException
+### CUBRID | viewAddComment | view
+ERROR VarsqlRuntimeException
+### CUBRID | viewAddComment | view-nodrop
+ERROR VarsqlRuntimeException
+### CUBRID | viewModifyComment | view
+ERROR VarsqlRuntimeException
+### CUBRID | viewModifyComment | view-nodrop
+ERROR VarsqlRuntimeException
+### CUBRID | viewDropComment | view
+ERROR VarsqlRuntimeException
+### CUBRID | viewDropComment | view-nodrop
+ERROR VarsqlRuntimeException
+### CUBRID | tableCreate | table-full
+/* DROP TABLE TB_USER; */
+
+ALTER TABLE TB_USER ADD X;
+### CUBRID | tableCreate | table-nodrop
+
+### CUBRID | tableCreate | table-nullopt
+
+### CUBRID | tableCreateConversion | table-full
+ERROR VarsqlRuntimeException
+### CUBRID | tableCreateConversion | table-nodrop
+ERROR VarsqlRuntimeException
+### CUBRID | tableCreateConversion | table-nullopt
+ERROR VarsqlRuntimeException
+### CUBRID | tableRename | map-notnull
+ALTER TABLE TB_USER COMMENT='이름 ''x'''
+### CUBRID | tableRename | map-null
+ALTER TABLE TB_USER COMMENT='이름 ''x'''
+### CUBRID | tableAddComment | map-notnull
+ALTER TABLE TB_USER COMMENT='이름 ''x'''
+### CUBRID | tableAddComment | map-null
+ALTER TABLE TB_USER COMMENT='이름 ''x'''
+### CUBRID | tableModifyComment | map-notnull
+ERROR VarsqlRuntimeException
+### CUBRID | tableModifyComment | map-null
+ERROR VarsqlRuntimeException
+### CUBRID | tableDropComment | map-notnull
+ERROR VarsqlRuntimeException
+### CUBRID | tableDropComment | map-null
+ERROR VarsqlRuntimeException
+### CUBRID | tableColumnAdd | map-notnull
+alter table TB_USER add column NAME VARCHAR(100) 'abc'
+### CUBRID | tableColumnAdd | map-null
+alter table TB_USER add column NAME VARCHAR(100) 'abc'
+### CUBRID | tableColumnRename | map-notnull
+alter table TB_USER rename column NAME as NAME2
+### CUBRID | tableColumnRename | map-null
+alter table TB_USER rename column NAME as NAME2
+### CUBRID | tableColumnModify | map-notnull
+alter table TB_USER modify NAME VARCHAR(100)  not null  'abc'
+### CUBRID | tableColumnModify | map-null
+alter table TB_USER modify NAME VARCHAR(100)  'abc'
+### CUBRID | tableColumnDrop | map-notnull
+alter table TB_USER drop  NAME
+### CUBRID | tableColumnDrop | map-null
+alter table TB_USER drop  NAME
+### CUBRID | tableColumnAddComment | map-notnull
+ALTER TABLE TB_USER MODIFY COLUMN NAME VARCHAR(100) COMMENT '이름 ''x'''
+### CUBRID | tableColumnAddComment | map-null
+ALTER TABLE TB_USER MODIFY COLUMN NAME VARCHAR(100) COMMENT '이름 ''x'''
+### CUBRID | tableColumnModifyComment | map-notnull
+ERROR VarsqlRuntimeException
+### CUBRID | tableColumnModifyComment | map-null
+ERROR VarsqlRuntimeException
+### CUBRID | tableColumnDropComment | map-notnull
+ERROR VarsqlRuntimeException
+### CUBRID | tableColumnDropComment | map-null
+ERROR VarsqlRuntimeException
+### CUBRID | tableConstraintKey | table-full
+ALTER TABLE TB_USER ADD CONSTRAINT TB_USER_PK PRIMARY KEY (ID, NAME);
+CREATE UNIQUE INDEX TB_USER_UQ ON TB_USER (NAME);
+ALTER TABLE TB_USER ADD CONSTRAINT TB_USER_FK FOREIGN KEY (ID, NAME) REFERENCES TB_DEPT(DEPT_ID, DEPT_NM);
+### CUBRID | tableConstraintKey | table-nodrop
+
+### CUBRID | tableConstraintKey | table-nullopt
+
+### CUBRID | sql.tableSelect | sort
+select * from TB_SQL
+### CUBRID | sql.tableSelect | nosort
+select * from TB_SQL
+### CUBRID | sql.tableSelectCount | sort
+SELECT COUNT(*) as "cnt" FROM (select * from TB_SQL where a = 'x' and b < 3) AS count_table
+### CUBRID | sql.tableSelectCount | nosort
+SELECT COUNT(*) as "cnt" FROM (select * from TB_SQL where a = 'x' and b < 3) AS count_table
+### CUBRID | sql.tableSelectPaging | sort
+select * from TB_SQL where a = 'x' and b < 3 
+ORDER BY A ,B
+LIMIT #{pageSize} OFFSET #{startRow}
+### CUBRID | sql.tableSelectPaging | nosort
+select * from TB_SQL where a = 'x' and b < 3 
+LIMIT #{pageSize} OFFSET #{startRow}
+### CUBRID | sql.tableInsert | sort
+insert into TB_SQL ( 
+    ID
+    ,NAME
+    ,REG_DT
+)values(
+	     ?
+	    , ?
+	    , ?
+)
+### CUBRID | sql.tableInsert | nosort
+insert into TB_SQL ( 
+    ID
+    ,NAME
+    ,REG_DT
+)values(
+	     ?
+	    , ?
+	    , ?
+)
+### CUBRID | sql.tableUpdate | sort
+update TB_SQL 
+ set 
+    ID = ?
+    ,NAME = ?
+    ,REG_DT = ?
+### CUBRID | sql.tableUpdate | nosort
+update TB_SQL 
+ set 
+    ID = ?
+    ,NAME = ?
+    ,REG_DT = ?
+### CUBRID | sql.tableDelete | sort
+delete from TB_SQL
+### CUBRID | sql.tableDelete | nosort
+delete from TB_SQL
+### CUBRID | sql.tableSelectInsert | sort
+ERROR VarsqlRuntimeException
+### CUBRID | sql.tableSelectInsert | nosort
+ERROR VarsqlRuntimeException
+### CUBRID | sql.tableMerge | sort
+MERGE INTO TB_SQL a
+USING dual on (
+	
+)
+when matched then 
+	update 
+	set 
+		    ID = ?
+		    ,NAME = ?
+		    ,REG_DT = ?
+when not matched then
+	insert(
+		    ID
+		    ,NAME
+		    ,REG_DT
+	)values(
+		     ?
+		    , ?
+		    , ?
+	)
+### CUBRID | sql.tableMerge | nosort
+MERGE INTO TB_SQL a
+USING dual on (
+	
+)
+when matched then 
+	update 
+	set 
+		    ID = ?
+		    ,NAME = ?
+		    ,REG_DT = ?
+when not matched then
+	insert(
+		    ID
+		    ,NAME
+		    ,REG_DT
+	)values(
+		     ?
+		    , ?
+		    , ?
+	)
+### CUBRID | sql.tableCreateSelect | sort
+CREATE TABLE TB_SQL_backup AS
+SELECT
+	*
+FROM TB_SQL
+WHERE condition;
+### CUBRID | sql.tableCreateSelect | nosort
+CREATE TABLE TB_SQL_backup AS
+SELECT
+	*
+FROM TB_SQL
+WHERE condition;
+### SYBASE | sequenceCreate | seq-cycle
+/* DROP SEQUENCE SEQ_USER; */
+
+CREATE SEQUENCE SEQ_USER
+START WITH 1
+INCREMENT BY 1
+MINVALUE 1
+MAXVALUE 99999
+### SYBASE | sequenceCreate | seq-nocycle
+/* DROP SEQUENCE SEQ_USER; */
+
+CREATE SEQUENCE SEQ_USER
+START WITH 1
+INCREMENT BY 1
+MINVALUE 1
+MAXVALUE 99999
+### SYBASE | sequenceRename | seq-cycle
+ERROR VarsqlRuntimeException
+### SYBASE | sequenceRename | seq-nocycle
+ERROR VarsqlRuntimeException
+### SYBASE | sequenceAddComment | seq-cycle
+ERROR VarsqlRuntimeException
+### SYBASE | sequenceAddComment | seq-nocycle
+ERROR VarsqlRuntimeException
+### SYBASE | sequenceModifyComment | seq-cycle
+ERROR VarsqlRuntimeException
+### SYBASE | sequenceModifyComment | seq-nocycle
+ERROR VarsqlRuntimeException
+### SYBASE | sequenceDropComment | seq-cycle
+ERROR VarsqlRuntimeException
+### SYBASE | sequenceDropComment | seq-nocycle
+ERROR VarsqlRuntimeException
+### SYBASE | indexCreate | index-items
+/* DROP INDEX IDX_USER; */
+
+create unique index IDX_USER
+on
+PUBLIC.TB_USER
+(A ,B desc)
+### SYBASE | indexCreate | index-source
+/* DROP INDEX IDX_USER; */
+
+create  index IDX_USER
+on
+PUBLIC.TB_USER
+(A ,B desc)
+### SYBASE | indexCreate | index-nullsource
+/* DROP INDEX IDX_USER; */
+
+create unique index IDX_USER
+on
+PUBLIC.TB_USER
+(A ,B desc)
+### SYBASE | indexRename | index-items
+ERROR VarsqlRuntimeException
+### SYBASE | indexRename | index-source
+ERROR VarsqlRuntimeException
+### SYBASE | indexRename | index-nullsource
+ERROR VarsqlRuntimeException
+### SYBASE | indexAddComment | index-items
+ERROR VarsqlRuntimeException
+### SYBASE | indexAddComment | index-source
+ERROR VarsqlRuntimeException
+### SYBASE | indexAddComment | index-nullsource
+ERROR VarsqlRuntimeException
+### SYBASE | indexModifyComment | index-items
+ERROR VarsqlRuntimeException
+### SYBASE | indexModifyComment | index-source
+ERROR VarsqlRuntimeException
+### SYBASE | indexModifyComment | index-nullsource
+ERROR VarsqlRuntimeException
+### SYBASE | indexDropComment | index-items
+ERROR VarsqlRuntimeException
+### SYBASE | indexDropComment | index-source
+ERROR VarsqlRuntimeException
+### SYBASE | indexDropComment | index-nullsource
+ERROR VarsqlRuntimeException
+### SYBASE | triggerCreate | source
+/* DROP TRIGGER FN_USER; */
+FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### SYBASE | triggerCreate | source-nodrop
+FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### SYBASE | triggerRename | source
+ERROR VarsqlRuntimeException
+### SYBASE | triggerRename | source-nodrop
+ERROR VarsqlRuntimeException
+### SYBASE | triggerAddComment | source
+ERROR VarsqlRuntimeException
+### SYBASE | triggerAddComment | source-nodrop
+ERROR VarsqlRuntimeException
+### SYBASE | triggerModifyComment | source
+ERROR VarsqlRuntimeException
+### SYBASE | triggerModifyComment | source-nodrop
+ERROR VarsqlRuntimeException
+### SYBASE | triggerDropComment | source
+ERROR VarsqlRuntimeException
+### SYBASE | triggerDropComment | source-nodrop
+ERROR VarsqlRuntimeException
+### SYBASE | packageCreate | source
+ERROR VarsqlRuntimeException
+### SYBASE | packageCreate | source-nodrop
+ERROR VarsqlRuntimeException
+### SYBASE | packageRename | source
+ERROR VarsqlRuntimeException
+### SYBASE | packageRename | source-nodrop
+ERROR VarsqlRuntimeException
+### SYBASE | packageAddComment | source
+ERROR VarsqlRuntimeException
+### SYBASE | packageAddComment | source-nodrop
+ERROR VarsqlRuntimeException
+### SYBASE | packageModifyComment | source
+ERROR VarsqlRuntimeException
+### SYBASE | packageModifyComment | source-nodrop
+ERROR VarsqlRuntimeException
+### SYBASE | packageDropComment | source
+ERROR VarsqlRuntimeException
+### SYBASE | packageDropComment | source-nodrop
+ERROR VarsqlRuntimeException
+### SYBASE | procedureCreate | source
+/* DROP PROCEDURE FN_USER; */
+
+FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### SYBASE | procedureCreate | source-nodrop
+FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### SYBASE | procedureRename | source
+ERROR VarsqlRuntimeException
+### SYBASE | procedureRename | source-nodrop
+ERROR VarsqlRuntimeException
+### SYBASE | procedureAddComment | source
+ERROR VarsqlRuntimeException
+### SYBASE | procedureAddComment | source-nodrop
+ERROR VarsqlRuntimeException
+### SYBASE | procedureModifyComment | source
+ERROR VarsqlRuntimeException
+### SYBASE | procedureModifyComment | source-nodrop
+ERROR VarsqlRuntimeException
+### SYBASE | procedureDropComment | source
+ERROR VarsqlRuntimeException
+### SYBASE | procedureDropComment | source-nodrop
+ERROR VarsqlRuntimeException
+### SYBASE | functionCreate | source
+/* DROP FUNCTION FN_USER; */
+
+FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### SYBASE | functionCreate | source-nodrop
+FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### SYBASE | functionRename | source
+ERROR VarsqlRuntimeException
+### SYBASE | functionRename | source-nodrop
+ERROR VarsqlRuntimeException
+### SYBASE | functionAddComment | source
+ERROR VarsqlRuntimeException
+### SYBASE | functionAddComment | source-nodrop
+ERROR VarsqlRuntimeException
+### SYBASE | functionModifyComment | source
+ERROR VarsqlRuntimeException
+### SYBASE | functionModifyComment | source-nodrop
+ERROR VarsqlRuntimeException
+### SYBASE | functionDropComment | source
+ERROR VarsqlRuntimeException
+### SYBASE | functionDropComment | source-nodrop
+ERROR VarsqlRuntimeException
+### SYBASE | viewCreate | view
+/* DROP VIEW TB_USER; */
+
+select A, B from TB_USER
+### SYBASE | viewCreate | view-nodrop
+select 1
+### SYBASE | viewRename | view
+ERROR VarsqlRuntimeException
+### SYBASE | viewRename | view-nodrop
+ERROR VarsqlRuntimeException
+### SYBASE | viewAddComment | view
+ERROR VarsqlRuntimeException
+### SYBASE | viewAddComment | view-nodrop
+ERROR VarsqlRuntimeException
+### SYBASE | viewModifyComment | view
+ERROR VarsqlRuntimeException
+### SYBASE | viewModifyComment | view-nodrop
+ERROR VarsqlRuntimeException
+### SYBASE | viewDropComment | view
+ERROR VarsqlRuntimeException
+### SYBASE | viewDropComment | view-nodrop
+ERROR VarsqlRuntimeException
+### SYBASE | tableCreate | table-full
+/* DROP TABLE TB_USER; */
+CREATE TABLE TB_USER(
+     ID NUMBER   NOT NULL 
+    , NAME VARCHAR(100)  DEFAULT 'abc' 
+    , REG_DT TIMESTAMP  
+);
+
+ALTER TABLE TB_USER ADD X;
+
+COMMENT ON TABLE TB_USER IS '사용자 테이블';
+COMMENT ON COLUMN TB_USER.ID is '아이디';
+COMMENT ON COLUMN TB_USER.REG_DT is '등록일 ''x''';
+### SYBASE | tableCreate | table-nodrop
+CREATE TABLE TB_USER(
+     ID NUMBER   NOT NULL 
+    , NAME VARCHAR(100)  DEFAULT 'abc' 
+    , REG_DT TIMESTAMP  
+);
+
+
+
+COMMENT ON TABLE TB_USER IS '사용자 테이블';
+COMMENT ON COLUMN TB_USER.ID is '아이디';
+COMMENT ON COLUMN TB_USER.REG_DT is '등록일 ''x''';
+### SYBASE | tableCreate | table-nullopt
+CREATE TABLE TB_USER(
+     ID NUMBER   NOT NULL 
+    , NAME VARCHAR(100)  DEFAULT 'abc' 
+    , REG_DT TIMESTAMP  
+);
+
+
+
+COMMENT ON TABLE TB_USER IS '사용자 테이블';
+COMMENT ON COLUMN TB_USER.ID is '아이디';
+COMMENT ON COLUMN TB_USER.REG_DT is '등록일 ''x''';
+### SYBASE | tableCreateConversion | table-full
+ERROR VarsqlRuntimeException
+### SYBASE | tableCreateConversion | table-nodrop
+ERROR VarsqlRuntimeException
+### SYBASE | tableCreateConversion | table-nullopt
+ERROR VarsqlRuntimeException
+### SYBASE | tableRename | map-notnull
+sp_rename 'TB_USER', 'TB_USER2'
+### SYBASE | tableRename | map-null
+sp_rename 'TB_USER', 'TB_USER2'
+### SYBASE | tableAddComment | map-notnull
+COMMENT ON TABLE TB_USER  IS '이름 ''x'''
+### SYBASE | tableAddComment | map-null
+COMMENT ON TABLE TB_USER  IS '이름 ''x'''
+### SYBASE | tableModifyComment | map-notnull
+ERROR VarsqlRuntimeException
+### SYBASE | tableModifyComment | map-null
+ERROR VarsqlRuntimeException
+### SYBASE | tableDropComment | map-notnull
+ERROR VarsqlRuntimeException
+### SYBASE | tableDropComment | map-null
+ERROR VarsqlRuntimeException
+### SYBASE | tableColumnAdd | map-notnull
+alter table TB_USER add column NAME VARCHAR(100) 'abc'
+### SYBASE | tableColumnAdd | map-null
+alter table TB_USER add column NAME VARCHAR(100) 'abc'
+### SYBASE | tableColumnRename | map-notnull
+sp_rename 'TB_USER.[NAME]', 'NAME2'
+### SYBASE | tableColumnRename | map-null
+sp_rename 'TB_USER.[NAME]', 'NAME2'
+### SYBASE | tableColumnModify | map-notnull
+alter table TB_USER modify NAME VARCHAR(100)  not null  'abc'
+### SYBASE | tableColumnModify | map-null
+alter table TB_USER modify NAME VARCHAR(100)  'abc'
+### SYBASE | tableColumnDrop | map-notnull
+alter table TB_USER drop  NAME
+### SYBASE | tableColumnDrop | map-null
+alter table TB_USER drop  NAME
+### SYBASE | tableColumnAddComment | map-notnull
+COMMENT ON COLUMN TB_USER.NAME IS '이름 ''x''';
+### SYBASE | tableColumnAddComment | map-null
+COMMENT ON COLUMN TB_USER.NAME IS '이름 ''x''';
+### SYBASE | tableColumnModifyComment | map-notnull
+ERROR VarsqlRuntimeException
+### SYBASE | tableColumnModifyComment | map-null
+ERROR VarsqlRuntimeException
+### SYBASE | tableColumnDropComment | map-notnull
+ERROR VarsqlRuntimeException
+### SYBASE | tableColumnDropComment | map-null
+ERROR VarsqlRuntimeException
+### SYBASE | tableConstraintKey | table-full
+ALTER TABLE TB_USER ADD CONSTRAINT TB_USER_PK PRIMARY KEY (ID, NAME);
+CREATE UNIQUE INDEX TB_USER_UQ ON TB_USER (NAME);
+ALTER TABLE TB_USER ADD CONSTRAINT TB_USER_FK FOREIGN KEY (ID, NAME) REFERENCES TB_DEPT(DEPT_ID, DEPT_NM);
+### SYBASE | tableConstraintKey | table-nodrop
+
+### SYBASE | tableConstraintKey | table-nullopt
+
+### SYBASE | sql.tableSelect | sort
+select * from TB_SQL
+### SYBASE | sql.tableSelect | nosort
+select * from TB_SQL
+### SYBASE | sql.tableSelectCount | sort
+SELECT COUNT(*) as "cnt" FROM (select * from TB_SQL where a = 'x' and b < 3) AS count_table
+### SYBASE | sql.tableSelectCount | nosort
+SELECT COUNT(*) as "cnt" FROM (select * from TB_SQL where a = 'x' and b < 3) AS count_table
+### SYBASE | sql.tableSelectPaging | sort
+SELECT * FROM ( 
+	SELECT a.*, ROW_NUMBER() OVER (
+	ORDER BY A ,B
+	) AS rnum 
+	FROM ( 
+		select * from TB_SQL where a = 'x' and b < 3 
+	) a  
+) AS tmp WHERE rnum BETWEEN #{startRow} AND #{endRow}
+### SYBASE | sql.tableSelectPaging | nosort
+SELECT * FROM ( 
+	SELECT a.*, ROW_NUMBER() OVER (
+	) AS rnum 
+	FROM ( 
+		select * from TB_SQL where a = 'x' and b < 3 
+	) a  
+) AS tmp WHERE rnum BETWEEN #{startRow} AND #{endRow}
+### SYBASE | sql.tableInsert | sort
+insert into TB_SQL ( 
+    ID
+    ,NAME
+    ,REG_DT
+)values(
+	     ?
+	    , ?
+	    , ?
+)
+### SYBASE | sql.tableInsert | nosort
+insert into TB_SQL ( 
+    ID
+    ,NAME
+    ,REG_DT
+)values(
+	     ?
+	    , ?
+	    , ?
+)
+### SYBASE | sql.tableUpdate | sort
+update TB_SQL 
+ set 
+    ID = ?
+    ,NAME = ?
+    ,REG_DT = ?
+### SYBASE | sql.tableUpdate | nosort
+update TB_SQL 
+ set 
+    ID = ?
+    ,NAME = ?
+    ,REG_DT = ?
+### SYBASE | sql.tableDelete | sort
+delete from TB_SQL
+### SYBASE | sql.tableDelete | nosort
+delete from TB_SQL
+### SYBASE | sql.tableSelectInsert | sort
+ERROR VarsqlRuntimeException
+### SYBASE | sql.tableSelectInsert | nosort
+ERROR VarsqlRuntimeException
+### SYBASE | sql.tableMerge | sort
+MERGE INTO TB_SQL a
+USING dual on (
+	
+)
+when matched then 
+	update 
+	set 
+		    ID = ?
+		    ,NAME = ?
+		    ,REG_DT = ?
+when not matched then
+	insert(
+		    ID
+		    ,NAME
+		    ,REG_DT
+	)values(
+		     ?
+		    , ?
+		    , ?
+	)
+### SYBASE | sql.tableMerge | nosort
+MERGE INTO TB_SQL a
+USING dual on (
+	
+)
+when matched then 
+	update 
+	set 
+		    ID = ?
+		    ,NAME = ?
+		    ,REG_DT = ?
+when not matched then
+	insert(
+		    ID
+		    ,NAME
+		    ,REG_DT
+	)values(
+		     ?
+		    , ?
+		    , ?
+	)
+### SYBASE | sql.tableCreateSelect | sort
+CREATE TABLE TB_SQL_backup AS
+SELECT
+	*
+FROM TB_SQL
+WHERE condition;
+### SYBASE | sql.tableCreateSelect | nosort
+CREATE TABLE TB_SQL_backup AS
+SELECT
+	*
+FROM TB_SQL
+WHERE condition;
+### OTHER | sequenceCreate | seq-cycle
+/* DROP SEQUENCE SEQ_USER; */
+
+CREATE SEQUENCE SEQ_USER
+START WITH 1
+INCREMENT BY 1
+MINVALUE 1
+MAXVALUE 99999
+### OTHER | sequenceCreate | seq-nocycle
+/* DROP SEQUENCE SEQ_USER; */
+
+CREATE SEQUENCE SEQ_USER
+START WITH 1
+INCREMENT BY 1
+MINVALUE 1
+MAXVALUE 99999
+### OTHER | sequenceRename | seq-cycle
+ERROR VarsqlRuntimeException
+### OTHER | sequenceRename | seq-nocycle
+ERROR VarsqlRuntimeException
+### OTHER | sequenceAddComment | seq-cycle
+ERROR VarsqlRuntimeException
+### OTHER | sequenceAddComment | seq-nocycle
+ERROR VarsqlRuntimeException
+### OTHER | sequenceModifyComment | seq-cycle
+ERROR VarsqlRuntimeException
+### OTHER | sequenceModifyComment | seq-nocycle
+ERROR VarsqlRuntimeException
+### OTHER | sequenceDropComment | seq-cycle
+ERROR VarsqlRuntimeException
+### OTHER | sequenceDropComment | seq-nocycle
+ERROR VarsqlRuntimeException
+### OTHER | indexCreate | index-items
+/* DROP INDEX IDX_USER; */
+
+create unique index IDX_USER
+on
+PUBLIC.TB_USER
+(A ,B desc)
+### OTHER | indexCreate | index-source
+/* DROP INDEX IDX_USER; */
+
+create  index IDX_USER
+on
+PUBLIC.TB_USER
+(A ,B desc)
+### OTHER | indexCreate | index-nullsource
+/* DROP INDEX IDX_USER; */
+
+create unique index IDX_USER
+on
+PUBLIC.TB_USER
+(A ,B desc)
+### OTHER | indexRename | index-items
+ERROR VarsqlRuntimeException
+### OTHER | indexRename | index-source
+ERROR VarsqlRuntimeException
+### OTHER | indexRename | index-nullsource
+ERROR VarsqlRuntimeException
+### OTHER | indexAddComment | index-items
+ERROR VarsqlRuntimeException
+### OTHER | indexAddComment | index-source
+ERROR VarsqlRuntimeException
+### OTHER | indexAddComment | index-nullsource
+ERROR VarsqlRuntimeException
+### OTHER | indexModifyComment | index-items
+ERROR VarsqlRuntimeException
+### OTHER | indexModifyComment | index-source
+ERROR VarsqlRuntimeException
+### OTHER | indexModifyComment | index-nullsource
+ERROR VarsqlRuntimeException
+### OTHER | indexDropComment | index-items
+ERROR VarsqlRuntimeException
+### OTHER | indexDropComment | index-source
+ERROR VarsqlRuntimeException
+### OTHER | indexDropComment | index-nullsource
+ERROR VarsqlRuntimeException
+### OTHER | triggerCreate | source
+/* DROP TRIGGER FN_USER; */
+
+FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### OTHER | triggerCreate | source-nodrop
+FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### OTHER | triggerRename | source
+ERROR VarsqlRuntimeException
+### OTHER | triggerRename | source-nodrop
+ERROR VarsqlRuntimeException
+### OTHER | triggerAddComment | source
+ERROR VarsqlRuntimeException
+### OTHER | triggerAddComment | source-nodrop
+ERROR VarsqlRuntimeException
+### OTHER | triggerModifyComment | source
+ERROR VarsqlRuntimeException
+### OTHER | triggerModifyComment | source-nodrop
+ERROR VarsqlRuntimeException
+### OTHER | triggerDropComment | source
+ERROR VarsqlRuntimeException
+### OTHER | triggerDropComment | source-nodrop
+ERROR VarsqlRuntimeException
+### OTHER | packageCreate | source
+ERROR VarsqlRuntimeException
+### OTHER | packageCreate | source-nodrop
+ERROR VarsqlRuntimeException
+### OTHER | packageRename | source
+ERROR VarsqlRuntimeException
+### OTHER | packageRename | source-nodrop
+ERROR VarsqlRuntimeException
+### OTHER | packageAddComment | source
+ERROR VarsqlRuntimeException
+### OTHER | packageAddComment | source-nodrop
+ERROR VarsqlRuntimeException
+### OTHER | packageModifyComment | source
+ERROR VarsqlRuntimeException
+### OTHER | packageModifyComment | source-nodrop
+ERROR VarsqlRuntimeException
+### OTHER | packageDropComment | source
+ERROR VarsqlRuntimeException
+### OTHER | packageDropComment | source-nodrop
+ERROR VarsqlRuntimeException
+### OTHER | procedureCreate | source
+/* DROP PROCEDURE FN_USER; */
+
+FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### OTHER | procedureCreate | source-nodrop
+FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### OTHER | procedureRename | source
+ERROR VarsqlRuntimeException
+### OTHER | procedureRename | source-nodrop
+ERROR VarsqlRuntimeException
+### OTHER | procedureAddComment | source
+ERROR VarsqlRuntimeException
+### OTHER | procedureAddComment | source-nodrop
+ERROR VarsqlRuntimeException
+### OTHER | procedureModifyComment | source
+ERROR VarsqlRuntimeException
+### OTHER | procedureModifyComment | source-nodrop
+ERROR VarsqlRuntimeException
+### OTHER | procedureDropComment | source
+ERROR VarsqlRuntimeException
+### OTHER | procedureDropComment | source-nodrop
+ERROR VarsqlRuntimeException
+### OTHER | functionCreate | source
+/* DROP FUNCTION FN_USER; */
+
+FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### OTHER | functionCreate | source-nodrop
+FUNCTION FN_USER RETURN NUMBER IS BEGIN RETURN 1 < 2; END;
+### OTHER | functionRename | source
+ERROR VarsqlRuntimeException
+### OTHER | functionRename | source-nodrop
+ERROR VarsqlRuntimeException
+### OTHER | functionAddComment | source
+ERROR VarsqlRuntimeException
+### OTHER | functionAddComment | source-nodrop
+ERROR VarsqlRuntimeException
+### OTHER | functionModifyComment | source
+ERROR VarsqlRuntimeException
+### OTHER | functionModifyComment | source-nodrop
+ERROR VarsqlRuntimeException
+### OTHER | functionDropComment | source
+ERROR VarsqlRuntimeException
+### OTHER | functionDropComment | source-nodrop
+ERROR VarsqlRuntimeException
+### OTHER | viewCreate | view
+/* DROP VIEW TB_USER; */
+
+CREATE VIEW TB_USER as
+select A, B from TB_USER
+### OTHER | viewCreate | view-nodrop
+CREATE VIEW TB_USER as
+select 1
+### OTHER | viewRename | view
+ERROR VarsqlRuntimeException
+### OTHER | viewRename | view-nodrop
+ERROR VarsqlRuntimeException
+### OTHER | viewAddComment | view
+ERROR VarsqlRuntimeException
+### OTHER | viewAddComment | view-nodrop
+ERROR VarsqlRuntimeException
+### OTHER | viewModifyComment | view
+ERROR VarsqlRuntimeException
+### OTHER | viewModifyComment | view-nodrop
+ERROR VarsqlRuntimeException
+### OTHER | viewDropComment | view
+ERROR VarsqlRuntimeException
+### OTHER | viewDropComment | view-nodrop
+ERROR VarsqlRuntimeException
+### OTHER | tableCreate | table-full
+/* DROP TABLE TB_USER; */
+CREATE TABLE TB_USER(
+     ID NUMBER   NOT NULL 
+    , NAME VARCHAR(100)  DEFAULT 'abc' 
+    , REG_DT TIMESTAMP  
+);
+
+ALTER TABLE TB_USER ADD X;
+
+COMMENT ON TABLE TB_USER IS '사용자 테이블';
+COMMENT ON COLUMN TB_USER.ID is '아이디';
+COMMENT ON COLUMN TB_USER.REG_DT is '등록일 ''x''';
+### OTHER | tableCreate | table-nodrop
+CREATE TABLE TB_USER(
+     ID NUMBER   NOT NULL 
+    , NAME VARCHAR(100)  DEFAULT 'abc' 
+    , REG_DT TIMESTAMP  
+);
+
+
+
+COMMENT ON TABLE TB_USER IS '사용자 테이블';
+COMMENT ON COLUMN TB_USER.ID is '아이디';
+COMMENT ON COLUMN TB_USER.REG_DT is '등록일 ''x''';
+### OTHER | tableCreate | table-nullopt
+CREATE TABLE TB_USER(
+     ID NUMBER   NOT NULL 
+    , NAME VARCHAR(100)  DEFAULT 'abc' 
+    , REG_DT TIMESTAMP  
+);
+
+
+
+COMMENT ON TABLE TB_USER IS '사용자 테이블';
+COMMENT ON COLUMN TB_USER.ID is '아이디';
+COMMENT ON COLUMN TB_USER.REG_DT is '등록일 ''x''';
+### OTHER | tableCreateConversion | table-full
+ERROR VarsqlRuntimeException
+### OTHER | tableCreateConversion | table-nodrop
+ERROR VarsqlRuntimeException
+### OTHER | tableCreateConversion | table-nullopt
+ERROR VarsqlRuntimeException
+### OTHER | tableRename | map-notnull
+ALTER TABLE TB_USER RENAME TB_USER2
+### OTHER | tableRename | map-null
+ALTER TABLE TB_USER RENAME TB_USER2
+### OTHER | tableAddComment | map-notnull
+ALTER TABLE TB_USER COMMENT = '이름 ''x''';
+### OTHER | tableAddComment | map-null
+ALTER TABLE TB_USER COMMENT = '이름 ''x''';
+### OTHER | tableModifyComment | map-notnull
+ERROR VarsqlRuntimeException
+### OTHER | tableModifyComment | map-null
+ERROR VarsqlRuntimeException
+### OTHER | tableDropComment | map-notnull
+ERROR VarsqlRuntimeException
+### OTHER | tableDropComment | map-null
+ERROR VarsqlRuntimeException
+### OTHER | tableColumnAdd | map-notnull
+alter table TB_USER add column NAME VARCHAR(100) 'abc'
+### OTHER | tableColumnAdd | map-null
+alter table TB_USER add column NAME VARCHAR(100) 'abc'
+### OTHER | tableColumnRename | map-notnull
+ALTER TABLE TB_USER RENAME COLUMN NAME TO NAME2
+### OTHER | tableColumnRename | map-null
+ALTER TABLE TB_USER RENAME COLUMN NAME TO NAME2
+### OTHER | tableColumnModify | map-notnull
+alter table TB_USER modify NAME VARCHAR(100)  not null  'abc'
+### OTHER | tableColumnModify | map-null
+alter table TB_USER modify NAME VARCHAR(100)  'abc'
+### OTHER | tableColumnDrop | map-notnull
+alter table TB_USER drop  NAME
+### OTHER | tableColumnDrop | map-null
+alter table TB_USER drop  NAME
+### OTHER | tableColumnAddComment | map-notnull
+ALTER TABLE TB_USER MODIFY NAME VARCHAR(100) COMMENT '이름 ''x''';
+### OTHER | tableColumnAddComment | map-null
+ALTER TABLE TB_USER MODIFY NAME VARCHAR(100) COMMENT '이름 ''x''';
+### OTHER | tableColumnModifyComment | map-notnull
+ERROR VarsqlRuntimeException
+### OTHER | tableColumnModifyComment | map-null
+ERROR VarsqlRuntimeException
+### OTHER | tableColumnDropComment | map-notnull
+ERROR VarsqlRuntimeException
+### OTHER | tableColumnDropComment | map-null
+ERROR VarsqlRuntimeException
+### OTHER | tableConstraintKey | table-full
+ALTER TABLE TB_USER ADD CONSTRAINT TB_USER_PK PRIMARY KEY (ID, NAME);
+CREATE UNIQUE INDEX TB_USER_UQ ON TB_USER (NAME);
+ALTER TABLE TB_USER ADD CONSTRAINT TB_USER_FK FOREIGN KEY (ID, NAME) REFERENCES TB_DEPT(DEPT_ID, DEPT_NM);
+### OTHER | tableConstraintKey | table-nodrop
+
+### OTHER | tableConstraintKey | table-nullopt
+
+### OTHER | sql.tableSelect | sort
+select * from TB_SQL
+### OTHER | sql.tableSelect | nosort
+select * from TB_SQL
+### OTHER | sql.tableSelectCount | sort
+SELECT COUNT(*) as "cnt" FROM (select * from TB_SQL where a = 'x' and b < 3) AS count_table
+### OTHER | sql.tableSelectCount | nosort
+SELECT COUNT(*) as "cnt" FROM (select * from TB_SQL where a = 'x' and b < 3) AS count_table
+### OTHER | sql.tableSelectPaging | sort
+SELECT * FROM ( 
+	SELECT a.*, ROW_NUMBER() OVER (
+		ORDER BY A ,B
+	) AS rnum 
+	FROM ( 
+		select * from TB_SQL where a = 'x' and b < 3 
+	) a  
+) AS tmp WHERE rnum BETWEEN #{startRow} AND #{endRow}
+### OTHER | sql.tableSelectPaging | nosort
+SELECT * FROM ( 
+	SELECT a.*, ROW_NUMBER() OVER (
+	) AS rnum 
+	FROM ( 
+		select * from TB_SQL where a = 'x' and b < 3 
+	) a  
+) AS tmp WHERE rnum BETWEEN #{startRow} AND #{endRow}
+### OTHER | sql.tableInsert | sort
+insert into TB_SQL ( 
+    ID
+    ,NAME
+    ,REG_DT
+)values(
+	     ?
+	    , ?
+	    , ?
+)
+### OTHER | sql.tableInsert | nosort
+insert into TB_SQL ( 
+    ID
+    ,NAME
+    ,REG_DT
+)values(
+	     ?
+	    , ?
+	    , ?
+)
+### OTHER | sql.tableUpdate | sort
+update TB_SQL 
+ set 
+    ID = ?
+    ,NAME = ?
+    ,REG_DT = ?
+### OTHER | sql.tableUpdate | nosort
+update TB_SQL 
+ set 
+    ID = ?
+    ,NAME = ?
+    ,REG_DT = ?
+### OTHER | sql.tableDelete | sort
+delete from TB_SQL
+### OTHER | sql.tableDelete | nosort
+delete from TB_SQL
+### OTHER | sql.tableSelectInsert | sort
+ERROR VarsqlRuntimeException
+### OTHER | sql.tableSelectInsert | nosort
+ERROR VarsqlRuntimeException
+### OTHER | sql.tableMerge | sort
+MERGE INTO TB_SQL a
+USING dual on (
+	
+)
+when matched then 
+	update 
+	set 
+		    ID = ?
+		    ,NAME = ?
+		    ,REG_DT = ?
+when not matched then
+	insert(
+		    ID
+		    ,NAME
+		    ,REG_DT
+	)values(
+		     ?
+		    , ?
+		    , ?
+	)
+### OTHER | sql.tableMerge | nosort
+MERGE INTO TB_SQL a
+USING dual on (
+	
+)
+when matched then 
+	update 
+	set 
+		    ID = ?
+		    ,NAME = ?
+		    ,REG_DT = ?
+when not matched then
+	insert(
+		    ID
+		    ,NAME
+		    ,REG_DT
+	)values(
+		     ?
+		    , ?
+		    , ?
+	)
+### OTHER | sql.tableCreateSelect | sort
+CREATE TABLE TB_SQL_backup AS
+SELECT
+	*
+FROM TB_SQL
+WHERE condition;
+### OTHER | sql.tableCreateSelect | nosort
+CREATE TABLE TB_SQL_backup AS
+SELECT
+	*
+FROM TB_SQL
+WHERE condition;
+### db.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE dataSource SYSTEM  "../dtd/connection.config.dtd">
+
+<dataSource name="varsql">
+	<type>h2</type>
+	<driver>org.h2.Driver</driver>
+	<url>jdbc:h2:file:C:/x/db;AUTO_SERVER=TRUE</url>
+	<username>sa</username>
+	<password>pw&lt;1&gt;&amp;&apos;2&quot;</password>
+	<initial_size>5</initial_size>
+	<max_active>10</max_active>
+	<min_idle>3</min_idle>
+	<max_idle>5</max_idle>
+	<timebetweenevictionrunsmillis>60000</timebetweenevictionrunsmillis>
+	<test_while_idle>true</test_while_idle>
+	<pool_option></pool_option>
+	<connection_option>sslConnection=true</connection_option>
+</dataSource>

@@ -1,0 +1,267 @@
+# 09. REST API 목록 (브랜치 `migration/boot3`)
+
+React 화면이 쓰는 API 목록이다. 컨트롤러 코드의 매핑에서 뽑았다 (2026-12-19 기준). 전환 기준과 공통 규칙은 [08 문서 2.10](08-BOOT3-MIGRATION-LOG.md) 을 본다.
+
+## 공통 규칙
+- 응답은 모두 `{header, body}` (`ResponseResult`). 성공 `header.resultCode` 200, 단건 `body.item`, 목록 `body.list` + `body.pagination`.
+- 요청 값은 query / form 파라미터(기존 DTO 바인딩). 설치(`/api/setup/install`)만 JSON body. 파일 업로드는 multipart POST.
+- 목록 검색 파라미터: `page`, `pageSize`, `searchValue` (`HttpUtils.getSearchParameter`).
+- 상태 변경 요청(POST/PUT/PATCH/DELETE)은 CSRF 헤더 `varsql_ct`(쿠키 `varsql_ct` 값)가 필요하다. `/api/**` 의 GET 은 CSRF 를 검사하지 않는다(첫 요청에서 쿠키를 받는다).
+- 설치 전(설치 모드)에는 설치 API 외의 ajax 요청이 `header.resultCode` 412, `messageCode` `app.setup.required` 로 응답한다(HTTP 200). 화면은 이 응답을 받으면 `/app/setup` 으로 이동한다.
+- 권한: `/api/admin/**` ADMIN, `/api/manager/**` ADMIN·MANAGER, `/api/user/**`·`/api/databases/**` ADMIN·MANAGER·USER, `/api/guest/**` GUEST, `/api/join/**`·`/api/auth/password/**` 로그인 전 사용자, 그 밖의 `/api/**` 로그인 사용자.
+- `/api/databases/{conuid}/**` 는 `DatabaseAuthInterceptor` 가 로그인 사용자의 DB 인지 검사한다. 경로와 다른 `conuid` 파라미터는 거부한다.
+- 인증 / 로그아웃은 Spring Security 경로를 그대로 쓴다: `POST /login_check`, `GET /logout` (헤더 `X-Requested-With: XMLHttpRequest` 이면 JSON).
+
+## SQL 작업 공간 (/api/databases/{conuid})
+
+| 메서드 | 경로 | 컨트롤러 |
+|---|---|---|
+| DELETE | `/api/databases/{conuid}/board/articles/{articleId}` | BoardController |
+| DELETE | `/api/databases/{conuid}/board/articles/{articleId}/comments/{commentId}` | BoardController |
+| GET | `/api/databases/{conuid}/board/articles` | BoardController |
+| GET | `/api/databases/{conuid}/board/articles/{articleId}` | BoardController |
+| GET | `/api/databases/{conuid}/board/articles/{articleId}/comments` | BoardController |
+| GET | `/api/databases/{conuid}/board/articles/{articleId}/contents` | BoardController |
+| GET | `/api/databases/{conuid}/board/articles/{articleId}/files/{fileId}` | BoardController |
+| POST | `/api/databases/{conuid}/board/articles` | BoardController |
+| POST | `/api/databases/{conuid}/board/articles/{articleId}` | BoardController |
+| POST | `/api/databases/{conuid}/board/articles/{articleId}/comments` | BoardController |
+| GET | `/api/databases/{conuid}` | DatabaseController |
+| GET | `/api/databases/{conuid}/info` | DatabaseController |
+| GET | `/api/databases/{conuid}/objects` | DatabaseController |
+| GET | `/api/databases/{conuid}/objects/ddl` | DatabaseController |
+| GET | `/api/databases/{conuid}/objects/metadata` | DatabaseController |
+| GET | `/api/databases/{conuid}/service-menu` | DatabaseController |
+| POST | `/api/databases/{conuid}/requests/cancel` | DatabaseController |
+| PUT | `/api/databases/{conuid}/tab` | DatabaseController |
+| GET | `/api/databases/{conuid}/preferences/{prefKey:.+}` | DatabasePreferencesController |
+| PUT | `/api/databases/{conuid}/preferences/{prefKey:.+}` | DatabasePreferencesController |
+| POST | `/api/databases/{conuid}/utils/gen/convert-table-ddl` | DatabaseSourceGenerateController |
+| POST | `/api/databases/{conuid}/utils/gen/create-table-ddl` | DatabaseSourceGenerateController |
+| GET | `/api/databases/{conuid}/utils/multi-db-sql-execute` | DatabaseUtilsController |
+| GET | `/api/databases/{conuid}/utils/sql-template` | DatabaseUtilsController |
+| GET | `/api/databases/{conuid}/utils/table-column-search` | DatabaseUtilsController |
+| GET | `/api/databases/{conuid}/utils/erd` | DatabaseUtilsController |
+| GET | `/api/databases/{conuid}/utils/erd/relations` | DatabaseUtilsController |
+| GET | `/api/databases/{conuid}/utils/table-ddl-convert` | DatabaseUtilsController |
+| GET | `/api/databases/{conuid}/export/ddl` | ExportController |
+| GET | `/api/databases/{conuid}/export/ddl/objects` | ExportController |
+| GET | `/api/databases/{conuid}/export/spec` | ExportController |
+| GET | `/api/databases/{conuid}/export/spec/tables` | ExportController |
+| GET | `/api/databases/{conuid}/export/table-data` | ExportController |
+| POST | `/api/databases/{conuid}/export/ddl/download` | ExportController |
+| POST | `/api/databases/{conuid}/export/spec/download` | ExportController |
+| POST | `/api/databases/{conuid}/export/table-data/download` | ExportController |
+| POST | `/api/databases/{conuid}/files/import` | FileImportExportController |
+| POST | `/api/databases/{conuid}/files/upload` | FileImportExportController |
+| GET | `/api/databases/{conuid}/plugins/glossary` | PluginController |
+| GET | `/api/databases/{conuid}/plugins/history` | PluginController |
+| POST | `/api/databases/{conuid}/sql/cancel` | SQLController |
+| POST | `/api/databases/{conuid}/sql/execute` | SQLController |
+| POST | `/api/databases/{conuid}/sql/export` | SQLController |
+| POST | `/api/databases/{conuid}/sql/format` | SQLController |
+| POST | `/api/databases/{conuid}/sql/grid-download` | SQLController |
+| DELETE | `/api/databases/{conuid}/sql-files/{sqlId}` | SQLFileController |
+| GET | `/api/databases/{conuid}/sql-files` | SQLFileController |
+| GET | `/api/databases/{conuid}/sql-files/tabs` | SQLFileController |
+| GET | `/api/databases/{conuid}/sql-files/{sqlId}` | SQLFileController |
+| POST | `/api/databases/{conuid}/sql-files` | SQLFileController |
+| POST | `/api/databases/{conuid}/sql-files/save-all` | SQLFileController |
+
+## 사용자 (/api/user)
+
+| 메서드 | 경로 | 컨트롤러 |
+|---|---|---|
+| GET | `/api/user/batch-histories/{histSeq}` | DetailViewController |
+| GET | `/api/user/connection-tabs` | UserMainController |
+| GET | `/api/user/connections` | UserMainController |
+| GET | `/api/user/users` | UserMainController |
+| DELETE | `/api/user/notes` | UserNoteController |
+| GET | `/api/user/notes` | UserNoteController |
+| GET | `/api/user/notes/messages` | UserNoteController |
+| GET | `/api/user/notes/{noteId}/replies` | UserNoteController |
+| POST | `/api/user/notes` | UserNoteController |
+| POST | `/api/user/notes/resend` | UserNoteController |
+| PUT | `/api/user/notes/{noteId}/view` | UserNoteController |
+| DELETE | `/api/user/qna/{qnaid}` | UserPreferencesController |
+| GET | `/api/user/preferences/databases` | UserPreferencesController |
+| GET | `/api/user/profile` | UserPreferencesController |
+| GET | `/api/user/qna` | UserPreferencesController |
+| POST | `/api/user/qna` | UserPreferencesController |
+| PUT | `/api/user/password` | UserPreferencesController |
+| PUT | `/api/user/profile` | UserPreferencesController |
+| PUT | `/api/user/qna/{qnaid}` | UserPreferencesController |
+| DELETE | `/api/user/files` | UserPreferencesFileController |
+| GET | `/api/user/files` | UserPreferencesFileController |
+| GET | `/api/user/files/{fileId}` | UserPreferencesFileController |
+| GET | `/api/user/files/{fileId}/zip-entry` | UserPreferencesFileController |
+| DELETE | `/api/user/sql-files` | UserPreferencesSqlFileController |
+| GET | `/api/user/sql-files` | UserPreferencesSqlFileController |
+| GET | `/api/user/sql-files/{sqlId}` | UserPreferencesSqlFileController |
+
+## guest (/api/guest)
+
+| 메서드 | 경로 | 컨트롤러 |
+|---|---|---|
+| DELETE | `/api/guest/qna/{qnaid}` | GuestController |
+| GET | `/api/guest/qna` | GuestController |
+| POST | `/api/guest/qna` | GuestController |
+| PUT | `/api/guest/qna/{qnaid}` | GuestController |
+
+## 매니저 (/api/manager)
+
+| 메서드 | 경로 | 컨트롤러 |
+|---|---|---|
+| DELETE | `/api/manager/boards/{boardCode}/articles/{articleId}` | BoardMgmtController |
+| DELETE | `/api/manager/boards/{boardCode}/articles/{articleId}/comments/{commentId}` | BoardMgmtController |
+| GET | `/api/manager/boards/{boardCode}/articles` | BoardMgmtController |
+| GET | `/api/manager/boards/{boardCode}/articles/{articleId}` | BoardMgmtController |
+| GET | `/api/manager/boards/{boardCode}/articles/{articleId}/comments` | BoardMgmtController |
+| GET | `/api/manager/boards/{boardCode}/articles/{articleId}/contents` | BoardMgmtController |
+| GET | `/api/manager/boards/{boardCode}/articles/{articleId}/files/{fileId}` | BoardMgmtController |
+| POST | `/api/manager/boards/{boardCode}/articles` | BoardMgmtController |
+| POST | `/api/manager/boards/{boardCode}/articles/{articleId}` | BoardMgmtController |
+| POST | `/api/manager/boards/{boardCode}/articles/{articleId}/comments` | BoardMgmtController |
+| GET | `/api/manager/ddl-backups` | DDLBackupMgmtController |
+| GET | `/api/manager/ddl-backups/objects` | DDLBackupMgmtController |
+| POST | `/api/manager/ddl-backups` | DDLBackupMgmtController |
+| GET | `/api/manager/data-backups` | DataBackupMgmtController |
+| GET | `/api/manager/data-backups/objects` | DataBackupMgmtController |
+| GET | `/api/manager/data-backups/schemas` | DataBackupMgmtController |
+| POST | `/api/manager/data-backups` | DataBackupMgmtController |
+| GET | `/api/manager/diff/object-types` | DbDiffController |
+| DELETE | `/api/manager/db-groups/{groupId}` | DbGroupController |
+| GET | `/api/manager/db-groups` | DbGroupController |
+| GET | `/api/manager/db-groups/{groupId}/databases` | DbGroupController |
+| GET | `/api/manager/db-groups/{groupId}/users` | DbGroupController |
+| POST | `/api/manager/db-groups` | DbGroupController |
+| PUT | `/api/manager/db-groups/{groupId}` | DbGroupController |
+| PUT | `/api/manager/db-groups/{groupId}/databases` | DbGroupController |
+| PUT | `/api/manager/db-groups/{groupId}/users` | DbGroupController |
+| DELETE | `/api/manager/glossary/{wordIdx}` | GlossaryController |
+| GET | `/api/manager/glossary` | GlossaryController |
+| POST | `/api/manager/glossary` | GlossaryController |
+| PUT | `/api/manager/glossary/{wordIdx}` | GlossaryController |
+| GET | `/api/manager/common/database-options` | ManagerCommonController |
+| GET | `/api/manager/common/databases` | ManagerCommonController |
+| GET | `/api/manager/common/objects` | ManagerCommonController |
+| GET | `/api/manager/common/objects/metadata` | ManagerCommonController |
+| GET | `/api/manager/common/users` | ManagerCommonController |
+| GET | `/api/manager/qna` | QnaController |
+| PUT | `/api/manager/qna/{qnaid}/answer` | QnaController |
+| DELETE | `/api/manager/jobs/{jobUid}` | SchedulerMgmtController |
+| GET | `/api/manager/jobs/{jobUid}` | SchedulerMgmtController |
+| GET | `/api/manager/jobs/{jobUid}/history` | SchedulerMgmtController |
+| POST | `/api/manager/jobs/{jobUid}/control` | SchedulerMgmtController |
+| GET | `/api/manager/stats/date` | SqlStatsController |
+| GET | `/api/manager/stats/day` | SqlStatsController |
+| GET | `/api/manager/stats/default-period` | SqlStatsController |
+| GET | `/api/manager/stats/executing` | SqlStatsController |
+| GET | `/api/manager/stats/logs` | SqlStatsController |
+| GET | `/api/manager/stats/user-rank` | SqlStatsController |
+| POST | `/api/manager/stats/executing/cancel` | SqlStatsController |
+| DELETE | `/api/manager/tasks/data-migration/{taskId}` | TaskDataMigMgmtController |
+| GET | `/api/manager/tasks/data-migration` | TaskDataMigMgmtController |
+| GET | `/api/manager/tasks/data-migration/options` | TaskDataMigMgmtController |
+| GET | `/api/manager/tasks/data-migration/{taskId}/history` | TaskDataMigMgmtController |
+| POST | `/api/manager/tasks/data-migration` | TaskDataMigMgmtController |
+| POST | `/api/manager/tasks/data-migration/{taskId}/copy` | TaskDataMigMgmtController |
+| POST | `/api/manager/tasks/data-migration/{taskId}/execute` | TaskDataMigMgmtController |
+| GET | `/api/manager/task-jobs` | TaskJobMgmtController |
+| GET | `/api/manager/task-jobs/tasks` | TaskJobMgmtController |
+| POST | `/api/manager/task-jobs` | TaskJobMgmtController |
+| DELETE | `/api/manager/tasks/sql/{taskId}` | TaskSqlMgmtController |
+| GET | `/api/manager/tasks/sql` | TaskSqlMgmtController |
+| GET | `/api/manager/tasks/sql/{taskId}/history` | TaskSqlMgmtController |
+| POST | `/api/manager/tasks/sql` | TaskSqlMgmtController |
+| POST | `/api/manager/tasks/sql/{taskId}/copy` | TaskSqlMgmtController |
+| POST | `/api/manager/tasks/sql/{taskId}/execute` | TaskSqlMgmtController |
+| DELETE | `/api/manager/users/{viewid}/db-groups/{groupId}` | UserMgmtController |
+| GET | `/api/manager/users` | UserMgmtController |
+| GET | `/api/manager/users/{viewid}` | UserMgmtController |
+| POST | `/api/manager/users/{viewid}/password-reset` | UserMgmtController |
+| PUT | `/api/manager/users/accept` | UserMgmtController |
+| PUT | `/api/manager/users/{viewid}/block` | UserMgmtController |
+| PUT | `/api/manager/users/{viewid}/db-block` | UserMgmtController |
+
+## 관리자 (/api/admin)
+
+| 메서드 | 경로 | 컨트롤러 |
+|---|---|---|
+| GET | `/api/admin/db-types` | AdminController |
+| GET | `/api/admin/env/app-config` | AdminController |
+| GET | `/api/admin/env/system-info` | AdminController |
+| GET | `/api/admin/jdbc-url-formats` | AdminController |
+| DELETE | `/api/admin/databases/{vconnid}` | AdminDbMgmtController |
+| GET | `/api/admin/databases` | AdminDbMgmtController |
+| GET | `/api/admin/databases/drivers` | AdminDbMgmtController |
+| GET | `/api/admin/databases/jdbc-providers` | AdminDbMgmtController |
+| GET | `/api/admin/databases/names` | AdminDbMgmtController |
+| GET | `/api/admin/databases/{vconnid}` | AdminDbMgmtController |
+| POST | `/api/admin/databases` | AdminDbMgmtController |
+| POST | `/api/admin/databases/connection-check` | AdminDbMgmtController |
+| POST | `/api/admin/databases/{vconnid}/connection-close` | AdminDbMgmtController |
+| POST | `/api/admin/databases/{vconnid}/connection-reset` | AdminDbMgmtController |
+| POST | `/api/admin/databases/{vconnid}/copy` | AdminDbMgmtController |
+| POST | `/api/admin/databases/{vconnid}/password-view` | AdminDbMgmtController |
+| PUT | `/api/admin/databases/{vconnid}` | AdminDbMgmtController |
+| DELETE | `/api/admin/drivers/{driverProviderId}` | DriverProvierMgmtController |
+| GET | `/api/admin/drivers` | DriverProvierMgmtController |
+| GET | `/api/admin/drivers/db-types` | DriverProvierMgmtController |
+| GET | `/api/admin/drivers/driver-classes` | DriverProvierMgmtController |
+| GET | `/api/admin/drivers/{driverProviderId}` | DriverProvierMgmtController |
+| POST | `/api/admin/drivers` | DriverProvierMgmtController |
+| POST | `/api/admin/drivers/check` | DriverProvierMgmtController |
+| GET | `/api/admin/error-logs` | ErrorLogController |
+| GET | `/api/admin/managers` | ManagerMgmtController |
+| GET | `/api/admin/managers/candidates` | ManagerMgmtController |
+| GET | `/api/admin/managers/databases/{vconnid}` | ManagerMgmtController |
+| PUT | `/api/admin/managers/databases/{vconnid}` | ManagerMgmtController |
+| PUT | `/api/admin/managers/{viewid}/role` | ManagerMgmtController |
+
+## 인증 / 가입 / 설치 / 파일 / 공통
+
+| 메서드 | 경로 | 컨트롤러 |
+|---|---|---|
+| GET | `/api/setup` | AppSetupController |
+| GET | `/setup, /setup/` | AppSetupController |
+| POST | `/api/setup/install, /setup/install` | AppSetupController |
+| GET | `/api/auth/me` | AuthApiController |
+| GET | `/api/auth/password/reset-mode` | AuthApiController |
+| GET | `/api/auth/password/token-check` | AuthApiController |
+| POST | `/api/auth/password/reset` | AuthApiController |
+| POST | `/api/auth/password/reset-mail` | AuthApiController |
+| GET | `/api/files/images/{fileId}` | DownloadController |
+| POST | `/api/files/text-download` | DownloadController |
+| GET | `/api/admin/driver-files/{fileId}/download` | FileDownloadController |
+| GET | `/api/files/download` | FileDownloadController |
+| GET | `/api/files/{fileId}/download` | FileDownloadController |
+| GET | `/api/manager/backup-files/{histSeq}/download` | FileDownloadController |
+| POST | `/api/files` | FileUploadController |
+| POST | `/api/files/images` | FileUploadController |
+| GET | `/api/join/email-check` | JoinController |
+| GET | `/api/join/id-check` | JoinController |
+| POST | `/api/join` | JoinController |
+| GET | `/api/progress/{progressUid}` | ProgressInfoController |
+
+## 비고
+- `PUT /api/user/password`: `currPw`, `upw`, `confirmUpw` 필수. 확인 불일치 422, 현재 비밀번호 틀림 `resultCode` 50001(`VarsqlAppCode.COMM_PASSWORD_NOT_VALID`).
+- `PUT /api/user/profile`: 보낸 항목으로 사용자 정보를 덮어쓴다(빠진 항목은 비워진다). 화면은 모든 항목을 보낸다.
+- 쪽지: `POST /api/user/notes/resend` 는 받은 쪽지에만 답장(원래 보낸 사람에게 감). `GET /api/user/notes/{noteId}/replies` 는 보낸 사람 / 받은 사람만.
+- `POST /api/user/notes`: `noteTitle`(필수, 1000자), `noteCont`, `recvId`(받는 사람 viewid, `;;` 구분, 1~100명, 있는 사용자만. 아니면 422 `body.item` = `recvId`).
+- `GET /api/user/users?searchValue=`: 쪽지 받는 사람 검색(이름 / 아이디, 관리자 제외). 검색어 없으면 빈 목록. 항목 `{viewid, uid, uname, orgNm, deptNm}`.
+- `GET /api/user/notes/messages?viewMode=new`: 읽지 않은 받은 쪽지(상단 알림).
+- 실시간 알림: STOMP 엔드포인트 `/ws/topic`(SockJS, 일반 WebSocket 은 `/ws/topic/websocket`), 구독 `/user/topic/{본인 viewid}`. 본문 `{type, message, item}`: `USER_BLOCK`(로그아웃), `USER_DB_BLOCK`(`item.vconuid` = conuid), 그 밖은 새 쪽지.
+- SQL 파일 탭(`POST /api/databases/{conuid}/sql-files`, `mode`): `newfile`(sqlTitle, sqlCont → `body.item.sqlId`, 탭은 만들지 않음) → `addTab`(sqlId, prevSqlId=마지막 탭), `viewTab`(sqlId), `query`(sqlId, sqlCont, editorCursor JSON `{lineNumber, column}`), `title`(sqlId, sqlTitle), `moveTab`(sqlId, prevSqlId=옮긴 뒤 앞 탭, 맨 앞이면 prevSqlId 비우고 firstSqlId=원래 첫 탭), `delTab` / `delTab-other` / `delTab-all`(sqlId, len=남는 탭 수). 모두 본인 파일만. `query` 에 `sqlParam` 을 보내면 파라미터도 저장한다.
+- SQL 파라미터: `POST .../sql/execute` 에 `sqlParam`(JSON 객체 문자열, 예: `{"commentId":"1"}`)을 보내면 SQL 의 `#{이름}` / `${이름}` 에 값을 넣어 실행한다(기존 엔진 그대로). 저장 형식도 같다(`VTSQL_SQLFILE.SQL_PARAM`).
+- 목록 API 의 페이징은 `page`, `pageSize`, `searchValue` 파라미터, 응답 `body.pagination` = `{page, pageSize, totalCount, totalPages}`.
+- `GET /api/auth/password/reset-mode`: `body.item` 은 `EMAIL` 또는 `MANAGER`. `POST /api/auth/password/reset-mail` 은 EMAIL 모드가 아니면 403.
+- `POST /api/join`: 값 검증 실패와 비밀번호 확인 불일치는 422(`body.item` 에 필드 이름), 아이디 / 이메일 중복은 409.
+- `GET /api/databases/{conuid}` 와 `GET /api/databases/{conuid}/workspace` 는 같은 API 다 (DB 진입: 권한 검사 + 접속 이력).
+- 게시판 글 수정은 multipart 이므로 `POST /.../articles/{articleId}` 로 받는다.
+- `/setup`, `/setup/install` 은 기존 설정 화면(setup.jsp)용으로 React 설정 화면 검증 전까지 함께 둔다.
+- 화면(JSP)만 그리던 매핑(`/login`, `/lostPassword`, `/resetPassword`, `/error/**`, `/database/menu/**`, `/database/extension/**`, `/manager`, `/help/**`, `/sso/**`, `/i18nMessage`)은 React 화면 검증 전까지 그대로 둔다.
+- 작업 화면 도구 파라미터(기존 화면과 같음): 명세서 `POST .../export/spec/download` `prefVal`=`{exportName, schema, sheetFlag, addTableDefinitionFlag, tables:[{name}], columns:[{code,title,custom}]}`. DDL `POST .../export/ddl/download` `prefVal`=`{exportName, exportInfo:{유형:[{name}]}}`. 테이블 데이터 `POST .../export/table-data/download` `prefVal`=`{conuid, schema, exportType, exportItems:[{name, condition}], fileName, limit, charset}` → `body.item` 은 기존 다운로드 주소(`/file/download?contId=&fileId=`), 화면은 `fileId` 로 `/api/user/files/{fileId}` 내려받기.
+- 결과 내려받기 `POST .../sql/grid-download`: `exportType`(CSV / JSON / XML / EXCEL), `headerInfo`(결과 컬럼 JSON), `gridData`(행 JSON), `fileName`. 테이블 하나 데이터 `POST .../sql/export`: `objectName`, `exportObjectName`, `exportType`(SQL / CSV / JSON / XML / EXCEL), `columnInfo`, `conditionQuery`, `limit`, `charset`.
+- 파일 가져오기: `POST .../files/upload`(multipart: `div`=import, `fileExtensions`, `file`) → `POST .../files/import`(`importType` sql / json / xml, `fileIds` 쉼표 구분, `progressUid`). 결과 `{fileId, fileName, resultCount, resultCode(200 성공), message}`.
+- 백업 결과 파일: `GET /api/manager/backup-files/{histSeq}/download`(매니저 / 관리자).

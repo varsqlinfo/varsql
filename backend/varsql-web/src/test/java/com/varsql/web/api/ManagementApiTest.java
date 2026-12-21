@@ -1,0 +1,724 @@
+package com.varsql.web.api;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+
+import java.io.File;
+import java.util.List;
+
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.mock.web.MockHttpSession;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.daracl.common.constants.ResultStatusCode;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.varsql.core.common.code.VarsqlAppCode;
+import com.varsql.core.common.constants.VarsqlConstants;
+import com.varsql.core.configuration.Configuration;
+import com.varsql.test.BaseTestCase;
+import com.varsql.test.TestDataFactory;
+import com.varsql.web.VarsqlApplication;
+import com.varsql.web.model.entity.db.DBConnectionEntity;
+import com.varsql.web.model.entity.db.DBManagerEntity;
+import com.varsql.web.model.entity.scheduler.JobEntity;
+import com.varsql.web.model.entity.task.TaskSqlEntity;
+import com.varsql.web.model.entity.task.TaskTransferEntity;
+import com.varsql.web.model.entity.db.DBTypeDriverProviderEntity;
+import com.varsql.web.model.entity.user.UserEntity;
+import com.varsql.web.repository.db.DBConnectionEntityRepository;
+import com.varsql.web.repository.db.DBConnectionViewEntityRepository;
+import com.varsql.web.repository.db.DBManagerEntityRepository;
+import com.varsql.web.repository.scheduler.JobEntityRepository;
+import com.varsql.web.repository.task.TaskSqlRepository;
+import com.varsql.web.repository.task.TaskTransferRepository;
+import com.varsql.web.repository.db.DBTypeDriverProviderRepository;
+import com.varsql.web.repository.user.UserInfoRepository;
+
+/**
+ * 사용자 / 관리자 / 가입 / 게시판 REST API 통합 테스트(권한, 본인 확인, 입력 검증).
+ *
+ * <p>대상 DB 에 접속하지 않는 API 만 확인하므로 접속 정보는 메타 데이터로만 등록한다.
+ * 테스트 데이터는 트랜잭션 롤백으로 지운다.
+ */
+@SpringBootTest(classes = VarsqlApplication.class)
+@AutoConfigureMockMvc
+@Transactional
+class ManagementApiTest extends BaseTestCase {
+
+	private static final String PW = "Api-test-1234";
+	private static final String ADMIN_ID = "mgmtadmin";
+	private static final String USER_A = "mgmtusera";
+	private static final String USER_B = "mgmtuserb";
+	private static final String DB_1 = "mgmt-db-1";
+	private static final String DB_2 = "mgmt-db-2";
+	private static final String MANAGER_ID = "mgmtmanager";
+
+	/** DB 이름 → vconnid */
+	private final java.util.Map<String, String> vconnids = new java.util.HashMap<>();
+
+	private final ObjectMapper objectMapper = new ObjectMapper();
+
+	@Autowired
+	private MockMvc mockMvc;
+
+	@PersistenceContext
+	private EntityManager entityManager;
+
+	@Autowired
+	private UserInfoRepository userInfoRepository;
+
+	@Autowired
+	private DBConnectionEntityRepository dbConnectionEntityRepository;
+
+	@Autowired
+	private DBTypeDriverProviderRepository dbTypeDriverProviderRepository;
+
+	@Autowired
+	private DBManagerEntityRepository dbManagerEntityRepository;
+
+	@Autowired
+	private TaskSqlRepository taskSqlRepository;
+
+	@Autowired
+	private TaskTransferRepository taskTransferRepository;
+
+	@Autowired
+	private JobEntityRepository jobEntityRepository;
+
+	@Autowired
+	private DBConnectionViewEntityRepository dbConnectionViewEntityRepository;
+
+	@BeforeEach
+	void setUpMetaData() {
+		saveUser(ADMIN_ID, "ADMIN");
+		saveUser(USER_A, "USER");
+		saveUser(USER_B, "USER");
+
+		DBTypeDriverProviderEntity provider = DBTypeDriverProviderEntity.builder()
+				.driverId("004")
+				.providerName("mgmt-test-h2")
+				.dbType("H2")
+				.directYn("N")
+				.driverClass("org.h2.Driver")
+				.pathType("path")
+				.driverPath(new File("build/tmp/not-used.jar").getAbsolutePath())
+				.validationQuery("select 1")
+				.build();
+		setRegUpdId(provider);
+		provider = dbTypeDriverProviderRepository.save(provider);
+
+		for (String name : new String[] { DB_1, DB_2 }) {
+			DBConnectionEntity conn = TestDataFactory.connectionBuilder(provider)
+					.vname(name)
+					.vurl("jdbc:h2:mem:" + name)
+					.vid("sa")
+					.vpw("")
+					.build();
+			setRegUpdId(conn);
+			vconnids.put(name, dbConnectionEntityRepository.save(conn).getVconnid());
+		}
+
+		// 비밀번호 암호화는 DB 에 쓸 때 적용된다. 반영 후 영속성 컨텍스트를 비운다(SqlWorkspaceApiTest 참고)
+		entityManager.flush();
+		entityManager.clear();
+	}
+
+	@Test
+	void qnaCanBeChangedOnlyByWriter() throws Exception {
+		MockHttpSession userA = login(USER_A);
+		MockHttpSession userB = login(USER_B);
+
+		assertSuccess(json(mockMvc.perform(post("/api/user/qna").session(userA).with(csrf())
+				.param("title", "qna title").param("question", "question")
+				.param("answer", "답변을 직접 넣을 수 없다")).andReturn()));
+
+		JsonNode list = json(mockMvc.perform(get("/api/user/qna").session(userA)).andReturn());
+		assertSuccess(list);
+		JsonNode qna = findBy(list.at("/body/list"), "title", "qna title");
+		String qnaid = qna.path("qnaid").asText();
+		assertFalse(qnaid.isEmpty(), "qna : " + list);
+		assertEquals("", qna.path("answer").asText(""), "등록 시 answer 는 무시한다");
+
+		// 다른 사용자는 수정 / 삭제할 수 없다
+		JsonNode otherUpdate = json(mockMvc.perform(put("/api/user/qna/" + qnaid).session(userB).with(csrf())
+				.param("title", "changed").param("question", "changed")).andReturn());
+		assertEquals(ResultStatusCode.FORBIDDEN.getCode(), otherUpdate.at("/header/resultCode").asInt(), "other update : " + otherUpdate);
+
+		JsonNode otherDelete = json(mockMvc.perform(delete("/api/user/qna/" + qnaid).session(userB).with(csrf())).andReturn());
+		assertEquals(ResultStatusCode.FORBIDDEN.getCode(), otherDelete.at("/header/resultCode").asInt(), "other delete : " + otherDelete);
+
+		// 작성자는 수정 / 삭제할 수 있다
+		assertSuccess(json(mockMvc.perform(put("/api/user/qna/" + qnaid).session(userA).with(csrf())
+				.param("title", "qna title 2").param("question", "question 2")).andReturn()));
+		assertSuccess(json(mockMvc.perform(delete("/api/user/qna/" + qnaid).session(userA).with(csrf())).andReturn()));
+
+		// 없는 글
+		JsonNode notFound = json(mockMvc.perform(delete("/api/user/qna/" + qnaid).session(userA).with(csrf())).andReturn());
+		assertNotEquals(ResultStatusCode.SUCCESS.getCode(), notFound.at("/header/resultCode").asInt(), "deleted qna : " + notFound);
+	}
+
+	@Test
+	void profileAndPasswordChange() throws Exception {
+		MockHttpSession userA = login(USER_A);
+
+		// 화면에 있는 모든 항목을 저장한다(이전 화면은 일부만 보내 나머지가 지워졌다)
+		assertSuccess(json(mockMvc.perform(put("/api/user/profile").session(userA).with(csrf())
+				.param("uname", "사용자A").param("orgNm", "org").param("deptNm", "dept")
+				.param("mobileNo", "010").param("telNo", "02").param("empNo", "E1")
+				.param("lang", "ko").param("description", "desc")).andReturn()));
+		JsonNode profile = json(mockMvc.perform(get("/api/user/profile").session(userA)).andReturn());
+		assertSuccess(profile);
+		assertEquals(USER_A, profile.at("/body/item/uid").asText());
+		assertEquals("사용자A", profile.at("/body/item/uname").asText());
+		assertEquals("org", profile.at("/body/item/orgNm").asText());
+		assertEquals("dept", profile.at("/body/item/deptNm").asText());
+		assertEquals("E1", profile.at("/body/item/empNo").asText());
+
+		// 이름은 필수
+		JsonNode noName = json(mockMvc.perform(put("/api/user/profile").session(userA).with(csrf()).param("uname", " ")).andReturn());
+		assertEquals(ResultStatusCode.DATA_NOT_VALID.getCode(), noName.at("/header/resultCode").asInt(), "no name : " + noName);
+		assertEquals("uname", noName.at("/body/item").asText());
+
+		String newPw = "Changed-pw-5678";
+		// 현재 비밀번호 없음
+		JsonNode noCurr = json(mockMvc.perform(put("/api/user/password").session(userA).with(csrf())
+				.param("upw", newPw).param("confirmUpw", newPw)).andReturn());
+		assertEquals(ResultStatusCode.DATA_NOT_VALID.getCode(), noCurr.at("/header/resultCode").asInt(), "no current : " + noCurr);
+		assertEquals("currPw", noCurr.at("/body/item").asText());
+
+		// 확인 값 불일치
+		JsonNode mismatch = json(mockMvc.perform(put("/api/user/password").session(userA).with(csrf())
+				.param("currPw", PW).param("upw", newPw).param("confirmUpw", newPw + "x")).andReturn());
+		assertEquals(ResultStatusCode.DATA_NOT_VALID.getCode(), mismatch.at("/header/resultCode").asInt(), "mismatch : " + mismatch);
+		assertEquals("msg.valid.password.identical", mismatch.at("/header/messageCode").asText());
+		assertEquals("confirmUpw", mismatch.at("/body/item").asText());
+
+		// 현재 비밀번호 틀림
+		JsonNode wrong = json(mockMvc.perform(put("/api/user/password").session(userA).with(csrf())
+				.param("currPw", PW + "x").param("upw", newPw).param("confirmUpw", newPw)).andReturn());
+		assertEquals(VarsqlAppCode.COMM_PASSWORD_NOT_VALID.getCode(), wrong.at("/header/resultCode").asInt(), "wrong current : " + wrong);
+
+		assertSuccess(json(mockMvc.perform(put("/api/user/password").session(userA).with(csrf())
+				.param("currPw", PW).param("upw", newPw).param("confirmUpw", newPw)).andReturn()));
+		entityManager.flush();
+		entityManager.clear();
+
+		// 새 비밀번호로 로그인
+		assertSuccess(json(mockMvc.perform(post("/login_check")
+				.header("X-Requested-With", "XMLHttpRequest")
+				.param("vsql_login_id", USER_A)
+				.param("vsql_login_password", newPw)
+				.with(csrf())).andReturn()));
+	}
+
+	@Test
+	void notesAreVisibleToParticipantsOnly() throws Exception {
+		MockHttpSession userA = login(USER_A);
+		MockHttpSession userB = login(USER_B);
+		MockHttpSession admin = login(ADMIN_ID);
+		String viewidB = userInfoRepository.findByUid(USER_B).getViewid();
+
+		assertSuccess(json(mockMvc.perform(post("/api/user/notes").session(userA).with(csrf())
+				.param("noteTitle", "note title").param("noteCont", "note content").param("recvId", viewidB)).andReturn()));
+
+		// 받는 사람은 있는 사용자만(이전에는 아무 값이나 저장됐다)
+		for (String invalid : new String[] {"no-such-user", ";;"}) {
+			JsonNode badRecv = json(mockMvc.perform(post("/api/user/notes").session(userA).with(csrf())
+					.param("noteTitle", "x").param("noteCont", "x").param("recvId", invalid)).andReturn());
+			assertEquals(ResultStatusCode.DATA_NOT_VALID.getCode(), badRecv.at("/header/resultCode").asInt(), invalid + " : " + badRecv);
+			assertEquals("recvId", badRecv.at("/body/item").asText());
+		}
+
+		// 검색어 없이 보낸 / 받은 쪽지 목록(이전에는 보낸 쪽지가 '%null%' 로 검색됐다)
+		JsonNode sent = json(mockMvc.perform(get("/api/user/notes").session(userA).param("viewMode", "send")).andReturn());
+		assertSuccess(sent);
+		JsonNode sentNote = findBy(sent.at("/body/list"), "noteTitle", "note title");
+		String noteId = sentNote.path("noteId").asText();
+
+		JsonNode recv = json(mockMvc.perform(get("/api/user/notes").session(userB).param("viewMode", "recv")).andReturn());
+		assertSuccess(recv);
+		// 상단 알림: 읽지 않은 쪽지
+		JsonNode unread = json(mockMvc.perform(get("/api/user/notes/messages").session(userB).param("viewMode", "new")).andReturn());
+		assertSuccess(unread);
+		findBy(unread.at("/body/list"), "noteId", noteId);
+
+		// 읽기 전에는 읽은 날짜가 없다(이전에는 현재 시간이 보였다)
+		assertEquals("", findBy(recv.at("/body/list"), "noteId", noteId).path("viewDt").asText(""), "before view : " + recv);
+		assertSuccess(json(mockMvc.perform(put("/api/user/notes/" + noteId + "/view").session(userB).with(csrf())).andReturn()));
+		entityManager.flush();
+		entityManager.clear();
+		JsonNode unreadAfter = json(mockMvc.perform(get("/api/user/notes/messages").session(userB).param("viewMode", "new")).andReturn());
+		for (JsonNode item : unreadAfter.at("/body/list")) {
+			assertNotEquals(noteId, item.path("noteId").asText(), "읽은 쪽지는 새 쪽지가 아니다 : " + unreadAfter);
+		}
+		JsonNode viewed = json(mockMvc.perform(get("/api/user/notes").session(userB).param("viewMode", "recv")).andReturn());
+		assertFalse(findBy(viewed.at("/body/list"), "noteId", noteId).path("viewDt").asText("").isEmpty(), "after view : " + viewed);
+
+		// 받은 쪽지도 검색어를 쓴다
+		JsonNode recvSearch = json(mockMvc.perform(get("/api/user/notes").session(userB).param("viewMode", "recv").param("searchValue", "없는 제목")).andReturn());
+		assertSuccess(recvSearch);
+		assertEquals(0, recvSearch.at("/body/list").size(), "recv search : " + recvSearch);
+
+		// 답장
+		assertSuccess(json(mockMvc.perform(post("/api/user/notes/resend").session(userB).with(csrf())
+				.param("noteId", noteId).param("noteTitle", "note title").param("reNoteCont", "reply content").param("recvId", "resend")).andReturn()));
+
+		// 답장은 원래 보낸 사람이 받는다
+		JsonNode recvA = json(mockMvc.perform(get("/api/user/notes").session(userA).param("viewMode", "recv")).andReturn());
+		assertSuccess(recvA);
+		findBy(recvA.at("/body/list"), "noteTitle", "[re]note title");
+
+		// 받지 않은 쪽지에는 답장할 수 없다
+		JsonNode otherReply = json(mockMvc.perform(post("/api/user/notes/resend").session(admin).with(csrf())
+				.param("noteId", noteId).param("noteTitle", "x").param("reNoteCont", "x").param("recvId", "resend")).andReturn());
+		assertEquals(ResultStatusCode.FORBIDDEN.getCode(), otherReply.at("/header/resultCode").asInt(), "other reply : " + otherReply);
+
+		// 보낸 사람 / 받은 사람은 답장 목록을 본다
+		JsonNode replies = json(mockMvc.perform(get("/api/user/notes/" + noteId + "/replies").session(userA)).andReturn());
+		assertSuccess(replies);
+		findBy(replies.at("/body/list"), "noteCont", "reply content");
+		assertSuccess(json(mockMvc.perform(get("/api/user/notes/" + noteId + "/replies").session(userB)).andReturn()));
+
+		// 관계없는 사용자는 볼 수 없다
+		JsonNode other = json(mockMvc.perform(get("/api/user/notes/" + noteId + "/replies").session(admin)).andReturn());
+		assertEquals(ResultStatusCode.FORBIDDEN.getCode(), other.at("/header/resultCode").asInt(), "other : " + other);
+	}
+
+	@Test
+	void recipientSearchReturnsMinimalFields() throws Exception {
+		MockHttpSession userA = login(USER_A);
+
+		// 검색어 없으면 빈 목록(사용자 전체를 내려주지 않는다)
+		JsonNode blank = json(mockMvc.perform(get("/api/user/users").session(userA)).andReturn());
+		assertSuccess(blank);
+		assertEquals(0, blank.at("/body/list").size(), "blank : " + blank);
+
+		JsonNode found = json(mockMvc.perform(get("/api/user/users").session(userA).param("searchValue", "mgmt")).andReturn());
+		assertSuccess(found);
+		JsonNode userB = findBy(found.at("/body/list"), "uid", USER_B);
+		assertEquals(userInfoRepository.findByUid(USER_B).getViewid(), userB.path("viewid").asText());
+		assertFalse(userB.has("uemail"), "이메일을 내려주지 않는다 : " + userB);
+		assertFalse(userB.has("mobileNo"), "전화번호를 내려주지 않는다 : " + userB);
+		// 관리자는 받는 사람 검색에 나오지 않는다(기존 규칙)
+		for (JsonNode item : found.at("/body/list")) {
+			assertNotEquals(ADMIN_ID, item.path("uid").asText(), "admin : " + found);
+		}
+	}
+
+	@Test
+	void adminApiRequiresAdmin() throws Exception {
+		JsonNode byUser = json(mockMvc.perform(get("/api/admin/databases").session(login(USER_A))).andReturn());
+		assertNotEquals(ResultStatusCode.SUCCESS.getCode(), byUser.at("/header/resultCode").asInt(), "user → admin api : " + byUser);
+
+		JsonNode byUserManager = json(mockMvc.perform(get("/api/manager/users").session(login(USER_A))).andReturn());
+		assertNotEquals(ResultStatusCode.SUCCESS.getCode(), byUserManager.at("/header/resultCode").asInt(), "user → manager api : " + byUserManager);
+
+		MockHttpSession admin = login(ADMIN_ID);
+		JsonNode dbList = json(mockMvc.perform(get("/api/admin/databases").session(admin).param("pageSize", "100")).andReturn());
+		assertSuccess(dbList);
+		assertNotNull(findBy(dbList.at("/body/list"), "vname", DB_1));
+
+		assertSuccess(json(mockMvc.perform(get("/api/admin/db-types").session(admin)).andReturn()));
+		assertSuccess(json(mockMvc.perform(get("/api/manager/users").session(admin)).andReturn()));
+	}
+
+	@Test
+	void joinApiIsForAnonymousOnly() throws Exception {
+		String uid = "mgmtjoin";
+
+		JsonNode before = json(mockMvc.perform(get("/api/join/id-check").param("uid", uid)).andReturn());
+		assertSuccess(before);
+		assertEquals(0, before.at("/body/item").asLong());
+
+		// 입력 검증 실패
+		JsonNode invalid = json(mockMvc.perform(post("/api/join").with(csrf()).param("uid", uid)).andReturn());
+		assertNotEquals(ResultStatusCode.SUCCESS.getCode(), invalid.at("/header/resultCode").asInt(), "invalid join : " + invalid);
+
+		// 비밀번호 확인 불일치
+		JsonNode mismatch = json(mockMvc.perform(post("/api/join").with(csrf())
+				.param("uid", uid).param("uname", "join user").param("uemail", "mgmtjoin@varsql.test")
+				.param("upw", PW).param("confirmUpw", PW + "x")).andReturn());
+		assertEquals(ResultStatusCode.DATA_NOT_VALID.getCode(), mismatch.at("/header/resultCode").asInt(), "mismatch : " + mismatch);
+		assertEquals("msg.valid.password.identical", mismatch.at("/header/messageCode").asText());
+		assertEquals("confirmUpw", mismatch.at("/body/item").asText());
+
+		assertSuccess(json(mockMvc.perform(post("/api/join").with(csrf())
+				.param("uid", uid).param("uname", "join user").param("uemail", "mgmtjoin@varsql.test")
+				.param("upw", PW).param("confirmUpw", PW)).andReturn()));
+
+		JsonNode after = json(mockMvc.perform(get("/api/join/id-check").param("uid", uid)).andReturn());
+		assertEquals(1, after.at("/body/item").asLong());
+
+		// 같은 아이디 다시 가입
+		JsonNode duplicate = json(mockMvc.perform(post("/api/join").with(csrf())
+				.param("uid", uid).param("uname", "join user").param("uemail", "mgmtjoin2@varsql.test")
+				.param("upw", PW).param("confirmUpw", PW)).andReturn());
+		assertEquals(ResultStatusCode.DUPLICATES.getCode(), duplicate.at("/header/resultCode").asInt(), "duplicate : " + duplicate);
+
+		// 로그인 사용자는 가입 API 를 쓸 수 없다(anonymous)
+		JsonNode loggedIn = json(mockMvc.perform(get("/api/join/id-check").param("uid", uid).session(login(USER_A))).andReturn());
+		assertNotEquals(ResultStatusCode.SUCCESS.getCode(), loggedIn.at("/header/resultCode").asInt(), "logged in join : " + loggedIn);
+	}
+
+	@Test
+	void passwordResetFollowsResetMode() throws Exception {
+		JsonNode mode = json(mockMvc.perform(get("/api/auth/password/reset-mode")).andReturn());
+		assertSuccess(mode);
+		String resetMode = mode.at("/body/item").asText();
+		assertEquals(Configuration.getInstance().getPasswordResetMode().name(), resetMode);
+
+		// 메일 방식이 아니면 재설정 메일을 보내지 않는다
+		if (!VarsqlConstants.PASSWORD_RESET_MODE.EMAIL.name().equals(resetMode)) {
+			JsonNode mail = json(mockMvc.perform(post("/api/auth/password/reset-mail").with(csrf())
+					.param("uid", USER_A).param("uemail", USER_A + "@varsql.test")).andReturn());
+			assertEquals(ResultStatusCode.FORBIDDEN.getCode(), mail.at("/header/resultCode").asInt(), "reset mail : " + mail);
+		}
+
+		// 잘못된 토큰
+		JsonNode token = json(mockMvc.perform(get("/api/auth/password/token-check").param("token", "no-such-token")).andReturn());
+		assertSuccess(token);
+		assertFalse(token.at("/body/item").asBoolean());
+		JsonNode reset = json(mockMvc.perform(post("/api/auth/password/reset").with(csrf())
+				.param("token", "no-such-token").param("upw", PW).param("confirmUpw", PW)).andReturn());
+		assertEquals("token", reset.at("/body/item").asText());
+	}
+
+	/** React 화면처럼 X-Requested-With 를 보내도 GET 은 CSRF 토큰 없이 되고, 상태 변경은 토큰이 있어야 한다 */
+	@Test
+	void apiCsrfAppliesOnlyToStateChange() throws Exception {
+		JsonNode mode = json(mockMvc.perform(get("/api/auth/password/reset-mode").header("X-Requested-With", "XMLHttpRequest")).andReturn());
+		assertSuccess(mode);
+
+		JsonNode idCheck = json(mockMvc.perform(get("/api/join/id-check").param("uid", "nobody").header("X-Requested-With", "XMLHttpRequest")).andReturn());
+		assertSuccess(idCheck);
+
+		JsonNode post = json(mockMvc.perform(post("/api/join").header("X-Requested-With", "XMLHttpRequest")
+				.param("uid", "csrfjoin").param("uname", "csrf user").param("uemail", "csrfjoin@varsql.test")
+				.param("upw", PW).param("confirmUpw", PW)).andReturn());
+		assertNotEquals(ResultStatusCode.SUCCESS.getCode(), post.at("/header/resultCode").asInt(), "csrf 없는 POST : " + post);
+	}
+
+	@Test
+	void preferencesKeyIsValidated() throws Exception {
+		MockHttpSession admin = login(ADMIN_ID);
+		String base = "/api/databases/" + findConuid(admin, DB_1) + "/preferences/";
+
+		JsonNode valid = json(mockMvc.perform(get(base + "main.contextmenu.serviceobject").session(admin)).andReturn());
+		assertSuccess(valid);
+
+		JsonNode invalid = json(mockMvc.perform(get(base + "unknown.key").session(admin)).andReturn());
+		assertEquals(ResultStatusCode.DATA_NOT_VALID.getCode(), invalid.at("/header/resultCode").asInt(), "invalid key : " + invalid);
+
+		JsonNode invalidSave = json(mockMvc.perform(put(base + "unknown.key").session(admin).with(csrf()).param("prefVal", "{}")).andReturn());
+		assertEquals(ResultStatusCode.DATA_NOT_VALID.getCode(), invalidSave.at("/header/resultCode").asInt(), "invalid save : " + invalidSave);
+	}
+
+	@Test
+	void boardArticleIsBoundToItsDatabase() throws Exception {
+		MockHttpSession admin = login(ADMIN_ID);
+		String board1 = "/api/databases/" + findConuid(admin, DB_1) + "/board/articles";
+		String board2 = "/api/databases/" + findConuid(admin, DB_2) + "/board/articles";
+
+		assertSuccess(json(mockMvc.perform(multipart(board1).session(admin).with(csrf())
+				.param("title", "board title").param("contents", "contents")).andReturn()));
+
+		JsonNode list = json(mockMvc.perform(get(board1).session(admin)).andReturn());
+		assertSuccess(list);
+		long articleId = findBy(list.at("/body/list"), "title", "board title").path("articleId").asLong();
+
+		assertSuccess(json(mockMvc.perform(get(board1 + "/" + articleId).session(admin)).andReturn()));
+
+		// 다른 DB 게시판 경로로는 보거나 지울 수 없다
+		JsonNode otherView = json(mockMvc.perform(get(board2 + "/" + articleId).session(admin)).andReturn());
+		assertNotEquals(ResultStatusCode.SUCCESS.getCode(), otherView.at("/header/resultCode").asInt(), "other board view : " + otherView);
+
+		JsonNode otherDelete = json(mockMvc.perform(delete(board2 + "/" + articleId).session(admin).with(csrf())).andReturn());
+		assertNotEquals(ResultStatusCode.SUCCESS.getCode(), otherDelete.at("/header/resultCode").asInt(), "other board delete : " + otherDelete);
+
+		JsonNode otherComments = json(mockMvc.perform(get(board2 + "/" + articleId + "/comments").session(admin)).andReturn());
+		assertNotEquals(ResultStatusCode.SUCCESS.getCode(), otherComments.at("/header/resultCode").asInt(), "other board comments : " + otherComments);
+
+		assertSuccess(json(mockMvc.perform(delete(board1 + "/" + articleId).session(admin).with(csrf())).andReturn()));
+	}
+
+	/**
+	 * 매니저 API 는 그 매니저가 관리하는 DB(vconnid)만 받는다(ManagerDbAuthInterceptor).
+	 * MANAGER_ID 는 DB_1 의 DB 매니저로만 지정한다. 관리자는 모든 DB 를 받는다.
+	 */
+	@Test
+	void managerApiIsLimitedToManagedDatabases() throws Exception {
+		saveUser(MANAGER_ID, "MANAGER");
+		String db1 = vconnids.get(DB_1);
+		String db2 = vconnids.get(DB_2);
+		dbManagerEntityRepository.save(DBManagerEntity.builder().vconnid(db1).viewid(userInfoRepository.findByUid(MANAGER_ID).getViewid()).build());
+		entityManager.flush();
+		entityManager.clear();
+
+		MockHttpSession manager = login(MANAGER_ID);
+		String userAViewid = userInfoRepository.findByUid(USER_A).getViewid();
+
+		// 화면의 DB 목록에는 관리하는 DB 만 나온다
+		JsonNode databases = json(mockMvc.perform(get("/api/manager/common/databases").session(manager)).andReturn());
+		assertSuccess(databases);
+		findBy(databases.at("/body/list"), "vconnid", db1);
+		for (JsonNode item : databases.at("/body/list")) {
+			assertNotEquals(db2, item.path("vconnid").asText(), "managed list : " + databases);
+		}
+
+		// 관리하는 DB 는 그대로 처리한다
+		// 삭제된 사용자의 SQL 이력도 로그에 보인다(사용자 정보 대신 사용자 키)
+		java.sql.Timestamp now = new java.sql.Timestamp(System.currentTimeMillis());
+		entityManager.persist(com.varsql.web.model.entity.sql.SqlHistoryEntity.builder().vconnid(db1).viewid("U_DELETED_USER")
+				.startTime(now).endTime(now).logSql("select 1").build());
+		entityManager.flush();
+		entityManager.clear();
+		JsonNode sqlLogs = json(mockMvc.perform(get("/api/manager/stats/logs").session(manager).param("vconnid", db1)).andReturn());
+		assertSuccess(sqlLogs);
+		assertEquals("U_DELETED_USER", findBy(sqlLogs.at("/body/list"), "logSql", "select 1").at("/regInfo/uid").asText(), "logs : " + sqlLogs);
+		assertSuccess(json(mockMvc.perform(get("/api/manager/stats/date").session(manager)
+				.param("vconnid", db1).param("s_date", "2026-12-01 00:00:00").param("e_date", "2026-12-20 23:59:59")).andReturn()));
+
+		// 관리하지 않는 DB 는 거부한다(쿼리 / 폼 파라미터, 다른 이름의 파라미터, 쉼표 목록)
+		assertForbidden(mockMvc.perform(get("/api/manager/stats/logs").session(manager).param("vconnid", db2)).andReturn());
+		assertForbidden(mockMvc.perform(get("/api/manager/stats/date").session(manager)
+				.param("vconnid", db2).param("s_date", "2026-12-01 00:00:00").param("e_date", "2026-12-20 23:59:59")).andReturn());
+		assertForbidden(mockMvc.perform(get("/api/manager/stats/user-rank").session(manager)
+				.param("vconnid", db2).param("s_date", "2026-12-01 00:00:00").param("e_date", "2026-12-20 23:59:59")).andReturn());
+		assertForbidden(mockMvc.perform(get("/api/manager/common/objects").session(manager)
+				.param("vconnid", db2).param("objectType", "table").param("schema", "PUBLIC")).andReturn());
+		assertForbidden(mockMvc.perform(get("/api/manager/common/objects/metadata").session(manager)
+				.param("vconnid", db2).param("objectType", "table").param("schema", "PUBLIC")).andReturn());
+		assertForbidden(mockMvc.perform(get("/api/manager/data-backups/schemas").session(manager).param("vconnid", db2)).andReturn());
+		assertForbidden(mockMvc.perform(get("/api/manager/data-backups/objects").session(manager).param("vconnid", db2).param("schema", "PUBLIC")).andReturn());
+		assertForbidden(mockMvc.perform(get("/api/manager/ddl-backups/objects").session(manager).param("vconnid", db2)).andReturn());
+		assertForbidden(mockMvc.perform(get("/api/manager/diff/object-types").session(manager).param("vconnid", db2)).andReturn());
+		assertForbidden(mockMvc.perform(put("/api/manager/users/" + userAViewid + "/db-block").session(manager).with(csrf())
+				.param("vconnid", db2).param("mode", "add")).andReturn());
+		assertForbidden(mockMvc.perform(post("/api/manager/tasks/sql").session(manager).with(csrf())
+				.param("taskName", "task").param("vconnid", db2).param("sql", "select 1")).andReturn());
+		assertForbidden(mockMvc.perform(post("/api/manager/tasks/data-migration").session(manager).with(csrf())
+				.param("taskName", "task").param("sourceVconnid", db1).param("targetVconnid", db2)).andReturn());
+		assertForbidden(mockMvc.perform(put("/api/manager/db-groups/no-group/databases").session(manager).with(csrf())
+				.param("selectItem", db1 + "," + db2).param("mode", "add")).andReturn());
+		// 같은 파라미터를 여러 번 보내 뒤쪽 값을 숨겨도 거부한다
+		assertForbidden(mockMvc.perform(get("/api/manager/stats/logs").session(manager).param("vconnid", db1, db2)).andReturn());
+
+		// DB 그룹 연결에서 관리하는 DB 만 고르면 검사를 통과한다(그룹이 없어 서비스 결과는 실패일 수 있다)
+		JsonNode groupMapping = json(mockMvc.perform(put("/api/manager/db-groups/no-group/databases").session(manager).with(csrf())
+				.param("selectItem", db1).param("mode", "add")).andReturn());
+		assertNotEquals(ResultStatusCode.FORBIDDEN.getCode(), groupMapping.at("/header/resultCode").asInt(), "group mapping : " + groupMapping);
+
+		// 관리자는 모든 DB 를 받는다
+		MockHttpSession admin = login(ADMIN_ID);
+		assertSuccess(json(mockMvc.perform(get("/api/manager/stats/logs").session(admin).param("vconnid", db2)).andReturn()));
+	}
+
+	/**
+	 * 작업(task) / 스케줄(job) API 는 id 로 받으므로 그 작업의 DB 를 찾아 확인한다(ManagerDbAccessService).
+	 * 목록도 관리 DB 의 작업 / 스케줄만 보여 준다. MANAGER_ID 는 DB_1 만 관리한다.
+	 */
+	@Test
+	void managerTaskAndJobApiIsLimitedToManagedDatabases() throws Exception {
+		saveUser(MANAGER_ID, "MANAGER");
+		String db1 = vconnids.get(DB_1);
+		String db2 = vconnids.get(DB_2);
+		dbManagerEntityRepository.save(DBManagerEntity.builder().vconnid(db1).viewid(userInfoRepository.findByUid(MANAGER_ID).getViewid()).build());
+
+		String ownSqlTask = saveSqlTask("own-sql-task", db1);
+		String otherSqlTask = saveSqlTask("other-sql-task", db2);
+		String ownTransferTask = saveTransferTask("own-transfer-task", db1, db1);
+		String mixedTransferTask = saveTransferTask("mixed-transfer-task", db1, db2);
+		String ownBackupJob = saveJob("own-backup-job", "DDL_BACKUP", db1, "{}");
+		String otherBackupJob = saveJob("other-backup-job", "DDL_BACKUP", db2, "{}");
+		String ownTaskJob = saveJob("own-task-job", "TASK_EXECUTE_JOB", null, taskJobData(ownSqlTask));
+		String otherTaskJob = saveJob("other-task-job", "TASK_EXECUTE_JOB", null, taskJobData(ownSqlTask, otherSqlTask));
+		entityManager.flush();
+		entityManager.clear();
+
+		MockHttpSession manager = login(MANAGER_ID);
+
+		// 목록은 관리 DB 의 것만 나온다(이관은 source / target 모두 관리 DB)
+		assertNames(get("/api/manager/tasks/sql"), manager, "taskName", List.of("own-sql-task"), List.of("other-sql-task"));
+		assertNames(get("/api/manager/tasks/data-migration"), manager, "taskName", List.of("own-transfer-task"), List.of("mixed-transfer-task"));
+		assertNames(get("/api/manager/task-jobs/tasks"), manager, "taskName", List.of("own-sql-task", "own-transfer-task"), List.of("other-sql-task", "mixed-transfer-task"));
+		assertNames(get("/api/manager/ddl-backups"), manager, "jobName", List.of("own-backup-job"), List.of("other-backup-job"));
+
+		// 관리 DB 의 작업 / 스케줄은 그대로 처리한다
+		assertSuccess(json(mockMvc.perform(get("/api/manager/tasks/sql/" + ownSqlTask + "/history").session(manager)).andReturn()));
+		assertSuccess(json(mockMvc.perform(get("/api/manager/tasks/data-migration/" + ownTransferTask + "/history").session(manager)).andReturn()));
+		assertSuccess(json(mockMvc.perform(get("/api/manager/jobs/" + ownBackupJob).session(manager)).andReturn()));
+		assertSuccess(json(mockMvc.perform(get("/api/manager/jobs/" + ownTaskJob + "/history").session(manager)).andReturn()));
+		assertSuccess(json(mockMvc.perform(get("/api/manager/jobs/cron-preview").session(manager).param("expression", "0 0 1 * * ?")).andReturn()));
+		assertSuccess(json(mockMvc.perform(get("/api/manager/tasks/data-migration/options").session(manager)).andReturn()));
+
+		// 다른 DB 의 작업은 id 로도 다룰 수 없다
+		String otherSql = "/api/manager/tasks/sql/" + otherSqlTask;
+		String mixed = "/api/manager/tasks/data-migration/" + mixedTransferTask;
+		assertForbidden(mockMvc.perform(get(otherSql + "/history").session(manager)).andReturn());
+		assertForbidden(mockMvc.perform(post(otherSql + "/execute").session(manager).with(csrf())).andReturn());
+		assertForbidden(mockMvc.perform(post(otherSql + "/copy").session(manager).with(csrf())).andReturn());
+		assertForbidden(mockMvc.perform(delete(otherSql).session(manager).with(csrf())).andReturn());
+		assertForbidden(mockMvc.perform(get(mixed + "/history").session(manager)).andReturn());
+		assertForbidden(mockMvc.perform(post(mixed + "/execute").session(manager).with(csrf())).andReturn());
+		assertForbidden(mockMvc.perform(delete(mixed).session(manager).with(csrf())).andReturn());
+		// 수정 저장: 관리 DB 로 바꾸는 요청이어도 원래 작업이 다른 DB 면 거부한다
+		assertForbidden(mockMvc.perform(post("/api/manager/tasks/sql").session(manager).with(csrf())
+				.param("taskId", otherSqlTask).param("taskName", "taken").param("vconnid", db1).param("sql", "select 1")).andReturn());
+		assertForbidden(mockMvc.perform(post("/api/manager/tasks/data-migration").session(manager).with(csrf())
+				.param("taskId", mixedTransferTask).param("taskName", "taken").param("sourceVconnid", db1).param("targetVconnid", db1)).andReturn());
+
+		// 다른 DB 의 스케줄(백업 DB, 묶인 작업 중 하나라도 다른 DB)
+		for (String jobUid : List.of(otherBackupJob, otherTaskJob)) {
+			assertForbidden(mockMvc.perform(get("/api/manager/jobs/" + jobUid).session(manager)).andReturn());
+			assertForbidden(mockMvc.perform(get("/api/manager/jobs/" + jobUid + "/history").session(manager)).andReturn());
+			assertForbidden(mockMvc.perform(post("/api/manager/jobs/" + jobUid + "/control").session(manager).with(csrf()).param("mode", "PAUSE")).andReturn());
+			assertForbidden(mockMvc.perform(delete("/api/manager/jobs/" + jobUid).session(manager).with(csrf())).andReturn());
+		}
+		assertForbidden(mockMvc.perform(post("/api/manager/ddl-backups").session(manager).with(csrf())
+				.param("jobUid", otherBackupJob).param("jobName", "taken").param("vconnid", db1)
+				.param("cronExpression", "0 0 1 * * ?").param("jobData", "{}")).andReturn());
+
+		// 작업 실행 스케줄 저장: vconnid("task")는 DB 로 보지 않고 묶은 작업을 확인한다
+		JsonNode ownTaskJobSave = json(mockMvc.perform(post("/api/manager/task-jobs").session(manager).with(csrf())
+				.param("jobName", "new-task-job").param("vconnid", "task")
+				.param("cronExpression", "0 0 1 * * ?").param("jobData", taskJobData(ownSqlTask))).andReturn());
+		assertNotEquals(ResultStatusCode.FORBIDDEN.getCode(), ownTaskJobSave.at("/header/resultCode").asInt(), "own task job save : " + ownTaskJobSave);
+		assertForbidden(mockMvc.perform(post("/api/manager/task-jobs").session(manager).with(csrf())
+				.param("jobName", "new-task-job").param("vconnid", "task")
+				.param("cronExpression", "0 0 1 * * ?").param("jobData", taskJobData(otherSqlTask))).andReturn());
+		assertForbidden(mockMvc.perform(post("/api/manager/task-jobs").session(manager).with(csrf())
+				.param("jobUid", otherTaskJob).param("jobName", "taken").param("vconnid", "task")
+				.param("cronExpression", "0 0 1 * * ?").param("jobData", taskJobData(ownSqlTask))).andReturn());
+
+		// 관리자는 모두 본다
+		MockHttpSession admin = login(ADMIN_ID);
+		assertNames(get("/api/manager/tasks/sql"), admin, "taskName", List.of("own-sql-task", "other-sql-task"), List.of());
+		assertSuccess(json(mockMvc.perform(get(otherSql + "/history").session(admin)).andReturn()));
+		assertSuccess(json(mockMvc.perform(get("/api/manager/jobs/" + otherBackupJob).session(admin)).andReturn()));
+	}
+
+	private String saveSqlTask(String name, String vconnid) {
+		TaskSqlEntity task = TaskSqlEntity.builder().taskName(name).useYn(true).vconnid(vconnid).sql("select 1").parameter("[]").build();
+		setRegUpdId(task);
+		return taskSqlRepository.save(task).getTaskId();
+	}
+
+	private String saveTransferTask(String name, String source, String target) {
+		TaskTransferEntity task = TaskTransferEntity.builder().taskName(name).useYn(true).transferType("DB")
+				.sourceVconnid(source).sourceConfig("{}").targetVconnid(target).targetConfig("{}").commitCount(100).build();
+		setRegUpdId(task);
+		return taskTransferRepository.save(task).getTaskId();
+	}
+
+	private String saveJob(String name, String group, String vconnid, String jobData) {
+		JobEntity job = JobEntity.builder().jobUid(java.util.UUID.randomUUID().toString().replace("-", "")).jobName(name).jobGroup(group)
+				.jobDBConnection(vconnid == null ? null : dbConnectionViewEntityRepository.findByVconnid(vconnid))
+				.jobData(jobData).cronExpression("0 0 1 * * ?").build();
+		setRegUpdId(job);
+		return jobEntityRepository.save(job).getJobUid();
+	}
+
+	private String taskJobData(String... taskIds) throws Exception {
+		List<java.util.Map<String, String>> tasks = new java.util.ArrayList<>();
+		for (String taskId : taskIds) {
+			tasks.add(java.util.Map.of("taskId", taskId));
+		}
+		return objectMapper.writeValueAsString(java.util.Map.of("continueOnError", false, "mappedTaskList", tasks));
+	}
+
+	/** 목록(body.list)의 field 값에 expected 는 모두 있고 unexpected 는 없는지 확인한다 */
+	private void assertNames(org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder request, MockHttpSession session
+			, String field, List<String> expected, List<String> unexpected) throws Exception {
+		JsonNode result = json(mockMvc.perform(request.session(session).param("countPerPage", "100")).andReturn());
+		assertSuccess(result);
+		List<String> names = new java.util.ArrayList<>();
+		for (JsonNode item : result.at("/body/list")) {
+			names.add(item.path(field).asText());
+		}
+		for (String name : expected) {
+			org.junit.jupiter.api.Assertions.assertTrue(names.contains(name), name + " in " + names);
+		}
+		for (String name : unexpected) {
+			assertFalse(names.contains(name), name + " not in " + names);
+		}
+	}
+
+	private void assertForbidden(MvcResult mvcResult) throws Exception {
+		JsonNode result = json(mvcResult);
+		assertEquals(ResultStatusCode.FORBIDDEN.getCode(), result.at("/header/resultCode").asInt(),
+				mvcResult.getRequest().getRequestURI() + " : " + result);
+	}
+
+	private void saveUser(String uid, String role) {
+		UserEntity user = UserEntity.builder()
+				.uid(uid)
+				.upw(PW)
+				.uname(uid)
+				.uemail(uid + "@varsql.test")
+				.userRole(role)
+				.acceptYn(true)
+				.blockYn(false)
+				.build();
+		setRegUpdId(user);
+		userInfoRepository.save(user);
+	}
+
+	private MockHttpSession login(String uid) throws Exception {
+		MvcResult mvcResult = mockMvc.perform(post("/login_check")
+				.header("X-Requested-With", "XMLHttpRequest")
+				.param("vsql_login_id", uid)
+				.param("vsql_login_password", PW)
+				.with(csrf())).andReturn();
+
+		JsonNode result = json(mvcResult);
+		assertSuccess(result);
+
+		MockHttpSession session = (MockHttpSession) mvcResult.getRequest().getSession(false);
+		assertNotNull(session);
+		return session;
+	}
+
+	private String findConuid(MockHttpSession session, String dbName) throws Exception {
+		JsonNode connections = json(mockMvc.perform(get("/api/user/connections").session(session)).andReturn());
+		assertSuccess(connections);
+		return findBy(connections.at("/body/list"), "name", dbName).path("conuid").asText();
+	}
+
+	private JsonNode findBy(JsonNode list, String field, String value) {
+		for (JsonNode item : list) {
+			if (value.equals(item.path(field).asText())) {
+				return item;
+			}
+		}
+		throw new AssertionError(field + "=" + value + " not found : " + list);
+	}
+
+	private void assertSuccess(JsonNode result) {
+		assertEquals(ResultStatusCode.SUCCESS.getCode(), result.at("/header/resultCode").asInt(), "response : " + result);
+	}
+
+	private JsonNode json(MvcResult mvcResult) throws Exception {
+		String content = mvcResult.getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+		assertFalse(content.isEmpty(), "empty response status : " + mvcResult.getResponse().getStatus()
+				+ ", forward : " + mvcResult.getResponse().getForwardedUrl());
+		return objectMapper.readTree(content);
+	}
+}

@@ -1,0 +1,26 @@
+import type { SideMenu } from '@/common/components/layout/SideMenuLayout';
+import { Bug, Database, DatabaseZap, Info, Plug, UserCog } from 'lucide-react';
+import { SideMenuLayout } from '@/common/components/layout/SideMenuLayout';
+import { t } from '@/common/i18n';
+
+/** 관리자 메뉴(기존 admin/_templates/left.jsp) */
+export const ADMIN_MENUS: SideMenu[] = [
+  { to: '/admin', label: t('Database 관리'), icon: Database, end: true },
+  { to: '/admin/managers', label: t('매니저 권한 관리'), icon: UserCog },
+  { to: '/admin/database-managers', label: t('Database & 매니저 관리'), icon: DatabaseZap },
+  { to: '/admin/error-logs', label: t('에러 로그'), icon: Bug },
+  { to: '/admin/drivers', label: t('JDBC 제공자 관리'), icon: Plug },
+  {
+    label: t('환경정보'),
+    icon: Info,
+    items: [
+      { to: '/admin/env/app', label: t('APP 정보') },
+      { to: '/admin/env/system', label: t('System 정보') },
+    ],
+  },
+];
+
+/** 관리자 화면 틀 */
+export default function AdminLayout() {
+  return <SideMenuLayout label={t('관리자 메뉴')} title={t('관리자')} menus={ADMIN_MENUS} />;
+}

@@ -1,0 +1,103 @@
+import type { Article } from '@/common/board/apis';
+import type { ListGridHandle } from '@/common/components/grid/ListGrid';
+import type { PageQuery } from '@/common/hooks/usePagedList';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { BoardApi } from '@/common/board/apis';
+import { ArticleDetail, ArticleWrite } from '@/common/board/BoardPanel';
+import { ListGrid } from '@/common/components/grid/ListGrid';
+import { PageHeader } from '@/common/components/layout/SideMenuLayout';
+import { t } from '@/common/i18n';
+import { useDatabaseOptions } from '../components';
+
+/** 오른쪽 영역: 안내 / 글 읽기 / 글쓰기·고치기 */
+type View = { mode: 'none' } | { mode: 'detail'; articleId: number } | { mode: 'write'; article: Article | null };
+
+type GridArticle = Article & { titleText: string };
+
+const FIELDS = [
+  { name: 'titleText', label: t('제목'), width: 220 },
+  { name: 'authorName', label: t('작성자'), width: 80 },
+  { name: 'regDt', label: t('작성일'), width: 120, align: 'center' as const },
+];
+
+/** 목록 제목: 공지 표시와 댓글 수를 붙인다 */
+export function articleTitle(article: Pick<Article, 'title' | 'noticeYn' | 'commentCnt'>): string {
+  return `${article.noticeYn === 'Y' ? t('[공지] ') : ''}${article.title}${article.commentCnt > 0 ? ` [${article.commentCnt}]` : ''}`;
+}
+
+/** 게시판 관리(기존 manager/board): 왼쪽 글 목록 그리드, 오른쪽에 고른 글의 상세(댓글 / 고치기 / 삭제)와 글쓰기 */
+export default function BoardsPage() {
+  const { databases, loaded } = useDatabaseOptions();
+  const [vconnid, setVconnid] = useState('');
+  const [view, setView] = useState<View>({ mode: 'none' });
+  const gridRef = useRef<ListGridHandle>(null);
+
+  useEffect(() => {
+    if (!vconnid && databases.length > 0) setVconnid(databases[0].vconnid);
+  }, [databases, vconnid]);
+
+  // DB 를 바꾸면 오른쪽을 비운다
+  useEffect(() => setView({ mode: 'none' }), [vconnid]);
+
+  const api = useMemo(() => (vconnid ? new BoardApi(`/manager/boards/${vconnid}/articles`, vconnid) : null), [vconnid]);
+
+  const load = async (query: PageQuery) => {
+    if (!api) return { list: [], pagination: null };
+    const result = await api.list(query);
+    return { ...result, list: result.list.map((item) => ({ ...item, titleText: articleTitle(item) })) };
+  };
+  const reload = () => gridRef.current?.reload();
+
+  return (
+    <section>
+      <PageHeader title={t('게시판 관리')} description={t('DB 마다 있는 게시판입니다. 왼쪽에서 글을 고르면 오른쪽에 내용과 댓글을 보여 줍니다.')} />
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+        <ListGrid<GridArticle>
+          ref={gridRef}
+          label={t('글 목록')}
+          fields={FIELDS}
+          load={load}
+          deps={[vconnid]}
+          dropdowns={[{ name: 'vconnid', label: 'DB', width: 160, options: databases.map((db) => ({ label: db.vname, value: db.vconnid })), value: vconnid, onChange: setVconnid }]}
+          buttons={api ? [{ name: 'write', label: t('글쓰기'), icon: 'add', className: 'dg-primary', onClick: () => setView({ mode: 'write', article: null }) }] : []}
+          searchPlaceholder={t('제목 / 내용')}
+          pageSize={20}
+          pageSizes={[20, 50, 100]}
+          rowIdField="articleId"
+          height={600}
+          onRowClick={(item) => setView({ mode: 'detail', articleId: item.articleId })}
+          rowClickFields={['titleText']}
+        />
+        <section aria-label={t('글 상세')} className="flex min-w-0 flex-col rounded-md border p-4">
+          {!api && loaded && <p className="text-sm text-muted-foreground">{t('DB 를 고르세요.')}</p>}
+          {api && view.mode === 'none' && <p className="text-sm text-muted-foreground">{t('왼쪽 목록에서 글을 고르거나 [글쓰기] 를 누르세요.')}</p>}
+          {api && view.mode === 'detail' && (
+            <ArticleDetail
+              key={view.articleId}
+              api={api}
+              articleId={view.articleId}
+              onEdit={(article) => setView({ mode: 'write', article })}
+              onDeleted={() => {
+                setView({ mode: 'none' });
+                reload();
+              }}
+              onChanged={reload}
+            />
+          )}
+          {api && view.mode === 'write' && (
+            <ArticleWrite
+              key={view.article?.articleId ?? 'new'}
+              api={api}
+              article={view.article}
+              onCancel={() => setView(view.article ? { mode: 'detail', articleId: view.article.articleId } : { mode: 'none' })}
+              onSaved={() => {
+                reload();
+                setView(view.article ? { mode: 'detail', articleId: view.article.articleId } : { mode: 'none' });
+              }}
+            />
+          )}
+        </section>
+      </div>
+    </section>
+  );
+}

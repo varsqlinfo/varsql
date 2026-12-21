@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE templateConfig SYSTEM  "ddlTemplate.dtd">
+
+<templateConfig>
+	<!-- 테이블 생성-->
+	<table>
+		<create>
+		<![CDATA[
+$$ if (ddlOpt.addDropClause) {
+/* DROP TABLE ${objectName}; */
+$$ }
+
+${sourceText}
+		]]>
+		</create>
+		
+		<!-- 테이블명 수정 추가-->
+		<rename><![CDATA[
+			ALTER TABLE ${TABLE_NAME} COMMENT='${h:sqlStr(comment)}'
+		]]></rename>
+		
+		<!-- table comment 추가-->
+        <addComment>
+ALTER TABLE ${TABLE_NAME} COMMENT='${h:sqlStr(comment)}'
+        </addComment>  
+		
+		<!-- 컬럼 추가-->
+		<columnAdd>
+alter table ${TABLE_NAME} add column ${COLUMN_NAME} ${TYPE_NAME} ${DEFAULT_VALUE}
+		</columnAdd>
+		
+		<!-- 컬럼명 수정 추가-->
+		<columnRename>
+alter table ${TABLE_NAME} rename column ${COLUMN_NAME} as ${NEW_COLUMN_NAME}
+		</columnRename>
+		
+		<!-- 컬럼 수정 추가-->
+		<columnModify>
+alter table ${TABLE_NAME} modify ${COLUMN_NAME} ${TYPE_NAME} ${ddlOption.isNotNull === true ? ' not null ' : ''} ${DEFAULT_VALUE}
+		</columnModify>
+		
+		<!-- 컬럼 삭제-->
+		<columnDrop>
+alter table ${TABLE_NAME} drop  ${COLUMN_NAME}
+		</columnDrop>
+		
+		<!-- 컬럼 주석 추가 -->
+		<columnAddComment>
+ALTER TABLE ${TABLE_NAME} MODIFY COLUMN ${COLUMN_NAME} ${TYPE_NAME} COMMENT '${h:sqlStr(comment)}'
+		</columnAddComment>
+	</table>
+	
+	<!-- view 생성-->
+    <view>
+        <create>
+$$ if (ddlOpt.addDropClause) {
+/* DROP VIEW ${objectName}; */
+$$ }
+
+CREATE OR REPLACE VIEW ${objectName} as
+${sourceText}
+        </create>
+    </view>
+
+	<!-- function 생성-->
+	<function>
+		<create>
+$$ if (ddlOpt.addDropClause) {
+/* DROP FUNCTION ${objectName}; */
+$$ }
+
+CREATE FUNCTION ${objectName} (
+$$ var i = 0;
+$$ for (var a : items) {
+$$   if (!h:isEmpty(a.name)) {
+	${h:addChar(i, '', ',')} ${a.name} ${a.typeName}
+$$     i = i + 1;
+$$   }
+$$ }
+) ${h:isEmpty(item.returnType) ? '' : 'RETURN ' + item.returnType}
+AS LANGUAGE ${item.lang}
+NAME '${h:sqlStr(item.source)}'
+		</create>
+	</function>
+
+	<!-- procedure 생성-->
+	<procedure>
+		<create>
+$$ if (ddlOpt.addDropClause) {
+/* DROP PROCEDURE ${objectName}; */
+$$ }
+
+CREATE PROCEDURE ${objectName} (
+$$ var i = 0;
+$$ for (var a : items) {
+$$   if (!h:isEmpty(a.name)) {
+	${h:addChar(i, '', ',')} ${a.name} ${a.typeName}
+$$     i = i + 1;
+$$   }
+$$ }
+) ${h:isEmpty(item.returnType) ? '' : 'RETURN ' + item.returnType}
+AS LANGUAGE ${item.lang}
+NAME '${h:sqlStr(item.source)}'
+		</create>
+	</procedure>
+
+	<!-- trigger 생성-->
+	<trigger>
+		<create>
+$$ if (ddlOpt.addDropClause) {
+/* DROP TRIGGER ${objectName}; */
+$$ }
+
+CREATE OR REPLACE  TRIGGER ${objectName}
+${sourceText}
+		</create>
+	</trigger>
+	
+	<!-- index 생성-->
+	<index>
+		<create>
+$$ if (ddlOpt.addDropClause) {
+/* DROP INDEX ${objectName}; */
+$$ }
+
+$$ var x = empty(items) ? null : items[0];
+$$ if (x != null) {
+create ${h:ddlIndexKeyword('unique', x)} index ${x.objectName ?? objectName}
+on
+${schema}.${x.tableName}
+$$ }
+(${h:indexColumns(items)})
+		</create>
+	</index>
+	
+
+	<!-- sequence 생성-->
+	<sequence>
+		<create>
+$$ if (ddlOpt.addDropClause) {
+/* DROP SERIAL ${objectName}; */
+$$ }
+
+CREATE SERIAL ${objectName}
+START WITH 1
+INCREMENT BY ${item.increment}
+MINVALUE ${item.minValue}
+MAXVALUE ${item.maxValue}
+
+		</create>
+	</sequence>
+	
+</templateConfig>

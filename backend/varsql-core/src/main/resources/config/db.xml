@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE dataSource SYSTEM  "../dtd/connection.config.dtd">
+
+<dataSource name="varsql">
+	<type>${h:xml(type)}</type>
+	<driver>${h:xml(driverClass)}</driver>
+	<url>${h:xml(url)}</url>
+	<username>${h:xml(username)}</username>
+	<password>${h:xml(pw)}</password>
+	<initial_size>5</initial_size>
+	<max_active>10</max_active>
+	<min_idle>3</min_idle>
+	<max_idle>5</max_idle>
+	<timebetweenevictionrunsmillis>60000</timebetweenevictionrunsmillis>
+	<test_while_idle>true</test_while_idle>
+	<pool_option></pool_option>
+	<connection_option>sslConnection=true</connection_option>
+</dataSource>

@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE templateConfig SYSTEM  "ddlTemplate.dtd">
+
+<templateConfig>
+	<!-- 테이블 생성-->
+	<table>
+		<create>
+		<![CDATA[
+$$ if (ddlOpt.addDropClause) {
+/* DROP TABLE ${objectName}; */
+$$ }
+CREATE TABLE ${objectName}(
+$$ var i = 0;
+$$ for (var c : columnList) {
+	${h:addChar(i, '', ',')} ${c.name} ${h:ddlTableValue('typeAndLength', c, dbType)} ${h:ddlTableValue('default', c, dbType)} ${h:ddlTableValue('nullable', c, dbType)}
+$$ i = i + 1; }
+);
+
+${sourceText}
+
+$$ for (var m : commentsList) {
+$$   if (m.type == 'TBL') {
+EXEC sp_addextendedproperty 'MS_Description', '${h:sqlStr(m.comment)}', 'SCHEMA', ${schema}, 'TABLE', ${objectName};
+$$   } else if (m.type == 'COL') {
+EXEC sp_addextendedproperty 'MS_Description', '${h:sqlStr(m.comment)}', 'SCHEMA', ${schema}, 'TABLE', ${objectName}, 'COLUMN', ${m.name};
+$$   }
+$$ }
+		]]>
+		</create>
+		
+		<!-- 테이블명 수정 추가-->
+		<rename><![CDATA[
+			rename table  ${TABLE_NAME} as  ${NEW_TABLE_NAME}
+		]]></rename>
+		
+		<!-- 컬럼 추가-->
+		<columnAdd>
+alter table ${TABLE_NAME} add column ${COLUMN_NAME} ${TYPE_NAME} ${DEFAULT_VALUE}
+		</columnAdd>
+		
+		<!-- 컬럼명 수정 추가-->
+		<columnRename>
+alter table ${TABLE_NAME} rename column ${COLUMN_NAME} as ${NEW_COLUMN_NAME}
+		</columnRename>
+		
+		<!-- 컬럼 수정 추가-->
+		<columnModify>
+alter table ${TABLE_NAME} modify ${COLUMN_NAME} ${TYPE_NAME} ${ddlOption.isNotNull === true ? ' not null ' : ''} ${DEFAULT_VALUE}
+		</columnModify>
+		
+		<!-- 컬럼 삭제-->
+		<columnDrop>
+alter table ${TABLE_NAME} drop  ${COLUMN_NAME}
+		</columnDrop>
+		
+		<!-- 컬럼 주석 추가 -->
+		<columnAddComment>
+EXEC sp_addextendedproperty 'MS_Description', '${h:sqlStr(comment)}', 'SCHEMA', dbo, 'TABLE', ${TABLE_NAME}, 'COLUMN', ${COLUMN_NAME}
+		</columnAddComment>
+	
+		<!-- 컬럼 주석 수정-->
+		<columnModifyComment>
+EXEC sp_updateextendedproperty 'MS_Description', '${h:sqlStr(comment)}', 'SCHEMA', dbo, 'TABLE', ${TABLE_NAME}, 'COLUMN', ${COLUMN_NAME}
+		</columnModifyComment>
+	
+		<!-- 컬럼 주석 삭제-->
+		<columnDropComment>
+EXEC sp_dropextendedproperty 'MS_Description', 'SCHEMA', dbo, 'TABLE', ${TABLE_NAME}, 'COLUMN ' , ${COLUMN_NAME}
+		</columnDropComment>
+		
+		<constraintKey>
+$$ for (var k : h:constraintKeys(keyList)) {
+$$   if (k.type == 'PK') {
+ALTER TABLE ${objectName} ADD CONSTRAINT ${k.name} PRIMARY KEY (${k.columns});
+$$   } else if (k.type == 'FK') {
+ALTER TABLE ${objectName} ADD CONSTRAINT ${k.name} FOREIGN KEY (${k.columns}) REFERENCES ${k.referencedTable}(${k.referencedColumns});
+$$   } else if (k.type == 'UQ') {
+CREATE UNIQUE INDEX ${k.name} ON ${objectName} (${k.columns});
+$$   }
+$$ }
+		</constraintKey>
+		
+	</table>
+
+	
+	<!-- view 생성-->
+    <view>
+        <create>
+$$ if (ddlOpt.addDropClause) {
+/* DROP VIEW ${objectName}; */
+$$ }
+
+${sourceText}
+;
+$$ for (var m : commentsList) {
+$$   if (m.type == 'TBL') {
+EXEC sp_addextendedproperty 'MS_Description', '${h:sqlStr(m.comment)}', 'SCHEMA', ${schema}, 'TABLE', ${objectName};
+$$   } else if (m.type == 'COL') {
+EXEC sp_addextendedproperty 'MS_Description', '${h:sqlStr(m.comment)}', 'SCHEMA', ${schema}, 'TABLE', ${objectName}, 'COLUMN', ${m.name};
+$$   }
+$$ }
+        </create>
+    </view>
+
+    <!-- function 생성-->
+    <function>
+        <create>
+$$ if (ddlOpt.addDropClause) {
+/* DROP FUNCTION ${objectName}; */
+$$ }
+
+${sourceText}
+        </create>
+    </function>
+
+    <!-- procedure 생성-->
+    <procedure>
+        <create>
+$$ if (ddlOpt.addDropClause) {
+/* DROP PROCEDURE ${objectName}; */
+$$ }
+
+${sourceText}
+        </create>
+    </procedure>
+
+    <!-- trigger 생성-->
+    <trigger>
+        <create>
+$$ if (ddlOpt.addDropClause) {
+/* DROP TRIGGER ${objectName}; */
+$$ }
+
+${sourceText}
+        </create>
+    </trigger>
+    
+
+	<!-- index 생성-->
+	<index>
+		<create>
+$$ if (ddlOpt.addDropClause) {
+/* DROP INDEX ${objectName}; */
+$$ }
+
+$$ var x = empty(items) ? null : items[0];
+$$ if (x != null) {
+create ${h:ddlIndexKeyword('unique', x)} index ${x.objectName ?? objectName}
+on
+${schema}.${x.tableName}
+$$ }
+(${h:indexColumns(items)})
+		</create>
+	</index>
+	
+
+	<!-- sequence 생성-->
+	<sequence>
+		<create>
+$$ if (ddlOpt.addDropClause) {
+/* DROP SEQUENCE ${objectName}; */
+$$ }
+
+CREATE SEQUENCE ${objectName}
+START WITH 1
+INCREMENT BY ${item.increment}
+MINVALUE ${item.minValue}
+MAXVALUE ${item.maxValue}
+		</create>
+	</sequence>
+	
+</templateConfig>
