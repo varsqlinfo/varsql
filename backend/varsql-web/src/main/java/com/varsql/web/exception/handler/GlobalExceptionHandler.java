@@ -228,6 +228,12 @@ public class GlobalExceptionHandler{
 	 * @param request
 	 * @param response
 	 */
+	/** 없는 대상(core NotFoundException)은 500 이 아니라 NOT_FOUND 로 답한다 */
+	@ExceptionHandler(value=com.varsql.core.exception.NotFoundException.class)
+	public void notFoundExceptionHandler(com.varsql.core.exception.NotFoundException ex, HttpServletRequest request, HttpServletResponse response){
+		exceptionRequestHandle(ex, request, response, ResultStatusCode.NOT_FOUND);
+	}
+
 	@ExceptionHandler(value=RuntimeException.class)
 	public void runtimeExceptionHandler(RuntimeException ex, HttpServletRequest request, HttpServletResponse response){
 

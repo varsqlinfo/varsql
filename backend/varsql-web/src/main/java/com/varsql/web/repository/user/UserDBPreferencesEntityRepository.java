@@ -6,9 +6,10 @@ import org.springframework.stereotype.Repository;
 
 import com.varsql.web.model.entity.user.UserDBPreferencesEntity;
 import com.varsql.web.repository.DefaultJpaRepository;
+import com.varsql.web.model.id.UserDBPreferencesID;
 
 @Repository
-public interface UserDBPreferencesEntityRepository extends DefaultJpaRepository, JpaRepository<UserDBPreferencesEntity, String>, JpaSpecificationExecutor<UserDBPreferencesEntity>  {
+public interface UserDBPreferencesEntityRepository extends DefaultJpaRepository, JpaRepository<UserDBPreferencesEntity, UserDBPreferencesID>, JpaSpecificationExecutor<UserDBPreferencesEntity>  {
 
 	
 }

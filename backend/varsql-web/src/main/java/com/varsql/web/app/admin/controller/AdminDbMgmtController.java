@@ -1,5 +1,7 @@
 package com.varsql.web.app.admin.controller;
 
+import com.daracl.common.app.beans.api.ItemResponse;
+import com.daracl.common.constants.ResultStatusCode;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 
@@ -70,6 +72,12 @@ public class AdminDbMgmtController {
 	public ResponseResult<?> dbSave(@Valid DBConnectionRequestDTO vtConnection, BindingResult result) throws Exception {
 		if(result.hasErrors()){
 			return VarsqlUtils.getResponseResultValidItem(result);
+		}
+		// 비밀번호 확인(화면에서만 검사하던 것)
+		String vpw = vtConnection.getVpw() == null ? "" : vtConnection.getVpw();
+		String confirmPw = vtConnection.getConfirmPw() == null ? "" : vtConnection.getConfirmPw();
+		if(!vpw.equals(confirmPw)){
+			return VarsqlUtils.failResult(ResultStatusCode.DATA_NOT_VALID, "msg.valid.password.identical", null, ItemResponse.of("confirmPw"));
 		}
 		return adminServiceImpl.saveVtconnectionInfo(vtConnection);
 	}

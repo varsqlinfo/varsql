@@ -18,9 +18,10 @@ import com.varsql.web.model.entity.db.QDBGroupMappingUserEntity;
 import com.varsql.web.model.entity.user.QUserEntity;
 import com.varsql.web.repository.DefaultJpaRepository;
 import com.daracl.common.app.beans.SearchParameter;
+import com.varsql.web.model.id.DBGroupIdNViewIdID;
 
 @Repository
-public interface DBGroupMappingUserEntityRepository extends DefaultJpaRepository, JpaRepository<DBGroupMappingUserEntity, Long> , JpaSpecificationExecutor<DBGroupMappingUserEntity> , DBGroupMappingUserEntityRepositoryCustom {
+public interface DBGroupMappingUserEntityRepository extends DefaultJpaRepository, JpaRepository<DBGroupMappingUserEntity, DBGroupIdNViewIdID> , JpaSpecificationExecutor<DBGroupMappingUserEntity> , DBGroupMappingUserEntityRepositoryCustom {
 	
 	void deleteByGroupIdAndViewid(String groupId, String viewid);
 	

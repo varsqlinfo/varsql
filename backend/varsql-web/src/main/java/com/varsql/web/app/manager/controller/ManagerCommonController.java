@@ -48,6 +48,9 @@ public class ManagerCommonController {
 	public ResponseResult<?> objectMetaList(@RequestParam(value = "vconnid", required = true) String vconnid
 			,@RequestParam(value = "objectType" ,required = true) String objectType
 			,@RequestParam(value = "schema" ,required = true) String schema) throws Exception {
+		if(objectType == null || com.varsql.core.db.servicemenu.DBObjectType.getDBObjectType(objectType) == null) { // unknown object type -> 422
+			return com.varsql.web.util.VarsqlUtils.failResult(com.daracl.common.constants.ResultStatusCode.DATA_NOT_VALID, null, "invalid objectType : " + objectType, com.daracl.common.app.beans.api.ItemResponse.of("objectType"));
+		}
 		return managerCommonServiceImpl.objectMetaList(vconnid, objectType, schema);
 	}
 
@@ -56,6 +59,9 @@ public class ManagerCommonController {
 	public ResponseResult<?> objectList(@RequestParam(value = "vconnid", required = true) String vconnid
 			,@RequestParam(value = "objectType" ,required = true) String objectType
 			,@RequestParam(value = "schema" ,required = true) String schema) throws Exception {
+		if(objectType == null || com.varsql.core.db.servicemenu.DBObjectType.getDBObjectType(objectType) == null) { // unknown object type -> 422
+			return com.varsql.web.util.VarsqlUtils.failResult(com.daracl.common.constants.ResultStatusCode.DATA_NOT_VALID, null, "invalid objectType : " + objectType, com.daracl.common.app.beans.api.ItemResponse.of("objectType"));
+		}
 		return managerCommonServiceImpl.objectList(vconnid, objectType, schema);
 	}
 }

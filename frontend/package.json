@@ -16,13 +16,15 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "verify": "pnpm lint && pnpm typecheck && pnpm test",
+    "check": "node harness/scripts/check.mjs"
   },
   "dependencies": {
     "@daracl/core": "0.0.15",
     "@daracl/cron-builder": "file:vendor/daracl-cron-builder-0.0.2.tgz",
     "@daracl/datetimepicker": "0.0.21",
-    "@daracl/diagram": "file:vendor/daracl-diagram-0.2.0.tgz",
+    "@daracl/diagram": "file:vendor/daracl-diagram-0.2.3.tgz",
     "@daracl/form": "0.0.33",
     "@daracl/grid": "file:vendor/daracl-grid-1.0.2.tgz",
     "@daracl/sql-parser": "file:vendor/daracl-sql-parser-0.1.4.tgz",

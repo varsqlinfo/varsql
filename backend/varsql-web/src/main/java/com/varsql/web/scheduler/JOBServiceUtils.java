@@ -94,9 +94,22 @@ public class JOBServiceUtils {
 		// 기존 상태 확인
 	    Trigger.TriggerState prevState = scheduler.getTriggerState(triggerKey);
 		
-		CronTrigger oldTrigger = (CronTrigger) scheduler.getTrigger(triggerKey);
+		Trigger found = scheduler.getTrigger(triggerKey);
+		CronTrigger oldTrigger = found instanceof CronTrigger ? (CronTrigger) found : null;
 
 		CronScheduleBuilder cronScheduleBuilder = CronScheduleBuilder.cronSchedule(vo.getCronExpression());
+
+		if(oldTrigger == null) {
+			// cron 트리거가 사라진 Job : 트리거만 새로 건다
+			scheduler.scheduleJob(TriggerBuilder.newTrigger()
+					.forJob(JobKey.jobKey(vo.getJobUid(), vo.getJobGroup()))
+					.withIdentity(triggerKey)
+					.withSchedule(cronScheduleBuilder)
+					.withDescription(StringUtils.isBlank(vo.getJobDescription()) ? vo.getJobName() : vo.getJobDescription())
+					.usingJobData(JOB_DATA_KEY, DaraclUtils.objectToJsonString(vo))
+					.build());
+			return;
+		}
 		
 		CronTrigger newTrigger = oldTrigger.getTriggerBuilder()
 				.withIdentity(triggerKey)

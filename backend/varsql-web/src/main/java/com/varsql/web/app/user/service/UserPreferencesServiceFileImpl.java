@@ -108,6 +108,15 @@ public class UserPreferencesServiceFileImpl extends AbstractService {
 				return VarsqlUtils.getResponseResultItemList(fileList);
 			}
 			
+			if(entity.getFileExt() != null && ("xlsx".equalsIgnoreCase(entity.getFileExt()) || "xls".equalsIgnoreCase(entity.getFileExt()))){
+				// 엑셀은 글자로 읽을 수 없다. 화면은 binary 를 보고 내려받기를 안내한다
+				Map binaryItem = new HashMap();
+				binaryItem.put("content", "");
+				binaryItem.put("lineCount", 0);
+				binaryItem.put("binary", true);
+				return VarsqlUtils.getResponseResultItemOne(binaryItem);
+			}
+
 			StringBuffer sb = new StringBuffer();
 			
 			try(InputStreamReader isr = new InputStreamReader(new FileInputStream(new File(entity.getFilePath())), VarsqlConstants.CHAR_SET);

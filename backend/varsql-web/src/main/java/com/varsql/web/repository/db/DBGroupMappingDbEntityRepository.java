@@ -19,9 +19,10 @@ import com.varsql.web.model.entity.db.QDBConnectionEntity;
 import com.varsql.web.model.entity.db.QDBGroupMappingDbEntity;
 import com.varsql.web.repository.DefaultJpaRepository;
 import com.daracl.common.app.beans.SearchParameter;
+import com.varsql.web.model.id.DBGroupIdNVconnIdID;
 
 @Repository
-public interface DBGroupMappingDbEntityRepository extends DefaultJpaRepository, JpaRepository<DBGroupMappingDbEntity, Long> , JpaSpecificationExecutor<DBGroupMappingDbEntity> , DBGroupMappingDbEntityRepositoryCustom {
+public interface DBGroupMappingDbEntityRepository extends DefaultJpaRepository, JpaRepository<DBGroupMappingDbEntity, DBGroupIdNVconnIdID> , JpaSpecificationExecutor<DBGroupMappingDbEntity> , DBGroupMappingDbEntityRepositoryCustom {
 
 	void deleteByVconnid(String vconnid);
 

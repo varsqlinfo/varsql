@@ -61,6 +61,8 @@ public class SchedulerMgmtServiceImpl extends AbstractService{
 	// 스케줄 비활성(QuartzConfig 미생성) 시 기동이 실패한다. 기존처럼 타입으로 주입: 활성이면 varsqlScheduler,
 	// 비활성이면 Boot QuartzAutoConfiguration 의 기본 Scheduler(SchedulerFactoryBean 이 없을 때만 생성).
 	private final Scheduler scheduler;
+
+	private final com.varsql.web.repository.db.DBConnectionViewEntityRepository dbConnectionViewEntityRepository;
 	
 	/**
 	 * 
@@ -98,7 +100,8 @@ public class SchedulerMgmtServiceImpl extends AbstractService{
 	public ResponseResult findDetailInfo(String jobUid) {
 		JobDetailDTO detailDto = jobEntityRepository.findJobDetailInfo(jobUid);
 		
-		if(detailDto == null) {
+		// trigger 가 없는 Job 은 빈 상세가 온다(기존 동작). Job 자체가 없을 때만 NOT_FOUND
+		if(detailDto == null || (detailDto.getJobUid() == null && jobEntityRepository.findByJobUid(jobUid) == null)) {
 			return VarsqlUtils.failResult(ResultStatusCode.NOT_FOUND, null, "job info not found : "+ jobUid);
 		}
 		
@@ -113,6 +116,49 @@ public class SchedulerMgmtServiceImpl extends AbstractService{
 	 * @param jobVO
 	 * @throws SchedulerException
 	 */
+	/**
+	 * 스케줄 저장 전 검사. 문제가 있으면 실패 응답, 없으면 null.
+	 * cron 식(형식, 앞으로 실행될 시각이 있는지), jobData(JSON 객체), 수정 대상의 종류(jobGroup), DB 를 본다.
+	 */
+	public ResponseResult validateSave(com.varsql.web.dto.scheduler.JobRequestDTO dto, String jobGroup, boolean checkDb) {
+		String cron = dto.getCronExpression() == null ? "" : dto.getCronExpression().trim();
+		if(cron.isEmpty() || !org.quartz.CronExpression.isValidExpression(cron)) {
+			return VarsqlUtils.failResult(ResultStatusCode.DATA_NOT_VALID, null, "invalid cron expression : " + cron, com.daracl.common.app.beans.api.ItemResponse.of("cronExpression"));
+		}
+		try {
+			if(new org.quartz.CronExpression(cron).getNextValidTimeAfter(new java.util.Date()) == null) {
+				return VarsqlUtils.failResult(ResultStatusCode.DATA_NOT_VALID, null, "cron expression will never fire : " + cron, com.daracl.common.app.beans.api.ItemResponse.of("cronExpression"));
+			}
+		}catch(java.text.ParseException e) {
+			return VarsqlUtils.failResult(ResultStatusCode.DATA_NOT_VALID, null, "invalid cron expression : " + cron, com.daracl.common.app.beans.api.ItemResponse.of("cronExpression"));
+		}
+		dto.setCronExpression(cron);
+
+		// jobData 는 실행 때 JSON 으로 읽는다. 깨진 값은 저장하지 않는다
+		boolean validData = false;
+		try {
+			validData = dto.getJobData() != null && !dto.getJobData().isBlank() && new com.fasterxml.jackson.databind.ObjectMapper().readTree(dto.getJobData()).isObject();
+		}catch(Exception e) {
+			validData = false;
+		}
+		if(!validData) {
+			return VarsqlUtils.failResult(ResultStatusCode.DATA_NOT_VALID, null, "jobData is not valid json", com.daracl.common.app.beans.api.ItemResponse.of("jobData"));
+		}
+
+		// 다른 종류의 스케줄을 수정하면 jobGroup 이 바뀌어 스케줄러에 같은 Job 이 두 번 등록된다
+		if(dto.getJobUid() != null && !dto.getJobUid().isBlank()) {
+			JobEntity saved = jobEntityRepository.findByJobUid(dto.getJobUid());
+			if(saved != null && saved.getJobGroup() != null && !saved.getJobGroup().equals(jobGroup)) {
+				return VarsqlUtils.failResult(ResultStatusCode.DATA_NOT_VALID, null, "job type mismatch : " + saved.getJobGroup(), com.daracl.common.app.beans.api.ItemResponse.of("jobUid"));
+			}
+		}
+
+		if(checkDb && dbConnectionViewEntityRepository.findByVconnid(dto.getVconnid()) == null) {
+			return VarsqlUtils.failResult(ResultStatusCode.NOT_FOUND, null, "connection info not found : " + dto.getVconnid());
+		}
+		return null;
+	}
+
 	public void saveOrUpdate(Class<? extends JobBean> clazz, JobVO jobVO) throws SchedulerException {
 		JOBServiceUtils.saveOrUpdate(scheduler, clazz, jobVO);
 	}
@@ -159,7 +205,21 @@ public class SchedulerMgmtServiceImpl extends AbstractService{
 			return VarsqlUtils.failResult(ResultStatusCode.NOT_FOUND, null, "job info not found : "+ jobUid);
 		}
 		
-		JOB_MODE jobMode = JOB_MODE.valueOf(mode);
+		JOB_MODE jobMode;
+		try {
+			jobMode = JOB_MODE.valueOf(mode);
+		}catch(IllegalArgumentException e) {
+			return VarsqlUtils.failResult(ResultStatusCode.DATA_NOT_VALID, null, "invalid mode : " + mode, com.daracl.common.app.beans.api.ItemResponse.of("mode"));
+		}
+
+		// 스케줄러에 등록되지 않은 Job(스케줄 저장소가 비워진 경우 등)은 NPE 대신 알려 준다
+		try {
+			if(JOB_MODE.RUN.equals(jobMode) && !scheduler.checkExists(org.quartz.JobKey.jobKey(entity.getJobUid(), entity.getJobGroup()))) {
+				return VarsqlUtils.failResult(ResultStatusCode.NOT_FOUND, null, "job is not registered in scheduler. save the schedule again : " + jobUid);
+			}
+		}catch(SchedulerException e) {
+			throw new VarsqlRuntimeException(VarsqlAppCode.EC_SCHEDULER, e);
+		}
 		
 		try {
 			if(JOB_MODE.RUN.equals(jobMode)) { // 실행

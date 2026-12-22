@@ -79,11 +79,37 @@ public class TaskDataMigMgmtService {
 	 * @param dto
 	 * @return
 	 */
+	/** targetConfig(JSON)의 tableRowKey 에 이름이 하나라도 있는지 */
+	private boolean hasTableRowKey(String targetConfig) {
+		if(StringUtils.isBlank(targetConfig)) {
+			return false;
+		}
+		try {
+			com.fasterxml.jackson.databind.JsonNode keys = new com.fasterxml.jackson.databind.ObjectMapper().readTree(targetConfig).get("tableRowKey");
+			if(keys == null || !keys.isArray()) {
+				return false;
+			}
+			for(com.fasterxml.jackson.databind.JsonNode key : keys) {
+				com.fasterxml.jackson.databind.JsonNode name = key.isTextual() ? key : key.get("name");
+				if(name != null && !name.asText("").isBlank()) {
+					return true;
+				}
+			}
+			return false;
+		}catch(Exception e) {
+			return false;
+		}
+	}
+
 	public ResponseResult save(TaskTransferRequestDTO dto) {
 		TaskTransferEntity tse;
 		
 		logger.debug("save :{}", dto);
 		
+		if("2".equals(dto.getTransferType()) && !hasTableRowKey(dto.getTargetConfig())) { // TRANSFER_TYPE.INSERT_UPDATE
+			return VarsqlUtils.failResult(com.daracl.common.constants.ResultStatusCode.DATA_NOT_VALID, null, "tableRowKey is required for INSERT_UPDATE", com.daracl.common.app.beans.api.ItemResponse.of("tableRowKey"));
+		}
+
 		if(!StringUtils.isBlank(dto.getTaskId())) {
 			tse = taskTransferRepository.findByTaskId(dto.getTaskId());
 			

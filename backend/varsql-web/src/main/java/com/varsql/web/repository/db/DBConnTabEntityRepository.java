@@ -11,9 +11,10 @@ import org.springframework.stereotype.Repository;
 
 import com.varsql.web.model.entity.db.DBConnTabEntity;
 import com.varsql.web.repository.DefaultJpaRepository;
+import com.varsql.web.model.id.DBVconnidNViewIdID;
 
 @Repository
-public interface DBConnTabEntityRepository extends DefaultJpaRepository, JpaRepository<DBConnTabEntity, Long>, JpaSpecificationExecutor<DBConnTabEntity> {
+public interface DBConnTabEntityRepository extends DefaultJpaRepository, JpaRepository<DBConnTabEntity, DBVconnidNViewIdID>, JpaSpecificationExecutor<DBConnTabEntity> {
 
 	// tab disable
 	@Modifying

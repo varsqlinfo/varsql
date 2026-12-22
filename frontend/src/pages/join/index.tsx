@@ -87,7 +87,9 @@ export default function JoinPage() {
       navigate(homePath(loginUser), { replace: true });
     } catch (e) {
       if (e instanceof ApiError && e.resultCode === ResultCode.DUPLICATES) {
-        setDuplicates((prev) => ({ ...prev, uid: t('이미 사용 중인 아이디입니다.') }));
+        // body.item : 중복된 항목(uid / uemail)
+        if (e.body?.item === 'uemail') setDuplicates((prev) => ({ ...prev, uemail: t('이미 사용 중인 이메일입니다.') }));
+        else setDuplicates((prev) => ({ ...prev, uid: t('이미 사용 중인 아이디입니다.') }));
       } else if (e instanceof ApiError && e.resultCode === ResultCode.DATA_NOT_VALID && typeof e.body?.item === 'string' && e.body.item in EMPTY) {
         setErrors((prev) => ({ ...prev, [e.body!.item as Field]: e.message }));
       } else {

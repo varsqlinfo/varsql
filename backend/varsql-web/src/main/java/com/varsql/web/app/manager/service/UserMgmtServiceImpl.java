@@ -234,11 +234,16 @@ public class UserMgmtServiceImpl extends AbstractService{
 	public ResponseResult userDetail(String viewid) {
 		// 기존 응답(item: 사용자, items: db 접속 목록, customMap.dbGroup)을 하나의 응답으로 합친다.
 		// body.item: 사용자, body.metadata.dbConnList: db 접속 목록, body.metadata.dbGroup: db 그룹 목록
+		UserEntity detailUser = userMgmtRepository.findByViewid(viewid);
+		if(detailUser == null) {
+			return VarsqlUtils.failResult(ResultStatusCode.NOT_FOUND, null, "user not found : " + viewid);
+		}
+
 		Map<String, Object> metadata = new HashMap<>();
 		metadata.put("dbConnList", userDBConnectionEntityRepository.userConnInfo(viewid));
 		metadata.put("dbGroup", dbGroupEntityRepository.findAll(DBGroupSpec.userGroupList(viewid)));
 
-		return ResponseResult.item(UserMapper.INSTANCE.toDto(userMgmtRepository.findByViewid(viewid)), metadata);
+		return ResponseResult.item(UserMapper.INSTANCE.toDto(detailUser), metadata);
 	}
 
 	/**
@@ -312,6 +317,10 @@ public class UserMgmtServiceImpl extends AbstractService{
 
 		if(chkFlag){
 			UserEntity userInfo =userMgmtRepository.findByViewid(viewid);
+
+			if(userInfo == null) {
+				return VarsqlUtils.failResult(ResultStatusCode.NOT_FOUND, null, "user not found : " + viewid);
+			}
 
 			if(SecurityUtil.loginInfo().getTopAuthority().getPriority() > AuthorityTypeImpl.valueOf(userInfo.getUserRole()).getPriority()){
 				boolean blockYFlag = "Y".equals(blockYn);

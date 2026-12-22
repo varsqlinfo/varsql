@@ -71,6 +71,12 @@ public class JoinServiceImpl{
 	 * @param uemail
 	 * @return
 	 */
+	/** 같은 이메일을 쓰는 사용자 수 */
+	public long emailCount(String uemail) {
+		Number count = userInfoRepository.countByUemail(uemail);
+		return count == null ? 0 : count.longValue();
+	}
+
 	public ResponseResult emailCheck(String uemail) {
 		return VarsqlUtils.getResponseResultItemOne(userInfoRepository.countByUemail(uemail));
 	}

@@ -5,7 +5,9 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.sql.SQLException;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -49,6 +51,33 @@ import com.daracl.common.utils.StringUtils;
 public class AppSetupService{
 	private final static Logger logger = LoggerFactory.getLogger(AppSetupService.class);
 
+	/** 설치 진행 단계 */
+	public static final String STAGE_CONFIG = "CONFIG";
+	public static final String STAGE_META_DB = "META_DB";
+	public static final String STAGE_ADMIN = "ADMIN";
+	public static final String STAGE_TEST_DB = "TEST_DB";
+
+	/** 설치 진행 상태. 설치 화면이 주기적으로 읽는다(READY / RUNNING / DONE / FAILED) */
+	private volatile Map<String, Object> progress = progressOf("READY", 0, 0, null);
+
+	private static Map<String, Object> progressOf(String state, int step, int total, String stage) {
+		Map<String, Object> info = new LinkedHashMap<>();
+		info.put("state", state);
+		info.put("step", step);
+		info.put("total", total);
+		info.put("stage", stage);
+		return info;
+	}
+
+	/**
+	 * 설치 진행 상태
+	 *
+	 * @return state, step(1 부터), total, stage
+	 */
+	public Map<String, Object> progress() {
+		return this.progress;
+	}
+
 	public ResponseResult install(SetupConfigDTO setupConfigDTO) {
 		
 		logger.info("install start ");
@@ -70,19 +99,42 @@ public class AppSetupService{
 			return ResponseResult.of(ResponseHeader.builder().resultMessage(e.getMessage()).build(), null);
 		}
 		
+		boolean useTestDb = "Y".equals(setupConfigDTO.getAppInfo().getUseTestDb());
+		int total = useTestDb ? 4 : 3;
+		int step = 0;
+		String stage = null;
+		
+		synchronized (this) {
+			// 설치하는 동안 다시 요청하면 파일과 db 를 함께 건드리므로 막는다
+			if("RUNNING".equals(this.progress.get("state"))) {
+				return VarsqlUtils.failResult(ResultStatusCode.FORBIDDEN, null, "install is already running");
+			}
+			this.progress = progressOf("RUNNING", 0, total, null);
+		}
+		
 		try {
+			this.progress = progressOf("RUNNING", ++step, total, stage = STAGE_CONFIG);
 			installAppProp(setupConfigDTO);
 			installDbInfo(setupConfigDTO);
+			
+			this.progress = progressOf("RUNNING", ++step, total, stage = STAGE_META_DB);
 			DatabaseChangeExecutor mainDce = createDbInfo(setupConfigDTO);
 			
-			if("Y".equals(setupConfigDTO.getAppInfo().getUseTestDb())) {
+			this.progress = progressOf("RUNNING", ++step, total, stage = STAGE_ADMIN);
+			createManagerInfo(mainDce, setupConfigDTO);
+			
+			if(useTestDb) {
+				this.progress = progressOf("RUNNING", ++step, total, stage = STAGE_TEST_DB);
 				createTestDbInfo(setupConfigDTO, mainDce);
 			}
 		} catch (Exception e) {
 			logger.error("install error : {}", e.getMessage(), e); 
+			this.progress = progressOf("FAILED", step, total, stage);
 
 			return VarsqlUtils.failResult(ResultStatusCode.ERROR, null, e.getMessage());
 		}
+		
+		this.progress = progressOf("DONE", total, total, stage);
 		
 		return ResponseResult.item("success");
 	}
@@ -151,9 +203,9 @@ public class AppSetupService{
 		.build();
 		
 		DatabaseChangeExecutor dce = new DatabaseChangeExecutor(connectionInfo);
+		// 설치 화면에서 AI 기본 데이터를 넣지 않기로 하면 건너뛴다(값이 없으면 넣는다)
+		dce.setTableDataSkip("N".equals(setupConfigDTO.getAppInfo().getUseAiData()));
 		dce.changeApply();
-		
-		createManagerInfo(dce, setupConfigDTO);
 		
 		return dce; 
 	}

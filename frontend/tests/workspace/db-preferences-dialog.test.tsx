@@ -3,6 +3,8 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DbPreferencesDialog } from '@/pages/database/workspace/tools/DbPreferencesDialog';
+import { DEFAULT_EDITOR_SETTINGS, resetEditorSettingsStore } from '@/pages/database/workspace/tools/editorSettings';
+import { editorFormFields, fromEditorFormValues, toEditorFormValues } from '@/pages/database/workspace/tools/EditorSettingsSection';
 
 const api = vi.hoisted(() => ({ fetchPreference: vi.fn(), savePreference: vi.fn(), renderTemplate: vi.fn() }));
 vi.mock('@/pages/database/workspace/apis/tools', () => ({ fetchPreference: api.fetchPreference, savePreference: api.savePreference, renderTemplate: api.renderTemplate }));
@@ -25,7 +27,7 @@ vi.mock('@/common/components/SqlEditor/LazyCodeViewer', () => ({
 
 const SAVED = [{ name: 'Java', templateInfos: [{ name: 'VO', viewMode: 'editor', main: 'class ${table.name}' }] }];
 
-describe('DB 설정 대화상자 > 코드 생성 설정', () => {
+describe('설정 대화상자 > 코드 생성 설정', () => {
   beforeEach(() => {
     api.fetchPreference.mockReset().mockResolvedValue(JSON.stringify(SAVED));
     api.savePreference.mockReset().mockResolvedValue(undefined);
@@ -112,11 +114,82 @@ describe('DB 설정 대화상자 > 코드 생성 설정', () => {
     expect(await within(await screen.findByRole('list', { name: '코드 생성 메뉴' })).findByRole('button', { name: 'Java' })).toBeInTheDocument();
   });
 
-  it('고급 설정(JSON)에서 다른 설정 값을 볼 수 있다', async () => {
-    api.fetchPreference.mockImplementation(async (_c: string, key: string) => (key === 'main.database.setting' ? '{"layout":1}' : JSON.stringify(SAVED)));
+  it('대화상자 제목은 설정이고 고급 설정 메뉴는 없다', async () => {
+    render(<DbPreferencesDialog conuid="c1" open onClose={() => {}} />);
+    expect(await screen.findByRole('dialog', { name: '설정' })).toBeInTheDocument();
+    const menu = within(screen.getByRole('navigation', { name: '설정 메뉴' }));
+    expect(menu.getAllByRole('button').map((button) => button.textContent)).toEqual(['코드 생성 설정', 'Editor 설정']);
+  });
+});
+
+describe('설정 대화상자 > Editor 설정', () => {
+  beforeEach(() => {
+    resetEditorSettingsStore();
+    api.fetchPreference.mockReset().mockImplementation(async (_c: string, key: string) => (key === 'main.sqleditor.setting' ? JSON.stringify({ fontSize: 15, tabSize: 2, insertSpaces: false }) : JSON.stringify(SAVED)));
+    api.savePreference.mockReset().mockResolvedValue(undefined);
+    api.renderTemplate.mockReset().mockImplementation(fakeRender);
+  });
+
+  // daracl form 은 입력 name 앞에 df_ 를 붙인다
+  const field = <T extends HTMLElement>(name: string) => document.querySelector<T>(`[name="df_${name}"]`)!;
+
+  async function openEditorSettings() {
     render(<DbPreferencesDialog conuid="c1" open onClose={() => {}} />);
     await screen.findByRole('list', { name: '코드 생성 메뉴' });
-    await userEvent.click(screen.getByRole('button', { name: '고급 설정(JSON)' }));
-    await waitFor(() => expect(screen.getByLabelText('화면 설정 값(JSON)')).toHaveValue('{\n  "layout": 1\n}'));
+    await userEvent.click(screen.getByRole('button', { name: 'Editor 설정' }));
+    await screen.findByRole('form', { name: 'Editor 설정' });
+  }
+
+  it('ui-form 으로 그리고 글꼴은 선택, 글자 크기는 숫자 입력이다', async () => {
+    await openEditorSettings();
+    const font = field<HTMLSelectElement>('fontFamily');
+    expect(font.tagName).toBe('SELECT');
+    expect([...font.options].map((option) => option.textContent?.trim()).slice(0, 3)).toEqual(['기본 글꼴', 'Consolas', 'D2Coding']);
+    expect(font.value).toBe('');
+    expect(field<HTMLInputElement>('fontSize').classList.contains('df-number')).toBe(true);
+  });
+
+  it('저장된 값을 보여 주고 고쳐서 적용한다', async () => {
+    await openEditorSettings();
+    expect(field<HTMLInputElement>('fontSize').value).toBe('15');
+    expect(field<HTMLSelectElement>('tabSize').value).toBe('2');
+    expect(field<HTMLSelectElement>('insertSpaces').value).toBe('tab');
+    // 바뀐 것이 없으면 적용할 수 없다
+    expect(screen.getByRole('button', { name: '적용' })).toBeDisabled();
+
+    await userEvent.clear(field('fontSize'));
+    await userEvent.type(field('fontSize'), '18');
+    await userEvent.selectOptions(field('fontFamily'), 'D2Coding');
+    await userEvent.selectOptions(field('tabSize'), '4');
+    await userEvent.click(field('lineNumbers'));
+    await waitFor(() => expect(screen.getByLabelText('미리 보기')).toHaveStyle({ fontSize: '18px' }));
+    await userEvent.click(screen.getByRole('button', { name: '적용' }));
+
+    await waitFor(() => expect(api.savePreference).toHaveBeenCalledTimes(1));
+    const [conuid, key, value] = api.savePreference.mock.calls[0];
+    expect([conuid, key]).toEqual(['c1', 'main.sqleditor.setting']);
+    expect(JSON.parse(value)).toEqual({ fontSize: 18, fontFamily: 'D2Coding', tabSize: 4, insertSpaces: false, wordWrap: false, minimap: false, lineNumbers: false, renderWhitespace: 'none' });
+  });
+
+  it('글자 크기가 범위를 벗어나면 저장하지 않는다', async () => {
+    await openEditorSettings();
+    await userEvent.clear(field('fontSize'));
+    await userEvent.type(field('fontSize'), '99');
+    await userEvent.click(screen.getByRole('button', { name: '적용' }));
+    expect(api.savePreference).not.toHaveBeenCalled();
+  });
+
+  it('기본값으로 되돌린다', async () => {
+    await openEditorSettings();
+    await userEvent.click(screen.getByRole('button', { name: '기본값으로' }));
+    await waitFor(() => expect(api.savePreference).toHaveBeenCalledTimes(1));
+    expect(JSON.parse(api.savePreference.mock.calls[0][2])).toEqual(DEFAULT_EDITOR_SETTINGS);
+    await waitFor(() => expect(field<HTMLInputElement>('fontSize').value).toBe('13'));
+  });
+
+  it('목록에 없는 저장된 글꼴도 고를 수 있게 남긴다', () => {
+    const list = (editorFormFields('나눔고딕코딩')[0].listItem as { list: { value: string }[] }).list.map((item) => item.value);
+    expect(list.slice(0, 2)).toEqual(['', '나눔고딕코딩']);
+    expect(fromEditorFormValues({ ...toEditorFormValues(DEFAULT_EDITOR_SETTINGS), fontSize: 'x', minimap: 'Y' }, DEFAULT_EDITOR_SETTINGS)).toEqual({ ...DEFAULT_EDITOR_SETTINGS, minimap: true });
   });
 });

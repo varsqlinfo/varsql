@@ -29,6 +29,7 @@ import { isDirty, missingParams, newParamRow, serializeSqlParam, useSqlTabs, use
 import { defaultSchemaOf, limitOptions, schemaListOf, useWorkspace } from '../store';
 import { TextDiffDialog } from '../tools/AboutDialogs';
 import { ConvertTextDialog } from '../tools/ConvertTextDialog';
+import { toMonacoOptions, useEditorSettings } from '../tools/editorSettings';
 
 type CodeEditor = Parameters<OnMount>[0];
 
@@ -152,9 +153,21 @@ export function SqlEditorPanel({ panel }: PanelComponentProps) {
     editor?.focus();
     editor?.trigger('toolbar', action, null);
   };
-  // 기존 툴바의 줄바꿈 / 미니맵 토글
-  const [wordWrap, setWordWrap] = useState(false);
-  const [minimap, setMinimap] = useState(false);
+  // 설정 > Editor 설정(글꼴, 탭, 화면 표시). 저장하면 바로 반영된다
+  const editorSettings = useEditorSettings(conuid);
+  // 기존 툴바의 줄바꿈 / 미니맵 토글. 처음 상태는 Editor 설정을 따른다
+  const [wordWrap, setWordWrap] = useState(editorSettings.wordWrap);
+  const [minimap, setMinimap] = useState(editorSettings.minimap);
+  useEffect(() => {
+    setWordWrap(editorSettings.wordWrap);
+    setMinimap(editorSettings.minimap);
+  }, [editorSettings.wordWrap, editorSettings.minimap]);
+  // 탭 설정은 모델(파일)마다 가지므로 이미 열린 SQL 탭에도 넣어 준다
+  useEffect(() => {
+    monaco.editor.getModels()
+      .filter((model) => model.uri.path.includes(`varsql-sql/${conuid}/`))
+      .forEach((model) => model.updateOptions({ tabSize: editorSettings.tabSize, insertSpaces: editorSettings.insertSpaces }));
+  }, [conuid, activeId, editorSettings.tabSize, editorSettings.insertSpaces]);
 
   // 탭별 마지막 실행 범위. 오류 문장 순번을 편집기 줄로 바꿀 때 쓴다
   const lastRunRef = useRef(new Map<string, ExecuteTarget>());
@@ -657,7 +670,7 @@ export function SqlEditorPanel({ panel }: PanelComponentProps) {
                   onChange={(value) => {
                     if (activeIdRef.current) tabStore.getState().setContent(activeIdRef.current, value ?? '');
                   }}
-                  options={{ minimap: { enabled: minimap }, scrollbar: EDITOR_SCROLLBAR, automaticLayout: true, fontSize: 13, scrollBeyondLastLine: false, quickSuggestions: { other: true, comments: false, strings: false }, suggestOnTriggerCharacters: true, fixedOverflowWidgets: true, wordWrap: wordWrap ? 'on' : 'off' }}
+                  options={{ ...toMonacoOptions(editorSettings), minimap: { enabled: minimap }, scrollbar: EDITOR_SCROLLBAR, automaticLayout: true, scrollBeyondLastLine: false, quickSuggestions: { other: true, comments: false, strings: false }, suggestOnTriggerCharacters: true, fixedOverflowWidgets: true, wordWrap: wordWrap ? 'on' : 'off' }}
                 />
               )
             : (

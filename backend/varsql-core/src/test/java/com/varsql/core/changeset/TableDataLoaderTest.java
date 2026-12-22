@@ -80,6 +80,25 @@ class TableDataLoaderTest {
 	}
 
 	@Test
+	void 설치에서_건너뛴_기본_데이터는_다시_시작해도_넣지_않는다() throws Exception {
+		ConnectionInfo info = newDb();
+
+		DatabaseChangeExecutor install = new DatabaseChangeExecutor(info, false);
+		install.setTableDataSkip(true);
+		install.changeApply();
+
+		assertEquals(0, count(info, "select count(*) from VTAI_PROVIDER"));
+		assertEquals(2, count(info, "select count(*) from VTDATABASE_CHANGELOG where TYPE = 'data' and STATE = 'skip'"));
+
+		// 설치 후 서버 시작(건너뛰기 설정 없음)
+		new DatabaseChangeExecutor(info, false).changeApply();
+
+		assertEquals(0, count(info, "select count(*) from VTAI_PROVIDER"));
+		assertEquals(0, count(info, "select count(*) from VTAI_MODEL"));
+		assertEquals(2, count(info, "select count(*) from VTDATABASE_CHANGELOG where TYPE = 'data'"));
+	}
+
+	@Test
 	void 다시_시작해도_지운_데이터를_되살리지_않는다() throws Exception {
 		ConnectionInfo info = newDb();
 		new DatabaseChangeExecutor(info, false).changeApply();

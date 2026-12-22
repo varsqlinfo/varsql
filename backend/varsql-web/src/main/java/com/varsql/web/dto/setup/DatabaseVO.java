@@ -33,7 +33,9 @@ public class DatabaseVO {
 	private String username;
 	
 	// db password
+	@ToString.Exclude
 	private String pw;
+	@ToString.Exclude
 	private String confirmPw;
 	
 	

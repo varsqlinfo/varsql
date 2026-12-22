@@ -27,7 +27,7 @@ import com.varsql.web.model.mapper.task.TaskMapper;
 import com.varsql.web.repository.DefaultJpaRepository;
 
 @Repository
-public interface TaskRepository extends DefaultJpaRepository, JpaRepository<TaskEntity, Long>, JpaSpecificationExecutor<TaskEntity>, TaskEntityCustom {
+public interface TaskRepository extends DefaultJpaRepository, JpaRepository<TaskEntity, String>, JpaSpecificationExecutor<TaskEntity>, TaskEntityCustom {
 	
 	TaskEntity findByTaskId(String taskId);
 	

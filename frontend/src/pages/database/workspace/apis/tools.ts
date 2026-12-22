@@ -31,7 +31,7 @@ export interface NamedItem {
 
 /* ---------- 설정(DB 별 사용자 설정) ---------- */
 
-export type PrefKey = 'main.database.setting' | 'tool.table.export' | 'main.converttext.sqleditor' | 'main.contextmenu.serviceobject' | 'tool.table_data.export' | 'multiple.database.sqlexecute';
+export type PrefKey = 'main.database.setting' | 'tool.table.export' | 'main.converttext.sqleditor' | 'main.contextmenu.serviceobject' | 'tool.table_data.export' | 'multiple.database.sqlexecute' | 'main.sqleditor.setting';
 
 /** 설정 값(JSON 문자열) */
 export async function fetchPreference(conuid: string, prefKey: PrefKey): Promise<string> {
@@ -56,7 +56,8 @@ export interface SpecColumn {
 
 export interface SpecInfo {
   currentSchemaName: string;
-  schemaList: string[];
+  /** 스키마 보기를 켠 DB 에서만 온다 */
+  schemaList?: string[];
   userSettingInfo: string | Record<string, unknown> | null;
   columnInfo: SpecColumn[];
 }
@@ -85,7 +86,8 @@ export async function downloadSpec(conuid: string, value: SpecExport): Promise<s
 
 export interface DdlExportInfo {
   currentSchemaName: string;
-  schemaList: string[];
+  /** 스키마 보기를 켠 DB 에서만 온다 */
+  schemaList?: string[];
   exportServiceMenu: { name: string; contentid: string }[];
 }
 
@@ -121,20 +123,27 @@ export interface TableDataExport {
 
 /** 테이블 데이터 내보내기: 서버가 zip 을 만들고 내 파일에 저장한다. 돌려준 fileId 로 내려받는다 */
 export async function exportTableData(conuid: string, value: TableDataExport, progressUid: string): Promise<string | null> {
+  return (await exportTableDataResult(conuid, value, progressUid)).fileId;
+}
+
+/** {@link exportTableData} + 내보내지 못한 테이블 이름(zip 안에 `이름-export-error.txt` 로 들어간다). 모두 실패면 ApiError */
+export async function exportTableDataResult(conuid: string, value: TableDataExport, progressUid: string): Promise<{ fileId: string | null; failedTables: string[] }> {
   const result = await request({
     url: `${base(conuid)}/export/table-data/download`,
     method: 'post',
     data: toForm({ prefVal: JSON.stringify({ ...value, conuid }), progressUid, schema: value.schema, isDataDownload: true }),
     timeout: 0,
   });
-  return fileIdFromUrl(result.item);
+  const failed = (result.metadata as { failedTables?: unknown } | undefined)?.failedTables;
+  return { fileId: fileIdFromUrl(result.item), failedTables: Array.isArray(failed) ? failed.map(String) : [] };
 }
 
 /* ---------- 유틸 ---------- */
 
 export interface SchemaInfo {
   currentSchemaName: string;
-  schemaList: string[];
+  /** 스키마 보기를 켠 DB 에서만 온다 */
+  schemaList?: string[];
   dbTypeList?: string[];
 }
 
@@ -221,6 +230,52 @@ export async function fetchErdInfo(conuid: string): Promise<SchemaInfo> {
 /** 스키마의 테이블 관계(FK) */
 export async function fetchErdRelations(conuid: string, schema: string): Promise<ForeignKeyRow[]> {
   return ((await request({ url: `${base(conuid)}/utils/erd/relations`, method: 'get', params: { schema } })).list ?? []) as ForeignKeyRow[];
+}
+
+/** 저장 정보(버전, 저장한 사람 / 때). 이름은 "이름(아이디)" */
+export interface ErdSaveInfo {
+  version: number;
+  regId?: string | null;
+  regName?: string | null;
+  regDt?: string | null;
+  updId?: string | null;
+  updName?: string | null;
+  updDt?: string | null;
+}
+
+/** 저장한 ERD(VTERD). erdVal 은 화면이 만든 JSON 문자열 */
+export interface SavedErd extends ErdSaveInfo {
+  erdVal: string | null;
+}
+
+/** ERD 이력 한 줄(VTERD_HISTORY). 목록에는 erdVal 이 없다 */
+export interface ErdHistory extends ErdSaveInfo {
+  histSeq: number;
+  erdVal?: string | null;
+}
+
+/** 저장한 ERD. 저장한 적이 없으면 null */
+export async function fetchSavedErd(conuid: string): Promise<SavedErd | null> {
+  return (await item<SavedErd | null>(`${base(conuid)}/erd`)) ?? null;
+}
+
+/**
+ * ERD 저장. version 은 읽어 간 버전(처음이면 0)이고 새 버전을 돌려준다.
+ * 그 사이 다른 사람이 저장했으면 ApiError(resultCode 409, body.item.version = 지금 버전)
+ */
+export async function saveErd(conuid: string, erdVal: string, version: number): Promise<number> {
+  const result = await request({ url: `${base(conuid)}/erd`, method: 'post', data: toForm({ erdVal, version }) });
+  return Number((result.item as { version?: number } | null)?.version ?? version + 1);
+}
+
+/** ERD 이력 목록(최근 버전부터) */
+export async function fetchErdHistories(conuid: string, query: PageQuery): Promise<PageResult<ErdHistory>> {
+  return pageRequest<ErdHistory>(`${base(conuid)}/erd/histories`, pageParams(query));
+}
+
+/** ERD 이력 하나(erdVal 포함) */
+export async function fetchErdHistory(conuid: string, histSeq: number): Promise<ErdHistory> {
+  return item<ErdHistory>(`${base(conuid)}/erd/histories/${histSeq}`);
 }
 
 /** 테이블(컬럼 포함) 목록. 컬럼 검색에 쓴다 */

@@ -80,6 +80,9 @@ public class GlossaryServiceImpl{
 	 */
 	@Transactional(value=ResourceConfigConstants.APP_TRANSMANAGER, rollbackFor=Exception.class)
 	public ResponseResult deleteGlossaryInfo(String wordIdx) {
+		if(!glossaryEntityRepository.existsById(Long.valueOf(wordIdx))) {
+			return VarsqlUtils.failResult(com.daracl.common.constants.ResultStatusCode.NOT_FOUND, null, "glossary not found : " + wordIdx);
+		}
 		glossaryEntityRepository.deleteByWordIdx(Long.valueOf(wordIdx));
 		return VarsqlUtils.getResponseResultItemOne(1);
 	}

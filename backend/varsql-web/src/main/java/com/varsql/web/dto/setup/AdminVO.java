@@ -38,8 +38,10 @@ public class AdminVO {
 	
 	// admin password
 	@NotBlank
+	@ToString.Exclude
 	private String pw;
 	
 	@NotBlank
+	@ToString.Exclude
 	private String confirmPw;
 }

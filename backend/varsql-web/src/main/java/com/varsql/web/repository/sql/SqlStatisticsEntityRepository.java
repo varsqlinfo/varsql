@@ -19,9 +19,10 @@ import com.varsql.web.model.entity.user.QUserEntity;
 import com.varsql.web.repository.DefaultJpaRepository;
 import com.varsql.web.util.ConvertUtils;
 import com.varsql.web.util.ValidateUtils;
+import com.varsql.web.model.id.SqlStatisticsID;
 
 @Repository
-public interface SqlStatisticsEntityRepository extends DefaultJpaRepository, JpaRepository<SqlStatisticsEntity, String>, JpaSpecificationExecutor<SqlStatisticsEntity>, SqlStatisticsEntityCustom {
+public interface SqlStatisticsEntityRepository extends DefaultJpaRepository, JpaRepository<SqlStatisticsEntity, SqlStatisticsID>, JpaSpecificationExecutor<SqlStatisticsEntity>, SqlStatisticsEntityCustom {
 
 	@Transactional(readOnly = true , value=ResourceConfigConstants.APP_TRANSMANAGER)
 	public class SqlStatisticsEntityCustomImpl extends QuerydslRepositorySupport implements SqlStatisticsEntityCustom {

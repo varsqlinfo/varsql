@@ -3,7 +3,7 @@ import type { PrefKey } from '../apis/tools';
 import type { TemplateGroup, TemplateItem } from './contextMenuSettings';
 import type { TemplateResult } from '@/common/utils/template';
 import { ArrowDown, ArrowUp, CircleHelp, Download, FolderPlus, Plus, Trash2, Upload } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { confirmDialog } from '@/common/components/ConfirmDialog';
 import { LazyCodeViewer } from '@/common/components/SqlEditor/LazyCodeViewer';
@@ -11,8 +11,6 @@ import { LoadingView } from '@/common/components/StatusView';
 import { Button } from '@/common/components/ui/button';
 import { Dialog } from '@/common/components/ui/dialog';
 import { Input } from '@/common/components/ui/input';
-import { Select } from '@/common/components/ui/select';
-import { Textarea } from '@/common/components/ui/textarea';
 import { t } from '@/common/i18n';
 import { cn } from '@/common/utils/cn';
 import { LEGACY_TEMPLATE_MESSAGE } from '@/common/utils/template';
@@ -29,23 +27,27 @@ import {
   toContextMenuValue,
   validateContextMenu,
 } from './contextMenuSettings';
+import { EditorSettingsSection } from './EditorSettingsSection';
 import { TemplateHelpDialog } from './TemplateHelpDialog';
 
 const CONTEXT_MENU_KEY: PrefKey = 'main.contextmenu.serviceobject';
 
-type Section = 'codeTemplate' | 'advanced';
+type Section = 'codeTemplate' | 'editor';
 
 const SECTIONS: { key: Section; label: string; desc: string }[] = [
   { key: 'codeTemplate', label: t('코드 생성 설정'), desc: t('DB 테이블의 컬럼 정보로 코드를 만드는 템플릿을 작성합니다. 객체 / 메타 정보 메뉴의 사용자 템플릿에 나옵니다.') },
-  { key: 'advanced', label: t('고급 설정(JSON)'), desc: t('그 밖의 저장된 설정 값을 JSON 으로 직접 봅니다.') },
+  { key: 'editor', label: t('Editor 설정'), desc: t('SQL 편집기의 글꼴, 탭, 화면 표시를 정합니다. 이 DB 의 내 설정으로 저장됩니다.') },
 ];
 
-/** 이 DB 의 사용자 설정(기존 database/preferences 화면: 왼쪽 메뉴 + 설정 내용) */
+/** 이 DB 의 사용자 설정(기존 database/preferences 화면: 왼쪽 메뉴 + 설정 내용). 도구 > 설정 */
 export function DbPreferencesDialog({ conuid, open, onClose }: { conuid: string; open: boolean; onClose: () => void }) {
   const [section, setSection] = useState<Section>('codeTemplate');
   const [helpOpen, setHelpOpen] = useState(false);
   // 저장하지 않은 변경이 있는 화면(닫거나 메뉴를 바꿀 때 묻는다)
   const dirtyRef = useRef(false);
+  const setDirty = useCallback((dirty: boolean) => {
+    dirtyRef.current = dirty;
+  }, []);
 
   const leave = async (): Promise<boolean> => {
     if (!dirtyRef.current) return true;
@@ -58,7 +60,7 @@ export function DbPreferencesDialog({ conuid, open, onClose }: { conuid: string;
   return (
     <Dialog
       open={open}
-      title={t('DB 설정')}
+      title={t('설정')}
       onClose={() => void leave().then((ok) => ok && onClose())}
       className="h-[85vh] max-w-6xl"
     >
@@ -93,8 +95,8 @@ export function DbPreferencesDialog({ conuid, open, onClose }: { conuid: string;
             )}
           </div>
           {section === 'codeTemplate'
-            ? <CodeTemplateSettings conuid={conuid} onDirtyChange={(dirty) => { dirtyRef.current = dirty; }} />
-            : <AdvancedSettings conuid={conuid} />}
+            ? <CodeTemplateSettings conuid={conuid} onDirtyChange={setDirty} />
+            : <EditorSettingsSection conuid={conuid} onDirtyChange={setDirty} />}
         </section>
       </div>
       <TemplateHelpDialog open={helpOpen} topic="code" onClose={() => setHelpOpen(false)} />
@@ -463,88 +465,6 @@ function TemplateEditor({ conuid, template, onChange }: { conuid: string; templa
         {result && !result.ok
           ? <FormAlert type="error">{t('템플릿 오류 : {0}', result.error)}</FormAlert>
           : <LazyCodeViewer value={result?.ok ? result.value : ''} label={t('결과 확인')} className="min-h-0 flex-1 overflow-hidden rounded-md border" />}
-      </div>
-    </div>
-  );
-}
-
-const ADVANCED_KEYS: { key: PrefKey; label: string; desc: string }[] = [
-  { key: 'main.database.setting', label: t('화면 설정'), desc: t('레이아웃 등 SQL 작업 화면 설정') },
-  { key: 'tool.table.export', label: t('테이블 명세서 내보내기'), desc: t('마지막으로 쓴 명세서 파일 이름, 컬럼') },
-  { key: 'tool.table_data.export', label: t('테이블 데이터 내보내기'), desc: t('마지막으로 쓴 데이터 내보내기 설정') },
-  { key: 'main.contextmenu.serviceobject', label: t('코드 생성 템플릿'), desc: t('코드 생성 설정 원본 값') },
-  { key: 'main.converttext.sqleditor', label: t('텍스트 변환'), desc: t('편집기 텍스트 변환 설정') },
-  { key: 'multiple.database.sqlexecute', label: t('여러 DB SQL 실행'), desc: t('마지막 SQL 과 고른 DB') },
-];
-
-/** 저장된 설정 값을 JSON 으로 직접 고친다(이전 React 화면의 기능 유지) */
-function AdvancedSettings({ conuid }: { conuid: string }) {
-  const [key, setKey] = useState<PrefKey>('main.database.setting');
-  const [value, setValue] = useState('');
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    setError(null);
-    fetchPreference(conuid, key)
-      .then((text) => {
-        try {
-          setValue(text ? JSON.stringify(JSON.parse(text), null, 2) : '');
-        } catch {
-          setValue(text);
-        }
-      })
-      .catch((e: Error) => setError(e.message));
-  }, [conuid, key]);
-
-  const save = async (text: string, message: string) => {
-    if (text.trim()) {
-      try {
-        JSON.parse(text);
-      } catch {
-        setError(t('JSON 형식이 아닙니다.'));
-        return;
-      }
-    }
-    setBusy(true);
-    try {
-      await savePreference(conuid, key, text.trim() ? JSON.stringify(JSON.parse(text)) : '');
-      setError(null);
-      toast.success(message);
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const current = ADVANCED_KEYS.find((item) => item.key === key);
-  return (
-    <div className="flex min-h-0 flex-1 flex-col gap-2">
-      {error && <FormAlert type="error">{error}</FormAlert>}
-      <label className="flex items-center gap-2 text-sm">
-        <span className="font-medium">{t('설정')}</span>
-        <Select value={key} onChange={(e) => setKey(e.target.value as PrefKey)} className="w-64">
-          {ADVANCED_KEYS.map((item) => <option key={item.key} value={item.key}>{item.label}</option>)}
-        </Select>
-      </label>
-      <p className="text-xs text-muted-foreground">
-        {t('{0}. 값이 비어 있으면 기본값을 씁니다.', current?.desc)}
-      </p>
-      <Textarea aria-label={t('{0} 값(JSON)', current?.label)} value={value} onChange={(e) => setValue(e.target.value)} className="min-h-0 flex-1 font-mono text-xs" spellCheck={false} />
-      <div className="flex justify-end gap-2 border-t pt-2">
-        <Button
-          variant="outline"
-          disabled={busy}
-          onClick={async () => {
-            if (!await confirmDialog({ title: t('설정 초기화'), message: t('{0} 설정을 기본값으로 되돌릴까요?', current?.label), confirmLabel: t('되돌리기'), destructive: true })) return;
-            setValue('');
-            void save('', t('기본값으로 되돌렸습니다. 화면을 새로 열면 적용됩니다.'));
-          }}
-        >
-          {t('기본값으로')}
-        </Button>
-        <Button disabled={busy} onClick={() => void save(value, t('저장했습니다. 화면을 새로 열면 적용됩니다.'))}>{t('저장')}</Button>
       </div>
     </div>
   );

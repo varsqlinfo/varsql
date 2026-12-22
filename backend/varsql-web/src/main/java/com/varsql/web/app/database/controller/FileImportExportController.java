@@ -56,6 +56,19 @@ public class FileImportExportController {
 
 		String vconnid= SecurityUtil.getVconnid(conuid);
 
+		// 허용한 확장자(fileExtensions, 쉼표 구분)의 파일만 받는다
+		java.util.Set<String> allowed = new java.util.HashSet<>();
+		for(String ext : fileExtensions.split(",")) {
+			if(!ext.isBlank()) allowed.add(ext.trim().toLowerCase().replaceFirst("^\\.", ""));
+		}
+		for(org.springframework.web.multipart.MultipartFile file : mtfRequest.getFileMap().values()) {
+			String name = file.getOriginalFilename() == null ? "" : file.getOriginalFilename();
+			String ext = name.contains(".") ? name.substring(name.lastIndexOf('.') + 1).toLowerCase() : "";
+			if(!allowed.isEmpty() && !allowed.contains(ext)) {
+				return VarsqlUtils.failResult(com.daracl.common.constants.ResultStatusCode.DATA_NOT_VALID, null, "file extension not allowed : " + name, com.daracl.common.app.beans.api.ItemResponse.of("file"));
+			}
+		}
+
 		List<FileInfoEntity> uploadFiles = fileUploadService.uploadFiles(mtfRequest, UploadFileType.getDivType(div), paramFileContId, vconnid);
 
         if(uploadFiles.size() > 0) {

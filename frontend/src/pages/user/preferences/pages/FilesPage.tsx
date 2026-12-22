@@ -159,7 +159,10 @@ export default function FilesPage({ fileType }: { fileType: UserFileType }) {
                   {viewing.detail.kind === 'text' && viewing.detail.lineCount != null && viewing.detail.lineCount >= 5000 && (
                     <p className="text-xs text-muted-foreground">{t('앞의 5000줄만 보여 줍니다.')}</p>
                   )}
-                  {(viewing.detail.kind === 'text' || viewing.entryName) && (
+                  {viewing.detail.kind === 'text' && viewing.detail.binary && (
+                    <p className="text-sm text-muted-foreground">{t('미리 볼 수 없는 파일입니다. 내려받아 확인하세요.')}</p>
+                  )}
+                  {((viewing.detail.kind === 'text' && !viewing.detail.binary) || viewing.entryName) && (
                     <LazyCodeViewer
                       label={t('{0} 내용', viewing.entryName ?? viewing.file.fileName)}
                       value={viewing.content}

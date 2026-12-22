@@ -154,7 +154,7 @@ export interface ZipEntry {
 }
 
 /** 파일 상세: zip 이면 항목 목록, 아니면 내용(최대 5000줄) */
-export type UserFileDetail = { kind: 'zip'; entries: ZipEntry[] } | { kind: 'text'; content: string; lineCount?: number };
+export type UserFileDetail = { kind: 'zip'; entries: ZipEntry[] } | { kind: 'text'; content: string; lineCount?: number; binary?: boolean };
 
 export async function fetchUserFiles(fileType: UserFileType, vconnid: string, query: PageQuery): Promise<PageResult<UserFile>> {
   return pageRequest<UserFile>('/user/files', { fileType, vconnid, ...pageParams(query) });
@@ -165,8 +165,8 @@ export async function fetchUserFileDetail(fileId: string): Promise<UserFileDetai
   if (result.list) return { kind: 'zip', entries: result.list as ZipEntry[] };
   const item = result.item;
   if (item && typeof item === 'object') {
-    const { content, lineCount } = item as { content?: string; lineCount?: number };
-    return { kind: 'text', content: content ?? '', lineCount };
+    const { content, lineCount, binary } = item as { content?: string; lineCount?: number; binary?: boolean };
+    return { kind: 'text', content: content ?? '', lineCount, binary: binary === true };
   }
   return { kind: 'text', content: typeof item === 'string' ? item : '' };
 }

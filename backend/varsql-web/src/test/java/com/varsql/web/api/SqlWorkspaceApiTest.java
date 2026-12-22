@@ -767,6 +767,51 @@ class SqlWorkspaceApiTest extends BaseTestCase {
 		}
 	}
 
+	/** ERD 저장: 버전이 늘고, 바뀌기 전 값이 이력에 남고, 버전이 어긋난 저장은 거절된다 */
+	@Test
+	void erdSaveKeepsHistory() throws Exception {
+		MockHttpSession session = login();
+		String base = "/api/databases/" + findConuid(session) + "/erd";
+
+		JsonNode empty = json(mockMvc.perform(get(base).session(session)).andReturn());
+		assertSuccess(empty);
+		assertTrue(empty.at("/body/item").isMissingNode() || empty.at("/body/item").isNull(), "저장 전에는 값이 없다 : " + empty);
+
+		JsonNode first = json(mockMvc.perform(post(base).session(session).with(csrf()).param("erdVal", "{\"n\":1}").param("version", "0")).andReturn());
+		assertSuccess(first);
+		assertEquals(1, first.at("/body/item/version").asLong());
+
+		JsonNode second = json(mockMvc.perform(post(base).session(session).with(csrf()).param("erdVal", "{\"n\":2}").param("version", "1")).andReturn());
+		assertSuccess(second);
+		assertEquals(2, second.at("/body/item/version").asLong());
+
+		// 옛 버전으로 저장(그 사이 다른 사람이 저장한 경우) → 409, 값은 그대로
+		JsonNode stale = json(mockMvc.perform(post(base).session(session).with(csrf()).param("erdVal", "{\"n\":9}").param("version", "1")).andReturn());
+		assertEquals(409, stale.at("/header/resultCode").asInt(), "stale : " + stale);
+		assertEquals(2, stale.at("/body/item/version").asLong());
+		JsonNode notJson = json(mockMvc.perform(post(base).session(session).with(csrf()).param("erdVal", "not json").param("version", "2")).andReturn());
+		assertEquals(422, notJson.at("/header/resultCode").asInt(), "not json : " + notJson);
+
+		JsonNode current = json(mockMvc.perform(get(base).session(session)).andReturn());
+		assertEquals("{\"n\":2}", current.at("/body/item/erdVal").asText());
+		assertEquals(2, current.at("/body/item/version").asLong());
+		assertTrue(current.at("/body/item/updName").asText().contains(LOGIN_ID), "current : " + current);
+
+		// 이력: 바뀌기 전 값(버전 1) 하나
+		JsonNode histories = json(mockMvc.perform(get(base + "/histories").session(session)).andReturn());
+		assertSuccess(histories);
+		assertEquals(1, histories.at("/body/list").size(), "histories : " + histories);
+		assertEquals(1, histories.at("/body/list/0/version").asLong());
+		assertTrue(histories.at("/body/list/0/erdVal").isMissingNode(), "목록에는 ERD 값이 없다");
+		long histSeq = histories.at("/body/list/0/histSeq").asLong();
+
+		JsonNode history = json(mockMvc.perform(get(base + "/histories/" + histSeq).session(session)).andReturn());
+		assertSuccess(history);
+		assertEquals("{\"n\":1}", history.at("/body/item/erdVal").asText());
+		JsonNode noHistory = json(mockMvc.perform(get(base + "/histories/999999999").session(session)).andReturn());
+		assertEquals(404, noHistory.at("/header/resultCode").asInt());
+	}
+
 	private MockHttpSession login() throws Exception {
 		MvcResult mvcResult = mockMvc.perform(post("/login_check")
 				.header("X-Requested-With", "XMLHttpRequest")

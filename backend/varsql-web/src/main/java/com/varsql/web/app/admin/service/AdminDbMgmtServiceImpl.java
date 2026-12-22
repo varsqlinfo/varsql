@@ -1,4 +1,7 @@
 package com.varsql.web.app.admin.service;
+import com.varsql.core.exception.NotFoundException;
+import com.daracl.common.app.beans.api.ItemResponse;
+import com.varsql.core.exception.NotFoundException;
 import java.lang.reflect.InvocationTargetException;
 import java.util.HashMap;
 import java.util.List;
@@ -146,10 +149,10 @@ public class AdminDbMgmtServiceImpl extends AbstractService{
 	 * @return
 	 */
 	public ResponseResult selectDetailObject(String vconnid) {
-		DBConnectionEntity entity= dbConnectionEntityRepository.findOne(DBConnectionSpec.detailInfo(vconnid)).get();
+		DBConnectionEntity entity= dbConnectionEntityRepository.findOne(DBConnectionSpec.detailInfo(vconnid)).orElse(null);
 
 		if( entity == null) {
-			return VarsqlUtils.getResponseResultItemOne(null);
+			return VarsqlUtils.failResult(ResultStatusCode.NOT_FOUND, null, "database not found : " + vconnid);
 		}else {
 			return VarsqlUtils.getResponseResultItemOne(DBConnectionDetailMapper.INSTANCE.toDto(entity));
 		}
@@ -174,9 +177,16 @@ public class AdminDbMgmtServiceImpl extends AbstractService{
 
 		String username = vtConnection.getVid();
 
-		DBConnectionEntity dbInfo = this.dbConnectionEntityRepository.findOne(DBConnectionSpec.detailInfo(vtConnection.getVconnid())).orElseThrow(NullPointerException::new);
+		// 아직 저장하지 않은 새 연결(vconnid 없음)은 화면에서 고른 드라이버(vdriver)로 확인한다
+		DBConnectionEntity dbInfo = StringUtils.isBlank(vtConnection.getVconnid()) ? null
+				: this.dbConnectionEntityRepository.findOne(DBConnectionSpec.detailInfo(vtConnection.getVconnid())).orElse(null);
 
-		DBTypeDriverProviderEntity driverProviderEntity = dbInfo.getDbTypeDriverProvider();
+		DBTypeDriverProviderEntity driverProviderEntity = dbInfo != null ? dbInfo.getDbTypeDriverProvider()
+				: (StringUtils.isBlank(vtConnection.getVdriver()) ? null : this.dbTypeDriverProviderRepository.findByDriverProviderId(vtConnection.getVdriver()));
+
+		if (driverProviderEntity == null) {
+			return VarsqlUtils.failResult(ResultStatusCode.NOT_FOUND, null, "driver provider not found : " + vtConnection.getVdriver());
+		}
 
 		String url = vtConnection.getVurl();
 
@@ -206,7 +216,7 @@ public class AdminDbMgmtServiceImpl extends AbstractService{
 			String pwd = vtConnection.getVpw();
 			
 			if (StringUtils.isBlank(pwd)) {
-				pwd = StringUtils.isBlank(dbInfo.getVpw()) ? "" : PasswordCryptionFactory.getInstance().decrypt(dbInfo.getVpw());
+				pwd = dbInfo == null || StringUtils.isBlank(dbInfo.getVpw()) ? "" : PasswordCryptionFactory.getInstance().decrypt(dbInfo.getVpw());
 			}
 			
 			Properties p = new Properties();
@@ -221,8 +231,8 @@ public class AdminDbMgmtServiceImpl extends AbstractService{
 				driverJarFiles = FileServiceUtils.getFileInfos(dbTypeDriverFileEntityRepository.findByFileContId(driverProviderEntity.getDriverProviderId()));
 			}
 			
-		    JdbcUtils.connectionCheck(dbInfo.getDbTypeDriverProvider().getDriverProviderId()
-		    		, dbInfo.getDbTypeDriverProvider().getDriverClass()
+		    JdbcUtils.connectionCheck(driverProviderEntity.getDriverProviderId()
+		    		, driverProviderEntity.getDriverClass()
 		    		, driverProviderEntity.getDbType(), url, p, driverJarFiles, validation_query, 10, 5);
 		    
 		} catch (ClassNotFoundException e) {
@@ -325,7 +335,7 @@ public class AdminDbMgmtServiceImpl extends AbstractService{
 	@Transactional(value=ResourceConfigConstants.APP_TRANSMANAGER, rollbackFor=Exception.class)
 	public boolean deleteVtconnectionInfo(String vconnid) {
 
-		DBConnectionEntity dbInfo = dbConnectionEntityRepository.findOne(DBConnectionSpec.detailInfo(vconnid)).orElseThrow(NullPointerException::new);
+		DBConnectionEntity dbInfo = dbConnectionEntityRepository.findOne(DBConnectionSpec.detailInfo(vconnid)).orElseThrow(() -> new NotFoundException("database not found : " + vconnid));
 		dbInfo.setUseYn("N");
 		dbInfo.setDelYn(true);
 		dbInfo.setVname("[Delete] "+dbInfo.getVname());
@@ -429,10 +439,10 @@ public class AdminDbMgmtServiceImpl extends AbstractService{
 	 */
 	public ResponseResult viewVtConntionPwInfo(String vconnid, String userPw)  {
 		if(!userService.passwordCheck(SecurityUtil.loginName(), userPw)) {
-			return VarsqlUtils.failResult(ResultStatusCode.ERROR, null, "password not valid");
+			return VarsqlUtils.failResult(ResultStatusCode.DATA_NOT_VALID, null, "password not valid", ItemResponse.of("userPw"));
 		}
 
-		DBConnectionEntity dbInfo = dbConnectionEntityRepository.findOne(DBConnectionSpec.detailInfo(vconnid)).orElseThrow(NullPointerException::new);
+		DBConnectionEntity dbInfo = dbConnectionEntityRepository.findOne(DBConnectionSpec.detailInfo(vconnid)).orElseThrow(() -> new NotFoundException("database not found : " + vconnid));
 		try {
 			return ResponseResult.item(PasswordCryptionFactory.getInstance().decrypt(dbInfo.getVpw()));
 		}catch(VarsqlRuntimeException e) {
@@ -449,7 +459,7 @@ public class AdminDbMgmtServiceImpl extends AbstractService{
 	 * @return ResponseResult
 	 */
 	public ResponseResult dbConnectionCopy(String vconnid) {
-		DBConnectionEntity dbInfo = dbConnectionEntityRepository.findOne(DBConnectionSpec.detailInfo(vconnid)).orElseThrow(NullPointerException::new);
+		DBConnectionEntity dbInfo = dbConnectionEntityRepository.findOne(DBConnectionSpec.detailInfo(vconnid)).orElseThrow(() -> new NotFoundException("database not found : " + vconnid));
 
 		DBConnectionEntity copyEntity = VarsqlBeanUtils.copyEntity(dbInfo);
 

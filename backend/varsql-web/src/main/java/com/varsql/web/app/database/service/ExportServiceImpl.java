@@ -365,6 +365,23 @@ public class ExportServiceImpl{
 			
 			FileInfoEntity fie = exportTableData(SecurityUtil.loginInfo().getDatabaseInfo().get(dataExportVO.getConuid()), dataExportVO, zipFile, progressInfo);
 	
+			// 테이블별 결과에서 실패한 것을 모은다. 모두 실패면 오류, 일부면 응답 metadata.failedTables 로 알린다
+			List<String> failedTables = new java.util.ArrayList<>();
+			String failMessage = null;
+			if(fie.getCustomInfo() != null) {
+				for(Object entryObj : fie.getCustomInfo().entrySet()) {
+					Map.Entry<?, ?> entry = (Map.Entry<?, ?>)entryObj;
+					if(entry.getValue() instanceof JobExecuteResult && ((JobExecuteResult)entry.getValue()).getResultCode() != null) {
+						failedTables.add(String.valueOf(entry.getKey()));
+						if(failMessage == null) failMessage = ((JobExecuteResult)entry.getValue()).getMessage();
+					}
+				}
+			}
+			if(!failedTables.isEmpty() && failedTables.size() >= dataExportVO.getExportItems().size()) {
+				zipFile.delete();
+				throw new com.varsql.core.exception.VarsqlRuntimeException(VarsqlAppCode.COMM_FILE_DOWNLOAD_ERROR, "export failed : " + failedTables + " " + failMessage);
+			}
+
 			fileInfoEntityRepository.save(fie);
 	
 			session.setAttribute(sessAttrKey, "complete");
@@ -374,7 +391,9 @@ public class ExportServiceImpl{
 			param.put("fileId", fie.getFileId());
 			param.put("contId", "");
 	
-			responseResult = ResponseResult.item(VarsqlURLInfo.FILE_DOWNLOAD.getUrl(param));
+			Map<String, Object> exportMeta = new HashMap<>();
+			exportMeta.put("failedTables", failedTables);
+			responseResult = ResponseResult.item(VarsqlURLInfo.FILE_DOWNLOAD.getUrl(param), exportMeta);
 		}catch(Exception e) {
 			session.setAttribute(sessAttrKey, "fail");
 			throw new DataDownloadException(VarsqlAppCode.COMM_FILE_DOWNLOAD_ERROR, e.getMessage(), e);

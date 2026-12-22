@@ -56,8 +56,9 @@ public class PluginServiceImpl extends AbstractService{
 	 * @return
 	 */
 	public ResponseResult glossarySearch(SearchParameter searchParameter) {
-		List<GlossaryEntity> result = glossaryEntityRepository.findAll(GlossarySpec.searchField(searchParameter));
-		return VarsqlUtils.getResponseResultItemList(result);
+		// 화면은 page / pageSize 로 부른다(매니저 용어집 목록과 같은 응답)
+		Page<GlossaryEntity> result = glossaryEntityRepository.findAll(GlossarySpec.searchField(searchParameter), VarsqlUtils.convertSearchInfoToPage(searchParameter));
+		return VarsqlUtils.getResponseResult(result, searchParameter);
 	}
 
 	/**

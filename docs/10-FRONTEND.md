@@ -106,7 +106,7 @@ cd <varsql>/frontend && pnpm install
 | 회원 가입(`/join`): 입력 검증, 아이디 / 이메일 중복 확인, 가입 후 자동 로그인 | 완료 |
 | 비밀번호 찾기(`/lost-password`): MANAGER 모드 안내 / EMAIL 모드 메일 발송 | MANAGER 모드 완료. EMAIL 모드는 메일 서버가 없어 단위 테스트만 |
 | 비밀번호 재설정(`/reset-password?token=`): 토큰 확인, 새 비밀번호 | 잘못된 토큰 안내 확인. 정상 토큰은 메일 서버가 필요해 단위 테스트만 |
-| 설치(`/setup`): 관리자 계정 → 사이트 설정 → 예제 DB → 확인 → 설치 | 완료 (war + 빈 설치 경로, 재기동 후 로그인 / SQL 실행까지. 08 문서 3.7) |
+| 설치(`/setup`): 시작(설치 경로, 화면 언어) → 관리자 계정 → 사이트 설정 → 예제 DB → 확인 → 설치(진행 막대 + 단계 표시, `GET /api/setup/install/progress` 를 1초마다 읽음) → 완료 안내(다음 할 일, 다시 시작 확인). AI 기본 데이터는 묻지 않고 항상 넣는다. 왼쪽 단계 목록으로 지나온 단계를 오가고, 확인 단계의 수정 버튼으로 해당 단계로 간다. 입력을 벗어나면 그 항목만 검사하고 비밀번호 규칙 충족 여부를 보여 준다 | 완료 (war + 빈 설치 경로 `build/dev-varsql-setup-home3` / `home4` 에서 설치 → 재기동 후 로그인, testdb 등록, 설치 중 진행 표시 확인. 2026-12-22) |
 | 설치 전 접근(로그인 등) → `/setup`, 설치된 서버의 `/setup` → 안내 | 완료 |
 
 | 사용자 환경설정(`/user/preferences/**`): 일반(사용자 정보), 비밀번호 | 완료 |
@@ -126,11 +126,11 @@ cd <varsql>/frontend && pnpm install
 | 작업 화면 상단 메뉴(파일 / 편집 / 찾기 / 도구 / 설정): 새 파일, 파일 목록, 저장, 모두 저장, 파일 가져오기(SQL / JSON / XML), 새 창, 실행 취소 / 다시 실행, 실행, 포맷, 찾기 / 바꾸기 | 완료 |
 | 내보내기: 테이블 명세서(엑셀, 마지막 설정 복원), DDL(객체 유형별), 테이블 데이터(zip, 조건 / 최대 행 / 문자셋) | 완료 (응답 파일은 curl 로 확인) |
 | 유틸: 테이블 생성 SQL 만들기, 테이블 DDL 변환, 테이블 컬럼 찾기(* ? 와일드카드), 여러 DB 에 SQL 실행 | 완료 |
-| 패널: 용어집, SQL 이력(두 번 누르면 편집기에 넣기), 게시판 | 완료 |
+| 패널: 용어집, SQL 이력(두 번 누르면 편집기에 넣기), 게시판. 소스는 `workspace/plugins/<모듈>/`(glossary, history, board), 도구 > 컴포넌트보기에서 연다 | 완료 |
 | 객체 메뉴(오른쪽 클릭 / Shift+F10): 이름 넣기, SELECT / INSERT / UPDATE / DELETE 넣기, 데이터 내보내기, 새로고침 | 완료 |
 | 결과 내려받기(CSV / JSON / XML / Excel) | 완료 |
 | 레이아웃 저장 / 초기화: `main.database.setting` 의 새 속성 `varsqlLayoutConfig` 에 저장. 기존 `layoutConfig`(Golden Layout)는 읽어서 변환만 하고 지우거나 덮어쓰지 않는다. 기본 4 패널은 닫을 수 없다 | 완료 |
-| DB 설정(코드 생성 설정 화면: 메뉴 트리 / 템플릿 편집 / 결과 확인 / 가져오기 / 내보내기, 고급 설정 JSON), DB 정보 | 완료 |
+| 설정(도구 → 설정. 코드 생성 설정: 메뉴 트리 / 템플릿 편집 / 결과 확인 / 가져오기 / 내보내기, Editor 설정: SQL 편집기 글꼴 / 탭 / 화면 표시), DB 정보 | 완료 |
 | 매니저 화면 / 관리자 화면 | 완료 |
 | 매니저 / 관리자 목록 grid: 제목이나 이름 열만 링크로 누를 수 있다(ListGrid rowClickFields, 값이 빈 칸은 제외). DB 관리 · DB 매니저(DB 이름), JDBC 제공자(이름), 에러 로그(오류 메시지), DB 그룹(그룹 이름), 게시판 · Q&A(제목), 용어집(용어), Task · Job(이름), SQL 로그(SQL), SQL 통계 표(항목), 실행 이력(메시지), 사용자 관리(아이디) | 완료 |
 | 목록 grid 상태 열 배경색: @daracl/grid 필드 옵션 cellClassName 으로 grid 가 제공하는 색 class(dg-success / dg-info / dg-warning / dg-danger / dg-secondary)를 준다(src/common/components/grid/status.ts statusCell). 마우스 올림 / 선택 / 테마 / Excel · PDF 내보내기 색은 grid 가 처리. DB 상태(사용 중 / 중지 / 종료), 사용자 승인 · 차단, 사용자 DB 사용(가능 / 차단), Q&A 답변(완료 / 대기), SQL 로그 결과(성공 / 실패), Task 사용(Y / N), Job 상태(Quartz), 백업 실행 이력 상태. DB 비교 컬럼 그리드도 같은 방식(다른 값 dg-warning, 한쪽에만 있는 컬럼 dg-danger) | 완료 |
@@ -199,10 +199,11 @@ cd <varsql>/frontend && pnpm install
 - 객체 메뉴 템플릿: 객체(테이블 / 뷰) 우클릭 메뉴에 DB 설정 `main.contextmenu.serviceobject` 의 그룹과 템플릿이 붙는다. 기본 템플릿 결과는 서버 테스트(`UserTemplateFactoryTest`)가 확인한다.
 - 우클릭 메뉴(ContextMenu)는 body 에 portal 로 그리고 실제 크기로 위치를 맞춘다(길면 메뉴 안 스크롤).
 
-- DB 설정(작업 화면 메뉴 설정 → DB 설정, `tools/DbPreferencesDialog.tsx`): 기존 database/preferences 화면처럼 왼쪽 메뉴와 설정 내용으로 나눴다.
+- 설정(작업 화면 메뉴 도구 → 설정, 대화상자 제목 "설정", `tools/DbPreferencesDialog.tsx`): 기존 database/preferences 화면처럼 왼쪽 메뉴와 설정 내용으로 나눴다.
   - 코드 생성 설정(기존 contextMenuSetting.jsp): 메뉴 / 하위 메뉴 트리(추가, 삭제, 위 / 아래 이동), 하위 메뉴 이름과 보기 방식(편집기에 넣기 / 결과 창), 템플릿 편집기(Monaco jexl-template), 예제 테이블(test_table)로 결과 확인(서버 실행, 400ms 뒤 미리 보기, 오류는 줄 / 열과 함께). 적용 전에 이름 누락과 템플릿 오류를 확인하고 그 항목을 연다. 기본값으로, 가져오기(JSON 파일. 기존 화면은 버튼만 있고 동작하지 않았다), 내보내기(contextmenu-template.json), 적용. 적용하지 않은 변경이 있으면 닫거나 메뉴를 바꿀 때 묻는다. 도움말은 새 JEXL 도움말 창(TemplateHelpDialog)을 연다.
   - 저장 형식은 기존과 같고, 화면이 모르는 속성도 그대로 저장한다(`contextMenuSettings.ts`).
-  - 고급 설정(JSON): 이전 React 화면의 설정 6종 JSON 보기 / 저장 / 기본값을 그대로 옮겼다.
+  - Editor 설정(`tools/EditorSettingsSection.tsx`, 모델 `tools/editorSettings.ts`): 입력은 ui-form(`DaraFormView`)으로 그린다. SQL 편집기의 글꼴(select, 맨 앞 "기본 글꼴") / 글자 크기(number 렌더러, 8~40), 탭 크기(2 / 4 / 8) / 탭 키 입력(공백, 탭 문자), 공백 문자 표시, 줄 번호, 자동 줄바꿈 / 미니맵의 처음 상태. 설정 키 `main.sqleditor.setting`(VTPREFERENCES, 접속 DB + 사용자 단위)에 JSON 으로 저장하고, 적용하면 열려 있는 편집기에 바로 반영한다(`useEditorSettings`). 값이 없으면 이전 편집기 동작과 같은 기본값을 쓴다.
+  - 고급 설정(JSON)은 2026-12-22 사용자 요청으로 뺐다. 화면 설정 / 내보내기 / 여러 DB SQL 실행 값을 JSON 으로 직접 보고 고치는 화면은 없다(각 기능 화면이 저장한다).
   - 테스트: `tests/workspace/context-menu-settings.test.ts`(변환, 확인, 기본 템플릿 전체 실행), `db-preferences-dialog.test.tsx`(트리, 편집, 적용, 오류, 기본값, 고급 설정).
 
 ### 3.0.6 사용자 화면 / APP 정보 배치(기존 화면에 맞춤)
@@ -247,7 +248,7 @@ cd <varsql>/frontend && pnpm install
 - 기존 `database/_templates/header.jsp` 와 같은 구성: 파일 / 편집 / 검색 / 도구 / 도움말, 오른쪽에 게시판 / 게시판 새로 고침.
   - 파일: 새 파일, SQL 파일 목록, 저장, 모두 저장 | 가져오기... | 새창보기 | 닫기(이 DB 탭을 닫는다. 저장하지 않은 SQL 이 있으면 묻는다)
   - 편집: 실행 취소, 다시 실행 | SQL 실행, SQL 포맷 / 검색: 찾기, 바꾸기
-  - 도구: 내보내기 ▸ (테이블 명세서 / DDL / 데이터) | 컴포넌트보기 ▸ (용어집 / History) | 테마설정 ▸ (light / dark), Text Diff | 레이아웃 초기화 | 유틸리티 ▸ (테이블 생성 / 멀티 DB SQL 실행 / 테이블 DDL 변환 / 테이블 컬럼 조회) | 설정
+  - 도구: 내보내기 ▸ (테이블 명세서 / DDL / 데이터) | 컴포넌트보기 ▸ (용어집 / History / 게시판) | 테마설정 ▸ (light / dark), Text Diff | 레이아웃 초기화 | 유틸리티 ▸ (테이블 생성 / 멀티 DB SQL 실행 / 테이블 DDL 변환 / 테이블 컬럼 조회) | 설정
   - 도움말: DB 정보, VARSQL 정보(버전은 `backend/gradle/libs.versions.toml` 의 varsql, vite `__APP_VERSION__`)
 - 1단계 메뉴는 아래 화살표 없이 그린다(`MenuButton caret={false}`). 결과 패널의 내려받기 같은 다른 메뉴 버튼은 그대로 화살표가 있다.
 - Text Diff: 두 쪽을 고칠 수 있는 비교 편집기(`DiffViewer editable`), 이전 / 다음 차이로 이동. `DiffViewer` 는 닫을 때 Monaco 모델을 편집기가 지워진 뒤에 지운다(DB 비교 화면의 같은 콘솔 오류도 사라진다).
@@ -301,6 +302,22 @@ cd <varsql>/frontend && pnpm install
   - vendor tgz 를 같은 버전으로 바꾸면 Vite 개발 서버가 예전 번들(node_modules/.vite)을 계속 쓴다. 내용이 바뀌면 버전을 올린다.
 - 객체 목록: 객체명을 한 번 누르면 선택(메타 정보)만, 더블클릭하면 테이블 / 뷰의 데이터를 조회한다(`onCellDblClick`).
 - 메타 정보: Column / DDL 탭(기존 dbObjectMetadata). DDL 은 탭을 볼 때 `/objects/ddl` 로 읽고, 객체를 바꿔도 보던 탭을 유지한다. 객체 이름 줄은 두지 않는다.
+
+### 3.0.14.1 ERD 수정 / 저장 / 이력 비교 (2026-12-22)
+
+- `@daracl/diagram` 0.2.1(`frontend/vendor/daracl-diagram-0.2.3.tgz`): 찾기(도구 모음 입력란, Ctrl+F — 화면의 테이블 찾기는 없앴다), 편집(테이블 / 컬럼 / 관계선), 크기 바꾸기, 실행 취소, `toJSON` / `loadJSON`.
+- 테이블(`varsql_6.xml`): `VTERD`(VCONNID PK, ERD_VAL, VERSION, REG_ID, REG_DT, UPD_ID, UPD_DT), `VTERD_HISTORY`(HIST_SEQ PK, 나머지 같음).
+  - VTERD 는 접속 db 하나에 한 줄이다. 스키마별 ERD 는 `ERD_VAL` 한 값에 묶는다: `{ "format": 1, "schemas": { "<스키마>": <diagram toJSON> } }` (`tools/erd/erdModel.ts`).
+  - 저장할 때마다 VERSION 이 1 오르고, 바뀌기 전의 VTERD 한 줄이 그대로 VTERD_HISTORY 로 간다. 읽어 간 버전과 다르면 409 — 화면은 물어본 뒤 최신 값 위에 지금 스키마만 넣어 다시 저장한다.
+- 화면(`tools/ErdDialog.tsx` 의 `ErdView`, 대화상자와 새 창 공통):
+  - 저장한 ERD 가 있는 스키마는 그것을, 없으면 DB 메타 정보를 그린다. 상태 줄에 테이블 / 관계 수, 저장 버전 · 수정자 · 시각, "수정됨(저장 안 함)".
+  - 수정 모드(체크) → 라이브러리 편집 도구. 저장, DB 에서 다시 불러오기(위치는 그대로, DB 내용으로), 이력 비교. 저장하지 않고 스키마 변경 / 닫기 / 창 닫기를 하면 묻는다.
+  - "이름으로 관계 추정"은 DB 에서 읽은 그림에만 쓴다. 스키마 목록을 주지 않는 DB(H2)도 지금 스키마가 선택 상자에 보인다.
+  - 테이블 이동은 라이브러리가 `change` 로 알리지 않아 `nodeMoveEnd` 에서 위치를 비교해 수정 여부를 정한다(클릭만으로는 수정으로 보지 않는다).
+- 이력 비교(`tools/erd/ErdHistoryDialog.tsx`): 왼쪽 버전 목록 → 고른 버전의 그림(보기 전용) + "고른 버전 → 비교 대상" 차이(테이블 / 컬럼 / 관계의 추가 · 삭제 · 변경, 배치 차이 수).
+  - 비교 대상: 지금 화면 / 저장된 최신 버전 / 다른 이력 버전. 비교 대상에 없는 테이블은 빨강, 바뀐 테이블은 노랑 머리글.
+  - "이 버전을 화면에 불러오기": 그 버전을 편집 화면에 올린다(저장을 눌러야 반영).
+- 테스트: `tests/workspace/erd-dialog.test.tsx`, `erd-model.test.ts`, 연동 `tests/integration/11-erd.it.ts`, 백엔드 `SqlWorkspaceApiTest.erdSaveKeepsHistory`.
 
 ### 3.0.15 결과 다운로드 메뉴, SQL 파일 목록, 용어집 그리드 (2026-12-21)
 

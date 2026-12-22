@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<database>
+    <description>erd 저장 / 이력 테이블 생성</description>
+    <apply>
+         <sql description="add erd 테이블">
+<![CDATA[
+-- 접속 db 별 ERD(수정한 내용). db 하나에 한 줄
+CREATE TABLE VTERD(
+	VCONNID VARCHAR(36) NOT NULL				-- 접속 db
+	,ERD_VAL CLOB								-- erd 값(json)
+	,VERSION BIGINT DEFAULT 1 NOT NULL			-- 저장할 때마다 1 씩 늘어난다
+	,REG_ID VARCHAR(36)							-- 등록자
+	,REG_DT TIMESTAMP DEFAULT CURRENT_TIMESTAMP	-- 등록일
+	,UPD_ID VARCHAR(36)							-- 수정자
+	,UPD_DT TIMESTAMP DEFAULT CURRENT_TIMESTAMP	-- 수정일
+	,CONSTRAINT PK_VTERD PRIMARY KEY (VCONNID)
+);
+
+-- ERD 이력. 저장할 때 바뀌기 전의 VTERD 한 줄을 그대로 옮겨 둔다
+CREATE TABLE VTERD_HISTORY(
+	HIST_SEQ BIGINT NOT NULL					-- 이력 번호
+	,VCONNID VARCHAR(36) NOT NULL				-- 접속 db
+	,ERD_VAL CLOB								-- erd 값(json)
+	,VERSION BIGINT NOT NULL					-- 그때의 버전
+	,REG_ID VARCHAR(36)							-- 등록자
+	,REG_DT TIMESTAMP							-- 등록일
+	,UPD_ID VARCHAR(36)							-- 그 버전을 저장한 사람
+	,UPD_DT TIMESTAMP							-- 그 버전을 저장한 때
+	,CONSTRAINT PK_VTERD_HISTORY PRIMARY KEY (HIST_SEQ)
+);
+
+CREATE INDEX IX_VTERD_HISTORY_01 ON VTERD_HISTORY (VCONNID, VERSION);
+
+]]>
+        </sql>
+    </apply>
+    <revert>
+        <sql description="erd revert">
+drop table VTERD_HISTORY;
+drop table VTERD;
+        </sql>
+    </revert>
+</database>

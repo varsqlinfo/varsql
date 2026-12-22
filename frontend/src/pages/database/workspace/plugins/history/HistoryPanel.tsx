@@ -1,0 +1,43 @@
+import type { PanelComponentProps } from 'varsql-layout/react';
+import { Paginator } from '@/common/components/Paginator';
+import { SearchForm } from '@/common/components/SearchForm';
+import { usePagedList } from '@/common/hooks/usePagedList';
+import { t } from '@/common/i18n';
+import { searchSqlHistory } from '@/pages/database/workspace/apis/tools';
+import { useWorkspace } from '@/pages/database/workspace/store';
+
+/** 내 SQL 실행 이력(기존 플러그인 history). 두 번 누르면 SQL 을 편집기에 넣는다 */
+export function HistoryPanel({ panel }: PanelComponentProps) {
+  const conuid = useWorkspace((state) => state.conuid);
+  const editorInsert = useWorkspace((state) => state.editorInsert);
+  const list = usePagedList((query) => searchSqlHistory(conuid, query), [conuid], 20);
+
+  return (
+    <div className="flex flex-col gap-1.5 overflow-auto p-2 text-xs" style={{ height: panel.height }}>
+      <div className="flex gap-1">
+        <SearchForm className="flex-1" label={t('SQL 이력 검색')} placeholder="SQL" value={list.keyword} onChange={list.setKeyword} onSearch={list.search} />
+      </div>
+      {list.error && <p role="alert" className="text-destructive">{list.error}</p>}
+      <ul aria-label={t('SQL 이력')} aria-busy={list.loading} className="flex flex-col">
+        {list.items.map((item, index) => (
+          <li key={`${item.startTime}-${index}`} className="border-t">
+            <button
+              type="button"
+              className="flex w-full flex-col gap-0.5 px-1 py-1 text-left hover:bg-accent"
+              title={t('두 번 누르면 편집기에 넣습니다')}
+              onDoubleClick={() => editorInsert?.(item.logSql ?? '')}
+            >
+              <span className="text-[11px] text-muted-foreground">
+                {item.startTime}
+                {item.errorLog ? t(' · 오류') : ''}
+              </span>
+              <span className="line-clamp-2 font-mono break-all">{item.logSql}</span>
+            </button>
+          </li>
+        ))}
+        {!list.loading && list.items.length === 0 && <li className="px-1 py-2 text-muted-foreground">{t('이력이 없습니다.')}</li>}
+      </ul>
+      <Paginator pagination={list.pagination} onChange={list.goPage} />
+    </div>
+  );
+}

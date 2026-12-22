@@ -64,6 +64,10 @@ public class SQLFileServiceImpl{
 
 		if("newfile".equals(mode)){
 
+			if(StringUtils.isBlank(sqlFileRequestDTO.getSqlTitle())) {
+				return VarsqlUtils.failResult(com.daracl.common.constants.ResultStatusCode.DATA_NOT_VALID, null, "sqlTitle is required", com.daracl.common.app.beans.api.ItemResponse.of("sqlTitle"));
+			}
+
 			sqlFileTabEntityRepository.updateSqlFileTabDisable(sqlFileRequestDTO.getVconnid(), viewId, sqlFileRequestDTO.getSqlId());
 
 			// 새 파일은 항상 새 id 로 저장한다(요청의 sqlId 를 쓰면 다른 사용자 파일을 덮어쓸 수 있었다)

@@ -101,6 +101,8 @@ public class ManagerDbAccessService {
 	}
 
 	/** 스케줄이 다루는 DB(백업 스케줄의 DB, 작업 실행 스케줄에 묶인 작업의 DB)가 모두 관리 DB 인지 확인한다 */
+	private static final String TASK_JOB_GROUP = "TASK_EXECUTE_JOB";
+
 	public void checkJob(String jobUid) {
 		if (StringUtils.isBlank(jobUid)) {
 			return;
@@ -110,7 +112,8 @@ public class ManagerDbAccessService {
 			return;
 		}
 
-		if (job.getJobDBConnection() != null) {
+		// 작업 실행 스케줄의 VCONNID 는 DB 가 아니라 자리 값("task")이라 보지 않는다. 묶인 작업의 DB 는 아래에서 확인한다
+		if (job.getJobDBConnection() != null && !TASK_JOB_GROUP.equals(job.getJobGroup())) {
 			checkVconnids(List.of(job.getJobDBConnection().getVconnid()), "job " + jobUid);
 		}
 		checkTaskJobData(job.getJobData());

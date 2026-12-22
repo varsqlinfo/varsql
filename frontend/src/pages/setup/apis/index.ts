@@ -1,3 +1,4 @@
+import { ApiError, ResultCode } from '@/http/api-result';
 import { request } from '@/http/axios';
 
 export interface SetupInfo {
@@ -9,9 +10,24 @@ export interface SetupInfo {
 
 export interface SetupConfig {
   userInfo: { id: string; name: string; email: string; pw: string; confirmPw: string };
+  /** AI 기본 데이터(Provider, Model 목록)는 묻지 않고 항상 넣는다(useAiData 를 보내지 않음) */
   appInfo: { charset: string; fileRetentionPeriod: number; dataPath: string; useTestDb: 'Y' | 'N' };
   dbInfo: { type: string };
 }
+
+/** 설치 진행 단계(AppSetupService.STAGE_*) */
+export type InstallStage = 'CONFIG' | 'META_DB' | 'ADMIN' | 'TEST_DB';
+
+/** 설치 진행 상태. step 은 1부터, 시작 전에는 0 */
+export interface InstallProgress {
+  state: 'READY' | 'RUNNING' | 'DONE' | 'FAILED';
+  step: number;
+  total: number;
+  stage: InstallStage | null;
+}
+
+/** 설치 후 서버 상태. installed: 다시 시작해 설치 API 가 없어짐, waiting: 아직 설치 모드, down: 응답 없음 */
+export type RestartState = 'installed' | 'waiting' | 'down';
 
 /** 설치 정보. 설치가 끝난 서버에는 이 API 가 없다(AppSetupController 조건부 등록) */
 export async function fetchSetupInfo(): Promise<SetupInfo> {
@@ -22,4 +38,22 @@ export async function fetchSetupInfo(): Promise<SetupInfo> {
 /** 설치(JSON body). 끝나면 서버를 다시 시작해야 한다 */
 export async function install(config: SetupConfig): Promise<void> {
   await request({ url: '/setup/install', method: 'post', data: config });
+}
+
+/** 설치 진행 상태. 설치 요청이 끝날 때까지 화면이 주기적으로 읽는다 */
+export async function fetchInstallProgress(): Promise<InstallProgress> {
+  const result = await request({ url: '/setup/install/progress', method: 'get' });
+  return result.item as InstallProgress;
+}
+
+/** 설치 뒤 서버를 다시 시작했는지 확인한다. 설치 API 가 응답하면 아직 다시 시작하지 않은 것이다 */
+export async function checkRestart(): Promise<RestartState> {
+  try {
+    await fetchSetupInfo();
+    return 'waiting';
+  } catch (e) {
+    // 설치된 서버는 설치 API 가 없어 로그인 필요(401) 또는 없음(404)으로 답한다.
+    // 그 밖의 오류(응답 없음, 프록시의 502 / 503 등)는 아직 시작하는 중으로 본다
+    return e instanceof ApiError && (e.isAuthError || e.resultCode === ResultCode.NOT_FOUND) ? 'installed' : 'down';
+  }
 }

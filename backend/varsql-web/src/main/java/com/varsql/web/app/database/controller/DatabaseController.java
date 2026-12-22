@@ -165,6 +165,9 @@ public class DatabaseController {
 	 */
 	@GetMapping("/objects")
 	public ResponseResult<?> dbObjectList(DBMetadataRequestDTO dbMetadataRequestDTO) throws Exception {
+		if(dbMetadataRequestDTO.getObjectType() == null || com.varsql.core.db.servicemenu.DBObjectType.getDBObjectType(dbMetadataRequestDTO.getObjectType()) == null) { // unknown object type -> 422
+			return com.varsql.web.util.VarsqlUtils.failResult(com.daracl.common.constants.ResultStatusCode.DATA_NOT_VALID, null, "invalid objectType : " + dbMetadataRequestDTO.getObjectType(), com.daracl.common.app.beans.api.ItemResponse.of("objectType"));
+		}
 
 		if(dbMetadataRequestDTO.isRefresh()) {
 			String cacheKey = CacheUtils.getObjectTypeKey(dbMetadataRequestDTO);
@@ -213,12 +216,18 @@ public class DatabaseController {
 	/** 객체 메타 정보(컬럼 등). 파라미터: objectType, objectName */
 	@GetMapping("/objects/metadata")
 	public ResponseResult<?> dbObjectMetadataList(DBMetadataRequestDTO dbMetadataRequestDTO) throws Exception {
+		if(dbMetadataRequestDTO.getObjectType() == null || com.varsql.core.db.servicemenu.DBObjectType.getDBObjectType(dbMetadataRequestDTO.getObjectType()) == null) { // unknown object type -> 422
+			return com.varsql.web.util.VarsqlUtils.failResult(com.daracl.common.constants.ResultStatusCode.DATA_NOT_VALID, null, "invalid objectType : " + dbMetadataRequestDTO.getObjectType(), com.daracl.common.app.beans.api.ItemResponse.of("objectType"));
+		}
 		return databaseServiceImpl.dbObjectMetadataList(dbMetadataRequestDTO);
 	}
 
 	/** 객체 생성 스크립트(DDL). 파라미터: objectType, objectName */
 	@GetMapping("/objects/ddl")
 	public ResponseResult<?> createDDL(DBMetadataRequestDTO dbMetadataRequestDTO) throws Exception {
+		if(dbMetadataRequestDTO.getObjectType() == null || com.varsql.core.db.servicemenu.DBObjectType.getDBObjectType(dbMetadataRequestDTO.getObjectType()) == null) { // unknown object type -> 422
+			return com.varsql.web.util.VarsqlUtils.failResult(com.daracl.common.constants.ResultStatusCode.DATA_NOT_VALID, null, "invalid objectType : " + dbMetadataRequestDTO.getObjectType(), com.daracl.common.app.beans.api.ItemResponse.of("objectType"));
+		}
 		return databaseServiceImpl.createDDL(dbMetadataRequestDTO);
 	}
 

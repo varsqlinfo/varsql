@@ -9,9 +9,10 @@ import org.springframework.stereotype.Repository;
 
 import com.varsql.web.model.entity.app.NoteMappingUserEntity;
 import com.varsql.web.repository.DefaultJpaRepository;
+import com.varsql.web.model.id.NoteCompositeID;
 
 @Repository
-public interface NoteMappingUserEntityRepository extends DefaultJpaRepository, JpaRepository<NoteMappingUserEntity, String>, JpaSpecificationExecutor<NoteMappingUserEntity>  {
+public interface NoteMappingUserEntityRepository extends DefaultJpaRepository, JpaRepository<NoteMappingUserEntity, NoteCompositeID>, JpaSpecificationExecutor<NoteMappingUserEntity>  {
 
 	NoteMappingUserEntity findByNoteId(String noteId);
 	

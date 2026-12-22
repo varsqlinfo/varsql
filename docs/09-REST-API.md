@@ -43,6 +43,10 @@ React 화면이 쓰는 API 목록이다. 컨트롤러 코드의 매핑에서 뽑
 | GET | `/api/databases/{conuid}/utils/table-column-search` | DatabaseUtilsController |
 | GET | `/api/databases/{conuid}/utils/erd` | DatabaseUtilsController |
 | GET | `/api/databases/{conuid}/utils/erd/relations` | DatabaseUtilsController |
+| GET | `/api/databases/{conuid}/erd` | ErdController — 저장한 ERD(VTERD). 없으면 `item` 이 null |
+| POST | `/api/databases/{conuid}/erd` | ErdController — ERD 저장(`erdVal` JSON 객체, `version` 읽어 간 버전). 이전 값은 VTERD_HISTORY 로. 버전이 다르면 409(`body.item.version` = 지금 버전), JSON 객체가 아니면 422(`erdVal`) |
+| GET | `/api/databases/{conuid}/erd/histories` | ErdController — 이력 목록(최근 버전부터, 페이지, `erdVal` 제외) |
+| GET | `/api/databases/{conuid}/erd/histories/{histSeq}` | ErdController — 이력 하나(`erdVal` 포함). 그 DB 의 이력이 아니면 404 |
 | GET | `/api/databases/{conuid}/utils/table-ddl-convert` | DatabaseUtilsController |
 | GET | `/api/databases/{conuid}/export/ddl` | ExportController |
 | GET | `/api/databases/{conuid}/export/ddl/objects` | ExportController |
@@ -254,6 +258,7 @@ React 화면이 쓰는 API 목록이다. 컨트롤러 코드의 매핑에서 뽑
 |---|---|---|
 | GET | `/api/setup` | AppSetupController |
 | GET | `/setup, /setup/` | AppSetupController |
+| GET | `/api/setup/install/progress` | AppSetupController |
 | POST | `/api/setup/install, /setup/install` | AppSetupController |
 | GET | `/api/auth/me` | AuthApiController |
 | GET | `/api/auth/password/reset-mode` | AuthApiController |
@@ -285,10 +290,15 @@ React 화면이 쓰는 API 목록이다. 컨트롤러 코드의 매핑에서 뽑
 - SQL 파라미터: `POST .../sql/execute` 에 `sqlParam`(JSON 객체 문자열, 예: `{"commentId":"1"}`)을 보내면 SQL 의 `#{이름}` / `${이름}` 에 값을 넣어 실행한다(기존 엔진 그대로). 저장 형식도 같다(`VTSQL_SQLFILE.SQL_PARAM`).
 - 목록 API 의 페이징은 `page`, `pageSize`, `searchValue` 파라미터, 응답 `body.pagination` = `{page, pageSize, totalCount, totalPages}`.
 - `GET /api/auth/password/reset-mode`: `body.item` 은 `EMAIL` 또는 `MANAGER`. `POST /api/auth/password/reset-mail` 은 EMAIL 모드가 아니면 403.
-- `POST /api/join`: 값 검증 실패와 비밀번호 확인 불일치는 422(`body.item` 에 필드 이름), 아이디 / 이메일 중복은 409.
+- `POST /api/join`: 값 검증 실패와 비밀번호 확인 불일치는 422(`body.item` 에 필드 이름), 아이디 / 이메일 중복은 409(`body.item` = `uid` / `uemail`, 서버가 둘 다 확인).
+- 검증 / 없는 대상(2026-12-22 정리, 상세는 docs/11 2절): DB 연결 저장의 비밀번호 확인 불일치 422 `confirmPw`, DB 비밀번호 보기의 틀린 비밀번호 422 `userPw`, 빈 Q&A 답변 422 `answer`, 이름 없는 새 SQL 파일 422 `sqlTitle`, INSERT_UPDATE 데이터 이관의 행 키 누락 422 `tableRowKey`, 가져오기 파일 확장자 422 `file`, 없는 객체 종류 422 `objectType`, 통계 날짜 형식 422. 없는 사용자 / DB / 용어 / 질문 / 스케줄 / 실행 이력은 404.
+- `GET /api/databases/{conuid}/plugins/glossary`: `page`, `pageSize` 로 자르고 `pagination` 을 준다. `POST .../export/table-data/download`: 일부 테이블이 실패하면 `body.metadata.failedTables`(이름 목록), 모두 실패하면 오류. `GET /api/user/files/{fileId}`: 엑셀 파일은 `item.binary = true`(내용 없음). `POST /api/manager/jobs/{jobUid}/control`: RUN 인데 스케줄러에 Job 이 없으면 404. 스케줄 저장(`/api/manager/data-backups`, `ddl-backups`, `task-jobs`): 틀리거나 다시 실행되지 않는 cron 422 `cronExpression`, JSON 이 아닌 jobData 422 `jobData`, 다른 종류의 jobUid 422 `jobUid`, 없는 DB 404.
 - `GET /api/databases/{conuid}` 와 `GET /api/databases/{conuid}/workspace` 는 같은 API 다 (DB 진입: 권한 검사 + 접속 이력).
 - 게시판 글 수정은 multipart 이므로 `POST /.../articles/{articleId}` 로 받는다.
 - `/setup`, `/setup/install` 은 기존 설정 화면(setup.jsp)용으로 React 설정 화면 검증 전까지 함께 둔다.
+- 설치 body 의 `appInfo.useAiData` 가 `N` 이면 AI 기본 데이터(`config/db/data/table/*.json`)를 넣지 않고 변경 이력에 `state=skip` 으로 남긴다(다음 시작 때도 넣지 않는다). 값이 없으면 넣는다(React 설치 화면은 이 값을 보내지 않아 항상 넣는다). 설치 로그에는 비밀번호를 남기지 않는다.
+- `GET /api/setup/install/progress` 는 `{state, step, total, stage}` 를 준다. state 는 READY / RUNNING / DONE / FAILED, stage 는 CONFIG → META_DB → ADMIN → TEST_DB(예제 DB 를 만들 때만) 순서다. 설치 중에 설치를 다시 요청하면 거부한다(resultCode 403).
+- 설치가 끝나고 다시 시작한 서버는 `GET /api/setup` 에 로그인 필요(resultCode 401)로 답한다. 설치 완료 화면의 "다시 시작 확인"이 이것으로 판단한다.
 - 화면(JSP)만 그리던 매핑(`/login`, `/lostPassword`, `/resetPassword`, `/error/**`, `/database/menu/**`, `/database/extension/**`, `/manager`, `/help/**`, `/sso/**`, `/i18nMessage`)은 React 화면 검증 전까지 그대로 둔다.
 - 작업 화면 도구 파라미터(기존 화면과 같음): 명세서 `POST .../export/spec/download` `prefVal`=`{exportName, schema, sheetFlag, addTableDefinitionFlag, tables:[{name}], columns:[{code,title,custom}]}`. DDL `POST .../export/ddl/download` `prefVal`=`{exportName, exportInfo:{유형:[{name}]}}`. 테이블 데이터 `POST .../export/table-data/download` `prefVal`=`{conuid, schema, exportType, exportItems:[{name, condition}], fileName, limit, charset}` → `body.item` 은 기존 다운로드 주소(`/file/download?contId=&fileId=`), 화면은 `fileId` 로 `/api/user/files/{fileId}` 내려받기.
 - 결과 내려받기 `POST .../sql/grid-download`: `exportType`(CSV / JSON / XML / EXCEL), `headerInfo`(결과 컬럼 JSON), `gridData`(행 JSON), `fileName`. 테이블 하나 데이터 `POST .../sql/export`: `objectName`, `exportObjectName`, `exportType`(SQL / CSV / JSON / XML / EXCEL), `columnInfo`, `conditionQuery`, `limit`, `charset`.

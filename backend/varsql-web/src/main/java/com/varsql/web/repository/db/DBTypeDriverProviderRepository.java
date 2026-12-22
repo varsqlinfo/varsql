@@ -12,7 +12,7 @@ import com.varsql.web.model.entity.db.DBTypeDriverProviderEntity;
 import com.varsql.web.repository.DefaultJpaRepository;
 
 @Repository
-public interface DBTypeDriverProviderRepository extends DefaultJpaRepository, JpaRepository<DBTypeDriverProviderEntity, Long>, JpaSpecificationExecutor<DBTypeDriverProviderEntity>{
+public interface DBTypeDriverProviderRepository extends DefaultJpaRepository, JpaRepository<DBTypeDriverProviderEntity, String>, JpaSpecificationExecutor<DBTypeDriverProviderEntity>{
 	List<DBTypeDriverProviderEntity> findByDbType(String dbtype);
 
 	DBTypeDriverProviderEntity findByDriverProviderId(String driverProviderId);

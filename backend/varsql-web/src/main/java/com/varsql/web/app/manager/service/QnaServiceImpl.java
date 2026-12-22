@@ -67,7 +67,15 @@ public class QnaServiceImpl extends AbstractService{
 	 * @return
 	 */
 	public ResponseResult updateQnaAnswerContent(QnARequesetDTO qnaInfo) {
+		if(qnaInfo.getAnswer() == null || qnaInfo.getAnswer().isBlank()) {
+			return VarsqlUtils.failResult(com.daracl.common.constants.ResultStatusCode.DATA_NOT_VALID, null, "answer is required", com.daracl.common.app.beans.api.ItemResponse.of("answer"));
+		}
+
 		QnAEntity qnaEntity = qnaEntityRepository.findByQnaid(qnaInfo.getQnaid());
+
+		if(qnaEntity == null) {
+			return VarsqlUtils.failResult(com.daracl.common.constants.ResultStatusCode.NOT_FOUND, null, "qna not found : " + qnaInfo.getQnaid());
+		}
 
 		qnaEntity.setAnswer(qnaInfo.getAnswer());
 		qnaEntity.setAnswerId(SecurityUtil.userViewId());

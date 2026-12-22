@@ -332,7 +332,8 @@ export function SqlResultPanel({ panel }: PanelComponentProps) {
       },
       callback: (item: GridMenuItem | undefined, checks: Record<string, boolean>) => item?.key && menuRef.current.runMenu(item.key, checks ?? {}),
     },
-    header: { help: { enabled: true, showDelay: 300, click: (info: { field?: { name?: string } }) => insertRef.current.insertColumn(findColumn(insertRef.current.current, info?.field?.name)) } },
+    // 컬럼 이름이 잘리지 않게 머리글 글자 폭만큼 컬럼을 넓힌다
+    header: { enabledViewAllLabel: true, help: { enabled: true, showDelay: 300, click: (info: { field?: { name?: string } }) => insertRef.current.insertColumn(findColumn(insertRef.current.current, info?.field?.name)) } },
   }), []);
   const columnOptions = useMemo(() => ({ ...GRID_SEARCH_OPTIONS, body: WORKSPACE_GRID_BODY, contextMenu: { items: [{ key: 'copy', label: 'Copy', hotkey: 'Ctrl+C' }] } }), []);
   // 결과 셀 두 번 누르면 값을 편집기에(기존 bodyOptions.cellDblClick)

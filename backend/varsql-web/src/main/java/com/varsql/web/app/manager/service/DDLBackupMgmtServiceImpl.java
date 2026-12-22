@@ -118,6 +118,12 @@ public class DDLBackupMgmtServiceImpl extends AbstractService{
 	public ResponseResult save(JobRequestDTO dto){
 		
 		logger.info("job info : {}", dto);
+
+		// 저장 전에 검사한다(수정은 엔티티를 바꾸기 전에 — 실패 응답 뒤에 바뀐 값이 커밋되지 않게)
+		ResponseResult invalid = schedulerMgmtServiceImpl.validateSave(dto, DDL_BACKUP_JOB_GROUP, true);
+		if(invalid != null) {
+			return invalid;
+		}
 		
 		String jobUid =  dto.getJobUid();
 		

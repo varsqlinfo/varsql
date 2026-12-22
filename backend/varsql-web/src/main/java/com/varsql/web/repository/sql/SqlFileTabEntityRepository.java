@@ -19,9 +19,10 @@ import com.varsql.web.model.entity.sql.QSqlFileTabEntity;
 import com.varsql.web.model.entity.sql.SqlFileTabEntity;
 import com.varsql.web.repository.DefaultJpaRepository;
 import com.daracl.common.sort.TreeDataSort;
+import com.varsql.web.model.id.SqlFileTabID;
 
 @Repository
-public interface SqlFileTabEntityRepository extends DefaultJpaRepository, JpaRepository<SqlFileTabEntity, String>, JpaSpecificationExecutor<SqlFileTabEntity> ,SqlFileTabEntityCustom  {
+public interface SqlFileTabEntityRepository extends DefaultJpaRepository, JpaRepository<SqlFileTabEntity, SqlFileTabID>, JpaSpecificationExecutor<SqlFileTabEntity> ,SqlFileTabEntityCustom  {
 
 	@Modifying
 	@Query(value = "update SqlFileTabEntity as ste set ste.viewYn = false where ste.vconnid = :vconnid and ste.viewid = :viewid and ste.viewYn = true and ste.sqlId != :sqlId")

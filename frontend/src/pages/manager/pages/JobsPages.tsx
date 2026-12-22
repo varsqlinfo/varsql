@@ -61,7 +61,7 @@ const CRON_FIELD = {
 } as unknown as FormFieldDef;
 
 /** 일정 작업 공통 틀: 목록(실행 / 멈춤 / 다시 시작) + 상세(폼 / 트리거 / 실행 이력) */
-function JobShell<D>({ kind, title, description, parse, emptyData, dataFields = [], renderForm, validate, serialize, showDb = true, databases }: {
+function JobShell<D>({ kind, title, description, parse, emptyData, dataFields = [], renderForm, validate, serialize, showDb = true, databases, resetOnDbChange }: {
   kind: JobKind;
   title: string;
   description: string;
@@ -75,6 +75,8 @@ function JobShell<D>({ kind, title, description, parse, emptyData, dataFields = 
   serialize: (data: D) => string;
   showDb?: boolean;
   databases: ManagedDatabase[];
+  /** DB 를 바꿨을 때 비울 설정(이전 DB 의 스키마 / 테이블이 남지 않게) */
+  resetOnDbChange?: () => Partial<D>;
 }) {
   const gridRef = useRef<ListGridHandle>(null);
   const formRef = useRef<DaraFormHandle>(null);
@@ -86,6 +88,19 @@ function JobShell<D>({ kind, title, description, parse, emptyData, dataFields = 
   const [tab, setTab] = useState<'form' | 'history'>('form');
   const [busy, setBusy] = useState(false);
   const [cronOpen, setCronOpen] = useState(false);
+  /** 지금 폼에 채운 DB(사용자가 바꾼 것인지 가린다) */
+  const vconnidRef = useRef(job.vconnid);
+  /** 상세 요청 순번(늦게 온 이전 일정의 응답을 버린다) */
+  const detailSeq = useRef(0);
+
+  const loadDetail = (jobUid: string | undefined) => {
+    const seq = detailSeq.current += 1;
+    setDetail(null);
+    if (!jobUid) return;
+    fetchJobDetail(jobUid).then((value) => {
+      if (seq === detailSeq.current) setDetail(value);
+    }).catch(() => undefined);
+  };
 
   const fields = useMemo<FormFieldDef[]>(() => [
     { name: 'jobName', label: t('이름'), required: true, rule: { maxLength: 200 } },
@@ -113,18 +128,18 @@ function JobShell<D>({ kind, title, description, parse, emptyData, dataFields = 
     setJob(target);
     setDataState(targetData);
     setErrors({});
+    vconnidRef.current = target.vconnid;
     formRef.current?.setValues(formValues(target, targetData));
   };
 
   const open = (item: Job) => {
     fill({ ...item, jobDescription: item.jobDescription ?? '' }, parse(item.jobData));
-    setDetail(null);
-    if (item.jobUid) fetchJobDetail(item.jobUid).then(setDetail).catch(() => setDetail(null));
+    loadDetail(item.jobUid);
   };
 
   const reset = () => {
     fill(empty(), emptyData());
-    setDetail(null);
+    loadDetail(undefined);
     setTab('form');
   };
 
@@ -139,7 +154,9 @@ function JobShell<D>({ kind, title, description, parse, emptyData, dataFields = 
         formRef.current?.focus(field);
         toast.error(message);
       } else if (field) {
+        // 화면에 그 항목의 오류 자리가 없을 수 있어(jobData, jobUid 등) 알림도 함께 띄운다
         setErrors({ [field]: message });
+        toast.error(message);
       } else {
         toast.error(message);
       }
@@ -175,6 +192,8 @@ function JobShell<D>({ kind, title, description, parse, emptyData, dataFields = 
       if (nextJob.jobUid) {
         setJob(nextJob);
         setDataState(nextData);
+        // 주기를 바꾸면 트리거의 다음 실행 시각이 바뀐다
+        loadDetail(nextJob.jobUid);
       } else {
         reset();
       }
@@ -203,7 +222,7 @@ function JobShell<D>({ kind, title, description, parse, emptyData, dataFields = 
     if (!await confirmDialog({ title: t('일정 {0}', label), message: t('\'{0}\' 을 {1}할까요?', job.jobName, label), confirmLabel: label })) return;
     await controlJob(jobUid, mode);
     toast.success(t('{0} 요청을 보냈습니다.', label));
-    fetchJobDetail(jobUid).then(setDetail).catch(() => undefined);
+    loadDetail(jobUid);
   });
 
   const gridFields = useMemo<GridFieldOption[]>(() => [
@@ -227,6 +246,8 @@ function JobShell<D>({ kind, title, description, parse, emptyData, dataFields = 
 
   const triggers = (detail?.triggerList ?? []).map((trigger) => ({
     ...trigger,
+    // 지금 실행 트리거는 주기 트리거와 이름(jobUid)이 같다. 행 id 는 그룹까지 붙인다
+    rowKey: `${trigger.triggerGroup ?? ''}/${trigger.triggerName}`,
     nextText: trigger.nextFireTime > 0 ? formatDateTime(trigger.nextFireTime) : '-',
     prevText: trigger.prevFireTime > 0 ? formatDateTime(trigger.prevFireTime) : '-',
   }));
@@ -277,7 +298,10 @@ function JobShell<D>({ kind, title, description, parse, emptyData, dataFields = 
               onChange={(values) => {
                 // DB 를 바꾸면 스키마 / 객체 유형을 다시 불러오도록 알려 준다
                 const vconnid = String(values.vconnid ?? '');
-                if (showDb && vconnid !== job.vconnid) setJob((prev) => ({ ...prev, vconnid }));
+                if (!showDb || vconnid === vconnidRef.current) return;
+                vconnidRef.current = vconnid;
+                setJob((prev) => ({ ...prev, vconnid }));
+                if (resetOnDbChange) setData(resetOnDbChange());
               }}
               aria-label={t('일정 설정')}
             />
@@ -297,7 +321,7 @@ function JobShell<D>({ kind, title, description, parse, emptyData, dataFields = 
                 <h3 className="text-sm font-medium">{t('트리거')}</h3>
                 {triggers.length === 0
                   ? <p className="text-xs text-muted-foreground">{t('등록된 트리거가 없습니다. 스케줄러(Quartz)가 꺼져 있으면 비어 있습니다.')}</p>
-                  : <ListGrid label={t('트리거')} fields={TRIGGER_FIELDS} items={triggers} rowIdField="triggerName" height={120} />}
+                  : <ListGrid label={t('트리거')} fields={TRIGGER_FIELDS} items={triggers} rowIdField="rowKey" height={120} />}
               </section>
             )}
           </div>
@@ -325,6 +349,7 @@ export function DataBackupPage() {
       parse={parseDataBackup}
       emptyData={() => parseDataBackup(null)}
       dataFields={DATA_BACKUP_FIELDS}
+      resetOnDbChange={() => ({ schema: '', exportItems: [] })}
       serialize={(data) => JSON.stringify(data.isAllData ? { ...data, exportItems: [] } : data)}
       validate={(_, data) => ({
         schema: data.schema ? undefined : t('스키마를 고르세요.'),

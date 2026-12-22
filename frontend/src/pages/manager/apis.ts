@@ -421,6 +421,8 @@ export interface Job {
 
 export interface JobTrigger {
   triggerName: string;
+  /** 주기 트리거는 스케줄 그룹, 지금 실행은 simpleRun-… */
+  triggerGroup?: string | null;
   triggerState: string | null;
   nextFireTime: number;
   prevFireTime: number;

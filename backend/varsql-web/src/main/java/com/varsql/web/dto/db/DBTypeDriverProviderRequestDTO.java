@@ -74,7 +74,8 @@ public class DBTypeDriverProviderRequestDTO {
 	public DBTypeDriverProviderEntity toEntity() {
 
 		return DBTypeDriverProviderEntity.builder()
-			.driverProviderId(driverProviderId)
+			// 새로 만들 때 화면은 빈 문자열을 보낸다. 빈 id 가 그대로 들어가면 수정으로 처리되어 저장이 실패한다
+			.driverProviderId(driverProviderId == null || driverProviderId.isBlank() ? null : driverProviderId)
 			.driverId(driverId)
 			.providerName(providerName)
 			.dbType(dbType)

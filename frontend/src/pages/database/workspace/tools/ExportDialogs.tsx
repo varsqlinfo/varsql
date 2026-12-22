@@ -17,7 +17,7 @@ import { fileDownloadUrl } from '@/pages/user/preferences/apis';
 import {
   downloadDdl,
   downloadSpec,
-  exportTableData,
+  exportTableDataResult,
   fetchDdlExportInfo,
   fetchDdlObjects,
   fetchExportTables,
@@ -33,7 +33,7 @@ interface DialogProps {
 }
 
 /** 스키마 고르기 + 테이블 고르기(명세서 / 테이블 데이터 / DDL 변환이 같이 쓴다) */
-export function useTablePicker(conuid: string, open: boolean, load: () => Promise<{ currentSchemaName: string; schemaList: string[] }>) {
+export function useTablePicker(conuid: string, open: boolean, load: () => Promise<{ currentSchemaName: string; schemaList?: string[] }>) {
   const [schemas, setSchemas] = useState<string[]>([]);
   const [schema, setSchema] = useState('');
   const [tables, setTables] = useState<NamedItem[]>([]);
@@ -408,10 +408,11 @@ export function TableDataExportDialog({ conuid, open, onClose, maxExportCount }:
     setBusy(true);
     setFileId(null);
     try {
-      const id = await exportTableData(conuid, { schema: picker.schema, exportType, fileName: fileName.trim() || 'table-data-export', limit, charset: charset.trim() || 'utf-8', exportItems: items }, createUid());
+      const { fileId: id, failedTables } = await exportTableDataResult(conuid, { schema: picker.schema, exportType, fileName: fileName.trim() || 'table-data-export', limit, charset: charset.trim() || 'utf-8', exportItems: items }, createUid());
       setFileId(id);
       if (id) window.location.href = fileDownloadUrl(id);
-      toast.success(t('내보냈습니다. 환경설정 > 내보낸 파일에서도 받을 수 있습니다.'));
+      if (failedTables.length > 0) toast.warning(t('내보내지 못한 테이블이 있습니다: {0}', failedTables.join(', ')));
+      else toast.success(t('내보냈습니다. 환경설정 > 내보낸 파일에서도 받을 수 있습니다.'));
     } catch (e) {
       picker.setError((e as Error).message);
     } finally {

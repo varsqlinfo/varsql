@@ -340,6 +340,7 @@ export function MigTaskPage() {
         source: required(form.source.source, form.source.sourceType === 'sql' ? t('원본 SQL 을 입력하세요.') : t('원본 테이블을 고르세요.')),
         targetVconnid: required(form.targetVconnid, t('대상 DB 를 고르세요.')),
         target: required(form.target.target, t('대상 테이블을 고르세요.')),
+        tableRowKey: form.target.transferType === '2' && form.target.tableRowKey.length === 0 ? t('INSERT_UPDATE 는 행 키 컬럼을 입력해야 합니다.') : undefined,
       })}
       toTask={(form) => {
         const { source, target, ...task } = form;
@@ -429,7 +430,7 @@ export function MigTaskPage() {
                 </SelectField>
                 <NumberField id="task-commitCount" label={t('커밋 단위')} value={form.target.commitCount} onChange={(value) => setTarget({ commitCount: value || 1000 })} min={1} />
               </div>
-              <TextField id="task-tableRowKey" label={t('행 키 컬럼')} hint={t('INSERT_UPDATE 에서 같은 행을 찾을 컬럼. 쉼표로 나눕니다.')} value={fromNameList(form.target.tableRowKey)} onChange={(value) => setTarget({ tableRowKey: toNameList(value) })} />
+              <TextField id="task-tableRowKey" label={t('행 키 컬럼')} hint={t('INSERT_UPDATE 에서 같은 행을 찾을 컬럼. 쉼표로 나눕니다.')} value={fromNameList(form.target.tableRowKey)} onChange={(value) => setTarget({ tableRowKey: toNameList(value) })} error={errors.tableRowKey} />
               <label className="flex items-center gap-2 text-sm">
                 <input type="checkbox" checked={form.target.errorIgnore} onChange={(e) => setTarget({ errorIgnore: e.target.checked })} />
                 {t('오류가 나도 계속')}

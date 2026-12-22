@@ -153,6 +153,7 @@ export function WorkspaceMenuBar({ layoutRef }: { layoutRef: RefObject<LayoutVie
               children: [
                 { label: t('용어집'), onSelect: () => openPanel('glossary') },
                 { label: 'History', onSelect: () => openPanel('history') },
+                { label: t('게시판'), onSelect: () => openPanel('board') },
               ],
             },
             { label: '', divider: true },

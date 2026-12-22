@@ -9,7 +9,8 @@ export default daracl(
     autoImport: false,
     ignores: ['dist/**', 'node_modules/**', 'vendor/**'],
     browser: ['src/**', 'tests/**'],
-    node: ['*.{js,mjs,cjs,ts}'],
+    // 하네스 스크립트(harness/scripts)와 Claude Code 훅(.claude/hooks)도 Node 에서 실행한다
+    node: ['*.{js,mjs,cjs,ts}', 'harness/**/*.mjs', '.claude/**/*.mjs'],
     format: {
       quotes: 'single',
       commaDangle: 'always-multiline',

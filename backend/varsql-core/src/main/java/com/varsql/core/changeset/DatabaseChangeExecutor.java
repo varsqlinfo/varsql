@@ -49,6 +49,8 @@ public class DatabaseChangeExecutor {
 	private String resourcePath = RESOURCE_TYPE.CLASSPATH.getPath("config/db/changeset/%s/*.xml");
 	/** 기본 데이터(json) 위치. null 이면 넣지 않는다 */
 	private String dataResourcePath = RESOURCE_TYPE.CLASSPATH.getPath("config/db/data/table/*.json");
+	/** true 면 기본 데이터를 넣지 않고 건너뛴 것으로 변경 이력에 남긴다(설치 선택) */
+	private boolean tableDataSkip;
 	private String logPath;
 	private ConnectionInfo connectionInfo;
 	private boolean failRevertFlag;
@@ -82,6 +84,15 @@ public class DatabaseChangeExecutor {
 	 */
 	public void setDataResourcePath(String dataResourcePath) {
 		this.dataResourcePath = dataResourcePath;
+	}
+	
+	/**
+	 * 기본 데이터(json)를 넣지 않는다. 건너뛴 파일은 변경 이력에 state : skip 으로 남겨 다음 시작 때도 넣지 않는다.
+	 *
+	 * @param tableDataSkip
+	 */
+	public void setTableDataSkip(boolean tableDataSkip) {
+		this.tableDataSkip = tableDataSkip;
 	}
 	
 	public static void main(String[] args) {
@@ -279,6 +290,11 @@ public class DatabaseChangeExecutor {
 				continue;
 			}
 			
+			if(this.tableDataSkip) {
+				skipTableData(changeLogSQL, fileName, hash);
+				continue;
+			}
+			
 			Connection conn = null;
 			try {
 				TableData data = loader.read(dataFile);
@@ -316,6 +332,33 @@ public class DatabaseChangeExecutor {
 			}finally {
 				JdbcUtils.close(conn, null, null);
 			}
+		}
+	}
+	
+	/**
+	 * 기본 데이터 파일을 넣지 않고 변경 이력에만 남긴다.
+	 *
+	 * @param changeLogSQL
+	 * @param fileName
+	 * @param hash
+	 */
+	private void skipTableData(ChangeSetData changeLogSQL, String fileName, String hash) {
+		try {
+			changeLogSQL.addLog(ChangeLogDTO.builder()
+				.id(DaraclUtils.generateUUID())
+				.fileName(fileName)
+				.type("data")
+				.version("0")
+				.hash(hash)
+				.description("table data skip")
+				.applySql("data/table/" + fileName)
+				.revertSql("")
+				.state("skip")
+				.sqlLog("")
+				.build());
+			logger.info("table data skip. file : {}", fileName);
+		}catch(Exception e) {
+			logger.error("table data skip log fail. file : {}", fileName, e);
 		}
 	}
 	

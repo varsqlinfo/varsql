@@ -31,6 +31,22 @@ public class AppSetupServiceTest {
 		assertEquals(ResultStatusCode.DATA_NOT_VALID, result.getHeader().getResultCode());
 	}
 
+	/** 설치 전 진행 상태는 READY 이고, 검사에서 거부된 요청은 진행 상태를 바꾸지 않는다 */
+	@Test
+	void progressIsReadyBeforeInstall() {
+		AppSetupService service = new AppSetupService();
+		assertEquals("READY", service.progress().get("state"));
+
+		SetupConfigDTO dto = new SetupConfigDTO();
+		dto.setUserInfo(AdminVO.builder().id("admin").name("varsql admin").email("admin@varsql.test").pw("a1234").confirmPw("a12345").build());
+		dto.setAppInfo(AppVO.builder().charset("UTF-8").fileRetentionPeriod(30).build());
+		dto.setDbInfo(DatabaseVO.builder().type("h2").build());
+		service.install(dto);
+
+		assertEquals("READY", service.progress().get("state"));
+		assertEquals(0, service.progress().get("step"));
+	}
+
 	@Test
 	void installTest() throws Exception {
 		XmlMapper xmlMapper = new XmlMapper();

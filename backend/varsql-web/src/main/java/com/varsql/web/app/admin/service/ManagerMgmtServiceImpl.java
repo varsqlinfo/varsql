@@ -85,6 +85,10 @@ public class ManagerMgmtServiceImpl  extends AbstractService{
 
 		UserEntity  userInfo = userMgmtRepository.findByViewid(viewid);
 
+		if(userInfo == null) {
+			return VarsqlUtils.failResult(com.daracl.common.constants.ResultStatusCode.NOT_FOUND, null, "user not found : " + viewid);
+		}
+
 		userInfo.setUserRole("add".equals(mode)? AuthorityTypeImpl.MANAGER.name() : AuthorityTypeImpl.USER.name());
 
 		userInfo = userMgmtRepository.save(userInfo);

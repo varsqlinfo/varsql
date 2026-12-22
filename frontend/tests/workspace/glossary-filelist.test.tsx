@@ -23,7 +23,7 @@ vi.mock('@/pages/database/board', () => ({ openDbBoardWindow: vi.fn() }));
 const fetchSqlFileList = vi.hoisted(() => vi.fn());
 vi.mock('@/pages/database/workspace/sqlFileApis', () => ({ fetchSqlFileList }));
 
-const { GlossaryPanel } = await import('@/pages/database/workspace/panels/PluginPanels');
+const { GlossaryPanel } = await import('@/pages/database/workspace/plugins');
 const { SqlFileListPane } = await import('@/pages/database/workspace/components/SqlFileListPane');
 const { readSide, SIDE_KEYS, SideBar, writeSide } = await import('@/pages/database/workspace/components/SideBar');
 

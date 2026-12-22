@@ -1,5 +1,6 @@
 package com.varsql.web.app.admin.service;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -142,8 +143,11 @@ public class AiMgmtServiceImpl extends AbstractService {
 		Map<String, String> providerNames = new HashMap<>();
 		aiProviderRepository.findAllById(result.stream().map(AiModelEntity::getProviderId).collect(Collectors.toSet()))
 				.forEach(provider -> providerNames.put(provider.getProviderId(), provider.getProviderName()));
-		List<AiModelResponseDTO> list = result.stream().map(item -> AiModelResponseDTO.of(item, providerNames.get(item.getProviderId())))
-				.collect(Collectors.toList());
+		// STS(ECJ) 컴파일러가 람다의 반환 타입을 추론하지 못해 반복문으로 작성한다.
+		List<AiModelResponseDTO> list = new ArrayList<>();
+		for (AiModelEntity item : result.getContent()) {
+			list.add(AiModelResponseDTO.of(item, providerNames.get(item.getProviderId())));
+		}
 		return VarsqlUtils.getResponseResult(list, result.getTotalElements(), searchParameter);
 	}
 

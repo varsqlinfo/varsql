@@ -1,11 +1,11 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import SetupPage, { validateAccount } from '@/pages/setup';
+import SetupPage, { passwordRules, progressPercent, validateAccount } from '@/pages/setup';
 import { fieldByLabel } from '../helpers';
 
-const api = vi.hoisted(() => ({ fetchSetupInfo: vi.fn(), install: vi.fn() }));
+const api = vi.hoisted(() => ({ fetchSetupInfo: vi.fn(), install: vi.fn(), checkRestart: vi.fn(), fetchInstallProgress: vi.fn() }));
 vi.mock('@/pages/setup/apis', () => api);
 
 function renderSetup() {
@@ -16,8 +16,20 @@ function renderSetup() {
   render(<RouterProvider router={router} />);
 }
 
+/** 시작 화면에서 관리자 계정 단계까지 채우고 사이트 설정 단계로 간다 */
+async function fillAccount() {
+  await userEvent.click(await screen.findByRole('button', { name: '설치 시작' }));
+  await userEvent.type(fieldByLabel('이메일'), 'admin@varsql.test');
+  await userEvent.type(fieldByLabel('비밀번호'), 'admin123');
+  await userEvent.type(fieldByLabel('비밀번호 확인'), 'admin123');
+  await userEvent.click(screen.getByRole('button', { name: '다음' }));
+}
+
 describe('설치 화면', () => {
-  beforeEach(() => Object.values(api).forEach((fn) => fn.mockReset()));
+  beforeEach(() => {
+    Object.values(api).forEach((fn) => fn.mockReset());
+    api.fetchInstallProgress.mockResolvedValue({ state: 'READY', step: 0, total: 0, stage: null });
+  });
 
   it('관리자 비밀번호 규칙(기존 설치 화면)', () => {
     const base = { id: 'admin', name: '관리자', email: 'a@varsql.test', pw: 'abc123', confirmPw: 'abc123' };
@@ -27,10 +39,30 @@ describe('설치 화면', () => {
     expect(validateAccount({ ...base, confirmPw: 'x' }).confirmPw).toBe('비밀번호가 같아야 합니다.');
   });
 
+  it('비밀번호 규칙별 충족 여부', () => {
+    expect(passwordRules('', 'admin').map((rule) => rule.ok)).toEqual([false, false, false]);
+    expect(passwordRules('ab', 'admin').map((rule) => rule.ok)).toEqual([false, false, true]);
+    expect(passwordRules('abcdef', 'admin').map((rule) => rule.ok)).toEqual([true, false, true]);
+    expect(passwordRules('adm1n', 'adm1n').map((rule) => rule.ok)).toEqual([true, true, false]);
+    expect(passwordRules('abc123', 'admin').map((rule) => rule.ok)).toEqual([true, true, true]);
+  });
+
   it('설치가 끝난 서버면 안내한다', async () => {
     api.fetchSetupInfo.mockRejectedValue(new Error('404'));
     renderSetup();
     expect(await screen.findByText('이미 설치된 서버입니다.')).toBeInTheDocument();
+  });
+
+  it('시작 화면에 설치 경로와 단계를 보여 준다', async () => {
+    api.fetchSetupInfo.mockResolvedValue({ installRoot: 'C:/varsql-home', isInstall: false });
+    renderSetup();
+
+    expect(await screen.findByRole('heading', { name: 'VarSQL 설치를 시작합니다' })).toBeInTheDocument();
+    expect(screen.getByText('C:/varsql-home')).toBeInTheDocument();
+    expect(fieldByLabel('화면 언어')).toHaveValue('ko');
+    // 시작 전에는 단계 목록으로 건너뛸 수 없다
+    const steps = within(screen.getByRole('list', { name: '설치 단계' }));
+    expect(steps.getByRole('button', { name: /관리자 계정/ })).toBeDisabled();
   });
 
   it('단계를 거쳐 설치한다', async () => {
@@ -52,17 +84,117 @@ describe('설치 화면', () => {
     expect(fieldByLabel('데이터 경로')).toHaveValue('C:/varsql-home');
     await userEvent.click(screen.getByRole('button', { name: '다음' }));
 
-    // 3. 예제 DB
+    // 3. 예제 DB (AI 기본 데이터는 묻지 않고 항상 넣는다)
     await userEvent.click(screen.getByLabelText('만들지 않기'));
+    expect(screen.queryByText('AI 기본 데이터')).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: '다음' }));
 
     // 4. 확인 후 설치
+    expect(screen.getByRole('heading', { name: '설치 내용 확인' })).toBeInTheDocument();
+    expect(screen.getByText('admin@varsql.test')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: '설치' }));
-    expect(await screen.findByRole('status')).toHaveTextContent('서버를 다시 시작');
+    expect(await screen.findByRole('heading', { name: '설치 완료' })).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('서버를 다시 시작');
+    expect(screen.getByText('관리자 계정(admin)으로 로그인합니다.')).toBeInTheDocument();
+    expect(screen.getByText('만들지 않았습니다')).toBeInTheDocument();
     expect(api.install).toHaveBeenCalledWith({
       userInfo: { id: 'admin', name: '관리자', email: 'admin@varsql.test', pw: 'admin123', confirmPw: 'admin123' },
       appInfo: { charset: 'UTF-8', fileRetentionPeriod: 30, dataPath: 'C:/varsql-home', useTestDb: 'N' },
       dbInfo: { type: 'H2' },
     });
+  });
+
+  it('입력을 벗어나면 그 항목을 검사하고, 비밀번호를 볼 수 있다', async () => {
+    api.fetchSetupInfo.mockResolvedValue({ installRoot: 'C:/varsql-home', isInstall: false });
+    renderSetup();
+    await userEvent.click(await screen.findByRole('button', { name: '설치 시작' }));
+
+    await userEvent.type(fieldByLabel('이메일'), 'not-email');
+    await userEvent.tab();
+    expect(fieldByLabel('이메일')).toHaveAttribute('aria-invalid', 'true');
+    // 고치기 시작하면 오류 표시를 지운다
+    await userEvent.type(fieldByLabel('이메일'), '@varsql.test');
+    expect(fieldByLabel('이메일')).toHaveAttribute('aria-invalid', 'false');
+
+    await userEvent.type(fieldByLabel('비밀번호'), 'admin123');
+    expect(fieldByLabel('비밀번호')).toHaveAttribute('type', 'password');
+    await userEvent.click(screen.getAllByRole('button', { name: '비밀번호 보기' })[0]);
+    expect(fieldByLabel('비밀번호')).toHaveAttribute('type', 'text');
+    expect(fieldByLabel('비밀번호 확인')).toHaveAttribute('type', 'text');
+  });
+
+  it('확인 단계에서 수정으로 돌아가고 단계 목록으로 다시 온다', async () => {
+    api.fetchSetupInfo.mockResolvedValue({ installRoot: 'C:/varsql-home', isInstall: false });
+    renderSetup();
+    await fillAccount();
+    await userEvent.click(screen.getByRole('button', { name: '다음' }));
+    await userEvent.click(screen.getByRole('button', { name: '다음' }));
+
+    await userEvent.click(screen.getByRole('button', { name: '사이트 설정 수정' }));
+    expect(fieldByLabel('데이터 경로')).toBeInTheDocument();
+
+    // 값이 틀리면 단계 목록으로도 앞 단계로 가지 못한다
+    await userEvent.clear(fieldByLabel('데이터 경로'));
+    const steps = within(screen.getByRole('list', { name: '설치 단계' }));
+    await userEvent.click(steps.getByRole('button', { name: /설치/ }));
+    expect(fieldByLabel('데이터 경로')).toHaveAttribute('aria-invalid', 'true');
+
+    await userEvent.type(fieldByLabel('데이터 경로'), 'D:/data');
+    await userEvent.click(steps.getByRole('button', { name: /설치/ }));
+    expect(screen.getByText('D:/data')).toBeInTheDocument();
+    // 입력한 값은 그대로 남는다
+    await userEvent.click(steps.getByRole('button', { name: /관리자 계정/ }));
+    expect(fieldByLabel('이메일')).toHaveValue('admin@varsql.test');
+  });
+
+  it('진행률은 진행 중인 단계를 절반으로 계산한다', () => {
+    expect(progressPercent(null, 4)).toBe(0);
+    expect(progressPercent({ state: 'RUNNING', step: 0, total: 4, stage: null }, 4)).toBe(0);
+    expect(progressPercent({ state: 'RUNNING', step: 1, total: 4, stage: 'CONFIG' }, 4)).toBe(13);
+    expect(progressPercent({ state: 'RUNNING', step: 4, total: 4, stage: 'TEST_DB' }, 4)).toBe(88);
+    expect(progressPercent({ state: 'DONE', step: 4, total: 4, stage: 'TEST_DB' }, 4)).toBe(100);
+  });
+
+  it('설치하는 동안 진행 상태를 보여 준다', async () => {
+    api.fetchSetupInfo.mockResolvedValue({ installRoot: 'C:/varsql-home', isInstall: false });
+    api.fetchInstallProgress.mockResolvedValue({ state: 'RUNNING', step: 2, total: 4, stage: 'META_DB' });
+    let finish: () => void = () => {};
+    api.install.mockReturnValue(new Promise<void>((resolve) => {
+      finish = resolve;
+    }));
+    renderSetup();
+    await fillAccount();
+    await userEvent.click(screen.getByRole('button', { name: '다음' }));
+    await userEvent.click(screen.getByRole('button', { name: '다음' }));
+    await userEvent.click(screen.getByRole('button', { name: '설치' }));
+
+    const bar = await screen.findByRole('progressbar', { name: '설치 진행 상태' });
+    await waitFor(() => expect(bar).toHaveAttribute('aria-valuenow', '38'));
+    expect(screen.getByText('메타 DB 만들기').closest('li')).toHaveAttribute('aria-current', 'step');
+    expect(screen.getByText('예제 DB 만들기')).toBeInTheDocument();
+    // 설치하는 동안에는 확인 목록을 감추고 이동을 막는다
+    expect(screen.queryByRole('button', { name: '사이트 설정 수정' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '이전' })).toBeDisabled();
+
+    finish();
+    expect(await screen.findByRole('heading', { name: '설치 완료' })).toBeInTheDocument();
+  });
+
+  it('설치 후 다시 시작했는지 확인한다', async () => {
+    api.fetchSetupInfo.mockResolvedValue({ installRoot: 'C:/varsql-home', isInstall: true });
+    api.checkRestart.mockResolvedValueOnce('waiting').mockResolvedValueOnce('installed');
+    renderSetup();
+
+    // 설정 파일만 있고 다시 시작하지 않은 서버: 입력 내용 없이 안내만 보여 준다
+    expect(await screen.findByRole('heading', { name: '설치 완료' })).toBeInTheDocument();
+    expect(screen.getByText('설치할 때 만든 관리자 계정으로 로그인합니다.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '로그인 화면으로' })).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: '다시 시작 확인' }));
+    expect(await screen.findByText(/아직 다시 시작되지 않았습니다/)).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: '다시 시작 확인' }));
+    expect(await screen.findByText(/서버가 다시 시작되었습니다/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '로그인 화면으로' })).toBeInTheDocument();
   });
 });

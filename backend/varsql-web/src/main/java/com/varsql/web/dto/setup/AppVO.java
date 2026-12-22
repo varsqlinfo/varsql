@@ -33,4 +33,7 @@ public class AppVO {
 	
 	private String useTestDb;
 	
+	// AI 기본 데이터(Provider, Model 목록) 적재 여부. N 일 때만 넣지 않는다
+	private String useAiData;
+	
 }

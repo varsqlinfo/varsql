@@ -47,7 +47,12 @@ public class JoinController {
 		Long idCheck = joinServiceImpl.idCheck(joinForm.getUid()).getBody().getItem();
 
 		if(idCheck > 0){
-			return VarsqlUtils.failResult(ResultStatusCode.DUPLICATES);
+			return VarsqlUtils.failResult(ResultStatusCode.DUPLICATES, null, null, ItemResponse.of("uid"));
+		}
+
+		// 이메일 중복(화면의 사전 확인에만 맡기지 않는다)
+		if(joinServiceImpl.emailCount(joinForm.getUemail()) > 0){
+			return VarsqlUtils.failResult(ResultStatusCode.DUPLICATES, null, null, ItemResponse.of("uemail"));
 		}
 
 		return ResponseResult.item(joinServiceImpl.saveUser(joinForm));

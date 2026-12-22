@@ -51,6 +51,7 @@ public class SqlStatsController {
 	public ResponseResult<?> dbSqlDateStats(@RequestParam(value = HttpParamConstants.VCONNID, required = true) String vconnid
 			,@RequestParam(value = HttpParamConstants.SEARCH_START_DATE, required = true, defaultValue = "") String s_date
 			,@RequestParam(value = HttpParamConstants.SEARCH_END_DATE, required = true, defaultValue = "") String e_date) throws Exception {
+		if(!validDates(s_date, e_date)) return invalidDate();
 		return sqlStatsServiceImpl.dbSqlDateStats(vconnid, s_date, e_date);
 	}
 
@@ -59,6 +60,7 @@ public class SqlStatsController {
 	public ResponseResult<?> dbSqlDayStats(@RequestParam(value = HttpParamConstants.VCONNID, required = true) String vconnid
 			,@RequestParam(value = HttpParamConstants.SEARCH_START_DATE, required = true, defaultValue = "") String s_date
 			,@RequestParam(value = HttpParamConstants.SEARCH_END_DATE, required = true, defaultValue = "") String e_date) throws Exception {
+		if(!validDates(s_date, e_date)) return invalidDate();
 		return sqlStatsServiceImpl.dbSqlDayStats(vconnid, s_date, e_date);
 	}
 
@@ -68,7 +70,24 @@ public class SqlStatsController {
 			,@RequestParam(value = HttpParamConstants.SEARCH_START_DATE, required = true, defaultValue = "") String s_date
 			,@RequestParam(value = HttpParamConstants.SEARCH_END_DATE, required = true, defaultValue = "") String e_date
 			,@RequestParam(value = "command_type", required = false, defaultValue = "") String command_type) throws Exception {
+		if(!validDates(s_date, e_date)) return invalidDate();
 		return sqlStatsServiceImpl.dbSqlDayUserRank(vconnid, s_date, e_date ,command_type);
+	}
+
+	/** 날짜 파라미터 형식 확인(형식이 틀리면 500 이 아니라 DATA_NOT_VALID) */
+	private boolean validDates(String... dates) {
+		try {
+			for(String date : dates) {
+				com.varsql.web.util.ConvertUtils.stringToLocalDateTime(date);
+			}
+			return true;
+		}catch(RuntimeException e) {
+			return false;
+		}
+	}
+
+	private ResponseResult<?> invalidDate() {
+		return VarsqlUtils.failResult(com.daracl.common.constants.ResultStatusCode.DATA_NOT_VALID, null, "invalid date format", com.daracl.common.app.beans.api.ItemResponse.of("s_date"));
 	}
 
 	/** sql 실행 이력. 파라미터: vconnid, page, pageSize, searchValue ... */

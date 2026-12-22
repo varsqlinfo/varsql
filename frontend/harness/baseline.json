@@ -1,0 +1,12 @@
+{
+  "$comment": "harness/scripts/check.mjs 가 쓰는 기준값. 값을 바꾸면 harness/STANDARDS.md 도 함께 고친다.",
+  "requiredTools": ["vite", "vitest", "eslint", "typescript", "@vitejs/plugin-react", "@daracl/lint-config"],
+  "htmlInjectionAllow": [
+    {
+      "file": "src/common/board/BoardPanel.tsx",
+      "reason": "게시글 HTML 은 common/board/content.ts 의 renderBoardContent(DOMPurify) 를 거친다"
+    }
+  ],
+  "locales": ["en", "ja", "zh"],
+  "envKeys": ["VITE_CONTEXT_PATH", "VITE_BASE_URL", "VITE_PUBLIC_PATH"]
+}
