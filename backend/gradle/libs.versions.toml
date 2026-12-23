@@ -4,7 +4,7 @@
 # App
 # ============================================================
 
-varsql = "2.0.0"
+varsql = "2.0.1"
 
 
 # ============================================================
@@ -24,7 +24,6 @@ sonarQube = "7.0.0.6105"
 # ============================================================
 
 servletApi = "6.0.0"
-jspApi = "3.1.1"
 validationApi = "3.0.2"
 
 
@@ -113,7 +112,6 @@ sonarqube = { id = "org.sonarqube", version.ref = "sonarQube" }
 
 jakarta-servlet-api = { module = "jakarta.servlet:jakarta.servlet-api", version.ref = "servletApi" }
 
-jakarta-jsp-api = { module = "jakarta.servlet.jsp:jakarta.servlet.jsp-api", version.ref = "jspApi" }
 
 jakarta-validation-api = { module = "jakarta.validation:jakarta.validation-api", version.ref = "validationApi" }
 

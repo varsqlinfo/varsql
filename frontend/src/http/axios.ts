@@ -1,8 +1,13 @@
-import type { AxiosError, AxiosRequestConfig } from 'axios';
+import type { AjaxOptions, AjaxResponse, LoadingOptions } from '@daracl/core';
 import type { ApiSuccess } from './api-result';
-import axios from 'axios';
-import { getLang } from '@/common/i18n';
+import { Ajax, AjaxError, Loading } from '@daracl/core';
+import { getLang, t } from '@/common/i18n';
 import { ApiError, httpStatusMessage, ResultCode, unwrapApiResult } from './api-result';
+
+/*
+ * 백엔드 요청 공통 처리. 전송은 @daracl/core 의 Ajax(XHR)로 한다(파일 이름은 이전 그대로 둔다).
+ * 작업 중 표시(로딩)는 요청의 loading 옵션으로 켠다 — Ajax 의 loader 를 쓴다.
+ */
 
 /** 백엔드 CSRF 쿠키 / 헤더 이름(SecurityConfigurer.CSRF_TOKEN_NAME) */
 export const CSRF_NAME = 'varsql_ct';
@@ -29,31 +34,166 @@ export function setAuthErrorHandler(handler: (() => void) | null): void {
   authErrorHandler = handler;
 }
 
-const instance = axios.create({
-  timeout: 0,
-  withCredentials: true,
-});
+/** 작업 중 표시(로딩) 설정 */
+export interface RequestLoading {
+  /** 보여 줄 글. 없으면 '처리 중입니다…' */
+  content?: string;
+  /** 덮을 영역(선택자 / 요소). 없으면 화면 전체 */
+  container?: string | HTMLElement;
+  /** 취소 버튼(누르면 요청을 끊는다) */
+  cancel?: boolean;
+  /** 지난 시간(초) 표시 */
+  time?: boolean;
+}
 
-instance.interceptors.request.use((config) => {
-  Object.entries(getCommonHeaders()).forEach(([key, value]) => {
-    config.headers.set(key, value);
+/** 백엔드 요청 설정 */
+export interface RequestConfig {
+  url: string;
+  method?: 'get' | 'post' | 'put' | 'delete';
+  /** /api 앞 주소. 없으면 VITE_BASE_URL */
+  baseURL?: string;
+  /** query string. null / undefined 값은 보내지 않는다 */
+  params?: Record<string, unknown>;
+  /** 본문: URLSearchParams(form) · FormData(multipart) · 일반 객체(JSON) */
+  data?: unknown;
+  headers?: Record<string, string>;
+  /** 밀리초. 0 이면 제한 없음 */
+  timeout?: number;
+  signal?: AbortSignal;
+  /**
+   * 작업 중 표시. true 면 화면 전체에 기본 글로, 글자를 주면 그 글로 보여 준다.
+   * 오래 걸리거나 끝날 때까지 기다려야 하는 작업(내보내기, 가져오기, 저장 등)에 쓴다.
+   */
+  loading?: boolean | string | RequestLoading;
+}
+
+/** 응답을 그대로 받는 요청 설정(파일 받기 등) */
+export interface RawRequestConfig extends RequestConfig {
+  responseType?: 'json' | 'text' | 'blob' | 'arraybuffer';
+  /** 이 상태 코드를 성공으로 본다. 없으면 200 ~ 299 */
+  validateStatus?: (status: number) => boolean;
+  /** 로딩에 진행률(%)을 보여 준다(파일 올리기 / blob 받기) */
+  showProgress?: boolean;
+}
+
+/** 요청 하나가 끝났을 때 알리는 값(연동 테스트의 기록용) */
+export interface RequestTrace {
+  config: RawRequestConfig & { baseURL: string };
+  status: number | undefined;
+  data: unknown;
+}
+let requestObserver: ((trace: RequestTrace) => void) | null = null;
+/** 모든 요청의 결과를 받아 본다(연동 테스트). null 이면 끈다 */
+export function setRequestObserver(observer: ((trace: RequestTrace) => void) | null): void {
+  requestObserver = observer;
+}
+
+// X-Client-Type 은 Ajax 의 기본 헤더인데 백엔드가 쓰지 않으므로 보내지 않는다(빈 값은 보내지 않는다)
+const ajax = Ajax.create({ headers: { 'X-Client-Type': '' } });
+
+/** query string(axios 와 같은 모양: null / undefined 는 빼고, 배열은 key[]=, 객체는 JSON) */
+export function serializeParams(params: Record<string, unknown>): string {
+  const parts: string[] = [];
+  const add = (key: string, value: unknown) => {
+    const text = value instanceof Date ? value.toISOString() : typeof value === 'object' ? JSON.stringify(value) : String(value);
+    parts.push(`${encodeURIComponent(key)}=${encodeURIComponent(text)}`);
+  };
+  Object.entries(params).forEach(([key, value]) => {
+    if (value === undefined || value === null) return;
+    if (Array.isArray(value)) value.filter((item) => item !== undefined && item !== null).forEach((item) => add(`${key}[]`, item));
+    else add(key, value);
   });
-  return config;
-});
+  return parts.join('&');
+}
 
-function toApiError(error: AxiosError): ApiError {
-  const status = error.response?.status;
-  const data = error.response?.data;
-  // 백엔드가 HTTP 오류 상태로 ResponseResult 를 내려준 경우(로그인 실패 401 등) 그 header 를 쓴다
+function joinUrl(baseURL: string, url: string): string {
+  if (!baseURL || /^[a-z][a-z\d+.-]*:\/\//i.test(url)) return url;
+  return `${baseURL.replace(/\/+$/, '')}/${url.replace(/^\/+/, '')}`;
+}
+
+/** loading 옵션 → Ajax 의 loader 옵션 */
+function loaderOptions(loading: RequestConfig['loading']): Pick<AjaxOptions, 'enableLoader' | 'loaderContainer' | 'loaderOption'> {
+  if (!loading) return { enableLoader: false };
+  const setting: RequestLoading = typeof loading === 'object' ? loading : { content: typeof loading === 'string' ? loading : undefined };
+  const loaderOption: LoadingOptions = {
+    content: setting.content ?? t('처리 중입니다…'),
+    // 화면 테마(html.dark)를 따른다
+    theme: document.documentElement.classList.contains('dark') ? 'dark' : 'light',
+    enableTime: setting.time ?? false,
+    enableCancelButton: setting.cancel ?? false,
+  };
+  return { enableLoader: true, loaderContainer: setting.container ?? 'body', loaderOption };
+}
+
+/**
+ * 작업 중 표시를 보여 주는 가장 짧은 시간(ms).
+ * 금방 끝나는 작업은 표시가 눈에 보이기도 전에 사라져서 "아무 표시가 없다" 로 보인다.
+ */
+export const LOADING_MIN_MS = 500;
+
+/**
+ * 작업 중 표시를 LOADING_MIN_MS 만큼은 남겨 둔다.
+ * Ajax 의 loader 와 같은 영역에 Loading 을 하나 더 걸어 둔다(같은 영역의 Loading 은 한 화면을 함께 쓰고, 모두 끝나야 사라진다).
+ * 돌려주는 함수를 부르면 남은 시간 뒤에 지운다.
+ */
+function keepLoader(loader: ReturnType<typeof loaderOptions>): () => void {
+  if (!loader.enableLoader || !loader.loaderContainer) return () => undefined;
+  const started = Date.now();
+  const keeper = new Loading(loader.loaderContainer, { ...loader.loaderOption, requestCount: 0 });
+  return () => {
+    window.setTimeout(() => keeper.hide(), Math.max(0, LOADING_MIN_MS - (Date.now() - started)));
+  };
+}
+
+/** Ajax 로 보낸다. 공통 헤더를 붙이고 끝나면 requestObserver 에 알린다 */
+async function send<T>(config: RawRequestConfig): Promise<AjaxResponse<T>> {
+  const baseURL = config.baseURL ?? import.meta.env.VITE_BASE_URL ?? '';
+  const trace = (status: number | undefined, data: unknown) => requestObserver?.({ config: { ...config, baseURL }, status, data });
+  const loader = loaderOptions(config.loading);
+  const releaseLoader = keepLoader(loader);
   try {
-    unwrapApiResult(data, status);
-  } catch (apiError) {
-    if (apiError instanceof ApiError && apiError.header.resultCode != null && data && typeof data === 'object' && 'header' in data) {
-      return apiError;
+    const response = await ajax.request<T>({
+      url: joinUrl(baseURL, config.url),
+      method: (config.method ?? 'get').toUpperCase(),
+      params: config.params,
+      paramsSerializer: serializeParams,
+      data: config.data,
+      headers: { ...getCommonHeaders(), ...config.headers },
+      timeout: config.timeout && config.timeout > 0 ? config.timeout : -1,
+      signal: config.signal,
+      responseType: config.responseType ?? 'json',
+      validateStatus: config.validateStatus,
+      showProgress: config.showProgress,
+      ...loader,
+    });
+    trace(response.status, response.data);
+    return response;
+  } catch (error) {
+    if (error instanceof AjaxError) trace(error.status || undefined, error.response?.data);
+    throw error;
+  } finally {
+    releaseLoader();
+  }
+}
+
+function toApiError(error: unknown): ApiError {
+  if (!(error instanceof AjaxError)) return new ApiError(httpStatusMessage(undefined, (error as Error)?.message ?? ''), { resultCode: ResultCode.ERROR }, null);
+  const status = error.status || undefined;
+  if (error.type === 'http' || error.type === 'parse') {
+    // 백엔드가 HTTP 오류 상태로 ResponseResult 를 내려준 경우(로그인 실패 401 등) 그 header 를 쓴다.
+    // JSON 이 아닌 응답(parse)은 'VarSQL API 응답이 아닙니다' 로 알린다
+    const data = error.type === 'parse' ? error.responseText : error.response?.data;
+    try {
+      unwrapApiResult(data, status);
+    } catch (apiError) {
+      if (apiError instanceof ApiError && (error.type === 'parse' || (apiError.header.resultCode != null && data && typeof data === 'object' && 'header' in data))) {
+        return apiError;
+      }
     }
   }
+  const message = error.type === 'abort' ? 'canceled' : error.type === 'network' ? 'Network Error' : error.message;
   const resultCode = status === 401 ? ResultCode.LOGIN_INVALID : (status ?? ResultCode.ERROR);
-  return new ApiError(httpStatusMessage(status, error.message), { resultCode }, null, status);
+  return new ApiError(httpStatusMessage(status, message), { resultCode }, null, status);
 }
 
 /**
@@ -61,21 +201,37 @@ function toApiError(error: AxiosError): ApiError {
  * - URLSearchParams: application/x-www-form-urlencoded (기존 DTO / @RequestParam 바인딩)
  * - FormData: multipart (Content-Type 은 브라우저가 boundary 와 함께 채운다)
  * - 일반 객체: application/json (@RequestBody)
- * 짧은 값은 params(query string)로 보낸다.
+ * 짧은 값은 params(query string)로 보낸다. 작업 중 표시는 loading 으로 켠다.
  */
-export async function request(config: AxiosRequestConfig): Promise<ApiSuccess> {
+export async function request(config: RequestConfig): Promise<ApiSuccess> {
   try {
-    const response = await instance.request({ baseURL: import.meta.env.VITE_BASE_URL, ...config });
+    const response = await send<unknown>(config);
     return unwrapApiResult(response.data, response.status);
   } catch (error) {
-    const apiError = error instanceof ApiError ? error : toApiError(error as AxiosError);
+    const apiError = error instanceof ApiError ? error : toApiError(error);
     if (apiError.isAuthError) authErrorHandler?.();
     throw apiError;
   }
 }
 
-/** 응답 처리 없이 axios 인스턴스를 그대로 쓰는 요청(파일 다운로드 등) */
-export const rawRequest = instance;
+/**
+ * 응답 처리 없이 그대로 받는 요청(파일 받기 등). 실패는 ApiError 로 바꿔 던진다.
+ * 응답 헤더 이름은 소문자다.
+ */
+export async function rawRequest<T = unknown>(config: RawRequestConfig): Promise<{ data: T; status: number; headers: Record<string, string> }> {
+  try {
+    const response = await send<T>(config);
+    const headers = Object.fromEntries(Object.entries(response.headers ?? {}).map(([key, value]) => [key.toLowerCase(), value]));
+    return { data: response.data, status: response.status, headers };
+  } catch (error) {
+    // JSON 이 아닌 응답도 그대로 돌려준다(상태 코드를 가리지 않는 요청이 본문을 직접 본다)
+    if (error instanceof AjaxError && error.type === 'parse') {
+      const headers = Object.fromEntries(Object.entries(error.response?.headers ?? {}).map(([key, value]) => [key.toLowerCase(), value]));
+      return { data: error.responseText as T, status: error.status, headers };
+    }
+    throw error instanceof ApiError ? error : toApiError(error);
+  }
+}
 
 /** form 파라미터 만들기. undefined / null 값은 보내지 않는다 */
 export function toForm(values: Record<string, unknown>): URLSearchParams {

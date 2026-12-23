@@ -119,12 +119,6 @@ public class VarsqlWebMvcConfigurer extends VarsqlWebConfigurer {
 
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        // Static ressources from both WEB-INF and webjars
-        registry
-            .addResourceHandler(SecurityConstants.WEB_RESOURCES)
-                .addResourceLocations("/webstatic/","classpath:/META-INF/resources/webstatic/")
-                .setCachePeriod(CACHE_PERIOD);
-
         // React 화면(frontend/dist → war 의 classpath:/static/app/). 파일 이름에 hash 가 붙는 assets 는 오래 캐시한다
         registry
             .addResourceHandler("/app/assets/**")
@@ -245,8 +239,17 @@ public class VarsqlWebMvcConfigurer extends VarsqlWebConfigurer {
         MultipartConfigFactory mcf = new MultipartConfigFactory();
         mcf.setLocation(tempDir.getAbsolutePath());
         mcf.setFileSizeThreshold(DataSize.ofBytes(config.getFileUploadMaxInMemorySize()));
-        mcf.setMaxFileSize(DataSize.ofBytes(config.getFileUploadSizePerFile()));
-        mcf.setMaxRequestSize(DataSize.ofBytes(config.getFileUploadSize()));
+        // 설치 전에는 설정 파일이 없어 크기가 0 이다. 설치 화면의 JDBC 드라이버 jar(파일당 50MB, 5개)만큼만 받는다
+        long maxFileSize = config.getFileUploadSizePerFile();
+        long maxRequestSize = config.getFileUploadSize();
+        if (maxFileSize <= 0) {
+        	maxFileSize = 50L * 1024 * 1024;
+        }
+        if (maxRequestSize <= 0) {
+        	maxRequestSize = maxFileSize * 5 + 1024 * 1024;
+        }
+        mcf.setMaxFileSize(DataSize.ofBytes(maxFileSize));
+        mcf.setMaxRequestSize(DataSize.ofBytes(maxRequestSize));
         return mcf.createMultipartConfig();
     }
 

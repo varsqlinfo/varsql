@@ -28,5 +28,9 @@ public final class SecurityConstants {
 	
     public static final String LOGIN_PROCESSING_URL = "/login_check";
 	
-    public static final String WEB_RESOURCES = "/webstatic/**";
+    /** React 화면 경로(컨텍스트 경로 기준). 화면은 모두 이 아래에 있다 */
+    public static final String APP_PATH = "/app";
+
+    /** 로그인 화면(React) */
+    public static final String APP_LOGIN_URL = APP_PATH + "/login";
 }

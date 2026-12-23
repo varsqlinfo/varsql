@@ -5,8 +5,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import SetupPage, { passwordRules, progressPercent, validateAccount } from '@/pages/setup';
 import { fieldByLabel } from '../helpers';
 
-const api = vi.hoisted(() => ({ fetchSetupInfo: vi.fn(), install: vi.fn(), checkRestart: vi.fn(), fetchInstallProgress: vi.fn() }));
+const api = vi.hoisted(() => ({ fetchSetupInfo: vi.fn(), install: vi.fn(), checkRestart: vi.fn(), fetchInstallProgress: vi.fn(), uploadDriver: vi.fn() }));
 vi.mock('@/pages/setup/apis', () => api);
+
+// 단계가 많은 화면이라 전체 테스트를 함께 돌릴 때 기본 5초를 넘기도 한다
+vi.setConfig({ testTimeout: 20_000 });
 
 function renderSetup() {
   const router = createMemoryRouter([
@@ -98,11 +101,45 @@ describe('설치 화면', () => {
     expect(screen.getByText('관리자 계정(admin)으로 로그인합니다.')).toBeInTheDocument();
     expect(screen.getByText('만들지 않았습니다')).toBeInTheDocument();
     expect(api.install).toHaveBeenCalledWith({
-      userInfo: { id: 'admin', name: '관리자', email: 'admin@varsql.test', pw: 'admin123', confirmPw: 'admin123' },
+      userInfo: { id: 'admin', name: '관리자', email: 'admin@varsql.test', pw: 'admin123', confirmPw: 'admin123', lang: 'ko' },
       appInfo: { charset: 'UTF-8', fileRetentionPeriod: 30, dataPath: 'C:/varsql-home', useTestDb: 'N' },
       dbInfo: { type: 'h2' },
     });
   });
+
+  it('드라이버가 없는 메타 DB 는 jar 를 올리면 바로 고를 수 있다', async () => {
+    const cubrid = { type: 'cubrid', label: 'CUBRID', embedded: false, urlExample: 'jdbc:cubrid:localhost:33000:varsql:::', driverClass: 'cubrid.jdbc.driver.CUBRIDDriver', driverAvailable: false };
+    const h2 = { type: 'h2', label: 'H2 (내장)', embedded: true, urlExample: null, driverClass: 'org.h2.Driver', driverAvailable: true };
+    api.fetchSetupInfo.mockResolvedValue({ installRoot: 'C:/varsql-home', isInstall: false, dbTypes: [h2, cubrid] });
+    renderSetup();
+
+    await userEvent.click(await screen.findByRole('button', { name: '설치 시작' }));
+    await userEvent.type(fieldByLabel('이메일'), 'admin@varsql.test');
+    await userEvent.type(fieldByLabel('비밀번호'), 'admin123');
+    await userEvent.type(fieldByLabel('비밀번호 확인'), 'admin123');
+    await userEvent.click(screen.getByRole('button', { name: '다음' }));
+    await userEvent.selectOptions(fieldByLabel('메타 DB 유형'), 'cubrid');
+
+    // 파일을 고르지 않으면 올리지 않는다
+    await userEvent.click(screen.getByRole('button', { name: '드라이버 올리기' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('올릴 jar 파일을 고르세요.');
+    expect(api.uploadDriver).not.toHaveBeenCalled();
+
+    // 서버가 받지 않으면 그 이유를 보여 준다
+    const jar = new File(['jar'], 'cubrid-jdbc.jar', { type: 'application/java-archive' });
+    await userEvent.upload(screen.getByLabelText('JDBC 드라이버 jar 파일'), jar);
+    api.uploadDriver.mockRejectedValueOnce(new Error('jdbc driver class not found in the jar'));
+    await userEvent.click(screen.getByRole('button', { name: '드라이버 올리기' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('jdbc driver class not found in the jar');
+
+    // 올리면 드라이버가 있는 것으로 바뀐다
+    api.uploadDriver.mockResolvedValueOnce([h2, { ...cubrid, driverAvailable: true }]);
+    await userEvent.click(screen.getByRole('button', { name: '드라이버 올리기' }));
+    expect(await screen.findByText('CUBRID JDBC 드라이버를 올렸습니다. 이어서 설치할 수 있습니다.')).toBeInTheDocument();
+    expect(api.uploadDriver).toHaveBeenLastCalledWith('cubrid', [jar]);
+    expect(screen.queryByRole('button', { name: '드라이버 올리기' })).not.toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'CUBRID' })).toBeInTheDocument();
+  }, 20_000);
 
   it('메타 DB 를 다른 종류로 고르면 접속 정보를 받아 함께 보낸다', async () => {
     api.fetchSetupInfo.mockResolvedValue({
@@ -131,7 +168,7 @@ describe('설치 화면', () => {
     await userEvent.selectOptions(fieldByLabel('메타 DB 유형'), 'cubrid');
     // 드라이버를 받아 추가하라는 안내가 나온다
     expect(screen.getByText(/CUBRID JDBC 드라이버가 서버에 없습니다/)).toBeInTheDocument();
-    expect(screen.getByText(/Tomcat 은 lib 폴더/)).toBeInTheDocument();
+    expect(screen.getByText(/app 폴더\(varsql.war 와 같은 곳\)/)).toBeInTheDocument();
     expect(screen.getByText(/cubrid\.jdbc\.driver\.CUBRIDDriver/)).toBeInTheDocument();
     await userEvent.type(fieldByLabel('DB 계정'), 'varsql');
     await userEvent.click(screen.getByRole('button', { name: '다음' }));
@@ -157,7 +194,8 @@ describe('설치 화면', () => {
     expect(api.install).toHaveBeenCalledWith(expect.objectContaining({
       dbInfo: { type: 'postgresql', url: 'jdbc:postgresql://db:5432/varsql', username: 'varsql', pw: 'dbpw' },
     }));
-  });
+  // 입력이 많아 단독으로 3초쯤 걸린다. 전체 실행 중에는 기본 5초를 넘길 수 있다
+  }, 20_000);
 
   it('입력을 벗어나면 그 항목을 검사하고, 비밀번호를 볼 수 있다', async () => {
     api.fetchSetupInfo.mockResolvedValue({ installRoot: 'C:/varsql-home', isInstall: false });

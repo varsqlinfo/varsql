@@ -9,6 +9,7 @@ import { LazyDiffViewer } from '@/common/components/SqlEditor/LazyCodeViewer';
 import { Button } from '@/common/components/ui/button';
 import { Dialog } from '@/common/components/ui/dialog';
 import { t } from '@/common/i18n';
+import { copyText } from '@/common/utils/clipboard';
 import { aiChatStoreOf, failText } from './aiChatStore';
 import { formatMessageTime, resolveTarget } from './aiSql';
 
@@ -46,7 +47,7 @@ function AnswerCard({ message, isBase, canApply, onToggleBase, onReplace, onInse
 }) {
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(message.sql ?? '');
+      await copyText(message.sql ?? '');
       toast.success(t('복사했습니다.'));
     } catch {
       toast.error(t('복사하지 못했습니다.'));

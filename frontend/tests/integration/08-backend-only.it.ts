@@ -21,7 +21,7 @@ interface Raw {
 }
 
 async function get(url: string, params?: Record<string, unknown>): Promise<Raw> {
-  const response = await rawRequest.get(`/varsql/api${url}`, { baseURL: '', params, validateStatus: () => true });
+  const response = await rawRequest({ url: `/varsql/api${url}`, method: 'get', baseURL: '', params, validateStatus: () => true });
   const data = response.data as { header?: { resultCode?: number }; body?: Record<string, unknown> } | undefined;
   return { status: response.status, type: String(response.headers['content-type'] ?? ''), code: data?.header?.resultCode, keys: Object.keys(data?.body ?? {}).join(',') };
 }

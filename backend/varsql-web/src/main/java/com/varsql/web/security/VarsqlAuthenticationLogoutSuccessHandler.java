@@ -1,5 +1,6 @@
 package com.varsql.web.security;
 
+import com.varsql.web.constants.SecurityConstants;
 import com.daracl.common.app.beans.ResponseResult;
 
 import java.io.IOException;
@@ -64,7 +65,7 @@ public class VarsqlAuthenticationLogoutSuccessHandler implements LogoutSuccessHa
 		if(!StringUtils.isBlank(viewPage)) {
 			response.sendRedirect(request.getContextPath() + viewPage);
 		}else {
-			response.sendRedirect(request.getContextPath()+"/login"+paramLocale);
+			response.sendRedirect(request.getContextPath() + SecurityConstants.APP_LOGIN_URL + paramLocale);
 		}
 
 		

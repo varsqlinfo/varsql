@@ -101,7 +101,9 @@ public class JPAConfigurer {
 			logger.debug("hibernate property path : {}" , com.varsql.core.configuration.Configuration.getInstance().getHibernateConfig());
 			
 			ResourcePatternResolver resolver = new PathMatchingResourcePatternResolver(Thread.currentThread().getContextClassLoader());
-			Resource resource = resolver.getResource(com.varsql.core.configuration.Configuration.getInstance().getHibernateConfig());
+			// 설치 경로에 설정 파일이 있으면(내부 db 를 h2 밖의 것으로 설치했을 때) 경로가 파일 경로다
+			String configPath = com.varsql.core.configuration.Configuration.getInstance().getHibernateConfig();
+			Resource resource = new java.io.File(configPath).isFile() ? new org.springframework.core.io.FileSystemResource(configPath) : resolver.getResource(configPath);
 			
 			PropertiesFactoryBean propertiesFactoryBean = new PropertiesFactoryBean();
 			propertiesFactoryBean.setLocation(resource);

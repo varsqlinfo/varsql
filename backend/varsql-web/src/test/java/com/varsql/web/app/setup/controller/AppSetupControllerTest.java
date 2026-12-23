@@ -41,7 +41,7 @@ class AppSetupControllerTest extends OnlyControllerTestCase{
 		dto.setAppInfo(AppVO.builder().charset("utf-8").fileRetentionPeriod(30).build());
 		dto.setDbInfo(DatabaseVO.builder().type("h2").build());
 		
-		mockMvc.perform(postCsrfAuth("/setup/install").contentType(MediaType.APPLICATION_JSON)
+		mockMvc.perform(postCsrfAuth("/api/setup/install").contentType(MediaType.APPLICATION_JSON)
 				.content(DaraclUtils.objectToJsonString(dto))).andDo(print())
 				.andExpect(status().is2xxSuccessful());
 	}

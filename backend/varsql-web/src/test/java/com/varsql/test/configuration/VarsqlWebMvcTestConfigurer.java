@@ -24,10 +24,7 @@ import org.springframework.web.multipart.support.StandardServletMultipartResolve
 import org.springframework.web.servlet.LocaleResolver;
 import org.springframework.web.servlet.config.annotation.DefaultServletHandlerConfigurer;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
-import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
-import org.springframework.web.servlet.config.annotation.ViewResolverRegistry;
 import org.springframework.web.servlet.i18n.SessionLocaleResolver;
-import org.springframework.web.servlet.view.InternalResourceViewResolver;
 
 import com.varsql.core.common.constants.VarsqlConstants;
 import com.varsql.web.common.interceptor.DatabaseAuthInterceptor;
@@ -37,7 +34,6 @@ import com.varsql.web.configuration.AppResourceMessageBundleSource;
 import com.varsql.web.configuration.VarsqlWebConfigurer;
 import com.varsql.web.constants.ResourceConfigConstants;
 import com.varsql.web.util.VarsqlUtils;
-import com.daracl.common.constants.ViewResourceConstants;
 
 /**
  *
@@ -85,17 +81,6 @@ public class VarsqlWebMvcTestConfigurer extends VarsqlWebConfigurer {
     public void init() {
     }
 
-    @Override
-    public void configureViewResolvers(ViewResolverRegistry registry) {
-    	
-        InternalResourceViewResolver resolver = new InternalResourceViewResolver();
-        resolver.setPrefix(ViewResourceConstants.VIEW_PREFIX);
-        resolver.setSuffix(ViewResourceConstants.VIEW_SUFFIX);
-        resolver.setOrder(2);
-        //resolver.setViewClass(JstlView.class);
-        registry.viewResolver(resolver);
-    }
-
     /**
      * @method  : reloadableResourceBundleMessageSource
      * @desc : 매시지 처리
@@ -123,16 +108,6 @@ public class VarsqlWebMvcTestConfigurer extends VarsqlWebConfigurer {
 	@Bean
     public MessageSourceAccessor messageSourceAccessor() {
         return new MessageSourceAccessor(reloadableResourceBundleMessageSource());
-    }
-
-    @Override
-    public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        // Static ressources from both WEB-INF and webjars
-        registry
-            .addResourceHandler("/webstatic/**")
-                .addResourceLocations("/webstatic/","classpath:/META-INF/resources/webstatic/")
-                .setCachePeriod(CACHE_PERIOD);
-
     }
 
     @Override

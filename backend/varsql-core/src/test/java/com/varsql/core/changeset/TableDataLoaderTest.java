@@ -70,13 +70,16 @@ class TableDataLoaderTest {
 
 		assertEquals(8, count(info, "select count(*) from VTAI_PROVIDER"));
 		assertEquals(21, count(info, "select count(*) from VTAI_MODEL"));
+		// AI 프롬프트 : 종류마다 하나, 버전 1 이 게시되어 있다
+		assertEquals(6, count(info, "select count(*) from VTAI_PROMPT where USE_YN = 'Y' and CURRENT_VERSION = 1 and PUBLISHED_VERSION = 1"));
+		assertEquals(6, count(info, "select count(*) from VTAI_PROMPT_VERSION v join VTAI_PROMPT p on p.PROMPT_ID = v.PROMPT_ID and p.PUBLISHED_VERSION = v.VERSION where v.PUBLISHED_DT is not null and LENGTH(v.PROMPT_CONFIG) > 100"));
 		// 모든 모델이 있는 provider 를 가리킨다
 		assertEquals(0, count(info, "select count(*) from VTAI_MODEL m where not exists (select 1 from VTAI_PROVIDER p where p.PROVIDER_ID = m.PROVIDER_ID)"));
 		// api key 는 넣지 않는다
 		assertEquals(0, count(info, "select count(*) from VTAI_PROVIDER where API_KEY is not null"));
 		// 날짜(epoch 밀리초)를 날짜로 넣는다
 		assertEquals(8, count(info, "select count(*) from VTAI_PROVIDER where REG_DT > TIMESTAMP '2020-01-01 00:00:00'"));
-		assertEquals(2, count(info, "select count(*) from VTDATABASE_CHANGELOG where TYPE = 'data' and STATE = 'success'"));
+		assertEquals(4, count(info, "select count(*) from VTDATABASE_CHANGELOG where TYPE = 'data' and STATE = 'success'"));
 	}
 
 	@Test
@@ -88,14 +91,14 @@ class TableDataLoaderTest {
 		install.changeApply();
 
 		assertEquals(0, count(info, "select count(*) from VTAI_PROVIDER"));
-		assertEquals(2, count(info, "select count(*) from VTDATABASE_CHANGELOG where TYPE = 'data' and STATE = 'skip'"));
+		assertEquals(4, count(info, "select count(*) from VTDATABASE_CHANGELOG where TYPE = 'data' and STATE = 'skip'"));
 
 		// 설치 후 서버 시작(건너뛰기 설정 없음)
 		new DatabaseChangeExecutor(info, false).changeApply();
 
 		assertEquals(0, count(info, "select count(*) from VTAI_PROVIDER"));
 		assertEquals(0, count(info, "select count(*) from VTAI_MODEL"));
-		assertEquals(2, count(info, "select count(*) from VTDATABASE_CHANGELOG where TYPE = 'data'"));
+		assertEquals(4, count(info, "select count(*) from VTDATABASE_CHANGELOG where TYPE = 'data'"));
 	}
 
 	@Test
@@ -111,7 +114,7 @@ class TableDataLoaderTest {
 
 		assertEquals(7, count(info, "select count(*) from VTAI_PROVIDER"));
 		assertEquals(models, count(info, "select count(*) from VTAI_MODEL"));
-		assertEquals(2, count(info, "select count(*) from VTDATABASE_CHANGELOG where TYPE = 'data'"));
+		assertEquals(4, count(info, "select count(*) from VTDATABASE_CHANGELOG where TYPE = 'data'"));
 	}
 
 	@Test
@@ -159,7 +162,7 @@ class TableDataLoaderTest {
 		assertEquals(1, count(info, "select count(*) from VTAI_PROVIDER"));
 		assertEquals(21, count(info, "select count(*) from VTAI_MODEL"));
 		// 실패한 파일은 이력에 남기지 않아 다음에 다시 시도한다
-		assertEquals(1, count(info, "select count(*) from VTDATABASE_CHANGELOG where TYPE = 'data'"));
+		assertEquals(3, count(info, "select count(*) from VTDATABASE_CHANGELOG where TYPE = 'data'"));
 
 		execute(info, "delete from VTAI_PROVIDER where PROVIDER_ID = 'mine'");
 		new DatabaseChangeExecutor(info, false).changeApply();

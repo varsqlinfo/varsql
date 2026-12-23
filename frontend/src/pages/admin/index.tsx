@@ -11,12 +11,13 @@ export const ADMIN_MENUS: SideMenu[] = [
   { to: '/admin/error-logs', label: t('에러 로그'), icon: Bug },
   { to: '/admin/drivers', label: t('JDBC 제공자 관리'), icon: Plug },
   {
-    // AI 설정(새 기능): Provider 연결 정보와 모델
+    // AI 설정(새 기능): Provider 연결 정보, 모델, 프롬프트
     label: t('AI 설정'),
     icon: Bot,
     items: [
       { to: '/admin/ai/providers', label: t('AI Provider') },
       { to: '/admin/ai/models', label: t('AI 모델') },
+      { to: '/admin/ai/prompts', label: t('AI 프롬프트') },
     ],
   },
   {

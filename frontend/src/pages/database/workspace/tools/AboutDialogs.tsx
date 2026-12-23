@@ -5,6 +5,8 @@ import { LazyDiffViewer } from '@/common/components/SqlEditor/LazyCodeViewer';
 import { Button } from '@/common/components/ui/button';
 import { Dialog } from '@/common/components/ui/dialog';
 import { t } from '@/common/i18n';
+import { openWindow } from '@/common/utils/popup';
+import { createUid } from '@/common/utils/uid';
 
 type DiffEditor = Parameters<DiffOnMount>[0];
 
@@ -36,36 +38,73 @@ export function AboutVarsqlDialog({ open, onClose }: { open: boolean; onClose: (
   );
 }
 
+/** 새 창에 넘길 원본 글을 잠깐 두는 곳(localStorage). 새 창이 읽으면 지운다 */
+const DIFF_ORIGINAL_PREFIX = 'varsql.textDiff.';
+
+/** Text Diff 새 창 주소. key 는 넘길 원본 글의 이름 */
+export function textDiffWindowUrl(key?: string): string {
+  return `${import.meta.env.BASE_URL.replace(/\/+$/, '')}/database/text-diff${key ? `?key=${encodeURIComponent(key)}` : ''}`;
+}
+
 /**
- * 도구 > Text Diff(기존 /database/utils/diff 창): 두 글을 붙여 넣고 차이를 본다. 이전 / 다음 차이로 이동.
- * original 을 주면 왼쪽에 채워 연다(편집기 메뉴의 Diff)
+ * Text Diff 새 창 열기(도구 > Text Diff, 편집기 메뉴의 Diff).
+ * original 을 주면 새 창의 왼쪽에 채운다. 새 창은 이 창에 접근하지 못하므로(noopener) 글은 localStorage 로 넘긴다.
+ * 창이 차단되면 null.
  */
-export function TextDiffDialog({ open, onClose, original = '' }: { open: boolean; onClose: () => void; original?: string }) {
+export function openTextDiffWindow(original?: string): Window | null {
+  if (!original) return openWindow(textDiffWindowUrl(), { width: 1400 });
+  const key = createUid();
+  try {
+    localStorage.setItem(DIFF_ORIGINAL_PREFIX + key, original);
+  } catch {
+    // 저장하지 못하면(용량 초과 등) 빈 화면으로 연다
+    return openWindow(textDiffWindowUrl(), { width: 1400 });
+  }
+  const opened = openWindow(textDiffWindowUrl(key), { width: 1400 });
+  if (!opened) localStorage.removeItem(DIFF_ORIGINAL_PREFIX + key);
+  return opened;
+}
+
+/** 새 창이 넘겨받은 원본 글을 꺼낸다(한 번만 읽고 지운다) */
+export function takeTextDiffOriginal(key: string | null): string {
+  if (!key) return '';
+  try {
+    const value = localStorage.getItem(DIFF_ORIGINAL_PREFIX + key) ?? '';
+    localStorage.removeItem(DIFF_ORIGINAL_PREFIX + key);
+    return value;
+  } catch {
+    return '';
+  }
+}
+
+/**
+ * Text Diff(기존 /database/utils/diff 창): 두 글을 붙여 넣고 차이를 본다. 이전 / 다음 차이로 이동.
+ * original 을 주면 왼쪽에 채워 연다
+ */
+export function TextDiffView({ original = '' }: { original?: string }) {
   const editorRef = useRef<DiffEditor | null>(null);
   const move = (target: 'next' | 'previous') => editorRef.current?.goToDiff(target);
   return (
-    <Dialog open={open} title="Text Diff" onClose={onClose} className="h-[85vh] max-w-6xl">
-      <div className="flex h-full min-h-[24rem] flex-col gap-2">
-        <div className="flex items-center gap-1">
-          <Button variant="outline" size="sm" onClick={() => move('previous')}>
-            <ChevronUp />
-            {t('이전')}
-          </Button>
-          <Button variant="outline" size="sm" onClick={() => move('next')}>
-            <ChevronDown />
-            {t('다음')}
-          </Button>
-          <span className="ml-2 text-xs text-muted-foreground">{t('왼쪽에 원본, 오른쪽에 비교할 글을 붙여 넣으세요.')}</span>
-        </div>
-        <LazyDiffViewer
-          className="min-h-0 flex-1 rounded border"
-          original={original}
-          modified=""
-          label="Text Diff"
-          editable
-          onMount={(editor) => { editorRef.current = editor; }}
-        />
+    <div className="flex h-full min-h-[24rem] flex-col gap-2">
+      <div className="flex items-center gap-1">
+        <Button variant="outline" size="sm" onClick={() => move('previous')}>
+          <ChevronUp />
+          {t('이전')}
+        </Button>
+        <Button variant="outline" size="sm" onClick={() => move('next')}>
+          <ChevronDown />
+          {t('다음')}
+        </Button>
+        <span className="ml-2 text-xs text-muted-foreground">{t('왼쪽에 원본, 오른쪽에 비교할 글을 붙여 넣으세요.')}</span>
       </div>
-    </Dialog>
+      <LazyDiffViewer
+        className="min-h-0 flex-1 rounded border"
+        original={original}
+        modified=""
+        label="Text Diff"
+        editable
+        onMount={(editor) => { editorRef.current = editor; }}
+      />
+    </div>
   );
 }

@@ -5,11 +5,13 @@ import { RefreshCw } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { confirmDialog } from '@/common/components/ConfirmDialog';
+import { DialogBackdropLock } from '@/common/components/ui/dialog';
 import { MenuButton } from '@/common/components/ui/menu';
 import { t } from '@/common/i18n';
+import { openWindow } from '@/common/utils/popup';
 import { PANEL_TITLES, PLUGIN_PANELS } from './layoutStorage';
 import { useWorkspace } from './store';
-import { AboutVarsqlDialog, TextDiffDialog } from './tools/AboutDialogs';
+import { AboutVarsqlDialog, openTextDiffWindow } from './tools/AboutDialogs';
 import { DbPreferencesDialog } from './tools/DbPreferencesDialog';
 import { ErdDialog } from './tools/ErdDialog';
 import { DdlExportDialog, SpecExportDialog, TableDataExportDialog } from './tools/ExportDialogs';
@@ -18,7 +20,7 @@ import { DbInfoDialog, FileImportDialog } from './tools/ObjectDialogs';
 import { ColumnSearchDialog, DdlConvertDialog, GenTableDialog } from './tools/UtilDialogs';
 import { DB_CLOSE_EVENT, workspaceHandle } from './workspaceHandles';
 
-type ToolDialog = 'spec' | 'ddl' | 'tableData' | 'genTable' | 'ddlConvert' | 'columnSearch' | 'erd' | 'multiDb' | 'import' | 'prefs' | 'info' | 'about' | 'diff' | null;
+type ToolDialog = 'spec' | 'ddl' | 'tableData' | 'genTable' | 'ddlConvert' | 'columnSearch' | 'erd' | 'multiDb' | 'import' | 'prefs' | 'info' | 'about' | null;
 
 /** 오른쪽 아래에 붙여 열 패널(게시판은 기존 화면에서 별도 영역이었다) */
 const EXTRA_PANELS: Record<string, { component: string; title: string }> = {
@@ -110,7 +112,7 @@ export function WorkspaceMenuBar({ layoutRef }: { layoutRef: RefObject<LayoutVie
             { label: '', divider: true },
             { label: t('가져오기...'), onSelect: () => setDialog('import') },
             { label: '', divider: true },
-            { label: t('새창보기'), onSelect: () => window.open(window.location.href, '_blank', 'noopener') },
+            { label: t('새창보기'), onSelect: () => void openWindow(window.location.href, { width: 1600 }) },
             { label: '', divider: true },
             { label: t('닫기'), onSelect: () => void closeDb() },
           ]}
@@ -165,7 +167,7 @@ export function WorkspaceMenuBar({ layoutRef }: { layoutRef: RefObject<LayoutVie
                 { label: 'dark', onSelect: () => setTheme('dark') },
               ],
             },
-            { label: 'Text Diff', onSelect: () => setDialog('diff') },
+            { label: 'Text Diff', onSelect: openTextDiffWindow },
             { label: '', divider: true },
             { label: t('레이아웃 초기화'), onSelect: () => void resetLayout() },
             { label: '', divider: true },
@@ -200,20 +202,21 @@ export function WorkspaceMenuBar({ layoutRef }: { layoutRef: RefObject<LayoutVie
           <RefreshCw />
         </button>
       </nav>
-      {/* 열 때만 그려서 닫으면 입력 상태를 비운다 */}
-      {dialog === 'erd' && <ErdDialog conuid={conuid} open onClose={() => setDialog(null)} />}
-      {dialog === 'spec' && <SpecExportDialog conuid={conuid} open onClose={() => setDialog(null)} />}
-      {dialog === 'ddl' && <DdlExportDialog conuid={conuid} open onClose={() => setDialog(null)} />}
-      {dialog === 'tableData' && <TableDataExportDialog conuid={conuid} open onClose={() => setDialog(null)} maxExportCount={info.maxExportCount} />}
-      {dialog === 'genTable' && <GenTableDialog conuid={conuid} open onClose={() => setDialog(null)} dbType={info.type} onInsert={insert} />}
-      {dialog === 'ddlConvert' && <DdlConvertDialog conuid={conuid} open onClose={() => setDialog(null)} onInsert={insert} />}
-      {dialog === 'columnSearch' && <ColumnSearchDialog conuid={conuid} open onClose={() => setDialog(null)} />}
-      {dialog === 'multiDb' && <MultiDbSqlDialog conuid={conuid} open onClose={() => setDialog(null)} limit={info.limitSelectRow || 1000} />}
-      {dialog === 'import' && <FileImportDialog conuid={conuid} open onClose={() => setDialog(null)} />}
-      {dialog === 'prefs' && <DbPreferencesDialog conuid={conuid} open onClose={() => setDialog(null)} />}
-      {dialog === 'info' && <DbInfoDialog conuid={conuid} open onClose={() => setDialog(null)} info={info} />}
-      {dialog === 'about' && <AboutVarsqlDialog open onClose={() => setDialog(null)} />}
-      {dialog === 'diff' && <TextDiffDialog open onClose={() => setDialog(null)} />}
+      {/* 상단 메뉴의 대화상자는 바깥을 눌러도 닫히지 않는다(입력하던 내용을 잃지 않게). 열 때만 그려서 닫으면 입력 상태를 비운다 */}
+      <DialogBackdropLock>
+        {dialog === 'erd' && <ErdDialog conuid={conuid} open onClose={() => setDialog(null)} />}
+        {dialog === 'spec' && <SpecExportDialog conuid={conuid} open onClose={() => setDialog(null)} />}
+        {dialog === 'ddl' && <DdlExportDialog conuid={conuid} open onClose={() => setDialog(null)} />}
+        {dialog === 'tableData' && <TableDataExportDialog conuid={conuid} open onClose={() => setDialog(null)} maxExportCount={info.maxExportCount} />}
+        {dialog === 'genTable' && <GenTableDialog conuid={conuid} open onClose={() => setDialog(null)} dbType={info.type} onInsert={insert} />}
+        {dialog === 'ddlConvert' && <DdlConvertDialog conuid={conuid} open onClose={() => setDialog(null)} onInsert={insert} />}
+        {dialog === 'columnSearch' && <ColumnSearchDialog conuid={conuid} open onClose={() => setDialog(null)} />}
+        {dialog === 'multiDb' && <MultiDbSqlDialog conuid={conuid} open onClose={() => setDialog(null)} limit={info.limitSelectRow || 1000} />}
+        {dialog === 'import' && <FileImportDialog conuid={conuid} open onClose={() => setDialog(null)} />}
+        {dialog === 'prefs' && <DbPreferencesDialog conuid={conuid} open onClose={() => setDialog(null)} />}
+        {dialog === 'info' && <DbInfoDialog conuid={conuid} open onClose={() => setDialog(null)} info={info} />}
+        {dialog === 'about' && <AboutVarsqlDialog open onClose={() => setDialog(null)} />}
+      </DialogBackdropLock>
     </>
   );
 }

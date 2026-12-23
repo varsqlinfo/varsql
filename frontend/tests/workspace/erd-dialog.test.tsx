@@ -139,7 +139,8 @@ describe('ERD 보기', () => {
     // 지금 보는 스키마로 새 창을 연다
     await userEvent.selectOptions(screen.getByRole('combobox', { name: '스키마' }), 'OTHER');
     await userEvent.click(screen.getByRole('button', { name: '새창보기' }));
-    expect(open).toHaveBeenCalledWith(erdWindowUrl('C1', 'OTHER'), '_blank', 'noopener');
+    // 새 창은 @daracl/core 의 popup 으로 연다(주소는 절대 주소로 바뀐다)
+    expect(new URL(String(open.mock.calls[0][0])).href).toBe(new URL(erdWindowUrl('C1', 'OTHER'), document.baseURI).href);
     expect(erdWindowUrl('C1', 'OTHER')).toContain('/database/erd?conuid=C1&schema=OTHER');
     open.mockRestore();
   });

@@ -163,33 +163,33 @@ function databaseParams(form: DatabaseForm): URLSearchParams {
 /** 저장(vconnid 가 있으면 수정) */
 export async function saveDatabase(form: DatabaseForm): Promise<void> {
   if (form.vconnid) {
-    await request({ url: `/admin/databases/${encodeURIComponent(form.vconnid)}`, method: 'put', data: databaseParams(form) });
+    await request({ loading: true, url: `/admin/databases/${encodeURIComponent(form.vconnid)}`, method: 'put', data: databaseParams(form) });
   } else {
     await request({ url: '/admin/databases', method: 'post', data: databaseParams(form) });
   }
 }
 
 export async function checkDatabaseConnection(form: DatabaseForm): Promise<void> {
-  await request({ url: '/admin/databases/connection-check', method: 'post', data: databaseParams(form) });
+  await request({ loading: true, url: '/admin/databases/connection-check', method: 'post', data: databaseParams(form) });
 }
 
 export async function deleteDatabase(vconnid: string): Promise<void> {
-  await request({ url: `/admin/databases/${encodeURIComponent(vconnid)}`, method: 'delete' });
+  await request({ loading: true, url: `/admin/databases/${encodeURIComponent(vconnid)}`, method: 'delete' });
 }
 
 /** 연결 복사. 새 vconnid */
 export async function copyDatabase(vconnid: string): Promise<string> {
-  return (await request({ url: `/admin/databases/${encodeURIComponent(vconnid)}/copy`, method: 'post' })).item as string;
+  return (await request({ loading: true, url: `/admin/databases/${encodeURIComponent(vconnid)}/copy`, method: 'post' })).item as string;
 }
 
 /** 연결 풀 초기화 */
 export async function resetDatabasePool(vconnid: string): Promise<void> {
-  await request({ url: `/admin/databases/${encodeURIComponent(vconnid)}/connection-reset`, method: 'post' });
+  await request({ loading: true, url: `/admin/databases/${encodeURIComponent(vconnid)}/connection-reset`, method: 'post' });
 }
 
 /** 연결 풀 닫기 */
 export async function closeDatabasePool(vconnid: string): Promise<void> {
-  await request({ url: `/admin/databases/${encodeURIComponent(vconnid)}/connection-close`, method: 'post' });
+  await request({ loading: true, url: `/admin/databases/${encodeURIComponent(vconnid)}/connection-close`, method: 'post' });
 }
 
 /** DB 비밀번호 보기(로그인 사용자 비밀번호 확인) */
@@ -258,16 +258,16 @@ function driverFormData(form: DriverForm, files: File[], removeFileIds: string[]
 
 /** 저장(jar 파일은 multipart `file`, 뺄 파일은 removeFileIds). driverProviderId 가 비면 새로 만든다 */
 export async function saveDriver(form: DriverForm, files: File[], removeFileIds: string[]): Promise<void> {
-  await request({ url: '/admin/drivers', method: 'post', data: driverFormData(form, files, removeFileIds) });
+  await request({ loading: true, url: '/admin/drivers', method: 'post', data: driverFormData(form, files, removeFileIds) });
 }
 
 /** 드라이버 클래스 확인(저장된 jar 기준) */
 export async function checkDriver(form: DriverForm): Promise<void> {
-  await request({ url: '/admin/drivers/check', method: 'post', data: toForm({ ...form }) });
+  await request({ loading: true, url: '/admin/drivers/check', method: 'post', data: toForm({ ...form }) });
 }
 
 export async function deleteDriver(driverProviderId: string): Promise<void> {
-  await request({ url: `/admin/drivers/${encodeURIComponent(driverProviderId)}`, method: 'delete' });
+  await request({ loading: true, url: `/admin/drivers/${encodeURIComponent(driverProviderId)}`, method: 'delete' });
 }
 
 /* ---------------- 매니저 ---------------- */

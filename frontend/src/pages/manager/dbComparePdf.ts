@@ -2,6 +2,7 @@ import type { CompareReport, DiffRow, ObjectStatus } from './dbCompareReport';
 import fontUrl from '@daracl/grid/dist/assets/NotoSansKR-Regular.ttf?url';
 import PDFDocument from 'pdfkit';
 import { t } from '@/common/i18n';
+import { rawRequest } from '@/http/axios';
 import { formatDate, percent, sideName, STATUS_ORDER, STATUS_STYLE } from './dbCompareReport';
 
 /**
@@ -21,9 +22,10 @@ let fontCache: Promise<ArrayBuffer> | null = null;
 
 /** PDF 한글 글꼴(한 번만 받는다) */
 export function loadPdfFont(): Promise<ArrayBuffer> {
-  fontCache ??= fetch(fontUrl).then((response) => {
-    if (!response.ok) throw new Error(t('PDF 글꼴을 불러오지 못했습니다({0})', response.status));
-    return response.arrayBuffer();
+  // 글꼴은 화면과 함께 배포되는 파일이다(@daracl/core Ajax 로 받는다)
+  fontCache ??= rawRequest<ArrayBuffer>({ url: fontUrl, method: 'get', baseURL: '', responseType: 'arraybuffer', validateStatus: () => true }).then((response) => {
+    if (response.status < 200 || response.status >= 300) throw new Error(t('PDF 글꼴을 불러오지 못했습니다({0})', response.status));
+    return response.data;
   }).catch((error: unknown) => {
     fontCache = null;
     throw error;

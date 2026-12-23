@@ -8,6 +8,7 @@ import { Select } from '@/common/components/ui/select';
 import { t } from '@/common/i18n';
 import { cn } from '@/common/utils/cn';
 import { getContextUrl } from '@/common/utils/context-path';
+import { downloadUrl } from '@/http/download';
 import { fetchDatabaseOptions } from './apis';
 
 /** 매니저가 맡은 DB 목록(한 번 불러 둔다) */
@@ -93,7 +94,7 @@ export function HistoryTable({ load, deps, downloadable = false }: { load: (quer
         onRowClick={(item) => item.message && setOpen(item)}
         rowClickFields={['message']}
         onCellButton={(_name, item) => {
-          if (completed(item)) window.location.href = getContextUrl(`/api/manager/backup-files/${item.histSeq}/download`);
+          if (completed(item)) downloadUrl(getContextUrl(`/api/manager/backup-files/${item.histSeq}/download`));
         }}
       />
       <Dialog open={open !== null} title={t('실행 메시지')} onClose={() => setOpen(null)} className="max-w-3xl">

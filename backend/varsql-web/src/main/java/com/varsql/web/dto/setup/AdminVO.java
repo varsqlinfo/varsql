@@ -44,4 +44,8 @@ public class AdminVO {
 	@NotBlank
 	@ToString.Exclude
 	private String confirmPw;
+
+	// 설치 화면에서 고른 언어(ko / en / ja / zh). 관리자 계정의 기본 언어가 된다. 없으면 영어
+	@Size(max = 10)
+	private String lang;
 }

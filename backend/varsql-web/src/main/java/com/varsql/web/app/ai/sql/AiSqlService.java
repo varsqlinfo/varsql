@@ -28,6 +28,7 @@ import com.varsql.web.app.ai.provider.AiModelRouter;
 import com.varsql.web.app.ai.provider.AiProviderException;
 import com.varsql.web.dto.ai.AiSqlRequestDTO;
 import com.varsql.web.model.entity.ai.AiChatMessageEntity;
+import com.varsql.web.util.SecurityUtil;
 
 import lombok.RequiredArgsConstructor;
 
@@ -110,6 +111,15 @@ public class AiSqlService {
 
 	/** 한 번의 요청 처리. 실패도 결과(status FAILED + failCode)로 돌려준다 */
 	public Map<String, Object> process(String kind, String viewid, AiSqlRequestDTO dto) {
+		try {
+			return processRequest(kind, viewid, dto);
+		} finally {
+			// 프롬프트를 고를 때 쓴 모델 정보를 스레드에 남기지 않는다
+			AiSqlPrompts.clearModel();
+		}
+	}
+
+	private Map<String, Object> processRequest(String kind, String viewid, AiSqlRequestDTO dto) {
 		long start = System.currentTimeMillis();
 		String vconnid = dto.getVconnid();
 
@@ -132,6 +142,8 @@ public class AiSqlService {
 			return fail("NOT_CONFIGURED", null, start);
 		}
 		String modelId = pickModel(models, dto.getModelId());
+		// 프롬프트는 이 모델(또는 그 Provider)에 지정한 것을 먼저 쓴다
+		AiSqlPrompts.selectModel(modelId);
 
 		String requestId = dto.getRequestId() != null && REQUEST_ID.matcher(dto.getRequestId()).matches() ? dto.getRequestId() : newId();
 		if (messageService.exists(requestId)) {
@@ -226,7 +238,9 @@ public class AiSqlService {
 		String dialect = dbType.name();
 		boolean selectionOnly = selectedSql != null;
 
-		String question = message.isEmpty() ? "Fix the SQL so that the error no longer occurs." : message;
+		// 모델에게 보내는 문구는 사용자 언어의 프롬프트 파일에서 읽는다(AiSqlPrompts)
+		String language = userLanguage();
+		String question = message.isEmpty() ? AiSqlPrompts.fixRequest(language) : message;
 
 		// 테이블 고르기
 		List<AiSchemaReader.Table> all = schemaReader.tables(dto);
@@ -243,8 +257,8 @@ public class AiSqlService {
 			chosen.addAll(all);
 		} else if (!(KIND_FIX.equals(kind) && !chosen.isEmpty())) {
 			List<AiSchemaReader.Table> list = all.size() > MAX_LIST_TABLES ? all.subList(0, MAX_LIST_TABLES) : all;
-			AiChatClients.Result selected = router.chat(modelId, AiSqlPrompts.tableSelectionSystem(dialect, MAX_TABLES),
-					List.of(AiChatClients.Message.user(AiSqlPrompts.tableSelectionUser(list, history, question, currentSql))), true);
+			AiChatClients.Result selected = router.chat(modelId, AiSqlPrompts.tableSelectionSystem(language, dialect, MAX_TABLES),
+					List.of(AiChatClients.Message.user(AiSqlPrompts.tableSelectionUser(language, list, history, question, currentSql))), true);
 			generation.tokens += selected.tokens;
 			JsonNode json = parseJson(selected.text);
 			List<String> names = new ArrayList<>();
@@ -261,9 +275,9 @@ public class AiSqlService {
 		schemaReader.loadColumns(dto, tables);
 
 		// SQL 만들기
-		String system = AiSqlPrompts.generationSystem(dialect, kind, selectionOnly);
+		String system = AiSqlPrompts.generationSystem(language, dialect, kind, selectionOnly);
 		List<AiChatClients.Message> messages = new ArrayList<>();
-		messages.add(AiChatClients.Message.user(AiSqlPrompts.generationUser(tables, history, question, currentSql, selectedSql,
+		messages.add(AiChatClients.Message.user(AiSqlPrompts.generationUser(language, tables, history, question, currentSql, selectedSql,
 				KIND_FIX.equals(kind) ? errorMessage : null)));
 
 		ObjectNode content = MAPPER.createObjectNode();
@@ -279,7 +293,7 @@ public class AiSqlService {
 					break;
 				}
 				messages.add(AiChatClients.Message.assistant(response.text));
-				messages.add(AiChatClients.Message.user("Answer again with one JSON object only, in the given format."));
+				messages.add(AiChatClients.Message.user(AiSqlPrompts.retryFormatUser(language)));
 				continue;
 			}
 
@@ -297,7 +311,7 @@ public class AiSqlService {
 					schemaReader.loadColumns(dto, addedList);
 					tables.addAll(addedList);
 					messages.add(AiChatClients.Message.assistant(response.text));
-					messages.add(AiChatClients.Message.user(AiSqlPrompts.moreSchemaUser(addedList)));
+					messages.add(AiChatClients.Message.user(AiSqlPrompts.moreSchemaUser(language, addedList)));
 					continue;
 				}
 				content.put("resultStatus", "NEED_MORE_SCHEMA");
@@ -326,7 +340,7 @@ public class AiSqlService {
 					break;
 				}
 				messages.add(AiChatClients.Message.assistant(response.text));
-				messages.add(AiChatClients.Message.user("The SQL is empty. Answer again with the same JSON format."));
+				messages.add(AiChatClients.Message.user(AiSqlPrompts.retryEmptyUser(language)));
 				continue;
 			}
 
@@ -335,7 +349,7 @@ public class AiSqlService {
 			if (invalid != null) {
 				if (!last) {
 					messages.add(AiChatClients.Message.assistant(response.text));
-					messages.add(AiChatClients.Message.user(AiSqlPrompts.retryUser(invalid)));
+					messages.add(AiChatClients.Message.user(AiSqlPrompts.retryUser(language, invalid)));
 					continue;
 				}
 				// 끝까지 통과하지 못하면 사용자가 판단하게 경고를 붙여 준다(파서가 모르는 문법일 수 있다)
@@ -360,6 +374,16 @@ public class AiSqlService {
 
 		generation.content = content;
 		return generation;
+	}
+
+	/** 로그인한 사용자의 언어(규칙 파일을 고르는 데 쓴다). 알 수 없으면 null → 기본 언어 */
+	private String userLanguage() {
+		try {
+			Locale locale = SecurityUtil.loginInfo().getUserLocale();
+			return locale == null ? null : locale.getLanguage();
+		} catch (RuntimeException e) {
+			return null;
+		}
 	}
 
 	/** SQL 문법 확인. 문제가 없으면 null, 있으면 사유 */
@@ -410,18 +434,19 @@ public class AiSqlService {
 
 	/** 이전 대화 요약(요청 / 답의 SQL 또는 되물음) */
 	private String historyText(List<AiChatMessageEntity> history) {
+		String language = userLanguage();
 		StringBuilder sb = new StringBuilder();
 		for (AiChatMessageEntity item : history) {
 			JsonNode content = AiChatMessageService.content(item);
 			if (AiChatMessageEntity.ROLE_USER.equals(item.getRole())) {
 				if (!AiChatMessageEntity.STATUS_COMPLETED.equals(item.getStatus())) continue;
-				sb.append("user: ").append(abbreviate(content.path("message").asText(""), 500)).append('\n');
+				sb.append(AiSqlPrompts.label(language, "history-user")).append(": ").append(abbreviate(content.path("message").asText(""), 500)).append('\n');
 			} else {
 				String sql = content.path("sql").asText("");
 				if (!sql.isEmpty()) {
-					sb.append("assistant SQL:\n").append(abbreviate(sql, 3000)).append('\n');
+					sb.append(AiSqlPrompts.label(language, "history-sql")).append(":\n").append(abbreviate(sql, 3000)).append('\n');
 				} else if (!content.path("question").asText("").isEmpty()) {
-					sb.append("assistant question: ").append(abbreviate(content.path("question").asText(""), 500)).append('\n');
+					sb.append(AiSqlPrompts.label(language, "history-question")).append(": ").append(abbreviate(content.path("question").asText(""), 500)).append('\n');
 				}
 			}
 		}

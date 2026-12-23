@@ -4,6 +4,7 @@ import { BoardApi } from '@/common/board/apis';
 import { BoardPanel } from '@/common/board/BoardPanel';
 import { EmptyView } from '@/common/components/StatusView';
 import { t } from '@/common/i18n';
+import { openWindow } from '@/common/utils/popup';
 
 /** 게시판 새 창 주소(기존 게시판 새창보기). articleId 가 있으면 그 글을 연다 */
 export function dbBoardWindowUrl(conuid: string, articleId?: number): string {
@@ -14,7 +15,7 @@ export function dbBoardWindowUrl(conuid: string, articleId?: number): string {
 
 /** 게시판 새 창 열기 */
 export function openDbBoardWindow(conuid: string, articleId?: number) {
-  window.open(dbBoardWindowUrl(conuid, articleId), '_blank', 'noopener');
+  openWindow(dbBoardWindowUrl(conuid, articleId));
 }
 
 /** DB 게시판만 보는 화면(SQL 작업 화면 게시판의 새창보기) */

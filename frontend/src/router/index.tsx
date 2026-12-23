@@ -3,6 +3,7 @@ import { createBrowserRouter, Navigate } from 'react-router';
 import MainLayout from '@/layouts/MainLayout';
 import AdminLayout from '@/pages/admin';
 import AiModelsPage from '@/pages/admin/pages/AiModelsPage';
+import AiPromptsPage from '@/pages/admin/pages/AiPromptsPage';
 import AiProvidersPage from '@/pages/admin/pages/AiProvidersPage';
 import DatabasesPage from '@/pages/admin/pages/DatabasesPage';
 import DbManagersPage from '@/pages/admin/pages/DbManagersPage';
@@ -12,6 +13,7 @@ import ErrorLogsPage from '@/pages/admin/pages/ErrorLogsPage';
 import ManagersPage from '@/pages/admin/pages/ManagersPage';
 import DbBoardPage from '@/pages/database/board';
 import DbErdPage from '@/pages/database/erd';
+import DbTextDiffPage from '@/pages/database/textDiff';
 import NotFoundPage from '@/pages/error/NotFound';
 import GuestPage from '@/pages/guest';
 import JoinPage from '@/pages/join';
@@ -86,6 +88,7 @@ export const router = createBrowserRouter(
             { path: 'drivers', element: <DriversPage /> },
             { path: 'ai/providers', element: <AiProvidersPage /> },
             { path: 'ai/models', element: <AiModelsPage /> },
+            { path: 'ai/prompts', element: <AiPromptsPage /> },
             { path: 'env/app', element: <AppEnvPage /> },
             { path: 'env/system', element: <SystemInfoPage /> },
           ],
@@ -121,6 +124,11 @@ export const router = createBrowserRouter(
           // ERD 보기의 새창보기
           path: '/database/erd',
           element: <RequireAuth authorities={USER_AUTHORITIES}><DbErdPage /></RequireAuth>,
+        },
+        {
+          // 도구 > Text Diff 의 새 창
+          path: '/database/text-diff',
+          element: <RequireAuth authorities={USER_AUTHORITIES}><DbTextDiffPage /></RequireAuth>,
         },
         {
           path: '/guest',

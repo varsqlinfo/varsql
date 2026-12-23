@@ -153,8 +153,11 @@ public final class JdbcUtils {
 		Connection connChk = null;
 		try {
 			
-			Class.forName(driverClass);
-			connChk= DriverManager.getConnection(connectionUrl, user, pw);
+			// 설치 화면에서 올린 jar 의 드라이버도 쓴다
+			if(!com.varsql.core.common.util.MetaDbDriverLoader.isAvailable(driverClass)) {
+				throw new ClassNotFoundException(driverClass);
+			}
+			connChk= com.varsql.core.common.util.MetaDbDriverLoader.getConnection(driverClass, connectionUrl, user, pw);
 			
 			setNetworkTimeout(connChk, dbType.getName(), networkTimeout);
 			

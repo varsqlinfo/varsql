@@ -9,7 +9,7 @@ import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { choiceDialog } from '@/common/components/ConfirmDialog';
 import { monaco } from '@/common/components/SqlEditor/monaco';
-import { EDITOR_SCROLLBAR } from '@/common/components/SqlEditor/options';
+import { EDITOR_SCROLLBAR, MONACO_CONTAINER_CLASS } from '@/common/components/SqlEditor/options';
 import { Button } from '@/common/components/ui/button';
 import { useDarkMode } from '@/common/hooks/useDarkMode';
 import { t } from '@/common/i18n';
@@ -17,17 +17,18 @@ import { SendNoteDialog } from '@/common/notes/SendNoteDialog';
 import { sqlParamNames, statementStartLines } from '@/common/utils/sql';
 import { canReplaceSelection, isEditorChanged, missingParameterNames } from '../ai/aiSql';
 import { AiSqlChatPanel, AiSqlDiffDialog } from '../ai/AiSqlChatPanel';
-import { fetchObjectColumns, fetchObjects, formatSql } from '../apis';
+import { formatSql } from '../apis';
 import { ExecutingOverlay } from '../components/ExecutingOverlay';
 import { readSide, SIDE_KEYS, SideBar, writeSide } from '../components/SideBar';
 import { SqlFileListPane } from '../components/SqlFileListPane';
 import { SqlFileNameDialog } from '../components/SqlFileNameDialog';
 import { SqlFileTabs } from '../components/SqlFileTabs';
 import { paramValueId, SqlParamPanel } from '../components/SqlParamPanel';
+import { loadObjectColumns, loadObjectList } from '../objectMetaCache';
 import { registerSqlCompletion, setCompletionSource } from '../sqlCompletion';
 import { isDirty, missingParams, newParamRow, serializeSqlParam, useSqlTabs, useSqlTabStore } from '../sqlTabs';
 import { defaultSchemaOf, limitOptions, schemaListOf, useWorkspace } from '../store';
-import { TextDiffDialog } from '../tools/AboutDialogs';
+import { openTextDiffWindow } from '../tools/AboutDialogs';
 import { ConvertTextDialog } from '../tools/ConvertTextDialog';
 import { toMonacoOptions, useEditorSettings } from '../tools/editorSettings';
 
@@ -106,13 +107,13 @@ export function SqlEditorPanel({ panel }: PanelComponentProps) {
       schema,
       defaultSchema: defaultSchemaOf(info),
       schemas: schemaListOf(info),
-      loadObjects: async (type, target) => (await fetchObjects(conuid, type, false, target)).map((item) => ({
+      loadObjects: async (type, target) => (await loadObjectList(conuid, type, target)).map((item) => ({
         name: item.name,
         type,
         remarks: item.remarks ?? undefined,
-        columns: Array.isArray(item.colList) ? (item.colList as { name: string; typeAndLength?: string; comment?: string }[]) : undefined,
       })),
-      loadColumns: async (type, name, target) => fetchObjectColumns(conuid, type, name, target),
+      // 컬럼은 객체 목록에 함께 온 것을 쓴다(없는 것만 서버에서 읽는다 — objectMetaCache)
+      loadColumns: async (type, name, target) => loadObjectColumns(conuid, type, name, target),
     });
   }, [conuid, schema, info]);
   useEffect(() => () => setCompletionSource(conuid, null), [conuid]);
@@ -296,13 +297,13 @@ export function SqlEditorPanel({ panel }: PanelComponentProps) {
 
   // 실행 / 포맷 단축키가 최신 함수를 부르도록 ref 에 둔다
   // 편집기 메뉴의 Diff: 고른 글(없으면 전체)을 Text Diff 왼쪽에 넣어 연다(기존 contextItems 의 Diff)
-  const [diffText, setDiffText] = useState<string | null>(null);
   const openDiff = () => {
     const editor = editorRef.current;
     if (!editor) return;
     const selection = editor.getSelection();
     const selected = selection && !selection.isEmpty() ? editor.getModel()?.getValueInRange(selection) : '';
-    setDiffText(selected || editor.getValue());
+    // 고른 글(없으면 전체)을 새 창의 왼쪽에 채워 연다
+    if (!openTextDiffWindow(selected || editor.getValue())) toast.error(t('새 창을 열지 못했습니다. 브라우저의 팝업 차단을 확인하세요.'));
   };
   /** AI 요청 / 적용에 쓰는 지금 편집기 상태(탭, 전체 SQL, 선택 영역의 문자 위치) */
   const aiCapture = (): EditorCapture => {
@@ -662,6 +663,8 @@ export function SqlEditorPanel({ panel }: PanelComponentProps) {
           {activeTab
             ? (
                 <Editor
+                  // monaco-component: 우클릭 메뉴(섀도 DOM)가 테마 색 변수를 물려받게 한다(없으면 메뉴 바탕이 투명하다)
+                  className={MONACO_CONTAINER_CLASS}
                   path={sqlModelPath(conuid, activeTab.sqlId)}
                   defaultLanguage="sql"
                   defaultValue={activeTab.content}
@@ -710,7 +713,6 @@ export function SqlEditorPanel({ panel }: PanelComponentProps) {
           />
         )}
       </div>
-      {diffText !== null && <TextDiffDialog open original={diffText} onClose={() => setDiffText(null)} />}
       {aiDiff && (
         <AiSqlDiffDialog
           original={aiDiff.original}

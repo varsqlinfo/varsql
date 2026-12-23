@@ -221,6 +221,15 @@ React 화면이 쓰는 API 목록이다. 컨트롤러 코드의 매핑에서 뽑
 | GET | `/api/admin/ai/models/{modelId}` | AiMgmtController |
 | POST | `/api/admin/ai/models` | AiMgmtController (저장. modelId 가 있으면 수정, Provider 는 바꾸지 않는다. 기본 모델은 Provider 마다 하나) |
 | DELETE | `/api/admin/ai/models/{modelId}` | AiMgmtController |
+| GET | `/api/admin/ai/prompts` | AiPromptController (AI 프롬프트 목록, 내용 제외. searchValue, promptType) |
+| GET | `/api/admin/ai/prompts/defaults` | AiPromptController (기본값 `resources/ai/sql-prompt_{언어}.md` 의 언어별 내용. promptType) |
+| GET | `/api/admin/ai/prompts/{promptId}` | AiPromptController (내용 포함) |
+| POST | `/api/admin/ai/prompts` | AiPromptController (저장. promptId 가 있으면 수정. contents 는 언어별 JSON 문자열, 내용이 바뀌면 새 버전. publish=true 면 바로 게시. 사용(Y)은 종류마다 하나) |
+| DELETE | `/api/admin/ai/prompts/{promptId}` | AiPromptController (버전 이력도 함께 삭제) |
+| POST | `/api/admin/ai/prompts/{promptId}/publish` | AiPromptController (게시. version 이 없으면 마지막으로 저장한 버전) |
+| GET | `/api/admin/ai/prompts/{promptId}/versions` | AiPromptController (버전 이력, 최신 순, 내용 제외) |
+| GET | `/api/admin/ai/prompts/{promptId}/versions/{version}` | AiPromptController (버전 하나의 내용) |
+| POST | `/api/admin/ai/prompts/{promptId}/versions/{version}/restore` | AiPromptController (그 버전의 내용으로 새 버전을 만든다) |
 | GET | `/api/admin/db-types` | AdminController |
 | GET | `/api/admin/env/app-config` | AdminController |
 | GET | `/api/admin/env/system-info` | AdminController |
@@ -259,7 +268,8 @@ React 화면이 쓰는 API 목록이다. 컨트롤러 코드의 매핑에서 뽑
 | GET | `/api/setup` | AppSetupController |
 | GET | `/setup, /setup/` | AppSetupController |
 | GET | `/api/setup/install/progress` | AppSetupController |
-| POST | `/api/setup/install, /setup/install` | AppSetupController |
+| POST | `/api/setup/install` | AppSetupController |
+| POST | `/api/setup/driver` | AppSetupController |
 | GET | `/api/auth/me` | AuthApiController |
 | GET | `/api/auth/password/reset-mode` | AuthApiController |
 | GET | `/api/auth/password/token-check` | AuthApiController |
@@ -295,13 +305,14 @@ React 화면이 쓰는 API 목록이다. 컨트롤러 코드의 매핑에서 뽑
 - `GET /api/databases/{conuid}/plugins/glossary`: `page`, `pageSize` 로 자르고 `pagination` 을 준다. `POST .../export/table-data/download`: 일부 테이블이 실패하면 `body.metadata.failedTables`(이름 목록), 모두 실패하면 오류. `GET /api/user/files/{fileId}`: 엑셀 파일은 `item.binary = true`(내용 없음). `POST /api/manager/jobs/{jobUid}/control`: RUN 인데 스케줄러에 Job 이 없으면 404. 스케줄 저장(`/api/manager/data-backups`, `ddl-backups`, `task-jobs`): 틀리거나 다시 실행되지 않는 cron 422 `cronExpression`, JSON 이 아닌 jobData 422 `jobData`, 다른 종류의 jobUid 422 `jobUid`, 없는 DB 404.
 - `GET /api/databases/{conuid}` 와 `GET /api/databases/{conuid}/workspace` 는 같은 API 다 (DB 진입: 권한 검사 + 접속 이력).
 - 게시판 글 수정은 multipart 이므로 `POST /.../articles/{articleId}` 로 받는다.
-- `/setup`, `/setup/install` 은 기존 설정 화면(setup.jsp)용으로 React 설정 화면 검증 전까지 함께 둔다.
+- 설정 화면은 React(`{컨텍스트}/app/setup`)다. JSP 설정 화면용 `GET /setup`, `POST /setup/install` 은 없앴다(2026-12-23).
 - 설치 body 의 `appInfo.useAiData` 가 `N` 이면 AI 기본 데이터(`config/db/data/table/*.json`)를 넣지 않고 변경 이력에 `state=skip` 으로 남긴다(다음 시작 때도 넣지 않는다). 값이 없으면 넣는다(React 설치 화면은 이 값을 보내지 않아 항상 넣는다). 설치 로그에는 비밀번호를 남기지 않는다.
 - `GET /api/setup/install/progress` 는 `{state, step, total, stage}` 를 준다. state 는 READY / RUNNING / DONE / FAILED, stage 는 CONFIG → META_DB → ADMIN → TEST_DB(예제 DB 를 만들 때만) 순서다. 설치 중에 설치를 다시 요청하면 거부한다(resultCode 403).
-- `GET /api/setup` 의 `dbTypes` 는 고를 수 있는 메타 DB 종류(`type, label, embedded, urlExample, driverClass, driverAvailable`)다. h2(기본), mysql, mariadb, oracle, sqlserver, postgresql, cubrid, tibero. `driverAvailable` 은 JDBC 드라이버가 서버 클래스 경로에 있는지다(기본 배포에는 H2 드라이버만 있다).
+- `GET /api/setup` 의 `dbTypes` 는 고를 수 있는 메타 DB 종류(`type, label, embedded, urlExample, driverClass, driverAvailable`)다. h2(기본), mysql, mariadb, oracle, sqlserver, postgresql, cubrid, tibero. `driverAvailable` 은 JDBC 드라이버를 쓸 수 있는지다: 서버 클래스 경로 또는 설치 화면에서 올린 jar(기본 배포에는 H2 드라이버만 있다).
+- `POST /api/setup/driver` 는 메타 DB 의 JDBC 드라이버 jar 를 올린다(multipart: `type`, `file` 여러 개). 고른 종류의 드라이버 클래스가 들어 있는 jar 만 받아 `{설치 경로}/jdbcDriver/meta` 에 두고, 바뀐 `dbTypes` 를 돌려준다. 드라이버가 이미 있는 종류 · jar 가 아닌 이름 · 파일당 50MB 초과 · 5개 초과는 거부한다(resultCode 422). 서버를 다시 시작하지 않고 설치에 쓰고, 다시 시작한 뒤에도 그 폴더에서 읽는다(`MetaDbDriverLoader`). 설치가 끝난 서버에는 이 API 가 없다.
 - 설치 요청의 `dbInfo` 는 h2 면 `{type}` 만, 다른 DB 면 `{type, url, username, pw}`. 종류와 맞지 않는 주소 · 없는 드라이버 · 연결 실패는 설정 파일을 만들기 전에 거부한다. 스키마는 `varsql-core` 의 `config/db/changeset/{type}/varsql_N.xml` 로 만든다(h2 밖의 파일은 한 문장씩 `~` 로 구분). h2 가 아니면 설치 경로에 `config/hibernate.properties`(dialect 비움) 와 `config/quartz.properties`(DB 별 driverDelegateClass) 를 함께 만든다. 실제 DB 에서는 검증하지 못했다(H2 호환 모드로만 실행).
 - 설치가 끝나고 다시 시작한 서버는 `GET /api/setup` 에 로그인 필요(resultCode 401)로 답한다. 설치 완료 화면의 "다시 시작 확인"이 이것으로 판단한다.
-- 화면(JSP)만 그리던 매핑(`/login`, `/lostPassword`, `/resetPassword`, `/error/**`, `/database/menu/**`, `/database/extension/**`, `/manager`, `/help/**`, `/sso/**`, `/i18nMessage`)은 React 화면 검증 전까지 그대로 둔다.
+- JSP 는 모두 없앴다(2026-12-23): `src/main/webapp`(JSP, 태그, webstatic), JSP 태그 클래스, 화면만 그리던 컨트롤러(`/database/menu/**`, `/database/extension/**`, `/manager`, `/help`, `/common/helpPage`). 예전 화면 주소는 React 화면으로 보낸다: `/` → `/app/`, `/login` → `/app/login`, `/lostPassword` → `/app/lost-password`, `/resetPassword?token=` → `/app/reset-password?token=`, 그 밖에 없는 화면 주소(`/user`, `/manager` …)는 로그인 전이면 `/app/login`, 로그인 후면 `/app` + 같은 경로. `/error/{이름}` 은 JSON(404 / 403 / 500)으로 답한다.
 - 작업 화면 도구 파라미터(기존 화면과 같음): 명세서 `POST .../export/spec/download` `prefVal`=`{exportName, schema, sheetFlag, addTableDefinitionFlag, tables:[{name}], columns:[{code,title,custom}]}`. DDL `POST .../export/ddl/download` `prefVal`=`{exportName, exportInfo:{유형:[{name}]}}`. 테이블 데이터 `POST .../export/table-data/download` `prefVal`=`{conuid, schema, exportType, exportItems:[{name, condition}], fileName, limit, charset}` → `body.item` 은 기존 다운로드 주소(`/file/download?contId=&fileId=`), 화면은 `fileId` 로 `/api/user/files/{fileId}` 내려받기.
 - 결과 내려받기 `POST .../sql/grid-download`: `exportType`(CSV / JSON / XML / EXCEL), `headerInfo`(결과 컬럼 JSON), `gridData`(행 JSON), `fileName`. 테이블 하나 데이터 `POST .../sql/export`: `objectName`, `exportObjectName`, `exportType`(SQL / CSV / JSON / XML / EXCEL), `columnInfo`, `conditionQuery`, `limit`, `charset`.
 - 파일 가져오기: `POST .../files/upload`(multipart: `div`=import, `fileExtensions`, `file`) → `POST .../files/import`(`importType` sql / json / xml, `fileIds` 쉼표 구분, `progressUid`). 결과 `{fileId, fileName, resultCount, resultCode(200 성공), message}`.

@@ -124,16 +124,13 @@ describe('인증 / 가입 / 비밀번호', () => {
   });
 
   it('CSRF 토큰 없이 바꾸는 요청은 거절된다', async () => {
-    const response = await rawRequest.request({
-      baseURL: import.meta.env.VITE_BASE_URL,
+    // 빈 값 헤더는 보내지 않는다 → CSRF 헤더 없이 보낸다
+    const response = await rawRequest({
       url: '/join',
       method: 'post',
       data: new URLSearchParams({ uid: 'itcsrf' }),
       validateStatus: () => true,
-      transformRequest: [(data: unknown, headers) => {
-        headers.delete(CSRF_NAME);
-        return data;
-      }],
+      headers: { [CSRF_NAME]: '' },
     });
     const code = (response.data as { header?: { resultCode?: number } }).header?.resultCode;
     note('http/axios#csrf', 'auth', 'CSRF 헤더 없는 POST 는 처리되지 않는다', code !== ResultCode.SUCCESS, `http ${response.status}, resultCode ${code}`);

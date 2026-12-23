@@ -7,6 +7,7 @@ import { Dialog } from '@/common/components/ui/dialog';
 import { Select } from '@/common/components/ui/select';
 import { Textarea } from '@/common/components/ui/textarea';
 import { t } from '@/common/i18n';
+import { copyText } from '@/common/utils/clipboard';
 import { isLegacyTemplate, LEGACY_TEMPLATE_MESSAGE } from '@/common/utils/template';
 import { FormAlert } from '@/layouts/AuthLayout';
 import { fetchPreference, savePreference } from '../apis/tools';
@@ -144,7 +145,7 @@ export function ConvertTextDialog({ conuid, open, initialText, onClose, onInsert
         variant="outline"
         disabled={busy}
         onClick={() => void run().then((value) => {
-          if (value != null) void navigator.clipboard.writeText(value).then(() => toast.success(t('복사했습니다.')));
+          if (value != null) void copyText(value).then(() => toast.success(t('복사했습니다.')));
         })}
       >
         <Copy />

@@ -85,15 +85,17 @@ public enum SetupDatabaseType {
 	}
 
 	/**
-	 * 클래스 경로에 있는 JDBC 드라이버 클래스. 없으면 null
+	 * 쓸 수 있는 JDBC 드라이버 클래스(클래스 경로 또는 설치 화면에서 올린 jar). 없으면 null
 	 */
 	public String availableDriverClass() {
+		return driverClassIn(com.varsql.core.common.util.MetaDbDriverLoader.classLoader());
+	}
+
+	/** loader 에서 찾을 수 있는 JDBC 드라이버 클래스. 없으면 null */
+	public String driverClassIn(ClassLoader loader) {
 		for (String driverClass : driverClasses) {
-			try {
-				Class.forName(driverClass, false, Thread.currentThread().getContextClassLoader());
+			if (com.varsql.core.common.util.MetaDbDriverLoader.isDriverClass(driverClass, loader)) {
 				return driverClass;
-			} catch (ClassNotFoundException | LinkageError e) {
-				// 다음 후보를 본다
 			}
 		}
 		return null;

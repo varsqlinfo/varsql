@@ -15,6 +15,12 @@ overrides:
   "@daracl/grid": "file:vendor/daracl-grid-1.0.2.tgz"
   "@daracl/grid-react": "file:vendor/daracl-grid-react-1.0.1.tgz"
   "varsql-layout": "file:vendor/varsql-layout-0.1.0.tgz"
+  # 보안 권고 대응(2026-12-23): 간접 의존성을 고친 버전으로 올린다
+  # - dompurify < 3.5.0 (GHSA-hrxw-jjj6-2g2j). monaco-editor 가 끌어오는 것도 같이 맞춘다
+  # - domutils <= 4.0.2 (GHSA-42h4-gpjh-8xhf 등). @daracl/lint-config > postcss-html > htmlparser2 9 가 3.x 를 쓰므로 htmlparser2 를 올린다
+  "dompurify": "3.5.1"
+  "htmlparser2": "12.0.0"
+  "domutils": "4.1.2"
 
 # 의존성을 정확한 버전으로 기록한다
 saveExact: true

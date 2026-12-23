@@ -32,7 +32,7 @@ class MetaDbChangesetTest {
 	@Test
 	void everyTypeHasTheSameChangesetFiles() throws Exception {
 		int expected = ResourceUtils.getResources(RESOURCE_TYPE.CLASSPATH.getPath("config/db/changeset/h2/*.xml")).length;
-		assertTrue(expected >= 7);
+		assertTrue(expected >= 8);
 
 		ChangeLogParser parser = new ChangeLogParser();
 		for (String type : TYPES) {
@@ -71,10 +71,11 @@ class MetaDbChangesetTest {
 		new DatabaseChangeExecutor(connectionInfo, false, null, resourcePath).changeApply();
 
 		try (Connection conn = DriverManager.getConnection(url, "sa", ""); Statement stmt = conn.createStatement()) {
-			assertEquals(7, count(stmt, "select count(*) from VTDATABASE_CHANGELOG where STATE = 'success'"), type + " 적용 이력");
+			assertEquals(8, count(stmt, "select count(*) from VTDATABASE_CHANGELOG where STATE = 'success'"), type + " 적용 이력");
 			assertEquals(1, count(stmt, "select count(*) from VTUSER"), type + " 기본 사용자");
 			assertEquals(11, count(stmt, "select count(*) from VTDBTYPE"), type + " db 종류");
 			assertEquals(0, count(stmt, "select count(*) from VTERD_HISTORY"), type + " erd 이력 테이블");
+			assertEquals(0, count(stmt, "select count(*) from VTAI_PROMPT_VERSION"), type + " ai 프롬프트 버전 테이블");
 			assertEquals(0, count(stmt, "select count(*) from VTQTZ_TRIGGERS"), type + " quartz 테이블");
 		}
 
@@ -82,7 +83,7 @@ class MetaDbChangesetTest {
 		new DatabaseChangeExecutor(connectionInfo, false, null, resourcePath).changeApply();
 
 		try (Connection conn = DriverManager.getConnection(url, "sa", ""); Statement stmt = conn.createStatement()) {
-			assertEquals(7, count(stmt, "select count(*) from VTDATABASE_CHANGELOG"), type + " 두 번째 실행 뒤 이력 수");
+			assertEquals(8, count(stmt, "select count(*) from VTDATABASE_CHANGELOG"), type + " 두 번째 실행 뒤 이력 수");
 		}
 	}
 

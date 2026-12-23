@@ -99,8 +99,7 @@ public class SecurityConfigurer {
 
 	// web static resource path
 	private final OrRequestMatcher staticRequestMatcher = new OrRequestMatcher(
-		SpringUtils.toAntPathMatchers(SecurityConstants.WEB_RESOURCES
-			, "/i18nMessage", "/error/**", "/**/favicon.ico", "/favicon.ico"
+		SpringUtils.toAntPathMatchers("/i18nMessage", "/error/**", "/**/favicon.ico", "/favicon.ico"
 			// React 화면 정적 자원(화면 권한은 화면이 API 응답으로 처리한다)
 			, "/app", "/app/**"
 		)
@@ -169,9 +168,10 @@ public class SecurityConfigurer {
 			.sessionManagement(session -> session
 				.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED) // 세션 생성 방법
 				.sessionFixation(fixation -> fixation.newSession()) // sessionFixation 세션 id 처리 방법
-				.sessionAuthenticationErrorUrl("/login")) // remmember me error 처리 페이지.
+				.sessionAuthenticationErrorUrl(SecurityConstants.APP_LOGIN_URL)) // remmember me error 처리 페이지.
 			.formLogin(form -> form
-				.loginPage("/login")
+				// 로그인 화면은 React. 로그인하지 않고 화면 주소를 열면 여기로 보낸다
+				.loginPage(SecurityConstants.APP_LOGIN_URL)
 				.loginProcessingUrl(SecurityConstants.LOGIN_PROCESSING_URL)
 				.usernameParameter("vsql_login_id")
 				.passwordParameter("vsql_login_password")
@@ -183,7 +183,7 @@ public class SecurityConfigurer {
 				// Security 5 의 authorizeRequests 는 forward/error/include 디스패치를 다시 검사하지 않았다. 같은 동작을 유지한다.
 				.dispatcherTypeMatchers(DispatcherType.FORWARD, DispatcherType.ERROR, DispatcherType.INCLUDE, DispatcherType.ASYNC).permitAll()
 				.requestMatchers(staticRequestMatcher).permitAll()
-				.requestMatchers(SpringUtils.toAntPathMatchers("/i18nMessage", SecurityConstants.LOGIN_PROCESSING_URL, "/index.jsp", "/progress/**")).permitAll()
+				.requestMatchers(SpringUtils.toAntPathMatchers("/i18nMessage", SecurityConstants.LOGIN_PROCESSING_URL, "/progress/**")).permitAll()
 				.requestMatchers(SpringUtils.toAntPathMatchers("/sso/proc")).permitAll()
 				// REST API 권한 (기존 화면 경로와 같은 기준)
 				.requestMatchers(SpringUtils.toAntPathMatchers("/api/admin/**")).hasAuthority(AuthorityTypeImpl.ADMIN.name())
@@ -194,7 +194,9 @@ public class SecurityConfigurer {
 				.requestMatchers(SpringUtils.toAntPathMatchers("/manager/**")).hasAnyAuthority(AuthorityTypeImpl.ADMIN.name(), AuthorityTypeImpl.MANAGER.name())
 				.requestMatchers(SpringUtils.toAntPathMatchers("/user/**", "/database/**")).hasAnyAuthority(AuthorityTypeImpl.ADMIN.name(), AuthorityTypeImpl.MANAGER.name(), AuthorityTypeImpl.USER.name())
 				.requestMatchers(SpringUtils.toAntPathMatchers("/guest/**")).hasAuthority(AuthorityTypeImpl.GUEST.name())
-				.requestMatchers(SpringUtils.toAntPathMatchers("/login", "/join/**", "/lostPassword", "/resetPassword", "/api/join/**", "/api/auth/password/**")).anonymous()
+				// 예전 화면 주소는 React 화면으로 보내기만 한다(LoginController). 로그인한 사용자도 보낼 수 있게 열어 둔다
+				.requestMatchers(SpringUtils.toAntPathMatchers("/", "/login", "/accessDenied", "/lostPassword", "/resetPassword")).permitAll()
+				.requestMatchers(SpringUtils.toAntPathMatchers("/join/**", "/api/join/**", "/api/auth/password/**")).anonymous()
 				.anyRequest().authenticated())
 			.exceptionHandling(ex -> ex
 				.defaultAuthenticationEntryPointFor(new HttpStatusEntryPoint(HttpStatus.NOT_FOUND), staticRequestMatcher)

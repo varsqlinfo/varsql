@@ -9,10 +9,11 @@ import { Button } from '@/common/components/ui/button';
 import { Dialog } from '@/common/components/ui/dialog';
 import { Textarea } from '@/common/components/ui/textarea';
 import { t } from '@/common/i18n';
+import { copyText } from '@/common/utils/clipboard';
 import { createUid } from '@/common/utils/uid';
+import { downloadUrl } from '@/http/download';
 import { FormAlert } from '@/layouts/AuthLayout';
 import { fileDownloadUrl } from '@/pages/user/preferences/apis';
-import { fetchObjectColumns } from '../apis';
 import {
   exportObjectData,
   fetchDbInfo,
@@ -20,6 +21,7 @@ import {
   importSucceeded,
   uploadImportFiles,
 } from '../apis/tools';
+import { loadObjectColumns } from '../objectMetaCache';
 
 interface DialogProps {
   conuid: string;
@@ -37,7 +39,7 @@ export function TemplateResultDialog({ open, title, value, language, onClose, on
       className="max-w-4xl"
       footer={(
         <>
-          <Button variant="outline" onClick={() => void navigator.clipboard.writeText(value).then(() => toast.success(t('복사했습니다.')))}>
+          <Button variant="outline" onClick={() => void copyText(value).then(() => toast.success(t('복사했습니다.')))}>
             <Copy />
             {t('복사')}
           </Button>
@@ -85,7 +87,7 @@ export function ObjectDataExportDialog({ conuid, open, onClose, objectName, sche
     setExportName(objectName);
     setFileId(null);
     setError(null);
-    fetchObjectColumns(conuid, 'table', objectName, schema)
+    loadObjectColumns(conuid, 'table', objectName, schema)
       .then((list) => {
         setColumns(list);
         setChecked(list.map((column) => column.name));
@@ -115,7 +117,7 @@ export function ObjectDataExportDialog({ conuid, open, onClose, objectName, sche
         columnInfo: columns.filter((column) => checked.includes(column.name)).map((column) => ({ name: column.name, alias: column.name })),
       }, createUid());
       setFileId(id);
-      if (id) window.location.href = fileDownloadUrl(id);
+      if (id) downloadUrl(fileDownloadUrl(id));
       else toast.success(t('내보냈습니다. 환경설정 > 내보낸 파일에서 받을 수 있습니다.'));
     } catch (e) {
       setError((e as Error).message);
@@ -139,7 +141,7 @@ export function ObjectDataExportDialog({ conuid, open, onClose, objectName, sche
     >
       <div className="flex flex-col gap-3">
         {error && <FormAlert type="error">{error}</FormAlert>}
-        {fileId && <FormAlert type="success"><a className="underline" href={fileDownloadUrl(fileId)}>{t('만든 파일 다시 받기')}</a></FormAlert>}
+        {fileId && <FormAlert type="success"><a className="underline" href={fileDownloadUrl(fileId)} download>{t('만든 파일 다시 받기')}</a></FormAlert>}
         <div role="radiogroup" aria-label={t('파일 형식')} className="flex flex-wrap gap-4 text-sm">
           {OBJECT_EXPORT_TYPES.map((type) => (
             <label key={type.value} className="flex items-center gap-1.5">

@@ -33,7 +33,6 @@ import com.varsql.web.dto.setup.AdminVO;
 import com.varsql.web.dto.setup.DatabaseVO;
 import com.varsql.web.dto.setup.SampleDBSqlVO;
 import com.varsql.web.dto.setup.SetupConfigDTO;
-import com.varsql.web.util.FileServiceUtils;
 import com.varsql.web.util.PasswordUtils;
 import com.varsql.web.util.VarsqlUtils;
 import com.daracl.common.app.beans.ResponseResult;
@@ -182,7 +181,9 @@ public class AppSetupService{
 		
 		final UploadFileType fileType = UploadFileType.JDBC_DIRVER;
 		Resource resource = ResourceUtils.getResource(RESOURCE_TYPE.CLASSPATH.getPath("db/test/lib/h2-2.5.252.jar"));
-		String filePath = FileUtils.pathConcat(setupConfigDTO.getAppInfo().getDataPath(), Configuration.DEFAULT_UPLOAD_FOLDER, FileServiceUtils.getSaveRelativePath(fileType, fileContId), resource.getFileName());
+		// 상대 경로만 만든다. FileServiceUtils.getSaveRelativePath 는 폴더도 만드는데, 설치 전에는 업로드 경로 설정이 없어
+		// 서버를 실행한 위치(설치 경로 밖)에 빈 jdbcDriver 폴더가 생겼다
+		String filePath = FileUtils.pathConcat(setupConfigDTO.getAppInfo().getDataPath(), Configuration.DEFAULT_UPLOAD_FOLDER, FileUtils.pathConcat(fileType.getSavePathRoot(), fileContId), resource.getFileName());
 		
 		File libWritePath = new File(filePath);
 		
@@ -237,10 +238,16 @@ public class AppSetupService{
 		SetupDatabaseType setupDbType = SetupDatabaseType.of(setupConfigDTO.getDbInfo().getType());
 		String uidColumn = setupDbType == null ? "UID" : setupDbType.quote("UID");
 		
-		dce.executeSQL("insert into VTUSER ( VIEWID, " + uidColumn + ", UPW, UNAME, UEMAIL, USER_ROLE, REG_ID, UPD_ID, ACCEPT_YN)\n"
-				+ " values('0000001', ?, ?, ?, ?, 'ADMIN', 'varsqladmin', 'varsqladmin', 'Y')", 
-				userInfo.getId(), PasswordUtils.encode(userInfo.getPw()), userInfo.getName(), userInfo.getEmail());
+		// 설치 화면에서 고른 언어를 관리자 계정의 언어로 넣는다(로그인하면 이 언어로 화면이 나온다)
+		dce.executeSQL("insert into VTUSER ( VIEWID, " + uidColumn + ", UPW, UNAME, UEMAIL, LANG, USER_ROLE, REG_ID, UPD_ID, ACCEPT_YN)\n"
+				+ " values('0000001', ?, ?, ?, ?, ?, 'ADMIN', 'varsqladmin', 'varsqladmin', 'Y')", 
+				userInfo.getId(), PasswordUtils.encode(userInfo.getPw()), userInfo.getName(), userInfo.getEmail(), adminLang(userInfo.getLang()));
 		
+	}
+
+	/** 관리자 계정에 넣을 언어 코드. 지원 언어(ko / en / ja / zh)가 아니거나 없으면 영어 */
+	static String adminLang(String lang) {
+		return com.varsql.core.common.constants.LocaleConstants.getLocaleConstantsVal(lang).getLocaleCode();
 	}
 
 	/**
@@ -269,6 +276,112 @@ public class AppSetupService{
 			IOUtils.write(dbXmlInfo, new FileOutputStream(dbFile), VarsqlConstants.CHAR_SET);
 			createdFiles.add(dbFile);
 		}
+	}
+
+	/** 올릴 수 있는 드라이버 jar 하나의 크기(50MB) */
+	static final long DRIVER_JAR_MAX_SIZE = 50L * 1024 * 1024;
+	/** 한 번에 올릴 수 있는 jar 수(oracle 처럼 jar 가 여럿인 드라이버) */
+	static final int DRIVER_JAR_MAX_COUNT = 5;
+	private static final java.util.regex.Pattern DRIVER_JAR_NAME = java.util.regex.Pattern.compile("^[A-Za-z0-9][A-Za-z0-9._+-]{0,150}\\.jar$");
+
+	/**
+	 * 내부 db 의 JDBC 드라이버 jar 올리기(설치 전에만).
+	 * 고른 db 의 드라이버 클래스가 들어 있는 jar 만 받아 {설치 경로}/jdbcDriver/meta 에 둔다.
+	 * 다시 시작하지 않고 바로 설치에 쓰고, 다시 시작한 뒤에도 그 폴더에서 읽는다(MetaDbDriverLoader).
+	 *
+	 * @param type db 종류
+	 * @param files jar 파일
+	 * @return 고를 수 있는 db 목록(dbTypes). 문제가 있으면 실패 응답
+	 */
+	public synchronized ResponseResult uploadDriver(String type, List<org.springframework.web.multipart.MultipartFile> files) {
+		if(Configuration.getInstance().existsAppConfigFile()) {
+			return VarsqlUtils.failResult(ResultStatusCode.DATA_NOT_VALID, null, "already installed", ItemResponse.of("file"));
+		}
+
+		SetupDatabaseType setupDbType = SetupDatabaseType.of(type);
+		if(setupDbType == null || setupDbType.isEmbedded()) {
+			return VarsqlUtils.failResult(ResultStatusCode.DATA_NOT_VALID, null, "unsupported database type : " + type, ItemResponse.of("dbInfo.type"));
+		}
+
+		if(setupDbType.availableDriverClass() != null) {
+			return VarsqlUtils.failResult(ResultStatusCode.DATA_NOT_VALID, null, "jdbc driver already exists : " + setupDbType.getType(), ItemResponse.of("file"));
+		}
+
+		if(files == null || files.isEmpty() || files.size() > DRIVER_JAR_MAX_COUNT) {
+			return VarsqlUtils.failResult(ResultStatusCode.DATA_NOT_VALID, null, "select 1 to " + DRIVER_JAR_MAX_COUNT + " jar files", ItemResponse.of("file"));
+		}
+
+		List<String> names = new ArrayList<>();
+		for (org.springframework.web.multipart.MultipartFile file : files) {
+			String name = driverJarName(file.getOriginalFilename());
+			if(name == null || names.contains(name)) {
+				return VarsqlUtils.failResult(ResultStatusCode.DATA_NOT_VALID, null, "invalid jar file name : " + file.getOriginalFilename(), ItemResponse.of("file"));
+			}
+			if(file.isEmpty() || file.getSize() > DRIVER_JAR_MAX_SIZE) {
+				return VarsqlUtils.failResult(ResultStatusCode.DATA_NOT_VALID, null, "jar file size must be 1 byte to 50MB : " + name, ItemResponse.of("file"));
+			}
+			names.add(name);
+		}
+
+		File driverDir = com.varsql.core.common.util.MetaDbDriverLoader.driverDir();
+		File tempDir = new File(driverDir, ".upload-" + java.util.UUID.randomUUID());
+		try {
+			if(!tempDir.mkdirs()) {
+				throw new IOException("can't create directory : " + tempDir.getAbsolutePath());
+			}
+
+			List<File> tempFiles = new ArrayList<>();
+			for (int i = 0; i < files.size(); i++) {
+				File tempFile = new File(tempDir, names.get(i));
+				try (InputStream in = files.get(i).getInputStream()) {
+					java.nio.file.Files.copy(in, tempFile.toPath());
+				}
+				tempFiles.add(tempFile);
+			}
+
+			// 고른 db 의 드라이버 클래스가 들어 있어야 받는다(클래스를 읽기만 하고 실행하지 않는다)
+			String driverClass;
+			try (java.net.URLClassLoader loader = com.varsql.core.common.util.MetaDbDriverLoader.newClassLoader(tempFiles)) {
+				driverClass = setupDbType.driverClassIn(loader);
+			}
+			if(driverClass == null) {
+				return VarsqlUtils.failResult(ResultStatusCode.DATA_NOT_VALID, null
+					, "jdbc driver class not found in the jar : " + setupDbType.primaryDriverClass(), ItemResponse.of("file"));
+			}
+
+			// 읽고 있던 jar 를 닫은 뒤 옮긴다(Windows 는 열린 파일을 바꾸지 못한다)
+			com.varsql.core.common.util.MetaDbDriverLoader.reset();
+			for (File tempFile : tempFiles) {
+				java.nio.file.Files.move(tempFile.toPath(), new File(driverDir, tempFile.getName()).toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+			}
+			logger.info("setup jdbc driver upload : type={}, driver={}, files={}", setupDbType.getType(), driverClass, names);
+		} catch (IOException e) {
+			logger.error("setup jdbc driver upload error : {}", e.getMessage(), e);
+			return VarsqlUtils.failResult(ResultStatusCode.ERROR, null, "jdbc driver upload error : " + e.getMessage(), ItemResponse.of("file"));
+		} finally {
+			File[] remains = tempDir.listFiles();
+			if(remains != null) {
+				for (File remain : remains) {
+					remain.delete();
+				}
+			}
+			tempDir.delete();
+			com.varsql.core.common.util.MetaDbDriverLoader.reset();
+		}
+
+		Map<String, Object> result = new LinkedHashMap<>();
+		result.put("dbTypes", SetupDatabaseType.toList());
+		return ResponseResult.item(result);
+	}
+
+	/** 올린 파일 이름에서 폴더를 뗀 jar 이름. 받을 수 없는 이름이면 null */
+	static String driverJarName(String originalFilename) {
+		if(originalFilename == null) {
+			return null;
+		}
+		String name = originalFilename.replace('\\', '/');
+		name = name.substring(name.lastIndexOf('/') + 1).trim();
+		return DRIVER_JAR_NAME.matcher(name).matches() ? name : null;
 	}
 
 	/**
@@ -314,7 +427,7 @@ public class AppSetupService{
 		String driverClass = setupDbType.availableDriverClass();
 		if(driverClass == null) {
 			return VarsqlUtils.failResult(ResultStatusCode.DATA_NOT_VALID, null
-				, "jdbc driver not found : " + setupDbType.primaryDriverClass() + " (add the driver jar to the server classpath and restart)", ItemResponse.of("dbInfo.type"));
+				, "jdbc driver not found : " + setupDbType.primaryDriverClass() + " (upload the driver jar on the setup screen, or add it to the server classpath and restart)", ItemResponse.of("dbInfo.type"));
 		}
 		dbInfo.setDriverClass(driverClass);
 		

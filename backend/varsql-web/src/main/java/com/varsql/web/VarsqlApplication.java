@@ -1,6 +1,7 @@
 package com.varsql.web;
 
 import java.io.File;
+import java.nio.file.Paths;
 
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.ServletException;
@@ -10,10 +11,13 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.web.servlet.ServletComponentScan;
 import org.springframework.boot.web.servlet.support.SpringBootServletInitializer;
+import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.context.annotation.Bean;
 
+import com.varsql.core.configuration.Configuration;
 import com.varsql.core.configuration.ConfigurationFilePath;
 import com.varsql.web.configuration.ShutdownHookConfiguration;
+import com.varsql.web.configuration.StopFileWatcher;
 
 
 @SpringBootApplication 
@@ -57,7 +61,9 @@ public class VarsqlApplication extends SpringBootServletInitializer {
 	}
 
 	public static void main(String[] args) {
-		SpringApplication.run(VarsqlApplication.class, args);
+		ConfigurableApplicationContext context = SpringApplication.run(VarsqlApplication.class, args);
+		// java -jar 로 띄웠을 때 : {설치 경로}/varsql.stop 파일이 생기면 정상 종료한다(bin/stop.bat)
+		StopFileWatcher.start(context, Paths.get(Configuration.getInstance().getInstallRoot()));
 	}
 	
 	@Bean(destroyMethod = "destroy")

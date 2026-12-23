@@ -1,5 +1,6 @@
 package com.varsql.web.security;
 
+import com.varsql.web.constants.SecurityConstants;
 import com.daracl.common.app.beans.ResponseResult;
 import com.varsql.web.util.VarsqlUtils;
 import com.daracl.common.constants.ResultStatusCode;
@@ -46,17 +47,8 @@ public class VarsqlAuthenticationFailHandler implements AuthenticationFailureHan
     		return;
     	}
     	
-    	String locale = req.getParameter(HttpParamConstants.LANG_LOCALE);
-    	String paramLocale = "";
-    	if(!StringUtils.isBlank(locale)) {
-			paramLocale="&locale="+ locale;
-		}
-    	
-    	if(ex instanceof BlockingUserException){
-    		req.getRequestDispatcher("/error/blockingUser").forward(req, res);
-    	}else{
-    		req.getRequestDispatcher("/login?mode=fail"+ paramLocale).forward(req, res);
-    	}
+    	// 화면(React)은 항상 ajax 로 로그인한다. 그 밖의 요청은 로그인 화면으로 돌려보낸다
+    	res.sendRedirect(req.getContextPath() + SecurityConstants.APP_LOGIN_URL);
     }
  
 }

@@ -1,4 +1,5 @@
 import type { PageQuery, PageResult } from '@/common/hooks/usePagedList';
+import { t } from '@/common/i18n';
 import { request, toForm } from '@/http/axios';
 import { fileIdFromUrl, postDownload } from '@/http/download';
 import { pageParams, pageRequest } from '@/http/paged';
@@ -133,6 +134,7 @@ export async function exportTableDataResult(conuid: string, value: TableDataExpo
     method: 'post',
     data: toForm({ prefVal: JSON.stringify({ ...value, conuid }), progressUid, schema: value.schema, isDataDownload: true }),
     timeout: 0,
+    loading: { content: t('내보내는 중…'), time: true },
   });
   const failed = (result.metadata as { failedTables?: unknown } | undefined)?.failedTables;
   return { fileId: fileIdFromUrl(result.item), failedTables: Array.isArray(failed) ? failed.map(String) : [] };
@@ -160,6 +162,7 @@ export async function convertTableDdl(conuid: string, schema: string, convertDb:
   const result = await request({
     url: `${base(conuid)}/utils/gen/convert-table-ddl`,
     method: 'post',
+    loading: t('만드는 중…'),
     data: toForm({ schema, convertDb, prefVal: JSON.stringify({ schema, tables: tables.map((name) => ({ name })) }) }),
   });
   return ((result.list ?? []) as { createScript?: string }[]).map((row) => row.createScript ?? '');
@@ -195,6 +198,7 @@ export async function createTableDdl(conuid: string, schema: string, convertDb: 
   const result = await request({
     url: `${base(conuid)}/utils/gen/create-table-ddl`,
     method: 'post',
+    loading: t('만드는 중…'),
     data: toForm({ schema, convertDb, templateParam: JSON.stringify(templateParam) }),
   });
   return ((result.list ?? []) as { createScript?: string }[]).map((row) => row.createScript ?? '').join('\n');
@@ -264,7 +268,7 @@ export async function fetchSavedErd(conuid: string): Promise<SavedErd | null> {
  * 그 사이 다른 사람이 저장했으면 ApiError(resultCode 409, body.item.version = 지금 버전)
  */
 export async function saveErd(conuid: string, erdVal: string, version: number): Promise<number> {
-  const result = await request({ url: `${base(conuid)}/erd`, method: 'post', data: toForm({ erdVal, version }) });
+  const result = await request({ url: `${base(conuid)}/erd`, method: 'post', data: toForm({ erdVal, version }), loading: t('저장 중…') });
   return Number((result.item as { version?: number } | null)?.version ?? version + 1);
 }
 
@@ -350,6 +354,7 @@ export async function exportObjectData(conuid: string, value: ObjectDataExport, 
     method: 'post',
     data: toForm({ ...value, columnInfo: JSON.stringify(value.columnInfo), progressUid }),
     timeout: 0,
+    loading: { content: t('내보내는 중…'), time: true },
   });
   return fileIdFromUrl(result.item) ?? (typeof result.item === 'string' && !result.item.includes('/') ? result.item : null);
 }
@@ -369,7 +374,7 @@ export async function uploadImportFiles(conuid: string, importType: ImportType, 
   form.append('div', 'import');
   form.append('fileExtensions', importType);
   files.forEach((file) => form.append('file', file));
-  return ((await request({ url: `${base(conuid)}/files/upload`, method: 'post', data: form, timeout: 0 })).list ?? []) as UploadedFile[];
+  return ((await request({ url: `${base(conuid)}/files/upload`, method: 'post', data: form, timeout: 0, loading: t('올리는 중…') })).list ?? []) as UploadedFile[];
 }
 
 export interface ImportResult {
@@ -381,7 +386,7 @@ export interface ImportResult {
 }
 
 export async function importFiles(conuid: string, importType: ImportType, fileIds: string[], progressUid: string): Promise<ImportResult[]> {
-  const result = await request({ url: `${base(conuid)}/files/import`, method: 'post', data: toForm({ conuid, importType, fileIds: fileIds.join(','), progressUid }), timeout: 0 });
+  const result = await request({ url: `${base(conuid)}/files/import`, method: 'post', data: toForm({ conuid, importType, fileIds: fileIds.join(','), progressUid }), timeout: 0, loading: { content: t('가져오는 중…'), time: true } });
   return (result.list ?? []) as ImportResult[];
 }
 

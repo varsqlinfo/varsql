@@ -1,27 +1,10 @@
 import type { RichEditorProps } from './LazyRichEditor';
 import { Editor } from '@hugerte/hugerte-react';
-// HugeRTE 를 CDN 없이 번들에 넣는다. 본체(전역 hugerte)를 먼저 읽고 모델 / 테마 / 아이콘 / 스킨 / 플러그인을 차례로 등록한다
+// 본체(전역 hugerte) → 모델 / 테마 / 스킨 / 플러그인(hugerteParts) → 이 파일 순서로 읽는다(LazyRichEditor)
 import hugerte from 'hugerte';
 import { useDarkMode } from '@/common/hooks/useDarkMode';
 import { getLang, t } from '@/common/i18n';
 import { HUGERTE_KO } from './hugerteKo';
-import 'hugerte/models/dom';
-import 'hugerte/themes/silver';
-import 'hugerte/icons/default';
-import 'hugerte/skins/ui/oxide/skin.js';
-import 'hugerte/skins/ui/oxide/content.js';
-import 'hugerte/skins/ui/oxide-dark/skin.js';
-import 'hugerte/skins/ui/oxide-dark/content.js';
-import 'hugerte/skins/content/default/content.js';
-import 'hugerte/skins/content/dark/content.js';
-import 'hugerte/plugins/autolink';
-import 'hugerte/plugins/code';
-import 'hugerte/plugins/codesample';
-import 'hugerte/plugins/image';
-import 'hugerte/plugins/link';
-import 'hugerte/plugins/lists';
-import 'hugerte/plugins/searchreplace';
-import 'hugerte/plugins/table';
 
 hugerte.addI18n('ko_KR', HUGERTE_KO);
 

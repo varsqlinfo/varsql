@@ -23,7 +23,7 @@ VarSQL React 화면(`frontend/`)의 TypeScript 코드 규칙이다. `ui-common-h
 | M6 | 생성물 · 외부 산출물을 직접 고치지 않는다: `dist/**`, `vendor/*.tgz`, `pnpm-lock.yaml`, `node_modules/**` | `.claude/settings.json` deny |
 | M7 | HTML 문자열 삽입(`dangerouslySetInnerHTML`)은 DOMPurify 로 정제한 값만. 새 위치는 `harness/baseline.json` 의 `htmlInjectionAllow` 에 이유와 함께 등록 | 현재 `common/board/BoardPanel.tsx` 1곳 |
 | M8 | 사용자 데이터 보호: 레이아웃은 `main.database.setting` 의 `varsqlLayoutConfig` 에만 저장한다. 기존 `layoutConfig`(Golden Layout)는 읽기 · 변환만 | docs/10, 사용자 결정 |
-| M9 | 백엔드 호출은 `src/http/axios.ts` 의 `request` / `toForm` 을 쓴다. 응답 `{header, body}` 는 `unwrapApiResult` 가 풀고 실패는 `ApiError` 로 던진다. CSRF 헤더(`varsql_ct`) · `X-Requested-With` 를 직접 만들지 않는다 | `src/http/` |
+| M9 | 백엔드 호출은 `src/http/axios.ts` 의 `request` / `toForm` 을 쓴다(전송은 `@daracl/core` 의 Ajax. 끝날 때까지 기다리는 작업은 `loading` 옵션으로 작업 중 표시를 켠다. 새 창 · 클립보드 · 파일 받기 · 식별자도 `@daracl/core` 를 쓰는 공통 함수 `common/utils/popup` · `clipboard` · `uid`, `http/download` 로). 응답 `{header, body}` 는 `unwrapApiResult` 가 풀고 실패는 `ApiError` 로 던진다. CSRF 헤더(`varsql_ct`) · `X-Requested-With` 를 직접 만들지 않는다 | `src/http/` |
 
 ## 2. 권장 (새로 쓰거나 고치는 코드)
 

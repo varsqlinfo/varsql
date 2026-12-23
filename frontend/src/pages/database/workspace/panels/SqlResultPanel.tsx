@@ -11,6 +11,7 @@ import { toast } from 'sonner';
 import { ErrorBoundary } from '@/common/components/ErrorBoundary';
 import { GRID_SEARCH, GRID_SEARCH_OPTIONS, WORKSPACE_GRID_BODY, WORKSPACE_GRID_STYLE } from '@/common/components/grid/gridSearch';
 import { t } from '@/common/i18n';
+import { copyText as writeText } from '@/common/utils/clipboard';
 import { cn } from '@/common/utils/cn';
 import { escapeHtml } from '@/common/utils/html';
 import { downloadGrid } from '../apis/tools';
@@ -143,7 +144,7 @@ export function resultMenuItems(): GridMenuItem[] {
 
 /** 클립보드 복사(실패하면 알림) */
 function copyText(text: string) {
-  navigator.clipboard.writeText(text)
+  writeText(text)
     .then(() => toast.success(t('복사했습니다.')))
     .catch(() => toast.error(t('클립보드에 복사하지 못했습니다.')));
 }

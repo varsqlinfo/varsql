@@ -46,7 +46,7 @@
 - **필수**: `@ts-ignore` 류 · `var` 금지, strict 완화 금지, `pnpm lint` 오류 0.
 - **필수**: 화면 문구는 `t('한국어 원문')`(첫 인자는 글자 그대로). 새 원문은 `src/common/i18n/locales/en · ja · zh.json` 에 같은 키로 추가 — 테스트가 강제한다 (`/i18n-sync`).
 - **필수**: `dist/**`, `vendor/**`, `pnpm-lock.yaml`, `node_modules/**` 를 직접 고치지 않는다. HTML 삽입은 DOMPurify 정제 값만.
-- **필수**: 백엔드 호출은 `src/http/axios.ts` 의 `request` / `toForm` 과 영역별 `apis.ts`. 레이아웃은 `varsqlLayoutConfig` 에만 저장(기존 `layoutConfig` 덮어쓰기 금지).
+- **필수**: 백엔드 호출은 `src/http/axios.ts` 의 `request` / `toForm` 과 영역별 `apis.ts` (전송은 `@daracl/core` 의 Ajax, 작업 중 표시는 `request` 의 `loading` 옵션). 레이아웃은 `varsqlLayoutConfig` 에만 저장(기존 `layoutConfig` 덮어쓰기 금지).
 - **권장**: import 는 `@/`. named export 가 기본이고 `export default` 는 라우트 페이지 · 레이아웃 · lazy 컴포넌트만. `any` · `enum` · `console.log` 를 새로 쓰지 않는다.
 - **권장**: 공통 UI 는 `common/components/ui`(shadcn 방식). 매니저 / 관리자 목록은 `ListGrid`, 입력은 `DaraFormView`. 알림은 `toast`(sonner), 확인은 `confirmDialog`. 1024px 이상은 데스크톱 그대로, 미만만 반응형(`useIsDesktop`).
 - **동작은 기존 JSP 화면과 같게, 디자인은 새 것으로.** 기존 동작과 다르게 만들어야 하면 먼저 알린다.

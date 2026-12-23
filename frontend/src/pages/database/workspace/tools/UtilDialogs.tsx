@@ -1,16 +1,16 @@
 import type { DaraGridHandle, DaraGridOptions } from '@daracl/grid-react';
 import type { GenColumn, NamedItem } from '../apis/tools';
 import { DaraGrid } from '@daracl/grid-react';
-import { Copy, Download, Plus, Search } from 'lucide-react';
+import { Copy, Download, Plus } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { TextField } from '@/common/components/form/fields';
-import { GRID_SEARCH, WORKSPACE_GRID_BODY } from '@/common/components/grid/gridSearch';
+import { WORKSPACE_GRID_BODY } from '@/common/components/grid/gridSearch';
 import { Button } from '@/common/components/ui/button';
 import { Dialog } from '@/common/components/ui/dialog';
-import { Input } from '@/common/components/ui/input';
 import { Select } from '@/common/components/ui/select';
 import { t } from '@/common/i18n';
+import { copyText } from '@/common/utils/clipboard';
 import { createUid } from '@/common/utils/uid';
 import { saveBlob } from '@/http/download';
 import { FormAlert } from '@/layouts/AuthLayout';
@@ -19,9 +19,9 @@ import {
   createTableDdl,
   fetchColumnSearchInfo,
   fetchDdlConvertInfo,
-  fetchTablesWithColumns,
   tableTemplateParam,
 } from '../apis/tools';
+import { loadObjectList } from '../objectMetaCache';
 import { TablePicker, useTablePicker } from './ExportDialogs';
 
 interface DialogProps {
@@ -36,7 +36,7 @@ function ScriptResult({ value, fileName, onInsert }: { value: string; fileName: 
   return (
     <div className="flex flex-col gap-1">
       <div className="flex justify-end gap-1">
-        <Button size="sm" variant="outline" onClick={() => void navigator.clipboard.writeText(value).then(() => toast.success(t('복사했습니다.')))}>
+        <Button size="sm" variant="outline" onClick={() => void copyText(value).then(() => toast.success(t('복사했습니다.')))}>
           <Copy />
           {t('복사')}
         </Button>
@@ -238,7 +238,6 @@ export function DdlConvertDialog({ conuid, open, onClose, onInsert }: DialogProp
 interface ColumnHit {
   id: string;
   table: string;
-  tableRemarks: string;
   column: string;
   typeAndLength: string;
   nullable: string;
@@ -255,37 +254,42 @@ export function columnMatcher(keyword: string): (value: string) => boolean {
 }
 
 /** 찾은 컬럼 그리드 */
-const HIT_FIELDS = [
+const HIT_FIELDS: { name: Exclude<keyof ColumnHit, 'id'>; label: string; width: number; align?: 'center' }[] = [
   { name: 'table', label: t('테이블'), width: 200 },
-  { name: 'tableRemarks', label: t('테이블 설명'), width: 160 },
   { name: 'column', label: t('컬럼'), width: 180 },
   { name: 'typeAndLength', label: t('타입'), width: 130 },
-  { name: 'nullable', label: 'NULL', width: 60, align: 'center' as const },
+  { name: 'nullable', label: 'NULL', width: 60, align: 'center' },
   { name: 'comment', label: t('설명'), width: 220 },
 ];
-const HIT_OPTIONS = {
-  body: WORKSPACE_GRID_BODY,
-  rowIdField: 'id',
-  search: GRID_SEARCH,
-  aside: { lineNumber: { enabled: true, width: 44 } },
-} as unknown as DaraGridOptions;
 
-/** 테이블 컬럼 찾기(기존 utils/tableColumnSearch.jsp) */
+/** toolbar 값(dropdown 은 배열로 온다) → 글자 */
+function toolbarText(value: unknown): string {
+  return String((Array.isArray(value) ? value[0] : value) ?? '').trim();
+}
+
+/**
+ * 테이블 컬럼 찾기(기존 utils/tableColumnSearch.jsp).
+ * 스키마 고르기 · 컬럼 찾기 · 파일 받기(CSV, Excel)는 모두 grid 의 toolbar 에 둔다.
+ */
 export function ColumnSearchDialog({ conuid, open, onClose }: DialogProps) {
-  const [schemas, setSchemas] = useState<string[]>([]);
+  // schemas 를 읽으면 toolbar 를 한 번 만든다. first 는 처음 보여 줄 스키마
+  const [schemaInfo, setSchemaInfo] = useState<{ list: string[]; first: string } | null>(null);
   const [schema, setSchema] = useState('');
   const [tables, setTables] = useState<NamedItem[]>([]);
-  const [keyword, setKeyword] = useState('');
   const [applied, setApplied] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const gridRef = useRef<DaraGridHandle>(null);
 
   useEffect(() => {
     if (!open) return;
+    setApplied('');
     fetchColumnSearchInfo(conuid)
       .then((info) => {
-        setSchemas(info.schemaList ?? []);
-        setSchema(info.currentSchemaName || info.schemaList?.[0] || '');
+        const list = info.schemaList ?? [];
+        const first = info.currentSchemaName || list[0] || '';
+        setSchemaInfo({ list, first });
+        setSchema(first);
       })
       .catch((e: Error) => setError(e.message));
   }, [conuid, open]);
@@ -293,7 +297,8 @@ export function ColumnSearchDialog({ conuid, open, onClose }: DialogProps) {
   useEffect(() => {
     if (!open || !schema) return;
     setLoading(true);
-    fetchTablesWithColumns(conuid, schema)
+    // 객체 목록을 읽어 둔 것이 있으면 그것을 쓴다(objectMetaCache)
+    loadObjectList(conuid, 'table', schema)
       .then(setTables)
       .catch((e: Error) => setError(e.message))
       .finally(() => setLoading(false));
@@ -302,45 +307,74 @@ export function ColumnSearchDialog({ conuid, open, onClose }: DialogProps) {
   const hits = useMemo<ColumnHit[]>(() => {
     const match = columnMatcher(applied);
     return tables.flatMap((table) => ((table.colList ?? []) as { name: string; typeAndLength?: string; nullable?: string; comment?: string }[])
-      .filter((column) => match(column.name) || (applied && match(column.comment ?? '')))
-      .map((column) => ({ id: `${table.name}.${column.name}`, table: table.name, tableRemarks: String(table.remarks ?? ''), column: column.name, typeAndLength: column.typeAndLength ?? '', nullable: column.nullable ?? '', comment: column.comment ?? '' })));
+      .map((column) => ({ id: `${table.name}.${column.name}`, table: table.name, column: column.name, typeAndLength: column.typeAndLength ?? '', nullable: column.nullable ?? '', comment: column.comment ?? '' }))
+      // 보이는 모든 열(테이블 · 컬럼 · 타입 · NULL · 설명)에서 찾는다
+      .filter((hit) => !applied || HIT_FIELDS.some((field) => match(hit[field.name]))));
   }, [tables, applied]);
 
-  const download = () => {
-    const header = ['TABLE', 'TABLE_COMMENT', 'COLUMN', 'TYPE', 'NULLABLE', 'COMMENT'];
-    const quote = (value: string) => `"${value.replace(/"/g, '""')}"`;
-    const csv = [header.join(','), ...hits.map((hit) => [hit.table, hit.tableRemarks, hit.column, hit.typeAndLength, hit.nullable, hit.comment].map(quote).join(','))].join('\r\n');
-    saveBlob(new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8' }), 'column-search.csv');
-  };
+  // toolbar 는 스키마 목록을 읽은 뒤 한 번만 만든다(고른 값 · 찾는 말이 지워지지 않게)
+  const options = useMemo<DaraGridOptions>(() => ({
+    body: WORKSPACE_GRID_BODY,
+    rowIdField: 'id',
+    aside: { lineNumber: { enabled: true, width: 44 } },
+    toolbar: {
+      enabled: true,
+      height: 38,
+      items: [[
+        {
+          position: 'left',
+          children: [
+            {
+              name: 'schema',
+              label: t('스키마'),
+              width: 170,
+              defaultValue: schemaInfo?.first ?? '',
+              renderer: { type: 'dropdown', listItem: { list: (schemaInfo?.list ?? []).map((name) => ({ label: name, value: name })) } },
+              change: ({ value }: { value: unknown }) => {
+                const next = toolbarText(value);
+                if (next) setSchema(next);
+              },
+            },
+            {
+              name: 'searchValue',
+              renderer: 'search',
+              placeholder: t('모든 열에서 찾기 (* ? 사용 가능)'),
+              width: 260,
+              // 서버에 묻지 않고 읽어 둔 테이블 정보에서 찾는다
+              search: () => {
+                setApplied(toolbarText(gridRef.current?.grid?.getToolbarValues()?.searchValue));
+                return false;
+              },
+            },
+          ],
+        },
+        {
+          position: 'right',
+          children: [
+            {
+              name: 'fileFormat',
+              width: 200,
+              defaultValue: 'csv',
+              renderer: {
+                type: 'exportFile',
+                downloadLabel: t('다운로드'),
+                listItem: { list: [{ label: 'CSV', value: 'csv' }, { label: 'Excel', value: 'excel' }] },
+                exportOptions: { csv: { fileName: 'column-search.csv' }, excel: { fileName: 'column-search.xlsx', sheetName: 'columns' } },
+              },
+            },
+          ],
+        },
+      ]],
+    },
+  } as unknown as DaraGridOptions), [schemaInfo]);
 
   return (
-    <Dialog open={open} title={t('테이블 컬럼 찾기')} onClose={onClose} className="max-w-5xl" initialFocusId="column-search-keyword">
+    <Dialog open={open} title={t('테이블 컬럼 찾기')} onClose={onClose} className="max-w-5xl">
       <div className="flex flex-col gap-3">
         {error && <FormAlert type="error">{error}</FormAlert>}
-        <form
-          role="search"
-          className="flex flex-wrap items-center gap-2"
-          onSubmit={(event) => {
-            event.preventDefault();
-            setApplied(keyword);
-          }}
-        >
-          <Select aria-label={t('스키마')} value={schema} onChange={(e) => setSchema(e.target.value)} className="w-44">
-            {schemas.map((name) => <option key={name} value={name}>{name}</option>)}
-          </Select>
-          <Input id="column-search-keyword" aria-label={t('컬럼 이름 또는 설명')} placeholder={t('컬럼 이름 / 설명 (* ? 사용 가능)')} value={keyword} onChange={(e) => setKeyword(e.target.value)} className="h-8 flex-1" />
-          <Button type="submit" size="sm">
-            <Search />
-            {t('찾기')}
-          </Button>
-          <Button size="sm" variant="outline" disabled={hits.length === 0} onClick={download}>
-            <Download />
-            CSV
-          </Button>
-        </form>
         <p className="text-xs text-muted-foreground" aria-live="polite">{loading ? t('테이블 정보를 불러오는 중…') : t('테이블 {0}개 · 찾은 컬럼 {1}개', tables.length, hits.length)}</p>
         <section aria-label={t('찾은 컬럼')}>
-          <DaraGrid items={hits} fields={HIT_FIELDS} height={420} options={HIT_OPTIONS} />
+          {schemaInfo && <DaraGrid ref={gridRef} items={hits} fields={HIT_FIELDS} height={440} options={options} />}
         </section>
       </div>
     </Dialog>

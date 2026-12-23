@@ -50,6 +50,10 @@ public class DBConfigurer {
 		
 		BasicDataSource dataSource = new BasicDataSource();
 	    dataSource.setDriverClassName(ci.getJdbcDriverInfo().getDriverClass());
+	    // 설치 화면에서 올린 드라이버 jar({설치 경로}/jdbcDriver/meta)가 있으면 거기서도 드라이버를 찾는다. 없으면 이전과 같다
+	    if (com.varsql.core.common.util.MetaDbDriverLoader.hasUploadedJars()) {
+	    	dataSource.setDriverClassLoader(com.varsql.core.common.util.MetaDbDriverLoader.classLoader());
+	    }
 	    dataSource.setUrl(ci.getUrl());
 	    dataSource.setUsername(ci.getUsername());
 	    dataSource.setPassword(ci.getPassword());

@@ -1,188 +1,108 @@
 package com.varsql.web.common.controller;
 
+import java.io.IOException;
+import java.util.Set;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+import com.daracl.common.app.beans.api.ResponseHeader;
+import com.daracl.common.app.beans.ResponseResult;
+import com.daracl.common.constants.ResultStatusCode;
+import com.varsql.web.constants.SecurityConstants;
+import com.varsql.web.util.VarsqlUtils;
+
+import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.web.servlet.ModelAndView;
-
-import com.varsql.core.common.code.VarsqlAppCode;
-import com.varsql.web.constants.VIEW_PAGE;
-import com.daracl.common.app.beans.ResponseResult;
-import com.daracl.common.constants.ResultStatusCode;
-
-
-
 /**
+ * 오류 응답. 화면(JSP)이 없으므로 JSON 으로 답한다.
+ * 서블릿 오류 페이지(404 / 403 / 500), 예외 처리기, 보안 처리기가 /error/{이름} 으로 넘긴다.
  *
-*-----------------------------------------------------------------------------
-* @PROJECT	: varsql
-* @NAME		: ErrorController.java
-* @DESC		: error controller
-* @AUTHOR	: ytkim
-*-----------------------------------------------------------------------------
-  DATE			AUTHOR			DESCRIPTION
-*-----------------------------------------------------------------------------
-* 2015. 4. 18. 			ytkim			최초작성
-
-*-----------------------------------------------------------------------------
+ * 브라우저가 없는 주소를 직접 열었으면(예전 화면 주소 /user, /manager …) 같은 경로의 React 화면으로 보낸다.
+ *
+ * 2026. 12. 23. JSP 제거.
  */
 @Controller
 @RequestMapping("/error")
-public class ErrorController extends AbstractController {
+public class ErrorController {
 
-	/** The Constant logger. */
-	private final Logger logger = LoggerFactory.getLogger(ErrorController.class);
+	private static final Set<String> FORBIDDEN_NAMES = Set.of("error403", "page403csrf", "blockingUser", "blockingDatabase", "invalidDatabase", "invalidToken");
 
-	@RequestMapping(value = {"", "/"}, method ={RequestMethod.GET,RequestMethod.POST})
-	public ModelAndView errorMain(HttpServletRequest request, HttpServletResponse response) throws Exception {
-		return getModelAndView("/error/defaultErrorPage", VIEW_PAGE.COMMON);
+	/** React 화면으로 보내지 않는 경로(API, 화면 자신, 오류, 웹소켓) */
+	private static final String[] NOT_SCREEN_PREFIX = {"/api/", "/app/", "/error/", "/ws/"};
+
+	@RequestMapping(value = {"", "/", "/{name}"})
+	public void error(@PathVariable(name = "name", required = false) String name, HttpServletRequest request, HttpServletResponse response) throws IOException {
+		String errorName = name == null ? "error500" : name;
+		HttpStatus status = statusOf(errorName);
+
+		if(status == HttpStatus.NOT_FOUND) {
+			String screenPath = screenPath(request);
+			if(screenPath != null) {
+				response.sendRedirect(request.getContextPath() + SecurityConstants.APP_PATH + screenPath);
+				return;
+			}
+		}
+
+		ResultStatusCode resultCode = status == HttpStatus.NOT_FOUND ? ResultStatusCode.NOT_FOUND
+			: status == HttpStatus.FORBIDDEN ? ResultStatusCode.FORBIDDEN : ResultStatusCode.ERROR;
+
+		VarsqlUtils.writeJson(response, ResponseResult.of(ResponseHeader.builder()
+			.status(status.value())
+			.resultCode(resultCode)
+			.resultMessage(errorName)
+			.build(), null), status.value());
 	}
 
-	@RequestMapping(value = "/error403", method ={RequestMethod.GET,RequestMethod.POST})
-	public ModelAndView error403(HttpServletRequest request, HttpServletResponse response) throws Exception {
-		return getModelAndView("/error/error403", VIEW_PAGE.COMMON);
-	}
-
-	@RequestMapping(value = "/page403csrf", method ={RequestMethod.GET,RequestMethod.POST})
-	public ModelAndView page403csrf(HttpServletRequest request, HttpServletResponse response) throws Exception {
-		return getModelAndView("/error/page403csrf", VIEW_PAGE.COMMON);
-	}
-
-	@RequestMapping(value = "/error404", method ={RequestMethod.GET,RequestMethod.POST})
-	public ModelAndView error404(HttpServletRequest request, HttpServletResponse response) throws Exception {
-		return getModelAndView("/error/error404", VIEW_PAGE.COMMON);
-	}
-
-	@RequestMapping(value = "/error500", method ={RequestMethod.GET,RequestMethod.POST})
-	public ModelAndView error500(HttpServletRequest request, HttpServletResponse response) throws Exception {
-		return getModelAndView("/error/error500", VIEW_PAGE.COMMON);
-	}
-	/**
-	 *
-	 * @Method Name  : connError
-	 * @Method 설명 : db 커넥션 에러
-	 * @작성자   : ytkim
-	 * @작성일   : 2019. 11. 1.
-	 * @변경이력  :
-	 * @param request
-	 * @param response
-	 * @return
-	 * @throws Exception
-	 */
-	@RequestMapping(value = "/connError", method ={RequestMethod.GET,RequestMethod.POST})
-	public ModelAndView connError(HttpServletRequest request, HttpServletResponse response) throws Exception {
-		return getModelAndView("/error/connError", VIEW_PAGE.COMMON);
+	private static HttpStatus statusOf(String errorName) {
+		if("error404".equals(errorName)) {
+			return HttpStatus.NOT_FOUND;
+		}
+		return FORBIDDEN_NAMES.contains(errorName) ? HttpStatus.FORBIDDEN : HttpStatus.INTERNAL_SERVER_ERROR;
 	}
 
 	/**
-	 *
-	 * @Method Name  : connCreateError
-	 * @Method 설명 : db 커넥션 생성 에러
-	 * @작성자   : ytkim
-	 * @작성일   : 2019. 11. 1.
-	 * @변경이력  :
-	 * @param request
-	 * @param response
-	 * @return
-	 * @throws Exception
+	 * 브라우저가 화면을 열려고 한 요청이면 원래 경로(컨텍스트 제외), 아니면 null
 	 */
-	@RequestMapping(value = "/connCreateError", method ={RequestMethod.GET,RequestMethod.POST})
-	public ModelAndView connCreateError(HttpServletRequest request, HttpServletResponse response) throws Exception {
-		return getModelAndView("/error/connCreateError", VIEW_PAGE.COMMON);
-	}
+	private static String screenPath(HttpServletRequest request) {
+		if(!"GET".equalsIgnoreCase(request.getMethod()) || VarsqlUtils.isAjaxRequest(request)) {
+			return null;
+		}
 
-	/**
-	 *
-	 * @Method Name  : blockingUser
-	 * @Method 설명 : 차단된 사용자
-	 * @작성자   : ytkim
-	 * @작성일   : 2019. 11. 1.
-	 * @변경이력  :
-	 * @param request
-	 * @param response
-	 * @return
-	 * @throws Exception
-	 */
-	@RequestMapping(value = "/blockingUser", method ={RequestMethod.GET,RequestMethod.POST})
-	public ModelAndView blockingUser(HttpServletRequest request, HttpServletResponse response) throws Exception {
-		return getModelAndView("/error/blockingUser", VIEW_PAGE.COMMON);
-	}
+		String accept = request.getHeader("Accept");
+		if(accept == null || !accept.contains("text/html")) {
+			return null;
+		}
 
-	/**
-	 *
-	 * @Method Name  : blockingDatabase
-	 * @Method 설명 : 차단된 db
-	 * @작성자   : ytkim
-	 * @작성일   : 2019. 11. 1.
-	 * @변경이력  :
-	 * @param request
-	 * @param response
-	 * @return
-	 * @throws Exception
-	 */
-	@RequestMapping(value = "/blockingDatabase", method ={RequestMethod.GET,RequestMethod.POST})
-	public ModelAndView blockingDatabase(HttpServletRequest request, HttpServletResponse response) throws Exception {
-		return getModelAndView("/error/blockingDatabase", VIEW_PAGE.COMMON);
-	}
+		Object uri = request.getAttribute(RequestDispatcher.FORWARD_REQUEST_URI);
+		if(uri == null) {
+			uri = request.getAttribute(RequestDispatcher.ERROR_REQUEST_URI);
+		}
+		if(uri == null) {
+			return null;
+		}
 
-	/**
-	 *
-	 * @Method Name  : invalidDatabase
-	 * @Method 설명 : 유효하지않은 database ajax
-	 * @작성자   : ytkim
-	 * @작성일   : 2019. 11. 1.
-	 * @변경이력  :
-	 * @param req
-	 * @param res
-	 * @param mav
-	 * @return
-	 * @throws Exception
-	 */
-	@RequestMapping(value = "/invalidDatabase", method ={RequestMethod.GET,RequestMethod.POST})
-	public ModelAndView invalidDatabase(HttpServletRequest request, HttpServletResponse response) throws Exception {
-		return getModelAndView("/error/invalidDatabase", VIEW_PAGE.COMMON);
-	}
+		String path = uri.toString();
+		String contextPath = request.getContextPath();
+		if(!contextPath.isEmpty() && path.startsWith(contextPath)) {
+			path = path.substring(contextPath.length());
+		}
 
-	@RequestMapping(value = "/invalidToken", method ={RequestMethod.GET})
-	public ModelAndView invalidToken(HttpServletRequest request, HttpServletResponse response) throws Exception {
-		return getModelAndView("/error/invalidToken", VIEW_PAGE.COMMON);
-	}
+		// 파일(확장자가 있는 주소)이나 화면이 아닌 경로는 보내지 않는다
+		String withSlash = path.endsWith("/") ? path : path + "/";
+		for (String prefix : NOT_SCREEN_PREFIX) {
+			if(withSlash.startsWith(prefix)) {
+				return null;
+			}
+		}
+		if(path.isEmpty() || path.contains("..") || path.contains("//") || path.substring(path.lastIndexOf('/') + 1).contains(".")) {
+			return null;
+		}
 
-	/**
-	 *
-	 * @Method Name  : dataDownloadError
-	 * @Method 설명 : data download exception
-	 * @작성자   : ytkim
-	 * @작성일   : 2019. 11. 1.
-	 * @변경이력  :
-	 * @param request
-	 * @param response
-	 * @return
-	 * @throws Exception
-	 */
-	@RequestMapping(value = "/dataDownloadError", method ={RequestMethod.GET,RequestMethod.POST})
-	public ModelAndView dataDownloadError(HttpServletRequest request, HttpServletResponse response) throws Exception {
-		return getModelAndView("/error/dataDownloadError", VIEW_PAGE.COMMON);
-	}
-
-	/**
-	 * @method  : boardError
-	 * @desc : board exception
-	 * @author   : ytkim
-	 * @date   : 2021. 10. 23.
-	 * @param request
-	 * @param response
-	 * @return
-	 * @throws Exception
-	 */
-	@RequestMapping(value = "/boardError", method ={RequestMethod.GET,RequestMethod.POST})
-	public ModelAndView boardError(HttpServletRequest request, HttpServletResponse response) throws Exception {
-		return getModelAndView("/error/boardError", VIEW_PAGE.COMMON);
+		return path;
 	}
 }

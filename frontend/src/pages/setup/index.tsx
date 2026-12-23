@@ -12,7 +12,7 @@ import { changeLanguage, getLang, LANGUAGES, t } from '@/common/i18n';
 import { cn } from '@/common/utils/cn';
 import { differentFromId, email, firstError, hasErrors, identical, lengthBetween, minLength, numberAndChar, required } from '@/common/utils/validate';
 import { AuthLayout, FormAlert } from '@/layouts/AuthLayout';
-import { checkRestart, fetchInstallProgress, fetchSetupInfo, install } from './apis';
+import { checkRestart, fetchInstallProgress, fetchSetupInfo, install, uploadDriver } from './apis';
 
 /** 기존 설치 화면(setup/setup.jsp)의 문자셋 목록 */
 export const CHARSETS = [
@@ -107,7 +107,7 @@ export function validateDb(dbType: SetupDbType, input: DbInput): DbErrors {
   const url = input.url.trim();
   const prefix = `jdbc:${dbType.type}:`;
   return {
-    type: dbType.driverAvailable ? undefined : t('서버에 JDBC 드라이버({0})가 없습니다. 드라이버 jar 를 서버 클래스 경로에 넣고 다시 시작하세요.', dbType.driverClass),
+    type: dbType.driverAvailable ? undefined : t('서버에 JDBC 드라이버({0})가 없습니다. 드라이버 jar 를 올리세요.', dbType.driverClass),
     url: firstError(required(url), url.toLowerCase().startsWith(prefix) ? undefined : t('{0} 로 시작하는 주소를 입력하세요.', prefix)),
     username: required(input.username.trim()),
   };
@@ -127,20 +127,67 @@ export function driverSource(type: string): string {
   }
 }
 
-/** 메타 DB 를 H2 밖의 것으로 고를 때 보여 주는 JDBC 드라이버 안내 */
-function DriverGuide({ dbType }: { dbType: SetupDbType }) {
+/** 메타 DB 를 H2 밖의 것으로 고를 때 보여 주는 JDBC 드라이버 안내. 드라이버가 없으면 jar 를 올릴 수 있다 */
+function DriverGuide({ dbType, onUploaded }: { dbType: SetupDbType; onUploaded: (dbTypes: SetupDbType[]) => void }) {
+  const [files, setFiles] = useState<File[]>([]);
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [uploaded, setUploaded] = useState(false);
+
   if (dbType.driverAvailable) {
-    return <FormAlert type="success">{t('{0} JDBC 드라이버가 서버에 있습니다.', dbType.label)}</FormAlert>;
+    return (
+      <FormAlert type="success">
+        {uploaded ? t('{0} JDBC 드라이버를 올렸습니다. 이어서 설치할 수 있습니다.', dbType.label) : t('{0} JDBC 드라이버가 서버에 있습니다.', dbType.label)}
+      </FormAlert>
+    );
   }
+
+  const upload = async () => {
+    if (files.length === 0) {
+      setUploadError(t('올릴 jar 파일을 고르세요.'));
+      return;
+    }
+    setUploadError(null);
+    setUploading(true);
+    try {
+      const dbTypes = await uploadDriver(dbType.type, files);
+      setFiles([]);
+      setUploaded(true);
+      onUploaded(dbTypes);
+    } catch (e) {
+      setUploadError((e as Error).message || t('드라이버를 올리지 못했습니다.'));
+    } finally {
+      setUploading(false);
+    }
+  };
+
   // 목록이 들어가므로 FormAlert(p) 대신 같은 모양의 div 를 쓴다
   return (
     <div role="status" className="rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">
-      <p className="font-medium">{t('{0} JDBC 드라이버가 서버에 없습니다. 드라이버를 받아 서버에 추가한 뒤 설치하세요.', dbType.label)}</p>
+      <p className="font-medium">{t('{0} JDBC 드라이버가 서버에 없습니다. 드라이버 jar 를 올린 뒤 설치하세요.', dbType.label)}</p>
       <ol className="mt-1 list-decimal pl-5">
         <li>{t('드라이버 jar 를 받습니다: {0}', driverSource(dbType.type))}</li>
-        <li>{t('받은 jar 를 서버 클래스 경로에 넣습니다(Tomcat 은 lib 폴더).')}</li>
-        <li>{t('서버를 다시 시작한 뒤 이 화면을 다시 엽니다. (드라이버 클래스: {0})', dbType.driverClass)}</li>
+        <li>{t('받은 jar 를 아래에서 골라 올립니다. 서버를 다시 시작하지 않고 이어서 설치할 수 있습니다. (드라이버 클래스: {0})', dbType.driverClass)}</li>
       </ol>
+      <div className="mt-2 flex flex-wrap items-center gap-2">
+        <Input
+          type="file"
+          accept=".jar"
+          multiple
+          aria-label={t('JDBC 드라이버 jar 파일')}
+          className="max-w-sm bg-background"
+          disabled={uploading}
+          onChange={(e) => {
+            setFiles(Array.from(e.target.files ?? []));
+            setUploadError(null);
+          }}
+        />
+        <Button type="button" variant="outline" size="sm" disabled={uploading} onClick={() => void upload()}>
+          {uploading ? t('올리는 중…') : t('드라이버 올리기')}
+        </Button>
+      </div>
+      {uploadError && <p role="alert" className="mt-2 text-destructive">{uploadError}</p>}
+      <p className="mt-2 text-xs">{t('직접 넣으려면 받은 jar 를 설치 폴더의 app 폴더(varsql.war 와 같은 곳)에 넣고 서버를 다시 시작합니다. Tomcat 에 올렸다면 Tomcat 의 lib 폴더에 넣습니다.')}</p>
     </div>
   );
 }
@@ -408,6 +455,12 @@ export default function SetupPage() {
   };
 
   const dbTypes = load.state === 'ready' ? load.dbTypes : [DEFAULT_DB_TYPE];
+  /** 드라이버를 올린 뒤 서버가 돌려준 목록으로 바꾼다(드라이버 없음 표시와 오류를 지운다) */
+  const applyDbTypes = (next: SetupDbType[]) => {
+    if (next.length === 0) return;
+    setLoad((prev) => (prev.state === 'ready' ? { ...prev, dbTypes: next } : prev));
+    setDbErrors((prev) => ({ ...prev, type: undefined }));
+  };
   const dbType = dbTypes.find((item) => item.type === dbTypeName) ?? dbTypes[0];
 
   /** 종류를 바꾸면 주소를 그 종류의 예시로 채운다(직접 고친 주소가 있어도 종류와 맞지 않으므로 바꾼다) */
@@ -468,7 +521,7 @@ export default function SetupPage() {
     setSubmitting(true);
     try {
       await install({
-        userInfo: { ...account, id: account.id.trim(), name: account.name.trim(), email: account.email.trim() },
+        userInfo: { ...account, id: account.id.trim(), name: account.name.trim(), email: account.email.trim(), lang: getLang() },
         appInfo: { charset, fileRetentionPeriod: Number(retention.trim()), dataPath: dataPath.trim(), useTestDb },
         dbInfo: dbType.embedded
           ? { type: dbType.type }
@@ -651,7 +704,7 @@ export default function SetupPage() {
             </FormField>
             {!dbType.embedded && (
               <>
-                <div className="sm:col-span-2"><DriverGuide dbType={dbType} /></div>
+                <div className="sm:col-span-2"><DriverGuide key={dbType.type} dbType={dbType} onUploaded={applyDbTypes} /></div>
                 <FormField id="setup-db-url" label={t('JDBC URL')} required error={dbErrors.url} className="sm:col-span-2">
                   {(aria) => <Input {...aria} spellCheck={false} value={dbInput.url} onChange={(e) => changeDbInput('url', e.target.value)} />}
                 </FormField>

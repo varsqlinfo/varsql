@@ -26,26 +26,27 @@ COPY --from=frontendBuilder /build/frontend/dist /build/frontend/dist
 WORKDIR /build/backend
 RUN sed -i "s/\r$//" ./gradlew && chmod +x ./gradlew && ./gradlew :varsql-web:bootWar -x test --no-daemon -Dorg.gradle.java.home="$JAVA_HOME"
 
-###### // 톰캣 구성 #####
-# Spring Boot 3 는 Jakarta Servlet 6 이므로 Tomcat 10.1 이상이 필요하다
-FROM tomcat:10.1-jdk21-temurin
+###### // 실행 이미지 #####
+# Tomcat 을 따로 두지 않는다. war 안의 웹 서버(Spring Boot 내장 Tomcat)로 java -jar 실행한다
+FROM eclipse-temurin:21-jre
 
-ENV CATALINA_HOME=/usr/local/tomcat
-ENV PATH=$CATALINA_HOME/bin:$PATH
-
+# 메모리 등 JVM 옵션
 ENV JAVA_OPTS="-Xms512m -Xmx1024m"
-# 설치 경로(설정, 내부 DB, 업로드 파일). 이전 이미지와 같은 위치({Tomcat}/resources)를 명시한다
+# 설치 경로(설정, 내부 DB, 업로드 파일, 로그). Tomcat 이미지 때와 같은 위치를 그대로 쓴다(쓰던 볼륨이 그대로 이어진다)
 ENV VARSQL_HOME=/usr/local/tomcat/resources
-ENV CATALINA_OPTS="-Dfile.encoding=UTF8 -Dcom.varsql.resource.root=/usr/local/tomcat/resources"
+# 컨테이너 안의 포트. Tomcat 이미지 때와 같은 8080
+ENV VARSQL_PORT=8080
 
 # 컨텍스트 경로 /varsql (React 화면은 /varsql/app/, API 는 /varsql/api)
-COPY --from=gradleBuilder /build/backend/varsql-web/build/libs/varsql-docker.war $CATALINA_HOME/webapps/varsql.war
+COPY --from=gradleBuilder /build/backend/varsql-web/build/libs/varsql-docker.war /opt/varsql/app/varsql.war
 
 # 데이터는 볼륨에 둔다. -v 를 주지 않아도 익명 볼륨이 만들어져 컨테이너를 다시 띄워도 남고,
 # 이미지를 새 버전으로 바꿀 때는 이름 있는 볼륨(-v varsql-data:/usr/local/tomcat/resources)을 써야 이어진다
 RUN mkdir -p $VARSQL_HOME
 VOLUME ["/usr/local/tomcat/resources"]
 
-#start tomcat
+WORKDIR /opt/varsql
 EXPOSE 8080
-CMD ["catalina.sh", "run"]
+# exec 로 java 가 PID 1 이 되어 docker stop 의 종료 신호를 직접 받는다
+# /opt/varsql/app 에 넣은 JDBC 드라이버 jar 는 클래스 경로에 더해진다(loader.path 의 마지막 항목)
+CMD ["sh", "-c", "exec java $JAVA_OPTS -Dfile.encoding=UTF-8 -Dcom.varsql.resource.root=$VARSQL_HOME -Dloader.path=WEB-INF/classes,WEB-INF/lib,WEB-INF/lib-provided,/opt/varsql/app -cp /opt/varsql/app/varsql.war org.springframework.boot.loader.launch.PropertiesLauncher --server.port=$VARSQL_PORT"]

@@ -117,7 +117,7 @@ export async function blockUser(viewid: string, blockYn: 'Y' | 'N'): Promise<voi
 
 /** 비밀번호 초기화(비밀번호 재설정 방식이 MANAGER 일 때). 새 임시 비밀번호 */
 export async function resetUserPassword(viewid: string): Promise<string> {
-  return (await request({ url: `/manager/users/${encodeURIComponent(viewid)}/password-reset`, method: 'post' })).item as string;
+  return (await request({ loading: true, url: `/manager/users/${encodeURIComponent(viewid)}/password-reset`, method: 'post' })).item as string;
 }
 
 /** DB 사용 차단(block) / 해제(cancel) */
@@ -145,14 +145,14 @@ export async function fetchDbGroups(query: PageQuery): Promise<PageResult<DbGrou
 
 export async function saveDbGroup(form: { groupId?: string; groupName: string; groupDesc: string }): Promise<void> {
   if (form.groupId) {
-    await request({ url: `/manager/db-groups/${encodeURIComponent(form.groupId)}`, method: 'put', data: toForm({ ...form }) });
+    await request({ loading: true, url: `/manager/db-groups/${encodeURIComponent(form.groupId)}`, method: 'put', data: toForm({ ...form }) });
   } else {
     await request({ url: '/manager/db-groups', method: 'post', data: toForm({ groupName: form.groupName, groupDesc: form.groupDesc }) });
   }
 }
 
 export async function deleteDbGroup(groupId: string): Promise<void> {
-  await request({ url: `/manager/db-groups/${encodeURIComponent(groupId)}`, method: 'delete' });
+  await request({ loading: true, url: `/manager/db-groups/${encodeURIComponent(groupId)}`, method: 'delete' });
 }
 
 export async function fetchGroupDatabases(groupId: string): Promise<ManagedDatabase[]> {
@@ -194,14 +194,14 @@ export async function fetchGlossary(query: PageQuery): Promise<PageResult<Glossa
 export async function saveGlossary(word: GlossaryWord): Promise<void> {
   const { regDt: _regDt, ...form } = word;
   if (word.wordIdx) {
-    await request({ url: `/manager/glossary/${word.wordIdx}`, method: 'put', data: toForm({ ...form }) });
+    await request({ loading: true, url: `/manager/glossary/${word.wordIdx}`, method: 'put', data: toForm({ ...form }) });
   } else {
     await request({ url: '/manager/glossary', method: 'post', data: toForm({ ...form, wordIdx: undefined }) });
   }
 }
 
 export async function deleteGlossary(wordIdx: number): Promise<void> {
-  await request({ url: `/manager/glossary/${wordIdx}`, method: 'delete' });
+  await request({ loading: true, url: `/manager/glossary/${wordIdx}`, method: 'delete' });
 }
 
 /* ---------------- Q&A ---------------- */
@@ -226,7 +226,7 @@ export async function fetchQnaList(query: PageQuery, answer: AnswerFilter): Prom
 }
 
 export async function answerQna(item: Pick<QnaItem, 'qnaid' | 'title' | 'question'>, answer: string): Promise<void> {
-  await request({ url: `/manager/qna/${encodeURIComponent(item.qnaid)}/answer`, method: 'put', data: toForm({ qnaid: item.qnaid, title: item.title, question: item.question, answer }) });
+  await request({ loading: true, url: `/manager/qna/${encodeURIComponent(item.qnaid)}/answer`, method: 'put', data: toForm({ qnaid: item.qnaid, title: item.title, question: item.question, answer }) });
 }
 
 /* ---------------- SQL 통계 / 로그 ---------------- */
@@ -364,20 +364,20 @@ export async function saveTask(kind: TaskKind, task: SqlTask | MigTask): Promise
   Object.entries(task).forEach(([key, value]) => {
     if (value !== undefined && value !== null && typeof value !== 'object') data[key] = value;
   });
-  await request({ url: `/manager/tasks/${kind}`, method: 'post', data: toForm(data) });
+  await request({ loading: true, url: `/manager/tasks/${kind}`, method: 'post', data: toForm(data) });
 }
 
 export async function deleteTask(kind: TaskKind, taskId: string): Promise<void> {
-  await request({ url: `/manager/tasks/${kind}/${taskId}`, method: 'delete' });
+  await request({ loading: true, url: `/manager/tasks/${kind}/${taskId}`, method: 'delete' });
 }
 
 export async function copyTask(kind: TaskKind, taskId: string): Promise<void> {
-  await request({ url: `/manager/tasks/${kind}/${taskId}/copy`, method: 'post' });
+  await request({ loading: true, url: `/manager/tasks/${kind}/${taskId}/copy`, method: 'post' });
 }
 
 /** 실행(결과는 실행 이력으로 본다) */
 export async function executeTask(kind: TaskKind, taskId: string): Promise<unknown> {
-  const result = await request({ url: `/manager/tasks/${kind}/${taskId}/execute`, method: 'post', data: toForm({ requid$$: taskId, progressUid: taskId, taskId }) });
+  const result = await request({ loading: true, url: `/manager/tasks/${kind}/${taskId}/execute`, method: 'post', data: toForm({ requid$$: taskId, progressUid: taskId, taskId }) });
   return result.item;
 }
 
@@ -450,7 +450,7 @@ export async function saveJob(kind: JobKind, job: Job): Promise<void> {
   };
   if (job.jobUid) data.jobUid = job.jobUid;
   if (job.jobGroup) data.jobGroup = job.jobGroup;
-  await request({ url: `/manager/${kind}`, method: 'post', data: toForm(data) });
+  await request({ loading: true, url: `/manager/${kind}`, method: 'post', data: toForm(data) });
 }
 
 export async function fetchJobDetail(jobUid: string): Promise<JobDetail> {
@@ -458,11 +458,11 @@ export async function fetchJobDetail(jobUid: string): Promise<JobDetail> {
 }
 
 export async function deleteJob(jobUid: string): Promise<void> {
-  await request({ url: `/manager/jobs/${jobUid}`, method: 'delete' });
+  await request({ loading: true, url: `/manager/jobs/${jobUid}`, method: 'delete' });
 }
 
 export async function controlJob(jobUid: string, mode: JobControl): Promise<void> {
-  await request({ url: `/manager/jobs/${jobUid}/control`, method: 'post', data: toForm({ mode }) });
+  await request({ loading: true, url: `/manager/jobs/${jobUid}/control`, method: 'post', data: toForm({ mode }) });
 }
 
 export async function fetchJobHistory(jobUid: string, query: PageQuery): Promise<PageResult<ExecutionHistory>> {

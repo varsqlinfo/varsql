@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.ModelAndView;
 
-import com.varsql.web.constants.VIEW_PAGE;
+import com.varsql.web.constants.SecurityConstants;
 import com.daracl.common.app.beans.ResponseResult;
 import com.daracl.common.app.beans.api.ResponseHeader;
 import com.varsql.web.util.VarsqlUtils;
@@ -40,7 +40,8 @@ public class VarsqlCommonController extends AbstractController {
 	@RequestMapping(value={"","/"}, method= RequestMethod.GET)
 	public ModelAndView welcome(HttpServletRequest req, HttpServletResponse res,
 			ModelAndView mav) throws Exception {
-		return getRedirectModelAndView("/login");
+		// 첫 화면은 React 다. 로그인 여부와 권한에 맞는 화면은 React 가 정한다
+		return getRedirectModelAndView(SecurityConstants.APP_PATH + "/");
 	}
 
 	/**
@@ -66,22 +67,5 @@ public class VarsqlCommonController extends AbstractController {
 				.build(), null);
 	}
 
-	/**
-	 *
-	 * @Method Name  : helpPage
-	 * @Method 설명 : 도움말
-	 * @작성자   : ytkim
-	 * @작성일   : 2018. 2. 28.
-	 * @변경이력  :
-	 * @param req
-	 * @param res
-	 * @param mav
-	 * @return
-	 * @throws Exception
-	 */
-	@RequestMapping(value = "/common/helpPage", method= RequestMethod.GET)
-	public ModelAndView helpPage(HttpServletRequest req, HttpServletResponse res, ModelAndView mav) throws Exception {
-		return getModelAndView("/help/mainHelp", VIEW_PAGE.COMMON);
-	}
 
 }

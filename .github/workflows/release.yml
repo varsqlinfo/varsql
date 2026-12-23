@@ -1,6 +1,6 @@
 # VarSQL 릴리스
 # master 에 올라온 커밋에서 backend/gradle/libs.versions.toml 의 varsql 버전이 바뀌면(= v<버전> 태그가 아직 없으면)
-# 화면 + war 를 빌드하고 Tomcat 에 배포한 묶음을 GitHub Release 로 올린 뒤, Docker 이미지를 만들어 Docker Hub 에 올린다.
+# 화면 + war 를 빌드해 실행형 배포판(war + 기동 스크립트, Tomcat 없음)을 GitHub Release 로 올린 뒤, Docker 이미지를 만들어 Docker Hub 에 올린다.
 #
 # Docker 에 필요한 저장소 설정(Settings > Secrets and variables > Actions)
 #   secrets.DOCKERHUB_USERNAME, secrets.DOCKERHUB_TOKEN : Docker Hub 계정과 access token
@@ -25,10 +25,6 @@ permissions:
 concurrency:
   group: release
   cancel-in-progress: false
-
-env:
-  # 함께 묶는 Tomcat (10.1 계열, Jakarta EE 10)
-  TOMCAT_VERSION: 10.1.63
 
 jobs:
   version:
@@ -91,44 +87,26 @@ jobs:
           # 개발 PC 고정 경로(c:/zzz)를 쓰는 테스트는 뺀다(.github/ci-tests.gradle)
           ./gradlew test -I "$GITHUB_WORKSPACE/.github/ci-tests.gradle" -Dorg.gradle.java.home="$JAVA_HOME" --no-daemon
 
-      - name: Tomcat 내려받기
-        run: |
-          base="https://archive.apache.org/dist/tomcat/tomcat-10/v${TOMCAT_VERSION}/bin"
-          file="apache-tomcat-${TOMCAT_VERSION}.zip"
-          curl -fsSL --retry 3 -o "$file" "$base/$file"
-          curl -fsSL --retry 3 -o "$file.sha512" "$base/$file.sha512"
-          sha512sum -c "$file.sha512"
-          mkdir -p "dist/varsql-${VERSION}"
-          unzip -q "$file" -d "dist/varsql-${VERSION}"
-          mv "dist/varsql-${VERSION}/apache-tomcat-${TOMCAT_VERSION}" "dist/varsql-${VERSION}/apache-tomcat"
-
-      - name: 배포판 구성
-        run: |
-          tomcat="dist/varsql-${VERSION}/apache-tomcat"
-          # 기본 웹앱(ROOT, docs, examples, manager, host-manager)은 넣지 않는다
-          rm -rf "$tomcat"/webapps/*
-          # deployTomcat 은 setenv 가 있으면 덮어쓰지 않는다(배포판은 상대 경로 설정을 쓴다)
-          cp deploy/tomcat/setenv.bat deploy/tomcat/setenv.sh "$tomcat/bin/"
-          cp deploy/tomcat/README.txt "dist/varsql-${VERSION}/README.txt"
-          chmod +x "$tomcat"/bin/*.sh
-
-      - name: 화면 + war 빌드, Tomcat 에 배포
+      # 실행형 배포판: Tomcat 없이 java -jar 로 띄운다(war + deploy/boot 의 기동 스크립트). backend/varsql-web/build.gradle 의 releaseZip
+      - name: 화면 + war 빌드, 배포판 묶기
         working-directory: backend
         run: |
           chmod +x gradlew
-          ./gradlew deployTomcat \
-            -Dorg.gradle.java.home="$JAVA_HOME" \
-            -PtomcatHome="$GITHUB_WORKSPACE/dist/varsql-${VERSION}/apache-tomcat" \
-            -PvarsqlHome="$GITHUB_WORKSPACE/dist/varsql-${VERSION}/varsql-home" \
-            --no-daemon
+          ./gradlew releaseZip -Dorg.gradle.java.home="$JAVA_HOME" --no-daemon
 
-      - name: 묶기
+      - name: 배포판 확인
         run: |
-          test -s "dist/varsql-${VERSION}/apache-tomcat/webapps/varsql.war"
-          cp "dist/varsql-${VERSION}/apache-tomcat/webapps/varsql.war" "dist/varsql-${VERSION}.war"
+          mkdir -p dist
+          cp "backend/build/release/varsql-${VERSION}.zip" dist/
           cd dist
-          zip -qr "varsql-${VERSION}-tomcat.zip" "varsql-${VERSION}"
-          sha256sum "varsql-${VERSION}-tomcat.zip" "varsql-${VERSION}.war" > "varsql-${VERSION}.sha256"
+          unzip -q "varsql-${VERSION}.zip"
+          for f in app/varsql.war bin/start.sh bin/stop.sh bin/start.bat bin/stop.bat bin/env.sh bin/env.bat README.txt LICENSE.txt THIRD-PARTY-LICENSES.txt licenses/OFL-NotoSansKR.txt; do
+            test -s "varsql-${VERSION}/$f" || { echo "::error::배포판에 $f 가 없습니다."; exit 1; }
+          done
+          test -x "varsql-${VERSION}/bin/start.sh" || { echo "::error::start.sh 에 실행 권한이 없습니다."; exit 1; }
+          cp "varsql-${VERSION}/app/varsql.war" "varsql-${VERSION}.war"
+          rm -rf "varsql-${VERSION}"
+          sha256sum "varsql-${VERSION}.zip" "varsql-${VERSION}.war" > "varsql-${VERSION}.sha256"
           ls -l
 
       - name: GitHub Release
@@ -136,7 +114,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "v${VERSION}" \
-            "dist/varsql-${VERSION}-tomcat.zip" \
+            "dist/varsql-${VERSION}.zip" \
             "dist/varsql-${VERSION}.war" \
             "dist/varsql-${VERSION}.sha256" \
             --target "$GITHUB_SHA" \
@@ -188,7 +166,7 @@ jobs:
       - uses: docker/setup-buildx-action@v3
         if: steps.image.outputs.exists == 'false'
 
-      # 이미지는 저장소 루트의 Dockerfile 로 만든다(화면 → war → Tomcat 10.1)
+      # 이미지는 저장소 루트의 Dockerfile 로 만든다(화면 → war → java -jar 실행 이미지)
       - uses: docker/build-push-action@v6
         if: steps.image.outputs.exists == 'false'
         with:

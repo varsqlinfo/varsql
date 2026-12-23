@@ -7,7 +7,7 @@ import { validateAiProvider } from '@/pages/admin/pages/AiProvidersPage';
 describe('관리자 메뉴', () => {
   it('AI 설정 메뉴가 있다', () => {
     const group = ADMIN_MENUS.find((menu) => menu.label === 'AI 설정');
-    expect(group && 'items' in group ? group.items.map((item) => item.to) : []).toEqual(['/admin/ai/providers', '/admin/ai/models']);
+    expect(group && 'items' in group ? group.items.map((item) => item.to) : []).toEqual(['/admin/ai/providers', '/admin/ai/models', '/admin/ai/prompts']);
   });
 });
 

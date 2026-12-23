@@ -10,12 +10,15 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { GRID_SEARCH, WORKSPACE_GRID_BODY, WORKSPACE_GRID_STYLE } from '@/common/components/grid/gridSearch';
 import { Button } from '@/common/components/ui/button';
+import { DialogBackdropLock } from '@/common/components/ui/dialog';
 import { ContextMenu } from '@/common/components/ui/menu';
 import { useHorizontalWheel } from '@/common/hooks/useHorizontalWheel';
 import { t } from '@/common/i18n';
+import { copyText } from '@/common/utils/clipboard';
 import { cn } from '@/common/utils/cn';
-import { fetchObjectColumns, fetchObjects, fetchServiceMenu } from '../apis';
+import { fetchServiceMenu } from '../apis';
 import { fetchPreference } from '../apis/tools';
+import { invalidateObjectMeta, loadObjectColumns, loadObjectList } from '../objectMetaCache';
 import { invalidateCompletion } from '../sqlCompletion';
 import { defaultSchemaOf, qualifiedName, schemaListOf, useWorkspace } from '../store';
 import { ObjectDataExportDialog, TemplateResultDialog } from '../tools/ObjectDialogs';
@@ -92,9 +95,12 @@ export function ObjectPanel({ panel }: PanelComponentProps) {
     setLoading(true);
     setError(null);
     try {
-      // 새로 읽으면 편집기 자동완성 정보도 다시 읽게 한다
-      if (refresh) invalidateCompletion(conuid);
-      setObjects(await fetchObjects(conuid, objectType, refresh, schema));
+      // 새로 읽으면 편집기 자동완성 정보와 읽어 둔 메타 정보(컬럼, DDL)도 다시 읽게 한다
+      if (refresh) {
+        invalidateCompletion(conuid);
+        invalidateObjectMeta(conuid);
+      }
+      setObjects(await loadObjectList(conuid, objectType, schema, refresh));
     } catch (e) {
       setObjects([]);
       setError((e as Error).message);
@@ -114,7 +120,7 @@ export function ObjectPanel({ panel }: PanelComponentProps) {
   const insertSql = async (kind: SqlKind, name: string) => {
     try {
       // select * / count / drop 은 컬럼이 필요 없다
-      const columns = NO_COLUMN_KINDS.has(kind) ? [] : await fetchObjectColumns(conuid, objectType, name, schema);
+      const columns = NO_COLUMN_KINDS.has(kind) ? [] : await loadObjectColumns(conuid, objectType, name, schema);
       editorInsert?.(`${generateSql(kind, sqlName(name), columns)}\n`);
     } catch (e) {
       setError((e as Error).message);
@@ -138,7 +144,7 @@ export function ObjectPanel({ panel }: PanelComponentProps) {
 
   const runTemplate = async (group: UserTemplateGroup, template: UserTemplate, name: string) => {
     try {
-      const columns = await fetchObjectColumns(conuid, objectType, name, schema);
+      const columns = await loadObjectColumns(conuid, objectType, name, schema);
       const item = objects.find((object) => object.name === name);
       const result = await generateFromTemplate(conuid, template, { name: sqlName(name), remarks: item?.remarks ?? '' }, columns);
       if (!result.ok) {
@@ -163,7 +169,7 @@ export function ObjectPanel({ panel }: PanelComponentProps) {
 
   /** 복사(기존 copy): 객체 이름 */
   const copyName = (name: string) => {
-    navigator.clipboard.writeText(name).then(() => toast.success(t('복사했습니다.')), () => toast.error(t('복사하지 못했습니다.')));
+    copyText(name).then(() => toast.success(t('복사했습니다.')), () => toast.error(t('복사하지 못했습니다.')));
   };
 
   // 그리드 콜백은 고정하고(다시 만들지 않게) 최신 값은 ref 로 읽는다
@@ -342,7 +348,10 @@ export function ObjectPanel({ panel }: PanelComponentProps) {
           onInsert={editorInsert ?? undefined}
         />
       )}
-      <ObjectDataExportDialog conuid={conuid} open={exportTarget !== null} onClose={() => setExportTarget(null)} objectName={exportTarget ?? ''} schema={schema} maxExportCount={info.maxExportCount} />
+      {/* 내보내기는 입력하던 내용을 잃지 않게 바깥을 눌러도 닫지 않는다 */}
+      <DialogBackdropLock>
+        <ObjectDataExportDialog conuid={conuid} open={exportTarget !== null} onClose={() => setExportTarget(null)} objectName={exportTarget ?? ''} schema={schema} maxExportCount={info.maxExportCount} />
+      </DialogBackdropLock>
     </div>
   );
 }

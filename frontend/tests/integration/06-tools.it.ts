@@ -172,7 +172,7 @@ describe('환경설정: 내보낸 / 가져온 파일', () => {
     }
     // 내려받기 주소(화면은 주소로 바로 연다)
     const url = pref.fileDownloadUrl(exported.list[0].fileId);
-    const response = await rawRequest.get(url, { baseURL: '', responseType: 'blob', validateStatus: () => true });
+    const response = await rawRequest<Blob>({ url, method: 'get', baseURL: '', responseType: 'blob', validateStatus: () => true });
     note('pages/user/preferences/apis#fileDownloadUrl', 'normal', `GET ${url.replace(exported.list[0].fileId, '{fileId}')}`, response.status === 200 && (response.data as Blob).size > 0, `http ${response.status}, ${(response.data as Blob).size} bytes`);
 
     // 삭제는 마지막 파일 하나만(같은 종류가 여러 개 남는다)

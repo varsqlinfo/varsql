@@ -1,130 +1,45 @@
 package com.varsql.web.common.controller;
 
-import java.util.Collection;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
-import org.springframework.ui.ModelMap;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
 
-import com.varsql.core.auth.AuthorityTypeImpl;
-import com.varsql.web.common.service.UserCommonService;
-import com.varsql.web.constants.VIEW_PAGE;
-
-import lombok.RequiredArgsConstructor;
-
-
+import com.varsql.web.constants.SecurityConstants;
 
 /**
+ * 기존 화면 주소(/login, /lostPassword, /resetPassword)를 React 화면으로 보낸다.
+ * JSP 화면은 없앴다. 로그인 처리(/login_check)와 비밀번호 재설정 API(/api/auth/**)는 그대로다.
  *
-*-----------------------------------------------------------------------------
-* @PROJECT	: varsql
-* @NAME		: LoginController.java
-* @DESC		: 로그인  컨트롤러
-* @AUTHOR	: ytkim
-*-----------------------------------------------------------------------------
-  DATE			AUTHOR			DESCRIPTION
-*-----------------------------------------------------------------------------
-* 2019. 11. 1. 			ytkim			최초작성
-
-*-----------------------------------------------------------------------------
+ * 2026. 12. 23. JSP 제거. 화면은 {컨텍스트}/app/** (React) 만 쓴다.
  */
 @Controller
-@RequiredArgsConstructor
 public class LoginController extends AbstractController {
 
-	private final Logger logger = LoggerFactory.getLogger(LoginController.class);
-	
-	private final UserCommonService userCommonService; 
-
+	/** 로그인한 사용자가 와도 React 화면이 권한에 맞는 첫 화면으로 보낸다 */
 	@RequestMapping(value = "/login", method = {RequestMethod.POST, RequestMethod.GET})
-	public ModelAndView login(HttpServletRequest request, HttpServletResponse response) throws Exception {
-		Authentication auth =  SecurityContextHolder.getContext().getAuthentication();
-
-		if(auth != null && !"anonymousUser".equals(auth.getPrincipal())){
-			final Collection<? extends GrantedAuthority> authorities = auth.getAuthorities();
-
-			String url  = AuthorityTypeImpl.GUEST.mainPage();
-			String tmpAuthority = "";
-			for (final GrantedAuthority grantedAuthority : authorities) {
-				tmpAuthority = grantedAuthority.getAuthority();
-				if (tmpAuthority.equals(AuthorityTypeImpl.USER.name())) {
-					url  =  AuthorityTypeImpl.USER.mainPage();
-					break;
-				}else if (tmpAuthority.equals(AuthorityTypeImpl.GUEST.name())) {
-					url  =  AuthorityTypeImpl.GUEST.mainPage();
-					break;
-				}else if (tmpAuthority.equals(AuthorityTypeImpl.MANAGER.name())) {
-					url  =  AuthorityTypeImpl.USER.mainPage();
-					break;
-				}else if (tmpAuthority.equals(AuthorityTypeImpl.ADMIN.name())) {
-					url  =  AuthorityTypeImpl.USER.mainPage();
-					break;
-				}
-			}
-
-			return getRedirectModelAndView(url);
-		}
-
-		return getModelAndView("/loginForm", VIEW_PAGE.LOGIN);
+	public ModelAndView login() {
+		return getRedirectModelAndView(SecurityConstants.APP_LOGIN_URL);
 	}
 
-	@RequestMapping(value="/login", params="mode" , method = RequestMethod.GET)
-	public ModelAndView loginFailed(HttpServletRequest request, HttpServletResponse response , ModelAndView mav) throws Exception {
-		ModelMap model = mav.getModelMap();
-		model.addAttribute("login", "fail");
-
-		return  getModelAndView("/loginForm", VIEW_PAGE.LOGIN , model);
+	@GetMapping("/accessDenied")
+	public ModelAndView accessDenied() {
+		return getRedirectModelAndView(SecurityConstants.APP_LOGIN_URL);
 	}
 
-	/**
-	 *
-	 * @Method Name  : accessDenied
-	 * @Method 설명 : 권한없음
-	 * @작성자   : ytkim
-	 * @작성일   : 2019. 11. 1.
-	 * @변경이력  :
-	 * @return
-	 * @throws Exception
-	 */
-	@RequestMapping(value = "/accessDenied", method = RequestMethod.GET)
-	public ModelAndView accessDenied() throws Exception {
-		return getRedirectModelAndView("/login");
+	@GetMapping("/lostPassword")
+	public ModelAndView lostPassword() {
+		return getRedirectModelAndView(SecurityConstants.APP_PATH + "/lost-password");
 	}
-	
-	@RequestMapping(value = "/lostPassword", method = RequestMethod.GET)
-	public ModelAndView lostPassword(HttpServletRequest request, HttpServletResponse response , ModelAndView mav) throws Exception {
-		return getModelAndView("/lostPassword", VIEW_PAGE.LOGIN);
+
+	/** 예전 메일의 재설정 링크. 토큰 검사는 React 화면이 API 로 한다 */
+	@GetMapping("/resetPassword")
+	public ModelAndView resetPassword(@RequestParam(value = "token", required = true) String token) {
+		return getRedirectModelAndView(SecurityConstants.APP_PATH + "/reset-password?token=" + URLEncoder.encode(token, StandardCharsets.UTF_8));
 	}
-		
-	/**
-	 * @Method Name  : resetPassword
-	 * @desc : reset password 
-	 * @param request
-	 * @param response
-	 * @param mav
-	 * @return
-	 * @throws Exception
-	 */
-	@RequestMapping(value = "/resetPassword", method = RequestMethod.GET)
-	public ModelAndView resetPassword(@RequestParam(value = "token", required = true) String token, ModelAndView mav, HttpServletRequest req) throws Exception {
-		
-		if(userCommonService.isValidToken(token)) {
-			ModelMap model = mav.getModelMap();
-			return getModelAndView("/resetPassword", VIEW_PAGE.LOGIN, model);
-		}else {
-			return getModelAndView("/resetPasswordFail", VIEW_PAGE.LOGIN);
-		}
-	}
-		
 }

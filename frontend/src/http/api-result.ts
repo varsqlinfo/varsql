@@ -91,7 +91,7 @@ export interface ApiSuccess {
 
 /**
  * 백엔드 ResponseResult 를 검사한다. 성공이면 body 를 돌려주고, 아니면 ApiError 를 던진다.
- * axios 응답 인터셉터와 오류 응답(HTTP 401 등) 처리가 함께 쓴다.
+ * 응답 처리(src/http/axios.ts 의 request)와 오류 응답(HTTP 401 등) 처리가 함께 쓴다.
  */
 export function unwrapApiResult(data: unknown, httpStatus?: number): ApiSuccess {
   const result = data as ApiResult | null;

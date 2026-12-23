@@ -1,5 +1,6 @@
 package com.varsql.web.security;
 
+import com.varsql.web.constants.SecurityConstants;
 import com.daracl.common.app.beans.ResponseResult;
 
 import java.io.IOException;
@@ -168,6 +169,7 @@ public class VarsqlAuthenticationSuccessHandler extends SimpleUrlAuthenticationS
 
 		request.getSession().setAttribute(HttpSessionConstants.USER_SCREEN, userScreen);
 
-		return userInfo.getTopAuthority().mainPage();
+		// 권한별 첫 화면(/user/, /manager/ …)은 React 화면 경로 아래에 있다
+		return SecurityConstants.APP_PATH + userInfo.getTopAuthority().mainPage();
 	}
 }

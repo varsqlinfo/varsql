@@ -179,3 +179,144 @@ export async function saveAiModel(form: AiModelForm): Promise<AiModel> {
 export async function deleteAiModel(modelId: string): Promise<void> {
   await request({ url: `/admin/ai/models/${encodeURIComponent(modelId)}`, method: 'delete' });
 }
+
+/* ---------------- Prompt ---------------- */
+
+/** 프롬프트 종류(VTAI_PROMPT.PROMPT_TYPE). common 은 문장 종류와 관계없는 공통 구역 전부 */
+export const AI_PROMPT_TYPES = ['common', 'select', 'insert', 'update', 'delete', 'ddl'] as const;
+export type AiPromptType = (typeof AI_PROMPT_TYPES)[number];
+
+/** 프롬프트를 두는 언어(화면이 지원하는 언어) */
+export const AI_PROMPT_LANGUAGES = ['ko', 'en', 'ja', 'zh'] as const;
+export type AiPromptLanguage = (typeof AI_PROMPT_LANGUAGES)[number];
+
+/** 언어 → 내용(markdown). 비어 있는 언어는 기본값을 쓴다 */
+export type AiPromptContents = Partial<Record<AiPromptLanguage, string>>;
+
+/** AI 프롬프트(VTAI_PROMPT). 목록에는 contents 가 없다 */
+export interface AiPrompt {
+  promptId: string;
+  promptName: string;
+  description: string | null;
+  promptType: AiPromptType;
+  useYn: boolean;
+  /** 적용 대상. 둘 다 없으면 모든 모델 요청에 쓴다. 이름은 목록에만 있다 */
+  providerId: string | null;
+  providerName?: string | null;
+  modelId: string | null;
+  modelName?: string | null;
+  /** 마지막으로 저장한 버전 */
+  currentVersion: number;
+  /** 게시한 버전. 0 이면 게시 안 함 */
+  publishedVersion: number;
+  contents?: AiPromptContents;
+  regDt: string | null;
+  updDt: string | null;
+}
+
+/** AI 프롬프트 버전(VTAI_PROMPT_VERSION). 목록에는 contents 가 없다 */
+export interface AiPromptVersion {
+  promptId: string;
+  version: number;
+  /** CREATE, SAVE, RESTORE */
+  versionAction: string;
+  regId: string | null;
+  regDt: string | null;
+  publishedId: string | null;
+  publishedDt: string | null;
+  published: boolean;
+  current: boolean;
+  contents?: AiPromptContents;
+}
+
+export interface AiPromptForm {
+  /** 비어 있으면 새로 만든다 */
+  promptId: string;
+  promptName: string;
+  description: string;
+  /** 수정할 때는 바꿀 수 없다 */
+  promptType: AiPromptType;
+  useYn: Yn;
+  /** 이 Provider 의 모델로 요청할 때만 쓴다. 비우면 전체 */
+  providerId: string;
+  /** 이 모델로 요청할 때만 쓴다. 비우면 Provider 전체 */
+  modelId: string;
+  contents: Record<AiPromptLanguage, string>;
+}
+
+export function emptyAiPromptContents(): Record<AiPromptLanguage, string> {
+  return { ko: '', en: '', ja: '', zh: '' };
+}
+
+export function newAiPromptForm(promptType: AiPromptType = 'select'): AiPromptForm {
+  return { promptId: '', promptName: '', description: '', promptType, useYn: 'Y', providerId: '', modelId: '', contents: emptyAiPromptContents() };
+}
+
+/**
+ * 프롬프트 복사: 같은 종류 / 적용 대상 / 내용으로 새 프롬프트를 만든다(저장해야 등록된다).
+ * 원본을 사용 안 함으로 바꾸지 않도록 사용 여부는 N 으로 둔다
+ */
+export function copyAiPromptForm(form: AiPromptForm, promptName: string): AiPromptForm {
+  return { ...form, promptId: '', promptName: promptName.slice(0, 255), useYn: 'N', contents: { ...form.contents } };
+}
+
+/** AI 모델 전체(프롬프트의 적용 대상 선택용) */
+export async function fetchAiModelNames(): Promise<AiModel[]> {
+  return (await pageRequest<AiModel>('/admin/ai/models', { page: 1, pageSize: 1000 })).list;
+}
+
+export async function fetchAiPrompts(searchValue = '', promptType = ''): Promise<AiPrompt[]> {
+  return listRequest<AiPrompt>('/admin/ai/prompts', { searchValue: searchValue || undefined, promptType: promptType || undefined });
+}
+
+export async function fetchAiPrompt(promptId: string): Promise<AiPrompt> {
+  return itemRequest<AiPrompt>(`/admin/ai/prompts/${encodeURIComponent(promptId)}`);
+}
+
+/** 기본값(서버의 sql-prompt_{언어}.md)의 언어별 내용 */
+export async function fetchAiPromptDefaults(promptType: AiPromptType): Promise<AiPromptContents> {
+  return itemRequest<AiPromptContents>('/admin/ai/prompts/defaults', { promptType });
+}
+
+export function aiPromptPayload(form: AiPromptForm, publish: boolean): Record<string, unknown> {
+  return {
+    promptId: form.promptId || undefined,
+    promptName: form.promptName.trim(),
+    description: form.description,
+    promptType: form.promptType,
+    useYn: form.useYn === 'Y',
+    providerId: form.providerId,
+    modelId: form.modelId,
+    contents: JSON.stringify(form.contents),
+    publish,
+  };
+}
+
+/** 저장. 내용이 바뀌었으면 새 버전이 쌓인다. publish 면 그 버전을 바로 게시한다 */
+export async function saveAiPrompt(form: AiPromptForm, publish = false): Promise<AiPrompt> {
+  return (await request({ url: '/admin/ai/prompts', method: 'post', data: toForm(aiPromptPayload(form, publish)), loading: true })).item as AiPrompt;
+}
+
+/** 이력(버전)도 함께 지운다 */
+export async function deleteAiPrompt(promptId: string): Promise<void> {
+  await request({ url: `/admin/ai/prompts/${encodeURIComponent(promptId)}`, method: 'delete' });
+}
+
+/** 게시. version 을 주지 않으면 마지막으로 저장한 버전 */
+export async function publishAiPrompt(promptId: string, version?: number): Promise<AiPrompt> {
+  return (await request({ url: `/admin/ai/prompts/${encodeURIComponent(promptId)}/publish`, method: 'post', data: toForm({ version }) })).item as AiPrompt;
+}
+
+/** 버전 이력(최신 순, 내용 제외) */
+export async function fetchAiPromptVersions(promptId: string): Promise<AiPromptVersion[]> {
+  return listRequest<AiPromptVersion>(`/admin/ai/prompts/${encodeURIComponent(promptId)}/versions`);
+}
+
+export async function fetchAiPromptVersion(promptId: string, version: number): Promise<AiPromptVersion> {
+  return itemRequest<AiPromptVersion>(`/admin/ai/prompts/${encodeURIComponent(promptId)}/versions/${version}`);
+}
+
+/** 이전 버전의 내용으로 새 버전을 만든다(게시는 따로 한다) */
+export async function restoreAiPromptVersion(promptId: string, version: number): Promise<AiPrompt> {
+  return (await request({ url: `/admin/ai/prompts/${encodeURIComponent(promptId)}/versions/${version}/restore`, method: 'post' })).item as AiPrompt;
+}

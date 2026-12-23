@@ -43,10 +43,9 @@ public class AppInitFilter extends OncePerRequestFilter {
 	public static final String SETUP_REQUIRED_MESSAGE_CODE = "app.setup.required";
 	
 	/** war 에 React 화면(classpath:/static/app/index.html)이 있는지 */
-	static final boolean REACT_APP_BUNDLED = new ClassPathResource("static/app/index.html").exists();
 
 	private OrRequestMatcher setupMatcher = new OrRequestMatcher(
-		SpringUtils.toAntPathMatchers(SecurityConstants.WEB_RESOURCES,"/setup","/i18nMessage","/setup/**","/api/setup/**","/app/**")
+		SpringUtils.toAntPathMatchers("/i18nMessage","/api/setup/**","/app/**")
 	);
 	
 
@@ -70,7 +69,7 @@ public class AppInitFilter extends OncePerRequestFilter {
 			HttpServletResponse httpResponse = (HttpServletResponse) response;
 			try {
 				// React 화면이 war 에 들어 있으면 React 설치 화면으로, 아니면 기존 설치 화면으로
-				httpResponse.sendRedirect(httpRequest.getContextPath() + (REACT_APP_BUNDLED ? "/app/setup" : "/setup"));
+				httpResponse.sendRedirect(httpRequest.getContextPath() + SecurityConstants.APP_PATH + "/setup");
 				return;
 			} catch (Exception e) {
 				throw e;

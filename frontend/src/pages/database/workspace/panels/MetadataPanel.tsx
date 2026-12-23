@@ -5,6 +5,7 @@ import type { ColumnSqlKind } from '../tools/sqlGen';
 import type { UserTemplate, UserTemplateGroup } from '../tools/userTemplates';
 import type { MenuEntry } from '@/common/components/ui/menu';
 import { DaraGrid } from '@daracl/grid-react';
+import { RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { GRID_SEARCH, WORKSPACE_GRID_BODY, WORKSPACE_GRID_STYLE } from '@/common/components/grid/gridSearch';
@@ -13,8 +14,9 @@ import { LazyCodeViewer } from '@/common/components/SqlEditor/LazyCodeViewer';
 import { ContextMenu } from '@/common/components/ui/menu';
 import { t } from '@/common/i18n';
 import { cn } from '@/common/utils/cn';
-import { fetchObjectColumns } from '../apis';
-import { fetchObjectDdl, fetchPreference } from '../apis/tools';
+import { fetchPreference } from '../apis/tools';
+import { invalidateObjectMeta, loadObjectColumns, loadObjectDdl, useObjectMetaVersion } from '../objectMetaCache';
+import { invalidateCompletion } from '../sqlCompletion';
 import { defaultSchemaOf, qualifiedName, useWorkspace } from '../store';
 import { TemplateResultDialog } from '../tools/ObjectDialogs';
 import { COLUMN_SQL_KINDS, generateColumnSql } from '../tools/sqlGen';
@@ -69,11 +71,15 @@ export function MetadataPanel({ panel }: PanelComponentProps) {
   const [tab, setTab] = useState<MetaTab>('column');
   const [ddl, setDdl] = useState<{ key: string; script: string; error?: string } | null>(null);
 
+  // 새로 고침하면 바뀐다(객체 목록의 새로 고침, 아래 새로 고침 버튼)
+  const metaVersion = useObjectMetaVersion();
+
+  // 컬럼 정보는 처음 한 번만 서버에서 읽고, 그 뒤에는 읽어 둔 것을 쓴다(objectMetaCache)
   useEffect(() => {
     if (!selectedObject) return undefined;
     let active = true;
     setError(null);
-    fetchObjectColumns(conuid, selectedObject.objectType, selectedObject.name, schema)
+    loadObjectColumns(conuid, selectedObject.objectType, selectedObject.name, schema)
       .then((list) => active && setColumns(list))
       .catch((e: Error) => {
         if (!active) return;
@@ -83,14 +89,14 @@ export function MetadataPanel({ panel }: PanelComponentProps) {
     return () => {
       active = false;
     };
-  }, [conuid, selectedObject, schema]);
+  }, [conuid, selectedObject, schema, metaVersion]);
 
-  // DDL 은 탭을 볼 때만 읽는다(기존과 같다). 객체가 바뀌면 다시 읽는다
-  const ddlKey = selectedObject ? [conuid, schema, selectedObject.objectType, selectedObject.name].join('|') : '';
+  // DDL 은 탭을 볼 때만 읽는다(기존과 같다). 객체가 바뀌면 다시 읽는다(읽어 둔 것이 있으면 그것을 쓴다)
+  const ddlKey = selectedObject ? [conuid, schema, selectedObject.objectType, selectedObject.name, metaVersion].join('|') : '';
   useEffect(() => {
     if (tab !== 'ddl' || !selectedObject || !ddlKey) return undefined;
     let active = true;
-    fetchObjectDdl(conuid, selectedObject.objectType, selectedObject.name, schema)
+    loadObjectDdl(conuid, selectedObject.objectType, selectedObject.name, schema)
       .then((script) => active && setDdl({ key: ddlKey, script }))
       .catch((e: Error) => active && setDdl({ key: ddlKey, script: '', error: e.message }));
     return () => {
@@ -209,6 +215,19 @@ export function MetadataPanel({ panel }: PanelComponentProps) {
             </button>
           ))}
           {error && <span role="alert" className="ml-2 truncate self-center text-xs text-destructive">{error}</span>}
+          <button
+            type="button"
+            className="mb-0.5 ml-auto inline-flex size-5 shrink-0 items-center justify-center self-center rounded text-muted-foreground hover:bg-accent hover:text-foreground"
+            aria-label={t('메타 정보 새로고침')}
+            title={t('메타 정보 새로고침')}
+            onClick={() => {
+              // 편집기 자동완성도 새 컬럼 정보를 읽게 한다
+              invalidateCompletion(conuid);
+              invalidateObjectMeta(conuid, { objectType: selectedObject.objectType, name: selectedObject.name, schema });
+            }}
+          >
+            <RefreshCw className="size-3.5" />
+          </button>
         </div>
       )}
       {selectedObject && tab === 'column' && (

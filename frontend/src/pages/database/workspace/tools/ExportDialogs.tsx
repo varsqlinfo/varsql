@@ -12,6 +12,7 @@ import { Dialog } from '@/common/components/ui/dialog';
 import { Select } from '@/common/components/ui/select';
 import { t } from '@/common/i18n';
 import { createUid } from '@/common/utils/uid';
+import { downloadUrl } from '@/http/download';
 import { FormAlert } from '@/layouts/AuthLayout';
 import { fileDownloadUrl } from '@/pages/user/preferences/apis';
 import {
@@ -410,7 +411,7 @@ export function TableDataExportDialog({ conuid, open, onClose, maxExportCount }:
     try {
       const { fileId: id, failedTables } = await exportTableDataResult(conuid, { schema: picker.schema, exportType, fileName: fileName.trim() || 'table-data-export', limit, charset: charset.trim() || 'utf-8', exportItems: items }, createUid());
       setFileId(id);
-      if (id) window.location.href = fileDownloadUrl(id);
+      if (id) downloadUrl(fileDownloadUrl(id));
       if (failedTables.length > 0) toast.warning(t('내보내지 못한 테이블이 있습니다: {0}', failedTables.join(', ')));
       else toast.success(t('내보냈습니다. 환경설정 > 내보낸 파일에서도 받을 수 있습니다.'));
     } catch (e) {
@@ -435,7 +436,7 @@ export function TableDataExportDialog({ conuid, open, onClose, maxExportCount }:
     >
       <div className="flex flex-col gap-3">
         {picker.error && <FormAlert type="error">{picker.error}</FormAlert>}
-        {fileId && <FormAlert type="success"><a className="underline" href={fileDownloadUrl(fileId)}>{t('만든 파일 다시 받기')}</a></FormAlert>}
+        {fileId && <FormAlert type="success"><a className="underline" href={fileDownloadUrl(fileId)} download>{t('만든 파일 다시 받기')}</a></FormAlert>}
         <div className="flex flex-wrap items-end gap-3">
           <SchemaSelect schemas={picker.schemas} value={picker.schema} onChange={picker.setSchema} />
           <TextField id="data-name" label={t('파일 이름')} value={fileName} onChange={setFileName} className="w-48" />

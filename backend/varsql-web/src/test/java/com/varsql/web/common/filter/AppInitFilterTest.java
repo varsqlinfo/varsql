@@ -14,7 +14,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 /**
- * 설치 전(setup 모드) 필터: 설치 경로만 통과, ajax 는 JSON, 화면 요청은 /setup 으로 redirect.
+ * 설치 전(setup 모드) 필터: 설치 경로만 통과, ajax 는 JSON, 화면 요청은 React 설치 화면(/app/setup)으로 redirect.
  */
 class AppInitFilterTest {
 
@@ -30,7 +30,7 @@ class AppInitFilterTest {
 
 	@Test
 	void setupPathsPass() throws Exception {
-		for (String path : new String[] {"/api/setup", "/api/setup/install", "/setup", "/app/setup", "/webstatic/a.js"}) {
+		for (String path : new String[] {"/api/setup", "/api/setup/install", "/app/setup", "/app/assets/a.js"}) {
 			MockFilterChain chain = new MockFilterChain();
 			filter.doFilter(request(path, true), new MockHttpServletResponse(), chain);
 			assertNotNull(chain.getRequest(), "통과해야 함 : " + path);
@@ -56,6 +56,6 @@ class AppInitFilterTest {
 		filter.doFilter(request("/login", false), response, chain);
 
 		assertNull(chain.getRequest());
-		assertEquals("/varsql/setup", response.getRedirectedUrl());
+		assertEquals("/varsql/app/setup", response.getRedirectedUrl());
 	}
 }

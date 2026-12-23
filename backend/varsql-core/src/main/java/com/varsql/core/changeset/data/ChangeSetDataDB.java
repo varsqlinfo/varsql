@@ -1,7 +1,6 @@
 package com.varsql.core.changeset.data;
 
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -47,16 +46,8 @@ public class ChangeSetDataDB implements ChangeSetData{
 	}
 	
 	private Connection getConnection() throws ClassNotFoundException, SQLException {
-
-		DBVenderType dbType = DBVenderType.getDBType(connectionInfo.getType());
-		try {
-			Class.forName(dbType.getDriverClass());
-		} catch (ClassNotFoundException e) {
-			// 드라이버 버전에 따라 클래스 이름이 다르다(mysql 등). 이미 등록된 드라이버를 DriverManager 가 찾는다
-		}
-
-		return DriverManager.getConnection(connectionInfo.getUrl(), connectionInfo.getUsername(),
-				connectionInfo.getPassword());
+		// 클래스 경로의 드라이버, 없으면 설치 화면에서 올린 jar 의 드라이버로 연결한다
+		return com.varsql.core.common.util.MetaDbDriverLoader.getConnection(connectionInfo);
 	}
 
 

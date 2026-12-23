@@ -20,7 +20,7 @@ const state = () => readState();
 
 /** 화면이 주소로 바로 여는 내려받기(GET) */
 async function download(url: string) {
-  const response = await rawRequest.get(url, { baseURL: '', responseType: 'blob', validateStatus: () => true });
+  const response = await rawRequest<Blob>({ url, method: 'get', baseURL: '', responseType: 'blob', validateStatus: () => true });
   return { status: response.status, size: (response.data as Blob)?.size ?? 0, type: String(response.headers['content-type'] ?? '') };
 }
 

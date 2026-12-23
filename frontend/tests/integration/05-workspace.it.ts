@@ -260,7 +260,7 @@ describe('작업 화면: 게시판', () => {
     expect(detail.fileList.length).toBeGreaterThan(0);
     note('common/board/apis#BoardApi(databases).save', 'crud', '글 + 첨부 저장 → 상세에 내용 / 파일', true, `파일 ${detail.fileList.length}개, modifyAuth ${String(detail.modifyAuth)}`);
 
-    const fileResponse = await rawRequest.get(`/varsql/api${board.fileUrl(article!.articleId, detail.fileList[0].fileId)}`.replace('/varsql/api/varsql/api', '/varsql/api'), { baseURL: '', responseType: 'blob', validateStatus: () => true });
+    const fileResponse = await rawRequest<Blob>({ url: `/varsql/api${board.fileUrl(article!.articleId, detail.fileList[0].fileId)}`.replace('/varsql/api/varsql/api', '/varsql/api'), method: 'get', baseURL: '', responseType: 'blob', validateStatus: () => true });
     note('common/board/apis#BoardApi(databases).fileUrl', 'normal', '첨부 내려받기 GET', fileResponse.status === 200, `http ${fileResponse.status}, ${(fileResponse.data as Blob).size} bytes`);
 
     await board.save({ articleId: article!.articleId, title, contents: '<p>연동 테스트 글(수정)</p>', noticeYn: 'Y' }, [], []);

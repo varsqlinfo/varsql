@@ -10,6 +10,7 @@ import { Dialog } from '@/common/components/ui/dialog';
 import { Select } from '@/common/components/ui/select';
 import { useDarkMode } from '@/common/hooks/useDarkMode';
 import { t } from '@/common/i18n';
+import { openWindow } from '@/common/utils/popup';
 import { ApiError, ResultCode } from '@/http/api-result';
 import { FormAlert } from '@/layouts/AuthLayout';
 import { fetchErdInfo, fetchErdRelations, fetchSavedErd, fetchTablesWithColumns, saveErd } from '../apis/tools';
@@ -27,7 +28,7 @@ export function erdWindowUrl(conuid: string, schema?: string): string {
 
 /** ERD 새 창 열기 */
 export function openErdWindow(conuid: string, schema?: string) {
-  window.open(erdWindowUrl(conuid, schema), '_blank', 'noopener');
+  openWindow(erdWindowUrl(conuid, schema), { width: 1600 });
 }
 
 interface ErdViewProps {

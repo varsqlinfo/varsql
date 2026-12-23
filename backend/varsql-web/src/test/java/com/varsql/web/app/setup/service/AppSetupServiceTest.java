@@ -65,6 +65,39 @@ public class AppSetupServiceTest {
 	}
 
 
+	/** 설치 화면에서 고른 언어가 관리자 계정의 언어가 된다. 모르는 값이면 영어 */
+	@Test
+	void adminLangFollowsSelectedLanguage() {
+		assertEquals("ko", AppSetupService.adminLang("ko"));
+		assertEquals("ja", AppSetupService.adminLang("ja-JP"));
+		assertEquals("zh", AppSetupService.adminLang("ZH"));
+		assertEquals("en", AppSetupService.adminLang(null));
+		assertEquals("en", AppSetupService.adminLang("fr"));
+	}
+
+	/** 올린 드라이버 파일 이름: 폴더를 떼고 jar 만 받는다. 경로를 벗어나는 이름은 받지 않는다 */
+	@Test
+	void driverJarNameAcceptsOnlyPlainJarNames() {
+		assertEquals("postgresql-42.7.4.jar", AppSetupService.driverJarName("postgresql-42.7.4.jar"));
+		assertEquals("ojdbc11.jar", AppSetupService.driverJarName("C:\\fakepath\\ojdbc11.jar"));
+		assertEquals("driver.jar", AppSetupService.driverJarName("../../driver.jar"));
+		assertEquals(null, AppSetupService.driverJarName("driver.zip"));
+		assertEquals(null, AppSetupService.driverJarName("..jar"));
+		assertEquals(null, AppSetupService.driverJarName("my driver.jar"));
+		assertEquals(null, AppSetupService.driverJarName(null));
+	}
+
+	/** 설치가 끝난 서버(테스트 설치 경로)에는 드라이버를 올릴 수 없다 */
+	@Test
+	void uploadDriverIsRejectedAfterInstall() {
+		if (!com.varsql.core.configuration.Configuration.getInstance().existsAppConfigFile()) {
+			return;
+		}
+		ResponseResult<?> result = new AppSetupService().uploadDriver("postgresql", List.of());
+		assertEquals(ResultStatusCode.DATA_NOT_VALID, result.getHeader().getResultCode());
+		assertTrue(result.getHeader().getResultMessage().contains("already installed"));
+	}
+
 	private static SetupConfigDTO validDto(DatabaseVO dbInfo) {
 		SetupConfigDTO dto = new SetupConfigDTO();
 		dto.setUserInfo(AdminVO.builder().id("admin").name("varsql admin").email("admin@varsql.test").pw("a1234").confirmPw("a1234").build());

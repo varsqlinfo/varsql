@@ -28,6 +28,8 @@ import 'monaco-editor/features/gotoLine/register';
 import 'monaco-editor/features/quickCommand/register';
 // 파일 보기(설정 / 내보내기 파일)용
 import 'monaco-editor/languages/definitions/xml/register';
+// AI 프롬프트(관리자 > AI 설정) 편집용
+import 'monaco-editor/languages/definitions/markdown/register';
 // 사용자 템플릿(JEXL, DB 설정 / 텍스트 변환) 편집용
 import './jexlTemplate';
 

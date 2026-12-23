@@ -1,6 +1,7 @@
+import { downloadUrl as coreDownloadUrl } from '@daracl/core/utils';
 import { t } from '@/common/i18n';
 import { unwrapApiResult } from './api-result';
-import { getCommonHeaders, rawRequest, toForm } from './axios';
+import { rawRequest, toForm } from './axios';
 
 /** Content-Disposition 에서 파일 이름 꺼내기(filename*=UTF-8'' 우선) */
 export function dispositionFileName(header: string | null | undefined, fallback: string): string {
@@ -22,16 +23,22 @@ export function dispositionFileName(header: string | null | undefined, fallback:
   }
 }
 
-/** 받은 Blob 을 파일로 저장 */
+/** 받은 Blob 을 파일로 저장(@daracl/core 의 downloadUrl) */
 export function saveBlob(blob: Blob, fileName: string): void {
   const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = fileName;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  try {
+    coreDownloadUrl(url, fileName);
+  } finally {
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  }
+}
+
+/**
+ * 주소의 파일 받기(@daracl/core 의 downloadUrl). 화면을 그 주소로 옮기지 않으므로(location.href 를 바꾸지 않는다)
+ * 저장하지 않은 SQL 이 있을 때 뜨는 "사이트에서 나가시겠습니까?" 확인이 나오지 않는다. 파일 이름은 서버가 준 것을 쓴다.
+ */
+export function downloadUrl(url: string): void {
+  coreDownloadUrl(url, '');
 }
 
 /**
@@ -39,14 +46,15 @@ export function saveBlob(blob: Blob, fileName: string): void {
  * url 은 /api 아래 경로(예: /databases/{conuid}/export/ddl/download)
  */
 export async function postDownload(url: string, params: Record<string, unknown>, fallbackName = 'download'): Promise<string> {
-  const response = await rawRequest.request<Blob>({
-    baseURL: import.meta.env.VITE_BASE_URL,
+  // 받는 동안 작업 중 표시를 띄우고, 크기를 알 수 있으면 진행률(%)을 보여 준다
+  const response = await rawRequest<Blob>({
     url,
     method: 'post',
     data: toForm(params),
     responseType: 'blob',
-    headers: getCommonHeaders(),
     validateStatus: () => true,
+    loading: t('파일을 만들고 있습니다…'),
+    showProgress: true,
   });
   const type = String(response.headers['content-type'] ?? '');
   if (type.includes('application/json') || response.status >= 400) {
