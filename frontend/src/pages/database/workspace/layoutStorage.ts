@@ -1,12 +1,13 @@
-import type { GoldenLayoutConvertOptions, LayoutConfig, LayoutStorageAdapter } from 'varsql-layout';
+import type { GoldenLayoutConvertOptions, LayoutConfig, LayoutStorageAdapter } from '@daracl/layout';
 import type { WorkspaceInfo } from './apis';
-import { convertGoldenLayoutConfig, isGoldenLayoutConfig } from 'varsql-layout';
+import { convertGoldenLayoutConfig, isGoldenLayoutConfig } from '@daracl/layout';
 import { t } from '@/common/i18n';
 import { savePreference } from './apis/tools';
+import { workspaceComponentMetas } from './plugins';
 
 /*
  * SQL 작업 화면 레이아웃 저장(사용자 설정 main.database.setting).
- * - 새 화면은 varsqlLayoutConfig 속성에 varsql-layout 형식으로 저장한다.
+ * - 새 화면은 varsqlLayoutConfig 속성에 @daracl/layout 형식으로 저장한다.
  * - 기존 화면이 쓰던 layoutConfig(Golden Layout JSON 문자열)는 읽기만 하고 그대로 둔다.
  *   (새 저장값이 없을 때 처음 한 번 변환해서 보여 주고, 기존 값은 지우거나 덮어쓰지 않는다)
  */
@@ -46,21 +47,27 @@ export function savedLayout(setting: Record<string, unknown>): unknown {
   return null;
 }
 
-/** 플러그인 패널(기존 pluginComponent 의 componentState.key) */
-export const PLUGIN_PANELS: Record<string, { component: string; title: string }> = {
-  glossary: { component: 'glossary', title: t('용어집') },
-  history: { component: 'history', title: t('SQL 이력') },
-};
+/*
+ * 컴포넌트 패널의 이름 / 제목은 plugins/index.ts 의 등록 표에서 온다.
+ * 등록 표는 패널 코드를 불러오고 패널 코드는 다시 이 모듈을 불러올 수 있어서(순환), 모듈을 읽을 때가 아니라 쓸 때 계산한다.
+ */
+
+/** 기존 Golden Layout 의 pluginComponent key(componentState.key) → 컴포넌트 */
+function legacyPluginPanel(key: string): { component: string; title: string } | null {
+  const meta = workspaceComponentMetas().find((item) => item.legacyKey === key);
+  return meta ? { component: meta.name, title: meta.title } : null;
+}
 
 /** 패널 이름(지금 언어). 저장된 레이아웃의 title 은 저장할 때 언어라서 불러올 때 이 값으로 바꾼다 */
-export const PANEL_TITLES: Record<string, string> = {
-  dbObject: t('객체'),
-  dbMetadata: t('메타 정보'),
-  sqlEditor: 'SQL',
-  sqlData: t('결과'),
-  board: t('게시판'),
-  ...Object.fromEntries(Object.values(PLUGIN_PANELS).map((panel) => [panel.component, panel.title])),
-};
+export function panelTitles(): Record<string, string> {
+  return {
+    dbObject: t('객체'),
+    dbMetadata: t('메타 정보'),
+    sqlEditor: 'SQL',
+    sqlData: t('결과'),
+    ...Object.fromEntries(workspaceComponentMetas().map((meta) => [meta.name, meta.title])),
+  };
+}
 
 /** 기존 Golden Layout 컴포넌트 이름 → 새 패널 */
 export const goldenLayoutOptions: GoldenLayoutConvertOptions = {
@@ -75,8 +82,7 @@ export const goldenLayoutOptions: GoldenLayoutConvertOptions = {
       case 'sqlDataComponent':
         return { component: 'sqlData', title: t('결과') };
       case 'pluginComponent': {
-        const plugin = PLUGIN_PANELS[String(state?.key ?? '')];
-        return plugin ? { component: plugin.component, title: plugin.title } : null;
+        return legacyPluginPanel(String(state?.key ?? ''));
       }
       default:
         return null;
@@ -91,13 +97,13 @@ export const CORE_PANELS = new Set(['dbObject', 'dbMetadata', 'sqlEditor', 'sqlD
  * 기본 패널은 닫기 버튼을 없애고(기존 Golden Layout 값은 isClosable 이 빠져 있을 수 있다),
  * 아는 패널의 이름은 지금 언어로 맞춘다.
  */
-export function lockCorePanels<T>(node: T): T {
+export function lockCorePanels<T>(node: T, titles: Record<string, string> = panelTitles()): T {
   const item = node as { component?: string; title?: string; closable?: boolean; children?: unknown[]; root?: unknown } | null;
   if (!item || typeof item !== 'object') return node;
-  if (item.root) lockCorePanels(item.root);
+  if (item.root) lockCorePanels(item.root, titles);
   if (item.component && CORE_PANELS.has(item.component)) item.closable = false;
-  if (item.component && PANEL_TITLES[item.component]) item.title = PANEL_TITLES[item.component];
-  item.children?.forEach((child) => lockCorePanels(child));
+  if (item.component && titles[item.component]) item.title = titles[item.component];
+  item.children?.forEach((child) => lockCorePanels(child, titles));
   return node;
 }
 

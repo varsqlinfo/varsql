@@ -211,8 +211,8 @@
 .dg-cell.varsql-link-cell { color: var(--color-primary); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; font-weight: 500; }
 
 
-/* varsql-layout(도킹 레이아웃): 어두운 테마에서는 앱 색을 따른다(레이아웃 기본은 밝은 색) */
-.dark .varsql-layout {
+/* @daracl/layout(도킹 레이아웃): 어두운 테마에서는 앱 색을 따른다(레이아웃 기본은 밝은 색) */
+.dark .daracl-layout {
   --vl-bg: var(--background);
   --vl-border: var(--border);
   --vl-header-bg: var(--card);

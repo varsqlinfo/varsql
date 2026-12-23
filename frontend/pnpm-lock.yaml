@@ -184,7 +184,7 @@ settings:
 overrides:
   '@daracl/grid': file:vendor/daracl-grid-1.0.2.tgz
   '@daracl/grid-react': file:vendor/daracl-grid-react-1.0.1.tgz
-  varsql-layout: file:vendor/varsql-layout-0.1.0.tgz
+  '@daracl/layout': file:vendor/daracl-layout-0.1.1.tgz
   dompurify: 3.5.1
   htmlparser2: 12.0.0
   domutils: 4.1.2
@@ -214,6 +214,9 @@ importers:
       '@daracl/grid-react':
         specifier: file:vendor/daracl-grid-react-1.0.1.tgz
         version: file:vendor/daracl-grid-react-1.0.1.tgz(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@daracl/layout':
+        specifier: file:vendor/daracl-layout-0.1.1.tgz
+        version: file:vendor/daracl-layout-0.1.1.tgz(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@daracl/sql-parser':
         specifier: file:vendor/daracl-sql-parser-0.1.4.tgz
         version: file:vendor/daracl-sql-parser-0.1.4.tgz
@@ -265,9 +268,6 @@ importers:
       tailwind-merge:
         specifier: 3.7.3
         version: 3.7.3
-      varsql-layout:
-        specifier: file:vendor/varsql-layout-0.1.0.tgz
-        version: file:vendor/varsql-layout-0.1.0.tgz(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       zustand:
         specifier: 5.1.0
         version: 5.1.0(@types/react@19.3.4)(react@19.3.1)
@@ -430,6 +430,19 @@ packages:
     resolution: {integrity: sha512-l5NpJEvFpgi4Hsw43tf6GkRT7jUuE49IoehEzF+YCS5zHSJ1Xs+jOyONgyLcFYv0pad6AvxWJUyZZP7rX5jOOA==, tarball: file:vendor/daracl-grid-1.0.2.tgz}
     version: 1.0.2
     engines: {node: ^20.19.0 || >=22.12.0}
+
+  '@daracl/layout@file:vendor/daracl-layout-0.1.1.tgz':
+    resolution: {integrity: sha512-fRs0kC8rt06L7ImDOTuVtOtINCy0X3yiNGjLYVTsssNrYpiUsxNzLKS8LddCdJDRfON7Gu4pZ4LY9BWdgJJ3nw==, tarball: file:vendor/daracl-layout-0.1.1.tgz}
+    version: 0.1.1
+    engines: {node: ^20.19.0 || >=22.12.0}
+    peerDependencies:
+      react: ^18.2.0 || ^19.0.0
+      react-dom: ^18.2.0 || ^19.0.0
+    peerDependenciesMeta:
+      react:
+        optional: true
+      react-dom:
+        optional: true
 
   '@daracl/lint-config@0.0.7':
     resolution: {integrity: sha512-I4DSs5sJmHetJTBQfykKXz7UPuytDtkHxQOnO/ZokduSkChcXEjx47vsOMgxWCkFVIwE94+FE1rZvQnSleX6kg==}
@@ -1858,19 +1871,6 @@ packages:
   util-deprecate@1.0.2:
     resolution: {integrity: sha512-EPD5q1uXyFxJpCrLnCc1nHnq3gOa6DZBocAIiI2TaSCA7VCJ1UJDMagCzIkXNsUYfD1daK//LTEQ8xiIbrHtcw==}
 
-  varsql-layout@file:vendor/varsql-layout-0.1.0.tgz:
-    resolution: {integrity: sha512-Kue1BBTOX/5TZYDHJUSx4aDaNmV8/+5MpJmzeLRrPyF8SfNk1urpyuamLmG1t5FY9BtdvY7Ct4oX9ebB3I92Rg==, tarball: file:vendor/varsql-layout-0.1.0.tgz}
-    version: 0.1.0
-    engines: {node: ^20.19.0 || >=22.12.0}
-    peerDependencies:
-      react: ^18.2.0 || ^19.0.0
-      react-dom: ^18.2.0 || ^19.0.0
-    peerDependenciesMeta:
-      react:
-        optional: true
-      react-dom:
-        optional: true
-
   vite@8.4.4:
     resolution: {integrity: sha512-UTXAyqEBRcwJNo562rfFirbxBDHRJg7RbYGBdSDsBp+UyZQqc3aOX39Mi0ga4gPT8T0/9w8lMTaDC/RTaJO+RQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
@@ -2135,6 +2135,11 @@ snapshots:
       pdfkit: 0.20.2
     transitivePeerDependencies:
       - sass
+
+  '@daracl/layout@file:vendor/daracl-layout-0.1.1.tgz(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+    optionalDependencies:
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
 
   '@daracl/lint-config@0.0.7(@typescript-eslint/eslint-plugin@8.76.0(@typescript-eslint/parser@8.76.0(eslint@10.17.0(jiti@2.7.0))(typescript@5.9.3))(eslint@10.17.0(jiti@2.7.0))(typescript@5.9.3))(@typescript-eslint/parser@8.76.0(eslint@10.17.0(jiti@2.7.0))(typescript@5.9.3))(eslint@10.17.0(jiti@2.7.0))(postcss@8.5.35)(stylelint-config-html@2.0.0(postcss-html@2.0.1(postcss@8.5.35))(stylelint@18.2.0))(stylelint-config-recommended-scss@18.0.0(postcss@8.5.35)(stylelint@18.2.0))(stylelint-config-recommended@19.1.0(stylelint@18.2.0))(stylelint@18.2.0)(typescript@5.9.3)':
     dependencies:
@@ -3453,11 +3458,6 @@ snapshots:
       punycode: 2.3.1
 
   util-deprecate@1.0.2: {}
-
-  varsql-layout@file:vendor/varsql-layout-0.1.0.tgz(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
-    optionalDependencies:
-      react: 19.3.1
-      react-dom: 19.3.1(react@19.3.1)
 
   vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0):
     dependencies:

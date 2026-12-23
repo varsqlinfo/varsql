@@ -17,7 +17,7 @@
 - JSP 화면을 대체한다. 백엔드는 REST API(`{컨텍스트}/api/**`, 응답 `{header, body}`)만 쓴다. 화면 경로 `{컨텍스트}/app/` (`.env` 의 `VITE_*`)
 - 저장소: `../backend`(Spring Boot 3, Gradle 루트) + `frontend/`. `bootWar` 가 `frontend/dist` 를 war 의 `static/app` 에 넣는다
 - 디렉터리: `src/{http, stores, router, layouts, common, pages/<영역>}`, `tests/<영역>`, `vendor/`(로컬 라이브러리 tgz), `harness/`(점검 · 임시 빌드 · 규칙)
-- 로컬 라이브러리: `@daracl/grid`, `@daracl/grid-react`, `@daracl/sql-parser`, `@daracl/cron-builder`, `varsql-layout` — 원본은 수정하지 않고 `pnpm pack` tgz 를 `vendor/` 에 둔다
+- 로컬 라이브러리: `@daracl/grid`, `@daracl/grid-react`, `@daracl/sql-parser`, `@daracl/cron-builder`, `@daracl/layout` — 원본은 수정하지 않고 `pnpm pack` tgz 를 `vendor/` 에 둔다
 - 상세 문서: `../docs/10-FRONTEND.md`(구성 · 구현 현황 · 남은 일), `../docs/09-REST-API.md`, `../docs/08-BOOT3-MIGRATION-LOG.md`
 
 ## 명령어
@@ -66,5 +66,5 @@
 <!-- harness:custom-start -->
 (여기에 이 프로젝트에만 해당하는 규칙을 적는다. 하네스 문구를 갱신해도 이 구역은 유지한다.)
 
-- **SQL 작업 화면의 컴포넌트(도구 > 컴포넌트보기에서 여는 패널)는 모두 `src/pages/database/workspace/plugins/<모듈>/` 에 소스를 둔다** (용어집 `glossary`, History `history`, 게시판 `board`). 새 컴포넌트도 같은 방식으로 더한다 — 등록 순서는 `harness/STANDARDS.md` 2.1.
+- **SQL 작업 화면의 컴포넌트(도구 > 컴포넌트보기에서 여는 패널)는 모두 `src/pages/database/workspace/plugins/<모듈>/` 에 소스를 둔다** (용어집 `glossary`, History `history`, 게시판 `board`, AI `ai`). 새 컴포넌트는 `plugins/core` 의 `WorkspaceComponent` 를 상속해 `plugins/index.ts` 의 `WORKSPACE_COMPONENTS` 에 올린다 — 순서는 `harness/STANDARDS.md` 2.1.
 <!-- harness:custom-end -->

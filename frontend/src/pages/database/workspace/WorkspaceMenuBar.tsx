@@ -1,7 +1,7 @@
+import type { LayoutView } from '@daracl/layout';
 import type { RefObject } from 'react';
-import type { LayoutView } from 'varsql-layout';
 import type { EditorCommand } from './store';
-import { RefreshCw } from 'lucide-react';
+import { Bot, RefreshCw } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { confirmDialog } from '@/common/components/ConfirmDialog';
@@ -9,7 +9,7 @@ import { DialogBackdropLock } from '@/common/components/ui/dialog';
 import { MenuButton } from '@/common/components/ui/menu';
 import { t } from '@/common/i18n';
 import { openWindow } from '@/common/utils/popup';
-import { PANEL_TITLES, PLUGIN_PANELS } from './layoutStorage';
+import { componentAnchor, openWorkspaceComponent, workspaceComponentMeta, workspaceComponentMetas } from './plugins';
 import { useWorkspace } from './store';
 import { AboutVarsqlDialog, openTextDiffWindow } from './tools/AboutDialogs';
 import { DbPreferencesDialog } from './tools/DbPreferencesDialog';
@@ -21,12 +21,6 @@ import { ColumnSearchDialog, DdlConvertDialog, GenTableDialog } from './tools/Ut
 import { DB_CLOSE_EVENT, workspaceHandle } from './workspaceHandles';
 
 type ToolDialog = 'spec' | 'ddl' | 'tableData' | 'genTable' | 'ddlConvert' | 'columnSearch' | 'erd' | 'multiDb' | 'import' | 'prefs' | 'info' | 'about' | null;
-
-/** 오른쪽 아래에 붙여 열 패널(게시판은 기존 화면에서 별도 영역이었다) */
-const EXTRA_PANELS: Record<string, { component: string; title: string }> = {
-  ...PLUGIN_PANELS,
-  board: { component: 'board', title: PANEL_TITLES.board },
-};
 
 /**
  * SQL 작업 화면 상단 메뉴(기존 database/_templates/header.jsp 와 같은 파일 / 편집 / 검색 / 도구 / 도움말 + 오른쪽 게시판).
@@ -48,18 +42,9 @@ export function WorkspaceMenuBar({ layoutRef }: { layoutRef: RefObject<LayoutVie
     editorCommand(name);
   };
 
-  /** 패널이 있으면 앞으로, 없으면 결과 패널 옆(없으면 오른쪽)에 탭으로 연다 */
+  /** 컴포넌트 패널이 있으면 앞으로, 없으면 그 컴포넌트가 정한 자리(기본은 결과 패널 옆 탭)에 연다 */
   const openPanel = (id: string) => {
-    const layout = layoutRef.current;
-    const panel = EXTRA_PANELS[id];
-    if (!layout || !panel) return;
-    if (layout.getPanel(id)) {
-      layout.activatePanel(id);
-      return;
-    }
-    const anchor = layout.getPanel('sqlData') ? { targetId: 'sqlData', position: 'center' as const } : { position: 'right' as const };
-    layout.addPanel({ id, component: panel.component, title: panel.title, closable: true }, anchor);
-    layout.activatePanel(id);
+    openWorkspaceComponent(layoutRef.current, id);
   };
 
   const resetLayout = async () => {
@@ -82,9 +67,11 @@ export function WorkspaceMenuBar({ layoutRef }: { layoutRef: RefObject<LayoutVie
       openPanel('board');
       return;
     }
-    const anchor = layout.getPanel('sqlData') ? { targetId: 'sqlData', position: 'center' as const } : { position: 'right' as const };
+    const meta = workspaceComponentMeta('board');
+    if (!meta) return;
+    const anchor = componentAnchor(meta, (id) => id !== 'board' && !!layout.getPanel(id));
     layout.removePanel('board');
-    layout.addPanel({ id: 'board', component: EXTRA_PANELS.board.component, title: EXTRA_PANELS.board.title, closable: true }, anchor);
+    layout.addPanel({ id: 'board', component: meta.name, title: meta.title, closable: true }, anchor);
     layout.activatePanel('board');
   };
 
@@ -152,11 +139,8 @@ export function WorkspaceMenuBar({ layoutRef }: { layoutRef: RefObject<LayoutVie
             { label: '', divider: true },
             {
               label: t('컴포넌트보기'),
-              children: [
-                { label: t('용어집'), onSelect: () => openPanel('glossary') },
-                { label: 'History', onSelect: () => openPanel('history') },
-                { label: t('게시판'), onSelect: () => openPanel('board') },
-              ],
+              // plugins/index.ts 에 등록한 컴포넌트
+              children: workspaceComponentMetas().map((meta) => ({ label: meta.menuLabel ?? meta.title, onSelect: () => openPanel(meta.name) })),
             },
             { label: '', divider: true },
             {
@@ -194,6 +178,17 @@ export function WorkspaceMenuBar({ layoutRef }: { layoutRef: RefObject<LayoutVie
           ]}
         />
         <span className="ml-auto hidden min-w-0 truncate px-2 sm:block text-xs text-muted-foreground">{`${info.vname} · ${info.type}`}</span>
+        {/* AI SQL 도우미 컴포넌트 열기(게시판 옆) */}
+        <button
+          type="button"
+          className="inline-flex h-7 shrink-0 items-center gap-1 rounded px-2 text-xs whitespace-nowrap hover:bg-accent [&_svg]:size-3.5"
+          onClick={() => openPanel('ai')}
+          title={t('AI SQL 도우미: 말로 SQL 을 만들고 고친다')}
+          data-testid="ai-sql-toggle"
+        >
+          <Bot />
+          AI
+        </button>
         {/* 기존 화면 오른쪽의 게시판 / 새로 고침 버튼 */}
         <button type="button" className="inline-flex h-7 shrink-0 items-center rounded px-2 text-xs whitespace-nowrap hover:bg-accent" onClick={() => openPanel('board')}>
           {t('게시판')}

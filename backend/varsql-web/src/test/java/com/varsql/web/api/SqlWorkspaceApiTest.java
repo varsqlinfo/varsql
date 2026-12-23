@@ -128,7 +128,7 @@ class SqlWorkspaceApiTest extends BaseTestCase {
 			stmt.execute("drop table if exists API_TEST_CHILD");
 			stmt.execute("drop table if exists API_TEST");
 			stmt.execute("create table API_TEST (ID int primary key, NAME varchar(100))");
-			stmt.execute("insert into API_TEST values (1, 'one'), (2, 'two'), (3, 'three')");
+			stmt.execute("insert into API_TEST values (1, 'one'), (2, 'two'), (3, 'rowdata-three')");
 			// ERD 관계(FK) 조회용
 			stmt.execute("create table API_TEST_CHILD (CHILD_ID int primary key, API_TEST_ID int not null, constraint FK_API_TEST_CHILD foreign key (API_TEST_ID) references API_TEST(ID))");
 		}
@@ -578,7 +578,8 @@ class SqlWorkspaceApiTest extends BaseTestCase {
 		assertEquals("Bearer " + apiKey, calls.get(0)[1]);
 		// 테이블 / 컬럼 이름은 보내고 데이터는 보내지 않는다
 		assertTrue(calls.get(0)[2].contains("API_TEST") && calls.get(0)[2].contains("NAME"), "prompt : " + calls.get(0)[2]);
-		assertFalse(calls.get(0)[2].contains("three"), "row data sent");
+		// 프롬프트 문구(예: "up to three short sentences")와 겹치지 않게 데이터에만 있는 값으로 본다
+		assertFalse(calls.get(0)[2].contains("rowdata-three"), "row data sent");
 		assertTrue(calls.get(1)[2].contains("rejected by the SQL checker"));
 		assertFalse(generated.toString().contains(apiKey), "api key leaked");
 

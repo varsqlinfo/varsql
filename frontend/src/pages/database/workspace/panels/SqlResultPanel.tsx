@@ -1,5 +1,5 @@
 import type { DaraGridHandle } from '@daracl/grid-react';
-import type { PanelComponentProps } from 'varsql-layout/react';
+import type { PanelComponentProps } from '@daracl/layout/react';
 import type { ResultColumn, SqlResult } from '../apis';
 import type { GridFileType } from '../apis/tools';
 import type { SideItem } from '../components/SideBar';

@@ -29,12 +29,12 @@ vi.mock('@/pages/database/workspace/apis', async (importOriginal) => ({
 }));
 
 const { buildMultiDbLayout, equalizeResults, findResultSplit, MultiDbSqlDialog, resultPanelId } = await import('@/pages/database/workspace/tools/MultiDbSqlDialog');
-const { LayoutView } = await import('varsql-layout');
+const { LayoutView } = await import('@daracl/layout');
 
 const A = { conuid: 'A', type: 'H2', name: 'db-a' };
 const B = { conuid: 'B', type: 'H2', name: 'db-b' };
 
-describe('여러 DB 에 SQL 실행(varsql-layout)', () => {
+describe('여러 DB 에 SQL 실행(@daracl/layout)', () => {
   it('기본 레이아웃: 위 SQL, 아래 DB 별 결과를 가로로. 지금 DB 결과는 닫을 수 없다', () => {
     expect(buildMultiDbLayout([], 'A')).toMatchObject({ root: { type: 'stack', children: [{ component: 'mdbSql' }] } });
     const layout = buildMultiDbLayout([A, B], 'A') as { root: { type: string; children: { type: string; children: { children: { id: string; closable: boolean; state: unknown }[] }[] }[] } };

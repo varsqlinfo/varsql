@@ -1,10 +1,10 @@
+import type { PanelComponentProps } from '@daracl/layout/react';
 import type { OnMount } from '@monaco-editor/react';
-import type { PanelComponentProps } from 'varsql-layout/react';
-import type { AiChatMessage, EditorCapture } from '../ai/aiSql';
 import type { SideItem } from '../components/SideBar';
+import type { AiChatMessage, EditorCapture } from '../plugins/ai/aiSql';
 import type { SqlFileSummary } from '../sqlFileApis';
 import Editor from '@monaco-editor/react';
-import { AlignLeft, Bot, Braces, FilePlus, FolderOpen, ListTree, Map as MapIcon, Play, Redo2, Replace, Save, SaveAll, Send, Square, Undo2, WrapText } from 'lucide-react';
+import { AlignLeft, Braces, FilePlus, FolderOpen, ListTree, Map as MapIcon, Play, Redo2, Replace, Save, SaveAll, Send, Square, Undo2, WrapText } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { choiceDialog } from '@/common/components/ConfirmDialog';
@@ -12,11 +12,10 @@ import { monaco } from '@/common/components/SqlEditor/monaco';
 import { EDITOR_SCROLLBAR, MONACO_CONTAINER_CLASS } from '@/common/components/SqlEditor/options';
 import { Button } from '@/common/components/ui/button';
 import { useDarkMode } from '@/common/hooks/useDarkMode';
+import { useHorizontalWheel } from '@/common/hooks/useHorizontalWheel';
 import { t } from '@/common/i18n';
 import { SendNoteDialog } from '@/common/notes/SendNoteDialog';
 import { sqlParamNames, statementStartLines } from '@/common/utils/sql';
-import { canReplaceSelection, isEditorChanged, missingParameterNames } from '../ai/aiSql';
-import { AiSqlChatPanel, AiSqlDiffDialog } from '../ai/AiSqlChatPanel';
 import { formatSql } from '../apis';
 import { ExecutingOverlay } from '../components/ExecutingOverlay';
 import { readSide, SIDE_KEYS, SideBar, writeSide } from '../components/SideBar';
@@ -25,6 +24,9 @@ import { SqlFileNameDialog } from '../components/SqlFileNameDialog';
 import { SqlFileTabs } from '../components/SqlFileTabs';
 import { paramValueId, SqlParamPanel } from '../components/SqlParamPanel';
 import { loadObjectColumns, loadObjectList } from '../objectMetaCache';
+import { setAiEditorBridge } from '../plugins/ai/aiEditorBridge';
+import { canReplaceSelection, isEditorChanged, missingParameterNames } from '../plugins/ai/aiSql';
+import { AiSqlDiffDialog } from '../plugins/ai/AiSqlChatPanel';
 import { registerSqlCompletion, setCompletionSource } from '../sqlCompletion';
 import { isDirty, missingParams, newParamRow, serializeSqlParam, useSqlTabs, useSqlTabStore } from '../sqlTabs';
 import { defaultSchemaOf, limitOptions, schemaListOf, useWorkspace } from '../store';
@@ -88,6 +90,8 @@ export function SqlEditorPanel({ panel }: PanelComponentProps) {
   const setEditorCommand = useWorkspace((state) => state.setEditorCommand);
   const setResultKey = useWorkspace((state) => state.setResultKey);
   const editorRef = useRef<CodeEditor | null>(null);
+  // 툴바가 좁아 가로 스크롤이 생기면 휠로 좌우 이동한다
+  const toolbarRef = useHorizontalWheel<HTMLDivElement>();
   // 본문 테마(이 DB 의 도구 > 테마설정)가 바뀌면 편집기 색도 바뀐다
   const dark = useDarkMode();
 
@@ -136,12 +140,7 @@ export function SqlEditorPanel({ panel }: PanelComponentProps) {
     setSideActiveState(id);
   };
   const [paramOpen, setParamOpen] = useState(false);
-  // AI SQL 도우미(편집기 오른쪽). 펴 둔 상태를 기억한다
-  const [aiOpen, setAiOpenState] = useState(() => readSide(SIDE_KEYS.aiPanel) === 'open');
-  const setAiOpen = (open: boolean) => {
-    writeSide(SIDE_KEYS.aiPanel, open ? 'open' : null);
-    setAiOpenState(open);
-  };
+  // AI SQL 도우미는 따로 떨어진 컴포넌트 패널(plugins/ai)이다. 여는 버튼은 상단 메뉴(게시판 옆)에 있다
   const [aiDiff, setAiDiff] = useState<{ original: string; message: AiChatMessage } | null>(null);
 
   // SQL 보내기(쪽지): 선택 영역이 있으면 선택 영역, 없으면 전체
@@ -392,6 +391,22 @@ export function SqlEditorPanel({ panel }: PanelComponentProps) {
   const lastRun = activeId ? lastRunRef.current.get(activeId) : undefined;
   const aiLastError = error && lastRun ? { sql: lastRun.sql, message: error.message } : null;
 
+  // AI 컴포넌트(다른 패널)에 편집기 상태와 적용 동작을 알려 준다. 동작은 항상 지금 것을 부르게 ref 로 넘긴다
+  const aiActionsRef = useRef({ aiContext, aiReplace, aiInsert, aiReplaceSelection, aiCapture });
+  aiActionsRef.current = { aiContext, aiReplace, aiInsert, aiReplaceSelection, aiCapture };
+  const hasEditor = activeTab !== null;
+  const aiErrorSql = aiLastError?.sql ?? null;
+  const aiErrorMessage = aiLastError?.message ?? null;
+  useEffect(() => setAiEditorBridge(conuid, {
+    hasEditor,
+    lastError: aiErrorSql !== null && aiErrorMessage !== null ? { sql: aiErrorSql, message: aiErrorMessage } : null,
+    getContext: () => aiActionsRef.current.aiContext(),
+    onReplace: (message) => aiActionsRef.current.aiReplace(message),
+    onInsert: (message) => aiActionsRef.current.aiInsert(message),
+    onSelection: (message) => aiActionsRef.current.aiReplaceSelection(message),
+    onCompare: (message) => setAiDiff({ original: aiActionsRef.current.aiCapture().sql, message }),
+  }), [conuid, hasEditor, aiErrorSql, aiErrorMessage]);
+
   const actionsRef = useRef({ run, explain, format, save, saveAll, openDiff });
   actionsRef.current = { run, explain, format, save, saveAll, openDiff };
 
@@ -547,7 +562,7 @@ export function SqlEditorPanel({ panel }: PanelComponentProps) {
       }}
     >
       {/* 기존 SQL 툴바 순서: 실행 | 새 파일 · 저장 · 모두 저장 | 실행 취소 · 다시 실행 · 줄바꿈 · 미니맵 · 텍스트 변환 | 포맷 · 보내기 … 파라미터(오른쪽 끝) */}
-      <div className="flex h-8 shrink-0 items-center gap-0.5 overflow-x-auto border-b px-1" role="toolbar" aria-label={t('SQL 도구')}>
+      <div ref={toolbarRef} className="flex h-8 shrink-0 items-center gap-0.5 overflow-x-auto border-b px-1" role="toolbar" aria-label={t('SQL 도구')}>
         <Button size="sm" onClick={run} disabled={executing || noFile} title={t('실행 (Ctrl+Enter)')}>
           <Play />
           {t('실행')}
@@ -616,20 +631,8 @@ export function SqlEditorPanel({ panel }: PanelComponentProps) {
         </Button>
         <Button
           size="sm"
-          variant={aiOpen ? 'secondary' : 'outline'}
-          className="ml-auto shrink-0"
-          onClick={() => setAiOpen(!aiOpen)}
-          title={t('AI SQL 도우미: 말로 SQL 을 만들고 고친다')}
-          aria-pressed={aiOpen}
-          data-testid="ai-sql-toggle"
-        >
-          <Bot />
-          AI
-        </Button>
-        <Button
-          size="sm"
           variant={paramOpen ? 'secondary' : 'outline'}
-          className="shrink-0"
+          className="ml-auto shrink-0"
           onClick={() => setParamOpen((value) => !value)}
           disabled={noFile}
           title={t('SQL 파라미터: #{이름} 과 {{if 조건}} 변수에 넣을 값')}
@@ -699,19 +702,6 @@ export function SqlEditorPanel({ panel }: PanelComponentProps) {
               )}
         </div>
         {activeTab && paramOpen && <SqlParamPanel rows={activeTab.params} onChange={(rows) => tabStore.getState().setParams(activeTab.sqlId, rows)} />}
-        {aiOpen && (
-          <AiSqlChatPanel
-            conuid={conuid}
-            hasEditor={activeTab !== null}
-            getContext={aiContext}
-            lastError={aiLastError}
-            onReplace={aiReplace}
-            onInsert={aiInsert}
-            onSelection={aiReplaceSelection}
-            onCompare={(message) => setAiDiff({ original: aiCapture().sql, message })}
-            onClose={() => setAiOpen(false)}
-          />
-        )}
       </div>
       {aiDiff && (
         <AiSqlDiffDialog

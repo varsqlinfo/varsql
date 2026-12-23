@@ -17,6 +17,7 @@ import { formatMessageTime, resolveTarget } from './aiSql';
  * AI SQL 도우미 패널(SQL 편집기 오른쪽).
  * 대화 상태는 접속 DB 마다 패널 밖(aiChatStore)에 있어 패널을 닫았다 열어도 남는다.
  * SQL 은 답의 버튼으로만 편집기에 적용한다. 자동으로 적용하거나 실행하지 않는다.
+ * "SQL 실행" 버튼은 확인을 받은 뒤에만 DB 에서 실행한다(결과는 결과 패널).
  */
 
 export interface AiSqlChatPanelProps {
@@ -31,14 +32,20 @@ export interface AiSqlChatPanelProps {
   onInsert: (message: AiChatMessage) => void;
   onSelection: (message: AiChatMessage) => void;
   onCompare: (message: AiChatMessage) => void;
+  /** 답의 SQL 을 DB 에서 실행한다(확인은 이 패널이 받는다) */
+  onRun: (message: AiChatMessage) => void;
+  /** SQL 실행 중인지(실행 버튼을 막는다) */
+  executing?: boolean;
   onClose: () => void;
 }
 
 /** 답 한 건 */
-function AnswerCard({ message, isBase, canApply, onToggleBase, onReplace, onInsert, onSelection, onCompare }: {
+function AnswerCard({ message, isBase, canApply, canRun, onToggleBase, onRun, onReplace, onInsert, onSelection, onCompare }: {
   message: AiChatMessage;
   isBase: boolean;
   canApply: boolean;
+  canRun: boolean;
+  onRun: () => void;
   onToggleBase: () => void;
   onReplace: () => void;
   onInsert: () => void;
@@ -52,6 +59,12 @@ function AnswerCard({ message, isBase, canApply, onToggleBase, onReplace, onInse
     } catch {
       toast.error(t('복사하지 못했습니다.'));
     }
+  };
+
+  /** DB 에서 바로 실행한다. 되돌릴 수 없는 문장일 수 있어 먼저 묻는다 */
+  const run = async () => {
+    const ok = await confirmDialog({ title: t('SQL 실행'), message: `${t('DB서버에서 실행됩니다')}\n${t('실행하시겠습니까?')}`, confirmLabel: t('실행') });
+    if (ok) onRun();
   };
 
   if (message.status !== 'SUCCESS' || !message.sql) {
@@ -94,6 +107,7 @@ function AnswerCard({ message, isBase, canApply, onToggleBase, onReplace, onInse
         {message.selectionSql && message.capture?.selection && (
           <Button size="sm" className="h-6 px-2 text-xs" disabled={!canApply} onClick={onSelection}>{t('선택 영역 바꾸기')}</Button>
         )}
+        <Button size="sm" variant="outline" className="h-6 px-2 text-xs" disabled={!canRun} onClick={() => void run()} data-testid="ai-answer-run">{t('SQL 실행')}</Button>
         <Button size="sm" variant={message.selectionSql ? 'outline' : 'default'} className="h-6 px-2 text-xs" disabled={!canApply} onClick={onReplace}>{t('SQL 바꾸기')}</Button>
         <Button size="sm" variant="outline" className="h-6 px-2 text-xs" disabled={!canApply} onClick={onInsert}>{t('커서에 넣기')}</Button>
         <Button size="sm" variant="outline" className="h-6 px-2 text-xs" disabled={!canApply} onClick={onCompare}>{t('비교')}</Button>
@@ -106,7 +120,7 @@ function AnswerCard({ message, isBase, canApply, onToggleBase, onReplace, onInse
   );
 }
 
-export function AiSqlChatPanel({ conuid, hasEditor, getContext, lastError, onReplace, onInsert, onSelection, onCompare, onClose }: AiSqlChatPanelProps) {
+export function AiSqlChatPanel({ conuid, hasEditor, getContext, lastError, onReplace, onInsert, onSelection, onCompare, onRun, executing = false, onClose }: AiSqlChatPanelProps) {
   const store = aiChatStoreOf(conuid);
   const enabled = useStore(store, (state) => state.enabled);
   const modelOptions = useStore(store, (state) => state.modelOptions);
@@ -180,7 +194,7 @@ export function AiSqlChatPanel({ conuid, hasEditor, getContext, lastError, onRep
   const baseLine = (baseMessage?.sql ?? '').split('\n').find((line) => line.trim()) ?? '';
 
   return (
-    <section aria-label={t('AI SQL 도우미')} className="flex h-full w-96 shrink-0 flex-col border-l" data-testid="ai-sql-panel">
+    <section aria-label={t('AI SQL 도우미')} className="flex h-full w-full min-w-0 flex-col" data-testid="ai-sql-panel">
       <div className="flex h-8 shrink-0 items-center gap-1 border-b bg-muted/40 px-2 text-xs font-medium">
         <Bot className="size-4 shrink-0" />
         <span className="shrink-0">{t('AI SQL 도우미')}</span>
@@ -254,6 +268,8 @@ export function AiSqlChatPanel({ conuid, hasEditor, getContext, lastError, onRep
                 message={message}
                 isBase={baseMessage?.id === message.id}
                 canApply={hasEditor}
+                canRun={!executing}
+                onRun={() => onRun(message)}
                 onToggleBase={() => {
                   store.getState().setBaseMessage(baseMessage?.id === message.id ? null : message);
                   inputRef.current?.focus();

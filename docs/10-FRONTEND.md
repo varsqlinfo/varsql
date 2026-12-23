@@ -13,7 +13,7 @@ JSP 화면을 대체하는 React + TypeScript 화면이다. 백엔드는 09 문�
 | HTTP | axios | `{header, body}` 응답을 `unwrapApiResult` 로 풀고 실패는 `ApiError` |
 | UI | Tailwind 4 + shadcn 방식 컴포넌트(`common/components/ui`), lucide-react, sonner | shadcn-admin 규칙, 다크 테마 |
 | 그리드 | `@daracl/grid`, `@daracl/grid-react` | 로컬 소스(`F:\09.opensource\daracl\ui-grid`)를 `pnpm pack` 한 tgz |
-| 레이아웃 | `varsql-layout` | Golden Layout 대체. 로컬 소스(`F:\02.varsql\03.source\varsql-layout`)를 pack 한 tgz |
+| 레이아웃 | `@daracl/layout` | Golden Layout 대체. 로컬 소스(`F:\09.opensource\daracl\ui-layout`)를 pack 한 tgz |
 | SQL 편집기 | monaco-editor 0.58 + `@monaco-editor/react` | CDN 을 쓰지 않고 번들에 포함(`common/components/SqlEditor/monaco.ts`) |
 | 테스트 | vitest 5 + happy-dom + Testing Library | `tests/` |
 | lint | eslint 10 + `@daracl/lint-config` | varhub 와 같은 규칙 |
@@ -26,7 +26,7 @@ JSP 화면을 대체하는 React + TypeScript 화면이다. 백엔드는 09 문�
 ### 1.2 폴더
 ```
 frontend/
-  vendor/                  로컬 라이브러리 tgz (daracl-grid, daracl-grid-react, varsql-layout)
+  vendor/                  로컬 라이브러리 tgz (daracl-grid, daracl-grid-react, daracl-layout)
   src/
     http/                  axios 래퍼(request, toForm), 응답 형식(api-result)
     stores/user.ts         로그인 사용자 / 권한, 인증 오류(401·440) 처리
@@ -36,7 +36,7 @@ frontend/
     pages/
       login/               로그인
       user/main/           DB 목록 + DB 탭(열린 탭은 유지)
-      database/workspace/  SQL 작업 화면(varsql-layout 패널: 객체, 메타 정보, SQL, 결과)
+      database/workspace/  SQL 작업 화면(@daracl/layout 패널: 객체, 메타 정보, SQL, 결과)
       guest/               승인 대기 안내
       error/               404
   tests/                   단위 / 화면 테스트
@@ -80,7 +80,7 @@ pnpm lint && pnpm typecheck && pnpm test && pnpm build
 ```bash
 cd F:/09.opensource/daracl/ui-grid && pnpm build && pnpm pack --pack-destination <varsql>/frontend/vendor
 cd F:/09.opensource/daracl/ui-grid-react && pnpm build && pnpm pack --pack-destination <varsql>/frontend/vendor
-cd F:/02.varsql/03.source/varsql-layout && pnpm build && pnpm pack --pack-destination <varsql>/frontend/vendor
+cd F:/09.opensource/daracl/ui-layout && pnpm build && pnpm pack --pack-destination <varsql>/frontend/vendor
 cd <varsql>/frontend && pnpm install
 ```
 버전이 바뀌면 `package.json` 과 `pnpm-workspace.yaml` 의 `overrides` 파일명을 함께 바꾼다.
@@ -227,7 +227,7 @@ cd <varsql>/frontend && pnpm install
 ### 3.0.7 처음 로드 / 도구 그리드 (2026-12-20)
 
 - 사용자 메인: 저장된 DB 탭은 목록만 그리고, 작업 화면은 보고 있던 탭만 만든다. 다른 탭은 처음 누를 때 만들고, 한 번 만든 탭은 숨겨도 유지한다. 닫았다 다시 열면 새로 만든다(`tests/user/user-main-tabs.test.tsx`).
-- 작업 화면 패널(객체, 메타 정보, SQL, 결과, 용어집, 이력, 게시판)은 varsql-layout 의 `lazy: true` 로 처음 보일 때 만든다(같은 스택의 다른 탭은 누를 때).
+- 작업 화면 패널(객체, 메타 정보, SQL, 결과, 용어집, 이력, 게시판)은 @daracl/layout 의 `lazy: true` 로 처음 보일 때 만든다(같은 스택의 다른 탭은 누를 때).
 - 테이블 생성 SQL 만들기: 컬럼 표를 DaraGrid 로 바꿨다(PK 체크박스, 길이 number, NULL Y/N dropdown, 두 번 눌러 고치기, ☰ 로 순서 바꾸기, 빼기 버튼). 행은 `getAllItems()` → `toGenColumns` 로 읽는다.
 - 테이블 컬럼 찾기: 결과를 DaraGrid(번호, 그리드 검색)로 바꿨다.
 - 여러 DB 에 SQL 실행: 이전처럼 SQL 편집기(Monaco)와 DB 별 결과 그리드(결과 패널과 같은 `toGridFields`)로 바꿨다. DB 목록에 전체 선택을 넣었다.
@@ -265,7 +265,7 @@ cd <varsql>/frontend && pnpm install
 
 ### 3.0.11 여러 DB 에 SQL 실행 화면 (2026-12-21)
 
-- varsql-layout 기반(`tools/MultiDbSqlDialog.tsx`, 기존 multiDbSqlExecute.jsp 의 Golden Layout 구성과 같다).
+- @daracl/layout 기반(`tools/MultiDbSqlDialog.tsx`, 기존 multiDbSqlExecute.jsp 의 Golden Layout 구성과 같다).
   - 위 SQL 패널(`mdbSql`, 닫기 없음): 실행 버튼(Ctrl+Enter) / LIMIT / 레이아웃 초기화 + 왼쪽 DB 목록 + 편집기.
   - 아래 DB 별 결과 패널(`mdbResult`, id `mdbResult-{conuid}`, 탭 이름 = DB 이름)을 가로로. 지금 DB 결과 패널은 닫을 수 없다.
   - DB 를 체크하면 마지막 결과 패널 오른쪽에 패널을 넣고, 체크를 풀거나 패널을 닫으면 빠진다(고른 DB = 레이아웃의 결과 패널).
@@ -334,7 +334,7 @@ cd <varsql>/frontend && pnpm install
   - File: SQL 파일 목록(`components/SqlFileListPane.tsx`, 기존 varsql-file-save-list). 입력하는 대로 이름으로 거르고, 누르면 열며, 이름 바꾸기 / 삭제는 줄에 마우스를 올리면 나온다. 파일 > SQL 파일 목록 메뉴도 이 패널을 편다.
 - 용어집: 공통 목록 그리드(`ListGrid`)로 바꿨다. 검색은 그리드 toolbar, 쪽 번호는 그리드 footer(서버 페이지). 더블클릭하면 약어(없으면 영문 / 용어)를 편집기에 넣는다.
 - 객체 패널: 우클릭 메뉴의 DDL 보기는 뺐다(DDL 은 메타 정보의 DDL 탭에서 본다). 스키마가 하나뿐이면 선택 상자 대신 읽기 전용 입력으로 보인다.
-- 어두운 테마: varsql-layout 은 기본이 밝은 색이라 `assets/styles/index.css` 의 `.dark .varsql-layout` 에서 레이아웃 색 변수(--vl-*)를 앱 색(--background, --card, --border …)에 연결한다. 레이아웃을 쓰는 화면(SQL 작업 화면, 여러 DB SQL 실행 등)에 모두 적용된다.
+- 어두운 테마: @daracl/layout 은 기본이 밝은 색이라 `assets/styles/index.css` 의 `.dark .daracl-layout` 에서 레이아웃 색 변수(--vl-*)를 앱 색(--background, --card, --border …)에 연결한다. 레이아웃을 쓰는 화면(SQL 작업 화면, 여러 DB SQL 실행 등)에 모두 적용된다.
 - 테마는 두 가지다(상단 바와 본문이 따로).
   - 사용자 테마: 사용자 메뉴(이름 클릭)의 밝은 / 어두운 테마. localStorage `varsql.theme`. 상단 바는 늘 이 테마다(`MainLayout` 이 상단 바를 `.dark` / `.light` 로 감싼다). SQL 작업 화면이 아닌 화면은 본문도 이 테마.
   - DB 테마(기존 screenSetting.mainTheme): 도구 > 테마설정. DB 마다 따로 가지고 DB 별 화면 설정(main.database.setting 의 `mainTheme`)에 저장한다. 저장한 값이 없으면 사용자 테마에서 시작한다.

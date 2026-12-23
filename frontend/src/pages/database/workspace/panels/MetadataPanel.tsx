@@ -1,5 +1,5 @@
 import type { DaraGridHandle, DaraGridOptions } from '@daracl/grid-react';
-import type { PanelComponentProps } from 'varsql-layout/react';
+import type { PanelComponentProps } from '@daracl/layout/react';
 import type { ColumnInfo } from '../apis';
 import type { ColumnSqlKind } from '../tools/sqlGen';
 import type { UserTemplate, UserTemplateGroup } from '../tools/userTemplates';

@@ -1,11 +1,11 @@
 import type { DaraGridOptions } from '@daracl/grid-react';
-import type { ContainerNode, LayoutConfig, LayoutConfigInput, LayoutStorageAdapter, LayoutView, PanelEvent } from 'varsql-layout';
-import type { ComponentRegistry, PanelComponentProps } from 'varsql-layout/react';
+import type { ContainerNode, LayoutConfig, LayoutConfigInput, LayoutStorageAdapter, LayoutView, PanelEvent } from '@daracl/layout';
+import type { ComponentRegistry, PanelComponentProps } from '@daracl/layout/react';
 import type { SqlResult } from '../apis';
 import { DaraGrid } from '@daracl/grid-react';
+import { DaraclLayout } from '@daracl/layout/react';
 import { LayoutTemplate, Play } from 'lucide-react';
 import { createContext, use, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { VarSqlLayout } from 'varsql-layout/react';
 import { confirmDialog } from '@/common/components/ConfirmDialog';
 import { GRID_SEARCH, WORKSPACE_GRID_BODY, WORKSPACE_GRID_STYLE } from '@/common/components/grid/gridSearch';
 import { LazyCodeViewer } from '@/common/components/SqlEditor/LazyCodeViewer';
@@ -87,7 +87,7 @@ export function equalizeResults(layout: LayoutView) {
   layout.resizeChildren(split.id, Array.from({ length: split.count }, () => size));
 }
 
-/** varsql-layout 저장값인지(기존 Golden Layout 저장값은 컴포넌트가 달라 쓰지 않는다) */
+/** @daracl/layout 저장값인지(기존 Golden Layout 저장값은 컴포넌트가 달라 쓰지 않는다) */
 function isLayoutConfig(value: unknown): value is LayoutConfig {
   return !!value && typeof value === 'object' && 'root' in value && 'version' in value;
 }
@@ -204,7 +204,7 @@ const COMPONENTS: ComponentRegistry = {
 };
 
 /**
- * 여러 DB 에 같은 SQL 실행(기존 utils/multiDbSqlExecute.jsp, Golden Layout → varsql-layout).
+ * 여러 DB 에 같은 SQL 실행(기존 utils/multiDbSqlExecute.jsp, Golden Layout → @daracl/layout).
  * 위 SQL 패널, 아래 DB 별 결과 패널. DB 를 고르면 결과 패널이 생기고 패널을 닫으면 고른 것이 풀린다(지금 DB 는 닫을 수 없다).
  * 패널 크기 / 위치는 레이아웃으로 바꾸고 설정(multiple.database.sqlexecute 의 layout)에 저장한다.
  */
@@ -360,7 +360,7 @@ export function MultiDbSqlDialog({ conuid, open, onClose, limit }: { conuid: str
         {!dbs && error && <FormAlert type="error">{error}</FormAlert>}
         {dbs && (
           <MultiDbContext value={state}>
-            <VarSqlLayout
+            <DaraclLayout
               className="h-full"
               initialLayout={defaultLayout}
               defaultLayout={defaultLayout}

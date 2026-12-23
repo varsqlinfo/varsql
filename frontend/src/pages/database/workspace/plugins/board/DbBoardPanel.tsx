@@ -1,4 +1,4 @@
-import type { PanelComponentProps } from 'varsql-layout/react';
+import type { PanelComponentProps } from '@daracl/layout/react';
 import { useMemo } from 'react';
 import { BoardApi } from '@/common/board/apis';
 import { BoardPanel } from '@/common/board/BoardPanel';

@@ -1,4 +1,4 @@
-import type { AiChatMessage, AiSqlResult, EditorCapture } from '@/pages/database/workspace/ai/aiSql';
+import type { AiChatMessage, AiSqlResult, EditorCapture } from '@/pages/database/workspace/plugins/ai/aiSql';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const api = vi.hoisted(() => ({ request: vi.fn() }));
@@ -7,8 +7,8 @@ vi.mock('@/http/axios', () => ({
   toForm: (values: Record<string, unknown>) => values,
 }));
 
-const { createAiChatStore, failText } = await import('@/pages/database/workspace/ai/aiChatStore');
-const { buildChatRequest, canReplaceSelection, formatMessageTime, isEditorChanged, lastGeneratedSql, missingParameterNames, pickModelId, prependMessages, resolveTarget, toChatMessages } = await import('@/pages/database/workspace/ai/aiSql');
+const { createAiChatStore, failText } = await import('@/pages/database/workspace/plugins/ai/aiChatStore');
+const { buildChatRequest, canReplaceSelection, formatMessageTime, isEditorChanged, lastGeneratedSql, missingParameterNames, pickModelId, prependMessages, resolveTarget, toChatMessages } = await import('@/pages/database/workspace/plugins/ai/aiSql');
 
 const capture = (sql: string, selection: EditorCapture['selection'] = null): EditorCapture => ({ tab: 'tab1', sql, selection });
 const answer = (id: string, sql: string): AiChatMessage => ({ id, role: 'assistant', kind: 'generate', text: '', status: 'SUCCESS', sql });

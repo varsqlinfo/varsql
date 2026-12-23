@@ -1,10 +1,10 @@
-import type { LayoutConfigInput, LayoutView } from 'varsql-layout';
-import type { ComponentRegistry } from 'varsql-layout/react';
+import type { LayoutConfigInput, LayoutView } from '@daracl/layout';
+import type { ComponentRegistry } from '@daracl/layout/react';
 import type { WorkspaceInfo } from './apis';
 import type { SqlTabStore } from './sqlTabs';
 import type { WorkspaceStore } from './store';
+import { DaraclLayout } from '@daracl/layout/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { VarSqlLayout } from 'varsql-layout/react';
 import { ErrorView, LoadingView } from '@/common/components/StatusView';
 import { requestTheme } from '@/common/hooks/useDarkMode';
 import { t } from '@/common/i18n';
@@ -14,12 +14,12 @@ import { MetadataPanel } from './panels/MetadataPanel';
 import { ObjectPanel } from './panels/ObjectPanel';
 import { disposeSqlModels, SqlEditorPanel } from './panels/SqlEditorPanel';
 import { SqlResultPanel } from './panels/SqlResultPanel';
-import { DbBoardPanel, GlossaryPanel, HistoryPanel } from './plugins';
+import { workspaceComponentPanels } from './plugins';
 import { createSqlTabStore, isDirty, SqlTabContext } from './sqlTabs';
 import { createWorkspaceStore, MAIN_THEME_PROP, SELECT_SCHEMA_PROP, WorkspaceContext } from './store';
 import { registerWorkspace } from './workspaceHandles';
 import { WorkspaceMenuBar } from './WorkspaceMenuBar';
-import 'varsql-layout/style.css';
+import '@daracl/layout/style.css';
 import '@daracl/grid-react/style.css';
 
 /** SQL 작업 화면 기본 배치(기존 Golden Layout 기본 설정과 같은 배치) */
@@ -56,9 +56,8 @@ const components: ComponentRegistry = {
   dbMetadata: { component: MetadataPanel, lazy: true },
   sqlEditor: { component: SqlEditorPanel, lazy: true },
   sqlData: { component: SqlResultPanel, lazy: true },
-  glossary: { component: GlossaryPanel, lazy: true },
-  history: { component: HistoryPanel, lazy: true },
-  board: { component: DbBoardPanel, lazy: true },
+  // 컴포넌트(도구 > 컴포넌트보기): plugins/index.ts 의 등록 표
+  ...workspaceComponentPanels(),
 };
 
 /**
@@ -146,7 +145,7 @@ export default function DatabaseWorkspace({ conuid, name, active = true }: { con
       <SqlTabContext value={tabStore}>
         <div className="flex h-full flex-col">
           <WorkspaceMenuBar layoutRef={layoutRef} />
-          <VarSqlLayout
+          <DaraclLayout
             ref={layoutRef}
             className="min-h-0 flex-1"
             defaultLayout={defaultLayout}

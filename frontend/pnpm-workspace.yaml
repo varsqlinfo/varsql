@@ -5,7 +5,7 @@ allowBuilds:
   esbuild: true
 
 # npm 에 없는 로컬 라이브러리는 vendor/*.tgz 로 설치한다(로컬 폴더 link: 는 쓰지 않는다)
-# - varsql-layout     : F:/02.varsql/03.source/varsql-layout (pnpm pack)
+# - @daracl/layout    : F:/09.opensource/daracl/ui-layout (pnpm pack)
 # - @daracl/grid       : F:/09.opensource/daracl/ui-grid (pnpm pack)
 # - @daracl/grid-react : F:/09.opensource/daracl/ui-grid-react (pnpm pack). @daracl/grid 1.0.1 에 의존하므로 같은 tgz 로 맞춘다
 minimumReleaseAgeExclude:
@@ -14,7 +14,7 @@ minimumReleaseAgeExclude:
 overrides:
   "@daracl/grid": "file:vendor/daracl-grid-1.0.2.tgz"
   "@daracl/grid-react": "file:vendor/daracl-grid-react-1.0.1.tgz"
-  "varsql-layout": "file:vendor/varsql-layout-0.1.0.tgz"
+  "@daracl/layout": "file:vendor/daracl-layout-0.1.1.tgz"
   # 보안 권고 대응(2026-12-23): 간접 의존성을 고친 버전으로 올린다
   # - dompurify < 3.5.0 (GHSA-hrxw-jjj6-2g2j). monaco-editor 가 끌어오는 것도 같이 맞춘다
   # - domutils <= 4.0.2 (GHSA-42h4-gpjh-8xhf 등). @daracl/lint-config > postcss-html > htmlparser2 9 가 3.x 를 쓰므로 htmlparser2 를 올린다

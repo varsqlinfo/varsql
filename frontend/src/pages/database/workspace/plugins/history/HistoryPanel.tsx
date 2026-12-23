@@ -1,4 +1,4 @@
-import type { PanelComponentProps } from 'varsql-layout/react';
+import type { PanelComponentProps } from '@daracl/layout/react';
 import { Paginator } from '@/common/components/Paginator';
 import { SearchForm } from '@/common/components/SearchForm';
 import { usePagedList } from '@/common/hooks/usePagedList';

@@ -31,7 +31,7 @@ VarSQL React 화면(`frontend/`)의 TypeScript 코드 규칙이다. `ui-common-h
 - import 는 경로 별칭 `@/` 를 쓴다 (675곳, `../../` 0곳). 같은 폴더 안은 `./` 허용. 별칭을 바꾸면 `tsconfig.app.json` paths 와 `vite.config.ts` alias **두 곳**을 함께 고친다 (vitest 는 vite 설정을 공유).
 - **named export 가 기본.** 라우트 대상 페이지 · 레이아웃 컴포넌트와 `React.lazy` 로 읽는 컴포넌트만 `export default` 를 쓴다 (현재 39개 파일, `router/index.tsx` 가 default 로 import). 다른 곳에 새 `export default` 를 만들지 않는다.
 - 화면 영역별 API 함수는 그 영역의 `apis.ts`(또는 `apis/`)에 모은다. 컴포넌트에서 `request` 를 직접 흩어 쓰지 않는다.
-- SQL 작업 화면의 컴포넌트(도구 > 컴포넌트보기에서 여는 패널: 용어집, History, 게시판 …)의 소스는 `src/pages/database/workspace/plugins/<모듈>/` 에 둔다. 모듈마다 폴더 하나(`plugins/glossary`, `plugins/history`, `plugins/board`)이고 패널 컴포넌트는 `plugins/index.ts` 에서 내보낸다. 새 컴포넌트를 더할 때: ① `plugins/<모듈>/` 에 소스 ② `plugins/index.ts` 에 export ③ `layoutStorage.ts` 의 `PLUGIN_PANELS`(이름 / 제목)와 `workspace/index.tsx` 의 패널 목록에 등록 ④ `WorkspaceMenuBar.tsx` 의 컴포넌트보기 메뉴에 항목. `panels/` 는 기본 패널(객체, 메타 정보, SQL 편집기, 결과)만 둔다. 여러 화면이 같이 쓰는 부분(예: `src/common/board`)은 공용 위치에 그대로 두고 plugins 에는 작업 화면용 패널만 둔다.
+- SQL 작업 화면의 컴포넌트(도구 > 컴포넌트보기에서 여는 패널: 용어집, History, 게시판, AI …)의 소스는 `src/pages/database/workspace/plugins/<모듈>/` 에 둔다. 모듈마다 폴더 하나. **새 컴포넌트는 (1) `plugins/<모듈>/` 폴더를 만들고 (2) 공통 부모 `WorkspaceComponent`(`plugins/core`)를 상속한 클래스에 `static meta`(이름 · 제목 · 처음 열 자리)와 `render()`, 필요하면 `init()` / `destroy()` 를 채우고 (3) `plugins/index.ts` 의 `WORKSPACE_COMPONENTS` 에 한 줄 더한다.** 메뉴(컴포넌트보기) · 패널 등록 · 제목 · 저장된 배치 되살리기는 이 표에서 나오므로 `index.tsx`, `WorkspaceMenuBar.tsx`, `layoutStorage.ts` 는 고치지 않는다. 훅은 `render()` 가 돌려주는 React 컴포넌트 안에서 쓴다. 편집기와 주고받을 값은 `aiEditorBridge` 처럼 작은 모듈로 잇는다(`@daracl/grid` 의 renderer 와 같은 방식: 공통 클래스 상속 + 이름 → 클래스 표).
 
 ### 2.2 화면 구성
 - 공통 UI 는 `src/common/components/ui`(shadcn 방식: button, card, dialog, input, select …)를 먼저 쓴다. 새 UI 라이브러리를 들이지 않는다 (의존성 추가는 사용자 확인).
@@ -60,6 +60,6 @@ VarSQL React 화면(`frontend/`)의 TypeScript 코드 규칙이다. `ui-common-h
 ## 4. 하지 않는 것
 
 - 기존 `export default` 를 named 로 일괄 변환, 파일 일괄 재포맷 · 리네임.
-- 원본 로컬 라이브러리(ui-grid, ui-grid-react, varsql-layout …) 소스 수정. 필요하면 원본 저장소에서 고쳐 `pnpm pack` 한 tgz 를 `vendor/` 에 둔다 (`/update-vendor`).
+- 원본 로컬 라이브러리(ui-grid, ui-grid-react, ui-layout …) 소스 수정. 필요하면 원본 저장소에서 고쳐 `pnpm pack` 한 tgz 를 `vendor/` 에 둔다 (`/update-vendor`).
 - `pnpm install` / 의존성 추가 · 버전 변경을 사용자 확인 없이.
 - 확인용으로 프로젝트 안에서 `pnpm build` (war 에 들어가는 `dist` 가 바뀐다). 확인은 `harness/scripts/temp-build.mjs`.

@@ -1,4 +1,4 @@
-import { convertGoldenLayoutConfig, isGoldenLayoutConfig } from 'varsql-layout';
+import { convertGoldenLayoutConfig, isGoldenLayoutConfig } from '@daracl/layout';
 import { describe, expect, it, vi } from 'vitest';
 import { dispositionFileName, fileIdFromUrl } from '@/http/download';
 import { importSucceeded, parseSetting, tableTemplateParam } from '@/pages/database/workspace/apis/tools';

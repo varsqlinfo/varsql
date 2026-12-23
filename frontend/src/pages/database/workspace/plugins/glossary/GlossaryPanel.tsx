@@ -1,4 +1,4 @@
-import type { PanelComponentProps } from 'varsql-layout/react';
+import type { PanelComponentProps } from '@daracl/layout/react';
 import type { PageQuery } from '@/common/hooks/usePagedList';
 import type { GlossaryRow } from '@/pages/database/workspace/apis/tools';
 import { useCallback } from 'react';

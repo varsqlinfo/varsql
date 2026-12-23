@@ -1,12 +1,12 @@
 ---
 name: update-vendor
-description: 로컬 라이브러리(@daracl/grid, grid-react, sql-parser, diagram, cron-builder, varsql-layout)를 원본 저장소에서 다시 pack 해서 frontend/vendor 의 tgz 를 바꾸고 설치한다. 다른 저장소에서 빌드하고 의존성을 바꾸므로 사용자가 직접 실행한다.
+description: 로컬 라이브러리(@daracl/grid, grid-react, sql-parser, diagram, cron-builder, layout)를 원본 저장소에서 다시 pack 해서 frontend/vendor 의 tgz 를 바꾸고 설치한다. 다른 저장소에서 빌드하고 의존성을 바꾸므로 사용자가 직접 실행한다.
 disable-model-invocation: true
 ---
 
 # vendor tgz 교체
 
-`$ARGUMENTS` 는 바꿀 라이브러리(예: `ui-grid`, `varsql-layout`)다. 절차의 근거는 `../docs/10-FRONTEND.md` 2.1절과 `pnpm-workspace.yaml` 주석이다.
+`$ARGUMENTS` 는 바꿀 라이브러리(예: `ui-grid`, `@daracl/layout`)다. 절차의 근거는 `../docs/10-FRONTEND.md` 2.1절과 `pnpm-workspace.yaml` 주석이다.
 
 **원본 저장소의 소스는 고치지 않는다.** 원본에서 고쳐야 할 것이 있으면 그 저장소의 지침(`CLAUDE.md` / `AGENTS.md`)을 따로 확인하고 사용자에게 알린다.
 
