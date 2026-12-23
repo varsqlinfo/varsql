@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<database>
+  <description>change log  테이블 작성</description>
+  <apply>
+    <sql description="create change set log table" multiple="true" delimiter="~">
+<![CDATA[
+CREATE TABLE VTDATABASE_CHANGELOG (
+  ID NVARCHAR(36) NOT NULL
+  , TYPE NVARCHAR(100) NOT NULL
+  , VERSION NVARCHAR(30) NOT NULL
+  , HASH NVARCHAR(255) NOT NULL
+  , APPLIED_DT DATETIME2 DEFAULT CURRENT_TIMESTAMP NOT NULL
+  , DESCRIPTION NVARCHAR(1000)
+  , APPLY_SQL NVARCHAR(MAX)
+  , REVERT_SQL NVARCHAR(MAX)
+  , STATE NVARCHAR(10)
+  , SQL_LOG NVARCHAR(MAX)
+  , CONSTRAINT PK_VTDATABASE_CHANGELOG PRIMARY KEY (ID, TYPE, VERSION)
+)
+]]>
+    </sql>
+  </apply>
+  <revert>
+    <sql description="drop" multiple="true" delimiter="~">
+<![CDATA[
+drop table VTDATABASE_CHANGELOG
+]]>
+    </sql>
+  </revert>
+</database>

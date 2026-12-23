@@ -9,7 +9,7 @@ import { Eraser, History } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { ErrorBoundary } from '@/common/components/ErrorBoundary';
-import { GRID_SEARCH, GRID_SEARCH_OPTIONS, WORKSPACE_GRID_BODY } from '@/common/components/grid/gridSearch';
+import { GRID_SEARCH, GRID_SEARCH_OPTIONS, WORKSPACE_GRID_BODY, WORKSPACE_GRID_STYLE } from '@/common/components/grid/gridSearch';
 import { t } from '@/common/i18n';
 import { cn } from '@/common/utils/cn';
 import { escapeHtml } from '@/common/utils/html';
@@ -394,6 +394,7 @@ export function SqlResultPanel({ panel }: PanelComponentProps) {
             items={current.column as unknown as Record<string, unknown>[]}
             fields={COLUMN_FIELDS}
             height={height}
+            gridStyle={WORKSPACE_GRID_STYLE}
             options={columnOptions}
             onCellDblClick={onColumnDblClick}
           />
@@ -416,6 +417,7 @@ export function SqlResultPanel({ panel }: PanelComponentProps) {
         items={current.data ?? []}
         fields={fields}
         height={height}
+        gridStyle={WORKSPACE_GRID_STYLE}
         options={dataOptions}
         onCellDblClick={onDataDblClick}
       />

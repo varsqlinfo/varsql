@@ -35,7 +35,7 @@ public class RegInfoEntity implements Serializable{
 	@JsonIgnore
 	private String viewid;
 
-	@Column(name ="UID")
+	@Column(name ="`UID`")
 	private String uid;
 	
 	@Column(name ="UNAME")

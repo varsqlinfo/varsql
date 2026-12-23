@@ -1,4 +1,4 @@
-import type { DaraGridHandle, DaraGridOptions, GridFieldOption } from '@daracl/grid-react';
+import type { DaraGridHandle, DaraGridOptions, DaraGridProps, GridFieldOption } from '@daracl/grid-react';
 import type { PageQuery, PageResult } from '@/common/hooks/usePagedList';
 import { DaraGrid } from '@daracl/grid-react';
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
@@ -59,6 +59,8 @@ interface ListGridProps<T> {
   checkbox?: boolean;
   rowIdField?: string;
   height?: number;
+  /** 그리드 본문 스타일(@daracl/grid style). 없으면 그리드 기본값 */
+  gridStyle?: DaraGridProps['gridStyle'];
   /** 값이 바뀌면 1 페이지부터 다시 조회(조건 DB 등) */
   deps?: unknown[];
   onRowClick?: (item: T) => void;
@@ -96,6 +98,7 @@ function ListGridInner<T>({
   checkbox = false,
   rowIdField,
   height = 420,
+  gridStyle,
   deps = [],
   onRowClick,
   rowClickFields,
@@ -279,7 +282,7 @@ function ListGridInner<T>({
   return (
     <div className="flex min-w-0 flex-col gap-2" role="region" aria-label={label}>
       {error && <FormAlert type="error">{error}</FormAlert>}
-      <DaraGrid ref={gridRef} options={options} items={load ? undefined : (items as Row[] | undefined) ?? []} className="varsql-list-grid" />
+      <DaraGrid ref={gridRef} options={options} items={load ? undefined : (items as Row[] | undefined) ?? []} gridStyle={gridStyle} className="varsql-list-grid" />
     </div>
   );
 }

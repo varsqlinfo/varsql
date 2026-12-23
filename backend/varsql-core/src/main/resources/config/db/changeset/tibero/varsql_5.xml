@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<database>
+  <description>ai sql 대화 이력 테이블 생성</description>
+  <apply>
+    <sql description="add ai chat message 테이블" multiple="true" delimiter="~">
+<![CDATA[
+CREATE TABLE VTAI_CHAT_MESSAGE (
+  MESSAGE_ID VARCHAR2(36 CHAR) NOT NULL
+  , VIEWID VARCHAR2(36 CHAR) NOT NULL
+  , VCONNID VARCHAR2(36 CHAR) NOT NULL
+  , ROLE VARCHAR2(20 CHAR) NOT NULL
+  , KIND VARCHAR2(20 CHAR)
+  , CONTENT CLOB
+  , MODEL_ID VARCHAR2(36 CHAR)
+  , STATUS VARCHAR2(20 CHAR) DEFAULT 'PENDING' NOT NULL
+  , TOKEN_COUNT NUMBER(10) DEFAULT 0 NOT NULL
+  , REG_DT TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
+  , CONSTRAINT PK_VTAI_CHAT_MESSAGE PRIMARY KEY (MESSAGE_ID)
+)
+~
+CREATE INDEX IX_VTAI_CHAT_MESSAGE_01 ON VTAI_CHAT_MESSAGE (VIEWID, VCONNID, REG_DT, MESSAGE_ID)
+]]>
+    </sql>
+  </apply>
+  <revert>
+    <sql description="ai chat message revert" multiple="true" delimiter="~">
+<![CDATA[
+drop table VTAI_CHAT_MESSAGE
+]]>
+    </sql>
+  </revert>
+</database>

@@ -100,8 +100,63 @@ describe('설치 화면', () => {
     expect(api.install).toHaveBeenCalledWith({
       userInfo: { id: 'admin', name: '관리자', email: 'admin@varsql.test', pw: 'admin123', confirmPw: 'admin123' },
       appInfo: { charset: 'UTF-8', fileRetentionPeriod: 30, dataPath: 'C:/varsql-home', useTestDb: 'N' },
-      dbInfo: { type: 'H2' },
+      dbInfo: { type: 'h2' },
     });
+  });
+
+  it('메타 DB 를 다른 종류로 고르면 접속 정보를 받아 함께 보낸다', async () => {
+    api.fetchSetupInfo.mockResolvedValue({
+      installRoot: 'C:/varsql-home',
+      isInstall: false,
+      dbTypes: [
+        { type: 'h2', label: 'H2 (내장)', embedded: true, urlExample: null, driverClass: 'org.h2.Driver', driverAvailable: true },
+        { type: 'postgresql', label: 'PostgreSQL', embedded: false, urlExample: 'jdbc:postgresql://localhost:5432/varsql', driverClass: 'org.postgresql.Driver', driverAvailable: true },
+        { type: 'cubrid', label: 'CUBRID', embedded: false, urlExample: 'jdbc:cubrid:localhost:33000:varsql:::', driverClass: 'cubrid.jdbc.driver.CUBRIDDriver', driverAvailable: false },
+      ],
+    });
+    api.install.mockResolvedValue(undefined);
+    renderSetup();
+
+    await userEvent.click(await screen.findByRole('button', { name: '설치 시작' }));
+    await userEvent.type(fieldByLabel('이메일'), 'admin@varsql.test');
+    await userEvent.type(fieldByLabel('비밀번호'), 'admin123');
+    await userEvent.type(fieldByLabel('비밀번호 확인'), 'admin123');
+    await userEvent.click(screen.getByRole('button', { name: '다음' }));
+
+    // 기본은 H2 이고 접속 정보를 묻지 않는다
+    expect(fieldByLabel('메타 DB 유형')).toHaveValue('h2');
+    expect(screen.queryByText('JDBC URL')).not.toBeInTheDocument();
+
+    // 드라이버가 없는 종류는 넘어가지 않는다
+    await userEvent.selectOptions(fieldByLabel('메타 DB 유형'), 'cubrid');
+    // 드라이버를 받아 추가하라는 안내가 나온다
+    expect(screen.getByText(/CUBRID JDBC 드라이버가 서버에 없습니다/)).toBeInTheDocument();
+    expect(screen.getByText(/Tomcat 은 lib 폴더/)).toBeInTheDocument();
+    expect(screen.getByText(/cubrid\.jdbc\.driver\.CUBRIDDriver/)).toBeInTheDocument();
+    await userEvent.type(fieldByLabel('DB 계정'), 'varsql');
+    await userEvent.click(screen.getByRole('button', { name: '다음' }));
+    expect(fieldByLabel('메타 DB 유형')).toHaveAttribute('aria-invalid', 'true');
+
+    // 종류를 바꾸면 주소가 그 종류의 예시로 바뀐다. 종류와 맞지 않는 주소는 넘어가지 않는다
+    await userEvent.selectOptions(fieldByLabel('메타 DB 유형'), 'postgresql');
+    expect(fieldByLabel('JDBC URL')).toHaveValue('jdbc:postgresql://localhost:5432/varsql');
+    expect(screen.getByText('PostgreSQL JDBC 드라이버가 서버에 있습니다.')).toBeInTheDocument();
+    await userEvent.clear(fieldByLabel('JDBC URL'));
+    await userEvent.type(fieldByLabel('JDBC URL'), 'jdbc:h2:mem:x');
+    await userEvent.click(screen.getByRole('button', { name: '다음' }));
+    expect(fieldByLabel('JDBC URL')).toHaveAttribute('aria-invalid', 'true');
+    await userEvent.clear(fieldByLabel('JDBC URL'));
+    await userEvent.type(fieldByLabel('JDBC URL'), 'jdbc:postgresql://db:5432/varsql');
+    await userEvent.type(fieldByLabel('DB 비밀번호'), 'dbpw');
+    await userEvent.click(screen.getByRole('button', { name: '다음' }));
+
+    await userEvent.click(screen.getByRole('button', { name: '다음' }));
+    expect(screen.getByText('jdbc:postgresql://db:5432/varsql')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: '설치' }));
+    expect(await screen.findByRole('heading', { name: '설치 완료' })).toBeInTheDocument();
+    expect(api.install).toHaveBeenCalledWith(expect.objectContaining({
+      dbInfo: { type: 'postgresql', url: 'jdbc:postgresql://db:5432/varsql', username: 'varsql', pw: 'dbpw' },
+    }));
   });
 
   it('입력을 벗어나면 그 항목을 검사하고, 비밀번호를 볼 수 있다', async () => {

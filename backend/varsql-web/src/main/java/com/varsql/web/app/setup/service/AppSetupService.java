@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.sql.SQLException;
 import java.util.LinkedHashMap;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -26,6 +27,7 @@ import com.varsql.core.connection.beans.ConnectionInfo;
 import com.varsql.core.db.DBVenderType;
 import com.varsql.core.exception.VarsqlRuntimeException;
 import com.varsql.core.sql.util.JdbcUtils;
+import com.varsql.web.app.setup.support.SetupDatabaseType;
 import com.varsql.web.constants.UploadFileType;
 import com.varsql.web.dto.setup.AdminVO;
 import com.varsql.web.dto.setup.DatabaseVO;
@@ -99,6 +101,12 @@ public class AppSetupService{
 			return ResponseResult.of(ResponseHeader.builder().resultMessage(e.getMessage()).build(), null);
 		}
 		
+		// 내부 db 정보는 설정 파일을 만들기 전에 확인한다(연결이 안 되면 아무것도 쓰지 않는다)
+		ResponseResult dbCheckResult = prepareDbInfo(setupConfigDTO.getDbInfo());
+		if(dbCheckResult != null) {
+			return dbCheckResult;
+		}
+		
 		boolean useTestDb = "Y".equals(setupConfigDTO.getAppInfo().getUseTestDb());
 		int total = useTestDb ? 4 : 3;
 		int step = 0;
@@ -112,10 +120,13 @@ public class AppSetupService{
 			this.progress = progressOf("RUNNING", 0, total, null);
 		}
 		
+		// 이번 설치가 만든 설정 파일. 실패하면 지워서 다시 설치할 수 있게 한다
+		List<File> createdFiles = new ArrayList<>();
 		try {
 			this.progress = progressOf("RUNNING", ++step, total, stage = STAGE_CONFIG);
-			installAppProp(setupConfigDTO);
-			installDbInfo(setupConfigDTO);
+			installAppProp(setupConfigDTO, createdFiles);
+			installDbInfo(setupConfigDTO, createdFiles);
+			installDbTypeConfig(setupConfigDTO.getDbInfo(), createdFiles);
 			
 			this.progress = progressOf("RUNNING", ++step, total, stage = STAGE_META_DB);
 			DatabaseChangeExecutor mainDce = createDbInfo(setupConfigDTO);
@@ -130,6 +141,7 @@ public class AppSetupService{
 		} catch (Exception e) {
 			logger.error("install error : {}", e.getMessage(), e); 
 			this.progress = progressOf("FAILED", step, total, stage);
+			deleteCreatedFiles(createdFiles);
 
 			return VarsqlUtils.failResult(ResultStatusCode.ERROR, null, e.getMessage());
 		}
@@ -221,8 +233,12 @@ public class AppSetupService{
 	private void createManagerInfo(DatabaseChangeExecutor dce, SetupConfigDTO setupConfigDTO) throws ClassNotFoundException, SQLException {
 		AdminVO userInfo = setupConfigDTO.getUserInfo();
 		
-		dce.executeSQL("insert into VTUSER ( viewid, uid, upw, uname, uemail, user_role, reg_id, upd_id, accept_yn)\n"
-				+ " values('0000001', ?, ?, ?, ?, 'ADMIN', 'varsqladmin', 'varsqladmin', 'Y');", 
+		// UID 는 Oracle / Tibero 의 예약어라 db 방식으로 감싼다. 문장 끝의 ; 는 db 에 따라 오류가 된다
+		SetupDatabaseType setupDbType = SetupDatabaseType.of(setupConfigDTO.getDbInfo().getType());
+		String uidColumn = setupDbType == null ? "UID" : setupDbType.quote("UID");
+		
+		dce.executeSQL("insert into VTUSER ( VIEWID, " + uidColumn + ", UPW, UNAME, UEMAIL, USER_ROLE, REG_ID, UPD_ID, ACCEPT_YN)\n"
+				+ " values('0000001', ?, ?, ?, ?, 'ADMIN', 'varsqladmin', 'varsqladmin', 'Y')", 
 				userInfo.getId(), PasswordUtils.encode(userInfo.getPw()), userInfo.getName(), userInfo.getEmail());
 		
 	}
@@ -233,28 +249,8 @@ public class AppSetupService{
 	 * @param setupConfigDTO 
 	 * @throws IOException
 	 */
-	private void installDbInfo(SetupConfigDTO setupConfigDTO) throws IOException {
+	private void installDbInfo(SetupConfigDTO setupConfigDTO, List<File> createdFiles) throws IOException {
 		DatabaseVO dbInfo = setupConfigDTO.getDbInfo();
-		
-		DBVenderType dbType =DBVenderType.getDBType(dbInfo.getType());
-		
-		// h2인 경우 기본 정보로 생성
-		if(DBVenderType.H2.equals(dbType)) {
-			dbInfo.setUrl(Configuration.DEFAULT_JDBC_URL);
-			dbInfo.setDriverClass(Configuration.DEFAULT_JDBC_DRIVER);
-			dbInfo.setUsername("sa");
-			dbInfo.setPw("sa");
-		}else {
-			dbInfo.setDriverClass(DBVenderType.getDBType(dbInfo.getType()).getDriverClass());
-			
-			try {
-				JdbcUtils.connectionTest( dbType
-				    		, dbInfo.getDriverClass()
-				    		, dbInfo.getUrl(), dbInfo.getUsername(), dbInfo.getPw() , 30, 20);
-			} catch (Exception e) {
-				throw new VarsqlRuntimeException(VarsqlAppCode.EC_DB_CONNECTION, "db connection error "+ e.getMessage(), e);
-			}
-		}
 		
 		String configPath = Configuration.getInstance().appDbConfigFilePath();
 		File file = new File(Configuration.getInstance().getInstallRoot(), configPath);
@@ -271,6 +267,122 @@ public class AppSetupService{
 			String dbXmlInfo = TemplateFactory.getInstance().render(xmlTemplate, dbInfo);
 			
 			IOUtils.write(dbXmlInfo, new FileOutputStream(dbFile), VarsqlConstants.CHAR_SET);
+			createdFiles.add(dbFile);
+		}
+	}
+
+	/**
+	 * 내부 db 정보 확인. h2 는 기본 값으로 채우고, 다른 db 는 입력 값 · 드라이버 · 연결을 확인한다.
+	 * 
+	 * @param dbInfo
+	 * @return 문제가 있으면 실패 응답, 없으면 null
+	 */
+	private ResponseResult prepareDbInfo(DatabaseVO dbInfo) {
+		SetupDatabaseType setupDbType = SetupDatabaseType.of(dbInfo.getType());
+		
+		if(setupDbType == null) {
+			return VarsqlUtils.failResult(ResultStatusCode.DATA_NOT_VALID, null, "unsupported database type : " + dbInfo.getType(), ItemResponse.of("dbInfo.type"));
+		}
+		
+		dbInfo.setType(setupDbType.getType());
+		
+		// h2인 경우 기본 정보로 생성
+		if(setupDbType.isEmbedded()) {
+			dbInfo.setUrl(Configuration.DEFAULT_JDBC_URL);
+			dbInfo.setDriverClass(Configuration.DEFAULT_JDBC_DRIVER);
+			dbInfo.setUsername("sa");
+			dbInfo.setPw("sa");
+			return null;
+		}
+		
+		String url = dbInfo.getUrl() == null ? "" : dbInfo.getUrl().trim();
+		dbInfo.setUrl(url);
+		
+		// 종류와 맞지 않는 주소(다른 드라이버로 가는 주소)는 받지 않는다
+		if(!url.toLowerCase().startsWith(setupDbType.getUrlPrefix())) {
+			return VarsqlUtils.failResult(ResultStatusCode.DATA_NOT_VALID, null, "jdbc url must start with " + setupDbType.getUrlPrefix(), ItemResponse.of("dbInfo.url"));
+		}
+		
+		if(StringUtils.isBlank(dbInfo.getUsername())) {
+			return VarsqlUtils.failResult(ResultStatusCode.DATA_NOT_VALID, null, "database username is required", ItemResponse.of("dbInfo.username"));
+		}
+		
+		if(dbInfo.getPw() == null) {
+			dbInfo.setPw("");
+		}
+		
+		String driverClass = setupDbType.availableDriverClass();
+		if(driverClass == null) {
+			return VarsqlUtils.failResult(ResultStatusCode.DATA_NOT_VALID, null
+				, "jdbc driver not found : " + setupDbType.primaryDriverClass() + " (add the driver jar to the server classpath and restart)", ItemResponse.of("dbInfo.type"));
+		}
+		dbInfo.setDriverClass(driverClass);
+		
+		try {
+			JdbcUtils.connectionTest(DBVenderType.getDBType(setupDbType.getType())
+		    		, driverClass, url, dbInfo.getUsername(), dbInfo.getPw() , 30, 20);
+		} catch (Exception e) {
+			logger.error("setup db connection error : {}", e.getMessage(), e);
+			return VarsqlUtils.failResult(ResultStatusCode.ERROR, null, "db connection error : " + e.getMessage(), ItemResponse.of("dbInfo.url"));
+		}
+		
+		return null;
+	}
+
+	/**
+	 * 내부 db 종류에 따라 달라지는 설정 파일을 설치 경로에 만든다(h2 는 기본 설정을 그대로 쓴다).
+	 * - hibernate.properties : dialect 를 비워 db 종류에 맞는 dialect 를 고르게 한다
+	 * - quartz.properties : db 별 driverDelegateClass
+	 * 
+	 * @param dbInfo
+	 * @param createdFiles
+	 * @throws IOException
+	 */
+	private void installDbTypeConfig(DatabaseVO dbInfo, List<File> createdFiles) throws IOException {
+		SetupDatabaseType setupDbType = SetupDatabaseType.of(dbInfo.getType());
+		
+		if(setupDbType == null || setupDbType.isEmbedded()) {
+			return ;
+		}
+		
+		writeConfigIfAbsent("config/hibernate.properties", createdFiles, text -> 
+			text.replaceAll("(?m)^hibernate\\.dialect\\s*=.*$", "# dialect 를 비워 두면 내부 db 종류(" + setupDbType.getType() + ")에 맞는 것을 쓴다\nhibernate.dialect=")
+				.replaceAll("(?m)^hibernate\\.(show_sql|format_sql|use_sql_comments)\\s*=.*$", "hibernate.$1=false")
+		);
+		
+		writeConfigIfAbsent("config/quartz.properties", createdFiles, text -> {
+			String result = text.replaceAll("(?m)^org\\.quartz\\.jobStore\\.driverDelegateClass\\s*=.*$"
+					, "org.quartz.jobStore.driverDelegateClass=" + setupDbType.getQuartzDelegate());
+			if(setupDbType.getQuartzLockSql() != null) {
+				result = result.replaceAll("(?m)^(org\\.quartz\\.jobStore\\.driverDelegateClass=.*)$"
+						, "$1\norg.quartz.jobStore.selectWithLockSQL=" + java.util.regex.Matcher.quoteReplacement(setupDbType.getQuartzLockSql()));
+			}
+			return result;
+		});
+	}
+
+	private void writeConfigIfAbsent(String configPath, List<File> createdFiles, java.util.function.UnaryOperator<String> change) throws IOException {
+		File target = ResourceUtils.getInstallPathFile(configPath);
+		if(target.exists()) {
+			return ;
+		}
+		
+		String text = ResourceUtils.getResourceString(RESOURCE_TYPE.CLASSPATH.getPath(configPath));
+		
+		if(!target.getParentFile().exists()) {
+			target.getParentFile().mkdirs();
+		}
+		
+		IOUtils.write(change.apply(text), new FileOutputStream(target), VarsqlConstants.CHAR_SET);
+		createdFiles.add(target);
+		logger.info("config file created : {}", target);
+	}
+
+	private void deleteCreatedFiles(List<File> createdFiles) {
+		for (File file : createdFiles) {
+			if(file.exists() && !file.delete()) {
+				logger.warn("config file delete fail : {}", file);
+			}
 		}
 	}
 
@@ -280,7 +392,7 @@ public class AppSetupService{
 	 * @param setupConfigDTO
 	 * @throws IOException
 	 */
-	private void installAppProp(SetupConfigDTO setupConfigDTO) throws IOException {
+	private void installAppProp(SetupConfigDTO setupConfigDTO, List<File> createdFiles) throws IOException {
 		
 		Resource resource = null;
 		boolean isExsits = false; 
@@ -312,6 +424,9 @@ public class AppSetupService{
 			}
 			
 			props.store(new FileOutputStream(installFile), "");
+			if(!isExsits) {
+				createdFiles.add(installFile);
+			}
 		}
 		
 	}

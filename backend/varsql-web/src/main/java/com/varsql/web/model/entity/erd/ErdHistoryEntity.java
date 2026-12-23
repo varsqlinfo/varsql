@@ -5,12 +5,14 @@ import java.time.LocalDateTime;
 
 import com.varsql.web.constants.VarsqlJpaConstants;
 
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.Lob;
 import jakarta.persistence.Table;
 import jakarta.persistence.TableGenerator;
 import lombok.Builder;
@@ -46,7 +48,7 @@ public class ErdHistoryEntity implements Serializable {
 	@Column(name = "VCONNID")
 	private String vconnid;
 
-	@Lob
+	@JdbcTypeCode(SqlTypes.LONGVARCHAR)
 	@Column(name = "ERD_VAL")
 	private String erdVal;
 

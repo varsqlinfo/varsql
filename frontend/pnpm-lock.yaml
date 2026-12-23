@@ -200,8 +200,8 @@ importers:
         specifier: 0.0.21
         version: 0.0.21(@daracl/core@0.0.15)
       '@daracl/diagram':
-        specifier: file:vendor/daracl-diagram-0.2.3.tgz
-        version: file:vendor/daracl-diagram-0.2.3.tgz
+        specifier: 0.2.3
+        version: 0.2.3
       '@daracl/form':
         specifier: 0.0.33
         version: 0.0.33(@daracl/core@0.0.15)(@daracl/datetimepicker@0.0.21(@daracl/core@0.0.15))(@daracl/toast@0.0.14(@daracl/core@0.0.15))
@@ -406,9 +406,8 @@ packages:
     peerDependencies:
       '@daracl/core': ^0.0.15
 
-  '@daracl/diagram@file:vendor/daracl-diagram-0.2.3.tgz':
-    resolution: {integrity: sha512-WbcnX7KFgHdOK52iWDrOyL39MhS7zTQXMQ1zlwdcEWSNpetHE8IkrMx+3rx6AKcRQXlZ3FQE5kKOAFZNcQjtTA==, tarball: file:vendor/daracl-diagram-0.2.3.tgz}
-    version: 0.2.3
+  '@daracl/diagram@0.2.3':
+    resolution: {integrity: sha512-ngdVrshnMo+kDVX1CiRbJrTsmyjGTPtmalykG4SmUk25wxHwvHgUGQoJELFWxv4oBJmZZx40YpbkqSXZwgBIPQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
 
   '@daracl/form@0.0.33':
@@ -2199,7 +2198,7 @@ snapshots:
     transitivePeerDependencies:
       - sass
 
-  '@daracl/diagram@file:vendor/daracl-diagram-0.2.3.tgz': {}
+  '@daracl/diagram@0.2.3': {}
 
   '@daracl/form@0.0.33(@daracl/core@0.0.15)(@daracl/datetimepicker@0.0.21(@daracl/core@0.0.15))(@daracl/toast@0.0.14(@daracl/core@0.0.15))':
     dependencies:

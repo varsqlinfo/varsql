@@ -3,6 +3,7 @@ import type { PageQuery } from '@/common/hooks/usePagedList';
 import type { GlossaryRow } from '@/pages/database/workspace/apis/tools';
 import { useCallback } from 'react';
 import { toast } from 'sonner';
+import { WORKSPACE_GRID_STYLE } from '@/common/components/grid/gridSearch';
 import { ListGrid } from '@/common/components/grid/ListGrid';
 import { t } from '@/common/i18n';
 import { searchGlossary } from '@/pages/database/workspace/apis/tools';
@@ -41,6 +42,7 @@ export function GlossaryPanel({ panel }: PanelComponentProps) {
         pageSize={20}
         rowIdField="wordIdx"
         height={Math.max(120, Math.floor(panel.height))}
+        gridStyle={WORKSPACE_GRID_STYLE}
         deps={[conuid]}
         onRowDblClick={insert}
       />

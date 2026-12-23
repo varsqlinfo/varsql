@@ -6,13 +6,28 @@ export interface SetupInfo {
   installRoot: string;
   /** 설정 파일이 이미 있는지 */
   isInstall: boolean;
+  /** 고를 수 있는 메타 DB 종류. 첫 번째(H2)가 기본 */
+  dbTypes?: SetupDbType[];
+}
+
+/** 메타 DB 종류(SetupDatabaseType) */
+export interface SetupDbType {
+  type: string;
+  label: string;
+  /** 서버에 내장된 DB(H2). 접속 정보를 묻지 않는다 */
+  embedded: boolean;
+  urlExample: string | null;
+  driverClass: string;
+  /** JDBC 드라이버가 서버 클래스 경로에 있는지 */
+  driverAvailable: boolean;
 }
 
 export interface SetupConfig {
   userInfo: { id: string; name: string; email: string; pw: string; confirmPw: string };
   /** AI 기본 데이터(Provider, Model 목록)는 묻지 않고 항상 넣는다(useAiData 를 보내지 않음) */
   appInfo: { charset: string; fileRetentionPeriod: number; dataPath: string; useTestDb: 'Y' | 'N' };
-  dbInfo: { type: string };
+  /** H2 는 type 만 보낸다. 다른 DB 는 접속 정보를 함께 보낸다 */
+  dbInfo: { type: string; url?: string; username?: string; pw?: string };
 }
 
 /** 설치 진행 단계(AppSetupService.STAGE_*) */

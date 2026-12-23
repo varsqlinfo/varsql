@@ -44,7 +44,7 @@ public class TaskSqlEntity extends TaskEntity{
 	@Column(name ="VCONNID")
 	private String vconnid;
 	
-	@Column(name ="SQL")
+	@Column(name ="`SQL`")
 	private String sql;
 	
 	@Column(name ="PARAMETER")

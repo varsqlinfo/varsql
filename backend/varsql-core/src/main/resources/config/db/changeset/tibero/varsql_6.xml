@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<database>
+  <description>erd 저장 / 이력 테이블 생성</description>
+  <apply>
+    <sql description="add erd 테이블" multiple="true" delimiter="~">
+<![CDATA[
+CREATE TABLE VTERD (
+  VCONNID VARCHAR2(36 CHAR) NOT NULL
+  , ERD_VAL CLOB
+  , VERSION NUMBER(19) DEFAULT 1 NOT NULL
+  , REG_ID VARCHAR2(36 CHAR)
+  , REG_DT TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  , UPD_ID VARCHAR2(36 CHAR)
+  , UPD_DT TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  , CONSTRAINT PK_VTERD PRIMARY KEY (VCONNID)
+)
+~
+CREATE TABLE VTERD_HISTORY (
+  HIST_SEQ NUMBER(19) NOT NULL
+  , VCONNID VARCHAR2(36 CHAR) NOT NULL
+  , ERD_VAL CLOB
+  , VERSION NUMBER(19) NOT NULL
+  , REG_ID VARCHAR2(36 CHAR)
+  , REG_DT TIMESTAMP
+  , UPD_ID VARCHAR2(36 CHAR)
+  , UPD_DT TIMESTAMP
+  , CONSTRAINT PK_VTERD_HISTORY PRIMARY KEY (HIST_SEQ)
+)
+~
+CREATE INDEX IX_VTERD_HISTORY_01 ON VTERD_HISTORY (VCONNID, VERSION)
+]]>
+    </sql>
+  </apply>
+  <revert>
+    <sql description="erd revert" multiple="true" delimiter="~">
+<![CDATA[
+drop table VTERD_HISTORY
+~
+drop table VTERD
+]]>
+    </sql>
+  </revert>
+</database>

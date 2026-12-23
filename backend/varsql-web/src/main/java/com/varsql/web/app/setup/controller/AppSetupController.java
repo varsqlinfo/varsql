@@ -22,6 +22,7 @@ import org.springframework.web.servlet.ModelAndView;
 import com.daracl.common.app.beans.ResponseResult;
 import com.varsql.core.configuration.Configuration;
 import com.varsql.web.app.setup.service.AppSetupService;
+import com.varsql.web.app.setup.support.SetupDatabaseType;
 import com.varsql.web.common.controller.AbstractController;
 import com.varsql.web.constants.VIEW_PAGE;
 import com.varsql.web.dto.setup.SetupConfigDTO;
@@ -79,6 +80,8 @@ public class AppSetupController extends AbstractController {
 		Map<String, Object> info = new HashMap<>();
 		info.put("installRoot", Configuration.getInstance().getInstallRoot());
 		info.put("isInstall", Configuration.getInstance().existsAppConfigFile());
+		// 고를 수 있는 내부 db 종류(드라이버가 클래스 경로에 있는지 포함)
+		info.put("dbTypes", SetupDatabaseType.toList());
 		return info;
 	}
 

@@ -49,7 +49,11 @@ public class ChangeSetDataDB implements ChangeSetData{
 	private Connection getConnection() throws ClassNotFoundException, SQLException {
 
 		DBVenderType dbType = DBVenderType.getDBType(connectionInfo.getType());
-		Class.forName(dbType.getDriverClass());
+		try {
+			Class.forName(dbType.getDriverClass());
+		} catch (ClassNotFoundException e) {
+			// 드라이버 버전에 따라 클래스 이름이 다르다(mysql 등). 이미 등록된 드라이버를 DriverManager 가 찾는다
+		}
 
 		return DriverManager.getConnection(connectionInfo.getUrl(), connectionInfo.getUsername(),
 				connectionInfo.getPassword());
@@ -65,8 +69,11 @@ public class ChangeSetDataDB implements ChangeSetData{
 			
 			List<Map> result = SQLResultSetUtils.resultList(rs, connectionInfo.getType());
 			
+			// db 에 따라 컬럼 이름의 대소문자가 다르다(PostgreSQL 은 소문자). 키를 대문자로 맞춘다
 			result.forEach(item->{
-				changeLogInfo.put(item.get("HASH"), item);
+				Map upperItem = new LinkedHashMap<>();
+				item.forEach((key, value) -> upperItem.put(String.valueOf(key).toUpperCase(), value));
+				changeLogInfo.put(upperItem.get("HASH"), upperItem);
 			});
 		}
 		

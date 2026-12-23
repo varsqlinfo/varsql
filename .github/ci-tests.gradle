@@ -1,0 +1,18 @@
+/*
+ * CI(리눅스 러너) 전용 Gradle init script — release.yml 이 `-I` 로 넘긴다.
+ * 개발 PC 의 고정 경로(c:/zzz/...)에 파일을 읽고 쓰는 테스트는 CI 에서 뺀다. 로컬 `gradlew test` 는 그대로 전부 돈다.
+ * 테스트가 고정 경로를 쓰지 않게 고치면 여기에서 지운다.
+ */
+allprojects {
+	tasks.withType(Test).configureEach {
+		filter {
+			excludeTestsMatching 'com.varsql.core.changeset.DatabaseChangeExecutorTest'
+			excludeTestsMatching 'com.varsql.core.common.util.JdbcDriverLoaderTest'
+			excludeTestsMatching 'com.varsql.core.common.util.GridUtilsTest'
+			excludeTestsMatching 'com.varsql.core.data.writer.SQLWriterTest'
+			excludeTestsMatching 'com.varsql.core.db.report.table.TableInfoReportTest'
+			excludeTestsMatching 'com.varsql.core.sql.executor.BaseExecutorTest'
+			failOnNoMatchingTests = false
+		}
+	}
+}

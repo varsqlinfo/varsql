@@ -1,13 +1,15 @@
 package com.varsql.web.model.entity.sql;
 
 import jakarta.persistence.Basic;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
-import jakarta.persistence.Lob;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
@@ -57,8 +59,8 @@ public class SqlFileEntity extends AbstractAuditorModel{
 	private String sqlTitle;
 
 	@Basic(fetch=FetchType.LAZY)
-	@Column(name ="SQL_CONT" ,columnDefinition="CLOB")
-	@Lob
+	@Column(name ="SQL_CONT")
+	@JdbcTypeCode(SqlTypes.LONGVARCHAR)
 	private String sqlCont;
 
 	@Column(name ="SQL_PARAM")

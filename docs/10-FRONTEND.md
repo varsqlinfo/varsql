@@ -305,7 +305,7 @@ cd <varsql>/frontend && pnpm install
 
 ### 3.0.14.1 ERD 수정 / 저장 / 이력 비교 (2026-12-22)
 
-- `@daracl/diagram` 0.2.1(`frontend/vendor/daracl-diagram-0.2.3.tgz`): 찾기(도구 모음 입력란, Ctrl+F — 화면의 테이블 찾기는 없앴다), 편집(테이블 / 컬럼 / 관계선), 크기 바꾸기, 실행 취소, `toJSON` / `loadJSON`.
+- `@daracl/diagram` 0.2.3(npm 레지스트리 패키지. 2026-12-23 부터 `vendor/` tgz 대신 npm 을 참조한다): 찾기(도구 모음 입력란, Ctrl+F — 화면의 테이블 찾기는 없앴다), 편집(테이블 / 컬럼 / 관계선), 크기 바꾸기, 실행 취소, `toJSON` / `loadJSON`.
 - 테이블(`varsql_6.xml`): `VTERD`(VCONNID PK, ERD_VAL, VERSION, REG_ID, REG_DT, UPD_ID, UPD_DT), `VTERD_HISTORY`(HIST_SEQ PK, 나머지 같음).
   - VTERD 는 접속 db 하나에 한 줄이다. 스키마별 ERD 는 `ERD_VAL` 한 값에 묶는다: `{ "format": 1, "schemas": { "<스키마>": <diagram toJSON> } }` (`tools/erd/erdModel.ts`).
   - 저장할 때마다 VERSION 이 1 오르고, 바뀌기 전의 VTERD 한 줄이 그대로 VTERD_HISTORY 로 간다. 읽어 간 버전과 다르면 409 — 화면은 물어본 뒤 최신 값 위에 지금 스키마만 넣어 다시 저장한다.

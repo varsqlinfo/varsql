@@ -7,7 +7,7 @@ import { LayoutTemplate, Play } from 'lucide-react';
 import { createContext, use, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { VarSqlLayout } from 'varsql-layout/react';
 import { confirmDialog } from '@/common/components/ConfirmDialog';
-import { GRID_SEARCH, WORKSPACE_GRID_BODY } from '@/common/components/grid/gridSearch';
+import { GRID_SEARCH, WORKSPACE_GRID_BODY, WORKSPACE_GRID_STYLE } from '@/common/components/grid/gridSearch';
 import { LazyCodeViewer } from '@/common/components/SqlEditor/LazyCodeViewer';
 import { Button } from '@/common/components/ui/button';
 import { Dialog } from '@/common/components/ui/dialog';
@@ -187,7 +187,7 @@ function ResultPanel({ panel }: PanelComponentProps<{ conuid: string }>) {
         </span>
       </div>
       {run?.status === 'done' && run.result && fields.length > 0
-        ? <DaraGrid items={run.result.data ?? []} fields={fields} height={Math.max(60, Math.floor(panel.height) - STATUS_HEIGHT)} options={GRID_OPTIONS} />
+        ? <DaraGrid items={run.result.data ?? []} fields={fields} height={Math.max(60, Math.floor(panel.height) - STATUS_HEIGHT)} gridStyle={WORKSPACE_GRID_STYLE} options={GRID_OPTIONS} />
         : (
             <div className="min-h-0 flex-1 overflow-auto p-2">
               {run?.status === 'error' && <FormAlert type="error">{run.message}</FormAlert>}

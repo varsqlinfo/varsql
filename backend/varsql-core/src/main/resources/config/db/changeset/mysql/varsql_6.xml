@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<database>
+  <description>erd 저장 / 이력 테이블 생성</description>
+  <apply>
+    <sql description="add erd 테이블" multiple="true" delimiter="~">
+<![CDATA[
+CREATE TABLE VTERD (
+  VCONNID VARCHAR(36) NOT NULL
+  , ERD_VAL LONGTEXT
+  , VERSION BIGINT DEFAULT 1 NOT NULL
+  , REG_ID VARCHAR(36)
+  , REG_DT DATETIME(3) DEFAULT CURRENT_TIMESTAMP(3)
+  , UPD_ID VARCHAR(36)
+  , UPD_DT DATETIME(3) DEFAULT CURRENT_TIMESTAMP(3)
+  , CONSTRAINT PK_VTERD PRIMARY KEY (VCONNID)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+~
+CREATE TABLE VTERD_HISTORY (
+  HIST_SEQ BIGINT NOT NULL
+  , VCONNID VARCHAR(36) NOT NULL
+  , ERD_VAL LONGTEXT
+  , VERSION BIGINT NOT NULL
+  , REG_ID VARCHAR(36)
+  , REG_DT DATETIME(3)
+  , UPD_ID VARCHAR(36)
+  , UPD_DT DATETIME(3)
+  , CONSTRAINT PK_VTERD_HISTORY PRIMARY KEY (HIST_SEQ)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+~
+CREATE INDEX IX_VTERD_HISTORY_01 ON VTERD_HISTORY (VCONNID, VERSION)
+]]>
+    </sql>
+  </apply>
+  <revert>
+    <sql description="erd revert" multiple="true" delimiter="~">
+<![CDATA[
+drop table VTERD_HISTORY
+~
+drop table VTERD
+]]>
+    </sql>
+  </revert>
+</database>

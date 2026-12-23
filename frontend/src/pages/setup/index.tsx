@@ -1,5 +1,5 @@
 import type { ComponentProps, FormEvent, ReactNode } from 'react';
-import type { InstallProgress, InstallStage, RestartState, SetupConfig } from './apis';
+import type { InstallProgress, InstallStage, RestartState, SetupConfig, SetupDbType } from './apis';
 import { Check, Circle, Database, Eye, EyeOff, LoaderCircle } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
@@ -49,6 +49,9 @@ export const CHARSETS = [
   'UTF-16LE',
 ];
 
+/** 서버가 목록을 주지 않을 때 쓰는 기본 메타 DB 종류 */
+const DEFAULT_DB_TYPE: SetupDbType = { type: 'h2', label: 'H2', embedded: true, urlExample: null, driverClass: 'org.h2.Driver', driverAvailable: true };
+
 /** 설치 진행 상태를 읽는 간격(ms) */
 const PROGRESS_INTERVAL = 1000;
 
@@ -65,7 +68,7 @@ interface StepInfo {
 function stepInfos(): StepInfo[] {
   return [
     { label: t('관리자 계정'), description: t('처음 로그인할 관리자 계정을 만듭니다.') },
-    { label: t('사이트 설정'), description: t('파일 저장 경로와 기본 문자셋을 정합니다.') },
+    { label: t('사이트 설정'), description: t('파일 저장 경로, 기본 문자셋, 메타 DB 를 정합니다.') },
     { label: t('예제 DB'), description: t('SQL 을 바로 써 볼 수 있는 예제 DB 를 만들지 고릅니다.') },
     { label: t('설치'), description: t('입력한 내용을 확인하고 설치합니다.') },
   ];
@@ -93,6 +96,53 @@ export function passwordRules(pw: string, id: string): { label: string; ok: bool
     { label: t('숫자와 문자를 함께'), ok: pw !== '' && !numberAndChar(pw) },
     { label: t('아이디와 다르게'), ok: pw !== '' && !differentFromId(pw, id) },
   ];
+}
+
+export interface DbInput { url: string; username: string; pw: string }
+type DbErrors = Partial<Record<keyof DbInput | 'type', string>>;
+
+/** 메타 DB 접속 정보 검사. 내장 DB(H2)는 입력이 없다 */
+export function validateDb(dbType: SetupDbType, input: DbInput): DbErrors {
+  if (dbType.embedded) return {};
+  const url = input.url.trim();
+  const prefix = `jdbc:${dbType.type}:`;
+  return {
+    type: dbType.driverAvailable ? undefined : t('서버에 JDBC 드라이버({0})가 없습니다. 드라이버 jar 를 서버 클래스 경로에 넣고 다시 시작하세요.', dbType.driverClass),
+    url: firstError(required(url), url.toLowerCase().startsWith(prefix) ? undefined : t('{0} 로 시작하는 주소를 입력하세요.', prefix)),
+    username: required(input.username.trim()),
+  };
+}
+
+/** JDBC 드라이버를 받는 곳. Maven Central 에 없는 것은 제조사 안내를 적는다 */
+export function driverSource(type: string): string {
+  switch (type) {
+    case 'mysql': return t('Maven Central 의 {0}', 'com.mysql:mysql-connector-j');
+    case 'mariadb': return t('Maven Central 의 {0}', 'org.mariadb.jdbc:mariadb-java-client');
+    case 'postgresql': return t('Maven Central 의 {0}', 'org.postgresql:postgresql');
+    case 'sqlserver': return t('Maven Central 의 {0}', 'com.microsoft.sqlserver:mssql-jdbc');
+    case 'oracle': return t('Maven Central 의 {0}', 'com.oracle.database.jdbc:ojdbc11');
+    case 'cubrid': return t('CUBRID 홈페이지(cubrid.org)의 JDBC 드라이버');
+    case 'tibero': return t('Tibero 설치 폴더(client/lib/jar)의 JDBC jar');
+    default: return t('DB 제조사가 제공하는 JDBC 드라이버');
+  }
+}
+
+/** 메타 DB 를 H2 밖의 것으로 고를 때 보여 주는 JDBC 드라이버 안내 */
+function DriverGuide({ dbType }: { dbType: SetupDbType }) {
+  if (dbType.driverAvailable) {
+    return <FormAlert type="success">{t('{0} JDBC 드라이버가 서버에 있습니다.', dbType.label)}</FormAlert>;
+  }
+  // 목록이 들어가므로 FormAlert(p) 대신 같은 모양의 div 를 쓴다
+  return (
+    <div role="status" className="rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">
+      <p className="font-medium">{t('{0} JDBC 드라이버가 서버에 없습니다. 드라이버를 받아 서버에 추가한 뒤 설치하세요.', dbType.label)}</p>
+      <ol className="mt-1 list-decimal pl-5">
+        <li>{t('드라이버 jar 를 받습니다: {0}', driverSource(dbType.type))}</li>
+        <li>{t('받은 jar 를 서버 클래스 경로에 넣습니다(Tomcat 은 lib 폴더).')}</li>
+        <li>{t('서버를 다시 시작한 뒤 이 화면을 다시 엽니다. (드라이버 클래스: {0})', dbType.driverClass)}</li>
+      </ol>
+    </div>
+  );
 }
 
 function validateRetention(value: string): string | undefined {
@@ -162,7 +212,7 @@ function InstallProgressView({ progress, useTestDb }: { progress: InstallProgres
   );
 }
 
-type Load = { state: 'loading' } | { state: 'ready'; installRoot: string; isInstall: boolean } | { state: 'installed' };
+type Load = { state: 'loading' } | { state: 'ready'; installRoot: string; isInstall: boolean; dbTypes: SetupDbType[] } | { state: 'installed' };
 
 /** 왼쪽 단계 목록. 이미 지나온 단계는 눌러서 돌아갈 수 있다 */
 function StepList({ steps, step, maxStep, disabled, onSelect }: { steps: StepInfo[]; step: number; maxStep: number; disabled: boolean; onSelect: (step: number) => void }) {
@@ -301,6 +351,10 @@ export default function SetupPage() {
   const [retention, setRetention] = useState('30');
   const [retentionError, setRetentionError] = useState<string>();
   const [dataPathError, setDataPathError] = useState<string>();
+  const [dbTypeName, setDbTypeName] = useState(DEFAULT_DB_TYPE.type);
+  const [dbInput, setDbInput] = useState<DbInput>({ url: '', username: '', pw: '' });
+  const [dbErrors, setDbErrors] = useState<DbErrors>({});
+  const [showDbPw, setShowDbPw] = useState(false);
   const [useTestDb, setUseTestDb] = useState<YesNo>('Y');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -327,7 +381,7 @@ export default function SetupPage() {
     fetchSetupInfo()
       .then((info) => {
         if (!active) return;
-        setLoad({ state: 'ready', installRoot: info.installRoot, isInstall: info.isInstall });
+        setLoad({ state: 'ready', installRoot: info.installRoot, isInstall: info.isInstall, dbTypes: info.dbTypes?.length ? info.dbTypes : [DEFAULT_DB_TYPE] });
         setDataPath(info.installRoot ?? '');
       })
       // 설치가 끝난 서버에는 설치 API 가 없다
@@ -353,6 +407,22 @@ export default function SetupPage() {
     setDataPathError(undefined);
   };
 
+  const dbTypes = load.state === 'ready' ? load.dbTypes : [DEFAULT_DB_TYPE];
+  const dbType = dbTypes.find((item) => item.type === dbTypeName) ?? dbTypes[0];
+
+  /** 종류를 바꾸면 주소를 그 종류의 예시로 채운다(직접 고친 주소가 있어도 종류와 맞지 않으므로 바꾼다) */
+  const changeDbType = (type: string) => {
+    const next = dbTypes.find((item) => item.type === type) ?? dbTypes[0];
+    setDbTypeName(next.type);
+    setDbInput((prev) => ({ ...prev, url: next.urlExample ?? '' }));
+    setDbErrors({});
+  };
+
+  const changeDbInput = (field: keyof DbInput, value: string) => {
+    setDbInput((prev) => ({ ...prev, [field]: value }));
+    setDbErrors((prev) => ({ ...prev, [field]: undefined }));
+  };
+
   const changeRetention = (value: string) => {
     setRetention(value);
     setRetentionError(undefined);
@@ -369,9 +439,11 @@ export default function SetupPage() {
       // 업로드 경로(file.upload.path)를 이 경로 아래에 만든다. 비우면 상대 경로가 되므로 필수
       const pathErr = required(dataPath);
       const retentionErr = validateRetention(retention);
+      const dbErr = validateDb(dbType, dbInput);
       setDataPathError(pathErr);
       setRetentionError(retentionErr);
-      return !pathErr && !retentionErr;
+      setDbErrors(dbErr);
+      return !pathErr && !retentionErr && !hasErrors(dbErr);
     }
     return true;
   };
@@ -398,7 +470,9 @@ export default function SetupPage() {
       await install({
         userInfo: { ...account, id: account.id.trim(), name: account.name.trim(), email: account.email.trim() },
         appInfo: { charset, fileRetentionPeriod: Number(retention.trim()), dataPath: dataPath.trim(), useTestDb },
-        dbInfo: { type: 'H2' },
+        dbInfo: dbType.embedded
+          ? { type: dbType.type }
+          : { type: dbType.type, url: dbInput.url.trim(), username: dbInput.username.trim(), pw: dbInput.pw },
       });
       setStep(DONE_STEP);
     } catch (e) {
@@ -497,7 +571,7 @@ export default function SetupPage() {
         <div className="flex flex-col gap-1 text-sm">
           <span className="text-muted-foreground">{t('설치 경로')}</span>
           <code className="break-all rounded bg-muted px-2 py-1.5">{load.installRoot}</code>
-          <span className="text-xs text-muted-foreground">{t('설정 파일과 메타 DB(H2)가 이 경로에 만들어집니다.')}</span>
+          <span className="text-xs text-muted-foreground">{t('설정 파일이 이 경로에 만들어집니다. 메타 DB 를 H2 로 두면 DB 파일도 여기에 만들어집니다.')}</span>
         </div>
         <FormField id="setup-lang" label={t('화면 언어')} hint={t('언어를 바꾸면 화면을 다시 읽습니다.')} className="max-w-xs">
           {(aria) => (
@@ -562,9 +636,33 @@ export default function SetupPage() {
             <FormField id="setup-retention" label={t('파일 보관 기간(일)')} error={retentionError} hint={t('내보내기 / 가져오기 파일을 보관하는 기간입니다.')}>
               {(aria) => <Input {...aria} inputMode="numeric" value={retention} onChange={(e) => changeRetention(e.target.value)} onBlur={() => setRetentionError(validateRetention(retention))} />}
             </FormField>
-            <FormField id="setup-db-type" label={t('메타 DB 유형')} hint={t('설치 화면에서는 H2 만 지원합니다(기존과 같음).')} className="sm:col-span-2">
-              {(aria) => <Input {...aria} value="H2" readOnly disabled />}
+            <FormField
+              id="setup-db-type"
+              label={t('메타 DB 유형')}
+              error={dbErrors.type}
+              hint={dbType.embedded ? t('VarSQL 의 사용자 · 접속 정보 등을 저장하는 DB 입니다. H2 는 따로 준비할 것이 없습니다.') : t('비어 있는 DB(스키마)와 테이블을 만들 수 있는 계정을 미리 준비하세요.')}
+              className="sm:col-span-2"
+            >
+              {(aria) => (
+                <Select {...aria} value={dbType.type} onChange={(e) => changeDbType(e.target.value)}>
+                  {dbTypes.map((item) => <option key={item.type} value={item.type}>{item.driverAvailable ? item.label : t('{0} (드라이버 없음)', item.label)}</option>)}
+                </Select>
+              )}
             </FormField>
+            {!dbType.embedded && (
+              <>
+                <div className="sm:col-span-2"><DriverGuide dbType={dbType} /></div>
+                <FormField id="setup-db-url" label={t('JDBC URL')} required error={dbErrors.url} className="sm:col-span-2">
+                  {(aria) => <Input {...aria} spellCheck={false} value={dbInput.url} onChange={(e) => changeDbInput('url', e.target.value)} />}
+                </FormField>
+                <FormField id="setup-db-username" label={t('DB 계정')} required error={dbErrors.username}>
+                  {(aria) => <Input {...aria} autoComplete="off" value={dbInput.username} onChange={(e) => changeDbInput('username', e.target.value)} />}
+                </FormField>
+                <FormField id="setup-db-pw" label={t('DB 비밀번호')} error={dbErrors.pw}>
+                  {(aria) => <PasswordInput {...aria} visible={showDbPw} onToggle={() => setShowDbPw((value) => !value)} autoComplete="new-password" value={dbInput.pw} onChange={(e) => changeDbInput('pw', e.target.value)} />}
+                </FormField>
+              </>
+            )}
           </div>
         )}
 
@@ -594,7 +692,9 @@ export default function SetupPage() {
               <ReviewItem label={t('데이터 경로')}>{dataPath}</ReviewItem>
               <ReviewItem label={t('문자셋')}>{charset}</ReviewItem>
               <ReviewItem label={t('파일 보관 기간')}>{t('{0}일', retention)}</ReviewItem>
-              <ReviewItem label={t('메타 DB 유형')}>H2</ReviewItem>
+              <ReviewItem label={t('메타 DB 유형')}>{dbType.label}</ReviewItem>
+              {!dbType.embedded && <ReviewItem label={t('JDBC URL')}>{dbInput.url.trim()}</ReviewItem>}
+              {!dbType.embedded && <ReviewItem label={t('DB 계정')}>{dbInput.username.trim()}</ReviewItem>}
             </ReviewSection>
             <ReviewSection title={steps[2].label} disabled={submitting} onEdit={() => goStep(3)}>
               <ReviewItem label={t('예제 DB')}>{useTestDb === 'Y' ? t('만들기') : t('만들지 않기')}</ReviewItem>

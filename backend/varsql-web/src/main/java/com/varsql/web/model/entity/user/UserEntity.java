@@ -54,7 +54,7 @@ public class UserEntity extends AbstractAuditorModel{
 	@Column(name ="VIEWID")
 	private String viewid;
 
-	@Column(name ="UID")
+	@Column(name ="`UID`")
 	private String uid;
 
 	@JsonIgnore

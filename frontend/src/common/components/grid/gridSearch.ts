@@ -9,3 +9,6 @@ export const GRID_SEARCH_OPTIONS = { search: GRID_SEARCH };
 
 /** 사용자 화면(DB 작업 공간) 그리드의 행 높이. 한 화면에 더 많은 행을 보여 준다 */
 export const WORKSPACE_GRID_BODY = { row: { height: 24 } } as const;
+
+/** 패널을 꽉 채우는 작업 공간 그리드(객체 / 메타 정보 / 결과)의 스타일. 바깥 테두리가 패널 테두리와 겹치지 않는다 */
+export const WORKSPACE_GRID_STYLE = 'stripedCells' as const;

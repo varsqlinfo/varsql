@@ -4,10 +4,12 @@ import org.hibernate.annotations.DynamicUpdate;
 
 import com.varsql.web.model.base.AbstractAuditorModel;
 
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
-import jakarta.persistence.Lob;
 import jakarta.persistence.Table;
 import lombok.Builder;
 import lombok.Getter;
@@ -33,7 +35,7 @@ public class ErdEntity extends AbstractAuditorModel {
 	private String vconnid;
 
 	/** erd 값(json) */
-	@Lob
+	@JdbcTypeCode(SqlTypes.LONGVARCHAR)
 	@Column(name = "ERD_VAL")
 	private String erdVal;
 

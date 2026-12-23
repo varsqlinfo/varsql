@@ -1,0 +1,206 @@
+# VarSQL 릴리스
+# master 에 올라온 커밋에서 backend/gradle/libs.versions.toml 의 varsql 버전이 바뀌면(= v<버전> 태그가 아직 없으면)
+# 화면 + war 를 빌드하고 Tomcat 에 배포한 묶음을 GitHub Release 로 올린 뒤, Docker 이미지를 만들어 Docker Hub 에 올린다.
+#
+# Docker 에 필요한 저장소 설정(Settings > Secrets and variables > Actions)
+#   secrets.DOCKERHUB_USERNAME, secrets.DOCKERHUB_TOKEN : Docker Hub 계정과 access token
+#   vars.DOCKER_IMAGE (선택)                            : 이미지 이름. 없으면 varsql/app
+name: release
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - backend/gradle/libs.versions.toml
+  workflow_dispatch:
+    inputs:
+      skip_tests:
+        description: 백엔드 테스트를 건너뛴다
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  # 함께 묶는 Tomcat (10.1 계열, Jakarta EE 10)
+  TOMCAT_VERSION: 10.1.63
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.read.outputs.version }}
+      release: ${{ steps.read.outputs.release }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: read
+        name: 버전 확인
+        run: |
+          version=$(sed -nE 's/^varsql[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' backend/gradle/libs.versions.toml | head -n 1)
+          if [ -z "$version" ]; then
+            echo "::error::libs.versions.toml 에서 varsql 버전을 찾지 못했습니다."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if git rev-parse -q --verify "refs/tags/v$version" > /dev/null; then
+            echo "release=false" >> "$GITHUB_OUTPUT"
+            echo "v$version 태그가 이미 있어 릴리스하지 않습니다." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "release=true" >> "$GITHUB_OUTPUT"
+            echo "v$version 을 릴리스합니다." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  release:
+    needs: version
+    if: needs.version.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: frontend/package.json
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+
+      # gradle.properties 의 org.gradle.java.home 은 개발 PC 경로라서 명령줄 값으로 덮어쓴다
+      - name: 백엔드 테스트
+        if: ${{ !inputs.skip_tests }}
+        working-directory: backend
+        run: |
+          chmod +x gradlew
+          # 개발 PC 고정 경로(c:/zzz)를 쓰는 테스트는 뺀다(.github/ci-tests.gradle)
+          ./gradlew test -I "$GITHUB_WORKSPACE/.github/ci-tests.gradle" -Dorg.gradle.java.home="$JAVA_HOME" --no-daemon
+
+      - name: Tomcat 내려받기
+        run: |
+          base="https://archive.apache.org/dist/tomcat/tomcat-10/v${TOMCAT_VERSION}/bin"
+          file="apache-tomcat-${TOMCAT_VERSION}.zip"
+          curl -fsSL --retry 3 -o "$file" "$base/$file"
+          curl -fsSL --retry 3 -o "$file.sha512" "$base/$file.sha512"
+          sha512sum -c "$file.sha512"
+          mkdir -p "dist/varsql-${VERSION}"
+          unzip -q "$file" -d "dist/varsql-${VERSION}"
+          mv "dist/varsql-${VERSION}/apache-tomcat-${TOMCAT_VERSION}" "dist/varsql-${VERSION}/apache-tomcat"
+
+      - name: 배포판 구성
+        run: |
+          tomcat="dist/varsql-${VERSION}/apache-tomcat"
+          # 기본 웹앱(ROOT, docs, examples, manager, host-manager)은 넣지 않는다
+          rm -rf "$tomcat"/webapps/*
+          # deployTomcat 은 setenv 가 있으면 덮어쓰지 않는다(배포판은 상대 경로 설정을 쓴다)
+          cp deploy/tomcat/setenv.bat deploy/tomcat/setenv.sh "$tomcat/bin/"
+          cp deploy/tomcat/README.txt "dist/varsql-${VERSION}/README.txt"
+          chmod +x "$tomcat"/bin/*.sh
+
+      - name: 화면 + war 빌드, Tomcat 에 배포
+        working-directory: backend
+        run: |
+          chmod +x gradlew
+          ./gradlew deployTomcat \
+            -Dorg.gradle.java.home="$JAVA_HOME" \
+            -PtomcatHome="$GITHUB_WORKSPACE/dist/varsql-${VERSION}/apache-tomcat" \
+            -PvarsqlHome="$GITHUB_WORKSPACE/dist/varsql-${VERSION}/varsql-home" \
+            --no-daemon
+
+      - name: 묶기
+        run: |
+          test -s "dist/varsql-${VERSION}/apache-tomcat/webapps/varsql.war"
+          cp "dist/varsql-${VERSION}/apache-tomcat/webapps/varsql.war" "dist/varsql-${VERSION}.war"
+          cd dist
+          zip -qr "varsql-${VERSION}-tomcat.zip" "varsql-${VERSION}"
+          sha256sum "varsql-${VERSION}-tomcat.zip" "varsql-${VERSION}.war" > "varsql-${VERSION}.sha256"
+          ls -l
+
+      - name: GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v${VERSION}" \
+            "dist/varsql-${VERSION}-tomcat.zip" \
+            "dist/varsql-${VERSION}.war" \
+            "dist/varsql-${VERSION}.sha256" \
+            --target "$GITHUB_SHA" \
+            --title "VarSQL ${VERSION}" \
+            --generate-notes
+
+  # 릴리스와 따로 판단한다: 이 버전의 이미지가 Docker Hub 에 아직 없으면 만든다.
+  # (릴리스는 됐는데 이미지 올리기만 실패한 경우, 워크플로를 다시 실행하면 이미지 작업만 돈다)
+  docker:
+    needs: [version, release]
+    if: ${{ !cancelled() && needs.version.result == 'success' && needs.release.result != 'failure' }}
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      IMAGE: ${{ vars.DOCKER_IMAGE || 'varsql/app' }}
+    steps:
+      - name: Docker Hub 설정 확인
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          if [ -z "$DOCKERHUB_USERNAME" ] || [ -z "$DOCKERHUB_TOKEN" ]; then
+            echo "::error::secrets.DOCKERHUB_USERNAME / DOCKERHUB_TOKEN 이 없습니다."
+            exit 1
+          fi
+
+      - uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - id: image
+        name: 이미지가 이미 있는지 확인
+        run: |
+          if docker manifest inspect "${IMAGE}:${VERSION}" > /dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "${IMAGE}:${VERSION} 이미지가 이미 있어 만들지 않습니다." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "${IMAGE}:${VERSION} 이미지를 만듭니다." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      # 릴리스한 소스 그대로 만든다(v<버전> 태그). 태그는 release 작업이 만든다
+      - uses: actions/checkout@v4
+        if: steps.image.outputs.exists == 'false'
+        with:
+          ref: refs/tags/v${{ env.VERSION }}
+
+      - uses: docker/setup-buildx-action@v3
+        if: steps.image.outputs.exists == 'false'
+
+      # 이미지는 저장소 루트의 Dockerfile 로 만든다(화면 → war → Tomcat 10.1)
+      - uses: docker/build-push-action@v6
+        if: steps.image.outputs.exists == 'false'
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:${{ env.VERSION }}
+            ${{ env.IMAGE }}:latest
+          labels: |
+            org.opencontainers.image.title=VarSQL
+            org.opencontainers.image.version=${{ env.VERSION }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

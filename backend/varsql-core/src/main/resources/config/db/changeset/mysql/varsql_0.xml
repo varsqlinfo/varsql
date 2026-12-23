@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<database>
+  <description>change log  테이블 작성</description>
+  <apply>
+    <sql description="create change set log table" multiple="true" delimiter="~">
+<![CDATA[
+CREATE TABLE VTDATABASE_CHANGELOG (
+  ID VARCHAR(36) NOT NULL
+  , TYPE VARCHAR(100) NOT NULL
+  , VERSION VARCHAR(30) NOT NULL
+  , HASH VARCHAR(255) NOT NULL
+  , APPLIED_DT DATETIME(3) DEFAULT CURRENT_TIMESTAMP(3) NOT NULL
+  , DESCRIPTION VARCHAR(1000)
+  , APPLY_SQL LONGTEXT
+  , REVERT_SQL LONGTEXT
+  , STATE VARCHAR(10)
+  , SQL_LOG LONGTEXT
+  , CONSTRAINT PK_VTDATABASE_CHANGELOG PRIMARY KEY (ID, TYPE, VERSION)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+]]>
+    </sql>
+  </apply>
+  <revert>
+    <sql description="drop" multiple="true" delimiter="~">
+<![CDATA[
+drop table VTDATABASE_CHANGELOG
+]]>
+    </sql>
+  </revert>
+</database>

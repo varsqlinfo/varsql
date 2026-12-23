@@ -158,3 +158,90 @@ tasks.named('test') {
 """, 'UTF-8')
 	}
 }
+
+/*
+ * 외부 Tomcat(10.1+) 배포.
+ *   gradlew deployTomcat                  : 화면(frontend) 빌드 → war → {tomcatHome}/webapps/varsql.war
+ *   gradlew deployTomcat -PskipFrontend   : 화면 빌드를 건너뛰고 지금 있는 frontend/dist 를 쓴다
+ *   gradlew deployTomcat -PtomcatHome=... -PvarsqlHome=...
+ * - tomcatHome 기본값은 gradle.properties 의 tomcatHome, varsqlHome(설치 경로, com.varsql.resource.root) 기본값은 tomcatHome 옆의 varsql-home.
+ * - 컨텍스트 경로는 war 이름을 따른다(/varsql).
+ * - bin/setenv.bat · setenv.sh 는 없을 때만 만든다(직접 고친 내용을 덮어쓰지 않는다). 설치 경로의 데이터는 건드리지 않는다.
+ * - Tomcat 이 떠 있으면 멈춘 뒤 실행한다(떠 있으면 실패로 끝낸다).
+ */
+tasks.named('bootWar') {
+	mustRunAfter 'frontendBuild'
+}
+
+tasks.register('deployTomcat') {
+	group = 'deploy'
+	description = '외부 Tomcat 의 webapps 에 varsql.war 를 배포한다(-PtomcatHome, -PvarsqlHome, -PskipFrontend)'
+	dependsOn 'bootWar'
+	if (!project.hasProperty('skipFrontend')) {
+		dependsOn 'frontendBuild'
+	}
+	doLast {
+		def tomcatPath = project.findProperty('tomcatHome')
+		if (!tomcatPath) {
+			throw new GradleException('tomcatHome 이 없습니다. gradle.properties 에 tomcatHome 을 적거나 -PtomcatHome=<Tomcat 경로> 를 주세요.')
+		}
+		def tomcatHome = file(tomcatPath)
+		def webapps = new File(tomcatHome, 'webapps')
+		def serverXml = new File(tomcatHome, 'conf/server.xml')
+		if (!webapps.isDirectory() || !serverXml.isFile()) {
+			throw new GradleException("Tomcat 폴더가 아닙니다(webapps, conf/server.xml 없음): ${tomcatHome}")
+		}
+		// 종료 포트가 열려 있으면 Tomcat 이 떠 있는 것이다. 실행 중에 war 를 바꾸면 파일 잠금 · 반쯤 풀린 배포가 생긴다
+		def portMatch = (serverXml.getText('UTF-8') =~ /<Server\s+port="(\d+)"/)
+		def shutdownPort = portMatch.find() ? portMatch.group(1).toInteger() : 8005
+		def running = false
+		try {
+			new Socket().withCloseable { it.connect(new InetSocketAddress('127.0.0.1', shutdownPort), 500); running = true }
+		} catch (IOException ignored) {
+			running = false
+		}
+		if (running) {
+			throw new GradleException("Tomcat 이 실행 중입니다(종료 포트 ${shutdownPort}). bin/shutdown 으로 멈춘 뒤 다시 실행하세요.")
+		}
+
+		// 이전 배포(war, 풀린 폴더, JSP 작업 폴더)만 지운다. 설치 경로(varsqlHome)는 지우지 않는다
+		project.delete(new File(webapps, 'varsql.war'), new File(webapps, 'varsql'), new File(tomcatHome, 'work/Catalina/localhost/varsql'))
+		copy {
+			from tasks.named('bootWar').flatMap { it.archiveFile }
+			into webapps
+			rename { 'varsql.war' }
+		}
+
+		def varsqlHome = file(project.findProperty('varsqlHome') ?: new File(tomcatHome.parentFile, 'varsql-home'))
+		varsqlHome.mkdirs()
+		def homePath = varsqlHome.absolutePath.replace('\\', '/')
+		def javaHome = System.getProperty('java.home').replace('\\', '/')
+		def setenvBat = new File(tomcatHome, 'bin/setenv.bat')
+		if (!setenvBat.exists()) {
+			setenvBat.setText([
+				'@echo off',
+				'rem VarSQL 배포 설정(gradlew deployTomcat 이 만들었다. 고쳐도 다시 덮어쓰지 않는다)',
+				"set \"JAVA_HOME=${javaHome.replace('/', '\\')}\"",
+				"set \"CATALINA_OPTS=%CATALINA_OPTS% -Xms512m -Xmx2g -Dfile.encoding=UTF-8 -Dcom.varsql.resource.root=${homePath}\"",
+				'',
+			].join('\r\n'), 'UTF-8')
+			println "만듦 : ${setenvBat}"
+		}
+		def setenvSh = new File(tomcatHome, 'bin/setenv.sh')
+		if (!setenvSh.exists()) {
+			setenvSh.setText([
+				'#!/bin/sh',
+				'# VarSQL 배포 설정(gradlew deployTomcat 이 만들었다. 고쳐도 다시 덮어쓰지 않는다)',
+				"CATALINA_OPTS=\"\$CATALINA_OPTS -Xms512m -Xmx2g -Dfile.encoding=UTF-8 -Dcom.varsql.resource.root=${homePath}\"",
+				'',
+			].join('\n'), 'UTF-8')
+			println "만듦 : ${setenvSh}"
+		}
+
+		def httpMatch = (serverXml.getText('UTF-8') =~ /<Connector\s+port="(\d+)"\s+protocol="HTTP\/1\.1"/)
+		def httpPort = httpMatch.find() ? httpMatch.group(1) : '8080'
+		println "배포 : ${new File(webapps, 'varsql.war')}"
+		println "설치 경로 : ${varsqlHome} (bin/setenv 의 com.varsql.resource.root 가 실제 값)"
+		println "기동 : ${new File(tomcatHome, 'bin')} 의 startup.bat / startup.sh → http://127.0.0.1:${httpPort}/varsql/"
+	}
+}

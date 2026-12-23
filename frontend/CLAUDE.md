@@ -17,7 +17,7 @@
 - JSP 화면을 대체한다. 백엔드는 REST API(`{컨텍스트}/api/**`, 응답 `{header, body}`)만 쓴다. 화면 경로 `{컨텍스트}/app/` (`.env` 의 `VITE_*`)
 - 저장소: `../backend`(Spring Boot 3, Gradle 루트) + `frontend/`. `bootWar` 가 `frontend/dist` 를 war 의 `static/app` 에 넣는다
 - 디렉터리: `src/{http, stores, router, layouts, common, pages/<영역>}`, `tests/<영역>`, `vendor/`(로컬 라이브러리 tgz), `harness/`(점검 · 임시 빌드 · 규칙)
-- 로컬 라이브러리: `@daracl/grid`, `@daracl/grid-react`, `@daracl/sql-parser`, `@daracl/diagram`, `@daracl/cron-builder`, `varsql-layout` — 원본은 수정하지 않고 `pnpm pack` tgz 를 `vendor/` 에 둔다
+- 로컬 라이브러리: `@daracl/grid`, `@daracl/grid-react`, `@daracl/sql-parser`, `@daracl/cron-builder`, `varsql-layout` — 원본은 수정하지 않고 `pnpm pack` tgz 를 `vendor/` 에 둔다
 - 상세 문서: `../docs/10-FRONTEND.md`(구성 · 구현 현황 · 남은 일), `../docs/09-REST-API.md`, `../docs/08-BOOT3-MIGRATION-LOG.md`
 
 ## 명령어

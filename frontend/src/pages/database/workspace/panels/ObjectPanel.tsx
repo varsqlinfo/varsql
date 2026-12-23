@@ -8,7 +8,7 @@ import { DaraGrid } from '@daracl/grid-react';
 import { Database, RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { GRID_SEARCH, WORKSPACE_GRID_BODY } from '@/common/components/grid/gridSearch';
+import { GRID_SEARCH, WORKSPACE_GRID_BODY, WORKSPACE_GRID_STYLE } from '@/common/components/grid/gridSearch';
 import { Button } from '@/common/components/ui/button';
 import { ContextMenu } from '@/common/components/ui/menu';
 import { useHorizontalWheel } from '@/common/hooks/useHorizontalWheel';
@@ -33,6 +33,8 @@ const NO_COLUMN_KINDS = new Set<SqlKind>(['selectStar', 'selectCount', 'drop']);
 
 /** 테이블 / 뷰처럼 컬럼이 있는 객체 */
 const COLUMN_TYPES = new Set(['table', 'view']);
+/** 그리드 위쪽(스키마 줄 42 + 객체 유형 탭 줄 30) 높이 */
+const HEAD_HEIGHT = 72;
 
 /** 객체 목록 그리드(객체명 / 설명) */
 const OBJECT_FIELDS = [
@@ -107,7 +109,7 @@ export function ObjectPanel({ panel }: PanelComponentProps) {
 
   const gridItems = useMemo(() => objects.map((item) => ({ name: item.name, remarks: item.remarks ?? '' })), [objects]);
   // 위 스키마 줄과 유형 탭 줄 높이를 뺀다
-  const gridHeight = Math.max(80, Math.floor(panel.height) - 80);
+  const gridHeight = Math.max(80, Math.floor(panel.height) - HEAD_HEIGHT);
 
   const insertSql = async (kind: SqlKind, name: string) => {
     try {
@@ -253,9 +255,9 @@ export function ObjectPanel({ panel }: PanelComponentProps) {
   };
 
   return (
-    <div className="flex h-full flex-col gap-1.5 p-2" style={{ height: panel.height }}>
+    <div className="flex h-full flex-col" style={{ height: panel.height }}>
       {/* 스키마(기존 db-schema: 기본 스키마 버튼 + 스키마 이름 + 목록). 스키마가 둘 이상일 때만 고른다 */}
-      <div className="flex shrink-0 items-center gap-1">
+      <div className="flex h-[42px] shrink-0 items-center gap-1 px-2 pt-2 pb-1.5">
         <Button
           variant="ghost"
           size="icon"
@@ -293,7 +295,7 @@ export function ObjectPanel({ panel }: PanelComponentProps) {
             )}
       </div>
       {/* 객체 유형은 기존 화면과 같이 탭으로 */}
-      <div className="flex shrink-0 items-end gap-1 border-b">
+      <div className="flex h-[30px] shrink-0 items-end gap-1 border-b px-1">
         <div ref={tabListRef} role="tablist" aria-label={t('객체 유형')} className="scrollbar-none flex min-w-0 flex-1 items-end gap-0.5 overflow-x-auto">
           {menus.map((menu) => (
             <button
@@ -315,13 +317,14 @@ export function ObjectPanel({ panel }: PanelComponentProps) {
           <RefreshCw className={cn(loading && 'animate-spin')} />
         </Button>
       </div>
-      {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
+      {error && <p role="alert" className="px-2 text-xs text-destructive">{error}</p>}
       <div className="min-h-0 flex-1" data-testid="object-list">
         <DaraGrid
           key={objectType}
           items={gridItems}
           fields={OBJECT_FIELDS}
           height={gridHeight}
+          gridStyle={WORKSPACE_GRID_STYLE}
           options={gridOptions}
           onCellClick={onCellClick}
           onCellDblClick={onCellDblClick}

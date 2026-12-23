@@ -3,10 +3,12 @@ package com.varsql.web.model.entity.ai;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
-import jakarta.persistence.Lob;
 import jakarta.persistence.Table;
 
 import lombok.Getter;
@@ -43,14 +45,14 @@ public class AiChatMessageEntity implements Serializable {
 	@Column(name = "VCONNID", updatable = false)
 	private String vconnid;
 
-	@Column(name = "ROLE", updatable = false)
+	@Column(name = "`ROLE`", updatable = false)
 	private String role;
 
 	@Column(name = "KIND", updatable = false)
 	private String kind;
 
 	/** 내용(JSON 객체 문자열) */
-	@Lob
+	@JdbcTypeCode(SqlTypes.LONGVARCHAR)
 	@Column(name = "CONTENT")
 	private String content;
 

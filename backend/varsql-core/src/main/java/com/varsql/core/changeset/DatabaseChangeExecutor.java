@@ -384,7 +384,11 @@ public class DatabaseChangeExecutor {
 	private Connection getConnection() throws ClassNotFoundException, SQLException {
 
 		DBVenderType dbType = DBVenderType.getDBType(connectionInfo.getType());
-		Class.forName(dbType.getDriverClass());
+		try {
+			Class.forName(dbType.getDriverClass());
+		} catch (ClassNotFoundException e) {
+			// 드라이버 버전에 따라 클래스 이름이 다르다(mysql 등). 이미 등록된 드라이버를 DriverManager 가 찾는다
+		}
 
 		return DriverManager.getConnection(connectionInfo.getUrl(), connectionInfo.getUsername(),
 				connectionInfo.getPassword());

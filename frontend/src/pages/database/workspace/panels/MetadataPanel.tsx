@@ -7,7 +7,7 @@ import type { MenuEntry } from '@/common/components/ui/menu';
 import { DaraGrid } from '@daracl/grid-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { GRID_SEARCH, WORKSPACE_GRID_BODY } from '@/common/components/grid/gridSearch';
+import { GRID_SEARCH, WORKSPACE_GRID_BODY, WORKSPACE_GRID_STYLE } from '@/common/components/grid/gridSearch';
 import { selectedRowIds } from '@/common/components/grid/gridSelection';
 import { LazyCodeViewer } from '@/common/components/SqlEditor/LazyCodeViewer';
 import { ContextMenu } from '@/common/components/ui/menu';
@@ -212,7 +212,7 @@ export function MetadataPanel({ panel }: PanelComponentProps) {
         </div>
       )}
       {selectedObject && tab === 'column' && (
-        <DaraGrid ref={gridRef} items={columns as unknown as GridRow[]} fields={columnFields} height={height} options={gridOptions} />
+        <DaraGrid ref={gridRef} items={columns as unknown as GridRow[]} fields={columnFields} height={height} gridStyle={WORKSPACE_GRID_STYLE} options={gridOptions} />
       )}
       {selectedObject && tab === 'ddl' && (
         <div role="tabpanel" className="min-h-0" style={{ height }} data-testid="metadata-ddl">

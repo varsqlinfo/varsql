@@ -1,0 +1,95 @@
+package com.varsql.core.changeset;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.ResultSet;
+import java.sql.Statement;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+
+import com.daracl.common.io.RESOURCE_TYPE;
+import com.daracl.common.io.Resource;
+import com.varsql.core.changeset.beans.ChangeSetInfo;
+import com.varsql.core.changeset.beans.ChangeSql;
+import com.varsql.core.common.util.ResourceUtils;
+import com.varsql.core.connection.beans.ConnectionInfo;
+
+/**
+ * 내부 db 종류별 changeset(config/db/changeset/{type}) 확인.
+ * 실제 db 가 없으므로 H2 의 호환 모드에서 실행해 문장 구조와 실행기 동작(이력 기록, 두 번째 실행에서 건너뛰기)을 본다.
+ * 호환 모드가 받아 주는 문법과 실제 db 의 문법은 다를 수 있다.
+ */
+class MetaDbChangesetTest {
+
+	private static final String[] TYPES = { "h2", "mysql", "mariadb", "oracle", "sqlserver", "postgresql", "cubrid", "tibero" };
+
+	@Test
+	void everyTypeHasTheSameChangesetFiles() throws Exception {
+		int expected = ResourceUtils.getResources(RESOURCE_TYPE.CLASSPATH.getPath("config/db/changeset/h2/*.xml")).length;
+		assertTrue(expected >= 7);
+
+		ChangeLogParser parser = new ChangeLogParser();
+		for (String type : TYPES) {
+			Resource[] files = ResourceUtils.getResources(RESOURCE_TYPE.CLASSPATH.getPath("config/db/changeset/" + type + "/*.xml"));
+			assertEquals(expected, files.length, type + " changeset 파일 수");
+
+			for (Resource file : files) {
+				ChangeSetInfo info = parser.getChangeSetInfo(file, "varsql", 0, "hash");
+				assertFalse(info.getApplySqls().isEmpty(), type + "/" + file.getFileName() + " apply sql");
+				if (!"h2".equals(type)) {
+					for (ChangeSql sql : info.getApplySqls()) {
+						// h2 밖의 db 는 한 번에 한 문장만 실행한다
+						assertEquals("~", sql.getDelimiter(), type + "/" + file.getFileName() + " delimiter");
+						assertFalse(sql.getSql().contains(";\n"), type + "/" + file.getFileName() + " 에 ; 로 끝나는 문장");
+					}
+				}
+			}
+		}
+	}
+
+	@ParameterizedTest
+	@CsvSource({
+		"mysql, MySQL, ''",
+		"mariadb, MariaDB, ''",
+		"oracle, Oracle, ''",
+		"tibero, Oracle, ''",
+		"sqlserver, MSSQLServer, ''",
+		// PostgreSQL 은 감싸지 않은 이름을 소문자로 바꾼다. 변경 이력의 컬럼 이름도 소문자로 온다
+		"postgresql, PostgreSQL, ;DATABASE_TO_LOWER=TRUE",
+	})
+	void changesetRunsInCompatibilityMode(String type, String mode, String option) throws Exception {
+		String url = "jdbc:h2:mem:meta_" + type + ";MODE=" + mode + option + ";DB_CLOSE_DELAY=-1";
+		ConnectionInfo connectionInfo = ConnectionInfo.builder().connid("00000").aliasName("meta").type("h2").url(url).username("sa").password("").build();
+		String resourcePath = RESOURCE_TYPE.CLASSPATH.getPath("config/db/changeset/" + type + "/*.xml");
+
+		new DatabaseChangeExecutor(connectionInfo, false, null, resourcePath).changeApply();
+
+		try (Connection conn = DriverManager.getConnection(url, "sa", ""); Statement stmt = conn.createStatement()) {
+			assertEquals(7, count(stmt, "select count(*) from VTDATABASE_CHANGELOG where STATE = 'success'"), type + " 적용 이력");
+			assertEquals(1, count(stmt, "select count(*) from VTUSER"), type + " 기본 사용자");
+			assertEquals(11, count(stmt, "select count(*) from VTDBTYPE"), type + " db 종류");
+			assertEquals(0, count(stmt, "select count(*) from VTERD_HISTORY"), type + " erd 이력 테이블");
+			assertEquals(0, count(stmt, "select count(*) from VTQTZ_TRIGGERS"), type + " quartz 테이블");
+		}
+
+		// 다시 실행하면 이력을 보고 모두 건너뛴다(같은 테이블을 또 만들면 실패한다)
+		new DatabaseChangeExecutor(connectionInfo, false, null, resourcePath).changeApply();
+
+		try (Connection conn = DriverManager.getConnection(url, "sa", ""); Statement stmt = conn.createStatement()) {
+			assertEquals(7, count(stmt, "select count(*) from VTDATABASE_CHANGELOG"), type + " 두 번째 실행 뒤 이력 수");
+		}
+	}
+
+	private static int count(Statement stmt, String sql) throws Exception {
+		try (ResultSet rs = stmt.executeQuery(sql)) {
+			rs.next();
+			return rs.getInt(1);
+		}
+	}
+}
