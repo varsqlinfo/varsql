@@ -1,5 +1,8 @@
-# varsql
-varsql websqltool sqltool 
+# VarSQL
+
+**English** | [한국어](README.ko.md) | [日本語](README.ja.md) | [中文](README.zh.md)
+
+Web-based SQL tool (web sql tool)
 
 # site
 <https://varsql.com/>
@@ -9,51 +12,63 @@ varsql websqltool sqltool
 </p>
 
 
-# 개발환경
+# Introduction
 
-| 구분 | 버전 |
+VarSQL is a web-based SQL tool. Install it once on a server and your team can query and manage databases from a browser, with per-user database permissions.
+
+- SQL workspace in the browser: editor, result grid, object browser, DDL view, data export
+- Supported databases: MySQL, MariaDB, Oracle, PostgreSQL, SQL Server, DB2, Tibero, Cubrid, Sybase, H2, HSQLDB, Derby
+- User, group and per-database permission management
+- SQL execution logs and statistics, cancel running SQL
+- Scheduled data backup, DDL backup, SQL tasks and data migration tasks
+- Ships with an embedded H2 database for its own data, so nothing else is required to start
+- License: Apache License 2.0
+
+# Development environment
+
+| Item | Version |
 |---|---|
 | Java | 21 |
-| Gradle | 8.14.4 (wrapper 사용, 따로 설치하지 않는다) |
+| Gradle | 8.14.4 (use the wrapper; no separate install) |
 | Spring Boot | 3.5.16 (Jakarta, Servlet 6) |
 | Lombok | 1.18.38 |
-| Node.js | 20.19 이상 또는 22.12 이상 |
+| Node.js | 20.19 or later, or 22.12 or later |
 | pnpm | 12.28.0 |
-| 화면 | React 19, TypeScript 5.9, Vite 8, Tailwind CSS 4 |
-| 배포 | 실행 가능한 war(`java -jar`) 또는 Tomcat 10.1 이상 |
+| Frontend | React 19, TypeScript 5.9, Vite 8, Tailwind CSS 4 |
+| Deployment | Executable war (`java -jar`) or Tomcat 10.1 or later |
 
-# 폴더 구조
+# Folder structure
 
 ```
 varsql
-├─ backend    Gradle 루트 (varsql-core, varsql-web)
-├─ frontend   React 화면
-├─ docs       분석 / 전환 문서
+├─ backend    Gradle root (varsql-core, varsql-web)
+├─ frontend   React frontend
+├─ docs       Analysis / migration documents
 └─ Dockerfile
 ```
 
-# 실행 방법
+# How to run
 
-## 1. 백엔드
+## 1. Backend
 
 ```bash
 cd backend
 
-# war 만들기 (frontend/dist 가 있으면 화면도 war 에 함께 들어간다)
+# Build the war (if frontend/dist exists, the frontend is packaged into the war as well)
 ./gradlew :varsql-web:bootWar
 
-# 실행
+# Run
 java -Dfile.encoding=UTF-8 -jar varsql-web/build/libs/varsql2.0.0.war --server.port=12345 --server.servlet.context-path=/varsql
 ```
 
-- Windows 명령 프롬프트에서는 `gradlew.bat :varsql-web:bootWar` 로 실행한다.
-- Git Bash 에서는 `/varsql` 이 Windows 경로로 바뀌지 않도록 `java` 앞에 `MSYS_NO_PATHCONV=1` 을 붙인다.
-- 설정과 메타 DB 는 설치 경로에 저장된다. 기본은 사용자 홈의 `.varsql` 이고, `-Dcom.varsql.resource.root=경로` 로 바꿀 수 있다. 개발할 때는 운영 데이터와 섞이지 않게 따로 지정한다.
-- 처음 실행하면 설치 화면이 뜬다. 관리자 계정과 예제 DB 를 설정한 뒤 서버를 다시 띄운다.
-- 화면까지 한 번에 묶어서 war 를 만들려면 `./gradlew :varsql-web:bootWar -PwithFrontend` (pnpm 필요).
-- 테스트: `./gradlew test`
+- On the Windows command prompt, run `gradlew.bat :varsql-web:bootWar`.
+- In Git Bash, put `MSYS_NO_PATHCONV=1` before `java` so that `/varsql` is not converted to a Windows path.
+- Settings and the meta database are stored in the install path. The default is `.varsql` in the user home, and it can be changed with `-Dcom.varsql.resource.root=<path>`. During development, use a separate path so it does not mix with production data.
+- The setup screen appears on first start. Set the admin account and the sample database, then restart the server.
+- To build the war together with the frontend in one step: `./gradlew :varsql-web:bootWar -PwithFrontend` (requires pnpm).
+- Tests: `./gradlew test`
 
-## 2. 화면 (개발 서버)
+## 2. Frontend (dev server)
 
 ```bash
 cd frontend
@@ -61,156 +76,156 @@ pnpm install
 pnpm dev
 ```
 
-- 주소: <http://localhost:5334/varsql/app/>
-- API 요청은 백엔드(`http://localhost:12345`)로 프록시한다. 백엔드 주소가 다르면 `VITE_PROXY_TARGET=http://localhost:포트 pnpm dev` 로 지정한다.
-- 빌드: `pnpm build` (결과는 `frontend/dist`), 검사: `pnpm typecheck`, `pnpm lint`, `pnpm test`
+- Address: <http://localhost:5334/varsql/app/>
+- API requests are proxied to the backend (`http://localhost:12345`). If the backend address is different, set it with `VITE_PROXY_TARGET=http://localhost:<port> pnpm dev`.
+- Build: `pnpm build` (output in `frontend/dist`), checks: `pnpm typecheck`, `pnpm lint`, `pnpm test`
 
-## 3. 접속
+## 3. Access
 
-| 실행 방식 | 주소 |
+| How it runs | Address |
 |---|---|
-| war (화면 포함) | <http://localhost:12345/varsql/app/> |
-| 화면 개발 서버 | <http://localhost:5334/varsql/app/> |
+| war (frontend included) | <http://localhost:12345/varsql/app/> |
+| Frontend dev server | <http://localhost:5334/varsql/app/> |
 
 # IDE
 
 ## STS / Eclipse
 
-- `backend` 폴더를 **Existing Gradle Project** 로 가져온다.
-- Gradle 은 wrapper(8.14.4)를 쓴다. `Using dependency catalogs requires the activation of the matching feature preview` 오류가 나면 프로젝트 Properties → Gradle 에서 **Gradle wrapper** 를 선택하고 Refresh Gradle Project 를 한다.
-- Gradle 을 띄우는 JDK 는 17 이상이어야 한다. 필요하면 같은 화면의 Java home 에 JDK 21 경로를 지정한다.
-- Lombok 을 IDE 에 설치한다.
+- Import the `backend` folder as an **Existing Gradle Project**.
+- Gradle uses the wrapper (8.14.4). If you see `Using dependency catalogs requires the activation of the matching feature preview`, choose **Gradle wrapper** in project Properties → Gradle and run Refresh Gradle Project.
+- The JDK that launches Gradle must be 17 or later. If needed, set the JDK 21 path as Java home on the same screen.
+- Install Lombok in the IDE.
 
 ## VS Code
 
-- 확장: Spring Boot Extension Pack (Spring Boot Tools, Spring Boot Dashboard), Lombok
-- `backend` 는 Gradle 프로젝트, `frontend` 는 React 프로젝트로 연다.
+- Extensions: Spring Boot Extension Pack (Spring Boot Tools, Spring Boot Dashboard), Lombok
+- Open `backend` as a Gradle project and `frontend` as a React project.
 
-# 릴리스 배포판 (실행형)
+# Release distribution (executable)
 
-GitHub 의 Releases 에서 받는다. Tomcat 을 따로 설치하지 않는다(war 안에 웹 서버가 들어 있다). 릴리스마다 세 파일이 올라간다.
+Download it from GitHub Releases. No separate Tomcat is needed (the web server is inside the war). Each release has three files.
 
-| 파일 | 내용 |
+| File | Description |
 | --- | --- |
-| `varsql-<버전>.zip` | VarSQL + 기동 스크립트. 압축을 풀어 바로 실행한다 |
-| `varsql-<버전>.war` | war 만. `java -jar` 로 띄우거나, 쓰던 Tomcat 10.1 이상의 `webapps` 에 `varsql.war` 로 넣는다 |
-| `varsql-<버전>.sha256` | 위 두 파일의 체크섬 |
+| `varsql-<version>.zip` | VarSQL + start scripts. Unzip and run |
+| `varsql-<version>.war` | The war only. Run with `java -jar`, or put it into `webapps` of your Tomcat 10.1 or later as `varsql.war` |
+| `varsql-<version>.sha256` | Checksums of the two files above |
 
-## 실행
+## Run
 
-Java 21 이상이 필요하다.
+Java 21 or later is required.
 
 ```
-varsql-<버전>/
-├─ app/varsql.war     VarSQL (JDBC 드라이버 jar 도 이 폴더에 넣는다)
-├─ bin/start.bat, .sh 기동
-├─ bin/stop.bat, .sh  종료(내부 DB 를 디스크에 쓴 뒤 끝낸다. 강제 종료는 피한다)
-├─ bin/env.bat, .sh   설정(Java 경로, 설치 경로, 포트, JVM 옵션)
-├─ varsql-home/       설치 경로(설정, 내부 DB, 업로드 파일, 로그). 처음 실행할 때 만들어진다
+varsql-<version>/
+├─ app/varsql.war     VarSQL (put JDBC driver jars in this folder too)
+├─ bin/start.bat, .sh Start
+├─ bin/stop.bat, .sh  Stop (writes the internal database to disk before exiting; avoid killing the process)
+├─ bin/env.bat, .sh   Settings (Java path, install path, port, JVM options)
+├─ varsql-home/       Install path (settings, internal database, uploaded files, logs). Created on first start
 ├─ README.txt
-├─ LICENSE.txt        VarSQL 라이선스(Apache License 2.0)
-└─ THIRD-PARTY-LICENSES.txt, licenses/   제3자 소프트웨어 · 글꼴 라이선스 (의존성을 바꾸면 `node deploy/licenses/gen-third-party.mjs` 로 다시 만든다)
+├─ LICENSE.txt        VarSQL license (Apache License 2.0)
+└─ THIRD-PARTY-LICENSES.txt, licenses/   Third-party software and font licenses (regenerate with `node deploy/licenses/gen-third-party.mjs` after changing dependencies)
 ```
 
 ```
-- 시작
-bin\start.bat             (Windows. 종료는 bin\stop.bat 또는 이 창에서 Ctrl+C)
-bin/start.sh              (Linux. 백그라운드 실행, 종료는 bin/stop.sh)
-bin/start.sh run          (Linux. 이 터미널에서 실행, 종료는 Ctrl+C)
+- Start
+bin\start.bat             (Windows. Stop with bin\stop.bat or Ctrl+C in this window)
+bin/start.sh              (Linux. Runs in the background; stop with bin/stop.sh)
+bin/start.sh run          (Linux. Runs in this terminal; stop with Ctrl+C)
 
-- 접속 (처음에는 설치 화면이 나온다)
+- Open (the setup screen appears on first start)
 http://127.0.0.1:12345/varsql/
 ```
 
-설정은 `bin/env.bat`(Windows) / `bin/env.sh`(Linux) 에서 한다.
+Settings are in `bin/env.bat` (Windows) / `bin/env.sh` (Linux).
 
-| 이름 | 내용 |
+| Name | Description |
 | --- | --- |
-| `VARSQL_JAVA_HOME` | Java 21 이상이 설치된 폴더. 비우면 `JAVA_HOME`, 그다음 `PATH` 의 `java` 를 쓴다 |
-| `VARSQL_HOME` | 설치 경로. 비우면 배포판 폴더의 `varsql-home` |
-| `VARSQL_PORT` | 포트. 기본 `12345` |
-| `VARSQL_JAVA_OPTS` | JVM 옵션. 기본 `-Xms512m -Xmx2g` |
+| `VARSQL_JAVA_HOME` | Folder where Java 21 or later is installed. If empty, `JAVA_HOME` is used, then `java` on `PATH` |
+| `VARSQL_HOME` | Install path. If empty, `varsql-home` in the distribution folder |
+| `VARSQL_PORT` | Port. Default `12345` |
+| `VARSQL_JAVA_OPTS` | JVM options. Default `-Xms512m -Xmx2g` |
 
-- 기동할 때 Java 버전을 확인한다. `Java 21 or later is required` 가 나오면 Java 21 이상을 설치하고 `VARSQL_JAVA_HOME` 에 그 폴더를 적는다.
-- 접속 경로(`/varsql`)는 바꿀 수 없다.
-- 새 버전으로 바꿀 때: VarSQL 을 멈추고 `varsql-home` 을 백업한 뒤, `app/varsql.war` 와 `bin` 의 start / stop 스크립트를 새 것으로 바꾼다(`bin/env.*`, `varsql-home`, `app` 에 넣은 드라이버 jar 는 그대로 둔다).
+- The Java version is checked at start. If you see `Java 21 or later is required`, install Java 21 or later and set that folder in `VARSQL_JAVA_HOME`.
+- The context path (`/varsql`) cannot be changed.
+- To upgrade: stop VarSQL, back up `varsql-home`, then replace `app/varsql.war` and the start / stop scripts in `bin` with the new ones (keep `bin/env.*`, `varsql-home`, and the driver jars you put in `app`).
 
-## 릴리스 만들기 (관리자)
+## Making a release (maintainers)
 
-`.github/workflows/release.yml` 이 한다.
+`.github/workflows/release.yml` does it.
 
-1. `backend/gradle/libs.versions.toml` 의 `varsql` 버전을 올린다.
-2. `master` 에 올린다(GitHub). `v<버전>` 태그가 아직 없으면 워크플로가 다음을 한다.
-   - 백엔드 테스트 → 화면 + war 빌드 → 기동 스크립트와 묶어 `v<버전>` 릴리스 생성
-   - Docker 이미지를 만들어 Docker Hub 에 `varsql/app:<버전>`, `varsql/app:latest` 로 올린다
-3. 버전이 그대로면(태그가 이미 있으면) 릴리스하지 않는다. 다른 라이브러리 버전만 바꾼 커밋은 영향이 없다.
+1. Raise the `varsql` version in `backend/gradle/libs.versions.toml`.
+2. Push to `master` (GitHub). If the `v<version>` tag does not exist yet, the workflow does the following.
+   - Backend tests → frontend + war build → bundle with the start scripts and create the `v<version>` release
+   - Build the Docker image and push it to Docker Hub as `varsql/app:<version>` and `varsql/app:latest`
+3. If the version is unchanged (the tag already exists), nothing is released. Commits that only change other library versions have no effect.
 
-저장소 설정(Settings > Secrets and variables > Actions):
+Repository settings (Settings > Secrets and variables > Actions):
 
-| 이름 | 종류 | 내용 |
+| Name | Kind | Description |
 | --- | --- | --- |
-| `DOCKERHUB_USERNAME` | secret | Docker Hub 계정 |
+| `DOCKERHUB_USERNAME` | secret | Docker Hub account |
 | `DOCKERHUB_TOKEN` | secret | Docker Hub access token |
-| `DOCKER_IMAGE` | variable(선택) | 이미지 이름. 없으면 `varsql/app` |
+| `DOCKER_IMAGE` | variable (optional) | Image name. `varsql/app` if not set |
 
-- Actions 탭에서 `release` 워크플로를 직접 실행할 수도 있다(`skip_tests` 로 백엔드 테스트를 건너뛴다).
-- 릴리스는 됐는데 이미지 올리기만 실패했으면 워크플로를 다시 실행한다. 릴리스는 건너뛰고, Docker Hub 에 그 버전 이미지가 없을 때만 `v<버전>` 태그의 소스로 이미지를 만든다.
-- 개발 PC 의 고정 경로를 쓰는 테스트는 CI 에서 뺀다(`.github/ci-tests.gradle`).
+- You can also run the `release` workflow manually from the Actions tab (`skip_tests` skips the backend tests).
+- If the release succeeded but only the image push failed, run the workflow again. The release is skipped, and the image is built from the `v<version>` tag only when Docker Hub does not have that version yet.
+- Tests that depend on fixed paths of the development PC are excluded in CI (`.github/ci-tests.gradle`).
 
-## 내 PC 에서 배포판 만들기
-
-```
-cd backend
-gradlew releaseZip                      # 화면 빌드 → war → build/release/varsql-<버전>.zip
-gradlew releaseZip -PskipFrontend       # 화면 빌드를 건너뛰고 지금 있는 frontend/dist 를 쓴다
-```
-
-- 기동 스크립트와 설정 파일의 원본은 `deploy/boot` 에 있다.
-
-## 내 PC 의 Tomcat 에 배포
+## Building the distribution on your PC
 
 ```
 cd backend
-gradlew deployTomcat                    # 화면 빌드 → war → {tomcatHome}/webapps/varsql.war
-gradlew deployTomcat -PskipFrontend     # 화면 빌드를 건너뛰고 지금 있는 frontend/dist 를 쓴다
-gradlew deployTomcat -PtomcatHome=<Tomcat 경로> -PvarsqlHome=<설치 경로>
+gradlew releaseZip                      # frontend build → war → build/release/varsql-<version>.zip
+gradlew releaseZip -PskipFrontend       # skip the frontend build and use the existing frontend/dist
 ```
 
-- `tomcatHome` 기본값은 `backend/gradle.properties` 에 있다. 설치 경로 기본값은 Tomcat 폴더 옆의 `varsql-home` 이다.
-- Tomcat 이 떠 있으면 실패한다. `bin/shutdown` 으로 멈춘 뒤 실행한다.
-- `bin/setenv.bat` · `setenv.sh` 는 없을 때만 만든다(직접 고친 내용을 덮어쓰지 않는다).
+- The originals of the start scripts and setting files are in `deploy/boot`.
 
-# 도커
+## Deploying to Tomcat on your PC
 
 ```
-- 도커 내려받기 (특정 버전은 varsql/app:<버전>)
+cd backend
+gradlew deployTomcat                    # frontend build → war → {tomcatHome}/webapps/varsql.war
+gradlew deployTomcat -PskipFrontend     # skip the frontend build and use the existing frontend/dist
+gradlew deployTomcat -PtomcatHome=<Tomcat path> -PvarsqlHome=<install path>
+```
+
+- The default of `tomcatHome` is in `backend/gradle.properties`. The default install path is `varsql-home` next to the Tomcat folder.
+- It fails while Tomcat is running. Stop it with `bin/shutdown` first.
+- `bin/setenv.bat` · `setenv.sh` are created only when missing (your own edits are not overwritten).
+
+# Docker
+
+```
+- Pull the image (use varsql/app:<version> for a specific release)
 docker pull varsql/app:latest
 
-- 이미지 실행 (설정 · 내부 DB · 업로드 파일은 varsql-data 볼륨에 남는다)
+- Run (settings, internal database and uploaded files stay in the varsql-data volume)
 docker run -d --privileged --name=varsql-app -p 12312:8080 -v varsql-data:/usr/local/tomcat/resources varsql/app
 
-- 웹 뷰 (처음에는 설치 화면이 나온다)
+- Open in a browser (the setup screen appears on first start)
 http://localhost:12312/varsql/app/
 ```
 
-## 데이터
+## Data
 
-- 데이터는 컨테이너의 `/usr/local/tomcat/resources` 에 쌓인다. 위와 같이 이름 있는 볼륨(또는 호스트 폴더)을 연결해야 컨테이너를 지우거나 새 버전 이미지로 바꿔도 이어서 쓸 수 있다.
-- `-v` 를 빼면 컨테이너마다 익명 볼륨이 만들어져, 새 컨테이너에서는 설치 화면부터 다시 나온다.
-- 로그도 같은 볼륨의 `logs` 폴더에 쌓인다. 콘솔 출력은 `docker logs varsql-app` 으로 본다.
-- 이미지는 Tomcat 을 따로 두지 않고 `java -jar` 로 실행한다. 데이터 경로와 포트(8080)는 Tomcat 이미지 때와 같아서, 쓰던 볼륨과 실행 명령을 그대로 쓸 수 있다.
+- All data is stored in `/usr/local/tomcat/resources` inside the container. Mount a named volume (or a host folder) there as above so the data survives removing the container or moving to a newer image.
+- Without `-v`, each container gets an anonymous volume and a new container starts from the setup screen again.
+- Logs are written to the `logs` folder of the same volume. Console output: `docker logs varsql-app`.
+- The image does not include a separate Tomcat; it runs with `java -jar`. The data path and port (8080) are the same as the older Tomcat-based image, so existing volumes and run commands keep working.
 
 ```
-- 호스트 폴더에 두기
+- Use a host folder
 docker run -d --privileged --name=varsql-app -p 12312:8080 -v /data/varsql:/usr/local/tomcat/resources varsql/app
 
-- 백업 (컨테이너를 멈춘 뒤)
+- Back up (stop the container first)
 docker stop varsql-app
 docker run --rm -v varsql-data:/data -v "$(pwd)":/backup alpine tar czf /backup/varsql-data.tgz -C /data .
 docker start varsql-app
 ```
 
-## 새 버전으로 바꾸기
+## Upgrading
 
 ```
 docker pull varsql/app:latest
@@ -218,33 +233,33 @@ docker rm -f varsql-app
 docker run -d --privileged --name=varsql-app -p 12312:8080 -v varsql-data:/usr/local/tomcat/resources varsql/app
 ```
 
-## 설정
+## Configuration
 
-| 환경 변수 | 기본값 | 내용 |
+| Environment variable | Default | Description |
 | --- | --- | --- |
-| `JAVA_OPTS` | `-Xms512m -Xmx1024m` | 메모리 등 JVM 옵션 |
-| `VARSQL_HOME` | `/usr/local/tomcat/resources` | 설치 경로. 바꾸려면 볼륨 경로도 함께 바꾼다 |
-| `VARSQL_PORT` | `8080` | 컨테이너 안의 포트. 바꾸면 `-p` 의 뒤쪽 값도 맞춘다 |
+| `JAVA_OPTS` | `-Xms512m -Xmx1024m` | JVM options such as memory |
+| `VARSQL_HOME` | `/usr/local/tomcat/resources` | Install path. Change the volume path together |
+| `VARSQL_PORT` | `8080` | Port inside the container. If changed, match the right side of `-p` |
 
-- `CATALINA_OPTS` 는 더 이상 쓰지 않는다(Tomcat 이미지 때의 설정). JVM 옵션은 `JAVA_OPTS` 에 적는다.
+- `CATALINA_OPTS` is no longer used (it belonged to the Tomcat-based image). Put JVM options in `JAVA_OPTS`.
 
 ```
 docker run -d --name=varsql-app -p 12312:8080 -e JAVA_OPTS="-Xms1g -Xmx2g" -v varsql-data:/usr/local/tomcat/resources varsql/app
 ```
 
-## 이미지 직접 만들기
+## Building the image yourself
 
-저장소 루트에서 실행한다 (화면 빌드 → war 빌드 → Java 21 실행 이미지).
+Run from the repository root (frontend build → war build → Java 21 runtime image).
 
 ```
 docker build -t varsql/app:latest .
 ```
 
-# 메타 DB 선택
+# Choosing the meta database
 
-설치 화면의 "사이트 설정" 단계에서 VarSQL 자체 데이터(사용자, 접속 정보 등)를 저장할 DB 를 고른다. 기본은 H2(내장)이고 따로 준비할 것이 없다.
+In the "Site settings" step of the setup screen, choose the database that stores VarSQL's own data (users, connection info and so on). The default is H2 (embedded) and needs no preparation.
 
-| 종류 | JDBC URL 예 |
+| Type | JDBC URL example |
 | --- | --- |
 | MySQL | `jdbc:mysql://localhost:3306/varsql` |
 | MariaDB | `jdbc:mariadb://localhost:3306/varsql` |
@@ -254,20 +269,20 @@ docker build -t varsql/app:latest .
 | CUBRID | `jdbc:cubrid:localhost:33000:varsql:::?charset=UTF-8` |
 | Tibero | `jdbc:tibero:thin:@localhost:8629:tibero` |
 
-- 비어 있는 DB(스키마)와 테이블 · 시퀀스를 만들 수 있는 계정을 미리 준비한다.
-- H2 밖의 JDBC 드라이버는 war 에 들어 있지 않다. 설치 화면에서 DB 를 고르면 드라이버 jar 를 올릴 수 있다(서버를 다시 시작하지 않고 이어서 설치한다).
-  - 올린 jar 는 설치 경로의 `jdbcDriver/meta` 에 저장되고, 서버를 띄울 때마다 거기서 읽는다(도커는 데이터 볼륨에 남는다).
-  - 고른 DB 의 드라이버 클래스가 들어 있는 jar 만 받는다(파일당 50MB, 한 번에 5개까지). 설치가 끝나면 올릴 수 없다.
-  - 설치 전에는 로그인 없이 올릴 수 있고 올린 jar 는 서버에서 실행된다. 서버를 띄운 뒤 바로 설치하고, 설치 전의 서버를 외부에 열어 두지 않는다.
-- 직접 넣을 수도 있다. 드라이버 jar 를 아래 위치에 넣고 서버를 시작한다.
-  - 릴리스 배포판: `app` 폴더(`varsql.war` 와 같은 곳)
-  - 도커: 컨테이너의 `/opt/varsql/app` (예: `-v /data/drivers/postgresql.jar:/opt/varsql/app/postgresql.jar`)
-  - Tomcat 에 올렸을 때: Tomcat 의 `lib`
-- H2 밖의 DB 는 스크립트를 H2 호환 모드에서만 실행해 보았다. 실제 DB 에서는 아직 검증하지 못했으므로 운영에 쓰기 전에 시험 설치로 확인한다.
+- Prepare an empty database (schema) and an account that can create tables and sequences in advance.
+- JDBC drivers other than H2 are not included in the war. After choosing the database on the setup screen you can upload the driver jar (setup continues without restarting the server).
+  - Uploaded jars are stored in `jdbcDriver/meta` under the install path and loaded from there every time the server starts (with Docker they stay in the data volume).
+  - Only jars that contain the driver class of the chosen database are accepted (50MB per file, up to 5 at a time). Uploading is not possible after setup is finished.
+  - Before setup, jars can be uploaded without logging in, and uploaded jars are executed on the server. Finish setup right after starting the server, and do not expose a server that has not been set up to the outside.
+- You can also add drivers yourself. Put the driver jar in the location below and start the server.
+  - Release distribution: the `app` folder (same place as `varsql.war`)
+  - Docker: `/opt/varsql/app` in the container (for example `-v /data/drivers/postgresql.jar:/opt/varsql/app/postgresql.jar`)
+  - When deployed to Tomcat: Tomcat's `lib`
+- For databases other than H2, the scripts have only been run in H2 compatibility mode. They have not been verified on the real databases yet, so check with a trial installation before using them in production.
 
-# 기존 설치(1.x)에서 올릴 때
+# Upgrading from an existing installation (1.x)
 
-메타 DB(H2)가 2.5.252 로 올라가서 1.x 에서 만든 `varsql.mv.db` 는 바로 열리지 않는다. 올리기 전에 설치 경로를 백업하고 `docs/08-BOOT3-MIGRATION-LOG.md` 의 H2 이전 절차를 따른다.
+The meta database (H2) was upgraded to 2.5.252, so a `varsql.mv.db` created by 1.x cannot be opened directly. Back up the install path before upgrading and follow the H2 migration steps in `docs/08-BOOT3-MIGRATION-LOG.md`.
 
 ## Star History
 
