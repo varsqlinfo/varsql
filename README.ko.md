@@ -8,7 +8,7 @@
 <https://varsql.com/>
 
 <p>
-<img src="https://user-images.githubusercontent.com/46696460/210193661-3fee9240-a83e-4c70-81ba-5acbeabf6a9c.gif"/>
+<img src="docs/images/varsql-main.gif" alt="VarSQL"/>
 </p>
 
 
