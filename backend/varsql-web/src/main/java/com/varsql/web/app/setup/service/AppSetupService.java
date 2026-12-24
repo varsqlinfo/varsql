@@ -271,7 +271,8 @@ public class AppSetupService{
 				dbFile.getParentFile().mkdirs();
 			}
 			
-			String dbXmlInfo = TemplateFactory.getInstance().render(xmlTemplate, dbInfo);
+			// 비밀번호는 암호화해서 넣는다(h2 와 다른 db 모두)
+			String dbXmlInfo = TemplateFactory.getInstance().render(xmlTemplate, dbInfoForConfigFile(dbInfo, installedAppProps()));
 			
 			IOUtils.write(dbXmlInfo, new FileOutputStream(dbFile), VarsqlConstants.CHAR_SET);
 			createdFiles.add(dbFile);
@@ -404,7 +405,11 @@ public class AppSetupService{
 			dbInfo.setUrl(Configuration.DEFAULT_JDBC_URL);
 			dbInfo.setDriverClass(Configuration.DEFAULT_JDBC_DRIVER);
 			dbInfo.setUsername("sa");
-			dbInfo.setPw("sa");
+			// 비밀번호는 설치 화면에서 받는다(예전에는 정해진 값을 썼다)
+			String pwError = embeddedDbPasswordError(dbInfo.getPw(), dbInfo.getConfirmPw());
+			if(pwError != null) {
+				return VarsqlUtils.failResult(ResultStatusCode.DATA_NOT_VALID, null, pwError, ItemResponse.of("dbInfo.pw"));
+			}
 			return null;
 		}
 		
@@ -440,6 +445,57 @@ public class AppSetupService{
 		}
 		
 		return null;
+	}
+
+	/** 내장 db(h2) 비밀번호 길이 */
+	static final int EMBEDDED_DB_PW_MIN = 4;
+	static final int EMBEDDED_DB_PW_MAX = 100;
+
+	/**
+	 * 내장 db(h2) 비밀번호 확인. h2 는 비밀번호의 공백을 파일 암호와 사용자 암호의 구분으로 쓰므로 공백은 받지 않는다
+	 *
+	 * @param pw 비밀번호
+	 * @param confirmPw 비밀번호 확인(보내지 않았으면 비교하지 않는다)
+	 * @return 문제가 있으면 메시지, 없으면 null
+	 */
+	static String embeddedDbPasswordError(String pw, String confirmPw) {
+		if(pw == null || pw.isEmpty()) {
+			return "database password is required";
+		}
+		if(pw.length() < EMBEDDED_DB_PW_MIN || pw.length() > EMBEDDED_DB_PW_MAX) {
+			return "database password length must be " + EMBEDDED_DB_PW_MIN + " to " + EMBEDDED_DB_PW_MAX;
+		}
+		if(pw.chars().anyMatch(ch -> Character.isWhitespace(ch) || Character.isISOControl(ch))) {
+			return "database password must not contain whitespace";
+		}
+		if(confirmPw != null && !pw.equals(confirmPw)) {
+			return "database password and confirm password are different";
+		}
+		return null;
+	}
+
+	/**
+	 * db.xml 에 넣을 내부 db 정보. 비밀번호만 암호화한 값으로 바꾼 복사본이다(원본은 db 를 만들 때 쓴다).
+	 * 키는 방금 만든 varsql.properties 의 값을 쓴다(서버를 다시 시작하면 그 키로 푼다).
+	 */
+	static DatabaseVO dbInfoForConfigFile(DatabaseVO dbInfo, java.util.Properties appProps) {
+		return DatabaseVO.builder()
+			.type(dbInfo.getType())
+			.driverClass(dbInfo.getDriverClass())
+			.url(dbInfo.getUrl())
+			.username(dbInfo.getUsername())
+			.pw(com.varsql.core.crypto.DbConfigPassword.encrypt(appProps, dbInfo.getPw()))
+			.build();
+	}
+
+	/** 설치 경로의 varsql.properties(installAppProp 이 먼저 만든다) */
+	private java.util.Properties installedAppProps() throws IOException {
+		java.util.Properties appProps = new java.util.Properties();
+		File appFile = ResourceUtils.getInstallPathFile(Configuration.getInstance().appConfigFilePath());
+		try (InputStream is = new java.io.FileInputStream(appFile)) {
+			appProps.load(is);
+		}
+		return appProps;
 	}
 
 	/**

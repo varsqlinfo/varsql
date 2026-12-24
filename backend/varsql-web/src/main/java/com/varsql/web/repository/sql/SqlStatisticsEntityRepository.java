@@ -75,7 +75,8 @@ public interface SqlStatisticsEntityRepository extends DefaultJpaRepository, Jpa
 				.innerJoin(sqlStat)
 				.on(user.viewid.eq(sqlStat.viewid))
 				.where(sqlStat.vconnid.eq(vconid).and(commandTypeChk).and(sqlStat.startTime.between(ConvertUtils.stringToLocalDateTime(s_date), ConvertUtils.stringToLocalDateTime(e_date))))
-				.groupBy(sqlStat.viewid)
+				// select 하는 uname 도 group by 에 넣는다. viewid 만 두면 Oracle / PostgreSQL 등에서 오류다(ORA-00979, 2026-12-24). 결과는 같다(viewid 하나에 uname 하나)
+				.groupBy(sqlStat.viewid, user.uname)
 				.orderBy(sqlStat.vconnid.count().asc())
 				.limit(5)
 				.fetch();

@@ -19,13 +19,15 @@ function renderSetup() {
   render(<RouterProvider router={router} />);
 }
 
-/** 시작 화면에서 관리자 계정 단계까지 채우고 사이트 설정 단계로 간다 */
+/** 시작 화면에서 관리자 계정 단계까지 채우고 사이트 설정 단계로 가서, 기본 메타 DB(H2)의 비밀번호를 넣는다 */
 async function fillAccount() {
   await userEvent.click(await screen.findByRole('button', { name: '설치 시작' }));
   await userEvent.type(fieldByLabel('이메일'), 'admin@varsql.test');
   await userEvent.type(fieldByLabel('비밀번호'), 'admin123');
   await userEvent.type(fieldByLabel('비밀번호 확인'), 'admin123');
   await userEvent.click(screen.getByRole('button', { name: '다음' }));
+  await userEvent.type(fieldByLabel('DB 비밀번호'), 'h2pw1');
+  await userEvent.type(fieldByLabel('DB 비밀번호 확인'), 'h2pw1');
 }
 
 describe('설치 화면', () => {
@@ -85,6 +87,23 @@ describe('설치 화면', () => {
 
     // 2. 사이트 설정: 데이터 경로 기본값은 설치 경로
     expect(fieldByLabel('데이터 경로')).toHaveValue('C:/varsql-home');
+    // 메타 DB 는 H2 가 기본이고 새 비밀번호를 받는다. 없거나 짧거나 공백이 있거나 확인이 다르면 넘어가지 않는다
+    expect(fieldByLabel('메타 DB 유형')).toHaveValue('h2');
+    await userEvent.click(screen.getByRole('button', { name: '다음' }));
+    expect(fieldByLabel('DB 비밀번호')).toHaveAttribute('aria-invalid', 'true');
+    await userEvent.type(fieldByLabel('DB 비밀번호'), 'h2');
+    await userEvent.type(fieldByLabel('DB 비밀번호 확인'), 'h2');
+    await userEvent.click(screen.getByRole('button', { name: '다음' }));
+    expect(fieldByLabel('DB 비밀번호')).toHaveAttribute('aria-invalid', 'true');
+    await userEvent.type(fieldByLabel('DB 비밀번호'), ' pw');
+    await userEvent.click(screen.getByRole('button', { name: '다음' }));
+    expect(screen.getByText('공백 없이 입력하세요.')).toBeInTheDocument();
+    await userEvent.clear(fieldByLabel('DB 비밀번호'));
+    await userEvent.type(fieldByLabel('DB 비밀번호'), 'h2pw1');
+    await userEvent.click(screen.getByRole('button', { name: '다음' }));
+    expect(fieldByLabel('DB 비밀번호 확인')).toHaveAttribute('aria-invalid', 'true');
+    await userEvent.clear(fieldByLabel('DB 비밀번호 확인'));
+    await userEvent.type(fieldByLabel('DB 비밀번호 확인'), 'h2pw1');
     await userEvent.click(screen.getByRole('button', { name: '다음' }));
 
     // 3. 예제 DB (AI 기본 데이터는 묻지 않고 항상 넣는다)
@@ -103,7 +122,7 @@ describe('설치 화면', () => {
     expect(api.install).toHaveBeenCalledWith({
       userInfo: { id: 'admin', name: '관리자', email: 'admin@varsql.test', pw: 'admin123', confirmPw: 'admin123', lang: 'ko' },
       appInfo: { charset: 'UTF-8', fileRetentionPeriod: 30, dataPath: 'C:/varsql-home', useTestDb: 'N' },
-      dbInfo: { type: 'h2' },
+      dbInfo: { type: 'h2', pw: 'h2pw1', confirmPw: 'h2pw1' },
     });
   });
 
@@ -160,7 +179,7 @@ describe('설치 화면', () => {
     await userEvent.type(fieldByLabel('비밀번호 확인'), 'admin123');
     await userEvent.click(screen.getByRole('button', { name: '다음' }));
 
-    // 기본은 H2 이고 접속 정보를 묻지 않는다
+    // 기본은 H2 이고 접속 정보(주소 · 계정)를 묻지 않는다
     expect(fieldByLabel('메타 DB 유형')).toHaveValue('h2');
     expect(screen.queryByText('JDBC URL')).not.toBeInTheDocument();
 

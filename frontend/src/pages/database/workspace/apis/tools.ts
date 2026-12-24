@@ -32,7 +32,7 @@ export interface NamedItem {
 
 /* ---------- 설정(DB 별 사용자 설정) ---------- */
 
-export type PrefKey = 'main.database.setting' | 'tool.table.export' | 'main.converttext.sqleditor' | 'main.contextmenu.serviceobject' | 'tool.table_data.export' | 'multiple.database.sqlexecute' | 'main.sqleditor.setting';
+export type PrefKey = 'main.database.setting' | 'tool.table.export' | 'main.converttext.sqleditor' | 'main.contextmenu.serviceobject' | 'tool.table_data.export' | 'multiple.database.sqlexecute' | 'main.sqleditor.setting' | 'main.sqlformat.setting' | 'main.sqleditor.shortcut';
 
 /** 설정 값(JSON 문자열) */
 export async function fetchPreference(conuid: string, prefKey: PrefKey): Promise<string> {

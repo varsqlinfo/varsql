@@ -98,6 +98,48 @@ public class AppSetupServiceTest {
 		assertTrue(result.getHeader().getResultMessage().contains("already installed"));
 	}
 
+	/** 내장 db(h2) 비밀번호 : 필수, 4~100자, 공백 없음, 확인 값과 같아야 한다 */
+	@Test
+	void embeddedDbPasswordRules() {
+		assertEquals(null, AppSetupService.embeddedDbPasswordError("t3stpw", "t3stpw"));
+		assertEquals(null, AppSetupService.embeddedDbPasswordError("t3stpw", null));
+		assertTrue(AppSetupService.embeddedDbPasswordError(null, null).contains("required"));
+		assertTrue(AppSetupService.embeddedDbPasswordError("", "").contains("required"));
+		assertTrue(AppSetupService.embeddedDbPasswordError("abc", "abc").contains("length"));
+		assertTrue(AppSetupService.embeddedDbPasswordError("a".repeat(101), null).contains("length"));
+		assertTrue(AppSetupService.embeddedDbPasswordError("ab cd", "ab cd").contains("whitespace"));
+		assertTrue(AppSetupService.embeddedDbPasswordError("t3stpw", "t3stpx").contains("different"));
+	}
+
+	/** h2 를 골랐는데 비밀번호가 없으면 설정 파일을 만들기 전에 거부한다 */
+	@Test
+	void installRejectsEmbeddedDbWithoutPassword() {
+		AppSetupService service = new AppSetupService();
+		ResponseResult<?> result = service.install(validDto(DatabaseVO.builder().type("h2").build()));
+
+		assertEquals(ResultStatusCode.DATA_NOT_VALID, result.getHeader().getResultCode());
+		assertTrue(result.getHeader().getResultMessage().contains("database password is required"));
+		assertEquals("READY", service.progress().get("state"));
+	}
+
+	/** db.xml 에는 비밀번호를 암호화한 값(ENC(...))으로 넣고, 같은 키로 풀면 원래 값이다. 원본은 바꾸지 않는다 */
+	@Test
+	void dbConfigFilePasswordIsEncrypted() {
+		java.util.Properties props = new java.util.Properties();
+		props.setProperty("varsql.db.pw.secret.key", "test-secret-key-0123456789-abcdefghij");
+		DatabaseVO dbInfo = DatabaseVO.builder().type("postgresql").driverClass("org.postgresql.Driver").url("jdbc:postgresql://db/varsql").username("varsql").pw("t3stpw").build();
+
+		DatabaseVO fileInfo = AppSetupService.dbInfoForConfigFile(dbInfo, props);
+
+		assertTrue(com.varsql.core.crypto.DbConfigPassword.isEncrypted(fileInfo.getPw()));
+		assertEquals("t3stpw", com.varsql.core.crypto.DbConfigPassword.decrypt(props, fileInfo.getPw()));
+		assertEquals("t3stpw", dbInfo.getPw());
+		assertEquals("jdbc:postgresql://db/varsql", fileInfo.getUrl());
+		assertEquals("varsql", fileInfo.getUsername());
+		// 빈 비밀번호는 빈 값 그대로
+		assertEquals("", AppSetupService.dbInfoForConfigFile(DatabaseVO.builder().type("postgresql").pw("").build(), props).getPw());
+	}
+
 	private static SetupConfigDTO validDto(DatabaseVO dbInfo) {
 		SetupConfigDTO dto = new SetupConfigDTO();
 		dto.setUserInfo(AdminVO.builder().id("admin").name("varsql admin").email("admin@varsql.test").pw("a1234").confirmPw("a1234").build());

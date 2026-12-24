@@ -150,7 +150,10 @@ export const DaraFormView = forwardRef<DaraFormHandle, DaraFormViewProps>(functi
     // 탭 안의 입력은 탭의 폼이 알린다
     const notify = () => callbacks.current.onChange?.(readValues(form, panes));
     const unsubscribes = [form, ...panes.map((pane) => pane.form)].map((item) => item.subscribe(notify));
+    // daracl form 의 숫자 칸은 keyup 에서만 알린다. 붙여넣기 / 끌어 놓기 / 자동 완성처럼 키 입력 없이 값이 바뀌어도 알린다
+    host.addEventListener('input', notify);
     return () => {
+      host.removeEventListener('input', notify);
       unsubscribes.forEach((unsubscribe) => unsubscribe());
       keptRef.current = readValues(form, panes);
       panesRef.current = [];

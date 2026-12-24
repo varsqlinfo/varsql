@@ -63,7 +63,8 @@ function fromValues(values: Record<string, unknown>): Partial<DriverForm> {
     validationQuery: text('validationQuery'),
     driverDesc: text('driverDesc'),
   };
-  if ('driverClass' in values) patch.driverClass = text('driverClass');
+  // 드라이버 클래스는 직접 입력일 때만 폼에서 읽는다. 목록에서 고를 때는 폼에 남아 있는 빈 값이 고른 클래스를 지우지 않게 한다
+  if (patch.directYn === 'Y' && 'driverClass' in values) patch.driverClass = text('driverClass');
   if ('driverId' in values) patch.driverId = text('driverId');
   if ('driverPath' in values) patch.driverPath = text('driverPath');
   return patch;
@@ -107,8 +108,8 @@ export default function DriversPage() {
 
   // 직접 입력 / 경로 방식에 따라 필드가 바뀐다(바뀌면 폼을 다시 만들고 값은 유지)
   const fields = useMemo<FormFieldDef[]>(() => {
+    // 맨 앞의 "선택" 은 daracl form 이 넣는다(직접 넣으면 두 번 나온다)
     const classOptions = [
-      { label: form.dbType ? t('선택') : t('DB 종류를 먼저 고르세요'), value: '' },
       ...(form.driverId && !driverClasses.some((item) => item.driverId === form.driverId) ? [{ label: form.driverClass, value: form.driverId }] : []),
       ...driverClasses.map((item) => ({ label: item.dbdriver, value: item.driverId })),
     ];
@@ -117,14 +118,23 @@ export default function DriversPage() {
       { name: 'dbType', label: t('DB 종류'), renderType: 'dropdown', required: true, listItem: { list: dbTypes.map((item) => ({ label: item.name, value: item.name })) } },
       { name: 'directYn', label: t('드라이버 클래스'), renderType: 'checkbox', listItem: { list: [{ label: t('직접 입력'), value: 'Y' }] } },
       form.directYn === 'Y'
-        ? { name: 'driverClass', label: t('드라이버 클래스'), required: true, rule: { maxLength: 100 } }
-        : { name: 'driverId', label: t('드라이버 클래스'), renderType: 'dropdown', required: true, listItem: { list: classOptions } },
+        // 바로 위 "직접 입력" 줄에 같은 이름이 있으므로 아래 입력 칸의 라벨은 숨긴다(검사 메시지에는 이름이 그대로 쓰인다)
+        ? { name: 'driverClass', label: t('드라이버 클래스'), required: true, rule: { maxLength: 100 }, style: { labelHide: true } }
+        : { name: 'driverId', label: t('드라이버 클래스'), renderType: 'dropdown', required: true, listItem: { list: classOptions }, style: { labelHide: true } },
       { name: 'pathType', label: t('JDBC 드라이버'), renderType: 'radio', listItem: { list: [{ label: t('파일 올리기'), value: 'file' }, { label: t('서버 경로'), value: 'path' }] } },
       ...(form.pathType === 'path' ? [{ name: 'driverPath', label: t('드라이버 경로'), renderType: 'textarea', required: true, description: t('서버의 jar 경로. 여러 개는 ; 로 구분') } as FormFieldDef] : []),
       { name: 'validationQuery', label: t('검사 쿼리'), rule: { maxLength: 255 } },
       { name: 'driverDesc', label: t('설명'), renderType: 'textarea' },
     ];
   }, [dbTypes, driverClasses, form.directYn, form.pathType, form.dbType, form.driverId, form.driverClass]);
+
+  // 드라이버 목록이 늦게 와서 폼이 다시 만들어지면 고른 드라이버가 "선택" 으로 돌아간다. 목록이 바뀐 뒤 상태의 값을 다시 넣는다
+  // (저장된 제공자를 열었을 때 드라이버 클래스가 비어 보이던 문제)
+  useEffect(() => {
+    if (form.directYn === 'Y' || !form.driverId) return;
+    setFormValues({ driverId: form.driverId }, false);
+    // 목록(fields)이 바뀔 때만 맞춘다
+  }, [fields]);
 
   const reset = (next: DriverForm = newDriverForm(), files: DriverFile[] = []) => {
     setForm(next);
@@ -198,6 +208,11 @@ export default function DriversPage() {
     const values = formRef.current?.validate<Record<string, unknown>>();
     if (!values) return null;
     const merged = { ...form, ...fromValues(values) };
+    // 목록에서 골랐으면 클래스는 고른 드라이버의 것이다(상태에 반영되기 전에 저장을 눌러도 맞게)
+    if (merged.directYn !== 'Y' && merged.driverId) {
+      const info = driverClasses.find((item) => item.driverId === merged.driverId);
+      if (info) merged.driverClass = info.dbdriver;
+    }
     const found = validateDriver(merged, fileCount);
     setFileError(found.file);
     const first = (Object.keys(found) as (keyof typeof found)[]).find((key) => found[key]);

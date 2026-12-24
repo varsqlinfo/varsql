@@ -388,6 +388,16 @@ class SqlWorkspaceApiTest extends BaseTestCase {
 		assertSuccess(format);
 		assertTrue(format.at("/body/item").asText().toLowerCase().contains("from"), "format : " + format);
 
+		// SQL 포맷 설정(설정 > SQL 포맷 설정)을 함께 보내면 결과에 반영된다
+		JsonNode formatUpper = json(mockMvc.perform(post(base + "/sql/format").session(session).with(csrf())
+				.param("sql", "select ID,NAME from API_TEST where ID=1")
+				.param("keywordCase", "UPPER")
+				.param("commaPosition", "LEADING")).andReturn());
+		assertSuccess(formatUpper);
+		String upperSql = formatUpper.at("/body/item").asText();
+		assertTrue(upperSql.contains("SELECT") && upperSql.contains("FROM"), "format option : " + formatUpper);
+		assertTrue(upperSql.lines().anyMatch(line -> line.trim().startsWith(",")), "format comma : " + formatUpper);
+
 		// 테이블 생성 SQL 만들기: 화면에서 고른 PK 가 제약 조건으로 나온다
 		JsonNode genTable = json(mockMvc.perform(post(base + "/utils/gen/create-table-ddl").session(session).with(csrf())
 				.param("schema", "")

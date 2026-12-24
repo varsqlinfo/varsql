@@ -28,21 +28,32 @@ public final class VarsqlFormatterUtil {
 		return formatResponseResult(sql, dbType).getBody().getItem();
 	}
 
+	/** 사용자 포맷 설정(설정 > SQL 포맷 설정)을 적용한 포맷 */
+	public static String format(String sql, DBVenderType dbType, VarsqlFormatOption option){
+		return formatResponseResult(sql, dbType, option).getBody().getItem();
+	}
+
 	/**
 	 * format 한 sql 을 body.item 으로 돌려준다. SqlFormatter(daracl-sql-formatter) format 에 실패하면
 	 * varsql formatter 결과와 오류 메시지(header.resultMessage)를 담는다.
 	 */
 	public static ResponseResult<ItemResponse<String>> formatResponseResult(String sql, DBVenderType dbType){
+		return formatResponseResult(sql, dbType, null);
+	}
+
+	/** option 이 null 이면 포맷터 기본값 */
+	public static ResponseResult<ItemResponse<String>> formatResponseResult(String sql, DBVenderType dbType, VarsqlFormatOption option){
+		VarsqlFormatOption formatOption = option == null ? VarsqlFormatOption.defaults() : option;
 		String errorMessage = null;
 
 		String resultSql = "";
 
 		try{
-			resultSql = DynamicSqlFormatter.format(sql, SqlFormatOptions.builder().dialect(getFormatDialect(dbType)).build());
+			resultSql = DynamicSqlFormatter.format(sql, formatOption.applyTo(SqlFormatOptions.builder().dialect(getFormatDialect(dbType))).build());
 		}catch(Exception e){
 			resultSql = DynamicSqlFormatter.format(sql,
-				    SqlFormatOptions.builder()
-				        .dialect("h2")
+				    formatOption.applyTo(SqlFormatOptions.builder()
+				        .dialect("h2"))
 				        .errorPolicy(ErrorPolicy.RETURN_PARTIAL)
 				        .build());
 			

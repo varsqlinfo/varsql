@@ -1,4 +1,6 @@
+import type { FormatSettings } from '../tools/formatSettings';
 import { request, toForm } from '@/http/axios';
+import { toFormatParams } from '../tools/formatSettings';
 
 /** DB 진입 정보(GET /api/databases/{conuid}/workspace) */
 export interface WorkspaceInfo {
@@ -150,8 +152,8 @@ export async function cancelSql(conuid: string, requid: string): Promise<void> {
   await request({ url: `${base(conuid)}/sql/cancel`, method: 'post', data: toForm({ requid$$: requid }) });
 }
 
-/** SQL 포맷 */
-export async function formatSql(conuid: string, sql: string): Promise<string> {
-  const result = await request({ url: `${base(conuid)}/sql/format`, method: 'post', data: toForm({ sql }) });
+/** SQL 포맷. settings(설정 > SQL 포맷 설정)를 주면 그 모양으로, 없으면 서버 기본 모양으로 포맷한다 */
+export async function formatSql(conuid: string, sql: string, settings?: FormatSettings): Promise<string> {
+  const result = await request({ url: `${base(conuid)}/sql/format`, method: 'post', data: toForm({ sql, ...(settings ? toFormatParams(settings) : {}) }) });
   return String(result.item ?? sql);
 }

@@ -123,7 +123,7 @@ export default function AiModelsPage() {
     // 수정 대상의 Provider 가 목록에 없어도 값은 보이게 한다
     if (form.providerId && !options.some((item) => item.value === form.providerId)) options.push({ label: form.providerId, value: form.providerId });
     return [
-      { name: 'providerId', label: 'Provider', renderType: 'dropdown', required: true, disabled: isEdit, description: isEdit ? t('Provider 는 바꿀 수 없습니다.') : undefined, listItem: { list: [{ label: t('선택'), value: '' }, ...options] } },
+      { name: 'providerId', label: 'Provider', renderType: 'dropdown', required: true, disabled: isEdit, description: isEdit ? t('Provider 는 바꿀 수 없습니다.') : undefined, listItem: { list: options } },
       { name: 'modelCode', label: t('모델 코드'), required: true, rule: { maxLength: 100 }, description: t('API 를 부를 때 쓰는 모델명') },
       { name: 'modelName', label: t('이름'), required: true, rule: { maxLength: 150 } },
       { name: 'sortOrder', label: t('정렬순서'), renderType: 'number', rule: { min: 0, max: AI_MAX_NUMBER } },

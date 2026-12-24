@@ -33,6 +33,8 @@ import { defaultSchemaOf, limitOptions, schemaListOf, useWorkspace } from '../st
 import { openTextDiffWindow } from '../tools/AboutDialogs';
 import { ConvertTextDialog } from '../tools/ConvertTextDialog';
 import { toMonacoOptions, useEditorSettings } from '../tools/editorSettings';
+import { getFormatSettings } from '../tools/formatSettings';
+import { matchesShortcut, shortcutCommandLabel, toMonacoKeybinding, useShortcutSettings, withShortcut } from '../tools/shortcutSettings';
 
 type CodeEditor = Parameters<OnMount>[0];
 
@@ -76,7 +78,7 @@ function ToolbarDivider() {
   return <span className="mx-1 h-4 w-px shrink-0 bg-border" aria-hidden="true" />;
 }
 
-/** SQL Editor(Monaco) + SQL 파일 탭. Ctrl+Enter 실행, Shift+Alt+F 포맷, Ctrl+S 저장, Ctrl+Shift+S 모두 저장 */
+/** SQL Editor(Monaco) + SQL 파일 탭. 단축키(기본 Ctrl+Enter 실행, Shift+Alt+F 포맷, Ctrl+S 저장, Ctrl+Shift+S 모두 저장)는 설정 > 단축키 설정에서 바꾼다 */
 export function SqlEditorPanel({ panel }: PanelComponentProps) {
   const conuid = useWorkspace((state) => state.conuid);
   const executing = useWorkspace((state) => state.executing);
@@ -90,6 +92,10 @@ export function SqlEditorPanel({ panel }: PanelComponentProps) {
   const setEditorCommand = useWorkspace((state) => state.setEditorCommand);
   const setResultKey = useWorkspace((state) => state.setResultKey);
   const editorRef = useRef<CodeEditor | null>(null);
+  // 지금 떠 있는 편집기(단축키를 다시 등록할 때 쓴다. 파일을 모두 닫았다 열면 새 편집기가 된다)
+  const [mountedEditor, setMountedEditor] = useState<CodeEditor | null>(null);
+  // 설정 > 단축키 설정
+  const shortcuts = useShortcutSettings(conuid);
   // 툴바가 좁아 가로 스크롤이 생기면 휠로 좌우 이동한다
   const toolbarRef = useHorizontalWheel<HTMLDivElement>();
   // 본문 테마(이 DB 의 도구 > 테마설정)가 바뀌면 편집기 색도 바뀐다
@@ -102,8 +108,6 @@ export function SqlEditorPanel({ panel }: PanelComponentProps) {
   const explainSql = useWorkspace((state) => state.explainSql);
   const planLoading = useWorkspace((state) => state.planLoading);
   const planSupported = info.executionPlan?.supported === true;
-  const planSupportedRef = useRef(planSupported);
-  planSupportedRef.current = planSupported;
   useEffect(() => {
     registerSqlCompletion();
     setCompletionSource(conuid, {
@@ -227,7 +231,8 @@ export function SqlEditorPanel({ panel }: PanelComponentProps) {
     const text = model.getValueInRange(range);
     if (!text.trim()) return;
     try {
-      const formatted = await formatSql(conuid, text);
+      // 설정 > SQL 포맷 설정에서 정한 모양으로 포맷한다
+      const formatted = await formatSql(conuid, text, await getFormatSettings(conuid));
       editor.executeEdits('format', [{ range, text: formatted }]);
     } catch (e) {
       toast.error((e as Error).message);
@@ -407,19 +412,35 @@ export function SqlEditorPanel({ panel }: PanelComponentProps) {
     onCompare: (message) => setAiDiff({ original: aiActionsRef.current.aiCapture().sql, message }),
   }), [conuid, hasEditor, aiErrorSql, aiErrorMessage]);
 
-  const actionsRef = useRef({ run, explain, format, save, saveAll, openDiff });
-  actionsRef.current = { run, explain, format, save, saveAll, openDiff };
+  const actionsRef = useRef({ run, explain, format, save, saveAll, openDiff, cancel });
+  actionsRef.current = { run, explain, format, save, saveAll, openDiff, cancel };
+
+  // 편집기 명령과 단축키. 단축키 설정이 바뀌면 지우고 다시 등록한다(편집기는 keydown 을 위로 보내지 않으므로 저장도 편집기에 등록한다)
+  useEffect(() => {
+    const editor = mountedEditor;
+    if (!editor) return undefined;
+    const keys = monaco as unknown as Parameters<typeof toMonacoKeybinding>[1];
+    const binding = (command: keyof typeof shortcuts) => {
+      const value = toMonacoKeybinding(shortcuts[command], keys);
+      return value === null ? [] : [value];
+    };
+    // 우클릭 메뉴(기존 편집기 메뉴: 실행 / 포맷 / 잘라내기 · 복사 · 붙여넣기 / Diff). 잘라내기 · 복사 · 붙여넣기는 편집기 기본 항목
+    const disposables = [
+      editor.addAction({ id: 'varsql.execute', label: t('실행'), keybindings: binding('run'), contextMenuGroupId: '0_varsql', contextMenuOrder: 1, run: () => actionsRef.current.run() }),
+      ...(planSupported ? [editor.addAction({ id: 'varsql.explain', label: t('실행계획'), keybindings: binding('explain'), contextMenuGroupId: '0_varsql', contextMenuOrder: 1.5, run: () => actionsRef.current.explain() })] : []),
+      editor.addAction({ id: 'varsql.format', label: t('포맷'), keybindings: binding('format'), contextMenuGroupId: '0_varsql', contextMenuOrder: 2, run: () => void actionsRef.current.format() }),
+      editor.addAction({ id: 'varsql.diff', label: 'Diff', contextMenuGroupId: '0_varsql', contextMenuOrder: 3, run: () => actionsRef.current.openDiff() }),
+      editor.addAction({ id: 'varsql.cancel', label: shortcutCommandLabel('cancel'), keybindings: binding('cancel'), run: () => void actionsRef.current.cancel() }),
+      editor.addAction({ id: 'varsql.save', label: t('저장'), keybindings: binding('save'), run: () => void actionsRef.current.save() }),
+      editor.addAction({ id: 'varsql.saveAll', label: t('모두 저장'), keybindings: binding('saveAll'), run: () => void actionsRef.current.saveAll() }),
+    ];
+    return () => disposables.forEach((item) => item.dispose());
+  }, [mountedEditor, shortcuts, planSupported]);
 
   const onMount: OnMount = (editor) => {
     editorRef.current = editor;
-    // 편집기는 keydown 을 위로 보내지 않으므로 저장 단축키를 편집기에도 등록한다(편집기 밖은 패널 keydown)
-    editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, () => void actionsRef.current.save());
-    editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyMod.Shift | monaco.KeyCode.KeyS, () => void actionsRef.current.saveAll());
-    // 우클릭 메뉴(기존 편집기 메뉴: 실행 / 포맷 / 잘라내기 · 복사 · 붙여넣기 / Diff). 잘라내기 · 복사 · 붙여넣기는 편집기 기본 항목
-    editor.addAction({ id: 'varsql.execute', label: t('실행'), keybindings: [monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter], contextMenuGroupId: '0_varsql', contextMenuOrder: 1, run: () => actionsRef.current.run() });
-    if (planSupportedRef.current) editor.addAction({ id: 'varsql.explain', label: t('실행계획'), contextMenuGroupId: '0_varsql', contextMenuOrder: 1.5, run: () => actionsRef.current.explain() });
-    editor.addAction({ id: 'varsql.format', label: t('포맷'), keybindings: [monaco.KeyMod.Shift | monaco.KeyMod.Alt | monaco.KeyCode.KeyF], contextMenuGroupId: '0_varsql', contextMenuOrder: 2, run: () => void actionsRef.current.format() });
-    editor.addAction({ id: 'varsql.diff', label: 'Diff', contextMenuGroupId: '0_varsql', contextMenuOrder: 3, run: () => actionsRef.current.openDiff() });
+    // 명령과 단축키는 위의 effect 가 등록한다
+    setMountedEditor(editor);
     editor.onDidChangeCursorPosition((event) => {
       if (activeIdRef.current) tabStore.getState().setCursor(activeIdRef.current, { lineNumber: event.position.lineNumber, column: event.position.column });
     });
@@ -553,25 +574,30 @@ export function SqlEditorPanel({ panel }: PanelComponentProps) {
       className="flex h-full flex-col"
       style={{ height: panel.height }}
       onKeyDown={(event) => {
-        // 편집기 밖(탭, 도구 막대)에 초점이 있어도 브라우저 저장 대신 파일 저장
-        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
+        // 편집기 밖(탭, 도구 막대)에 초점이 있어도 브라우저 저장 대신 파일 저장(단축키는 설정 > 단축키 설정)
+        if (matchesShortcut(event.nativeEvent, shortcuts.saveAll)) {
           event.preventDefault();
-          if (event.shiftKey) void saveAll();
-          else void save();
+          void saveAll();
+        } else if (matchesShortcut(event.nativeEvent, shortcuts.save)) {
+          event.preventDefault();
+          void save();
+        } else if (executing && matchesShortcut(event.nativeEvent, shortcuts.cancel)) {
+          event.preventDefault();
+          void cancel();
         }
       }}
     >
       {/* 기존 SQL 툴바 순서: 실행 | 새 파일 · 저장 · 모두 저장 | 실행 취소 · 다시 실행 · 줄바꿈 · 미니맵 · 텍스트 변환 | 포맷 · 보내기 … 파라미터(오른쪽 끝) */}
       <div ref={toolbarRef} className="flex h-8 shrink-0 items-center gap-0.5 overflow-x-auto border-b px-1" role="toolbar" aria-label={t('SQL 도구')}>
-        <Button size="sm" onClick={run} disabled={executing || noFile} title={t('실행 (Ctrl+Enter)')}>
+        <Button size="sm" onClick={run} disabled={executing || noFile} title={withShortcut(t('실행'), shortcuts.run)}>
           <Play />
           {t('실행')}
         </Button>
-        <Button size="sm" variant="ghost" onClick={() => void cancel()} disabled={!executing} title={t('실행 중인 SQL 취소')} aria-label={t('실행 중인 SQL 취소')}>
+        <Button size="sm" variant="ghost" onClick={() => void cancel()} disabled={!executing} title={withShortcut(t('실행 중인 SQL 취소'), shortcuts.cancel)} aria-label={t('실행 중인 SQL 취소')}>
           <Square />
         </Button>
         {planSupported && (
-          <Button size="sm" variant="ghost" onClick={explain} disabled={planLoading || noFile} title={t('실행계획')} aria-label={t('실행계획')}>
+          <Button size="sm" variant="ghost" onClick={explain} disabled={planLoading || noFile} title={withShortcut(t('실행계획'), shortcuts.explain)} aria-label={t('실행계획')}>
             <ListTree />
           </Button>
         )}
@@ -579,10 +605,10 @@ export function SqlEditorPanel({ panel }: PanelComponentProps) {
         <Button size="sm" variant="ghost" onClick={() => setNameDialog({ mode: 'new' })} title={t('새 SQL 파일')} aria-label={t('새 SQL 파일')}>
           <FilePlus />
         </Button>
-        <Button size="sm" variant="ghost" onClick={() => void save()} disabled={noFile} title={t('저장 (Ctrl+S)')} aria-label={t('저장')}>
+        <Button size="sm" variant="ghost" onClick={() => void save()} disabled={noFile} title={withShortcut(t('저장'), shortcuts.save)} aria-label={t('저장')}>
           <Save />
         </Button>
-        <Button size="sm" variant="ghost" onClick={() => void saveAll()} disabled={!anyDirty} title={t('모두 저장 (Ctrl+Shift+S)')} aria-label={t('모두 저장')}>
+        <Button size="sm" variant="ghost" onClick={() => void saveAll()} disabled={!anyDirty} title={withShortcut(t('모두 저장'), shortcuts.saveAll)} aria-label={t('모두 저장')}>
           <SaveAll />
         </Button>
         <ToolbarDivider />
@@ -613,7 +639,7 @@ export function SqlEditorPanel({ panel }: PanelComponentProps) {
           <Replace />
         </Button>
         <ToolbarDivider />
-        <Button size="sm" variant="ghost" onClick={() => void format()} disabled={noFile} title={t('포맷 (Shift+Alt+F)')} aria-label={t('포맷')}>
+        <Button size="sm" variant="ghost" onClick={() => void format()} disabled={noFile} title={withShortcut(t('포맷'), shortcuts.format)} aria-label={t('포맷')}>
           <AlignLeft />
         </Button>
         <Button

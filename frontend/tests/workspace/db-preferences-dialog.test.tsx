@@ -118,7 +118,16 @@ describe('설정 대화상자 > 코드 생성 설정', () => {
     render(<DbPreferencesDialog conuid="c1" open onClose={() => {}} />);
     expect(await screen.findByRole('dialog', { name: '설정' })).toBeInTheDocument();
     const menu = within(screen.getByRole('navigation', { name: '설정 메뉴' }));
-    expect(menu.getAllByRole('button').map((button) => button.textContent)).toEqual(['코드 생성 설정', 'Editor 설정']);
+    expect(menu.getAllByRole('button').map((button) => button.textContent)).toEqual(['코드 생성 설정', 'Editor 설정', 'SQL 포맷 설정']);
+
+    // Editor 설정은 처음에 닫혀 있고, 눌러서 하위 메뉴(기본 설정, 단축키 설정)를 열고 닫는다
+    const group = menu.getByRole('button', { name: 'Editor 설정' });
+    expect(group).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(group);
+    expect(group).toHaveAttribute('aria-expanded', 'true');
+    expect(menu.getAllByRole('button').map((button) => button.textContent)).toEqual(['코드 생성 설정', 'Editor 설정', '기본 설정', '단축키 설정', 'SQL 포맷 설정']);
+    await userEvent.click(group);
+    expect(menu.queryByRole('button', { name: '단축키 설정' })).not.toBeInTheDocument();
   });
 });
 
@@ -137,6 +146,7 @@ describe('설정 대화상자 > Editor 설정', () => {
     render(<DbPreferencesDialog conuid="c1" open onClose={() => {}} />);
     await screen.findByRole('list', { name: '코드 생성 메뉴' });
     await userEvent.click(screen.getByRole('button', { name: 'Editor 설정' }));
+    await userEvent.click(screen.getByRole('button', { name: '기본 설정' }));
     await screen.findByRole('form', { name: 'Editor 설정' });
   }
 

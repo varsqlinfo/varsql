@@ -316,7 +316,8 @@ public class Configuration extends AbstractConfiguration{
 				.type(type)
 				.url(jsonInfo.get("url").asText(DEFAULT_JDBC_URL).replace("#resourePath#", getInstallRoot()))
 				.username(jsonInfo.get("username").asText(""))
-				.password(jsonInfo.get("password").asText(""))
+				// 설치 때 암호화해서 넣은 값(ENC(...))은 풀고, 예전 설치의 평문은 그대로 쓴다
+				.password(com.varsql.core.crypto.DbConfigPassword.decrypt(props, jsonInfo.get("password").asText("")))
 				
 				.initialSize(jsonInfo.get("initial_size")==null ? 5 : jsonInfo.get("initial_size").asInt(5))
 				.minIdle(jsonInfo.get("min_idle") ==null ? 3 : jsonInfo.get("min_idle").asInt(3))

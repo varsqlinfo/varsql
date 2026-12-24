@@ -17,6 +17,7 @@ import { ErdDialog } from './tools/ErdDialog';
 import { DdlExportDialog, SpecExportDialog, TableDataExportDialog } from './tools/ExportDialogs';
 import { MultiDbSqlDialog } from './tools/MultiDbSqlDialog';
 import { DbInfoDialog, FileImportDialog } from './tools/ObjectDialogs';
+import { useShortcutSettings } from './tools/shortcutSettings';
 import { ColumnSearchDialog, DdlConvertDialog, GenTableDialog } from './tools/UtilDialogs';
 import { DB_CLOSE_EVENT, workspaceHandle } from './workspaceHandles';
 
@@ -28,6 +29,8 @@ type ToolDialog = 'spec' | 'ddl' | 'tableData' | 'genTable' | 'ddlConvert' | 'co
  */
 export function WorkspaceMenuBar({ layoutRef }: { layoutRef: RefObject<LayoutView | null> }) {
   const conuid = useWorkspace((state) => state.conuid);
+  // 메뉴에 보이는 단축키(설정 > 단축키 설정)
+  const shortcuts = useShortcutSettings(conuid);
   const setTheme = useWorkspace((state) => state.setTheme);
   const info = useWorkspace((state) => state.info);
   const editorCommand = useWorkspace((state) => state.editorCommand);
@@ -94,8 +97,8 @@ export function WorkspaceMenuBar({ layoutRef }: { layoutRef: RefObject<LayoutVie
           items={[
             { label: t('새 파일'), onSelect: command('new') },
             { label: t('SQL 파일 목록'), onSelect: command('open') },
-            { label: t('저장'), shortcut: 'Ctrl+S', onSelect: command('save') },
-            { label: t('모두 저장'), shortcut: 'Ctrl+Shift+S', onSelect: command('saveAll') },
+            { label: t('저장'), shortcut: shortcuts.save || undefined, onSelect: command('save') },
+            { label: t('모두 저장'), shortcut: shortcuts.saveAll || undefined, onSelect: command('saveAll') },
             { label: '', divider: true },
             { label: t('가져오기...'), onSelect: () => setDialog('import') },
             { label: '', divider: true },
@@ -111,8 +114,8 @@ export function WorkspaceMenuBar({ layoutRef }: { layoutRef: RefObject<LayoutVie
             { label: t('실행 취소'), shortcut: 'Ctrl+Z', onSelect: command('undo') },
             { label: t('다시 실행'), shortcut: 'Ctrl+Y', onSelect: command('redo') },
             { label: '', divider: true },
-            { label: t('SQL 실행'), shortcut: 'Ctrl+Enter', onSelect: command('run') },
-            { label: t('SQL 포맷'), shortcut: 'Shift+Alt+F', onSelect: command('format') },
+            { label: t('SQL 실행'), shortcut: shortcuts.run || undefined, onSelect: command('run') },
+            { label: t('SQL 포맷'), shortcut: shortcuts.format || undefined, onSelect: command('format') },
           ]}
         />
         <MenuButton

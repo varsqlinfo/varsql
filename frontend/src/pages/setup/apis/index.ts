@@ -27,8 +27,8 @@ export interface SetupConfig {
   userInfo: { id: string; name: string; email: string; pw: string; confirmPw: string; lang?: string };
   /** AI 기본 데이터(Provider, Model 목록)는 묻지 않고 항상 넣는다(useAiData 를 보내지 않음) */
   appInfo: { charset: string; fileRetentionPeriod: number; dataPath: string; useTestDb: 'Y' | 'N' };
-  /** H2 는 type 만 보낸다. 다른 DB 는 접속 정보를 함께 보낸다 */
-  dbInfo: { type: string; url?: string; username?: string; pw?: string };
+  /** H2 는 type 과 새로 정할 비밀번호(pw, confirmPw)를 보낸다. 다른 DB 는 접속 정보를 함께 보낸다 */
+  dbInfo: { type: string; url?: string; username?: string; pw?: string; confirmPw?: string };
 }
 
 /** 설치 진행 단계(AppSetupService.STAGE_*) */

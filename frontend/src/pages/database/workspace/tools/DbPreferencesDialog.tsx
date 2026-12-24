@@ -2,7 +2,7 @@
 import type { PrefKey } from '../apis/tools';
 import type { TemplateGroup, TemplateItem } from './contextMenuSettings';
 import type { TemplateResult } from '@/common/utils/template';
-import { ArrowDown, ArrowUp, CircleHelp, Download, FolderPlus, Plus, Trash2, Upload } from 'lucide-react';
+import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, CircleHelp, Download, FolderPlus, Plus, Trash2, Upload } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { confirmDialog } from '@/common/components/ConfirmDialog';
@@ -28,21 +28,39 @@ import {
   validateContextMenu,
 } from './contextMenuSettings';
 import { EditorSettingsSection } from './EditorSettingsSection';
+import { FormatSettingsSection } from './FormatSettingsSection';
+import { ShortcutSettingsSection } from './ShortcutSettingsSection';
 import { TemplateHelpDialog } from './TemplateHelpDialog';
 
 const CONTEXT_MENU_KEY: PrefKey = 'main.contextmenu.serviceobject';
 
-type Section = 'codeTemplate' | 'editor';
+type Section = 'codeTemplate' | 'editor' | 'sqlFormat' | 'shortcut';
 
-const SECTIONS: { key: Section; label: string; desc: string }[] = [
+type SectionItem = { key: Section; label: string; desc: string };
+type SectionGroup = { group: string; label: string; items: SectionItem[] };
+
+// 왼쪽 메뉴. group 이 있는 항목은 하위 메뉴를 묶고 열고 닫을 수 있다
+const MENUS: (SectionItem | SectionGroup)[] = [
   { key: 'codeTemplate', label: t('코드 생성 설정'), desc: t('DB 테이블의 컬럼 정보로 코드를 만드는 템플릿을 작성합니다. 객체 / 메타 정보 메뉴의 사용자 템플릿에 나옵니다.') },
-  { key: 'editor', label: t('Editor 설정'), desc: t('SQL 편집기의 글꼴, 탭, 화면 표시를 정합니다. 이 DB 의 내 설정으로 저장됩니다.') },
+  {
+    group: 'editor',
+    label: t('Editor 설정'),
+    items: [
+      { key: 'editor', label: t('기본 설정'), desc: t('SQL 편집기의 글꼴, 탭, 화면 표시를 정합니다. 이 DB 의 내 설정으로 저장됩니다.') },
+      { key: 'shortcut', label: t('단축키 설정'), desc: t('SQL 편집기의 실행, 포맷, 저장 등의 단축키를 정합니다. 이 DB 의 내 설정으로 저장됩니다.') },
+    ],
+  },
+  { key: 'sqlFormat', label: t('SQL 포맷 설정'), desc: t('SQL 편집기에서 SQL 포맷을 실행했을 때의 모양을 정합니다. 이 DB 의 내 설정으로 저장됩니다.') },
 ];
+
+const SECTIONS: SectionItem[] = MENUS.flatMap((menu) => ('group' in menu ? menu.items : [menu]));
 
 /** 이 DB 의 사용자 설정(기존 database/preferences 화면: 왼쪽 메뉴 + 설정 내용). 도구 > 설정 */
 export function DbPreferencesDialog({ conuid, open, onClose }: { conuid: string; open: boolean; onClose: () => void }) {
   const [section, setSection] = useState<Section>('codeTemplate');
   const [helpOpen, setHelpOpen] = useState(false);
+  // 닫아 둔 메뉴 묶음(처음에는 모두 닫혀 있다)
+  const [closedGroups, setClosedGroups] = useState<string[]>(() => MENUS.flatMap((menu) => ('group' in menu ? [menu.group] : [])));
   // 저장하지 않은 변경이 있는 화면(닫거나 메뉴를 바꿀 때 묻는다)
   const dirtyRef = useRef(false);
   const setDirty = useCallback((dirty: boolean) => {
@@ -57,6 +75,19 @@ export function DbPreferencesDialog({ conuid, open, onClose }: { conuid: string;
   };
 
   const current = SECTIONS.find((item) => item.key === section)!;
+  const menuButton = (item: SectionItem) => (
+    <button
+      type="button"
+      aria-current={section === item.key ? 'page' : undefined}
+      className={cn('w-full rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent', section === item.key && 'bg-accent font-medium')}
+      onClick={() => {
+        if (section === item.key) return;
+        void leave().then((ok) => ok && setSection(item.key));
+      }}
+    >
+      {item.label}
+    </button>
+  );
   return (
     <Dialog
       open={open}
@@ -67,21 +98,29 @@ export function DbPreferencesDialog({ conuid, open, onClose }: { conuid: string;
       <div className="flex h-full min-h-[32rem] gap-3">
         <nav aria-label={t('설정 메뉴')} className="w-44 shrink-0 border-r pr-3">
           <ul className="flex flex-col gap-1">
-            {SECTIONS.map((item) => (
-              <li key={item.key}>
-                <button
-                  type="button"
-                  aria-current={section === item.key ? 'page' : undefined}
-                  className={cn('w-full rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent', section === item.key && 'bg-accent font-medium')}
-                  onClick={() => {
-                    if (section === item.key) return;
-                    void leave().then((ok) => ok && setSection(item.key));
-                  }}
-                >
-                  {item.label}
-                </button>
-              </li>
-            ))}
+            {MENUS.map((menu) => {
+              if (!('group' in menu)) return <li key={menu.key}>{menuButton(menu)}</li>;
+              const expanded = !closedGroups.includes(menu.group);
+              const hasCurrent = menu.items.some((item) => item.key === section);
+              return (
+                <li key={menu.group}>
+                  <button
+                    type="button"
+                    aria-expanded={expanded}
+                    className={cn('flex w-full items-center gap-1 rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent', !expanded && hasCurrent && 'bg-accent font-medium')}
+                    onClick={() => setClosedGroups((prev) => (expanded ? [...prev, menu.group] : prev.filter((group) => group !== menu.group)))}
+                  >
+                    <span className="flex-1">{menu.label}</span>
+                    {expanded ? <ChevronDown className="size-4 text-muted-foreground" /> : <ChevronRight className="size-4 text-muted-foreground" />}
+                  </button>
+                  {expanded && (
+                    <ul className="ml-2 mt-1 flex flex-col gap-1 border-l pl-2" aria-label={menu.label}>
+                      {menu.items.map((item) => <li key={item.key}>{menuButton(item)}</li>)}
+                    </ul>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         </nav>
         <section aria-label={current.label} className="flex min-w-0 flex-1 flex-col gap-2">
@@ -94,9 +133,10 @@ export function DbPreferencesDialog({ conuid, open, onClose }: { conuid: string;
               </Button>
             )}
           </div>
-          {section === 'codeTemplate'
-            ? <CodeTemplateSettings conuid={conuid} onDirtyChange={setDirty} />
-            : <EditorSettingsSection conuid={conuid} onDirtyChange={setDirty} />}
+          {section === 'codeTemplate' && <CodeTemplateSettings conuid={conuid} onDirtyChange={setDirty} />}
+          {section === 'editor' && <EditorSettingsSection conuid={conuid} onDirtyChange={setDirty} />}
+          {section === 'shortcut' && <ShortcutSettingsSection conuid={conuid} onDirtyChange={setDirty} />}
+          {section === 'sqlFormat' && <FormatSettingsSection conuid={conuid} onDirtyChange={setDirty} />}
         </section>
       </div>
       <TemplateHelpDialog open={helpOpen} topic="code" onClose={() => setHelpOpen(false)} />

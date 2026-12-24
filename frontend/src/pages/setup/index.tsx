@@ -98,12 +98,25 @@ export function passwordRules(pw: string, id: string): { label: string; ok: bool
   ];
 }
 
-export interface DbInput { url: string; username: string; pw: string }
+export interface DbInput { url: string; username: string; pw: string; confirmPw: string }
 type DbErrors = Partial<Record<keyof DbInput | 'type', string>>;
 
-/** 메타 DB 접속 정보 검사. 내장 DB(H2)는 입력이 없다 */
+/** 내장 DB(H2) 비밀번호 길이(AppSetupService.EMBEDDED_DB_PW_MIN / MAX) */
+const EMBEDDED_DB_PW_MIN = 4;
+const EMBEDDED_DB_PW_MAX = 100;
+
+/** 메타 DB 접속 정보 검사. 내장 DB(H2)는 새로 정할 비밀번호만 받는다 */
 export function validateDb(dbType: SetupDbType, input: DbInput): DbErrors {
-  if (dbType.embedded) return {};
+  if (dbType.embedded) {
+    return {
+      pw: firstError(
+        input.pw === '' ? required(input.pw) : undefined,
+        input.pw.length < EMBEDDED_DB_PW_MIN || input.pw.length > EMBEDDED_DB_PW_MAX ? t('{0}~{1}자로 입력하세요.', EMBEDDED_DB_PW_MIN, EMBEDDED_DB_PW_MAX) : undefined,
+        /\s/.test(input.pw) ? t('공백 없이 입력하세요.') : undefined,
+      ),
+      confirmPw: firstError(input.confirmPw === '' ? required(input.confirmPw) : undefined, identical(input.confirmPw, input.pw)),
+    };
+  }
   const url = input.url.trim();
   const prefix = `jdbc:${dbType.type}:`;
   return {
@@ -399,7 +412,7 @@ export default function SetupPage() {
   const [retentionError, setRetentionError] = useState<string>();
   const [dataPathError, setDataPathError] = useState<string>();
   const [dbTypeName, setDbTypeName] = useState(DEFAULT_DB_TYPE.type);
-  const [dbInput, setDbInput] = useState<DbInput>({ url: '', username: '', pw: '' });
+  const [dbInput, setDbInput] = useState<DbInput>({ url: '', username: '', pw: '', confirmPw: '' });
   const [dbErrors, setDbErrors] = useState<DbErrors>({});
   const [showDbPw, setShowDbPw] = useState(false);
   const [useTestDb, setUseTestDb] = useState<YesNo>('Y');
@@ -467,7 +480,8 @@ export default function SetupPage() {
   const changeDbType = (type: string) => {
     const next = dbTypes.find((item) => item.type === type) ?? dbTypes[0];
     setDbTypeName(next.type);
-    setDbInput((prev) => ({ ...prev, url: next.urlExample ?? '' }));
+    // 비밀번호는 종류마다 뜻이 다르므로(H2: 새로 정함, 다른 DB: 이미 있는 계정) 지운다
+    setDbInput((prev) => ({ ...prev, url: next.urlExample ?? '', pw: '', confirmPw: '' }));
     setDbErrors({});
   };
 
@@ -524,7 +538,7 @@ export default function SetupPage() {
         userInfo: { ...account, id: account.id.trim(), name: account.name.trim(), email: account.email.trim(), lang: getLang() },
         appInfo: { charset, fileRetentionPeriod: Number(retention.trim()), dataPath: dataPath.trim(), useTestDb },
         dbInfo: dbType.embedded
-          ? { type: dbType.type }
+          ? { type: dbType.type, pw: dbInput.pw, confirmPw: dbInput.confirmPw }
           : { type: dbType.type, url: dbInput.url.trim(), username: dbInput.username.trim(), pw: dbInput.pw },
       });
       setStep(DONE_STEP);
@@ -693,7 +707,7 @@ export default function SetupPage() {
               id="setup-db-type"
               label={t('메타 DB 유형')}
               error={dbErrors.type}
-              hint={dbType.embedded ? t('VarSQL 의 사용자 · 접속 정보 등을 저장하는 DB 입니다. H2 는 따로 준비할 것이 없습니다.') : t('비어 있는 DB(스키마)와 테이블을 만들 수 있는 계정을 미리 준비하세요.')}
+              hint={dbType.embedded ? t('VarSQL 의 사용자 · 접속 정보 등을 저장하는 DB 입니다. H2 는 비밀번호만 정하면 됩니다.') : t('비어 있는 DB(스키마)와 테이블을 만들 수 있는 계정을 미리 준비하세요.')}
               className="sm:col-span-2"
             >
               {(aria) => (
@@ -702,6 +716,16 @@ export default function SetupPage() {
                 </Select>
               )}
             </FormField>
+            {dbType.embedded && (
+              <>
+                <FormField id="setup-db-pw" label={t('DB 비밀번호')} required error={dbErrors.pw} hint={t('H2 DB 에 새로 정할 비밀번호입니다. 설정 파일(db.xml)에 암호화해서 저장합니다.')}>
+                  {(aria) => <PasswordInput {...aria} visible={showDbPw} onToggle={() => setShowDbPw((value) => !value)} autoComplete="new-password" value={dbInput.pw} onChange={(e) => changeDbInput('pw', e.target.value)} />}
+                </FormField>
+                <FormField id="setup-db-confirm-pw" label={t('DB 비밀번호 확인')} required error={dbErrors.confirmPw}>
+                  {(aria) => <PasswordInput {...aria} visible={showDbPw} onToggle={() => setShowDbPw((value) => !value)} autoComplete="new-password" value={dbInput.confirmPw} onChange={(e) => changeDbInput('confirmPw', e.target.value)} />}
+                </FormField>
+              </>
+            )}
             {!dbType.embedded && (
               <>
                 <div className="sm:col-span-2"><DriverGuide key={dbType.type} dbType={dbType} onUploaded={applyDbTypes} /></div>
@@ -711,7 +735,7 @@ export default function SetupPage() {
                 <FormField id="setup-db-username" label={t('DB 계정')} required error={dbErrors.username}>
                   {(aria) => <Input {...aria} autoComplete="off" value={dbInput.username} onChange={(e) => changeDbInput('username', e.target.value)} />}
                 </FormField>
-                <FormField id="setup-db-pw" label={t('DB 비밀번호')} error={dbErrors.pw}>
+                <FormField id="setup-db-pw" label={t('DB 비밀번호')} error={dbErrors.pw} hint={t('설정 파일(db.xml)에 암호화해서 저장합니다.')}>
                   {(aria) => <PasswordInput {...aria} visible={showDbPw} onToggle={() => setShowDbPw((value) => !value)} autoComplete="new-password" value={dbInput.pw} onChange={(e) => changeDbInput('pw', e.target.value)} />}
                 </FormField>
               </>

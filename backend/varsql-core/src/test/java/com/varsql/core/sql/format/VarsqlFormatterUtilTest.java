@@ -33,4 +33,38 @@ class VarsqlFormatterUtilTest extends BaseTest {
 			assertEquals(source.replaceAll("\\s+", "").toLowerCase(), sql.replaceAll("\\s+", "").toLowerCase(), path);
 		}
 	}
+
+	/** 설정 > SQL 포맷 설정 값이 포맷 결과에 반영된다 */
+	@Test
+	void appliesFormatOption() {
+		String source = "select a,b from t1 where a=1 and b=2";
+
+		String upper = VarsqlFormatterUtil.format(source, DBVenderType.MYSQL, VarsqlFormatOption.of(java.util.Map.of("keywordCase", "upper")));
+		assertTrue(upper.contains("SELECT") && upper.contains("FROM") && upper.contains("WHERE"), upper);
+
+		String lower = VarsqlFormatterUtil.format("SELECT a FROM t1", DBVenderType.MYSQL, VarsqlFormatOption.of(java.util.Map.of("keywordCase", "LOWER")));
+		assertTrue(lower.contains("select") && lower.contains("from"), lower);
+
+		String leading = VarsqlFormatterUtil.format(source, DBVenderType.MYSQL, VarsqlFormatOption.of(java.util.Map.of("commaPosition", "LEADING")));
+		assertTrue(leading.lines().anyMatch(line -> line.trim().startsWith(",")), leading);
+		String trailing = VarsqlFormatterUtil.format(source, DBVenderType.MYSQL, VarsqlFormatOption.of(java.util.Map.of("commaPosition", "TRAILING")));
+		assertTrue(trailing.lines().noneMatch(line -> line.trim().startsWith(",")), trailing);
+
+		String tabs = VarsqlFormatterUtil.format(source, DBVenderType.MYSQL, VarsqlFormatOption.of(java.util.Map.of("useTabs", "true")));
+		assertTrue(tabs.contains("\t"), tabs);
+		String indent4 = VarsqlFormatterUtil.format(source, DBVenderType.MYSQL, VarsqlFormatOption.of(java.util.Map.of("indentSize", "4")));
+		assertTrue(indent4.lines().anyMatch(line -> line.startsWith("    ") && !line.startsWith("     ")), indent4);
+	}
+
+	/** 설정이 없거나 틀리면 설정을 넣기 전과 같은 결과 */
+	@Test
+	void fallsBackToDefaultOption() {
+		String source = "select a,b from t1 where a=1 and b=2;select 1";
+		String base = VarsqlFormatterUtil.format(source, DBVenderType.MYSQL);
+
+		assertEquals(base, VarsqlFormatterUtil.format(source, DBVenderType.MYSQL, null));
+		assertEquals(base, VarsqlFormatterUtil.format(source, DBVenderType.MYSQL, VarsqlFormatOption.of(null)));
+		assertEquals(base, VarsqlFormatterUtil.format(source, DBVenderType.MYSQL, VarsqlFormatOption.of(java.util.Map.of(
+				"keywordCase", "weird", "indentSize", "999", "useTabs", "maybe", "commaPosition", "", "maxInlineWidth", "-1", "linesBetweenStatements", "x"))));
+	}
 }

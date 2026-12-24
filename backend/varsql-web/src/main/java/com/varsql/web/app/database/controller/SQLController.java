@@ -60,10 +60,19 @@ public class SQLController {
 		return sqlServiceImpl.sqlExplain(sqlExecuteInfo, analyze);
 	}
 
-	/** sql 포맷. 파라미터: sql, formatType(varsql 이면 varsql formatter) */
+	/**
+	 * sql 포맷. 파라미터: sql, formatType(varsql 이면 varsql formatter),
+	 * 포맷 설정(선택. VarsqlFormatOption.KEYS: keywordCase, indentSize, useTabs, commaPosition, logicalOperatorNewline, maxInlineWidth, linesBetweenStatements, keepComments)
+	 */
 	@PostMapping("/format")
 	public ResponseResult<?> sqlFormat(SqlExecuteDTO sqlExecuteInfo, HttpServletRequest req) throws Exception {
 		sqlExecuteInfo.addCustom("formatType", HttpUtils.getString(req, "formatType"));
+		for (String key : com.varsql.core.sql.format.VarsqlFormatOption.KEYS) {
+			String value = req.getParameter(key);
+			if (value != null) {
+				sqlExecuteInfo.addCustom(key, value);
+			}
+		}
 		return sqlServiceImpl.sqlFormat(sqlExecuteInfo);
 	}
 

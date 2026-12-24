@@ -131,7 +131,7 @@ public class SQLServiceImpl{
 			// varsql 자체 포맷터(키워드 줄바꿈). 기본은 daracl-sql-formatter
 			result = ResponseResult.item(new com.varsql.core.sql.format.VarsqlFormatterImpl().execute(sqlExecuteInfo.getSql()) + com.varsql.core.common.constants.BlankConstants.NEW_LINE);
 		}else{
-			result = ResponseResult.item(VarsqlFormatterUtil.format(sqlExecuteInfo.getSql(),dbType ));
+			result = ResponseResult.item(VarsqlFormatterUtil.format(sqlExecuteInfo.getSql(),dbType, com.varsql.core.sql.format.VarsqlFormatOption.of(sqlExecuteInfo.getCustom())));
 		}
 
 		return result;
