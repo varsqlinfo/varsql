@@ -8,6 +8,8 @@ build
 generated
 
 bin/
+# 배포판 기동 스크립트(deploy/boot/bin)는 저장소에 넣는다. 위 bin/ 규칙에 걸려 릴리스 zip 에서 빠졌었다
+!deploy/boot/bin/
 
 
 #file extension
