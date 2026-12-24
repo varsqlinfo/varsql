@@ -723,11 +723,8 @@ public class SQLServiceImpl{
 			return "";
 		}
 		
-		String [] reqUid = requestUid.split(",");
-		
-		for (int i = 0; i < reqUid.length; i++) {
-			SqlExecuteManager.getInstance().cancelStatementInfo(reqUid[i]);
-		}
+		// 여러 건은 함께 취소한다(취소가 듣지 않을 때 기다리는 시간을 건수만큼 쓰지 않는다)
+		SqlExecuteManager.getInstance().cancelStatements(java.util.Arrays.asList(requestUid.split(",")));
 		return "";
 	}
 }

@@ -25,10 +25,6 @@ public class DBManagerSpec extends DefaultSpec{
     	return Specification.where(joinViewid()).and(vconnid(vconnid));
     }
 	
-	public static Specification<DBManagerEntity> findViewid(String viewid) {
-		return Specification.where(viewid(viewid));
-	}
-	
 	private static Specification<DBManagerEntity> viewid(String viewid) {
 		return (root, query, cb) -> {
     		return cb.equal(root.get(DBManagerEntity.VIEWID), viewid);

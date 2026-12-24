@@ -1,7 +1,7 @@
 import type { GridFieldOption } from '@daracl/grid-react';
 import type { AiProvider, AiProviderForm, EnabledFilter } from '../aiApis';
 import type { DaraFormHandle, FormFieldDef } from '@/common/components/form/DaraFormView';
-import type { GridButton, ListGridHandle } from '@/common/components/grid/ListGrid';
+import type { ListGridHandle } from '@/common/components/grid/ListGrid';
 import { useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { confirmDialog } from '@/common/components/ConfirmDialog';
@@ -199,11 +199,6 @@ export default function AiProvidersPage() {
     });
   };
 
-  const buttons: GridButton[] = [
-    { name: 'new', label: t('새로 만들기'), icon: 'add', onClick: () => reset() },
-    { name: 'delete', label: t('삭제'), icon: 'delete', onClick: remove },
-  ];
-
   const load = async (query: Parameters<typeof fetchAiProviders>[0]) => {
     const result = await fetchAiProviders(query, filter);
     return { ...result, list: result.list.map<Row>((item) => ({ ...item, enabledText: item.enabledYn ? 'Y' : 'N', apiKeyText: item.apiKeySaved ? t('저장됨') : '' })) };
@@ -219,7 +214,6 @@ export default function AiProvidersPage() {
           fields={GRID_FIELDS}
           load={load}
           searchPlaceholder={t('코드, 이름')}
-          buttons={buttons}
           dropdowns={[{ name: 'enabledYn', label: t('사용'), width: 90, options: enabledFilterOptions(), value: filter, onChange: (value) => setFilter(value as EnabledFilter) }]}
           deps={[filter]}
           rowIdField="providerId"
@@ -231,6 +225,8 @@ export default function AiProvidersPage() {
         <section aria-label={t('AI Provider 정보')} className="flex min-w-0 flex-col gap-3 rounded-md border p-4">
           <div className="flex flex-wrap items-center gap-1.5">
             <h2 className="mr-auto text-base font-semibold">{isEdit ? form.providerName || t('Provider 정보') : t('새 AI Provider')}</h2>
+            <Button size="sm" variant="outline" onClick={() => reset()} disabled={busy}>{t('새로 만들기')}</Button>
+            {isEdit && <Button size="sm" variant="outline" className="text-destructive" onClick={remove} disabled={busy}>{t('삭제')}</Button>}
             <Button size="sm" onClick={save} disabled={busy}>{t('저장')}</Button>
           </div>
           {isEdit && (

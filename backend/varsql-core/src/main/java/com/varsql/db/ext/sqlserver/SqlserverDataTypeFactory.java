@@ -16,7 +16,6 @@ import com.varsql.core.db.datatype.DefaultDataType;
 import com.varsql.core.db.datatype.VenderDataType;
 import com.varsql.core.db.datatype.handler.ResultSetHandler;
 import com.varsql.core.db.meta.MetaBeanConfig;
-import com.varsql.db.ext.oracle.OracleDBMeta;
 
 /**
  * sqlserver data type
@@ -24,7 +23,7 @@ import com.varsql.db.ext.oracle.OracleDBMeta;
  * @author ytkim
  *
  */
-@MetaBeanConfig(dbVenderType = DBVenderType.SQLSERVER, metaBean = OracleDBMeta.class, ddlBean = SqlserverDDLScript.class, dataTypeBean = SqlserverDataTypeFactory.class, statementSetterBean = SqlserverStatementSetter.class, commandTypeBean = SqlserverCommandTypeFactory.class, executionPlanBean = SqlserverExecutionPlan.class)
+@MetaBeanConfig(dbVenderType = DBVenderType.SQLSERVER, metaBean = SqlserverDBMeta.class, ddlBean = SqlserverDDLScript.class, dataTypeBean = SqlserverDataTypeFactory.class, statementSetterBean = SqlserverStatementSetter.class, commandTypeBean = SqlserverCommandTypeFactory.class, executionPlanBean = SqlserverExecutionPlan.class)
 public class SqlserverDataTypeFactory extends AbstractDataTypeFactory{
 	
 	public SqlserverDataTypeFactory() {

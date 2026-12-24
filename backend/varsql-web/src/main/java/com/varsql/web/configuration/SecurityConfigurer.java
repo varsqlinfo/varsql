@@ -236,7 +236,15 @@ public class SecurityConfigurer {
 
 	@Bean("varsqlRequestCache")
 	public RequestCache requestCache() {
-		return new HttpSessionRequestCache();
+		// 로그인 뒤 돌아갈 주소로 기억하는 요청은 화면 이동(GET)뿐이다.
+		// API · ajax · WebSocket 연결 요청까지 기억하면 로그인하지 않은 요청마다 세션이 새로 만들어져 세션 쿠키(VSQLJSID)가 다시 내려간다.
+		// 쿠키는 포트를 구분하지 않으므로, 같은 호스트의 다른 포트에 떠 있는 VarSQL 의 로그인 쿠키를 덮어써 그쪽 로그인이 풀린다.
+		HttpSessionRequestCache requestCache = new HttpSessionRequestCache();
+		requestCache.setRequestMatcher(request -> HttpMethod.GET.matches(request.getMethod())
+				&& !"websocket".equalsIgnoreCase(request.getHeader("Upgrade"))
+				&& !jsonRequestMatcher.matches(request)
+				&& !csrfIgnoreRequestMatcher.matches(request));
+		return requestCache;
 	}
 
 	@Bean

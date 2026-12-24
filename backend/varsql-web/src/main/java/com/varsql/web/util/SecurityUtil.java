@@ -57,10 +57,6 @@ public final class SecurityUtil {
 	}
 
 
-	public static Collection<? extends GrantedAuthority> userAuthorities() {
-		return loginInfo().getAuthorities();
-	}
-
 	public static int loginRolePriority() {
 		java.util.Iterator<? extends GrantedAuthority> iter =loginInfo().getAuthorities().iterator();
 		int priority = 0, maxVal =0;

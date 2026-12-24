@@ -321,8 +321,10 @@ export interface TaskBase {
 export interface SqlTask extends TaskBase {
   vconnid: string;
   vname?: string | null;
+  /** DB 연결의 사용 상태(Task 의 사용 여부 useYn 과 다르다) */
+  dbUseYn?: 'Y' | 'N' | null;
   sql: string;
-  /** JSON 문자열(기존 화면과 같이 {key: value}) */
+  /** JSON 문자열(기존 화면과 같이 [{key, value}]. 백엔드 SQLUtils.stringParamListToMap) */
   parameter: string | null;
 }
 
@@ -337,6 +339,9 @@ export interface MigTask extends TaskBase {
   targetVname?: string | null;
   /** JSON 문자열 */
   targetConfig: string | null;
+  /** 원본 / 대상 DB 연결의 사용 상태 */
+  sourceUseYn?: 'Y' | 'N' | null;
+  targetUseYn?: 'Y' | 'N' | null;
 }
 
 export interface ExecutionHistory {
@@ -403,7 +408,7 @@ export async function fetchMigOptions(): Promise<MigOptions> {
 
 /* ---------------- 스케줄(백업 / Task Job) ---------------- */
 
-export type JobKind = 'data-backups' | 'ddl-backups' | 'task-jobs';
+export type JobKind = 'data-backups' | 'ddl-backups' | 'task-jobs' | 'system-jobs';
 
 export interface Job {
   jobUid?: string;

@@ -7,7 +7,6 @@ import com.varsql.core.db.datatype.DataTypeConfigInfo;
 import com.varsql.core.db.datatype.DefaultDataType;
 import com.varsql.core.db.datatype.VenderDataType;
 import com.varsql.core.db.meta.MetaBeanConfig;
-import com.varsql.db.ext.oracle.OracleDBMeta;
 
 /**
  * Tibero data type
@@ -15,7 +14,7 @@ import com.varsql.db.ext.oracle.OracleDBMeta;
  * @author ytkim
  *
  */
-@MetaBeanConfig(dbVenderType = DBVenderType.TIBERO, metaBean = OracleDBMeta.class, ddlBean = TiberoDDLScript.class, dataTypeBean = TiberoDataTypeFactory.class, executionPlanBean = TiberoExecutionPlan.class)
+@MetaBeanConfig(dbVenderType = DBVenderType.TIBERO, metaBean = TiberoDBMeta.class, ddlBean = TiberoDDLScript.class, dataTypeBean = TiberoDataTypeFactory.class, executionPlanBean = TiberoExecutionPlan.class)
 public class TiberoDataTypeFactory extends AbstractDataTypeFactory{
 	
 	// 버전별 데이타를 체크 하기위해서 버전을 받음. 

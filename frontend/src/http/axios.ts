@@ -196,6 +196,9 @@ function toApiError(error: unknown): ApiError {
   return new ApiError(httpStatusMessage(status, message), { resultCode }, null, status);
 }
 
+/** API 요청이 정상 처리될 때마다 window 에 보내는 이벤트 */
+export const API_SUCCESS_EVENT = 'varsql:api-success';
+
 /**
  * 요청 본문 형식은 data 의 타입으로 정한다(varhub 규칙).
  * - URLSearchParams: application/x-www-form-urlencoded (기존 DTO / @RequestParam 바인딩)
@@ -206,7 +209,10 @@ function toApiError(error: unknown): ApiError {
 export async function request(config: RequestConfig): Promise<ApiSuccess> {
   try {
     const response = await send<unknown>(config);
-    return unwrapApiResult(response.data, response.status);
+    const result = unwrapApiResult(response.data, response.status);
+    // 서버와 통신이 된다는 신호(끊긴 실시간 알림 연결을 다시 잇는 데 쓴다)
+    window.dispatchEvent(new Event(API_SUCCESS_EVENT));
+    return result;
   } catch (error) {
     const apiError = error instanceof ApiError ? error : toApiError(error);
     if (apiError.isAuthError) authErrorHandler?.();

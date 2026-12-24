@@ -246,11 +246,7 @@ public class DatabaseController {
 	/** 실행 중인 요청 취소. 파라미터: requid$$ (쉼표로 여러 개) */
 	@PostMapping("/requests/cancel")
 	public ResponseResult<?> connectionCancel(@RequestParam(value = HttpParamConstants.REQ_UID, required = true) String requestUid) throws Exception {
-		String [] reqUid = requestUid.split(",");
-
-		for (int i = 0; i < reqUid.length; i++) {
-			SqlExecuteManager.getInstance().cancelStatementInfo(reqUid[i]);
-		}
+		SqlExecuteManager.getInstance().cancelStatements(java.util.Arrays.asList(requestUid.split(",")));
 
 		return VarsqlUtils.getResponseResultItemOne("");
 	}

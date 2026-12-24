@@ -3,7 +3,6 @@ package com.varsql.core.sql.beans;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.util.concurrent.Executors;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
@@ -47,7 +46,8 @@ public class ExecuteStatementInfo {
 
 	public void abortConnection() throws SQLException {
 		if(this.conn != null) {
-			this.conn.abort(Executors.newSingleThreadExecutor());
+			// 부르는 쪽 스레드에서 바로 정리한다(호출마다 스레드 풀을 만들면 끝나지 않는 스레드가 남는다)
+			this.conn.abort(Runnable::run);
 		}
 		
 	}

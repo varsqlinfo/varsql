@@ -1,6 +1,6 @@
 import type { DatabaseForm, DatabaseItem, JdbcProvider } from '../apis';
 import type { DaraFormHandle, FormFieldDef } from '@/common/components/form/DaraFormView';
-import type { GridButton, ListGridHandle } from '@/common/components/grid/ListGrid';
+import type { ListGridHandle } from '@/common/components/grid/ListGrid';
 import type { PageQuery } from '@/common/hooks/usePagedList';
 import { Plug } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -15,7 +15,6 @@ import { Dialog } from '@/common/components/ui/dialog';
 import { Input } from '@/common/components/ui/input';
 import { Label } from '@/common/components/ui/label';
 import { t } from '@/common/i18n';
-import { cn } from '@/common/utils/cn';
 import { invalidField } from '@/http/api-result';
 import {
   checkDatabaseConnection,
@@ -35,8 +34,6 @@ import {
 type Errors = Partial<Record<keyof DatabaseForm, string>>;
 
 /** 옵션 탭에 있는 필드(검사 오류가 나면 그 탭으로 옮긴다) */
-const OPTION_FIELDS: (keyof DatabaseForm)[] = ['useYn', 'enableConnectionPool', 'lazyloadYn', 'basetableYn', 'schemaViewYn', 'useColumnLabel', 'testWhileIdle', 'minIdle', 'maxActive', 'timeout', 'exportcount', 'maxSelectCount'];
-
 const STATUS_LABEL: Record<string, string> = {
   STOP: t('중지'),
   SHUTDOWN: t('종료'),
@@ -128,12 +125,10 @@ async function loadDatabases(query: PageQuery) {
 /** DB 연결 관리(기존 admin/databaseMgmt.jsp) */
 export default function DatabasesPage() {
   const gridRef = useRef<ListGridHandle>(null);
-  const basicRef = useRef<DaraFormHandle>(null);
-  const optionRef = useRef<DaraFormHandle>(null);
+  const formRef = useRef<DaraFormHandle>(null);
   const [providers, setProviders] = useState<JdbcProvider[]>([]);
   const [urlFormats, setUrlFormats] = useState<Record<string, string>>({});
   const [form, setForm] = useState<DatabaseForm>(newDatabaseForm);
-  const [tab, setTab] = useState<'basic' | 'option'>('basic');
   const [busy, setBusy] = useState(false);
   const [passwordTarget, setPasswordTarget] = useState<DatabaseItem | null>(null);
   // 코드로 값을 넣는 동안에는 onChange 를 무시한다(이전 상태로 계산하지 않게)
@@ -174,7 +169,6 @@ export default function DatabasesPage() {
             { name: 'vdatabasename', label: t('DB 이름'), rule: { maxLength: 250 } },
           ]),
       { name: 'vid', label: t('DB 사용자'), rule: { maxLength: 100 } },
-      { name: 'vdbschema', label: t('기본 스키마') },
       ...(form.vconnid ? [{ name: 'passwordChange', label: t('비밀번호'), renderType: 'checkbox', listItem: { list: [{ label: t('바꾸기'), value: 'Y' }] } }] : []),
       ...(needPassword
         ? [
@@ -185,11 +179,22 @@ export default function DatabasesPage() {
     ] as FormFieldDef[];
   }, [providers, provider, form.vdbversion, form.urlDirectYn, form.vconnid, needPassword]);
 
+  // 기본 정보 / 옵션을 폼 하나의 탭으로 둔다(탭 묶음에는 name 을 주지 않는다: daracl form 이 name 이 있으면 입력 칸으로 본다)
+  const formFields = useMemo<FormFieldDef[]>(() => [{
+    name: 'infoTabs',
+    label: t('정보 구분'),
+    renderType: 'tab',
+    style: { labelHide: true },
+    children: [
+      { label: t('기본 정보'), children: basicFields },
+      { label: t('옵션'), children: OPTION_FORM },
+    ],
+  } as unknown as FormFieldDef], [basicFields]);
+
   const setFormValues = (next: DatabaseForm) => {
     syncing.current = true;
     try {
-      basicRef.current?.setValues(toValues(next));
-      optionRef.current?.setValues(toValues(next));
+      formRef.current?.setValues(toValues(next));
     } finally {
       syncing.current = false;
     }
@@ -213,7 +218,7 @@ export default function DatabasesPage() {
       setForm(merged);
       syncing.current = true;
       try {
-        basicRef.current?.setValues({ vdbversion, vurl }, false);
+        formRef.current?.setValues({ vdbversion, vurl }, false);
       } finally {
         syncing.current = false;
       }
@@ -224,7 +229,7 @@ export default function DatabasesPage() {
 
   const newItem = () => {
     fill(newDatabaseForm());
-    setTab('basic');
+    formRef.current?.activateTab(0);
   };
 
   const open = async (item: DatabaseItem) => {
@@ -238,9 +243,8 @@ export default function DatabasesPage() {
 
   /** 오류 필드가 있는 탭으로 옮기고 초점 */
   const focusField = (field: string, message?: string) => {
-    const option = OPTION_FIELDS.includes(field as keyof DatabaseForm);
-    setTab(option ? 'option' : 'basic');
-    requestAnimationFrame(() => (option ? optionRef : basicRef).current?.focus(field));
+    // 필드가 있는 탭은 폼이 연다
+    formRef.current?.focus(field);
     if (message) toast.error(message);
   };
 
@@ -257,19 +261,11 @@ export default function DatabasesPage() {
     }
   };
 
-  /** 두 폼(daracl form) 검사 + 비밀번호 확인 / 숫자 범위 검사. 통과하면 저장할 값 */
+  /** 폼(daracl form) 검사 + 비밀번호 확인 / 숫자 범위 검사. 통과하면 저장할 값 */
   const validate = (): DatabaseForm | null => {
-    const basic = basicRef.current?.validate<Record<string, unknown>>();
-    if (!basic) {
-      setTab('basic');
-      return null;
-    }
-    const option = optionRef.current?.validate<Record<string, unknown>>();
-    if (!option) {
-      setTab('option');
-      return null;
-    }
-    const merged = { ...form, ...fromValues(basic), ...fromValues(option) };
+    const values = formRef.current?.validate<Record<string, unknown>>();
+    if (!values) return null;
+    const merged = { ...form, ...fromValues(values) };
     const found = validateDatabase(merged);
     const first = Object.keys(found)[0];
     if (first) {
@@ -340,12 +336,6 @@ export default function DatabasesPage() {
     gridRef.current?.reload();
   });
 
-  const buttons: GridButton[] = [
-    { name: 'new', label: t('새로 만들기'), icon: 'add', onClick: newItem },
-    { name: 'copy', label: t('복사'), icon: 'copy', onClick: copy },
-    { name: 'delete', label: t('삭제'), icon: 'delete', onClick: remove },
-  ];
-
   return (
     <section>
       <PageHeader title={t('Database 관리')} />
@@ -356,7 +346,6 @@ export default function DatabasesPage() {
           fields={GRID_FIELDS}
           load={loadDatabases}
           searchPlaceholder={t('DB 이름')}
-          buttons={buttons}
           rowIdField="vconnid"
           height={560}
           onRowClick={(item) => void open(item)}
@@ -371,34 +360,16 @@ export default function DatabasesPage() {
         <section aria-label={t('DB 연결 정보')} className="flex min-w-0 flex-col gap-3 rounded-md border p-4">
           <div className="flex flex-wrap items-center gap-1.5">
             <h2 className="mr-auto text-base font-semibold">{form.vconnid ? form.vname || t('DB 정보') : t('새 DB 연결')}</h2>
+            <Button size="sm" variant="outline" onClick={newItem} disabled={busy}>{t('새로 만들기')}</Button>
+            {form.vconnid && <Button size="sm" variant="outline" onClick={copy} disabled={busy}>{t('복사')}</Button>}
+            {form.vconnid && <Button size="sm" variant="outline" className="text-destructive" onClick={remove} disabled={busy}>{t('삭제')}</Button>}
             <Button size="sm" variant="outline" onClick={check} disabled={busy}>
               <Plug />
               {t('연결 확인')}
             </Button>
             <Button size="sm" onClick={save} disabled={busy}>{t('저장')}</Button>
           </div>
-          <div role="tablist" aria-label={t('정보 구분')} className="flex gap-1 border-b">
-            {([['basic', t('기본 정보')], ['option', t('옵션')]] as const).map(([key, label]) => (
-              <button
-                key={key}
-                id={`db-tab-${key}`}
-                type="button"
-                role="tab"
-                aria-selected={tab === key}
-                aria-controls={`db-panel-${key}`}
-                className={cn('-mb-px border-b-2 px-3 py-1.5 text-sm', tab === key ? 'border-primary font-medium' : 'border-transparent text-muted-foreground')}
-                onClick={() => setTab(key)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-          <div id="db-panel-basic" role="tabpanel" aria-labelledby="db-tab-basic" hidden={tab !== 'basic'}>
-            <DaraFormView ref={basicRef} fields={basicFields} initialValues={toValues(form)} onSubmit={save} onChange={changeValues} aria-label={t('기본 정보')} />
-          </div>
-          <div id="db-panel-option" role="tabpanel" aria-labelledby="db-tab-option" hidden={tab !== 'option'}>
-            <DaraFormView ref={optionRef} fields={OPTION_FORM} initialValues={toValues(form)} onSubmit={save} onChange={changeValues} aria-label={t('옵션')} />
-          </div>
+          <DaraFormView ref={formRef} fields={formFields} initialValues={toValues(form)} onSubmit={save} onChange={changeValues} aria-label={t('DB 연결 정보')} />
         </section>
       </div>
       <PasswordViewDialog target={passwordTarget} onClose={() => setPasswordTarget(null)} />

@@ -1,6 +1,6 @@
 import type { GlossaryWord } from '../apis';
 import type { DaraFormHandle, FormFieldDef } from '@/common/components/form/DaraFormView';
-import type { GridButton, ListGridHandle } from '@/common/components/grid/ListGrid';
+import type { ListGridHandle } from '@/common/components/grid/ListGrid';
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { confirmDialog } from '@/common/components/ConfirmDialog';
@@ -74,11 +74,6 @@ export default function GlossaryPage() {
     newWord();
   });
 
-  const buttons: GridButton[] = [
-    { name: 'new', label: t('새로 만들기'), icon: 'add', onClick: newWord },
-    { name: 'delete', label: t('삭제'), icon: 'delete', onClick: remove },
-  ];
-
   return (
     <section>
       <PageHeader title={t('용어집')} />
@@ -89,7 +84,6 @@ export default function GlossaryPage() {
           fields={GRID_FIELDS}
           load={fetchGlossary}
           searchPlaceholder={t('용어 / 영문 / 약어')}
-          buttons={buttons}
           rowIdField="wordIdx"
           rowClickFields={['word']}
           onRowClick={(item) => {
@@ -98,8 +92,10 @@ export default function GlossaryPage() {
           }}
         />
         <section aria-label={t('용어 정보')} className="flex min-w-0 flex-col gap-3 rounded-md border p-4">
-          <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
             <h2 className="mr-auto text-base font-semibold">{current?.wordIdx ? current.word : t('새 용어')}</h2>
+            <Button size="sm" variant="outline" onClick={newWord} disabled={busy}>{t('새로 만들기')}</Button>
+            {current?.wordIdx && <Button size="sm" variant="outline" className="text-destructive" onClick={remove} disabled={busy}>{t('삭제')}</Button>}
             <Button size="sm" onClick={save} disabled={busy}>{t('저장')}</Button>
           </div>
           <DaraFormView ref={formRef} fields={FORM_FIELDS} onSubmit={save} aria-label={t('용어 입력')} />

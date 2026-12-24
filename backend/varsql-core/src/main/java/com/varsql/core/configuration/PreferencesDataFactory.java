@@ -24,7 +24,7 @@ import com.daracl.common.utils.DaraclUtils;
 * @author	: ytkim
  */
 public class PreferencesDataFactory{
-	private final Logger logger = LoggerFactory.getLogger(Configuration.class);
+	private final Logger logger = LoggerFactory.getLogger(PreferencesDataFactory.class);
 
 	private final String TEMPLATE_PACKAGE= "classpath:preferences/*/*.xml";
 	private final String DEFAULT_KEY_NAME= "key";

@@ -100,4 +100,97 @@ describe('StompClient', () => {
     vi.useRealTimers();
     vi.unstubAllGlobals();
   });
+
+  it('연결에 계속 실패하면 간격을 늘리고, 연결되면 처음 간격으로 돌아간다', () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('WebSocket', FakeSocket);
+    const sockets: FakeSocket[] = [];
+    const client = new StompClient({
+      url: 'ws://x',
+      reconnectDelay: 1000,
+      maxReconnectDelay: 4000,
+      webSocketFactory: () => {
+        const socket = new FakeSocket();
+        sockets.push(socket);
+        return socket as unknown as WebSocket;
+      },
+    });
+    client.activate();
+
+    // 세션이 끝나 연결이 거절되는 경우: 1초 → 2초 → 4초 → 4초(상한)
+    expect(client.isPaused).toBe(false);
+    [1000, 2000, 4000, 4000].forEach((delay) => {
+      const count = sockets.length;
+      sockets[count - 1].close();
+      vi.advanceTimersByTime(delay - 1);
+      expect(sockets).toHaveLength(count);
+      vi.advanceTimersByTime(1);
+      expect(sockets).toHaveLength(count + 1);
+    });
+
+    // 연결된 뒤 끊기면 처음 간격으로 다시 연결한다
+    const last = sockets[sockets.length - 1];
+    last.open();
+    last.receive('CONNECTED\nversion:1.2\n\n\0');
+    last.close();
+    const count = sockets.length;
+    vi.advanceTimersByTime(1000);
+    expect(sockets).toHaveLength(count + 1);
+
+    client.deactivate();
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it('재연결을 5번 실패하면 멈추고, resume 을 부르면 다시 연결한다', () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('WebSocket', FakeSocket);
+    const sockets: FakeSocket[] = [];
+    const client = new StompClient({
+      url: 'ws://x',
+      reconnectDelay: 1000,
+      maxReconnectDelay: 1000,
+      webSocketFactory: () => {
+        const socket = new FakeSocket();
+        sockets.push(socket);
+        return socket as unknown as WebSocket;
+      },
+    });
+    client.activate();
+
+    // 처음 연결 1번 + 재연결 5번
+    for (let i = 0; i < 5; i += 1) {
+      sockets[sockets.length - 1].close();
+      vi.advanceTimersByTime(1000);
+    }
+    expect(sockets).toHaveLength(6);
+
+    // 5번째 재연결도 실패하면 더 연결하지 않는다
+    sockets[5].close();
+    vi.advanceTimersByTime(600_000);
+    expect(sockets).toHaveLength(6);
+    expect(client.isPaused).toBe(true);
+
+    // 통신이 되는 것을 확인하면 바로 다시 연결하고, 횟수도 처음부터 센다
+    client.resume();
+    expect(sockets).toHaveLength(7);
+    expect(client.isPaused).toBe(false);
+    client.resume();
+    expect(sockets).toHaveLength(7);
+    sockets[6].close();
+    vi.advanceTimersByTime(1000);
+    expect(sockets).toHaveLength(8);
+
+    // 연결돼 있을 때 resume 은 아무 일도 하지 않는다
+    sockets[7].open();
+    sockets[7].receive('CONNECTED\nversion:1.2\n\n\0');
+    client.resume();
+    expect(sockets).toHaveLength(8);
+
+    client.deactivate();
+    client.resume();
+    expect(sockets).toHaveLength(8);
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
 });

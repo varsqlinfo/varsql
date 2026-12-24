@@ -17,7 +17,7 @@ public interface TaskSqlMapper extends GenericMapper<TaskSqlResponseDTO, TaskSql
 	
 	@Mapping(source = "taskSqlEntity.taskDBConnection.vconnid", target = "vconnid")
 	@Mapping(source = "taskSqlEntity.taskDBConnection.vname", target = "vname")
-	@Mapping(source = "taskSqlEntity.taskDBConnection", target = "useYn", qualifiedByName = "getUseYn")
+	@Mapping(source = "taskSqlEntity.taskDBConnection", target = "dbUseYn", qualifiedByName = "getUseYn")
 	TaskSqlResponseDTO toDto(TaskSqlEntity taskSqlEntity);
 	
 	

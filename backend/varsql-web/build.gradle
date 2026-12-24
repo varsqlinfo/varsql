@@ -31,9 +31,6 @@ dependencies {
 	developmentOnly 'org.springframework.boot:spring-boot-devtools'
 	providedRuntime 'org.springframework.boot:spring-boot-starter-tomcat'
 
-	// MyBatis (애플리케이션 메타 DB)
-	implementation libs.mybatis.spring
-
 	// QueryDSL (jakarta)
 	implementation libs.querydsl.core
 	implementation(variantOf(libs.querydsl.jpa) { classifier("jakarta") })
@@ -90,7 +87,9 @@ tasks.register('frontendBuild', Exec) {
 	workingDir frontendDir
 	commandLine(isWindows ? ['cmd', '/c', 'pnpm', 'build'] : ['pnpm', 'build'])
 	inputs.dir(new File(frontendDir, 'src'))
-	inputs.files(new File(frontendDir, 'package.json'), new File(frontendDir, 'pnpm-lock.yaml'), new File(frontendDir, 'vite.config.ts'))
+	inputs.files(new File(frontendDir, 'package.json'), new File(frontendDir, 'pnpm-lock.yaml'), new File(frontendDir, 'vite.config.ts'), new File(frontendDir, 'index.html'))
+	// public/ 의 파일(favicon 등)은 그대로 dist 에 복사된다
+	inputs.files(fileTree(new File(frontendDir, 'public')))
 	outputs.dir(new File(frontendDir, 'dist'))
 }
 

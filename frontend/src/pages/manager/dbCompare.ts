@@ -181,13 +181,6 @@ export function compareObjectList(source: ObjectMeta[], target: ObjectMeta[], ob
   return result;
 }
 
-/** 비교 결과 줄의 머리말 */
-export function lineTitle(line: CompareLine, objectType: string): string {
-  if (line.kind === 'sourceOnly') return t('대상에 [{0}] 존재 하지 않습니다', line.name);
-  if (line.kind === 'targetOnly') return t('원천에 [{0}] 존재 하지 않습니다', line.name);
-  return objectType === 'table' ? t('{0} 테이블 정보가 동일하지 않습니다.', line.name) : `## ${line.name}`;
-}
-
 /** 객체 목록 검색(이름 / 설명 / 밑줄 뺀 이름) */
 export function searchObjects<T extends { name: string; remarks?: string | null }>(items: T[], keyword: string): T[] {
   const word = keyword.trim().toLowerCase();

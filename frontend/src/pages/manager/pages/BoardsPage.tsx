@@ -6,6 +6,7 @@ import { BoardApi } from '@/common/board/apis';
 import { ArticleDetail, ArticleWrite } from '@/common/board/BoardPanel';
 import { ListGrid } from '@/common/components/grid/ListGrid';
 import { PageHeader } from '@/common/components/layout/SideMenuLayout';
+import { Button } from '@/common/components/ui/button';
 import { t } from '@/common/i18n';
 import { useDatabaseOptions } from '../components';
 
@@ -59,7 +60,6 @@ export default function BoardsPage() {
           load={load}
           deps={[vconnid]}
           dropdowns={[{ name: 'vconnid', label: 'DB', width: 160, options: databases.map((db) => ({ label: db.vname, value: db.vconnid })), value: vconnid, onChange: setVconnid }]}
-          buttons={api ? [{ name: 'write', label: t('글쓰기'), icon: 'add', className: 'dg-primary', onClick: () => setView({ mode: 'write', article: null }) }] : []}
           searchPlaceholder={t('제목 / 내용')}
           pageSize={20}
           pageSizes={[20, 50, 100]}
@@ -69,6 +69,12 @@ export default function BoardsPage() {
           rowClickFields={['titleText']}
         />
         <section aria-label={t('글 상세')} className="flex min-w-0 flex-col rounded-md border p-4">
+          {/* 새 글 쓰기는 상세 영역에 둔다(쓰는 중에는 숨긴다) */}
+          {api && view.mode !== 'write' && (
+            <div className="mb-3 flex justify-end">
+              <Button size="sm" variant="outline" onClick={() => setView({ mode: 'write', article: null })}>{t('글쓰기')}</Button>
+            </div>
+          )}
           {!api && loaded && <p className="text-sm text-muted-foreground">{t('DB 를 고르세요.')}</p>}
           {api && view.mode === 'none' && <p className="text-sm text-muted-foreground">{t('왼쪽 목록에서 글을 고르거나 [글쓰기] 를 누르세요.')}</p>}
           {api && view.mode === 'detail' && (

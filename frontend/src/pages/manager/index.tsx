@@ -50,5 +50,9 @@ export const MANAGER_MENUS: SideMenu[] = [
 /** 매니저 화면 틀 */
 export default function ManagerLayout() {
   const isAdmin = useUserStore((state) => state.hasAuthority('ADMIN'));
-  return <SideMenuLayout label={t('매니저 메뉴')} title={isAdmin ? t('매니저(관리자)') : t('매니저')} menus={MANAGER_MENUS} />;
+  // System Job(시스템이 등록한 일정의 주기)은 관리자만 고친다
+  const menus = isAdmin
+    ? MANAGER_MENUS.map((menu) => (menu.label === 'Scheduler' && 'items' in menu ? { ...menu, items: [...menu.items, { to: '/manager/system-jobs', label: 'System Job' }] } : menu))
+    : MANAGER_MENUS;
+  return <SideMenuLayout label={t('매니저 메뉴')} title={isAdmin ? t('매니저(관리자)') : t('매니저')} menus={menus} />;
 }

@@ -392,3 +392,29 @@ cd <varsql>/frontend && pnpm install
 - CSV 가져오기: 기존 서버도 처리기가 없었다(`csvImport` 가 null 반환). 화면에서 빼고, 서버는 NPE 대신 "not supported" 결과를 준다.
 - 오래 걸리는 SQL 실행 취소: 브라우저 확인 못 함(단위 테스트만).
 - JSP / 화면 전용 컨트롤러 정리: 완료(2026-12-23). 서버는 화면을 만들지 않고, 예전 화면 주소는 `/app/**` 로 보낸다(09 문서).
+
+## 화면 입력 테스트 (Playwright, `frontend/tests/e2e`)
+
+매니저 · 관리자 화면에 값을 직접 입력해 저장하고, 저장된 값을 API 로 다시 읽어 입력과 대조한다(입력 → 저장 → 다시 열어 화면 값 확인 → 수정 → 삭제). `pnpm test`(vitest)에는 들어가지 않는다.
+
+- 실행: 테스트 서버(개발용 설치 경로 `backend/build/dev-varsql-apitest-home`, 포트 12348)를 띄운 뒤 `frontend` 에서
+  - 빌드한 war 의 화면: `VARSQL_E2E_ORIGIN=http://127.0.0.1:12348 pnpm e2e`
+  - 개발 서버의 화면: `VITE_PROXY_TARGET=http://127.0.0.1:12348 pnpm dev --host 127.0.0.1 --port 5336` 후 `pnpm e2e` (기본 주소 `http://127.0.0.1:5336`)
+  - 일부만: `pnpm e2e manager-jobs`
+- 계정: 연동 테스트 `00-setup` 이 만든 상태 파일(`VARSQL_IT_STATE`, 기본 `backend/build/dev-varsql-apitest-home/apitest-state.json`)의 관리자 계정으로 로그인한다. 계정 값은 저장소에 넣지 않는다. **사용자 데이터가 있는 서버에는 돌리지 않는다**(데이터를 만들고 지운다).
+- 브라우저: 내려받지 않고 설치된 Chrome 을 쓴다(`channel: 'chrome'`). 결과(세션 · 실패 화면 · 추적)는 `backend/build/e2e` 에 둔다 — `frontend` 안에 두면 개발 서버가 파일 변경으로 보고 화면을 새로 고친다.
+- 화면 언어는 로그인할 때 환경설정에서 한국어로 맞춘다(문구로 요소를 찾는다).
+- 공통 도우미 `tests/e2e/support.ts`: `fillForm` / `readForm`(daracl form 입력 칸 `df_<이름>`), `runCrud`(목록 + 상세 화면 공통 흐름), `expectToast`(새로 뜬 알림만 센다), `transfer`(이동 목록), `apiGet` / `apiFind`(저장 값 대조).
+
+| 파일 | 화면 |
+| --- | --- |
+| `admin-databases` | 관리자 Database 관리(탭 폼, 복사) |
+| `admin-drivers` | 관리자 JDBC 제공자 관리 |
+| `admin-ai` · `admin-ai-prompts` | 관리자 AI Provider · 모델 · 프롬프트(언어별 내용, 게시, 복사) |
+| `accounts-permissions` | 가입 → 매니저 사용자 관리(승인 · 차단 · 비밀번호 초기화 · 거절) → 관리자 매니저 권한 · Database & 매니저 → 매니저 DB 그룹 DB · DB 그룹 & 사용자 → 사용자 상세(DB 차단 · 그룹에서 빼기) |
+| `manager-db-groups` · `manager-glossary` | 매니저 DB 그룹관리 · 용어집 |
+| `manager-boards-qna` | 매니저 게시판 관리(글 · 댓글) · Q&A 관리(답변) |
+| `manager-tasks` · `manager-jobs` | 매니저 SQL Task · 데이터 Mig Task · 데이터 백업 · DDL 백업 · Task Job |
+| `view-screens` | 매니저 DB 비교 · SQL 통계 · SQL 로그 · 실행 중인 SQL, 관리자 에러 로그 · APP 정보 · System 정보(조회) |
+
+목록 화면의 **새로 만들기 · 복사 · 삭제(게시판은 글쓰기)** 버튼은 상세 영역에 둔다. 목록 도구 모음에는 목록에 대한 동작(승인 / 거절, 실행, 멈춤 등)만 둔다.

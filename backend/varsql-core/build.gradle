@@ -39,10 +39,7 @@ dependencies {
 	api 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310'
 	api 'com.fasterxml.jackson.datatype:jackson-datatype-jdk8'
 	api 'com.fasterxml.jackson.dataformat:jackson-dataformat-xml'
-	api 'com.fasterxml.jackson.dataformat:jackson-dataformat-csv'
 	api 'com.fasterxml.jackson.module:jackson-module-parameter-names'
-	api libs.jdom2
-	api libs.xstream
 	api libs.jakarta.xml.bind.api
 	runtimeOnly libs.jaxb.runtime
 

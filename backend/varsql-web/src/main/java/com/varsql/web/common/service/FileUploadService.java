@@ -14,7 +14,6 @@ import org.springframework.web.multipart.MultipartHttpServletRequest;
 
 import com.varsql.core.common.code.VarsqlAppCode;
 import com.varsql.core.exception.VarsqlRuntimeException;
-import com.varsql.web.common.controller.fileupload.FileUploadController;
 import com.varsql.web.constants.UploadFileType;
 import com.varsql.web.model.entity.app.FileInfoEntity;
 import com.varsql.web.repository.app.FileInfoEntityRepository;
@@ -28,7 +27,7 @@ import lombok.RequiredArgsConstructor;
 @Service
 @RequiredArgsConstructor
 public class FileUploadService {
-	private final Logger logger = LoggerFactory.getLogger(FileUploadController.class);
+	private final Logger logger = LoggerFactory.getLogger(FileUploadService.class);
 
 	private final FileInfoEntityRepository fileInfoEntityRepository;
 

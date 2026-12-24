@@ -27,6 +27,8 @@ import com.varsql.core.sql.util.SQLParamUtils;
 import com.varsql.core.sql.util.SQLResultSetUtils;
 import com.daracl.common.app.beans.ResponseResult;
 import com.daracl.common.app.beans.api.ListResponse;
+import com.daracl.common.utils.DaraclUtils;
+import com.daracl.common.utils.StringUtils;
 
 /**
  * -----------------------------------------------------------------------------
@@ -64,7 +66,12 @@ public class SelectExecutor implements Executor{
 			resultHandler = getDefaultSelectHandler();
 		}
 		
-		String requid = statementInfo.getRequid$$(); 
+		// 요청 ID 가 없으면(데이터 내보내기 · 백업 · Mig 등) 만들어 등록한다. 등록돼야 "실행 중인 SQL" 에 보이고 취소할 수 있다
+		String requid = StringUtils.isBlank(statementInfo.getRequid$$()) ? DaraclUtils.generateUUID() : statementInfo.getRequid$$();
+		String ip = StringUtils.isBlank(statementInfo.getIp()) ? "select-executor" : statementInfo.getIp();
+
+		// 커넥션(취소가 듣지 않을 때 끊는 대상)과 statement 를 같은 실행 정보에 올린다
+		SqlExecuteBean seb = SqlExecuteBean.builder().reqUid(requid).ip(ip).build();
 
 		Connection conn = null;
 		PreparedStatement pstmt = null;
@@ -73,7 +80,7 @@ public class SelectExecutor implements Executor{
 			String executeQuery = tmpSqlSource.getQuery();
 			conn = ConnectionFactory.getInstance().getConnection(statementInfo.getDatabaseInfo().getVconnid());
 
-			SqlExecuteManager.getInstance().addStatementInfo(SqlExecuteBean.builder().reqUid(requid).ip("select-executor").build(), ExecuteStatementInfo.builder().conn(conn).build());
+			SqlExecuteManager.getInstance().addStatementInfo(seb, ExecuteStatementInfo.builder().conn(conn).build());
 			logger.debug("execute query: {}", executeQuery);
 			
 			conn.setAutoCommit(false);
@@ -81,7 +88,7 @@ public class SelectExecutor implements Executor{
 			pstmt = conn.prepareStatement(executeQuery);
 			
 			// request 실행 취소 정보 추가
-			SqlExecuteManager.getInstance().addStatementInfo(SqlExecuteBean.builder().reqUid(requid).ip("select-executor").build(), ExecuteStatementInfo.builder().statement(pstmt).sql(executeQuery).build());
+			SqlExecuteManager.getInstance().addStatementInfo(seb, ExecuteStatementInfo.builder().statement(pstmt).sql(executeQuery).build());
 			
 			if(statementInfo.getLimit() > 0) {
 				pstmt.setMaxRows(statementInfo.getLimit());

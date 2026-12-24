@@ -4,7 +4,7 @@
 # App
 # ============================================================
 
-varsql = "2.0.1"
+varsql = "2.0.2"
 
 
 # ============================================================
@@ -49,13 +49,10 @@ mapstruct = "1.6.3"
 querydsl = "5.1.0"
 
 mybatis = "3.5.19"
-mybatisSpring = "3.0.4"
 
 guava = "33.4.0-jre"
 reflections = "0.10.2"
-xstream = "1.4.21"
 jsoup = "1.18.3"
-jdom = "2.0.6.1"
 
 antlr = "4.0.2"
 jodaTime = "2.14.3"
@@ -176,8 +173,6 @@ lombok-mapstruct-binding = { module = "org.projectlombok:lombok-mapstruct-bindin
 
 mybatis = { module = "org.mybatis:mybatis", version.ref = "mybatis" }
 
-mybatis-spring = { module = "org.mybatis:mybatis-spring", version.ref = "mybatisSpring" }
-
 
 # ============================================================
 # QueryDSL
@@ -202,13 +197,9 @@ guava = { module = "com.google.guava:guava", version.ref = "guava" }
 
 reflections = { module = "org.reflections:reflections", version.ref = "reflections" }
 
-xstream = { module = "com.thoughtworks.xstream:xstream", version.ref = "xstream" }
-
 jsoup = { module = "org.jsoup:jsoup", version.ref = "jsoup" }
 
 joda-time = { module = "joda-time:joda-time", version.ref = "jodaTime" }
-
-jdom2 = { module = "org.jdom:jdom2", version.ref = "jdom" }
 
 stringtemplate = { module = "org.antlr:stringtemplate", version.ref = "antlr" }
 

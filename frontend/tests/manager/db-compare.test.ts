@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { alignColumns, compareObjectList, defaultSchema, lineTitle, searchObjects } from '@/pages/manager/dbCompare';
+import { alignColumns, compareObjectList, defaultSchema, searchObjects } from '@/pages/manager/dbCompare';
 
 const col = (name: string, typeAndLength = 'INTEGER', extra: Record<string, string> = {}) => ({ name, typeAndLength, nullable: 'Y', constraints: '', defaultVal: '', comment: '', ...extra });
 
@@ -32,9 +32,6 @@ describe('DB 비교(기존 dbCompareMgmt 규칙)', () => {
       '# 대상 #',
       '원천 테이블에 [ONLY_T] 컬럼이 존재 하지 않습니다.',
     ]);
-    expect(lineTitle(result.lines[1], 'table')).toBe('대상에 [SRC_ONLY] 존재 하지 않습니다');
-    expect(lineTitle(result.lines[2], 'table')).toBe('원천에 [TGT_ONLY] 존재 하지 않습니다');
-    expect(lineTitle(diff, 'table')).toBe('DIFF_T 테이블 정보가 동일하지 않습니다.');
   });
 
   it('대소문자 무시를 끄면 컬럼 이름 / 값의 대소문자도 다르게 본다', () => {
@@ -57,7 +54,6 @@ describe('DB 비교(기존 dbCompareMgmt 규칙)', () => {
     expect(result.same).toEqual(['V2']);
     const line = result.lines[0];
     expect(line.kind === 'different' && line.details).toEqual(['[remarks] 같지 않습니다. 원천 : x 대상 : y', '[createScript] 같지 않습니다.']);
-    expect(lineTitle(line, 'view')).toBe('## V1');
     // 대소문자 무시를 끄면 이름이 달라 짝이 없다
     expect(compareObjectList([{ name: 'v1' }], [{ name: 'V1' }], 'view', false).empty).toEqual(['v1']);
   });

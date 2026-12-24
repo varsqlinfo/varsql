@@ -14,7 +14,7 @@ vi.mock('@/common/components/grid/ListGrid', async () => {
     label: string;
     load: (query: unknown) => Promise<{ list: Record<string, unknown>[] }>;
     deps: unknown[];
-    buttons: { name: string; label: string; onClick: () => void }[];
+    buttons?: { name: string; label: string; onClick: () => void }[];
     onRowClick: (item: Record<string, unknown>) => void;
   };
   return {
@@ -32,7 +32,7 @@ vi.mock('@/common/components/grid/ListGrid', async () => {
       }, [...deps, seq]);
       return (
         <div role="region" aria-label={label}>
-          {buttons.map((button) => <button key={button.name} type="button" onClick={button.onClick}>{button.label}</button>)}
+          {(buttons ?? []).map((button) => <button key={button.name} type="button" onClick={button.onClick}>{button.label}</button>)}
           {rows.map((row) => <button key={String(row.articleId)} type="button" onClick={() => onRowClick(row)}>{String(row.titleText)}</button>)}
         </div>
       );
@@ -98,11 +98,13 @@ describe('게시판 관리(왼쪽 목록 / 오른쪽 상세)', () => {
     expect(grid.reloads).toBe(2);
   });
 
-  it('[글쓰기] 는 오른쪽에 쓰기 화면을 열고 저장하면 목록을 다시 읽는다', async () => {
+  it('[글쓰기] 는 상세 영역에 있고, 오른쪽에 쓰기 화면을 열고 저장하면 목록을 다시 읽는다', async () => {
     render(<BoardsPage />);
     const list = await screen.findByRole('region', { name: '글 목록' });
-    fireEvent.click(await within(list).findByRole('button', { name: '글쓰기' }));
     const detail = screen.getByRole('region', { name: '글 상세' });
+    // 새로 만들기(글쓰기)는 목록이 아니라 상세 영역에 둔다
+    fireEvent.click(await within(detail).findByRole('button', { name: '글쓰기' }));
+    expect(within(list).queryByRole('button', { name: '글쓰기' })).toBeNull();
     expect(await within(detail).findByRole('region', { name: '글쓰기' })).toBeTruthy();
     fireEvent.change(within(detail).getByLabelText(/제목/), { target: { value: '새 글' } });
     fireEvent.click(within(detail).getByRole('button', { name: '저장' }));

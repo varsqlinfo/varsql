@@ -44,6 +44,68 @@ describe('daracl form 래퍼', () => {
   });
 });
 
+const TAB_FIELDS: FormFieldDef[] = [
+  {
+    name: 'tabs',
+    label: '구분',
+    renderType: 'tab',
+    style: { labelHide: true },
+    children: [
+      { label: '기본', children: [{ name: 'word', label: '단어', required: true }, { name: 'desc', label: '설명' }] },
+      { label: '옵션', children: [{ name: 'size', label: '크기', required: true }] },
+    ],
+  } as unknown as FormFieldDef,
+];
+
+describe('daracl form 래퍼 - 탭', () => {
+  const activeTab = (container: HTMLElement) => container.querySelector('.df-tab-item.active')?.textContent;
+
+  it('탭마다 자기 값만 받아, 한 탭의 값이 다른 탭의 입력을 덮어쓰지 않는다', () => {
+    const ref = createRef<DaraFormHandle>();
+    const onChange = vi.fn();
+    const { container } = render(<DaraFormView ref={ref} fields={TAB_FIELDS} initialValues={{ word: '', desc: '', size: '1', etc: 'x' }} onChange={onChange} />);
+    expect(container.querySelectorAll('.df-tab-item')).toHaveLength(2);
+    expect(ref.current!.values()).toMatchObject({ word: '', size: '1', etc: 'x' });
+
+    // 탭 안의 입력이 바뀌면 onChange 가 전체 값을 알린다
+    const word = container.querySelector<HTMLInputElement>('[name="df_word"]')!;
+    word.value = 'abc';
+    word.dispatchEvent(new Event('input', { bubbles: true }));
+    word.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(onChange).toHaveBeenCalled();
+    expect(onChange.mock.calls.at(-1)![0]).toMatchObject({ word: 'abc', size: '1' });
+    expect(ref.current!.validate()).toMatchObject({ word: 'abc', desc: '', size: '1' });
+
+    // 일부만 넣으면(clear=false) 나머지는 그대로
+    ref.current!.setValues({ desc: '설명' }, false);
+    expect(ref.current!.values()).toMatchObject({ word: 'abc', desc: '설명', size: '1' });
+    ref.current!.setValues({ word: 'new', size: '2' });
+    expect(ref.current!.values()).toMatchObject({ word: 'new', desc: '', size: '2' });
+  });
+
+  it('닫힌 탭에 오류가 있으면 그 탭을 열고, focus / activateTab 도 탭을 연다', () => {
+    const ref = createRef<DaraFormHandle>();
+    const { container } = render(<DaraFormView ref={ref} fields={TAB_FIELDS} initialValues={{ word: 'abc' }} />);
+    expect(activeTab(container)).toBe('기본');
+    expect(ref.current!.validate()).toBeNull();
+    expect(activeTab(container)).toBe('옵션');
+
+    ref.current!.focus('word');
+    expect(activeTab(container)).toBe('기본');
+    expect(document.activeElement).toBe(container.querySelector('[name="df_word"]'));
+    ref.current!.activateTab(1);
+    expect(activeTab(container)).toBe('옵션');
+  });
+
+  it('필드가 바뀌어 폼을 다시 만들어도 탭 안의 값은 남는다', () => {
+    const ref = createRef<DaraFormHandle>();
+    const { rerender } = render(<DaraFormView ref={ref} fields={TAB_FIELDS} initialValues={{ word: 'abc', size: '3' }} />);
+    const next = [{ ...TAB_FIELDS[0], children: [TAB_FIELDS[0].children![0], { label: '옵션', children: [{ name: 'size', label: '크기' }, { name: 'extra', label: '추가' }] }] }] as FormFieldDef[];
+    rerender(<DaraFormView ref={ref} fields={next} initialValues={{}} />);
+    expect(ref.current!.values()).toMatchObject({ word: 'abc', size: '3' });
+  });
+});
+
 describe('daracl grid 래퍼', () => {
   // happy-dom 에는 canvas 가 없다(grid 는 글자 폭을 canvas 로 잰다)
   beforeAll(() => {

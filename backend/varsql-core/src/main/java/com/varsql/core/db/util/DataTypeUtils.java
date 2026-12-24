@@ -45,24 +45,6 @@ public final class DataTypeUtils {
 	}
 	
 	/**
-	 * ColumnInfo[] ->  DataType[]
-	 * 
-	 * @param columnArr
-	 * @param dataTypeFactory
-	 * @return
-	 */
-	public static DataType[] getColumnInfoToDataTypes(ColumnInfo[] columnArr, DataTypeFactory dataTypeFactory) {
-		DataType [] dataTypeArr = new DataType[columnArr.length];
-		
-		for (int j = 0; j < dataTypeArr.length; j++) {
-			ColumnInfo eci = columnArr[j];
-			dataTypeArr[j] = dataTypeFactory.getDataType(eci.getTypeCode(), eci.getTypeName());
-		}
-		
-		return dataTypeArr;
-	}
-	
-	/**
 	 * ExportColumnInfo[] ->  DataType[]
 	 * 
 	 * @param columnArr

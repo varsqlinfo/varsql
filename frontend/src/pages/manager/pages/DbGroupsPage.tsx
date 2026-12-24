@@ -131,14 +131,12 @@ export default function DbGroupsPage() {
         <GroupList
           gridRef={gridRef}
           onOpen={open}
-          buttons={[
-            { name: 'new', label: t('새로 만들기'), icon: 'add', onClick: reset },
-            { name: 'delete', label: t('삭제'), icon: 'delete', onClick: remove },
-          ]}
         />
         <section aria-label={t('그룹 정보')} className="flex min-w-0 flex-col gap-3 rounded-md border p-4">
-          <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
             <h2 className="mr-auto text-base font-semibold">{form.groupId ? form.groupName : t('새 그룹')}</h2>
+            <Button size="sm" variant="outline" onClick={reset} disabled={busy}>{t('새로 만들기')}</Button>
+            {form.groupId && <Button size="sm" variant="outline" className="text-destructive" onClick={remove} disabled={busy}>{t('삭제')}</Button>}
             <Button size="sm" onClick={save} disabled={busy}>{t('저장')}</Button>
           </div>
           <DaraFormView ref={formRef} fields={GROUP_FORM} onSubmit={save} aria-label={t('그룹 입력')} />

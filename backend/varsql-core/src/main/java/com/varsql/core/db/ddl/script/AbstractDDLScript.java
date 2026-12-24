@@ -64,10 +64,6 @@ public abstract class AbstractDDLScript implements DDLScript{
 		this.dbType =  dbType;
 	}
 	
-	protected void addStandardDefaultValue(String key, String value) {
-		STANDARD_DEFAULT_VALUE.put(key, value);
-	}
-	
 	protected void addDefaultValueToVenderValue(String key, String value) {
 		DEFAULT_VALUE_TO_VENDER_VALUE.put(key, value);
 	}

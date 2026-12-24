@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
   addDays,
-  barPercent,
   parseDataBackup,
   parseMigSource,
   parseMigTarget,
   parseTaskJob,
   statDay,
+  taskExecuteBlock,
   toNameList,
   validCron,
   validPeriod,
@@ -23,12 +23,6 @@ describe('통계 도우미', () => {
     expect(validPeriod('2026-12-01', '2026-12-20')).toBeNull();
     expect(validPeriod('2026-12-21', '2026-12-20')).toContain('늦습니다');
     expect(validPeriod('2026/12/01', '2026-12-20')).toContain('yyyy-MM-dd');
-  });
-
-  it('막대 길이', () => {
-    expect(barPercent(5, 10)).toBe(50);
-    expect(barPercent(0, 0)).toBe(0);
-    expect(barPercent(1, 1000)).toBe(1);
   });
 });
 
@@ -58,5 +52,19 @@ describe('jobData / Task 설정 읽기', () => {
     expect(parseMigSource(null)).toMatchObject({ sourceType: 'table', readType: 'page', pageSize: 1000 });
     expect(parseMigTarget('{"commitCount":"500","errorIgnore":"true"}')).toMatchObject({ commitCount: 500, errorIgnore: true, transferType: '2' });
     expect(toNameList(' a, ,b ')).toEqual([{ name: 'a' }, { name: 'b' }]);
+  });
+});
+
+describe('Task 실행 차단(기존 화면: DB 연결이 사용 중지면 실행하지 않는다)', () => {
+  it('SQL Task: DB 연결 상태가 N 이면 막는다', () => {
+    expect(taskExecuteBlock({ dbUseYn: 'N' })).toBe('사용할 수 없는 연결 정보입니다.');
+    expect(taskExecuteBlock({ dbUseYn: 'Y' })).toBeUndefined();
+    expect(taskExecuteBlock({})).toBeUndefined();
+  });
+
+  it('데이터 Mig Task: 원본 / 대상 중 막힌 쪽을 알려 준다', () => {
+    expect(taskExecuteBlock({ sourceUseYn: 'N', targetUseYn: 'Y' })).toBe('[원본] 사용할 수 없는 연결 정보입니다.');
+    expect(taskExecuteBlock({ sourceUseYn: 'Y', targetUseYn: 'N' })).toBe('[대상] 사용할 수 없는 연결 정보입니다.');
+    expect(taskExecuteBlock({ sourceUseYn: 'Y', targetUseYn: 'Y' })).toBeUndefined();
   });
 });

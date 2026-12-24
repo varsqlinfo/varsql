@@ -4,6 +4,7 @@ import { changeLanguage } from '@/common/i18n';
 import { ApiError } from '@/http/api-result';
 import { setAuthErrorHandler } from '@/http/axios';
 import * as authApi from '@/pages/login/apis';
+import { forgetLoginSuccess, noteAuthError } from '@/pages/login/login-lost';
 
 /** setup: 설치 전(백엔드 AppInitFilter 가 설치 필요를 알림) */
 type Status = 'unknown' | 'loading' | 'authenticated' | 'anonymous' | 'setup';
@@ -32,12 +33,15 @@ export const useUserStore = create<UserState>((set, get) => ({
       set({ user, status: 'authenticated' });
       return user;
     } catch (e) {
+      // 로그인 직후(언어가 달라 화면을 다시 읽은 경우 포함)인데 로그인 정보가 없으면 로그인 화면에 안내를 보인다
+      if (e instanceof ApiError && e.isAuthError) noteAuthError();
       set({ user: null, status: e instanceof ApiError && e.isSetupRequired ? 'setup' : 'anonymous' });
       return null;
     }
   },
   setUser: (user) => set({ user, status: 'authenticated' }),
   logout: async () => {
+    forgetLoginSuccess();
     try {
       await authApi.logout();
     } finally {
@@ -54,6 +58,7 @@ export const useUserStore = create<UserState>((set, get) => ({
 // API 가 인증 오류를 받으면 로그인 화면으로 가도록 상태를 비운다(라우터 guard 가 이동)
 setAuthErrorHandler(() => {
   if (useUserStore.getState().status === 'authenticated') {
+    noteAuthError();
     useUserStore.getState().clear();
   }
 });

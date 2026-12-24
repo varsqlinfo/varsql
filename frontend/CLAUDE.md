@@ -30,6 +30,7 @@
 | `pnpm test` | vitest 한 번 실행 (`pnpm test tests/<영역>` 으로 일부만) |
 | `pnpm verify` | lint → typecheck → test |
 | `pnpm check` | 하네스 점검 (`harness/scripts/check.mjs`, 오류 시 종료 코드 1) |
+| `pnpm e2e` | Playwright 화면 입력 테스트(`tests/e2e`, 매니저 · 관리자 전 화면). 테스트 서버가 떠 있어야 한다 — `../docs/10-FRONTEND.md` "화면 입력 테스트" |
 | `node harness/scripts/temp-build.mjs [-- <스크립트>]` | 임시 사본에서 `build`(기본) 실행. `dist` · 작업 트리 불변 |
 | `pnpm build` | 실제 `dist` 생성 — **war 를 만들 때만, 사용자 요청 시** |
 

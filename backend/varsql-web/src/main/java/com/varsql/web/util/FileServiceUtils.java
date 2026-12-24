@@ -6,8 +6,6 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
-import java.net.MalformedURLException;
-import java.net.URL;
 import java.net.URLEncoder;
 import java.nio.charset.Charset;
 import java.nio.file.Files;
@@ -23,7 +21,6 @@ import java.util.zip.ZipOutputStream;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-import org.springframework.core.io.UrlResource;
 
 import com.varsql.core.common.constants.VarsqlConstants;
 import com.varsql.core.common.util.ResourceUtils;
@@ -82,10 +79,6 @@ public final class FileServiceUtils {
 	 */
 	public static File getFileInfoToFile(FileBaseEntity fileinfo) {
 		return getUploadRootPath().resolve(fileinfo.getFilePath()).normalize().toFile();
-	}
-
-	public static URL getFileInfoToURL(FileBaseEntity fileinfo) throws MalformedURLException {
-		return getUploadRootPath().resolve(fileinfo.getFilePath()).normalize().toUri().toURL();
 	}
 
 	/**

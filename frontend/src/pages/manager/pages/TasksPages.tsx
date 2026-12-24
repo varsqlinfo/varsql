@@ -20,7 +20,7 @@ import { t } from '@/common/i18n';
 import { invalidField } from '@/http/api-result';
 import { copyTask, deleteTask, executeTask, fetchMigOptions, fetchObjects, fetchTaskHistory, fetchTasks, saveTask } from '../apis';
 import { HistoryTable, useDatabaseOptions } from '../components';
-import { fromNameList, parseJson, parseMigSource, parseMigTarget, toNameList } from '../logic';
+import { fromNameList, parseJson, parseMigSource, parseMigTarget, taskExecuteBlock, toNameList } from '../logic';
 
 export interface KeyValue {
   key: string;
@@ -193,25 +193,25 @@ function TaskShell<T extends TaskBase>({ kind, title, description, empty, column
   });
 
   const execute = withTask(async (taskId) => {
+    // DB 연결이 사용 중지 / 삭제 상태면 실행하지 않는다(기존 화면과 같다)
+    const blocked = taskExecuteBlock(form as Parameters<typeof taskExecuteBlock>[0]);
+    if (blocked) {
+      toast.error(blocked);
+      return;
+    }
     if (!await confirmDialog({ title: t('Task 실행'), message: t('\'{0}\' 을 지금 실행할까요?', form.taskName), confirmLabel: t('실행') })) return;
     await executeTask(kind, taskId);
     toast.success(t('실행했습니다. 결과는 실행 이력에서 봅니다.'));
     setTab('history');
   });
 
+  const create = () => {
+    fill(empty());
+    setTab('form');
+  };
+
   const buttons: GridButton[] = [
-    {
-      name: 'new',
-      label: t('새로 만들기'),
-      icon: 'add',
-      onClick: () => {
-        fill(empty());
-        setTab('form');
-      },
-    },
-    { name: 'copy', label: t('복사'), icon: 'copy', onClick: copy },
     { name: 'execute', label: t('실행'), icon: 'start', onClick: execute },
-    { name: 'delete', label: t('삭제'), icon: 'delete', onClick: remove },
   ];
 
   return (
@@ -232,8 +232,11 @@ function TaskShell<T extends TaskBase>({ kind, title, description, empty, column
           rowClickFields={['taskName']}
         />
         <section aria-label={t('Task 정보')} className="flex min-w-0 flex-col gap-3 rounded-md border p-4">
-          <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
             <h2 className="mr-auto truncate text-base font-semibold">{form.taskId ? form.taskName : t('새 Task')}</h2>
+            <Button size="sm" variant="outline" onClick={create} disabled={busy}>{t('새로 만들기')}</Button>
+            {form.taskId && <Button size="sm" variant="outline" onClick={copy} disabled={busy}>{t('복사')}</Button>}
+            {form.taskId && <Button size="sm" variant="outline" className="text-destructive" onClick={remove} disabled={busy}>{t('삭제')}</Button>}
             <Button size="sm" onClick={save} disabled={busy}>{t('저장')}</Button>
           </div>
           <div role="tablist" aria-label={t('Task 보기')} className="flex gap-1 border-b">

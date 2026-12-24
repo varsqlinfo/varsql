@@ -1,7 +1,7 @@
 import type { GridFieldOption } from '@daracl/grid-react';
 import type { AiModel, AiModelForm, AiProvider, EnabledFilter } from '../aiApis';
 import type { DaraFormHandle, FormFieldDef } from '@/common/components/form/DaraFormView';
-import type { GridButton, ListGridHandle } from '@/common/components/grid/ListGrid';
+import type { ListGridHandle } from '@/common/components/grid/ListGrid';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { confirmDialog } from '@/common/components/ConfirmDialog';
@@ -214,11 +214,6 @@ export default function AiModelsPage() {
     });
   };
 
-  const buttons: GridButton[] = [
-    { name: 'new', label: t('새로 만들기'), icon: 'add', onClick: () => reset() },
-    { name: 'delete', label: t('삭제'), icon: 'delete', onClick: remove },
-  ];
-
   const load = async (query: Parameters<typeof fetchAiModels>[0]) => {
     const result = await fetchAiModels(query, providerFilter, filter);
     return { ...result, list: result.list.map<Row>((item) => ({ ...item, enabledText: yn(item.enabledYn), defaultText: item.defaultYn ? 'Y' : '', sqlText: item.sqlEnabledYn ? 'Y' : '' })) };
@@ -235,7 +230,6 @@ export default function AiModelsPage() {
           fields={GRID_FIELDS}
           load={load}
           searchPlaceholder={t('코드, 이름')}
-          buttons={buttons}
           dropdowns={[
             { name: 'providerId', label: 'Provider', width: 160, options: [{ label: t('전체'), value: '' }, ...providers.map((item) => ({ label: item.providerName, value: item.providerId }))], value: providerFilter, onChange: setProviderFilter },
             { name: 'enabledYn', label: t('사용'), width: 90, options: enabledFilterOptions(), value: filter, onChange: (value) => setFilter(value as EnabledFilter) },
@@ -250,6 +244,8 @@ export default function AiModelsPage() {
         <section aria-label={t('AI 모델 정보')} className="flex min-w-0 flex-col gap-3 rounded-md border p-4">
           <div className="flex flex-wrap items-center gap-1.5">
             <h2 className="mr-auto text-base font-semibold">{isEdit ? form.modelName || t('모델 정보') : t('새 AI 모델')}</h2>
+            <Button size="sm" variant="outline" onClick={() => reset()} disabled={busy}>{t('새로 만들기')}</Button>
+            {isEdit && <Button size="sm" variant="outline" className="text-destructive" onClick={remove} disabled={busy}>{t('삭제')}</Button>}
             <Button size="sm" onClick={save} disabled={busy}>{t('저장')}</Button>
           </div>
           <DaraFormView ref={formRef} fields={fields} initialValues={{ ...form }} onSubmit={save} onChange={changeValues} aria-label={t('AI 모델 입력')} />

@@ -1,16 +1,19 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '@/http/api-result';
 import LoginPage from '@/pages/login';
+import { isLoginLost, LOGIN_LOST_WINDOW, markLoginSuccess, noteAuthError } from '@/pages/login/login-lost';
 import { useUserStore } from '@/stores/user';
 
 const loginMock = vi.fn();
+const logoutMock = vi.fn();
+const fetchMeMock = vi.fn();
 vi.mock('@/pages/login/apis', () => ({
   login: (...args: unknown[]) => loginMock(...args),
-  fetchMe: vi.fn(),
-  logout: vi.fn(),
+  fetchMe: () => fetchMeMock(),
+  logout: () => logoutMock(),
 }));
 
 const resetModeMock = vi.fn();
@@ -31,7 +34,54 @@ describe('로그인 화면', () => {
   beforeEach(() => {
     loginMock.mockReset();
     resetModeMock.mockReset().mockResolvedValue('MANAGER');
+    logoutMock.mockReset().mockResolvedValue(undefined);
+    fetchMeMock.mockReset();
+    window.sessionStorage.clear();
     useUserStore.setState({ user: null, status: 'anonymous' });
+  });
+
+  it('평소에는 캐시 정리 안내를 보이지 않는다', () => {
+    renderLogin();
+    expect(screen.queryByRole('button', { name: '캐시 정리' })).not.toBeInTheDocument();
+  });
+
+  it('로그인 직후 로그인이 풀리면 안내와 캐시 정리 버튼을 보이고, 누르면 로그아웃한 뒤 화면을 다시 연다', async () => {
+    // 로그인 성공 → 바로 뒤 로그인 정보 확인이 401
+    loginMock.mockResolvedValue({ viewid: 'v', uid: 'g1', fullname: 'guest', topAuthority: 'GUEST', roles: ['GUEST'] });
+    renderLogin();
+    await userEvent.type(screen.getByLabelText('아이디'), 'g1');
+    await userEvent.type(screen.getByLabelText('비밀번호'), 'pw');
+    await userEvent.click(screen.getByRole('button', { name: '로그인' }));
+    await waitFor(() => expect(screen.getByText('guest main')).toBeInTheDocument());
+    fetchMeMock.mockRejectedValue(new ApiError('login', { resultCode: 401 }, null, 401));
+    await useUserStore.getState().loadMe();
+    expect(isLoginLost()).toBe(true);
+    cleanup();
+
+    const reload = vi.fn();
+    vi.stubGlobal('location', { ...window.location, reload });
+    renderLogin();
+    expect(screen.getByText('로그인이 안되나요? 캐시 정리 후 시도해주세요.')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: '캐시 정리' }));
+    await waitFor(() => expect(reload).toHaveBeenCalled());
+    expect(logoutMock).toHaveBeenCalledTimes(1);
+    expect(isLoginLost()).toBe(false);
+    vi.unstubAllGlobals();
+  });
+
+  it('로그인한 지 오래됐거나 직접 로그아웃한 뒤의 인증 오류에는 안내를 남기지 않는다', async () => {
+    markLoginSuccess();
+    window.sessionStorage.setItem('varsql.loginAt', String(Date.now() - LOGIN_LOST_WINDOW - 1));
+    expect(noteAuthError()).toBe(false);
+
+    markLoginSuccess();
+    await useUserStore.getState().logout();
+    expect(noteAuthError()).toBe(false);
+    expect(isLoginLost()).toBe(false);
+
+    markLoginSuccess();
+    expect(noteAuthError()).toBe(true);
+    expect(isLoginLost()).toBe(true);
   });
 
   it('입력이 없으면 요청하지 않는다', async () => {

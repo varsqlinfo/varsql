@@ -46,6 +46,13 @@ public class SybaseDBMeta extends AbstractDBMeta{
 	}
 
 	@Override
+	public List getVersion(DatabaseParamInfo dataParamInfo) {
+		try (SqlSession sqlSession = SQLManager.getInstance().getSqlSession(dataParamInfo.getVconnid());) {
+			return sqlSession.selectList("dbSystemView", dataParamInfo);
+		}
+	}
+
+	@Override
 	public List<String> getSchemas(DatabaseParamInfo dataParamInfo) {
 		try (SqlSession sqlSession = SQLManager.getInstance().getSqlSession(dataParamInfo.getVconnid());) {
 			return sqlSession.selectList("getUsers", dataParamInfo);

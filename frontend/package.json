@@ -18,7 +18,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "verify": "pnpm lint && pnpm typecheck && pnpm test",
-    "check": "node harness/scripts/check.mjs"
+    "check": "node harness/scripts/check.mjs",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@daracl/core": "0.0.15",
@@ -28,6 +29,7 @@
     "@daracl/form": "0.0.33",
     "@daracl/grid": "file:vendor/daracl-grid-1.0.2.tgz",
     "@daracl/grid-react": "file:vendor/daracl-grid-react-1.0.1.tgz",
+    "@daracl/layout": "file:vendor/daracl-layout-0.1.1.tgz",
     "@daracl/sql-parser": "file:vendor/daracl-sql-parser-0.1.4.tgz",
     "@daracl/toast": "0.0.14",
     "@hugerte/hugerte-react": "2.0.2",
@@ -45,11 +47,11 @@
     "react-router": "8.5.5",
     "sonner": "2.0.8",
     "tailwind-merge": "3.7.3",
-    "@daracl/layout": "file:vendor/daracl-layout-0.1.1.tgz",
     "zustand": "5.1.0"
   },
   "devDependencies": {
     "@daracl/lint-config": "0.0.7",
+    "@playwright/test": "1.66.1",
     "@tailwindcss/vite": "4.3.5",
     "@testing-library/dom": "10.4.2",
     "@testing-library/jest-dom": "8.0.0",

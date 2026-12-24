@@ -80,14 +80,4 @@ public enum DBVenderType {
 		return DBVenderType.OTHER;
 	}
 
-	public boolean equalsName(String type) {
-		type = type.toUpperCase();
-		for (DBVenderType dbType : values()) {
-			if(dbType.name().equals(type)) {
-				return true;
-			}
-		}
-
-		return false;
-	}
 }

@@ -3,10 +3,15 @@ package com.varsql.core.sql;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -33,6 +38,19 @@ public class SqlExecuteManager {
 	
 	private final Map<String, SqlExecuteBean> SQL_EXECUTE_INFO= new ConcurrentHashMap<String, SqlExecuteBean>(); 
 	
+	/** statement.cancel() 뒤 실행이 끝나기를 기다리는 시간 */
+	private volatile long cancelWaitMillis = 3000;
+
+	/** 커넥션을 끊은 뒤 실행이 끝나기를 기다리는 시간 */
+	private volatile long abortWaitMillis = 3000;
+
+	/** cancel / abort 호출용(드라이버 호출이 멈춰도 요청 스레드와 다른 실행을 막지 않는다) */
+	private final ExecutorService cancelExecutor = Executors.newCachedThreadPool(runnable -> {
+		Thread thread = new Thread(runnable, "varsql-sql-cancel");
+		thread.setDaemon(true);
+		return thread;
+	});
+
 	private SqlExecuteManager() {}
 	
 	public static SqlExecuteManager getInstance() {
@@ -125,96 +143,120 @@ public class SqlExecuteManager {
 	}
 	
 	/**
-	 * request cancel
+	 * 실행 취소.
+	 * 1) statement.cancel() 을 부르고 실행이 끝나기를 기다린다.
+	 * 2) 그래도 끝나지 않으면(드라이버가 취소를 지원하지 않거나 DB 가 응답하지 않을 때) 커넥션을 강제로 끊는다(Connection.abort).
+	 *    DB 응답을 기다리던 실행 스레드는 오류를 받고 빠져나오고, 끊긴 커넥션은 풀에서 버려진다.
+	 *
+	 * 실행 목록에서는 실행한 쪽이 끝났을 때(removeStatementInfo)만 빠진다. 끝내 멈추지 않은 실행은 목록에 남아 다시 취소할 수 있다.
+	 * Java 21 은 Thread.stop() 을 쓸 수 없고, interrupt 는 DB 응답 대기를 깨우지 못하면서 내장 H2 의 파일 채널을 닫을 수 있어 쓰지 않는다.
+	 *
 	 * @param requid
 	 */
-	public synchronized void cancelStatementInfo(String requid) {
-		SqlExecuteBean seb = getStatementInfo(requid);
-		
-		logger.info("cancel : {} , seb : {}", requid, seb);
-		
-		if (seb == null ||seb.getExecuteStatements()== null) {
-			return ; 
-		}
-
-		try {
-			boolean statementClose = false; 
-			
-			for(ExecuteStatementInfo executeStatementInfo : seb.getExecuteStatements()) {
-				try {
-					Statement statement =  executeStatementInfo.getStatement();
-					if(statement != null && !statement.isClosed()) {
-						statementClose = true; 
-						statement.cancel();
-						JdbcUtils.close(statement);
-					}
-				} catch (SQLException e) {
-					// ignore 
-				}
-			} 
-			
-			if(statementClose) {
-				removeStatementInfo(requid, false);
-				return ; 
-			}
-		} catch (Throwable e) {
-			logger.error("cancelStatementInfo statement cancel : {}", e.getMessage(), e);
-		}
-
-		// 2.thread kill 조금더 확인해볼것.
-		ThreadGroup root = Thread.currentThread().getThreadGroup().getParent();
-
-		while (root.getParent() != null) {
-			root = root.getParent();
-		}
-
-		int numThreads = root.activeCount();
-
-		Thread[] threads = new Thread[numThreads];
-
-		numThreads = root.enumerate(threads);
-
-		long threadId = seb.getThreadId();
-		
-		logger.info("cancel thread id : {}", threadId);
-
-		if (threadId != -1) {
-			try {
-				for (int i = 0; i < numThreads; i++) {
-					Thread thread = threads[i];
-
-					//System.out.println("thread.getId() == killThreadId " + thread.getId() + " ;; " + threadId);
-
-					if (thread.getId() == threadId) {
-						thread.interrupt();
-						
-						if(thread.isAlive()) {
-							for(ExecuteStatementInfo executeStatementInfo : seb.getExecuteStatements()) {
-								try {
-									executeStatementInfo.abortConnection();
-								} catch (SQLException e) {
-									logger.error("connection abort error : {}", e.getMessage());
-								}
-							} 
-						}
-						// thread.stop();
-						break;
-					}
-				}
-			} catch (Exception e) {
-				logger.error("connectionCancel thread kill : {}", e.getMessage());
-			}
-		}
-		
-		removeStatementInfo(requid, false);
+	public void cancelStatementInfo(String requid) {
+		cancelStatements(Collections.singletonList(requid));
 	}
-	
+
+	/**
+	 * 여러 실행을 함께 취소한다(기다리는 시간은 건수와 관계없이 한 번).
+	 *
+	 * @param requids
+	 */
+	public void cancelStatements(Collection<String> requids) {
+		Map<String, SqlExecuteBean> targets = new LinkedHashMap<String, SqlExecuteBean>();
+
+		for (String requid : requids) {
+			SqlExecuteBean seb = getStatementInfo(requid);
+			logger.info("cancel : {} , seb : {}", requid, seb);
+			if (seb != null) {
+				targets.put(requid, seb);
+			}
+		}
+
+		if (targets.isEmpty()) return ;
+
+		// 1. statement cancel. 드라이버의 cancel() 이 돌아오지 않을 수 있어 별도 스레드에서 부른다(잠금을 잡지 않는다)
+		for (SqlExecuteBean seb : targets.values()) {
+			final List<ExecuteStatementInfo> statements = snapshot(seb);
+			cancelExecutor.execute(() -> cancelStatements(statements));
+		}
+
+		waitFinished(targets, cancelWaitMillis);
+
+		if (targets.isEmpty()) return ;
+
+		// 2. 취소가 듣지 않은 실행은 커넥션을 끊는다
+		for (Entry<String, SqlExecuteBean> entry : targets.entrySet()) {
+			logger.warn("statement cancel 로 끝나지 않아 커넥션을 끊는다. requid : {}, thread id : {}", entry.getKey(), entry.getValue().getThreadId());
+			final List<ExecuteStatementInfo> statements = snapshot(entry.getValue());
+			cancelExecutor.execute(() -> abortConnections(statements));
+		}
+
+		waitFinished(targets, abortWaitMillis);
+
+		for (Entry<String, SqlExecuteBean> entry : targets.entrySet()) {
+			logger.warn("커넥션을 끊은 뒤에도 실행이 끝나지 않았다(실행 목록에 남긴다). requid : {}, thread id : {}", entry.getKey(), entry.getValue().getThreadId());
+		}
+	}
+
 	/**
 	 * 실행 중인 SQL 전체 취소
 	 */
 	public void allCancel() {
-		for (Entry<String, SqlExecuteBean> entry : SQL_EXECUTE_INFO.entrySet()) {
-			cancelStatementInfo(entry.getKey());
-        }
+		cancelStatements(new ArrayList<String>(SQL_EXECUTE_INFO.keySet()));
+	}
+
+	/** 실행 스레드가 statement 를 더하는 중에도 안전하게 읽도록 복사한다 */
+	private synchronized List<ExecuteStatementInfo> snapshot(SqlExecuteBean seb) {
+		List<ExecuteStatementInfo> statements = seb.getExecuteStatements();
+		return statements == null ? new ArrayList<ExecuteStatementInfo>() : new ArrayList<ExecuteStatementInfo>(statements);
+	}
+
+	private void cancelStatements(List<ExecuteStatementInfo> statements) {
+		for (ExecuteStatementInfo info : statements) {
+			try {
+				Statement statement = info.getStatement();
+				if (statement != null && !statement.isClosed()) {
+					statement.cancel();
+				}
+			} catch (Throwable e) {
+				logger.warn("statement cancel error : {}", e.getMessage());
+			}
+		}
+	}
+
+	private void abortConnections(List<ExecuteStatementInfo> statements) {
+		for (ExecuteStatementInfo info : statements) {
+			try {
+				info.abortConnection();
+			} catch (Throwable e) {
+				logger.error("connection abort error : {}", e.getMessage());
+			}
+		}
+	}
+
+	/** 실행이 끝나(목록에서 빠져) targets 에서 지워지기를 기다린다. 남은 것은 아직 실행 중이다 */
+	private void waitFinished(Map<String, SqlExecuteBean> targets, long waitMillis) {
+		long end = System.currentTimeMillis() + waitMillis;
+
+		while (true) {
+			// 같은 requid 로 새 실행이 올라와 있으면 취소한 실행은 이미 끝난 것이다
+			targets.entrySet().removeIf(entry -> SQL_EXECUTE_INFO.get(entry.getKey()) != entry.getValue());
+
+			if (targets.isEmpty() || System.currentTimeMillis() >= end) return ;
+
+			try {
+				Thread.sleep(50);
+			} catch (InterruptedException e) {
+				Thread.currentThread().interrupt();
+				return ;
+			}
+		}
+	}
+
+	/** 기다리는 시간 조정(테스트용) */
+	void setWaitMillis(long cancelWaitMillis, long abortWaitMillis) {
+		this.cancelWaitMillis = cancelWaitMillis;
+		this.abortWaitMillis = abortWaitMillis;
 	}
 }

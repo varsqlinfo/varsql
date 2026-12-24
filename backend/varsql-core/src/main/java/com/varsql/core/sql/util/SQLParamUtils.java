@@ -3,7 +3,6 @@ package com.varsql.core.sql.util;
 import java.sql.CallableStatement;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -24,30 +23,6 @@ public final class SQLParamUtils {
 		return reqParam == null ? null : reqParam.get(param.getProperty());
 	}
 	
-	/**
-	 * sql parameter 얻기
-	 * 
-	 * @param tmpSqlSource
-	 * @return
-	 */
-	public static List<Object> getSqlParameter(SqlSource tmpSqlSource) {
-		List<ParameterMapping> paramList= tmpSqlSource.getParamList();
-		
-		List<Object> sqlParam = new LinkedList<>();
-		if(paramList != null){
-			Map orginParamMap = tmpSqlSource.getOrginSqlParam();
-
-			for(int i =0 ;i < paramList.size() ;i++){
-				ParameterMapping param = paramList.get(i);
-				Object objVal = parameterValue(param, orginParamMap);
-
-				sqlParam.add(objVal);
-			}
-		}
-		
-		return sqlParam; 
-	}
-
 	public static void setSqlParameter(PreparedStatement pstmt, SqlSource tmpSqlSource) throws SQLException {
 		List<ParameterMapping> paramList= tmpSqlSource.getParamList();
 

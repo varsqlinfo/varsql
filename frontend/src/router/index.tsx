@@ -23,7 +23,7 @@ import BoardsPage from '@/pages/manager/pages/BoardsPage';
 import DbComparePage from '@/pages/manager/pages/DbComparePage';
 import DbGroupsPage, { DbGroupUsersPage } from '@/pages/manager/pages/DbGroupsPage';
 import GlossaryPage from '@/pages/manager/pages/GlossaryPage';
-import { DataBackupPage, DdlBackupPage, TaskJobPage } from '@/pages/manager/pages/JobsPages';
+import { DataBackupPage, DdlBackupPage, SystemJobPage, TaskJobPage } from '@/pages/manager/pages/JobsPages';
 import QnaMgmtPage from '@/pages/manager/pages/QnaMgmtPage';
 import { ExecutingPage, SqlLogsPage, SqlStatsPage } from '@/pages/manager/pages/StatsPages';
 import { MigTaskPage, SqlTaskPage } from '@/pages/manager/pages/TasksPages';
@@ -113,6 +113,7 @@ export const router = createBrowserRouter(
             { path: 'backups/data', element: <DataBackupPage /> },
             { path: 'backups/ddl', element: <DdlBackupPage /> },
             { path: 'task-jobs', element: <TaskJobPage /> },
+            { path: 'system-jobs', element: <SystemJobPage /> },
           ],
         },
         {

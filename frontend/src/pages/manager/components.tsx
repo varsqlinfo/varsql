@@ -45,17 +45,6 @@ export function DatabaseSelect({ id, label = 'DB', databases, value, onChange, c
   );
 }
 
-/** 실행 상태 표시 */
-export function StatusBadge({ status }: { status: string | null | undefined }) {
-  const value = (status ?? '').toLowerCase();
-  const tone = ['success', 'complete', 'completed', 'normal'].includes(value)
-    ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200'
-    : ['fail', 'failed', 'error'].includes(value)
-        ? 'bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-200'
-        : 'bg-muted text-muted-foreground';
-  return <span className={cn('rounded px-1.5 py-0.5 text-xs', tone)}>{status || '-'}</span>;
-}
-
 const HISTORY_FIELDS = [
   { name: 'startTime', label: t('시작'), width: 140 },
   { name: 'endTime', label: t('종료'), width: 140 },

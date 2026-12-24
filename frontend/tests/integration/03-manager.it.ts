@@ -298,7 +298,7 @@ describe('매니저: 스케줄(백업 / Task Job)', () => {
     const db = state().testdb as string;
     const schema = String(state().schema);
     const table = String(state().testTable);
-    const payload: Record<managerApis.JobKind, { vconnid: string; jobData: string }> = {
+    const payload: Record<Exclude<managerApis.JobKind, 'system-jobs'>, { vconnid: string; jobData: string }> = {
       'data-backups': { vconnid: db, jobData: JSON.stringify({ ...parseDataBackup(null), schema, isAllData: false, exportItems: [{ name: table }] }) },
       'ddl-backups': { vconnid: db, jobData: JSON.stringify({ ...parseDdlBackup(null), exportItems: [{ name: 'Table', contentid: 'table' }] }) },
       'task-jobs': { vconnid: 'task', jobData: JSON.stringify({ ...parseTaskJob(null), mappedTaskList: [{ taskId: state().sqlTaskId, taskName: `${tag}-sql-task` }] }) },

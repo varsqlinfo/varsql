@@ -159,6 +159,16 @@ public class SchedulerMgmtServiceImpl extends AbstractService{
 		return null;
 	}
 
+	/** 스케줄러(Quartz)에 작업이 올라가 있는지 */
+	public boolean existsJob(JobVO jobVO) {
+		try {
+			return scheduler.checkExists(org.quartz.JobKey.jobKey(jobVO.getJobUid(), jobVO.getJobGroup()));
+		} catch (SchedulerException e) {
+			logger.warn("job exists check error : {}", e.getMessage());
+			return false;
+		}
+	}
+
 	public void saveOrUpdate(Class<? extends JobBean> clazz, JobVO jobVO) throws SchedulerException {
 		JOBServiceUtils.saveOrUpdate(scheduler, clazz, jobVO);
 	}
@@ -177,6 +187,11 @@ public class SchedulerMgmtServiceImpl extends AbstractService{
 		
 		if(entity == null) {
 			return VarsqlUtils.failResult(ResultStatusCode.NOT_FOUND, null, "job info not found : "+ jobUid);
+		}
+
+		// 시스템이 등록한 일정은 지우지 않는다(지워도 서버가 뜰 때 다시 등록된다)
+		if(SystemJobServiceImpl.isSystemJob(entity)) {
+			return VarsqlUtils.failResult(ResultStatusCode.DATA_NOT_VALID, null, "system job can not be deleted : "+ jobUid);
 		}
 		
 		jobEntityRepository.delete(entity);

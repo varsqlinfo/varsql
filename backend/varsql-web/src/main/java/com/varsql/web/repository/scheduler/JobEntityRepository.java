@@ -30,6 +30,8 @@ public interface JobEntityRepository extends DefaultJpaRepository, JpaRepository
 	
 	Page<JobEntity> findByJobGroupAndJobNameContaining(String jobGroup, String jobName, Pageable pageInfo);
 
+	Page<JobEntity> findByJobGroupInAndJobNameContaining(Collection<String> jobGroups, String jobName, Pageable pageInfo);
+
 	Page<JobEntity> findByJobGroupAndJobNameContainingAndJobDBConnectionVconnidIn(String jobGroup, String jobName, Collection<String> vconnids, Pageable pageInfo);
 
 	/** DB 가 연결된 스케줄(백업) 목록. vconnids 가 null 이 아니면 그 DB 의 스케줄만 돌려준다(매니저의 관리 DB) */

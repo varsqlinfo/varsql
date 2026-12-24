@@ -53,10 +53,6 @@ public abstract class AbstractTargetWriter implements TargetWriter, AutoCloseabl
 		return successCount;
 	}
 	
-	public void increaseSuccessCount() {
-		++this.successCount;
-	}
-	
 	public void addFailCount(long failCount) {
 		this.failCount +=failCount;
 		

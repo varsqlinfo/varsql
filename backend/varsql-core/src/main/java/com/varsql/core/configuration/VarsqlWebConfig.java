@@ -27,7 +27,7 @@ import com.daracl.common.utils.DaraclUtils;
  */
 public class VarsqlWebConfig{
 
-	private final Logger logger = LoggerFactory.getLogger(Configuration.class);
+	private final Logger logger = LoggerFactory.getLogger(VarsqlWebConfig.class);
 	
 	private final String WEB_CONFIG_FILE = "config/web-config.xml";
 

@@ -515,48 +515,6 @@ public final class SQLUtils {
 		}
 	}
 	
-	/**
-	 * 테이블 데이터 체크 쿼리
-	 * 
-	 * @param target
-	 * @param tableRowKey
-	 * @param dataTypeFactory
-	 * @return
-	 */
-	public static String generateSelectConditionQuery(String target, List<ColumnInfo> tableRowKey,
-			DataTypeFactory dataTypeFactory) {
-		StringBuilder reqQuerySb = new StringBuilder().append("select count(1) cnt from ").append(target).append(" where 1=1 ");
-
-		if (tableRowKey.size() > 0) {
-			tableRowKey.forEach(item->{
-				reqQuerySb.append(" and ").append(item.getName()).append(" = ? ");
-			});
-		}
-
-		return reqQuerySb.toString();
-	}
-	
-	/**
-	 * 데이터 데이터 삭제 쿼리.
-	 * 
-	 * @param target
-	 * @param tableRowKey
-	 * @param dataTypeFactory
-	 * @return
-	 */
-	public static String generateDeleteConditionQuery(String target, List<ColumnInfo> tableRowKey,
-			DataTypeFactory dataTypeFactory) {
-		StringBuilder reqQuerySb = new StringBuilder().append("delete from ").append(target).append(" where 1=1 ");
-
-		if (tableRowKey.size() > 0) {
-			tableRowKey.forEach(item->{
-				reqQuerySb.append(" and ").append(item.getName()).append(" = ? ");
-			});
-		}
-
-		return reqQuerySb.toString();
-	}
-	
 	
 	public static void setStatementParameter(PreparedStatement statement, DataType dataType, int idx, Map rowInfo, String columnName) throws SQLException {
 		try {

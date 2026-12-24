@@ -41,6 +41,7 @@ public class TiberoDBMeta extends AbstractDBMeta{
 				, new ServiceObject(DBObjectType.FUNCTION)
 				, new ServiceObject(DBObjectType.INDEX)
 				, new ServiceObject(DBObjectType.PROCEDURE)
+				, new ServiceObject(DBObjectType.PACKAGE)
 				, new ServiceObject(DBObjectType.TRIGGER,false,ObjectTypeTabInfo.MetadataTab.INFO ,ObjectTypeTabInfo.MetadataTab.DDL)
 				, new ServiceObject(DBObjectType.SEQUENCE, false,ObjectTypeTabInfo.MetadataTab.INFO ,ObjectTypeTabInfo.MetadataTab.DDL)
 			}

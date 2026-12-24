@@ -27,12 +27,6 @@ export function validPeriod(from: string, to: string): string | null {
   return null;
 }
 
-/** 막대 길이(%) */
-export function barPercent(value: number, max: number): number {
-  if (max <= 0) return 0;
-  return Math.max(1, Math.round((value / max) * 100));
-}
-
 /** JSON 문자열을 객체로(틀리면 기본값) */
 export function parseJson<T>(value: string | null | undefined, fallback: T): T {
   if (!value) return fallback;
@@ -117,6 +111,17 @@ export interface MigTargetConfig {
   commitCount: number;
   errorIgnore: boolean;
   tableRowKey: { name: string }[];
+}
+
+/**
+ * Task 를 실행할 수 없는 이유(기존 sqlTaskMgmt.jsp / dataMigTaskMgmt.jsp 의 execute).
+ * DB 연결이 사용 중지 / 삭제 상태면 실행하지 않는다. 실행할 수 있으면 undefined
+ */
+export function taskExecuteBlock(task: { dbUseYn?: string | null; sourceUseYn?: string | null; targetUseYn?: string | null }): string | undefined {
+  if (task.dbUseYn === 'N') return t('사용할 수 없는 연결 정보입니다.');
+  if (task.sourceUseYn === 'N') return t('[{0}] 사용할 수 없는 연결 정보입니다.', t('원본'));
+  if (task.targetUseYn === 'N') return t('[{0}] 사용할 수 없는 연결 정보입니다.', t('대상'));
+  return undefined;
 }
 
 export function parseMigSource(value: string | null | undefined): MigSourceConfig {

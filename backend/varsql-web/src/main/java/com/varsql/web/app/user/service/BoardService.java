@@ -96,6 +96,8 @@ public class BoardService{
 
 			boardEntity.setTitle(boardRequestDTO.getTitle());
 			boardEntity.setContents(boardRequestDTO.getContents());
+			// 고칠 때도 공지 여부를 반영한다(예전에는 제목 / 내용만 바뀌어 공지를 켜거나 끌 수 없었다)
+			boardEntity.setNoticeYn('Y' == boardRequestDTO.getNoticeYn() ? 'Y' : 'N');
 
 			String fileIds = boardRequestDTO.getRemoveFileIds();
 

@@ -18,7 +18,6 @@ import com.daracl.sql.dynamic.DynamicSqlException;
 import com.daracl.sql.dynamic.DynamicSqlParameter;
 import com.daracl.sql.dynamic.DynamicSqlResult;
 import com.daracl.sql.dynamic.DynamicSqlUtil;
-import com.daracl.sql.dynamic.FunctionSpec;
 import com.daracl.sql.dynamic.function.DynamicSqlFunctionRegistry;
 import com.daracl.sql.parser.ast.SqlStatement;
 import com.daracl.sql.parser.dialect.SqlDialectType;
@@ -50,25 +49,6 @@ public final class SQLParserUtils {
 	private static final DynamicSqlUtil DYNAMIC_SQL = new DefaultDynamicSqlUtil(FUNCTIONS);
 
 	private SQLParserUtils() {}
-
-	/** 등록된 함수 목록(이름, 인수 타입, 반환 타입) */
-	public static List<FunctionSpec> functionSpecs() {
-		return FUNCTIONS.functions();
-	}
-
-	/** 등록된 함수인지 */
-	public static boolean containsFunction(String name) {
-		return FUNCTIONS.contains(name);
-	}
-
-	/**
-	 * 동적 SQL 템플릿({{@fn:이름(인수)}}, #{이름} 등)을 SQL 파싱 없이 렌더링한다. 값은 바인딩 값(?)과 parameters 로 나온다.
-	 *
-	 * @param cacheId 컴파일 결과 캐시 키. 없으면(null) 캐시하지 않는다.
-	 */
-	public static DynamicSqlResult renderTemplate(String cacheId, String template, Map<String, Object> param) {
-		return DYNAMIC_SQL.extractUnparsed(cacheId, null, template, param);
-	}
 
 	/** {{@fn:이름(인수)}} 로 호출할 함수 등록 */
 	private static DynamicSqlFunctionRegistry createFunctionRegistry() {

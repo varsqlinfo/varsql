@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { toast } from 'sonner';
 import { t } from '@/common/i18n';
 import { useNoteAlarm } from '@/common/notes/store';
+import { API_SUCCESS_EVENT } from '@/http/axios';
 import { socketUrl, StompClient } from './stomp';
 
 /* 로그인 사용자 실시간 알림(기존 header.jsp 의 userConnect). 백엔드 WebSocketServiceImpl.sendUserMessage */
@@ -54,7 +55,11 @@ export function useUserRealtime(viewid: string | undefined, handlers: RealtimeHa
       }
     });
     client.activate();
+    // 재연결을 5번 실패하면 멈춘다. 그 뒤에는 API 요청이 한 번이라도 정상 처리됐을 때(세션이 살아 있을 때) 다시 연결한다
+    const resume = () => client.resume();
+    window.addEventListener(API_SUCCESS_EVENT, resume);
     return () => {
+      window.removeEventListener(API_SUCCESS_EVENT, resume);
       unsubscribe();
       client.deactivate();
     };

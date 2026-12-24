@@ -1,6 +1,6 @@
 import type { DbType, DriverClassInfo, DriverFile, DriverForm, DriverProvider } from '../apis';
 import type { DaraFormHandle, FormFieldDef } from '@/common/components/form/DaraFormView';
-import type { GridButton, ListGridHandle } from '@/common/components/grid/ListGrid';
+import type { ListGridHandle } from '@/common/components/grid/ListGrid';
 import { Download, FileUp, Plug, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
@@ -253,11 +253,6 @@ export default function DriversPage() {
     });
   };
 
-  const buttons: GridButton[] = [
-    { name: 'new', label: t('새로 만들기'), icon: 'add', onClick: () => reset() },
-    { name: 'delete', label: t('삭제'), icon: 'delete', onClick: remove },
-  ];
-
   return (
     <section>
       <PageHeader title={t('JDBC 제공자 관리')} />
@@ -268,7 +263,6 @@ export default function DriversPage() {
           fields={GRID_FIELDS}
           load={fetchDrivers}
           searchPlaceholder={t('이름')}
-          buttons={buttons}
           rowIdField="driverProviderId"
           height={520}
           onRowClick={(item) => void open(item)}
@@ -278,6 +272,8 @@ export default function DriversPage() {
         <section aria-label={t('JDBC 제공자 정보')} className="flex min-w-0 flex-col gap-3 rounded-md border p-4">
           <div className="flex flex-wrap items-center gap-1.5">
             <h2 className="mr-auto text-base font-semibold">{form.driverProviderId ? form.providerName || t('제공자 정보') : t('새 JDBC 제공자')}</h2>
+            <Button size="sm" variant="outline" onClick={() => reset()} disabled={busy}>{t('새로 만들기')}</Button>
+            {form.driverProviderId && <Button size="sm" variant="outline" className="text-destructive" onClick={remove} disabled={busy}>{t('삭제')}</Button>}
             <Button size="sm" variant="outline" onClick={check} disabled={busy}>
               <Plug />
               {t('드라이버 확인')}

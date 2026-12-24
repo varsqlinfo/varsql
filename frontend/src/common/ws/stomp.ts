@@ -52,6 +52,10 @@ export interface StompClientOptions {
   url: string;
   /** 연결이 끊기면 다시 연결할 때까지 기다리는 시간(ms). 0 이면 다시 연결하지 않는다 */
   reconnectDelay?: number;
+  /** 연결에 계속 실패할 때 늘어나는 대기 시간의 상한(ms). 기본 5분 */
+  maxReconnectDelay?: number;
+  /** 연결에 이어서 실패해도 되는 재연결 횟수. 넘으면 멈추고 resume() 을 기다린다. 기본 5 */
+  maxReconnectAttempts?: number;
   onConnect?: () => void;
   onError?: (message: string) => void;
   /** 테스트용 WebSocket 구현 */
@@ -67,11 +71,25 @@ export class StompClient {
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
   private readonly subscriptions = new Map<string, { destination: string; listener: Listener }>();
   private nextId = 0;
+  /** 연결(CONNECTED)되지 못하고 끊긴 횟수. 세션이 끝났거나 서버가 내려간 동안 같은 간격으로 계속 두드리지 않게 한다 */
+  private failures = 0;
 
   constructor(private readonly options: StompClientOptions) {}
 
   get isConnected(): boolean {
     return this.connected;
+  }
+
+  /** 재연결을 포기하고 멈춘 상태인지(resume() 으로 다시 시작한다) */
+  get isPaused(): boolean {
+    return this.active && !this.socket && !this.reconnectTimer;
+  }
+
+  /** 재연결을 포기한 뒤 다시 연결한다(서버와 통신이 되는 것을 확인했을 때 부른다). 멈춘 상태가 아니면 아무 일도 하지 않는다 */
+  resume(): void {
+    if (!this.isPaused) return;
+    this.failures = 0;
+    this.open();
   }
 
   activate(): void {
@@ -114,6 +132,7 @@ export class StompClient {
       parseFrames(event.data).forEach((frame) => this.handle(frame));
     };
     socket.onclose = () => {
+      this.failures = this.connected ? 0 : this.failures + 1;
       this.connected = false;
       if (this.socket === socket) this.socket = null;
       this.scheduleReconnect();
@@ -123,6 +142,7 @@ export class StompClient {
   private handle(frame: StompFrame): void {
     if (frame.command === 'CONNECTED') {
       this.connected = true;
+      this.failures = 0;
       this.subscriptions.forEach(({ destination }, id) => this.send(encodeFrame('SUBSCRIBE', { id, destination })));
       this.options.onConnect?.();
     } else if (frame.command === 'MESSAGE') {
@@ -133,8 +153,12 @@ export class StompClient {
   }
 
   private scheduleReconnect(): void {
-    const delay = this.options.reconnectDelay ?? 5000;
-    if (!this.active || delay <= 0 || this.reconnectTimer) return;
+    const base = this.options.reconnectDelay ?? 5000;
+    if (!this.active || base <= 0 || this.reconnectTimer) return;
+    // 처음 연결과 재연결이 이어서 실패하면(세션 만료, 서버 중지) 더 두드리지 않는다
+    if (this.failures > (this.options.maxReconnectAttempts ?? 5)) return;
+    // 실패가 이어지면 두 배씩 늘린다(5초 → 10초 → 20초 … 상한까지)
+    const delay = Math.min(base * 2 ** Math.min(Math.max(this.failures - 1, 0), 10), Math.max(this.options.maxReconnectDelay ?? 300_000, base));
     this.reconnectTimer = setTimeout(() => {
       this.reconnectTimer = null;
       if (this.active) this.open();

@@ -26,7 +26,7 @@ import lombok.RequiredArgsConstructor;
 @Component
 @RequiredArgsConstructor
 public class VarsqlAuthenticationLogoutHandler implements LogoutHandler {
-	private final Logger logger = LoggerFactory.getLogger(VarsqlAuthenticationLogoutSuccessHandler.class);
+	private final Logger logger = LoggerFactory.getLogger(VarsqlAuthenticationLogoutHandler.class);
 
 	
 	private final SecurityLogService securityLogService;

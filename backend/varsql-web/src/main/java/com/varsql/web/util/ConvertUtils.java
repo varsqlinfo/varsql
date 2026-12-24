@@ -44,19 +44,6 @@ public final class ConvertUtils {
 	}
 
 	/**
-	 * @method  : notEmptyValue
-	 * @desc : 업데이트시 id 가 있을경우 업데이트 하지 않기 위해서 null처리.
-	 * @author   : ytkim
-	 * @date   : 2020. 4. 29.
-	 * @param id
-	 * @param val
-	 * @return
-	 */
-	public static String updateValueNull(String id, String val) {
-		return id !=null && !"".equals(id) ? null: val;
-	}
-
-	/**
 	 * @method  : intValue
 	 * @desc : long -> int
 	 * @author   : ytkim
@@ -83,10 +70,6 @@ public final class ConvertUtils {
 		return date.format(DateTimeFormatter.ofPattern(VarsqlConstants.DATE_FORMAT));
 	}
 
-	public static String dateToStringDateTime(LocalDateTime date) {
-		return date.format(DateTimeFormatter.ofPattern(VarsqlConstants.TIMESTAMP_FORMAT));
-	}
-	
 	public static Date localDateTimeToDate(LocalDateTime localDateTime) {
 		return Date.from(localDateTime.atZone(ZoneId.systemDefault()).toInstant());
 	}
@@ -97,10 +80,6 @@ public final class ConvertUtils {
 
 	public static LocalDateTime longToLocalDateTime(long time){
 		return Instant.ofEpochMilli(time).atZone(ZoneId.systemDefault()).toLocalDateTime();
-	}
-
-	public static LocalDate longToLocalDate(long time){
-		return Instant.ofEpochMilli(time).atZone(ZoneId.systemDefault()).toLocalDate();
 	}
 
 	public static String toUpperCase(String str) {

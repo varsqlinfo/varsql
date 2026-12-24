@@ -61,7 +61,7 @@ const CRON_FIELD = {
 } as unknown as FormFieldDef;
 
 /** 일정 작업 공통 틀: 목록(실행 / 멈춤 / 다시 시작) + 상세(폼 / 트리거 / 실행 이력) */
-function JobShell<D>({ kind, title, description, parse, emptyData, dataFields = [], renderForm, validate, serialize, showDb = true, databases, resetOnDbChange }: {
+function JobShell<D>({ kind, title, description, parse, emptyData, dataFields = [], renderForm, validate, serialize, showDb = true, databases, resetOnDbChange, system = false }: {
   kind: JobKind;
   title: string;
   description: string;
@@ -77,6 +77,8 @@ function JobShell<D>({ kind, title, description, parse, emptyData, dataFields = 
   databases: ManagedDatabase[];
   /** DB 를 바꿨을 때 비울 설정(이전 DB 의 스키마 / 테이블이 남지 않게) */
   resetOnDbChange?: () => Partial<D>;
+  /** 시스템이 등록한 일정: 만들거나 지우지 않고 주기와 설명만 고친다 */
+  system?: boolean;
 }) {
   const gridRef = useRef<ListGridHandle>(null);
   const formRef = useRef<DaraFormHandle>(null);
@@ -90,6 +92,8 @@ function JobShell<D>({ kind, title, description, parse, emptyData, dataFields = 
   const [cronOpen, setCronOpen] = useState(false);
   /** 지금 폼에 채운 DB(사용자가 바꾼 것인지 가린다) */
   const vconnidRef = useRef(job.vconnid);
+  /** 코드로 값을 넣는 동안에는 onChange 를 무시한다(값을 비웠다 채우는 사이를 DB 변경으로 보지 않게) */
+  const syncing = useRef(false);
   /** 상세 요청 순번(늦게 온 이전 일정의 응답을 버린다) */
   const detailSeq = useRef(0);
 
@@ -103,12 +107,12 @@ function JobShell<D>({ kind, title, description, parse, emptyData, dataFields = 
   };
 
   const fields = useMemo<FormFieldDef[]>(() => [
-    { name: 'jobName', label: t('이름'), required: true, rule: { maxLength: 200 } },
+    ...(system ? [] : [{ name: 'jobName', label: t('이름'), required: true, rule: { maxLength: 200 } } as FormFieldDef]),
     CRON_FIELD,
     ...(showDb ? [{ name: 'vconnid', label: 'DB', renderType: 'dropdown', required: true, listItem: { list: databases.map((db) => ({ label: db.vname, value: db.vconnid })) } } as FormFieldDef] : []),
     ...dataFields,
     { name: 'jobDescription', label: t('설명'), renderType: 'textarea' },
-  ], [showDb, databases, dataFields]);
+  ], [showDb, databases, dataFields, system]);
   const dataNames = dataFields.map((field) => field.name!);
 
   const formValues = (target: Job, targetData: D) => ({
@@ -129,11 +133,17 @@ function JobShell<D>({ kind, title, description, parse, emptyData, dataFields = 
     setDataState(targetData);
     setErrors({});
     vconnidRef.current = target.vconnid;
-    formRef.current?.setValues(formValues(target, targetData));
+    syncing.current = true;
+    try {
+      formRef.current?.setValues(formValues(target, targetData));
+    } finally {
+      syncing.current = false;
+    }
   };
 
   const open = (item: Job) => {
-    fill({ ...item, jobDescription: item.jobDescription ?? '' }, parse(item.jobData));
+    // DB 가 없는 일정(Task Job)은 목록에 vconnid 가 비어 온다. 저장할 때는 새로 만들 때와 같은 값이 있어야 한다
+    fill({ ...item, vconnid: item.vconnid || empty().vconnid, jobDescription: item.jobDescription ?? '' }, parse(item.jobData));
     loadDetail(item.jobUid);
   };
 
@@ -167,11 +177,15 @@ function JobShell<D>({ kind, title, description, parse, emptyData, dataFields = 
 
   const save = () => {
     setTab('form');
+    if (system && !job.jobUid) {
+      toast.info(t('목록에서 일정을 고르세요.'));
+      return;
+    }
     const values = formRef.current?.validate<Record<string, unknown>>();
     if (!values) return;
     const nextJob: Job = {
       ...job,
-      jobName: String(values.jobName ?? ''),
+      jobName: system ? job.jobName : String(values.jobName ?? ''),
       cronExpression: String(values.cronExpression ?? '').trim(),
       vconnid: showDb ? String(values.vconnid ?? '') : job.vconnid,
       jobDescription: String(values.jobDescription ?? ''),
@@ -237,11 +251,9 @@ function JobShell<D>({ kind, title, description, parse, emptyData, dataFields = 
   };
 
   const buttons: GridButton[] = [
-    { name: 'new', label: t('새로 만들기'), icon: 'add', onClick: reset },
     { name: 'run', label: t('지금 실행'), icon: 'start', onClick: control('RUN') },
     { name: 'pause', label: t('멈춤'), icon: 'pause', onClick: control('PAUSE') },
     { name: 'resume', label: t('다시 시작'), icon: 'restart', onClick: control('RESUME') },
-    { name: 'delete', label: t('삭제'), icon: 'delete', onClick: remove },
   ];
 
   const triggers = (detail?.triggerList ?? []).map((trigger) => ({
@@ -270,8 +282,10 @@ function JobShell<D>({ kind, title, description, parse, emptyData, dataFields = 
           rowClickFields={['jobName']}
         />
         <section aria-label={t('일정 정보')} className="flex min-w-0 flex-col gap-3 rounded-md border p-4">
-          <div className="flex items-center gap-1.5">
-            <h2 className="mr-auto truncate text-base font-semibold">{job.jobUid ? job.jobName : t('새 일정')}</h2>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <h2 className="mr-auto truncate text-base font-semibold">{job.jobUid ? job.jobName : system ? t('목록에서 일정을 고르세요.') : t('새 일정')}</h2>
+            {!system && <Button size="sm" variant="outline" onClick={reset} disabled={busy}>{t('새로 만들기')}</Button>}
+            {job.jobUid && !system && <Button size="sm" variant="outline" className="text-destructive" onClick={remove} disabled={busy}>{t('삭제')}</Button>}
             <Button size="sm" onClick={save} disabled={busy}>{t('저장')}</Button>
           </div>
           <div role="tablist" aria-label={t('일정 보기')} className="flex gap-1 border-b">
@@ -281,7 +295,7 @@ function JobShell<D>({ kind, title, description, parse, emptyData, dataFields = 
               {t('실행 이력')}
             </Button>
           </div>
-          {tab === 'history' && job.jobUid && <HistoryTable load={(query) => fetchJobHistory(job.jobUid!, query)} deps={[job.jobUid]} downloadable={kind !== 'task-jobs'} />}
+          {tab === 'history' && job.jobUid && <HistoryTable load={(query) => fetchJobHistory(job.jobUid!, query)} deps={[job.jobUid]} downloadable={kind !== 'task-jobs' && kind !== 'system-jobs'} />}
           {/* 이력을 보는 동안에도 입력 값을 지키려고 폼은 숨기기만 한다 */}
           {/* "주기 설정" 버튼(cron 필드 안)은 위임 click 으로 받는다 */}
           <div
@@ -298,7 +312,7 @@ function JobShell<D>({ kind, title, description, parse, emptyData, dataFields = 
               onChange={(values) => {
                 // DB 를 바꾸면 스키마 / 객체 유형을 다시 불러오도록 알려 준다
                 const vconnid = String(values.vconnid ?? '');
-                if (!showDb || vconnid === vconnidRef.current) return;
+                if (syncing.current || !showDb || vconnid === vconnidRef.current) return;
                 vconnidRef.current = vconnid;
                 setJob((prev) => ({ ...prev, vconnid }));
                 if (resetOnDbChange) setData(resetOnDbChange());
@@ -454,6 +468,25 @@ function DdlBackupFields({ vconnid, data, setData, errors }: { vconnid: string; 
         {errors.exportItems && <p role="alert" className="text-xs text-destructive">{errors.exportItems}</p>}
       </div>
     </>
+  );
+}
+
+/** System Job: 시스템이 등록하는 일정(백업 파일 정리 등)의 주기를 고친다. 관리자만 쓴다 */
+export function SystemJobPage() {
+  return (
+    <JobShell<Record<string, never>>
+      kind="system-jobs"
+      title="System Job"
+      description={t('시스템이 등록한 일정의 실행 주기를 바꿉니다. 만들거나 지울 수 없습니다.')}
+      databases={[]}
+      showDb={false}
+      system
+      parse={() => ({})}
+      emptyData={() => ({})}
+      serialize={() => '{}'}
+      validate={() => ({})}
+      renderForm={() => null}
+    />
   );
 }
 

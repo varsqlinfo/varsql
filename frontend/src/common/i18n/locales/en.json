@@ -271,7 +271,6 @@
   "{0} 조건": "{0} condition",
   "{0} 추가": "Add {0}",
   "{0} 컬럼": "{0} columns",
-  "{0} 테이블 정보가 동일하지 않습니다.": "The table info of {0} differs.",
   "{0} 표": "{0} table",
   "{0} 하위 메뉴 추가": "Add submenu to {0}",
   "{0}({1}) 을 차단할까요?\n로그인 중이면 바로 로그아웃됩니다.": "Block {0} ({1})?\nIf they are logged in, they will be logged out immediately.",
@@ -409,7 +408,6 @@
   "기간 선택": "Select period",
   "기간 안에 실행한 SQL 이 없습니다.": "No SQL was run in this period.",
   "기간을 yyyy-MM-dd 로 입력하세요.": "Enter the period as yyyy-MM-dd.",
-  "기본 스키마": "Default schema",
   "기본 정보": "Basic info",
   "기본 테이블만 보기": "Show base tables only",
   "기본 텍스트 변환 템플릿으로 되돌렸습니다.": "Restored the default text conversion templates.",
@@ -489,7 +487,6 @@
   "대상 테이블": "Target tables",
   "대상 테이블에 [{0}] 컬럼이 존재 하지 않습니다.": "Column [{0}] does not exist in the target table.",
   "대상 테이블을 고르세요.": "Select the target table.",
-  "대상에 [{0}] 존재 하지 않습니다": "[{0}] does not exist in the target",
   "대상에 없는 컬럼 {0}": "Columns missing in target {0}",
   "대상에 없는 컬럼을 빈 행(-----)으로 맞춰 보여 줍니다": "Aligns columns missing in the target with blank rows (-----)",
   "대상에 없음": "Missing in target",
@@ -937,7 +934,6 @@
   "원천 객체 {0} · 대상 객체 {1} · 비교 {2}": "Source objects {0} · target objects {1} · compared {2}",
   "원천 테이블에 [{0}] 컬럼이 존재 하지 않습니다.": "Column [{0}] does not exist in the source table.",
   "원천과 대상 DB 의 테이블 컬럼이나 뷰 / 함수 같은 객체를 비교합니다. 비교만 하고 DB 는 바꾸지 않습니다.": "Compares table columns and objects such as views / functions between the source and target DBs. It only compares and does not change either DB.",
-  "원천에 [{0}] 존재 하지 않습니다": "[{0}] does not exist in the source",
   "원천에 없는 컬럼 {0}": "Columns missing in source {0}",
   "원천에 없음": "Missing in source",
   "원천에만 있음": "Only in source",
@@ -1644,5 +1640,10 @@
   "'{0}' 을 삭제할까요? 버전 이력도 함께 지워집니다.": "Delete '{0}'? Its version history is deleted too.",
   "DB서버에서 실행됩니다": "It will be executed on the DB server.",
   "실행하시겠습니까?": "Do you want to run it?",
-  "파라미터가 있는 SQL 입니다. 편집기에 넣고 파라미터 값을 입력해 실행하세요.": "This SQL has parameters. Put it in the editor, enter the parameter values, then run it."
+  "파라미터가 있는 SQL 입니다. 편집기에 넣고 파라미터 값을 입력해 실행하세요.": "This SQL has parameters. Put it in the editor, enter the parameter values, then run it.",
+  "사용할 수 없는 연결 정보입니다.": "The connection information is not available.",
+  "[{0}] 사용할 수 없는 연결 정보입니다.": "[{0}] The connection information is not available.",
+  "로그인이 안되나요? 캐시 정리 후 시도해주세요.": "Can't log in? Clear the cache and try again.",
+  "캐시 정리": "Clear cache",
+  "시스템이 등록한 일정의 실행 주기를 바꿉니다. 만들거나 지울 수 없습니다.": "Change the schedule of jobs registered by the system. They cannot be created or deleted."
 }

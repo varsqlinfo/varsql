@@ -22,13 +22,10 @@ import jakarta.validation.Validator;
 import jakarta.validation.ValidatorFactory;
 
 import org.apache.commons.beanutils.PropertyUtils;
-import org.springframework.beans.BeanUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.security.util.FieldUtils;
-import org.springframework.util.ClassUtils;
 import org.springframework.validation.BindingResult;
 import org.springframework.validation.FieldError;
 import org.springframework.validation.ObjectError;
@@ -365,27 +362,6 @@ public final class VarsqlUtils {
 			localeResolver.setLocale(request, response, changeLocale);
 		}else {
 			request.getSession().setAttribute(SessionLocaleResolver.LOCALE_SESSION_ATTRIBUTE_NAME, changeLocale);
-		}
-	}
-	
-	/**
-	 * 현재 다국어 locale
-	 *  
-	 * @param request HttpServletRequest
-	 * @return locale 	app locale 정보
-	 */
-	public static Locale getAppLocale(HttpServletRequest request) {
-		LocaleResolver localeResolver = RequestContextUtils.getLocaleResolver(request);
-		
-		if(localeResolver != null) {
-			return localeResolver.resolveLocale(request);
-		}else {
-			Object locale = request.getSession().getAttribute(SessionLocaleResolver.LOCALE_SESSION_ATTRIBUTE_NAME); 
-			if(locale instanceof Locale) {
-				return (Locale)locale;
-			}
-			
-			return null;
 		}
 	}
 	

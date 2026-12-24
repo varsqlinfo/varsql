@@ -19,7 +19,6 @@ import com.varsql.core.common.constants.VarsqlConstants;
 import com.varsql.web.util.VarsqlUtils;
 import com.daracl.common.app.beans.ResponseResult;
 import com.daracl.common.constants.ResultStatusCode;
-import com.daracl.common.utils.HttpUtils;
 import com.daracl.common.utils.DaraclUtils;
 
 /**
@@ -43,11 +42,16 @@ public class VarsqlBasicAuthenticationEntryPoint extends BasicAuthenticationEntr
 	public void commence(HttpServletRequest request, HttpServletResponse response, AuthenticationException authEx)
 			throws IOException {
 
-		logger.warn("VarsqlBasicAuthenticationEntryPoint url : {}, parameter : {} ",request.getRequestURL(), HttpUtils.getServletRequestParam(request));
-		logger.warn("cookie values : {} " , HttpUtils.getAllCookieString(request));
-		logger.warn("request header : {} " , HttpUtils.getAllReqHeaderString(request));
-		logger.warn("response header : {} " , HttpUtils.getAllResHeaderString(response));
-		logger.warn("varsqlBasicAuthenticationEntryPoint commence : {}", authEx.getMessage(), authEx);
+		// 로그인하지 않은(세션이 끝난) 요청은 흔한 일이라 한 줄만 남긴다.
+		// 쿠키 · 헤더에는 세션 ID 와 CSRF 토큰이 들어 있어 로그에 남기지 않는다. 스택은 늘 같은 필터 체인이라 남기지 않는다.
+		logger.warn("unauthenticated request : {} {}, ip : {}, message : {}", request.getMethod(), request.getRequestURI(), request.getRemoteAddr(), authEx.getMessage());
+
+		// WebSocket 연결 요청(실시간 알림)은 화면이 아니므로 401 만 돌려준다. 화면 쪽은 간격을 늘려 가며 다시 연결한다
+		if ("websocket".equalsIgnoreCase(request.getHeader("Upgrade"))) {
+			response.setStatus(HttpStatus.UNAUTHORIZED.value());
+			return ;
+		}
+
 		response.addHeader("WWW-Authenticate", "Basic realm=" + getRealmName());
 		//response.setStatus(HttpServletResponse.SC_FORBIDDEN);
 

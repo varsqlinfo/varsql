@@ -9,7 +9,8 @@ import { ApiError } from '@/http/api-result';
 import { AuthLayout, FormAlert } from '@/layouts/AuthLayout';
 import { fetchResetMode } from '@/pages/password/apis';
 import { afterLoginPath, useUserStore } from '@/stores/user';
-import { login } from './apis';
+import { login, logout } from './apis';
+import { clearLoginLost, isLoginLost, markLoginSuccess } from './login-lost';
 
 /** 로그인 화면(기존 login/loginForm.jsp) */
 export default function LoginPage() {
@@ -23,6 +24,9 @@ export default function LoginPage() {
   const [submitting, setSubmitting] = useState(false);
   // 메일 재설정 방식일 때만 "비밀번호 찾기"를 보인다(기존 varsqlfn:isPasswordResetModeEmail)
   const [emailReset, setEmailReset] = useState(false);
+  // 로그인 직후 로그인이 풀렸을 때(같은 주소의 다른 포트 VarSQL 이 쿠키를 덮어쓴 경우 등) 캐시 정리를 안내한다
+  const [loginLost] = useState(isLoginLost);
+  const [clearing, setClearing] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -34,6 +38,18 @@ export default function LoginPage() {
     };
   }, []);
 
+  /** 캐시 정리: 로그아웃으로 세션 · 로그인 유지 쿠키를 지우고 로그인 화면을 다시 연다 */
+  const onClearCache = async () => {
+    setClearing(true);
+    clearLoginLost();
+    try {
+      await logout();
+    } catch {
+      // 로그인돼 있지 않아도 서버는 쿠키를 지운다
+    }
+    window.location.reload();
+  };
+
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
     if (!uid.trim() || !password) {
@@ -44,6 +60,7 @@ export default function LoginPage() {
     setError(null);
     try {
       const loginUser = await login({ uid: uid.trim(), password, rememberMe });
+      markLoginSuccess();
       const next = afterLoginPath(loginUser, location.state);
       // 사용자 설정 언어가 다르면 그 언어로 다음 화면을 연다
       if (changeLanguage(loginUser.locale, { href: `${import.meta.env.BASE_URL.replace(/\/+$/, '')}${next}` })) return;
@@ -96,6 +113,14 @@ export default function LoginPage() {
           {t('로그인 상태 유지')}
         </label>
         {error && <FormAlert type="error">{error}</FormAlert>}
+        {loginLost && (
+          <FormAlert type="info">
+            <span className="flex flex-wrap items-center justify-between gap-2">
+              <span>{t('로그인이 안되나요? 캐시 정리 후 시도해주세요.')}</span>
+              <Button type="button" size="sm" variant="outline" disabled={clearing} onClick={() => void onClearCache()}>{t('캐시 정리')}</Button>
+            </span>
+          </FormAlert>
+        )}
         <Button type="submit" disabled={submitting}>{submitting ? t('로그인 중…') : t('로그인')}</Button>
       </form>
     </AuthLayout>
