@@ -274,7 +274,10 @@ public class AppSetupService{
 			// 비밀번호는 암호화해서 넣는다(h2 와 다른 db 모두)
 			String dbXmlInfo = TemplateFactory.getInstance().render(xmlTemplate, dbInfoForConfigFile(dbInfo, installedAppProps()));
 			
-			IOUtils.write(dbXmlInfo, new FileOutputStream(dbFile), VarsqlConstants.CHAR_SET);
+			// 스트림을 닫아야 설치가 실패했을 때 지울 수 있다(writeConfigIfAbsent 참고)
+			try (FileOutputStream out = new FileOutputStream(dbFile)) {
+				IOUtils.write(dbXmlInfo, out, VarsqlConstants.CHAR_SET);
+			}
 			createdFiles.add(dbFile);
 		}
 	}
@@ -542,7 +545,11 @@ public class AppSetupService{
 			target.getParentFile().mkdirs();
 		}
 		
-		IOUtils.write(change.apply(text), new FileOutputStream(target), VarsqlConstants.CHAR_SET);
+		// 스트림을 닫지 않으면 Windows 에서 파일이 잠겨, 설치가 실패했을 때 지워지지 않는다(deleteCreatedFiles).
+		// 그러면 다시 설치할 때 옛 db.xml 이 남아 새로 만든 암호화 키와 맞지 않아 서버가 뜨지 않는다(2026-12-25 발생)
+		try (FileOutputStream out = new FileOutputStream(target)) {
+			IOUtils.write(change.apply(text), out, VarsqlConstants.CHAR_SET);
+		}
 		createdFiles.add(target);
 		logger.info("config file created : {}", target);
 	}
@@ -592,7 +599,9 @@ public class AppSetupService{
 				installFile.getParentFile().mkdirs();
 			}
 			
-			props.store(new FileOutputStream(installFile), "");
+			try (FileOutputStream out = new FileOutputStream(installFile)) {
+				props.store(out, "");
+			}
 			if(!isExsits) {
 				createdFiles.add(installFile);
 			}

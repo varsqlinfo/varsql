@@ -1,6 +1,7 @@
 package com.varsql.db.ext.mariadb;
 
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -19,6 +20,7 @@ import com.varsql.core.db.servicemenu.ObjectTypeTabInfo;
 import com.varsql.core.db.valueobject.DatabaseParamInfo;
 import com.varsql.core.db.valueobject.IndexInfo;
 import com.varsql.core.db.valueobject.ObjectInfo;
+import com.varsql.core.db.valueobject.SequenceInfo;
 import com.varsql.core.db.valueobject.ServiceObject;
 import com.varsql.core.db.valueobject.TableInfo;
 import com.daracl.common.utils.DaraclUtils;
@@ -44,6 +46,7 @@ public class MariadbDBMeta extends AbstractDBMeta{
 				, new ServiceObject(DBObjectType.FUNCTION)
 				, new ServiceObject(DBObjectType.INDEX)
 				, new ServiceObject(DBObjectType.PROCEDURE)
+				, new ServiceObject(DBObjectType.SEQUENCE, false,ObjectTypeTabInfo.MetadataTab.INFO ,ObjectTypeTabInfo.MetadataTab.DDL)
 				, new ServiceObject(DBObjectType.TRIGGER,false,ObjectTypeTabInfo.MetadataTab.INFO ,ObjectTypeTabInfo.MetadataTab.DDL)
 			}
 		);
@@ -160,6 +163,41 @@ public class MariadbDBMeta extends AbstractDBMeta{
 		try (SqlSession sqlSession = SQLManager.getInstance().getSqlSession(dataParamInfo.getVconnid());) {
 			return sqlSession.selectList("triggerMetadata", dataParamInfo);
 		}
+	}
+
+	/**
+	 * sequence 목록 (MariaDB 10.3 이상).
+	 * 스키마 이름은 대문자로 바꾸지 않는다. 상세 조회에서 `스키마`.`이름` 으로 직접 조회하는데,
+	 * Linux 의 MariaDB 는 DB 이름의 대소문자를 구분한다.
+	 */
+	@Override
+	public List<ObjectInfo> getSequences(DatabaseParamInfo dataParamInfo) throws Exception {
+		try (SqlSession sqlSession = SQLManager.getInstance().getSqlSession(dataParamInfo.getVconnid());) {
+			return sqlSession.selectList("sequenceList", dataParamInfo);
+		}
+	}
+
+	/**
+	 * sequence 상세. 값(증가값·최소·최대 등)은 sequence 를 직접 조회해야 나오므로 하나씩 조회한다.
+	 * 실제 sequence 로 확인된 이름만 조회한다.
+	 */
+	@Override
+	public List getSequenceMetadata(DatabaseParamInfo dataParamInfo, String... sequenceNames) throws Exception {
+		setObjectNameList(dataParamInfo, sequenceNames);
+
+		List<SequenceInfo> reval = new ArrayList<>();
+		try (SqlSession sqlSession = SQLManager.getInstance().getSqlSession(dataParamInfo.getVconnid());) {
+			List<ObjectInfo> sequenceList = sqlSession.selectList("sequenceList", dataParamInfo);
+
+			for (ObjectInfo sequence : sequenceList) {
+				dataParamInfo.setObjectName(sequence.getName());
+				SequenceInfo info = sqlSession.selectOne("sequenceMetadata", dataParamInfo);
+				if (info != null) {
+					reval.add(info);
+				}
+			}
+		}
+		return reval;
 	}
 
 	private List<TableInfo> tableAndColumnsInfo (DatabaseParamInfo dataParamInfo, String queryId, String... names){

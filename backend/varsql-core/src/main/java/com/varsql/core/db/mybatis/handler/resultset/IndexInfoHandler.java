@@ -36,7 +36,8 @@ public class IndexInfoHandler implements ResultHandler<DataMap> {
 		
 		String tableIndexKey = tableName+'_'+ indexName; 
 		
-		if(!indexName.equals(this.beforeIndexName)){
+		// 같은 테이블의 같은 인덱스 행은 한 인덱스의 칼럼으로 모은다(전에는 인덱스 이름과 "테이블_인덱스" 를 비교해 칼럼마다 인덱스가 하나씩 생겼다)
+		if(!tableIndexKey.equals(this.beforeIndexName)){
 			currentIndexInfo = new IndexInfo();
 			
 			currentIndexInfo.setName(indexName);

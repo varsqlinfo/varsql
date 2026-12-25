@@ -33,7 +33,8 @@ public enum SetupDatabaseType {
 		, "org.quartz.impl.jdbcjobstore.PostgreSQLDelegate", null)
 	, CUBRID("cubrid", "CUBRID", "jdbc:cubrid:", "jdbc:cubrid:localhost:33000:varsql:::?charset=UTF-8", '"'
 		, new String[] {"cubrid.jdbc.driver.CUBRIDDriver"}
-		, "org.quartz.impl.jdbcjobstore.CUBRIDDelegate", null)
+		// Quartz 의 CUBRIDDelegate 는 c3p0 · CUBRID 드라이버 클래스를 직접 써서 서버가 뜨지 않는다. 표준 JDBC 만 쓰는 delegate 를 쓴다
+		, "com.varsql.web.scheduler.quartz.CubridJdbcDelegate", null)
 	, TIBERO("tibero", "Tibero", "jdbc:tibero:", "jdbc:tibero:thin:@localhost:8629:tibero", '"'
 		, new String[] {"com.tmax.tibero.jdbc.TbDriver"}
 		, "org.quartz.impl.jdbcjobstore.StdJDBCDelegate", null);

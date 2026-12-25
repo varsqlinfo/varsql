@@ -48,4 +48,24 @@ public class PostgresqlDataTypeFactory extends AbstractDataTypeFactory{
 		addDataType(new VenderDataType(DataTypeConfigInfo.builder().typeName("jsonb").typeCode(DefaultDataType.OTHER.getTypeCode()).jdbcDataTypeMetaInfo(DBColumnMetaInfo.TEXT).build()));
 		
 	}
+
+	/**
+	 * SQL 결과의 칼럼 형은 드라이버가 주는 이름(int4 등)으로 찾는다(typeCode 0).
+	 * 이 이름을 모르면 숫자가 문자열로 처리되어 그리드 정렬 · 숫자 표시가 달라진다(2026-12-25 확인).
+	 * 형 목록(typeCode 기준)에는 넣지 않고 이름만 표준 형으로 바꿔 준다 — DDL 변환의 형 이름에 영향을 주지 않기 위해서다.
+	 */
+	@Override
+	public com.varsql.core.db.datatype.DataType getDataType(int typeCode, String typeName) {
+		if(typeCode == 0 && typeName != null) {
+			switch (typeName.toLowerCase()) {
+				case "int2": return DefaultDataType.SMALLINT;
+				case "int4": return DefaultDataType.INTEGER;
+				case "int8": return DefaultDataType.BIGINT;
+				case "float4": return DefaultDataType.REAL;
+				case "float8": return DefaultDataType.DOUBLE;
+				default: break;
+			}
+		}
+		return super.getDataType(typeCode, typeName);
+	}
 }

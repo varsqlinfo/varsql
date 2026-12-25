@@ -42,7 +42,10 @@ public enum DefaultDataType implements DataType {
 			}
 		}).resultSetHandler(new ResultSetHandler() {
 			public Object getValue(DataType dataType, ResultSet rs, int columnIndex, DataExceptionReturnType dert, boolean isFormatValue) throws SQLException {
-				return rs.getByte(columnIndex);
+				// getByte 는 -128~127 이라 부호 없는 TINYINT(SQL Server 0~255, MySQL TINYINT UNSIGNED)의 128 이상이 음수가 된다(200 → -56)
+				short value = rs.getShort(columnIndex);
+				// 기본형으로 읽으면 NULL 이 0 이 된다. NULL 은 null 로 돌려준다
+				return rs.wasNull() ? null : value;
 			}
 		}).build()
 	),
@@ -54,7 +57,9 @@ public enum DefaultDataType implements DataType {
 			}
 		}).resultSetHandler(new ResultSetHandler() {
 			public Object getValue(DataType dataType, ResultSet rs, int columnIndex, DataExceptionReturnType dert, boolean isFormatValue) throws SQLException {
-				return rs.getShort(columnIndex);
+				short value = rs.getShort(columnIndex);
+				// 기본형으로 읽으면 NULL 이 0 이 된다. NULL 은 null 로 돌려준다
+				return rs.wasNull() ? null : value;
 			}
 		}).build()
 	),
@@ -71,7 +76,9 @@ public enum DefaultDataType implements DataType {
 			}
 		}).resultSetHandler(new ResultSetHandler() {
 			public Object getValue(DataType dataType, ResultSet rs, int columnIndex, DataExceptionReturnType dert, boolean isFormatValue) throws SQLException {
-				return rs.getInt(columnIndex);
+				int value = rs.getInt(columnIndex);
+				// 기본형으로 읽으면 NULL 이 0 이 된다. NULL 은 null 로 돌려준다
+				return rs.wasNull() ? null : value;
 			}
 		}).build()
 	),
@@ -89,7 +96,9 @@ public enum DefaultDataType implements DataType {
 			}
 		}).resultSetHandler(new ResultSetHandler() {
 			public Object getValue(DataType dataType, ResultSet rs, int columnIndex, DataExceptionReturnType dert, boolean isFormatValue) throws SQLException {
-				return rs.getLong(columnIndex);
+				long value = rs.getLong(columnIndex);
+				// 기본형으로 읽으면 NULL 이 0 이 된다. NULL 은 null 로 돌려준다
+				return rs.wasNull() ? null : jsSafeNumber(value, isFormatValue);
 			}
 		}).build()
 	),
@@ -105,7 +114,9 @@ public enum DefaultDataType implements DataType {
 			}
 		}).resultSetHandler(new ResultSetHandler() {
 			public Object getValue(DataType dataType, ResultSet rs, int columnIndex, DataExceptionReturnType dert, boolean isFormatValue) throws SQLException {
-				return rs.getFloat(columnIndex);
+				float value = rs.getFloat(columnIndex);
+				// 기본형으로 읽으면 NULL 이 0 이 된다. NULL 은 null 로 돌려준다
+				return rs.wasNull() ? null : value;
 			}
 		}).build()
 	),
@@ -121,7 +132,9 @@ public enum DefaultDataType implements DataType {
 			}
 		}).resultSetHandler(new ResultSetHandler() {
 			public Object getValue(DataType dataType, ResultSet rs, int columnIndex, DataExceptionReturnType dert, boolean isFormatValue) throws SQLException {
-				return rs.getFloat(columnIndex);
+				float value = rs.getFloat(columnIndex);
+				// 기본형으로 읽으면 NULL 이 0 이 된다. NULL 은 null 로 돌려준다
+				return rs.wasNull() ? null : value;
 			}
 		}).build()
 	),
@@ -137,7 +150,9 @@ public enum DefaultDataType implements DataType {
 			}
 		}).resultSetHandler(new ResultSetHandler() {
 			public Object getValue(DataType dataType, ResultSet rs, int columnIndex, DataExceptionReturnType dert, boolean isFormatValue) throws SQLException {
-				return rs.getDouble(columnIndex);
+				double value = rs.getDouble(columnIndex);
+				// 기본형으로 읽으면 NULL 이 0 이 된다. NULL 은 null 로 돌려준다
+				return rs.wasNull() ? null : value;
 			}
 		}).build()
 	),
@@ -160,6 +175,10 @@ public enum DefaultDataType implements DataType {
 				}
 				
 				if(reval instanceof Long) {
+					return jsSafeNumber((Long)reval, isFormatValue);
+				}
+				
+				if(!(reval instanceof BigDecimal)) {
 					return reval;
 				}
 				
@@ -171,14 +190,14 @@ public enum DefaultDataType implements DataType {
 				
 				if(bd.signum() == 0 || bd.scale() <=0 || bd.stripTrailingZeros().scale() <= 0) {
 					try {
-						return bd.toBigInteger();
+						return jsSafeNumber(bd.toBigInteger(), isFormatValue);
 					}catch(Exception e) {
 						e.printStackTrace();
-						return bd;
+						return jsSafeNumber(bd, isFormatValue);
 					}
 				}
 				
-				return bd;
+				return jsSafeNumber(bd, isFormatValue);
 			}
 		}).build()
 	),
@@ -196,20 +215,25 @@ public enum DefaultDataType implements DataType {
 			public Object getValue(DataType dataType, ResultSet rs, int columnIndex, DataExceptionReturnType dert, boolean isFormatValue) throws SQLException {
 				BigDecimal bd = rs.getBigDecimal(columnIndex); 
 				
-				if(bd == null || bd == BigDecimal.ZERO) {
+				// NULL 을 0 으로 돌려주면 화면 · 내보내기에서 NULL 과 0 을 구분할 수 없다(Oracle NUMBER 는 모두 이 형이다)
+				if(bd == null) {
+					return null; 
+				}
+				
+				if(bd == BigDecimal.ZERO) {
 					return 0; 
 				}
 				
 				if(bd.signum() == 0 || bd.scale() <=0 || bd.stripTrailingZeros().scale() <= 0) {
 					try {
-						return bd.toBigInteger();
+						return jsSafeNumber(bd.toBigInteger(), isFormatValue);
 					}catch(Exception e) {
 						e.printStackTrace();
-						return bd;
+						return jsSafeNumber(bd, isFormatValue);
 					}
 				}
 				
-				return bd;
+				return jsSafeNumber(bd, isFormatValue);
 			}
 		}).build()
 	),
@@ -752,5 +776,35 @@ public enum DefaultDataType implements DataType {
 	@Override
 	public String getViewTypeName(String typeName) {
 		return typeName;
+	}
+
+	/** JavaScript number 가 정확히 나타낼 수 있는 가장 큰 정수(2^53 - 1) */
+	private static final long JS_MAX_SAFE_INTEGER = 9007199254740991L;
+
+	/**
+	 * 화면에 보낼 숫자(isFormatValue)가 JavaScript number 로 정확히 표현되지 않으면 문자열로 돌려준다.
+	 * JSON 숫자는 브라우저에서 double 이 되어 9007199254740993 이 9007199254740992 로 바뀐다(2026-12-25 전 DB 점검에서 확인).
+	 * 15 자리를 넘는 소수도 같은 이유로 문자열로 보낸다. 내보내기처럼 isFormatValue 가 false 면 숫자 그대로 둔다.
+	 */
+	static Object jsSafeNumber(Number value, boolean isFormatValue) {
+		if(value == null || !isFormatValue) {
+			return value;
+		}
+		
+		if(value instanceof Long) {
+			long v = value.longValue();
+			return (v > JS_MAX_SAFE_INTEGER || v < -JS_MAX_SAFE_INTEGER) ? Long.toString(v) : value;
+		}
+		
+		if(value instanceof java.math.BigInteger) {
+			return ((java.math.BigInteger)value).bitLength() > 53 ? value.toString() : value;
+		}
+		
+		if(value instanceof BigDecimal) {
+			BigDecimal bd = (BigDecimal)value;
+			return bd.precision() > 15 ? bd.toPlainString() : value;
+		}
+		
+		return value;
 	}
 }

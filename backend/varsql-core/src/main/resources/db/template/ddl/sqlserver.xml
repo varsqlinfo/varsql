@@ -162,10 +162,12 @@ $$ if (ddlOpt.addDropClause) {
 $$ }
 
 CREATE SEQUENCE ${objectName}
-START WITH 1
+START WITH ${item.startValue}
 INCREMENT BY ${item.increment}
 MINVALUE ${item.minValue}
 MAXVALUE ${item.maxValue}
+${item.cycleClause}
+${item.cacheClause}
 		</create>
 	</sequence>
 	

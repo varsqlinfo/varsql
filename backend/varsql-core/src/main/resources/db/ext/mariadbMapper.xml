@@ -85,7 +85,7 @@
 		<if test="custom != null and custom.objectNameList != null">
 			and
 			<foreach item="item" index="index" collection="custom.objectNameList" open="(" close=")" separator="or">
-				tbl.name in <foreach item="name" collection="item" open="(" separator="," close=")">#{name}</foreach>
+				tbl.TABLE_NAME in <foreach item="name" collection="item" open="(" separator="," close=")">#{name}</foreach>
 			</foreach>
 		</if>
 		ORDER  BY NAME
@@ -234,7 +234,7 @@
 		and INDEX_NAME != 'PRIMARY'
 		<if test="custom != null and custom.objectNameList != null">
 			and
-			<foreach item="item" index="index" collection="custom.objectNameList" open="and (" close=")" separator="or">
+			<foreach item="item" index="index" collection="custom.objectNameList" open="(" close=")" separator="or">
 				idx.index_name in <foreach item="name" collection="item" open="(" separator="," close=")">#{name}</foreach>
 			</foreach>
 		</if>
@@ -256,7 +256,7 @@
 		WHERE upper(TRIGGER_SCHEMA) = #{schema}
 		<if test="custom != null and custom.objectNameList != null">
 			and
-			<foreach item="item" index="index" collection="custom.objectNameList" open="and (" close=")" separator="or">
+			<foreach item="item" index="index" collection="custom.objectNameList" open="(" close=")" separator="or">
 				trigger_name in <foreach item="name" collection="item" open="(" separator="," close=")">#{name}</foreach>
 			</foreach>
 		</if>
@@ -287,7 +287,7 @@
 		WHERE upper(TRIGGER_SCHEMA) = #{schema}
 		<if test="custom != null and custom.objectNameList != null">
 			and
-			<foreach item="item" index="index" collection="custom.objectNameList" open="and (" close=")" separator="or">
+			<foreach item="item" index="index" collection="custom.objectNameList" open="(" close=")" separator="or">
 				trigger_name in <foreach item="name" collection="item" open="(" separator="," close=")">#{name}</foreach>
 			</foreach>
 		</if>
@@ -337,6 +337,62 @@
 		where upper(table_schema) = #{schema}
 		and  index_name = #{objectName}
 		ORDER BY table_schema, table_name, index_name, seq_in_index
+	</select>
+
+	<!-- sequence info map -->
+	<resultMap id="sequenceInfoMap" type="sequenceInfo">
+	    <result property="name" column="OBJECT_NAME" />
+	    <result property="minValue" column="MIN_VALUE"/>
+	    <result property="maxValue" column="MAX_VALUE"/>
+	    <result property="incrementBy" column="INCREMENT_BY"/>
+	    <result property="cacheSize" column="CACHE_SIZE"/>
+	    <result property="cycleFlag" column="CYCLE_FLAG"/>
+	    <result property="lastNumber" column="LAST_NUMBER"/>
+	</resultMap>
+
+	<!--
+		sequence 목록 (MariaDB 10.3 이상).
+		10.3 미만에는 TABLE_TYPE 이 'SEQUENCE' 인 행이 없어 빈 목록이 된다.
+		information_schema.SEQUENCES 는 11.5 부터 있어 쓰지 않는다.
+	-->
+	<select id="sequenceList" parameterType="databaseParamInfo" resultType="objectInfo">
+		SELECT TABLE_NAME as "NAME"
+			,TABLE_COMMENT  AS "REMARKS"
+		FROM INFORMATION_SCHEMA.TABLES tbl
+		WHERE TABLE_TYPE = 'SEQUENCE'
+		and upper(TABLE_SCHEMA) = upper(#{schema})
+		<if test="custom != null and custom.objectNameList != null">
+			and
+			<foreach item="item" index="index" collection="custom.objectNameList" open="(" close=")" separator="or">
+				tbl.TABLE_NAME in <foreach item="name" collection="item" open="(" separator="," close=")">#{name}</foreach>
+			</foreach>
+		</if>
+		order by TABLE_NAME
+	</select>
+
+	<!-- sequence 한 개의 상세 정보. 값은 sequence 자체를 조회해야 나온다. -->
+	<select id="sequenceMetadata" parameterType="databaseParamInfo" resultMap="sequenceInfoMap">
+		SELECT #{objectName} as "OBJECT_NAME"
+			, next_not_cached_value as "LAST_NUMBER"
+			, increment as "INCREMENT_BY"
+			, minimum_value as "MIN_VALUE"
+			, maximum_value as "MAX_VALUE"
+			, cache_size as "CACHE_SIZE"
+			, case when cycle_option = 1 then 'Y' else 'N' end as "CYCLE_FLAG"
+		FROM ${quotedSchema}.${quotedObjectName}
+	</select>
+
+	<!-- sequence script -->
+	<select id="sequenceScript" parameterType="databaseParamInfo" resultType="hashmap">
+		SELECT #{objectName} as "objectName"
+			, next_not_cached_value as "lastNumber"
+			, increment as "increment"
+			, minimum_value as "minValue"
+			, maximum_value as "maxValue"
+			, start_value as "startValue"
+			, cache_size as "cacheSize"
+			, case when cycle_option = 1 then 'YES' else 'NO' end as "cycleOption"
+		FROM ${quotedSchema}.${quotedObjectName}
 	</select>
 
 </mapper>

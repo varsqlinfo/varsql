@@ -10,6 +10,7 @@ import org.slf4j.LoggerFactory;
 
 import com.varsql.core.db.MetaControlBean;
 import com.varsql.core.db.meta.AbstractDBMeta;
+import com.varsql.core.db.meta.DBVersionInfo;
 import com.varsql.core.db.mybatis.SQLManager;
 import com.varsql.core.db.mybatis.handler.resultset.IndexInfoHandler;
 import com.varsql.core.db.mybatis.handler.resultset.TableInfoHandler;
@@ -45,6 +46,13 @@ public class SqlserverDBMeta extends AbstractDBMeta{
 				, new ServiceObject(DBObjectType.PROCEDURE)
 				, new ServiceObject(DBObjectType.TRIGGER,false,ObjectTypeTabInfo.MetadataTab.INFO ,ObjectTypeTabInfo.MetadataTab.DDL)
 				, new ServiceObject(DBObjectType.SEQUENCE, false,ObjectTypeTabInfo.MetadataTab.INFO ,ObjectTypeTabInfo.MetadataTab.DDL)
+			}
+			// 버전마다 매퍼가 다르다(H2 와 같은 방식). 접속 DB 의 버전 선택에 나온다. 두 버전 모두 스키마(dbo 등)를 골라 쓴다
+			// 10.0.0 : SQL Server 2008 이하 → db/ext/sqlserverMapper-10.0.0.xml (시퀀스 sys.sequences 가 없다)
+			// 11.0.0 : SQL Server 2012 이상(기본) → db/ext/sqlserverMapper.xml
+			,new DBVersionInfo[] {
+				DBVersionInfo.builder(10,0,0).build()
+				, DBVersionInfo.builder(11,0,0).defultFlag(true).build()
 			}
 		);
 	}

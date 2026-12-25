@@ -200,6 +200,19 @@ export default function DatabasesPage() {
     }
   };
 
+  // DB 버전 목록은 제공자에 따라 달라진다. 연결을 열 때 값을 먼저 넣고 목록(필드)이 나중에 바뀌면 선택 상자가 "선택" 으로 돌아가,
+  // 저장된 버전이 보이지 않고 그대로 저장하면 버전이 지워졌다(2026-12-24 SQL Server 버전 10.0.0 저장 후 확인). 목록이 바뀐 뒤 상태의 값을 다시 넣는다
+  useEffect(() => {
+    if (!form.vdbversion) return;
+    syncing.current = true;
+    try {
+      formRef.current?.setValues({ vdbversion: form.vdbversion }, false);
+    } finally {
+      syncing.current = false;
+    }
+    // 목록(formFields)이 바뀔 때만 맞춘다
+  }, [formFields]);
+
   const fill = (next: DatabaseForm) => {
     setForm(next);
     setFormValues(next);

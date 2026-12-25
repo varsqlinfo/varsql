@@ -85,6 +85,8 @@ test('관리자 > AI 프롬프트 관리: 입력(언어별 내용) → 저장 �
 
   // 복사: 새 프롬프트 폼이 채워지고, 저장해야 등록된다
   await button(detail, '복사').click();
+  // 복사 알림을 먼저 확인해 둔다. 그러지 않으면 저장이 조금 늦을 때 이 알림을 저장 알림으로 보고 실패한다(CUBRID 서버에서 매번 발생)
+  await expectToast(page, '복사했습니다.');
   await expect(button(detail, '삭제')).toHaveCount(0);
   const copyName = await detail.locator('[name="df_promptName"]').inputValue();
   expect(copyName).not.toBe(name);

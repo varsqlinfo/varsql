@@ -152,9 +152,16 @@ public final class ConnectionInfoManager {
                     }
                 }
 
+                // MySQL / MariaDB 는 스키마가 없고 DB(catalog)가 스키마 역할을 한다. getSchema() 가 비어 접속 계정 이름으로 넘어가면
+                // "계정@호스트"(예: varsql@172.20.0.1) 가 기본 스키마가 되어 객체 목록이 비어 나온다(2026-12-24 MySQL 8.4 에서 발생)
+                DBVenderType venderType = DBVenderType.getDBType(connInfo.getType());
+                if ((venderType == DBVenderType.MYSQL || venderType == DBVenderType.MARIADB) && !StringUtils.isBlank(connInfo.getDatabaseName())) {
+                    schema = connInfo.getDatabaseName();
+                }
+
                 connInfo.setSchema(schema);
 
-                if (DBVenderType.getDBType(connInfo.getType()).isUseDatabaseName()) {
+                if (venderType.isUseDatabaseName()) {
                     connInfo.setSchema(connInfo.getDatabaseName());
                 }
             }

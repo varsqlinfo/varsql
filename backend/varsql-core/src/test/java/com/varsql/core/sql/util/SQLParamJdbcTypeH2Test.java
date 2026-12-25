@@ -126,7 +126,8 @@ class SQLParamJdbcTypeH2Test {
 				Map.of("b", Long.MAX_VALUE, "amt", "12.34"));
 
 		Map<?, ?> row = (Map<?, ?>) result.getData().get(0);
-		assertEquals(Long.MAX_VALUE, ((Number) row.get("B")).longValue());
+		// 화면에 보낼 값은 JavaScript number 범위(2^53 - 1)를 넘으면 문자열로 온다(DefaultDataType.jsSafeNumber). 값 자체는 그대로다
+		assertEquals(String.valueOf(Long.MAX_VALUE), String.valueOf(row.get("B")));
 		assertEquals(0, new BigDecimal("12.34").compareTo(new BigDecimal(String.valueOf(row.get("AMT")))));
 	}
 

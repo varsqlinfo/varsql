@@ -19,6 +19,7 @@ import com.varsql.core.db.DBVenderType;
 import com.varsql.core.db.MetaControlFactory;
 import com.varsql.core.db.meta.DBVersionInfo;
 import com.varsql.web.repository.db.DBConnectionEntityRepository;
+import com.varsql.web.model.entity.db.DBTypeDriverEntity;
 import com.varsql.web.repository.db.DBTypeDriverFileEntityRepository;
 import com.varsql.web.util.FileServiceUtils;
 import com.daracl.common.app.beans.FileInfo;
@@ -72,10 +73,15 @@ public class ConnectionInfoComponent {
 			
 		String urlDirectYn = dto.getConnection().getUrlDirectYn();
 		
-		if ("Y".equals(urlDirectYn)) {
+		// 제공자에 드라이버 클래스를 직접 입력한 경우(directYn=Y)에는 드라이버 목록의 항목(driver)이 없다.
+		// 예전에는 여기서 NullPointerException 이 나 그 제공자를 쓰는 DB 를 열 수 없었다(2026-12-24, 연결 확인은 되는데 작업 화면에서 열리지 않음)
+		DBTypeDriverEntity driver = dto.getDriver();
+
+		if ("Y".equals(urlDirectYn) || driver == null) {
+			// URL 형식을 알 수 없으면 입력된 URL 을 그대로 쓴다(연결 확인과 같다)
 			builder.url(dto.getConnection().getVurl());
 		} else {
-			builder.url(VarsqlJdbcUtil.getJdbcUrl(dto.getDriver().getUrlFormat(), JdbcURLFormatParam.builder()
+			builder.url(VarsqlJdbcUtil.getJdbcUrl(driver.getUrlFormat(), JdbcURLFormatParam.builder()
 					.serverIp(dto.getConnection().getVserverip())
 					.port(Integer.parseInt(dto.getConnection().getVport()+""))
 					.databaseName(dto.getConnection().getVdatabasename())
@@ -97,8 +103,9 @@ public class ConnectionInfoComponent {
 		
 	    builder.jdbcDriverInfo(JDBCDriverInfo.builder()
 	    	.providerId(dto.getProvider().getDriverProviderId())
-    		.driverId(dto.getDriver().getDriverId())
-    		.driverClass(dto.getDriver().getDbdriver())
+    		.driverId(driver != null ? driver.getDriverId() : dto.getProvider().getDriverId())
+    		// 직접 입력한 클래스가 있으면 그것을 쓴다(드라이버 확인 · 연결 확인과 같다)
+    		.driverClass(driver == null || ("Y".equals(dto.getProvider().getDirectYn()) && !StringUtils.isBlank(dto.getProvider().getDriverClass())) ? dto.getProvider().getDriverClass() : driver.getDbdriver())
     		.driverFiles(driverFileInfos)
     		.build());
 

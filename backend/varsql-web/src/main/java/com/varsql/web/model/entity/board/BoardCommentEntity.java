@@ -56,6 +56,8 @@ public class BoardCommentEntity extends AbstractAuditorModel{
 	@Column(name = "COMMENT_ID", nullable = false)
 	private long commentId;
 	
+	// 칼럼이 VARCHAR(34) 라서 문자열로 보낸다(PostgreSQL 은 문자열 칼럼과 숫자를 비교하지 못한다)
+	@Convert(converter = com.varsql.web.model.converter.LongToStringConverter.class)
 	@Column(name = "ARTICLE_ID", nullable = false)
 	private long articleId;
 	

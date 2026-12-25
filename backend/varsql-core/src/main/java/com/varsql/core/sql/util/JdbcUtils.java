@@ -123,8 +123,14 @@ public final class JdbcUtils {
 		Executor executor = "mysql".equalsIgnoreCase(dbType) ? new MysqlExecutor() : NETWORK_TIMEOUT_EXECUTOR;
 		try {
 			connChk.setNetworkTimeout(executor, (int) TimeUnit.SECONDS.toMillis(networkTimeout));
-		} catch (SQLFeatureNotSupportedException | AbstractMethodError e) {
+		} catch (SQLFeatureNotSupportedException | AbstractMethodError | UnsupportedOperationException e) {
 			// 오래된 드라이버(JDBC 4.1 이전)는 지원하지 않는다. 타임아웃 없이 진행한다
+			LoggerFactory.getLogger(JdbcUtils.class).debug("setNetworkTimeout not supported : {}", connChk.getClass().getName());
+		} catch (SQLException e) {
+			// CUBRID 드라이버는 지원하지 않는 기능을 SQLException(원인 UnsupportedOperationException)으로 던진다(2026-12-25 CUBRID JDBC 10.1 에서 설치 · 접속 실패)
+			if (!(e.getCause() instanceof UnsupportedOperationException)) {
+				throw e;
+			}
 			LoggerFactory.getLogger(JdbcUtils.class).debug("setNetworkTimeout not supported : {}", connChk.getClass().getName());
 		}
 	}

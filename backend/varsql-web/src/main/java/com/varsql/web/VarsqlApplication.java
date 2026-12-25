@@ -20,7 +20,9 @@ import com.varsql.web.configuration.ShutdownHookConfiguration;
 import com.varsql.web.configuration.StopFileWatcher;
 
 
-@SpringBootApplication 
+// Spring Batch 는 BatchStatus 값만 쓴다(build.gradle). 자동 구성은 내부 DB 종류를 알아내려다
+// Spring Batch 가 모르는 DB(CUBRID)에서 "Unable to detect database type" 으로 서버가 뜨지 않으므로 뺀다(2026-12-25 CUBRID 설치에서 발생)
+@SpringBootApplication(exclude = org.springframework.boot.autoconfigure.batch.BatchAutoConfiguration.class)
 @ServletComponentScan
 public class VarsqlApplication extends SpringBootServletInitializer {
 	

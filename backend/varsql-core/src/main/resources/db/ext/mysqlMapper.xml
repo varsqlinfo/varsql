@@ -85,7 +85,7 @@
 		<if test="custom != null and custom.objectNameList != null">
 			and
 			<foreach item="item" index="index" collection="custom.objectNameList" open="(" close=")" separator="or">
-				tbl.name in <foreach item="name" collection="item" open="(" separator="," close=")">#{name}</foreach>
+				tbl.TABLE_NAME in <foreach item="name" collection="item" open="(" separator="," close=")">#{name}</foreach>
 			</foreach>
 		</if>
 		ORDER  BY NAME
@@ -234,7 +234,7 @@
 		and INDEX_NAME != 'PRIMARY'
 		<if test="custom != null and custom.objectNameList != null">
 			and
-			<foreach item="item" index="index" collection="custom.objectNameList" open="and (" close=")" separator="or">
+			<foreach item="item" index="index" collection="custom.objectNameList" open="(" close=")" separator="or">
 				idx.index_name in <foreach item="name" collection="item" open="(" separator="," close=")">#{name}</foreach>
 			</foreach>
 		</if>
@@ -256,7 +256,7 @@
 		WHERE upper(TRIGGER_SCHEMA) = #{schema}
 		<if test="custom != null and custom.objectNameList != null">
 			and
-			<foreach item="item" index="index" collection="custom.objectNameList" open="and (" close=")" separator="or">
+			<foreach item="item" index="index" collection="custom.objectNameList" open="(" close=")" separator="or">
 				trigger_name in <foreach item="name" collection="item" open="(" separator="," close=")">#{name}</foreach>
 			</foreach>
 		</if>
@@ -287,7 +287,7 @@
 		WHERE upper(TRIGGER_SCHEMA) = #{schema}
 		<if test="custom != null and custom.objectNameList != null">
 			and
-			<foreach item="item" index="index" collection="custom.objectNameList" open="and (" close=")" separator="or">
+			<foreach item="item" index="index" collection="custom.objectNameList" open="(" close=")" separator="or">
 				trigger_name in <foreach item="name" collection="item" open="(" separator="," close=")">#{name}</foreach>
 			</foreach>
 		</if>
