@@ -530,6 +530,8 @@
   "드라이버 클래스를 입력하세요.": "Enter the driver class.",
   "드라이버 클래스를 찾았습니다.": "Driver class found.",
   "드라이버 파일": "Driver files",
+  "드라이버 파일 입력": "Driver file input",
+  "jar 파일을 끌어다 놓거나 버튼으로 추가하세요. {0}개까지 올릴 수 있습니다.": "Drag jar files here or add them with the button. Up to {0} files.",
   "드라이버 확인": "Check driver",
   "등록된 트리거가 없습니다. 스케줄러(Quartz)가 꺼져 있으면 비어 있습니다.": "No triggers registered. It is empty when the scheduler (Quartz) is off.",
   "등록일": "Created",

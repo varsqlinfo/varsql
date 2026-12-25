@@ -1,7 +1,7 @@
 import type { DbType, DriverClassInfo, DriverFile, DriverForm, DriverProvider } from '../apis';
 import type { DaraFormHandle, FormFieldDef } from '@/common/components/form/DaraFormView';
 import type { ListGridHandle } from '@/common/components/grid/ListGrid';
-import { Download, FileUp, Plug, X } from 'lucide-react';
+import { Plug } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { confirmDialog } from '@/common/components/ConfirmDialog';
@@ -11,7 +11,6 @@ import { PageHeader } from '@/common/components/layout/SideMenuLayout';
 import { Button } from '@/common/components/ui/button';
 import { t } from '@/common/i18n';
 import { getContextUrl } from '@/common/utils/context-path';
-import { formatFileSize } from '@/common/utils/format';
 import { invalidField } from '@/http/api-result';
 import { checkDriver, deleteDriver, fetchDbTypes, fetchDriver, fetchDriverClasses, fetchDrivers, newDriverForm, saveDriver } from '../apis';
 
@@ -46,6 +45,31 @@ function toForm(item: DriverProvider): DriverForm {
   };
 }
 
+/** 드라이버 파일 폼의 필드 이름. 값은 { driverFiles: File[], driverFilesRemoveIds: id[] } 로 나온다(@daracl/form file 렌더러) */
+const FILE_FIELD = 'driverFiles';
+
+/** 드라이버 jar 올리기(끌어다 놓기 가능). 필드 모양이 바뀌지 않아 폼을 다시 만들지 않는다(고른 파일이 유지된다) */
+const FILE_FIELDS: FormFieldDef[] = [
+  {
+    name: FILE_FIELD,
+    label: t('드라이버 파일'),
+    renderType: 'file',
+    rule: { accept: ['jar'] },
+    rendererOptions: { buttonLabel: t('jar 파일 추가'), accept: ['jar'], multiple: true },
+    description: t('jar 파일을 끌어다 놓거나 버튼으로 추가하세요. {0}개까지 올릴 수 있습니다.', MAX_DRIVER_FILES),
+  } as FormFieldDef,
+];
+
+/** 저장된 파일 → file 렌더러의 목록 항목(url 이 있으면 내려받기 아이콘이 그 주소로 간다) */
+function toFileItems(files: DriverFile[]) {
+  return files.map((file) => ({
+    fileId: file.fileId,
+    fileName: file.fileName,
+    fileSize: file.fileSize,
+    url: getContextUrl(`/api/admin/driver-files/${encodeURIComponent(file.fileId)}/download`),
+  }));
+}
+
 const GRID_FIELDS = [
   { name: 'providerName', label: t('이름'), width: 180 },
   { name: 'dbType', label: t('DB 종류'), width: 100 },
@@ -74,6 +98,7 @@ function fromValues(values: Record<string, unknown>): Partial<DriverForm> {
 export default function DriversPage() {
   const gridRef = useRef<ListGridHandle>(null);
   const formRef = useRef<DaraFormHandle>(null);
+  const fileFormRef = useRef<DaraFormHandle>(null);
   const [dbTypes, setDbTypes] = useState<DbType[]>([]);
   const [driverClasses, setDriverClasses] = useState<DriverClassInfo[]>([]);
   const [form, setForm] = useState<DriverForm>(newDriverForm);
@@ -82,7 +107,6 @@ export default function DriversPage() {
   const [newFiles, setNewFiles] = useState<File[]>([]);
   const [fileError, setFileError] = useState<string | undefined>();
   const [busy, setBusy] = useState(false);
-  const fileRef = useRef<HTMLInputElement>(null);
   // 코드로 값을 넣는 동안에는 onChange 를 무시한다(이전 상태로 계산하지 않게)
   const syncing = useRef(false);
   const setFormValues = (values: Record<string, unknown>, clear?: boolean) => {
@@ -143,6 +167,7 @@ export default function DriversPage() {
     setNewFiles([]);
     setFileError(undefined);
     setFormValues({ ...next } as unknown as Record<string, unknown>);
+    fileFormRef.current?.setValues({ [FILE_FIELD]: toFileItems(files) });
   };
 
   const open = async (item: DriverProvider) => {
@@ -175,18 +200,10 @@ export default function DriversPage() {
   const keptFiles = savedFiles.filter((file) => !removeFileIds.includes(file.fileId));
   const fileCount = keptFiles.length + newFiles.length;
 
-  const addFiles = (files: FileList | null) => {
-    if (!files) return;
-    const jars = Array.from(files).filter((file) => file.name.toLowerCase().endsWith('.jar'));
-    if (jars.length < files.length) toast.warning(t('jar 파일만 올릴 수 있습니다.'));
-    // 같은 이름은 한 번만(기존 duplicateIgnore)
-    const names = new Set([...keptFiles.map((file) => file.fileName), ...newFiles.map((file) => file.name)]);
-    const added = jars.filter((file) => !names.has(file.name));
-    if (fileCount + added.length > MAX_DRIVER_FILES) {
-      toast.error(t('파일은 {0}개까지 올릴 수 있습니다.', MAX_DRIVER_FILES));
-      return;
-    }
-    setNewFiles((prev) => [...prev, ...added]);
+  /** 파일 폼에서 파일을 추가 / 뺐을 때(버튼, 끌어다 놓기 모두) */
+  const changeFiles = (values: Record<string, unknown>) => {
+    setNewFiles((values[FILE_FIELD] as File[] | undefined) ?? []);
+    setRemoveFileIds(((values[`${FILE_FIELD}RemoveIds`] as (string | number)[] | undefined) ?? []).map(String));
     setFileError(undefined);
   };
 
@@ -217,7 +234,7 @@ export default function DriversPage() {
     setFileError(found.file);
     const first = (Object.keys(found) as (keyof typeof found)[]).find((key) => found[key]);
     if (first === 'file') {
-      document.getElementById('drv-file-add')?.focus();
+      fileFormRef.current?.focus(FILE_FIELD);
       return null;
     }
     if (first) {
@@ -289,55 +306,22 @@ export default function DriversPage() {
             <h2 className="mr-auto text-base font-semibold">{form.driverProviderId ? form.providerName || t('제공자 정보') : t('새 JDBC 제공자')}</h2>
             <Button size="sm" variant="outline" onClick={() => reset()} disabled={busy}>{t('새로 만들기')}</Button>
             {form.driverProviderId && <Button size="sm" variant="outline" className="text-destructive" onClick={remove} disabled={busy}>{t('삭제')}</Button>}
-            <Button size="sm" variant="outline" onClick={check} disabled={busy}>
-              <Plug />
-              {t('드라이버 확인')}
-            </Button>
+            {/* 저장된 제공자를 고칠 때만 보인다. 올린 jar 를 쓰는 제공자는 저장된 파일이 있어야 확인할 수 있다 */}
+            {form.driverProviderId && (form.pathType !== 'file' || keptFiles.length > 0) && (
+              <Button size="sm" variant="outline" onClick={check} disabled={busy}>
+                <Plug />
+                {t('드라이버 확인')}
+              </Button>
+            )}
             <Button size="sm" onClick={save} disabled={busy}>{t('저장')}</Button>
           </div>
           <DaraFormView ref={formRef} fields={fields} initialValues={form as unknown as Record<string, unknown>} onSubmit={save} onChange={changeValues} aria-label={t('JDBC 제공자 입력')} />
-          {form.pathType === 'file' && (
-            <section aria-label={t('드라이버 파일')} className="flex flex-col gap-2">
-              <div className="flex items-center gap-2">
-                <input
-                  ref={fileRef}
-                  id="drv-file"
-                  type="file"
-                  accept=".jar"
-                  multiple
-                  className="sr-only"
-                  aria-describedby="drv-file-hint"
-                  onChange={(e) => {
-                    addFiles(e.target.files);
-                    e.target.value = '';
-                  }}
-                />
-                <Button id="drv-file-add" size="sm" variant="outline" onClick={() => fileRef.current?.click()} disabled={fileCount >= MAX_DRIVER_FILES}>
-                  <FileUp />
-                  {t('jar 파일 추가')}
-                </Button>
-                <span id="drv-file-hint" className="text-xs text-muted-foreground">{t('jar 파일, {0}개까지 ({1}/{2})', MAX_DRIVER_FILES, fileCount, MAX_DRIVER_FILES)}</span>
-              </div>
-              {fileError && <p className="text-xs text-destructive">{fileError}</p>}
-              <ul aria-label={t('드라이버 파일')} className="flex flex-col gap-1">
-                {keptFiles.map((file) => (
-                  <li key={file.fileId} className="flex items-center gap-2 rounded border px-2 py-1 text-sm">
-                    <span className="min-w-0 flex-1 truncate">{file.fileName}</span>
-                    <span className="text-xs text-muted-foreground">{file.displaySize ?? formatFileSize(file.fileSize)}</span>
-                    <a className="inline-flex size-6 items-center justify-center rounded hover:bg-accent" href={getContextUrl(`/api/admin/driver-files/${encodeURIComponent(file.fileId)}/download`)} aria-label={t('{0} 내려받기', file.fileName)} title={t('내려받기')}><Download className="size-4" /></a>
-                    <Button variant="ghost" size="icon" className="size-6" aria-label={t('{0} 빼기', file.fileName)} onClick={() => setRemoveFileIds((prev) => [...prev, file.fileId])}><X /></Button>
-                  </li>
-                ))}
-                {newFiles.map((file) => (
-                  <li key={file.name} className="flex items-center gap-2 rounded border border-dashed px-2 py-1 text-sm">
-                    <span className="min-w-0 flex-1 truncate">{file.name}</span>
-                    <span className="text-xs text-muted-foreground">{t('{0} · 저장 전', formatFileSize(file.size))}</span>
-                    <Button variant="ghost" size="icon" className="size-6" aria-label={t('{0} 빼기', file.name)} onClick={() => setNewFiles((prev) => prev.filter((item) => item !== file))}><X /></Button>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
+          {/* 서버 경로 방식일 때도 지우지 않고 숨긴다(방식을 바꿨다 돌아와도 고른 파일이 남는다) */}
+          <section aria-label={t('드라이버 파일')} className={form.pathType === 'file' ? 'flex flex-col gap-1' : 'hidden'}>
+            <DaraFormView ref={fileFormRef} fields={FILE_FIELDS} onChange={changeFiles} aria-label={t('드라이버 파일 입력')} />
+            <p className="text-xs text-muted-foreground">{t('jar 파일, {0}개까지 ({1}/{2})', MAX_DRIVER_FILES, fileCount, MAX_DRIVER_FILES)}</p>
+            {fileError && <p className="text-xs text-destructive">{fileError}</p>}
+          </section>
         </section>
       </div>
     </section>

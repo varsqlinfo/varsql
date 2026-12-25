@@ -184,7 +184,9 @@ public class AppSetupServiceTest {
 	void setupDatabaseTypes() {
 		List<Map<String, Object>> types = SetupDatabaseType.toList();
 
-		assertEquals(8, types.size());
+		// Tibero 는 설치 목록에서 뺐다
+		assertEquals(7, types.size());
+		assertEquals(null, SetupDatabaseType.of("tibero"));
 		assertEquals("h2", types.get(0).get("type"));
 		assertEquals(Boolean.TRUE, types.get(0).get("driverAvailable"));
 		assertEquals("\"UID\"", SetupDatabaseType.ORACLE.quote("uid"));

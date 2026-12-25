@@ -206,8 +206,8 @@ importers:
         specifier: 0.2.3
         version: 0.2.3
       '@daracl/form':
-        specifier: 0.0.33
-        version: 0.0.33(@daracl/core@0.0.15)(@daracl/datetimepicker@0.0.21(@daracl/core@0.0.15))(@daracl/toast@0.0.14(@daracl/core@0.0.15))
+        specifier: 0.1.1
+        version: 0.1.1(@daracl/core@0.0.15)(@daracl/datetimepicker@0.0.21(@daracl/core@0.0.15))(@daracl/toast@0.0.14(@daracl/core@0.0.15))
       '@daracl/grid':
         specifier: file:vendor/daracl-grid-1.0.2.tgz
         version: file:vendor/daracl-grid-1.0.2.tgz
@@ -413,13 +413,13 @@ packages:
     resolution: {integrity: sha512-ngdVrshnMo+kDVX1CiRbJrTsmyjGTPtmalykG4SmUk25wxHwvHgUGQoJELFWxv4oBJmZZx40YpbkqSXZwgBIPQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
 
-  '@daracl/form@0.0.33':
-    resolution: {integrity: sha512-dDsztUzi1lxlzbB0qiK3Q/u3NjAYr6QVmFlPhhw+ck68TgUwkyupU0cARN4KJixRv/OD6H9vC13rUpwQsCpDpA==}
+  '@daracl/form@0.1.1':
+    resolution: {integrity: sha512-rBqiNZGToFFNUDNM/aEdWt9tiXpkol1w4sN+h5ZLBzMe9DC/6UMY4uPuWBM5/bp63MCksqQH1fRRYtaDcyqV0A==}
     engines: {node: '>=22.12.0'}
     peerDependencies:
-      '@daracl/core': ^0.0.15
-      '@daracl/datetimepicker': ^0.0.19
-      '@daracl/toast': ^0.0.10
+      '@daracl/core': '>=0.0.15 <0.1.0'
+      '@daracl/datetimepicker': '>=0.0.19 <0.1.0'
+      '@daracl/toast': '>=0.0.10 <0.1.0'
 
   '@daracl/grid-react@file:vendor/daracl-grid-react-1.0.1.tgz':
     resolution: {integrity: sha512-flDxwdztGiaHbi3+JftdGC/47qjFz056Dl9AcX7SkgOebkvubT8IA2JPJNK7gAWexcqwo0Kn93ZhazGuOOVoVA==, tarball: file:vendor/daracl-grid-react-1.0.1.tgz}
@@ -2128,7 +2128,7 @@ snapshots:
 
   '@daracl/diagram@0.2.3': {}
 
-  '@daracl/form@0.0.33(@daracl/core@0.0.15)(@daracl/datetimepicker@0.0.21(@daracl/core@0.0.15))(@daracl/toast@0.0.14(@daracl/core@0.0.15))':
+  '@daracl/form@0.1.1(@daracl/core@0.0.15)(@daracl/datetimepicker@0.0.21(@daracl/core@0.0.15))(@daracl/toast@0.0.14(@daracl/core@0.0.15))':
     dependencies:
       '@daracl/core': 0.0.15
       '@daracl/datetimepicker': 0.0.21(@daracl/core@0.0.15)

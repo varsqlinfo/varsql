@@ -22,7 +22,7 @@ public enum SetupDatabaseType {
 	, ORACLE("oracle", "Oracle", "jdbc:oracle:", "jdbc:oracle:thin:@localhost:1521/ORCLPDB1", '"'
 		, new String[] {"oracle.jdbc.OracleDriver", "oracle.jdbc.driver.OracleDriver"}
 		// OracleDelegate 는 oracle.sql.BLOB 을 직접 써서, 설치 화면에서 올린 드라이버(별도 클래스 로더)로는 NoClassDefFoundError 로 서버가 뜨지 않는다
-		// (2026-12-24 Oracle Free 23 에서 발생). 표준 JDBC 만 쓰는 StdJDBCDelegate 를 쓴다(Tibero 와 같다)
+		// (2026-12-24 Oracle Free 23 에서 발생). 표준 JDBC 만 쓰는 StdJDBCDelegate 를 쓴다
 		, "org.quartz.impl.jdbcjobstore.StdJDBCDelegate", null)
 	, SQLSERVER("sqlserver", "SQL Server", "jdbc:sqlserver:", "jdbc:sqlserver://localhost:1433;databaseName=varsql;encrypt=false", '"'
 		, new String[] {"com.microsoft.sqlserver.jdbc.SQLServerDriver"}
@@ -34,10 +34,8 @@ public enum SetupDatabaseType {
 	, CUBRID("cubrid", "CUBRID", "jdbc:cubrid:", "jdbc:cubrid:localhost:33000:varsql:::?charset=UTF-8", '"'
 		, new String[] {"cubrid.jdbc.driver.CUBRIDDriver"}
 		// Quartz 의 CUBRIDDelegate 는 c3p0 · CUBRID 드라이버 클래스를 직접 써서 서버가 뜨지 않는다. 표준 JDBC 만 쓰는 delegate 를 쓴다
-		, "com.varsql.web.scheduler.quartz.CubridJdbcDelegate", null)
-	, TIBERO("tibero", "Tibero", "jdbc:tibero:", "jdbc:tibero:thin:@localhost:8629:tibero", '"'
-		, new String[] {"com.tmax.tibero.jdbc.TbDriver"}
-		, "org.quartz.impl.jdbcjobstore.StdJDBCDelegate", null);
+		, "com.varsql.web.scheduler.quartz.CubridJdbcDelegate", null);
+	// Tibero 는 설치(메타 DB) 목록에서 뺐다(2026-12-25). 접속 DB 로 등록해 쓰는 것은 그대로 된다
 
 	private final String type;
 	private final String label;

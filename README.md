@@ -267,7 +267,6 @@ In the "Site settings" step of the setup screen, choose the database that stores
 | SQL Server | `jdbc:sqlserver://localhost:1433;databaseName=varsql;encrypt=false` |
 | PostgreSQL | `jdbc:postgresql://localhost:5432/varsql` |
 | CUBRID | `jdbc:cubrid:localhost:33000:varsql:::?charset=UTF-8` |
-| Tibero | `jdbc:tibero:thin:@localhost:8629:tibero` |
 
 - Prepare an empty database (schema) and an account that can create tables and sequences in advance.
 - JDBC drivers other than H2 are not included in the war. After choosing the database on the setup screen you can upload the driver jar (setup continues without restarting the server).

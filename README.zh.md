@@ -267,7 +267,6 @@ docker build -t varsql/app:latest .
 | SQL Server | `jdbc:sqlserver://localhost:1433;databaseName=varsql;encrypt=false` |
 | PostgreSQL | `jdbc:postgresql://localhost:5432/varsql` |
 | CUBRID | `jdbc:cubrid:localhost:33000:varsql:::?charset=UTF-8` |
-| Tibero | `jdbc:tibero:thin:@localhost:8629:tibero` |
 
 - 请提前准备好空的数据库(schema)以及可以创建表和序列的账号。
 - H2 以外的 JDBC 驱动不包含在 war 中。在安装界面选择数据库后可以上传驱动 jar(无需重启服务器即可继续安装)。

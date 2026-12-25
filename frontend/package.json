@@ -26,7 +26,7 @@
     "@daracl/cron-builder": "file:vendor/daracl-cron-builder-0.0.2.tgz",
     "@daracl/datetimepicker": "0.0.21",
     "@daracl/diagram": "0.2.3",
-    "@daracl/form": "0.0.33",
+    "@daracl/form": "0.1.1",
     "@daracl/grid": "file:vendor/daracl-grid-1.0.2.tgz",
     "@daracl/grid-react": "file:vendor/daracl-grid-react-1.0.1.tgz",
     "@daracl/layout": "file:vendor/daracl-layout-0.1.1.tgz",

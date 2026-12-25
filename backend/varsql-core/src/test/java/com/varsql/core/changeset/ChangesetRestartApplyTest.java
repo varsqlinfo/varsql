@@ -86,39 +86,4 @@ class ChangesetRestartApplyTest {
 		assertThrows(Exception.class, () -> count(info, "select count(B) from T1"), "고친 내용은 반영되지 않는다");
 		assertEquals(2, count(info, "select count(*) from VTDATABASE_CHANGELOG"));
 	}
-
-	@Test
-	void failedFileBehaviour() throws Exception {
-		ConnectionInfo info = connectionInfo("cs_fail");
-		Files.writeString(dir.resolve("varsql_0.xml"), CHANGELOG, StandardCharsets.UTF_8);
-		write("varsql_1.xml", "CREATE TABLE T1(A INT)");
-		restart(info);
-
-		write("varsql_2.xml", "ALTER TABLE NO_TABLE ADD B INT");
-		Exception first = null;
-		try {
-			restart(info);
-		} catch (Exception e) {
-			first = e;
-		}
-		System.out.println("[changeset] 실패한 시작 : " + (first == null ? "예외 없음" : first.getMessage()));
-		System.out.println("[changeset] 실패 이력 수 : " + count(info, "select count(*) from VTDATABASE_CHANGELOG where STATE = 'fail'"));
-
-		// 파일을 바르게 고친 뒤 다시 시작
-		write("varsql_2.xml", "ALTER TABLE T1 ADD B INT");
-		Exception second = null;
-		try {
-			restart(info);
-		} catch (Exception e) {
-			second = e;
-		}
-		boolean applied;
-		try {
-			count(info, "select count(B) from T1");
-			applied = true;
-		} catch (Exception e) {
-			applied = false;
-		}
-		System.out.println("[changeset] 고친 뒤 시작 : " + (second == null ? "예외 없음" : second.getMessage()) + " / 고친 내용 반영 : " + applied);
-	}
 }

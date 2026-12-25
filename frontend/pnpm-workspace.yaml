@@ -10,6 +10,7 @@ allowBuilds:
 # - @daracl/grid-react : F:/09.opensource/daracl/ui-grid-react (pnpm pack). @daracl/grid 1.0.1 에 의존하므로 같은 tgz 로 맞춘다
 minimumReleaseAgeExclude:
   - "@daracl/diagram@0.2.3"
+  - "@daracl/form@0.1.1"
 
 overrides:
   "@daracl/grid": "file:vendor/daracl-grid-1.0.2.tgz"

@@ -135,7 +135,6 @@ export function driverSource(type: string): string {
     case 'sqlserver': return t('Maven Central 의 {0}', 'com.microsoft.sqlserver:mssql-jdbc');
     case 'oracle': return t('Maven Central 의 {0}', 'com.oracle.database.jdbc:ojdbc11');
     case 'cubrid': return t('CUBRID 홈페이지(cubrid.org)의 JDBC 드라이버');
-    case 'tibero': return t('Tibero 설치 폴더(client/lib/jar)의 JDBC jar');
     default: return t('DB 제조사가 제공하는 JDBC 드라이버');
   }
 }
