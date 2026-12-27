@@ -44,7 +44,9 @@ JPA Entity 는 `varsql-web/.../model/entity/**` 에 위 테이블과 1:1 로 매
 - 한 번만: 넣은 파일은 `VTDATABASE_CHANGELOG` 에 `TYPE = 'data'` 로 남긴다. 이력이 있는 파일은 다시 넣지 않으므로 관리자가 지운 행이 재시작 때 되살아나지 않는다. 데이터를 더 넣으려면 새 이름의 파일을 추가한다.
 - 기존 데이터 보호: 기본 키가 같은 행이 있으면 그 행은 건너뛰고 바꾸지 않는다.
 - 실패: 파일 하나가 실패하면(예: unique 제약) 그 파일만 되돌리고 로그를 남긴다. 서버 시작은 막지 않고 다음 시작 때 다시 시도한다.
-- 현재 데이터: AI Provider 8건, AI 모델 21건(API Key 는 비어 있다).
+- 현재 데이터: AI Provider 8건, AI 모델 21건(API Key 는 비어 있다), DB 종류 `VTDBTYPE.json` 17건, 드라이버 종류 `VTDBTYPE_DRIVER_TYPE.json` 19건.
+- DB 종류 / 드라이버 종류(2026-12-26): changeset `varsql_2` 의 insert 문을 빼고 이 JSON 으로 옮겼다(작업 중에 만들었던 `varsql_8`, `varsql_9` 는 내용을 JSON 에 합치고 지웠다). 새 DB 종류나 드라이버를 추가할 때는 changeset 8벌을 고치지 않고 이 두 파일에 행을 추가한다(기본 키가 없는 행만 들어간다). 다만 이미 이력이 남은 파일은 다시 읽지 않으므로, 배포한 뒤에 행을 더 넣으려면 새 이름의 파일(예: `VTDBTYPE_2.json`, `tableName` 은 그대로)을 추가한다. 기존 행의 값을 바꾸는 것은 JSON 으로 되지 않으므로 새 changeset 의 update 로 한다.
+- 설치 선택(`useAiData = N`)으로 건너뛰는 것은 `VTAI_` 로 시작하는 파일뿐이다. DB 종류 / 드라이버 종류는 항상 넣는다.
 
 ## 5. AI SQL 대화 이력 (varsql_5.xml)
 

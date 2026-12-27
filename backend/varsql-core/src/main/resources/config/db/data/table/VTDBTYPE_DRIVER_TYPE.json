@@ -1,0 +1,265 @@
+{
+  "metadata": {
+    "exportInfo": {
+      "tableName": "VTDBTYPE_DRIVER_TYPE",
+      "columns": [
+        {
+          "name": "DRIVER_ID",
+          "alias": "DRIVER_ID",
+          "type": "CHARACTER VARYING",
+          "typeCode": 12,
+          "number": false,
+          "lob": false
+        },
+        {
+          "name": "DBTYPE",
+          "alias": "DBTYPE",
+          "type": "CHARACTER VARYING",
+          "typeCode": 12,
+          "number": false,
+          "lob": false
+        },
+        {
+          "name": "DBDRIVER",
+          "alias": "DBDRIVER",
+          "type": "CHARACTER VARYING",
+          "typeCode": 12,
+          "number": false,
+          "lob": false
+        },
+        {
+          "name": "VALIDATION_QUERY",
+          "alias": "VALIDATION_QUERY",
+          "type": "CHARACTER VARYING",
+          "typeCode": 12,
+          "number": false,
+          "lob": false
+        },
+        {
+          "name": "DRIVER_DESC",
+          "alias": "DRIVER_DESC",
+          "type": "CHARACTER VARYING",
+          "typeCode": 12,
+          "number": false,
+          "lob": false
+        },
+        {
+          "name": "URL_FORMAT",
+          "alias": "URL_FORMAT",
+          "type": "CHARACTER VARYING",
+          "typeCode": 12,
+          "number": false,
+          "lob": false
+        },
+        {
+          "name": "DEFAULT_PORT",
+          "alias": "DEFAULT_PORT",
+          "type": "INTEGER",
+          "typeCode": 4,
+          "number": true,
+          "lob": false
+        },
+        {
+          "name": "SCHEMA_TYPE",
+          "alias": "SCHEMA_TYPE",
+          "type": "CHARACTER VARYING",
+          "typeCode": 12,
+          "number": false,
+          "lob": false
+        }
+      ]
+    }
+  },
+  "items": [
+    {
+      "DRIVER_ID": "001",
+      "DBTYPE": "oracle",
+      "DBDRIVER": "oracle.jdbc.driver.OracleDriver",
+      "VALIDATION_QUERY": "select 1 from dual",
+      "DRIVER_DESC": "oracle",
+      "URL_FORMAT": "jdbc:oracle:thin:@{serverIp}{if(port)}:{port}{endif}:{databaseName}",
+      "DEFAULT_PORT": 1521,
+      "SCHEMA_TYPE": "user"
+    },
+    {
+      "DRIVER_ID": "002",
+      "DBTYPE": "db2",
+      "DBDRIVER": "com.ibm.db2.jcc.DB2Driver",
+      "VALIDATION_QUERY": "select 1 from sysibm.sysdummy1",
+      "DRIVER_DESC": "db2",
+      "URL_FORMAT": "jdbc:db2://{serverIp}{if(port)}:{port}{endif}/{databaseName}",
+      "DEFAULT_PORT": -1,
+      "SCHEMA_TYPE": "user"
+    },
+    {
+      "DRIVER_ID": "003",
+      "DBTYPE": "mysql",
+      "DBDRIVER": "com.mysql.jdbc.Driver",
+      "VALIDATION_QUERY": "select 1",
+      "DRIVER_DESC": "mysql",
+      "URL_FORMAT": "jdbc:mysql://{serverIp}{if(port)}:{port}{endif}/{databaseName}",
+      "DEFAULT_PORT": -1,
+      "SCHEMA_TYPE": "db"
+    },
+    {
+      "DRIVER_ID": "004",
+      "DBTYPE": "h2",
+      "DBDRIVER": "org.h2.Driver",
+      "VALIDATION_QUERY": "select 1",
+      "DRIVER_DESC": "h2",
+      "URL_FORMAT": "jdbc:h2:{serverIp}",
+      "DEFAULT_PORT": -1,
+      "SCHEMA_TYPE": "PUBLIC"
+    },
+    {
+      "DRIVER_ID": "005",
+      "DBTYPE": "sqlserver",
+      "DBDRIVER": "com.microsoft.jdbc.sqlserver.SQLServerDriver",
+      "VALIDATION_QUERY": "select 1",
+      "DRIVER_DESC": "SQL SERVER 2000",
+      "URL_FORMAT": "jdbc:microsoft:sqlserver://{serverIp}{if(port)}:{port}{endif};databaseName={databaseName}",
+      "DEFAULT_PORT": -1,
+      "SCHEMA_TYPE": "db"
+    },
+    {
+      "DRIVER_ID": "006",
+      "DBTYPE": "sqlserver",
+      "DBDRIVER": "com.microsoft.sqlserver.jdbc.SQLServerDriver",
+      "VALIDATION_QUERY": "select 1",
+      "DRIVER_DESC": "SQL SERVER 2005",
+      "URL_FORMAT": "jdbc:sqlserver://{serverIp}{if(port)}:{port}{endif};databaseName={databaseName}",
+      "DEFAULT_PORT": -1,
+      "SCHEMA_TYPE": "db"
+    },
+    {
+      "DRIVER_ID": "007",
+      "DBTYPE": "sybase",
+      "DBDRIVER": "com.sybase.jdbc4.jdbc.SybDriver",
+      "VALIDATION_QUERY": "select 1",
+      "DRIVER_DESC": "sybase",
+      "URL_FORMAT": "jdbc:sybase:Tds:{serverIp}{if(port)}:{port}{endif}?ServiceName={databaseName}",
+      "DEFAULT_PORT": -1,
+      "SCHEMA_TYPE": "db"
+    },
+    {
+      "DRIVER_ID": "008",
+      "DBTYPE": "postgresql",
+      "DBDRIVER": "org.postgresql.Driver",
+      "VALIDATION_QUERY": "select 1",
+      "DRIVER_DESC": "postgresql",
+      "URL_FORMAT": "jdbc:postgresql://{serverIp}{if(port)}:{port}{endif}/{databaseName}",
+      "DEFAULT_PORT": 5432,
+      "SCHEMA_TYPE": "db"
+    },
+    {
+      "DRIVER_ID": "009",
+      "DBTYPE": "firebird",
+      "DBDRIVER": "org.firebirdsql.jdbc.FBDriver",
+      "VALIDATION_QUERY": "select 1 from rdb$database",
+      "DRIVER_DESC": "firebird",
+      "URL_FORMAT": "jdbc:firebirdsql://{serverIp}{if(port)}:{port}{endif}/{databaseName}",
+      "DEFAULT_PORT": 3050,
+      "SCHEMA_TYPE": "user"
+    },
+    {
+      "DRIVER_ID": "010",
+      "DBTYPE": "derby",
+      "DBDRIVER": "org.apache.derby.client.ClientAutoloadedDriver",
+      "VALIDATION_QUERY": "values 1",
+      "DRIVER_DESC": "derby",
+      "URL_FORMAT": "jdbc:derby://{serverIp}{if(port)}:{port}{endif}/{databaseName}",
+      "DEFAULT_PORT": -1,
+      "SCHEMA_TYPE": "user"
+    },
+    {
+      "DRIVER_ID": "011",
+      "DBTYPE": "hsqldb",
+      "DBDRIVER": "org.hsqldb.jdbc.JDBCDriver",
+      "VALIDATION_QUERY": "select 1 from INFORMATION_SCHEMA.SYSTEM_USERS",
+      "DRIVER_DESC": "hsqldb",
+      "URL_FORMAT": "jdbc:hsqldb:hsql://{serverIp}{if(port)}:{port}{endif}/{databaseName}",
+      "DEFAULT_PORT": -1,
+      "SCHEMA_TYPE": "user"
+    },
+    {
+      "DRIVER_ID": "012",
+      "DBTYPE": "tibero",
+      "DBDRIVER": "com.tmax.tibero.jdbc.TbDriver",
+      "VALIDATION_QUERY": "select 1 from dual",
+      "DRIVER_DESC": "tibero",
+      "URL_FORMAT": "jdbc:tibero:thin:@{serverIp}{if(port)}:{port}{endif}:{databaseName}",
+      "DEFAULT_PORT": -1,
+      "SCHEMA_TYPE": "user"
+    },
+    {
+      "DRIVER_ID": "013",
+      "DBTYPE": "mariadb",
+      "DBDRIVER": "org.mariadb.jdbc.Driver",
+      "VALIDATION_QUERY": "select 1",
+      "DRIVER_DESC": "mariadb",
+      "URL_FORMAT": "jdbc:mariadb://{serverIp}{if(port)}:{port}{endif}/{databaseName}",
+      "DEFAULT_PORT": -1,
+      "SCHEMA_TYPE": "db"
+    },
+    {
+      "DRIVER_ID": "014",
+      "DBTYPE": "cubrid",
+      "DBDRIVER": "cubrid.jdbc.driver.CUBRIDDriver",
+      "VALIDATION_QUERY": "select 1",
+      "DRIVER_DESC": "cubrid",
+      "URL_FORMAT": "jdbc:cubrid:{serverIp}{if(port)}:{port}{endif}:{databaseName}:::",
+      "DEFAULT_PORT": -1,
+      "SCHEMA_TYPE": "db"
+    },
+    {
+      "DRIVER_ID": "015",
+      "DBTYPE": "mysql",
+      "DBDRIVER": "com.mysql.cj.jdbc.Driver",
+      "VALIDATION_QUERY": "select 1",
+      "DRIVER_DESC": "mysql",
+      "URL_FORMAT": "jdbc:mysql://{serverIp}{if(port)}:{port}{endif}/{databaseName}",
+      "DEFAULT_PORT": -1,
+      "SCHEMA_TYPE": "db"
+    },
+    {
+      "DRIVER_ID": "016",
+      "DBTYPE": "oracle",
+      "DBDRIVER": "oracle.jdbc.OracleDriver",
+      "VALIDATION_QUERY": "select 1 from dual",
+      "DRIVER_DESC": "ojdbc 11 이상",
+      "URL_FORMAT": "jdbc:oracle:thin:@{serverIp}{if(port)}:{port}{endif}/{databaseName}",
+      "DEFAULT_PORT": 1521,
+      "SCHEMA_TYPE": "user"
+    },
+    {
+      "DRIVER_ID": "017",
+      "DBTYPE": "sqlite",
+      "DBDRIVER": "org.sqlite.JDBC",
+      "VALIDATION_QUERY": "select 1",
+      "DRIVER_DESC": "sqlite",
+      "URL_FORMAT": "jdbc:sqlite:{databaseName}",
+      "DEFAULT_PORT": -1,
+      "SCHEMA_TYPE": "db"
+    },
+    {
+      "DRIVER_ID": "018",
+      "DBTYPE": "clickhouse",
+      "DBDRIVER": "com.clickhouse.jdbc.ClickHouseDriver",
+      "VALIDATION_QUERY": "select 1",
+      "DRIVER_DESC": "clickhouse",
+      "URL_FORMAT": "jdbc:clickhouse://{serverIp}{if(port)}:{port}{endif}/{databaseName}",
+      "DEFAULT_PORT": 8123,
+      "SCHEMA_TYPE": "db"
+    },
+    {
+      "DRIVER_ID": "019",
+      "DBTYPE": "altibase",
+      "DBDRIVER": "Altibase.jdbc.driver.AltibaseDriver",
+      "VALIDATION_QUERY": "select 1 from dual",
+      "DRIVER_DESC": "altibase",
+      "URL_FORMAT": "jdbc:Altibase://{serverIp}{if(port)}:{port}{endif}/{databaseName}",
+      "DEFAULT_PORT": 20300,
+      "SCHEMA_TYPE": "user"
+    }
+  ]
+}

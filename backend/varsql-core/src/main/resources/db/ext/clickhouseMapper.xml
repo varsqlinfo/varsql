@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+	 PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	 "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+	ClickHouse system 테이블 조회. ClickHouse 26.8 (clickhouse-jdbc 0.11.3) 에서 확인(2026-12-26).
+	테이블 / 뷰 목록과 컬럼은 JDBC 표준 메타로 읽는다(MapperObjectDBMeta). 여기에는 DDL 조회만 둔다.
+	DB(database)가 스키마 자리에 들어간다.
+-->
+<mapper namespace="clickhouse.mata">
+
+	<!-- 테이블 DDL (create table 문 전체) -->
+	<select id="tableScript" parameterType="databaseParamInfo" resultType="string">
+		select concat(create_table_query, ';') from system.tables
+		where database = #{schema} and name = #{objectName}
+	</select>
+
+	<!-- 뷰 DDL (create view 문 전체) -->
+	<select id="viewScript" parameterType="databaseParamInfo" resultType="string">
+		select create_table_query from system.tables
+		where database = #{schema} and name = #{objectName}
+	</select>
+
+</mapper>

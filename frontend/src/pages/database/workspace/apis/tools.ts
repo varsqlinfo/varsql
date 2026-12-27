@@ -405,3 +405,68 @@ export async function renderTemplate(conuid: string, template: string, data: Rec
   const result = await request({ url: `${base(conuid)}/utils/template-render`, method: 'post', data: { template, data, trim } });
   return typeof result.item === 'string' ? result.item : '';
 }
+
+/** 테이블 데이터 수정 : 행을 가리키는 방법(ROWID : DB 의 행 식별자, PK : primary key, ALL : 비교할 수 있는 모든 컬럼) */
+export type TableEditKeyType = 'ROWID' | 'PK' | 'ALL';
+
+export interface TableEditColumn {
+  name: string;
+  typeCode: number;
+  typeName: string;
+  editable: boolean;
+  primaryKey: boolean;
+  /** 행을 추가할 때 값을 꼭 적어야 하는 컬럼(NOT NULL 이고 기본값이 없다) */
+  required?: boolean;
+  /** 긴 글 컬럼(CLOB, NCLOB, LONGVARCHAR 등). 폼의 여러 줄 입력칸에서 고친다 */
+  longText?: boolean;
+}
+
+export interface TableEditInfo {
+  schema?: string;
+  tableName: string;
+  keyType: TableEditKeyType;
+  keyColumns: string[];
+  columns: TableEditColumn[];
+  /** 수정할 데이터를 읽는 SQL(ROWID 방식이면 첫 컬럼이 행 식별자) */
+  selectSql: string;
+  rowIdColumn?: string | null;
+  editable: boolean;
+  message?: string | null;
+}
+
+/** 행에 할 일(서버 TableRowEdit.Action) */
+export type TableRowAction = 'UPDATE' | 'INSERT' | 'DELETE';
+
+/** 반영한 행 수 */
+export interface TableEditResult {
+  updated: number;
+  inserted: number;
+  deleted: number;
+}
+
+/** 바꾼 행 하나(서버 TableRowEdit). INSERT 의 values 는 넣을 값(적지 않은 컬럼은 DB 의 기본값) */
+export interface TableRowEdit {
+  action: TableRowAction;
+  rowId?: string | null;
+  original: Record<string, unknown>;
+  values: Record<string, unknown>;
+}
+
+/** 테이블 데이터 수정 정보(행을 가리키는 방법, 컬럼, 조회 SQL) */
+export async function fetchTableEditInfo(conuid: string, objectName: string, schema?: string): Promise<TableEditInfo> {
+  const result = await request({ url: `${base(conuid)}/data-edit/info`, method: 'get', params: { objectName, schema: schema || undefined } });
+  return result.item as TableEditInfo;
+}
+
+/** 바꾼 행(수정 / 추가 / 삭제) 반영. 모든 행이 한 건씩 반영되어야 commit 된다. 아니면 ApiError(body.item : reason, rowIndex, affected) */
+export async function applyTableEdits(conuid: string, objectName: string, schema: string | undefined, rows: TableRowEdit[]): Promise<TableEditResult> {
+  const result = await request({
+    url: `${base(conuid)}/data-edit/apply`,
+    method: 'post',
+    data: toForm({ objectName, schema: schema || undefined, rows: JSON.stringify(rows) }),
+    timeout: 0,
+    loading: { content: t('반영하는 중…'), time: true },
+  });
+  const item = (result.item ?? {}) as Partial<TableEditResult>;
+  return { updated: Number(item.updated ?? 0), inserted: Number(item.inserted ?? 0), deleted: Number(item.deleted ?? 0) };
+}

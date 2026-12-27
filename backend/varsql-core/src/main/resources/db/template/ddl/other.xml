@@ -14,6 +14,11 @@ $$ var i = 0;
 $$ for (var c : columnList) {
     ${h:addChar(i, '', ',')} ${c.name} ${h:ddlTableValue('typeAndLength', c, dbType)} ${h:ddlTableValue('default', c, dbType)} ${h:ddlTableValue('nullable', c, dbType)}
 $$ i = i + 1; }
+$$ for (var k : h:constraintKeys(keyList)) {
+$$   if (k.type == 'PK') {
+    , PRIMARY KEY (${k.columns})
+$$   }
+$$ }
 );
 
 ${sourceText}
@@ -219,10 +224,14 @@ $$ if (ddlOpt.addDropClause) {
 $$ }
 
 CREATE SEQUENCE ${objectName}
-START WITH 1
+START WITH ${item.lastNumber ?? 1}
 INCREMENT BY ${item.increment}
+$$ if (item.minValue != null) {
 MINVALUE ${item.minValue}
+$$ }
+$$ if (item.maxValue != null) {
 MAXVALUE ${item.maxValue}
+$$ }
 		</create>
 	</sequence>
 	

@@ -23,6 +23,7 @@ import { invalidateCompletion } from '../sqlCompletion';
 import { defaultSchemaOf, qualifiedName, schemaListOf, useWorkspace } from '../store';
 import { ObjectDataExportDialog, TemplateResultDialog } from '../tools/ObjectDialogs';
 import { countObjectSql, generateSql, SQL_KIND_LABEL, TABLE_SQL_KINDS, VIEW_SQL_KINDS } from '../tools/sqlGen';
+import { TableDataEditDialog } from '../tools/TableDataEditDialog';
 import { generateFromTemplate, parseUserTemplates } from '../tools/userTemplates';
 
 interface MenuState {
@@ -60,6 +61,7 @@ export function ObjectPanel({ panel }: PanelComponentProps) {
   const runSql = useWorkspace((state) => state.runSql);
   const info = useWorkspace((state) => state.info);
   const schema = useWorkspace((state) => state.schema);
+  const limit = useWorkspace((state) => state.limit);
   const setSchema = useWorkspace((state) => state.setSchema);
   const defaultSchema = defaultSchemaOf(info);
   const schemaList = schemaListOf(info);
@@ -67,6 +69,8 @@ export function ObjectPanel({ panel }: PanelComponentProps) {
   const sqlName = (name: string) => qualifiedName(name, schema, defaultSchema);
   const [menu, setMenu] = useState<MenuState | null>(null);
   const [exportTarget, setExportTarget] = useState<string | null>(null);
+  /** 데이터 수정 창을 연 테이블 */
+  const [editTarget, setEditTarget] = useState<string | null>(null);
   /** 사용자 템플릿(설정 > DB 설정 > 객체 메뉴 템플릿). 메뉴를 열 때마다 다시 읽어 설정 변경을 반영한다 */
   const [userTemplates, setUserTemplates] = useState<UserTemplateGroup[]>([]);
   const [templateResult, setTemplateResult] = useState<{ title: string; value: string; language: string } | null>(null);
@@ -210,7 +214,7 @@ export function ObjectPanel({ panel }: PanelComponentProps) {
 
   /**
    * 객체 우클릭 메뉴(기존 varsql.db.ui.js 컨텍스트 메뉴와 같은 구성).
-   * 테이블: 이름 / 데이터 보기 ▸ / 복사 / sql ▸ / 사용자 템플릿 ▸ / 내보내기 ▸ / 새로고침.
+   * 테이블: 이름 / 데이터 보기 ▸ / 데이터 수정 / 복사 / sql ▸ / 사용자 템플릿 ▸ / 내보내기 ▸ / 새로고침.
    * 뷰: 이름 / 데이터 보기 ▸ / 복사 / sql ▸(select * / select column) / 사용자 템플릿 ▸. 그 밖의 객체: 이름 / 복사.
    */
   const menuItems = (name: string): MenuEntry[] => {
@@ -229,6 +233,8 @@ export function ObjectPanel({ panel }: PanelComponentProps) {
             ],
           }]
         : []),
+      // 데이터 수정은 테이블만(뷰는 수정 대상이 아니다)
+      ...(isTable ? [{ label: t('데이터 수정'), onSelect: () => setEditTarget(name) }] : []),
       { label: t('복사'), onSelect: () => copyName(name) },
       ...(hasColumns
         ? [
@@ -351,6 +357,10 @@ export function ObjectPanel({ panel }: PanelComponentProps) {
       {/* 내보내기는 입력하던 내용을 잃지 않게 바깥을 눌러도 닫지 않는다 */}
       <DialogBackdropLock>
         <ObjectDataExportDialog conuid={conuid} open={exportTarget !== null} onClose={() => setExportTarget(null)} objectName={exportTarget ?? ''} schema={schema} maxExportCount={info.maxExportCount} />
+      </DialogBackdropLock>
+      {/* 고치던 값을 잃지 않게 바깥을 눌러도 닫지 않는다 */}
+      <DialogBackdropLock>
+        <TableDataEditDialog conuid={conuid} objectName={editTarget} schema={schema} limit={limit} onClose={() => setEditTarget(null)} />
       </DialogBackdropLock>
     </div>
   );

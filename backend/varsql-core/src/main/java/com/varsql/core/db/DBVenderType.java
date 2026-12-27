@@ -17,13 +17,17 @@ public enum DBVenderType {
     // 테이블 · 뷰 목록이 항상 비어 나왔다(2026-12-24 SQL Server 2022 에서 확인). 버전 차이(시퀀스)는 SqlserverDBMeta 의 버전 목록으로 나눈다
     SQLSERVER("sqlserver", "com.microsoft.sqlserver.jdbc.SQLServerDriver", false, 1433),
     MARIADB("mariadb", "org.mariadb.jdbc.Driver", false, 3306),
-    DERBY("derby", "org.apache.derby.jdbc.ClientDriver", false, 1527),
-    HSQLDB("hsqldb", "org.hsqldb.jdbcDriver", false, 9001),
+    DERBY("derby", "org.apache.derby.client.ClientAutoloadedDriver", false, 1527),
+    HSQLDB("hsqldb", "org.hsqldb.jdbc.JDBCDriver", false, 9001),
     POSTGRESQL("postgresql", "org.postgresql.Driver", false, 5432),
     H2("h2", "org.h2.Driver", false, 9092),
     TIBERO("tibero", "com.tmax.tibero.jdbc.TbDriver", false, 8629),
     CUBRID("cubrid", "cubrid.jdbc.driver.CUBRIDDriver", false, 33000),
     SYBASE("sybase", "com.sybase.jdbc4.jdbc.SybDriver",false, 5000),
+    SQLITE("sqlite", "org.sqlite.JDBC", false, -1),
+    FIREBIRD("firebird", "org.firebirdsql.jdbc.FBDriver", false, 3050),
+    CLICKHOUSE("clickhouse", "com.clickhouse.jdbc.ClickHouseDriver", false, 8123),
+    ALTIBASE("altibase", "Altibase.jdbc.driver.AltibaseDriver", false, 20300),
 	OTHER("other", null, false, -1);
 	
 	private String dbVenderName;

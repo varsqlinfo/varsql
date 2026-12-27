@@ -301,6 +301,7 @@
 		  event 0 UPDATE, 1 STATEMENT UPDATE, 2 DELETE, 3 STATEMENT DELETE, 4 INSERT, 5 STATEMENT INSERT, 8 COMMIT, 9 ROLLBACK
 		  condition_time / action_time 1 BEFORE, 2 AFTER, 3 DEFERRED
 		  action_type 1 실행문, 2 REJECT, 3 INVALIDATE TRANSACTION, 4 PRINT
+		  대상 테이블 이름은 db_trig 뷰에서 읽는다 — CUBRID 11.3 에서 t.target_class.class_name 은 "does not have attribute class_name" 오류가 난다(2026-12-26)
 	 -->
 	<select id="objectScriptSource" parameterType="databaseParamInfo" resultType="string">
 		SELECT
@@ -309,7 +310,7 @@
 			|| CHR(10) || (CASE IFNULL(t.condition_time, t.action_time) WHEN 1 THEN 'BEFORE' WHEN 2 THEN 'AFTER' ELSE 'DEFERRED' END)
 			|| ' ' || (CASE t.event WHEN 0 THEN 'UPDATE' WHEN 1 THEN 'STATEMENT UPDATE' WHEN 2 THEN 'DELETE' WHEN 3 THEN 'STATEMENT DELETE'
 				WHEN 4 THEN 'INSERT' WHEN 5 THEN 'STATEMENT INSERT' WHEN 8 THEN 'COMMIT' WHEN 9 THEN 'ROLLBACK' ELSE '' END)
-			|| IFNULL(' ON ' || t.target_class.class_name || IFNULL('(' || t.target_attribute || ')', ''), '')
+			|| IFNULL(' ON ' || (SELECT g.target_class_name FROM db_trig g WHERE g.trigger_name = t.name AND g.owner_name = upper(#{schema})) || IFNULL('(' || t.target_attribute || ')', ''), '')
 			|| IFNULL(CHR(10) || 'IF ' || t.condition, '')
 			|| CHR(10) || 'EXECUTE '
 			|| (CASE WHEN t.condition_time IS NOT NULL AND t.action_time &lt;&gt; t.condition_time
@@ -320,6 +321,20 @@
 			|| ';' AS "SOURCE"
 		FROM db_trigger t
 		WHERE t.name = #{objectName}
+	</select>
+
+	<!--
+		trigger script(권한 없을 때) : db_trigger 를 읽지 못하는 계정은 db_trig 뷰의 시점과 대상 테이블만 알 수 있다.
+		이벤트(INSERT / UPDATE / DELETE)와 실행문은 db_trig 에 없어 주석으로 알린다 (CUBRID 11.3 일반 사용자에서 확인, 2026-12-26)
+	 -->
+	<select id="objectScriptSourceBasic" parameterType="databaseParamInfo" resultType="string">
+		SELECT
+			'/* db_trigger 조회 권한이 없어 이벤트와 실행문은 확인하지 못했습니다 (DBA 계정으로 접속하면 전체가 나옵니다) */'
+			|| CHR(10) || (CASE g.action_time WHEN 1 THEN 'BEFORE' WHEN 2 THEN 'AFTER' ELSE 'DEFERRED' END)
+			|| ' /* event */ ON ' || g.target_class_name || IFNULL('(' || g.target_attr_name || ')', '')
+			|| CHR(10) || 'EXECUTE /* action */;' AS "SOURCE"
+		FROM db_trig g
+		WHERE g.trigger_name = #{objectName} AND g.owner_name = upper(#{schema})
 	</select>
 
 	<!-- trigger info map -->

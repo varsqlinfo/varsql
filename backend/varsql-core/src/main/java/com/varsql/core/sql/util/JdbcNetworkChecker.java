@@ -51,6 +51,9 @@ public class JdbcNetworkChecker {
             case DB2:
             case TIBERO:
             case CUBRID:
+            case FIREBIRD:
+            case CLICKHOUSE:
+            case ALTIBASE:
                 result.addAll(parseCommaOrSingleHosts(url, dbType));
                 break;
             default:

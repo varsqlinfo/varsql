@@ -64,6 +64,8 @@ React 화면이 쓰는 API 목록이다. 컨트롤러 코드의 매핑에서 뽑
 | POST | `/api/databases/{conuid}/sql/execute` | SQLController |
 | POST | `/api/databases/{conuid}/sql/export` | SQLController |
 | POST | `/api/databases/{conuid}/sql/explain` | SQLController (실행계획. sql, sqlParam, analyze. body.list = 문장별 { sql, dbType, analyze, nodes 트리, columns + rows 표, text 글 }. 지원 여부는 workspace 의 executionPlan.supported / analyze) |
+| GET | `/api/databases/{conuid}/data-edit/info` | TableDataEditController (테이블 데이터 수정 정보. objectName, schema. body.item = { keyType : ROWID / PK / ALL, keyColumns, columns[name, typeCode, typeName, editable, primaryKey, required(행 추가 때 필수 : NOT NULL 이고 기본값 / 자동 증가가 없다)], selectSql, rowIdColumn, editable, message : NO_KEY_COLUMN / NOT_SUPPORTED }. 화면은 selectSql 을 `/sql/execute` 로 실행해 행을 읽는다) |
+| POST | `/api/databases/{conuid}/data-edit/apply` | TableDataEditController (바꾼 행 반영 : 수정 / 추가 / 삭제. objectName, schema, rows = JSON `[{ action : UPDATE(기본) / INSERT / DELETE, rowId, original:{컬럼:값}, values:{컬럼:새 값} }]`, 한 번에 500 행까지, 주어진 순서대로 처리. INSERT 의 values 에 없는 컬럼은 DB 의 기본값, DELETE 는 UPDATE 와 같은 방법으로 행을 찾는다. 한 트랜잭션으로 처리해 모든 행이 한 건씩 반영된 뒤에만 commit 하고, 하나라도 실패하면 전체 rollback. 한 행이 정확히 1 건에 반영되지 않으면 오류 + body.item = { reason : NOT_SINGLE_ROW, rowIndex, affected }. 성공 : body.item = { updated, inserted, deleted }) |
 | POST | `/api/databases/{conuid}/sql/format` | SQLController |
 | POST | `/api/databases/{conuid}/sql/grid-download` | SQLController |
 | DELETE | `/api/databases/{conuid}/sql-files/{sqlId}` | SQLFileController |
@@ -72,6 +74,21 @@ React 화면이 쓰는 API 목록이다. 컨트롤러 코드의 매핑에서 뽑
 | GET | `/api/databases/{conuid}/sql-files/{sqlId}` | SQLFileController |
 | POST | `/api/databases/{conuid}/sql-files` | SQLFileController |
 | POST | `/api/databases/{conuid}/sql-files/save-all` | SQLFileController |
+
+### 테이블 데이터 수정의 DB 별 설정
+
+- 행을 찾는 순서 : DB 의 행 식별자(Oracle / Tibero ROWID, PostgreSQL ctid, H2 _ROWID_) → primary key → 비교할 수 있는 모든 컬럼(LOB, 바이너리, 실수 제외).
+- DB 별 처리기는 `com.varsql.db.ext.<db>.<Db>DataEditor`(AbstractTableDataEditor 상속)이고 `@MetaBeanConfig(tableDataEditorBean = ...)` 로 등록한다. 등록하지 않은 DB 는 `TableDataEditorOther`(기본 설정).
+- 설정은 처리기의 생성자에서 등록한다 : `setConfig(TableDataEditConfig.builder()...build())`. 등록하지 않으면 기본값(행 식별자 없음, 드라이버가 알려주는 이름 감싸기, 스키마로 primary key 조회).
+- 버전별 설정 : `setConfig(DBVersionInfo.builder(major, minor, patch).build(), 설정)` — 접속한 DB 의 버전이 그 버전 **이하**이면 그 설정, 아니면 기본(최신) 설정. 버전은 접속한 DB 가 JDBC 로 알려주는 major / minor 로 비교한다(patch 는 보지 않는다. 접속 정보에 등록한 버전이 아니다).
+- 설정 값 : `supported`, `rowIdSelect`({alias}), `rowIdWhere`(? 하나), `rowIdBind`(STRING / LONG), `identifierQuote`(QUOTE_AUTO / 글자 / QUOTE_NONE), `primaryKeyLookup`(SCHEMA / CATALOG / NONE), `selectSql`({rowId} {alias} {table}), `updateSql`({table} {set} {where}), `insertSql`({table} {columns} {values}), `deleteSql`({table} {where}).
+- 설정으로 표현할 수 없는 동작은 처리기에서 메서드(isComparable, isEditableType, bindValue, resolveConfig ...)를 재정의하거나 `TableDataEditor` 를 직접 구현한다.
+- DB2 / Derby / HSQLDB 는 전용 클래스(`com.varsql.db.ext.{db2,derby,hsqldb}` 의 DBMeta, DDLScript, DataTypeFactory, DataEditor)를 갖는다. 테이블 / 뷰는 JDBC 표준 메타로, 함수 · 프로시저 · 인덱스 · 트리거 · 시퀀스는 시스템 카탈로그 조회(`db/ext/{db2,derby,hsqldb}Mapper.xml`, 공통 구현 `MapperObjectDBMeta` / `MapperObjectDDLScript`)로 읽는다. DDL 은 공통 템플릿(other.xml — 테이블 DDL 에 primary key 포함)이다. DB2 12.1, Derby 10.17, HSQLDB 2.7.4 (도커)에서 객체 목록 · 정보 · DDL · 데이터 수정을 확인했다(2026-12-26). Derby 의 함수 / 프로시저는 카탈로그에 인자 표가 없어 인자가 DDL 에만 나온다. DB 종류 derby, hsqldb 는 기본 데이터 `config/db/data/table/VTDBTYPE.json` 이 추가한다.
+- SQLite / Firebird / ClickHouse / Altibase 도 같은 구조(`com.varsql.db.ext.{sqlite,firebird,clickhouse,altibase}`, `db/ext/{db}Mapper.xml`)로 추가했다(DB 종류와 드라이버 종류 등록은 기본 데이터 `config/db/data/table/VTDBTYPE.json`, `VTDBTYPE_DRIVER_TYPE.json`).
+  - SQLite 3.55 : 테이블, 뷰, 인덱스, 트리거. DDL 은 `sqlite_master` 의 생성 문을 그대로 쓴다. 스키마가 없어 `main` 을 스키마로 쓴다. 드라이버는 `sqlite-jdbc` 와 `slf4j-api` jar 가 함께 필요하다.
+  - Firebird 5.0 : 테이블, 뷰, 함수, 프로시저, 인덱스, 트리거, 시퀀스. 스키마가 없어 데이터 수정 SQL 에 스키마를 붙이지 않는다(`TableDataEditConfig.schemaQualified(false)`). 시퀀스의 현재 값은 카탈로그에 없어 시작 값을 보여 준다.
+  - ClickHouse 26.8 : 테이블, 뷰. 드라이버가 `setAutoCommit(false)` 를 지원하지 않아 접속 URL 에 `jdbc_ignore_unsupported_values=true` 를 자동으로 붙인다(`ConnectionInfoComponent.driverUrl`). 트랜잭션이 없어 데이터 수정은 지원하지 않는다. 드라이버는 `clickhouse-jdbc-*-all` 과 `slf4j-api` jar 가 함께 필요하다.
+  - Altibase : 무료판 도커 이미지 `altibase/a_plus_edition`(A+ Edition 7.3.0.2.5, 라이선스 불필요)으로 확인했다(2026-12-26). 테이블 · 뷰 · 함수 · 프로시저 · 인덱스 · 트리거 · 시퀀스의 목록 / 정보 / DDL, 전 타입 입력 · 수정 · 삭제, 데이터 수정이 된다. 실행 계획은 지원하지 않는다. `altibase/altibase:7.3` / `8.1` 이미지는 라이선스 없이 기동되지 않는다.
 
 ### AI SQL 도우미 (/api/databases/{conuid}/ai)
 
@@ -306,7 +323,7 @@ React 화면이 쓰는 API 목록이다. 컨트롤러 코드의 매핑에서 뽑
 - `GET /api/databases/{conuid}` 와 `GET /api/databases/{conuid}/workspace` 는 같은 API 다 (DB 진입: 권한 검사 + 접속 이력).
 - 게시판 글 수정은 multipart 이므로 `POST /.../articles/{articleId}` 로 받는다.
 - 설정 화면은 React(`{컨텍스트}/app/setup`)다. JSP 설정 화면용 `GET /setup`, `POST /setup/install` 은 없앴다(2026-12-23).
-- 설치 body 의 `appInfo.useAiData` 가 `N` 이면 AI 기본 데이터(`config/db/data/table/*.json`)를 넣지 않고 변경 이력에 `state=skip` 으로 남긴다(다음 시작 때도 넣지 않는다). 값이 없으면 넣는다(React 설치 화면은 이 값을 보내지 않아 항상 넣는다). 설치 로그에는 비밀번호를 남기지 않는다.
+- 설치 body 의 `appInfo.useAiData` 가 `N` 이면 AI 기본 데이터(`config/db/data/table/VTAI_*.json`)를 넣지 않고 변경 이력에 `state=skip` 으로 남긴다(다음 시작 때도 넣지 않는다). 값이 없으면 넣는다(React 설치 화면은 이 값을 보내지 않아 항상 넣는다). DB 종류 / 드라이버 종류(`VTDBTYPE.json`, `VTDBTYPE_DRIVER_TYPE.json`)는 이 값과 상관없이 항상 넣는다. 설치 로그에는 비밀번호를 남기지 않는다.
 - `GET /api/setup/install/progress` 는 `{state, step, total, stage}` 를 준다. state 는 READY / RUNNING / DONE / FAILED, stage 는 CONFIG → META_DB → ADMIN → TEST_DB(예제 DB 를 만들 때만) 순서다. 설치 중에 설치를 다시 요청하면 거부한다(resultCode 403).
 - `GET /api/setup` 의 `dbTypes` 는 고를 수 있는 메타 DB 종류(`type, label, embedded, urlExample, driverClass, driverAvailable`)다. h2(기본), mysql, mariadb, oracle, sqlserver, postgresql, cubrid (tibero 는 2026-12-25 에 설치 목록에서 뺐다. 접속 DB 로는 그대로 쓴다). `driverAvailable` 은 JDBC 드라이버를 쓸 수 있는지다: 서버 클래스 경로 또는 설치 화면에서 올린 jar(기본 배포에는 H2 드라이버만 있다).
 - `POST /api/setup/driver` 는 메타 DB 의 JDBC 드라이버 jar 를 올린다(multipart: `type`, `file` 여러 개). 고른 종류의 드라이버 클래스가 들어 있는 jar 만 받아 `{설치 경로}/jdbcDriver/meta` 에 두고, 바뀐 `dbTypes` 를 돌려준다. 드라이버가 이미 있는 종류 · jar 가 아닌 이름 · 파일당 50MB 초과 · 5개 초과는 거부한다(resultCode 422). 서버를 다시 시작하지 않고 설치에 쓰고, 다시 시작한 뒤에도 그 폴더에서 읽는다(`MetaDbDriverLoader`). 설치가 끝난 서버에는 이 API 가 없다.

@@ -14,6 +14,8 @@ interface DialogProps {
   onClose: () => void;
   children: ReactNode;
   footer?: ReactNode;
+  /** 머리줄 오른쪽(닫기 버튼 앞)에 두는 버튼 등 */
+  headerActions?: ReactNode;
   className?: string;
   /** 열릴 때 초점을 줄 요소의 id. 없으면 본문의 첫 입력 요소 */
   initialFocusId?: string;
@@ -40,7 +42,7 @@ const DRAG_KEEP = { x: 80, y: 40 };
  * 머리줄(제목)을 잡고 끌어 옮길 수 있다. 다시 열면 가운데로 돌아온다.
  * body 에 그린다 — 레이아웃 패널 안에서 열어도 패널 사이 스플리터 등에 가려지지 않게.
  */
-export function Dialog({ open, title, onClose, children, footer, className, initialFocusId, finalFocus }: DialogProps) {
+export function Dialog({ open, title, onClose, children, footer, headerActions, className, initialFocusId, finalFocus }: DialogProps) {
   const closeOnBackdrop = use(BackdropCloseContext);
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
@@ -166,6 +168,7 @@ export function Dialog({ open, title, onClose, children, footer, className, init
           onPointerCancel={onDragEnd}
         >
           <h2 id={titleId} className="min-w-0 flex-1 truncate text-base font-semibold">{title}</h2>
+          {headerActions}
           <Button variant="ghost" size="icon" aria-label={t('닫기')} onClick={() => onCloseRef.current()}>
             <X />
           </Button>

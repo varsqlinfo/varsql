@@ -1,0 +1,234 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+	 PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	 "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+	HSQLDB INFORMATION_SCHEMA 조회. HSQLDB 2.7.4 에서 확인(2026-12-26). case 식의 글자 결과는 CHAR 로 채워져 나오므로 rtrim 한다
+	테이블 / 뷰 목록과 컬럼은 JDBC 표준 메타로 읽는다(MapperObjectDBMeta). 여기에는 그 밖의 객체와 DDL 조회만 둔다.
+-->
+<mapper namespace="hsqldb.mata">
+	<!-- 함수 / 프로시저 정보 -->
+	<resultMap id="objectInfoMap" type="objectInfo">
+		<id property="name" column="OBJECT_NAME" />
+		<result property="type" column="OBJECT_TYPE"/>
+		<result property="created" column="CREATED"/>
+		<result property="status" column="STATUS"/>
+		<result property="returnType" column="RETURN_TYPE"/>
+		<collection property="colList" javaType="java.util.ArrayList" resultMap="objectColInfoMap"/>
+	</resultMap>
+
+	<resultMap id="objectColInfoMap" type="objectColumnInfo">
+		<id property="no" column="SEQUENCE" />
+		<result property="name" column="ARGUMENT_NAME"/>
+		<result property="typeName" column="DATA_TYPE"/>
+		<result property="columnType" column="IN_OUT"/>
+	</resultMap>
+
+	<!-- 트리거 정보 -->
+	<resultMap id="triggerInfoMap" type="triggerInfo">
+		<result property="name" column="OBJECT_NAME" />
+		<result property="tblName" column="TABLE_NAME"/>
+		<result property="eventType" column="EVENTTYPE"/>
+		<result property="timing" column="TIMING"/>
+		<result property="created" column="CREATED"/>
+		<result property="status" column="STATUS"/>
+		<result property="remarks" column="REMARKS"/>
+	</resultMap>
+
+	<!-- 시퀀스 정보 -->
+	<resultMap id="sequenceInfoMap" type="sequenceInfo">
+		<result property="name" column="OBJECT_NAME" />
+		<result property="minValue" column="MIN_VALUE"/>
+		<result property="maxValue" column="MAX_VALUE"/>
+		<result property="incrementBy" column="INCREMENT_BY"/>
+		<result property="created" column="CREATED"/>
+		<result property="status" column="STATUS"/>
+		<result property="cacheSize" column="CACHE_SIZE"/>
+		<result property="cycleFlag" column="CYCLE_FLAG"/>
+		<result property="orderFlag" column="ORDER_FLAG"/>
+		<result property="lastNumber" column="LAST_NUMBER"/>
+	</resultMap>
+
+	<!-- 함수 목록 -->
+	<select id="functionList" parameterType="databaseParamInfo" resultType="objectInfo">
+		select ROUTINE_NAME as "name", ROUTINE_TYPE as "type", '' as "status"
+		from INFORMATION_SCHEMA.ROUTINES
+		where ROUTINE_SCHEMA = #{schema} and ROUTINE_TYPE = 'FUNCTION'
+		order by ROUTINE_NAME
+	</select>
+
+	<!-- 프로시저 목록 -->
+	<select id="procedureList" parameterType="databaseParamInfo" resultType="objectInfo">
+		select ROUTINE_NAME as "name", ROUTINE_TYPE as "type", '' as "status"
+		from INFORMATION_SCHEMA.ROUTINES
+		where ROUTINE_SCHEMA = #{schema} and ROUTINE_TYPE = 'PROCEDURE'
+		order by ROUTINE_NAME
+	</select>
+
+	<!-- 함수 / 프로시저의 인자 -->
+	<select id="objectMetadataList" parameterType="databaseParamInfo" resultMap="objectInfoMap">
+		select
+			a.ROUTINE_NAME as "OBJECT_NAME"
+			, a.ROUTINE_TYPE as "OBJECT_TYPE"
+			, a.DATA_TYPE as "RETURN_TYPE"
+			, p.PARAMETER_NAME as "ARGUMENT_NAME"
+			, p.DATA_TYPE as "DATA_TYPE"
+			, p.PARAMETER_MODE as "IN_OUT"
+			, p.ORDINAL_POSITION as "SEQUENCE"
+		from INFORMATION_SCHEMA.ROUTINES a left outer join INFORMATION_SCHEMA.PARAMETERS p
+			on a.SPECIFIC_SCHEMA = p.SPECIFIC_SCHEMA and a.SPECIFIC_NAME = p.SPECIFIC_NAME
+		where a.ROUTINE_SCHEMA = #{schema}
+		<choose>
+			<when test='"procedure".equalsIgnoreCase(objectType)'>and a.ROUTINE_TYPE = 'PROCEDURE'</when>
+			<otherwise>and a.ROUTINE_TYPE = 'FUNCTION'</otherwise>
+		</choose>
+		<if test="custom != null and custom.objectNameList != null">
+			<foreach item="item" index="index" collection="custom.objectNameList" open="and (" close=")" separator="or">
+				a.ROUTINE_NAME in <foreach item="name" collection="item" open="(" separator="," close=")">#{name}</foreach>
+			</foreach>
+		</if>
+		order by a.ROUTINE_NAME, p.ORDINAL_POSITION
+	</select>
+
+	<!-- 인덱스 목록 (primary key / 내부 인덱스는 뺀다) -->
+	<select id="indexList" parameterType="databaseParamInfo" resultType="objectInfo">
+		select distinct INDEX_NAME as "name", '' as "status"
+		from INFORMATION_SCHEMA.SYSTEM_INDEXINFO
+		where TABLE_SCHEM = #{schema} and INDEX_NAME not like 'SYS_PK_%' and INDEX_NAME not like 'SYS_IDX_%'
+		order by INDEX_NAME
+	</select>
+
+	<!-- 인덱스와 컬럼 -->
+	<select id="indexMetadata" parameterType="databaseParamInfo" resultType="dataMap">
+		select
+			TABLE_NAME as "TABLE_NAME"
+			, INDEX_NAME as "INDEX_NAME"
+			, COLUMN_NAME as "COLUMN_NAME"
+			, ORDINAL_POSITION as "ORDINAL_POSITION"
+			, rtrim(case when NON_UNIQUE then '' else 'UQ' end) as "TYPE"
+			, rtrim(case ASC_OR_DESC when 'D' then 'DESC' else 'ASC' end) as "ASC_OR_DESC"
+		from INFORMATION_SCHEMA.SYSTEM_INDEXINFO
+		where TABLE_SCHEM = #{schema} and INDEX_NAME not like 'SYS_PK_%' and INDEX_NAME not like 'SYS_IDX_%'
+		<if test="custom != null and custom.objectNameList != null">
+			<foreach item="item" index="index" collection="custom.objectNameList" open="and (" close=")" separator="or">
+				INDEX_NAME in <foreach item="name" collection="item" open="(" separator="," close=")">#{name}</foreach>
+			</foreach>
+		</if>
+		order by TABLE_NAME, INDEX_NAME, ORDINAL_POSITION
+	</select>
+
+	<!-- 트리거 목록 -->
+	<select id="triggerList" parameterType="databaseParamInfo" resultType="objectInfo">
+		select distinct TRIGGER_NAME as "name"
+		from INFORMATION_SCHEMA.TRIGGERS
+		where TRIGGER_SCHEMA = #{schema}
+		order by TRIGGER_NAME
+	</select>
+
+	<!-- 트리거 정보 -->
+	<select id="triggerMetadata" parameterType="databaseParamInfo" resultMap="triggerInfoMap">
+		select
+			EVENT_OBJECT_TABLE as "TABLE_NAME"
+			, TRIGGER_NAME as "OBJECT_NAME"
+			, EVENT_MANIPULATION as "EVENTTYPE"
+			, ACTION_TIMING as "TIMING"
+			, '' as "STATUS"
+		from INFORMATION_SCHEMA.TRIGGERS
+		where TRIGGER_SCHEMA = #{schema}
+		<if test="custom != null and custom.objectNameList != null">
+			<foreach item="item" index="index" collection="custom.objectNameList" open="and (" close=")" separator="or">
+				TRIGGER_NAME in <foreach item="name" collection="item" open="(" separator="," close=")">#{name}</foreach>
+			</foreach>
+		</if>
+		order by EVENT_OBJECT_TABLE, TRIGGER_NAME
+	</select>
+
+	<!-- 시퀀스 목록 -->
+	<select id="sequenceList" parameterType="databaseParamInfo" resultType="objectInfo">
+		select SEQUENCE_NAME as "name"
+		from INFORMATION_SCHEMA.SEQUENCES
+		where SEQUENCE_SCHEMA = #{schema}
+		order by SEQUENCE_NAME
+	</select>
+
+	<!-- 시퀀스 정보 -->
+	<select id="sequenceMetadata" parameterType="databaseParamInfo" resultMap="sequenceInfoMap">
+		select
+			SEQUENCE_NAME as "OBJECT_NAME"
+			, MINIMUM_VALUE as "MIN_VALUE"
+			, MAXIMUM_VALUE as "MAX_VALUE"
+			, CYCLE_OPTION as "CYCLE_FLAG"
+			, INCREMENT as "INCREMENT_BY"
+			, NEXT_VALUE as "LAST_NUMBER"
+		from INFORMATION_SCHEMA.SEQUENCES
+		where SEQUENCE_SCHEMA = #{schema}
+		<if test="custom != null and custom.objectNameList != null">
+			<foreach item="item" index="index" collection="custom.objectNameList" open="and (" close=")" separator="or">
+				SEQUENCE_NAME in <foreach item="name" collection="item" open="(" separator="," close=")">#{name}</foreach>
+			</foreach>
+		</if>
+		order by SEQUENCE_NAME
+	</select>
+
+	<!-- 시퀀스 DDL 재료 -->
+	<select id="sequenceScript" parameterType="databaseParamInfo" resultType="hashmap">
+		select
+			SEQUENCE_NAME as "objectName"
+			, MINIMUM_VALUE as "minValue"
+			, MAXIMUM_VALUE as "maxValue"
+			, INCREMENT as "increment"
+			, NEXT_VALUE as "lastNumber"
+		from INFORMATION_SCHEMA.SEQUENCES
+		where SEQUENCE_SCHEMA = #{schema} and SEQUENCE_NAME = #{objectName}
+	</select>
+
+	<!-- 뷰 DDL (조회 문만 나온다. create view 는 템플릿이 붙인다) -->
+	<select id="viewScript" parameterType="databaseParamInfo" resultType="string">
+		select VIEW_DEFINITION from INFORMATION_SCHEMA.VIEWS
+		where TABLE_SCHEMA = #{schema} and TABLE_NAME = #{objectName}
+	</select>
+
+	<!-- 인덱스 DDL 재료 (컬럼마다 한 줄) -->
+	<select id="indexScript" parameterType="databaseParamInfo" resultType="dataMap">
+		select
+			TABLE_NAME as "tableName"
+			, INDEX_NAME as "objectName"
+			, COLUMN_NAME as "columnName"
+			, ORDINAL_POSITION as "ordinalPosition"
+			, rtrim(case ASC_OR_DESC when 'D' then 'DESC' else 'ASC' end) as "ascOrDesc"
+			, rtrim(case when NON_UNIQUE then '' else 'UQ' end) as "type"
+		from INFORMATION_SCHEMA.SYSTEM_INDEXINFO
+		where TABLE_SCHEM = #{schema} and INDEX_NAME = #{objectName}
+		order by ORDINAL_POSITION
+	</select>
+
+	<!-- 함수 DDL (create function 문 전체) -->
+	<select id="functionScript" parameterType="databaseParamInfo" resultType="string">
+		select ROUTINE_DEFINITION from INFORMATION_SCHEMA.ROUTINES
+		where ROUTINE_SCHEMA = #{schema} and ROUTINE_TYPE = 'FUNCTION' and ROUTINE_NAME = #{objectName}
+	</select>
+
+	<!-- 프로시저 DDL (create procedure 문 전체) -->
+	<select id="procedureScript" parameterType="databaseParamInfo" resultType="string">
+		select ROUTINE_DEFINITION from INFORMATION_SCHEMA.ROUTINES
+		where ROUTINE_SCHEMA = #{schema} and ROUTINE_TYPE = 'PROCEDURE' and ROUTINE_NAME = #{objectName}
+	</select>
+
+	<!-- 트리거 DDL (카탈로그의 구성 정보로 만든다) -->
+	<select id="triggerScript" parameterType="databaseParamInfo" resultType="string">
+		select
+			'CREATE TRIGGER ' || TRIGGER_NAME || ' ' || ACTION_TIMING || ' ' || EVENT_MANIPULATION || ' ON ' || EVENT_OBJECT_TABLE
+			|| (case when coalesce(ACTION_REFERENCE_OLD_ROW, ACTION_REFERENCE_NEW_ROW, ACTION_REFERENCE_OLD_TABLE, ACTION_REFERENCE_NEW_TABLE) is null then '' else ' REFERENCING' end)
+			|| (case when ACTION_REFERENCE_OLD_ROW is null then '' else ' OLD ROW AS ' || ACTION_REFERENCE_OLD_ROW end)
+			|| (case when ACTION_REFERENCE_NEW_ROW is null then '' else ' NEW ROW AS ' || ACTION_REFERENCE_NEW_ROW end)
+			|| (case when ACTION_REFERENCE_OLD_TABLE is null then '' else ' OLD TABLE AS ' || ACTION_REFERENCE_OLD_TABLE end)
+			|| (case when ACTION_REFERENCE_NEW_TABLE is null then '' else ' NEW TABLE AS ' || ACTION_REFERENCE_NEW_TABLE end)
+			|| ' FOR EACH ' || ACTION_ORIENTATION
+			|| (case when ACTION_CONDITION is null then '' else ' WHEN (' || ACTION_CONDITION || ')' end)
+			|| ' ' || ACTION_STATEMENT
+		from INFORMATION_SCHEMA.TRIGGERS
+		where TRIGGER_SCHEMA = #{schema} and TRIGGER_NAME = #{objectName}
+	</select>
+
+</mapper>

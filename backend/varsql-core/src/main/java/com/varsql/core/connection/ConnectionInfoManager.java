@@ -159,6 +159,11 @@ public final class ConnectionInfoManager {
                     schema = connInfo.getDatabaseName();
                 }
 
+                // SQLite 는 스키마도 접속 계정도 없어 비어 있다. 기본 DB 이름인 main 을 스키마로 쓴다(드라이버는 스키마 조건을 무시한다)
+                if (venderType == DBVenderType.SQLITE && StringUtils.isBlank(schema)) {
+                    schema = "main";
+                }
+
                 connInfo.setSchema(schema);
 
                 if (venderType.isUseDatabaseName()) {

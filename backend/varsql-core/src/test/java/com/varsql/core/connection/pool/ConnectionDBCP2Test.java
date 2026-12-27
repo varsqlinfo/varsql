@@ -24,6 +24,18 @@ class ConnectionDBCP2Test {
 		assertDoesNotThrow(ConnectionDBCP2::new);
 	}
 
+	/** 계정이 없는 DB(SQLite 등)는 user / password 가 null 이어도 접속 속성을 만든다 */
+	@Test
+	void setConnectionOptionSkipsNullUserAndPassword() {
+		ConnectionDBCP2 pool = new ConnectionDBCP2();
+		ConnectionInfo connInfo = ConnectionInfo.builder().connid("no-account").build();
+
+		Properties properties = assertDoesNotThrow(() -> pool.setConnectionOption(connInfo, null));
+
+		assertFalse(properties.containsKey("user"));
+		assertFalse(properties.containsKey("password"));
+	}
+
 	@Test
 	void poolShutdownOnUnregisteredPoolNameIsNoop() {
 		ConnectionDBCP2 pool = new ConnectionDBCP2();

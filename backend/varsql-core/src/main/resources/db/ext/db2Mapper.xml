@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+	 PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	 "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+	DB2 (LUW) 시스템 카탈로그(SYSCAT) 조회. DB2 12.1 에서 확인(2026-12-26)
+	테이블 / 뷰 목록과 컬럼은 JDBC 표준 메타로 읽는다(MapperObjectDBMeta). 여기에는 그 밖의 객체와 DDL 조회만 둔다.
+-->
+<mapper namespace="db2.mata">
+	<!-- 함수 / 프로시저 정보 -->
+	<resultMap id="objectInfoMap" type="objectInfo">
+		<id property="name" column="OBJECT_NAME" />
+		<result property="type" column="OBJECT_TYPE"/>
+		<result property="created" column="CREATED"/>
+		<result property="status" column="STATUS"/>
+		<result property="returnType" column="RETURN_TYPE"/>
+		<collection property="colList" javaType="java.util.ArrayList" resultMap="objectColInfoMap"/>
+	</resultMap>
+
+	<resultMap id="objectColInfoMap" type="objectColumnInfo">
+		<id property="no" column="SEQUENCE" />
+		<result property="name" column="ARGUMENT_NAME"/>
+		<result property="typeName" column="DATA_TYPE"/>
+		<result property="columnType" column="IN_OUT"/>
+	</resultMap>
+
+	<!-- 트리거 정보 -->
+	<resultMap id="triggerInfoMap" type="triggerInfo">
+		<result property="name" column="OBJECT_NAME" />
+		<result property="tblName" column="TABLE_NAME"/>
+		<result property="eventType" column="EVENTTYPE"/>
+		<result property="timing" column="TIMING"/>
+		<result property="created" column="CREATED"/>
+		<result property="status" column="STATUS"/>
+		<result property="remarks" column="REMARKS"/>
+	</resultMap>
+
+	<!-- 시퀀스 정보 -->
+	<resultMap id="sequenceInfoMap" type="sequenceInfo">
+		<result property="name" column="OBJECT_NAME" />
+		<result property="minValue" column="MIN_VALUE"/>
+		<result property="maxValue" column="MAX_VALUE"/>
+		<result property="incrementBy" column="INCREMENT_BY"/>
+		<result property="created" column="CREATED"/>
+		<result property="status" column="STATUS"/>
+		<result property="cacheSize" column="CACHE_SIZE"/>
+		<result property="cycleFlag" column="CYCLE_FLAG"/>
+		<result property="orderFlag" column="ORDER_FLAG"/>
+		<result property="lastNumber" column="LAST_NUMBER"/>
+	</resultMap>
+
+	<!-- 함수 목록 -->
+	<select id="functionList" parameterType="databaseParamInfo" resultType="objectInfo">
+		select ROUTINENAME as "name", 'FUNCTION' as "type", REMARKS as "remarks", CREATE_TIME as "created", VALID as "status"
+		from SYSCAT.ROUTINES
+		where ROUTINESCHEMA = #{schema} and ROUTINETYPE = 'F'
+		order by ROUTINENAME
+	</select>
+
+	<!-- 프로시저 목록 -->
+	<select id="procedureList" parameterType="databaseParamInfo" resultType="objectInfo">
+		select ROUTINENAME as "name", 'PROCEDURE' as "type", REMARKS as "remarks", CREATE_TIME as "created", VALID as "status"
+		from SYSCAT.ROUTINES
+		where ROUTINESCHEMA = #{schema} and ROUTINETYPE = 'P'
+		order by ROUTINENAME
+	</select>
+
+	<!-- 함수 / 프로시저의 인자 -->
+	<select id="objectMetadataList" parameterType="databaseParamInfo" resultMap="objectInfoMap">
+		select
+			r.ROUTINENAME as "OBJECT_NAME"
+			, r.CREATE_TIME as "CREATED"
+			, r.VALID as "STATUS"
+			, p.PARMNAME as "ARGUMENT_NAME"
+			, p.TYPENAME as "DATA_TYPE"
+			, (case p.ROWTYPE when 'P' then 'IN' when 'O' then 'OUT' when 'B' then 'INOUT' else p.ROWTYPE end) as "IN_OUT"
+			, p.ORDINAL as "SEQUENCE"
+		from SYSCAT.ROUTINES r left outer join SYSCAT.ROUTINEPARMS p
+			on r.ROUTINESCHEMA = p.ROUTINESCHEMA and r.SPECIFICNAME = p.SPECIFICNAME and p.ROWTYPE in ('P', 'O', 'B')
+		where r.ROUTINESCHEMA = #{schema}
+		<choose>
+			<when test='"procedure".equalsIgnoreCase(objectType)'>and r.ROUTINETYPE = 'P'</when>
+			<otherwise>and r.ROUTINETYPE = 'F'</otherwise>
+		</choose>
+		<if test="custom != null and custom.objectNameList != null">
+			<foreach item="item" index="index" collection="custom.objectNameList" open="and (" close=")" separator="or">
+				r.ROUTINENAME in <foreach item="name" collection="item" open="(" separator="," close=")">#{name}</foreach>
+			</foreach>
+		</if>
+		order by r.ROUTINENAME, p.ORDINAL
+	</select>
+
+	<!-- 인덱스 목록 (primary key 의 인덱스는 뺀다) -->
+	<select id="indexList" parameterType="databaseParamInfo" resultType="objectInfo">
+		select INDNAME as "name", '' as "status"
+		from SYSCAT.INDEXES
+		where TABSCHEMA = #{schema} and UNIQUERULE &lt;&gt; 'P'
+		order by TABNAME, INDNAME
+	</select>
+
+	<!-- 인덱스와 컬럼 -->
+	<select id="indexMetadata" parameterType="databaseParamInfo" resultType="dataMap">
+		select
+			i.TABNAME as "TABLE_NAME"
+			, i.INDNAME as "INDEX_NAME"
+			, c.COLNAME as "COLUMN_NAME"
+			, c.COLSEQ as "ORDINAL_POSITION"
+			, (case i.UNIQUERULE when 'U' then 'UQ' else '' end) as "TYPE"
+			, (case c.COLORDER when 'D' then 'DESC' else 'ASC' end) as "ASC_OR_DESC"
+		from SYSCAT.INDEXES i inner join SYSCAT.INDEXCOLUSE c on i.INDSCHEMA = c.INDSCHEMA and i.INDNAME = c.INDNAME
+		where i.TABSCHEMA = #{schema} and i.UNIQUERULE &lt;&gt; 'P'
+		<if test="custom != null and custom.objectNameList != null">
+			<foreach item="item" index="index" collection="custom.objectNameList" open="and (" close=")" separator="or">
+				i.INDNAME in <foreach item="name" collection="item" open="(" separator="," close=")">#{name}</foreach>
+			</foreach>
+		</if>
+		order by i.TABNAME, i.INDNAME, c.COLSEQ
+	</select>
+
+	<!-- 트리거 목록 -->
+	<select id="triggerList" parameterType="databaseParamInfo" resultType="objectInfo">
+		select TRIGNAME as "name", CREATE_TIME as "created"
+		from SYSCAT.TRIGGERS
+		where TRIGSCHEMA = #{schema}
+		order by TABNAME, TRIGNAME
+	</select>
+
+	<!-- 트리거 정보 -->
+	<select id="triggerMetadata" parameterType="databaseParamInfo" resultMap="triggerInfoMap">
+		select
+			TABNAME as "TABLE_NAME"
+			, TRIGNAME as "OBJECT_NAME"
+			, (case TRIGEVENT when 'I' then 'INSERT' when 'U' then 'UPDATE' when 'D' then 'DELETE' else TRIGEVENT end) as "EVENTTYPE"
+			, (case TRIGTIME when 'B' then 'BEFORE' when 'A' then 'AFTER' when 'I' then 'INSTEAD OF' else TRIGTIME end) as "TIMING"
+			, VALID as "STATUS"
+			, CREATE_TIME as "CREATED"
+			, REMARKS as "REMARKS"
+		from SYSCAT.TRIGGERS
+		where TRIGSCHEMA = #{schema}
+		<if test="custom != null and custom.objectNameList != null">
+			<foreach item="item" index="index" collection="custom.objectNameList" open="and (" close=")" separator="or">
+				TRIGNAME in <foreach item="name" collection="item" open="(" separator="," close=")">#{name}</foreach>
+			</foreach>
+		</if>
+		order by TABNAME, TRIGNAME
+	</select>
+
+	<!-- 시퀀스 목록 (identity 컬럼용 내부 시퀀스는 뺀다) -->
+	<select id="sequenceList" parameterType="databaseParamInfo" resultType="objectInfo">
+		select SEQNAME as "name", CREATE_TIME as "created"
+		from SYSCAT.SEQUENCES
+		where SEQSCHEMA = #{schema} and SEQTYPE = 'S'
+		order by SEQNAME
+	</select>
+
+	<!-- 시퀀스 정보 -->
+	<select id="sequenceMetadata" parameterType="databaseParamInfo" resultMap="sequenceInfoMap">
+		select
+			SEQNAME as "OBJECT_NAME"
+			, CREATE_TIME as "CREATED"
+			, MINVALUE as "MIN_VALUE"
+			, MAXVALUE as "MAX_VALUE"
+			, CYCLE as "CYCLE_FLAG"
+			, INCREMENT as "INCREMENT_BY"
+			, CACHE as "CACHE_SIZE"
+			, "ORDER" as "ORDER_FLAG"
+			, NEXTCACHEFIRSTVALUE as "LAST_NUMBER"
+		from SYSCAT.SEQUENCES
+		where SEQSCHEMA = #{schema} and SEQTYPE = 'S'
+		<if test="custom != null and custom.objectNameList != null">
+			<foreach item="item" index="index" collection="custom.objectNameList" open="and (" close=")" separator="or">
+				SEQNAME in <foreach item="name" collection="item" open="(" separator="," close=")">#{name}</foreach>
+			</foreach>
+		</if>
+		order by SEQNAME
+	</select>
+
+	<!-- 시퀀스 DDL 재료 -->
+	<select id="sequenceScript" parameterType="databaseParamInfo" resultType="hashmap">
+		select
+			SEQNAME as "objectName"
+			, MINVALUE as "minValue"
+			, MAXVALUE as "maxValue"
+			, INCREMENT as "increment"
+			, NEXTCACHEFIRSTVALUE as "lastNumber"
+		from SYSCAT.SEQUENCES
+		where SEQSCHEMA = #{schema} and SEQNAME = #{objectName}
+	</select>
+
+	<!-- 뷰 DDL (create view 문 전체) -->
+	<select id="viewScript" parameterType="databaseParamInfo" resultType="string">
+		select TEXT from SYSCAT.VIEWS
+		where VIEWSCHEMA = #{schema} and VIEWNAME = #{objectName}
+	</select>
+
+	<!-- 인덱스 DDL 재료 (컬럼마다 한 줄) -->
+	<select id="indexScript" parameterType="databaseParamInfo" resultType="dataMap">
+		select
+			i.TABNAME as "tableName"
+			, i.INDNAME as "objectName"
+			, c.COLNAME as "columnName"
+			, c.COLSEQ as "ordinalPosition"
+			, (case c.COLORDER when 'D' then 'DESC' else 'ASC' end) as "ascOrDesc"
+			, (case i.UNIQUERULE when 'U' then 'UQ' else '' end) as "type"
+		from SYSCAT.INDEXES i inner join SYSCAT.INDEXCOLUSE c on i.INDSCHEMA = c.INDSCHEMA and i.INDNAME = c.INDNAME
+		where i.TABSCHEMA = #{schema} and i.INDNAME = #{objectName}
+		order by c.COLSEQ
+	</select>
+
+	<!-- 함수 DDL -->
+	<select id="functionScript" parameterType="databaseParamInfo" resultType="string">
+		select TEXT from SYSCAT.ROUTINES
+		where ROUTINESCHEMA = #{schema} and ROUTINETYPE = 'F' and ROUTINENAME = #{objectName}
+	</select>
+
+	<!-- 프로시저 DDL -->
+	<select id="procedureScript" parameterType="databaseParamInfo" resultType="string">
+		select TEXT from SYSCAT.ROUTINES
+		where ROUTINESCHEMA = #{schema} and ROUTINETYPE = 'P' and ROUTINENAME = #{objectName}
+	</select>
+
+	<!-- 트리거 DDL -->
+	<select id="triggerScript" parameterType="databaseParamInfo" resultType="string">
+		select TEXT from SYSCAT.TRIGGERS
+		where TRIGSCHEMA = #{schema} and TRIGNAME = #{objectName}
+	</select>
+
+</mapper>

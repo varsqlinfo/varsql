@@ -621,6 +621,8 @@ public abstract class AbstractDBMeta implements DBMeta{
 		}finally{
 			JdbcUtils.close(conn, null, rs);
 		}
+		// getPrimaryKeys 는 컬럼 이름 순으로 준다. 키 순서(KEY_SEQ)대로 맞춘다
+		keyColumn.sort(java.util.Comparator.comparingInt(ConstraintInfo::getSeq));
 		return keyColumn;
 	}
 }

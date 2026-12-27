@@ -79,13 +79,13 @@ public class ConnectionInfoComponent {
 
 		if ("Y".equals(urlDirectYn) || driver == null) {
 			// URL 형식을 알 수 없으면 입력된 URL 을 그대로 쓴다(연결 확인과 같다)
-			builder.url(dto.getConnection().getVurl());
+			builder.url(driverUrl(type, dto.getConnection().getVurl()));
 		} else {
-			builder.url(VarsqlJdbcUtil.getJdbcUrl(driver.getUrlFormat(), JdbcURLFormatParam.builder()
+			builder.url(driverUrl(type, VarsqlJdbcUtil.getJdbcUrl(driver.getUrlFormat(), JdbcURLFormatParam.builder()
 					.serverIp(dto.getConnection().getVserverip())
 					.port(Integer.parseInt(dto.getConnection().getVport()+""))
 					.databaseName(dto.getConnection().getVdatabasename())
-					.build()));
+					.build())));
 		}
 		
 		List<FileInfo> driverFileInfos;
@@ -110,5 +110,17 @@ public class ConnectionInfoComponent {
     		.build());
 
 		return builder.build();
+	}
+
+	/**
+	 * DB 별로 꼭 필요한 접속 속성을 URL 에 붙인다.
+	 * ClickHouse 드라이버(clickhouse-jdbc 0.11)는 트랜잭션이 없어 setAutoCommit(false) 에서 예외를 낸다. 메타 조회(MyBatis 세션)가 autoCommit 을 끄므로
+	 * 지원하지 않는 값을 무시하는 속성(jdbc_ignore_unsupported_values)이 없으면 작업 화면이 열리지 않는다(2026-12-26 ClickHouse 26.8 에서 확인)
+	 */
+	static String driverUrl(String type, String url) {
+		if (url != null && DBVenderType.getDBType(type) == DBVenderType.CLICKHOUSE && !url.contains("jdbc_ignore_unsupported_values")) {
+			return url + (url.contains("?") ? "&" : "?") + "jdbc_ignore_unsupported_values=true";
+		}
+		return url;
 	}
 }

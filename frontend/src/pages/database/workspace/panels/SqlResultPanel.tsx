@@ -476,7 +476,7 @@ export function SqlResultPanel({ panel }: PanelComponentProps) {
         {/* 이력은 오른쪽 끝: 버튼 줄이 맨 오른쪽, 목록은 그 왼쪽 */}
         <SideBar side="right" items={sideItems} active={sideActive} onChange={setSideActive} />
       </div>
-      {detail && current && <RowDetailDialog columns={current.column ?? []} rows={detail.rows} index={detail.index} onClose={() => setDetail(null)} />}
+      {detail && current && <RowDetailDialog columns={current.column ?? []} fields={fields} rows={detail.rows} index={detail.index} onClose={() => setDetail(null)} />}
     </div>
   );
 }

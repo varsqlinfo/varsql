@@ -247,7 +247,15 @@ public class CubridDDLScript extends AbstractDDLScript {
 				dataParamInfo.setObjectName(objNm);
 	
 				StringBuilder sourceSb = new StringBuilder();
-				List<String> srcList = sqlSession.selectList("objectScriptSource", dataParamInfo);
+				List<String> srcList;
+				try {
+					srcList = sqlSession.selectList("objectScriptSource", dataParamInfo);
+				} catch (Exception e) {
+					// CUBRID 11.2 부터 일반 사용자는 db_trigger 를 읽지 못한다(SELECT is not authorized on db_trigger).
+					// 읽을 수 있는 db_trig 뷰의 정보(시점, 대상 테이블)만으로 만든다
+					logger.warn("trigger source read fail, use db_trig : {}", e.getMessage());
+					srcList = sqlSession.selectList("objectScriptSourceBasic", dataParamInfo);
+				}
 				for (int j = 0; j < srcList.size(); j++) {
 					sourceSb.append(srcList.get(j));
 				}

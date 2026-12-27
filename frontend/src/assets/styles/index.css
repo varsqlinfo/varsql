@@ -223,3 +223,11 @@
   --vl-splitter-hover-bg: oklch(0.45 0.08 265);
   color: var(--foreground);
 }
+
+/* grid 칸의 아이콘 버튼(데이터 수정의 행 앞 수정 / 삭제). 버튼 글자는 읽기 도구용으로 남기고 화면에는 아이콘만 보인다.
+   버튼은 칸 안쪽(행 높이 24px 에서 너비 23px, 높이 18px)을 넘지 않아야 테두리가 잘리지 않는다 */
+.daracl-grid .dg-cell.varsql-icon-cell .dg-button > .dg-cell-content { font-size: 0 !important; width: 22px; min-width: 22px; height: 18px !important; min-height: 18px !important; padding: 0 !important; justify-content: center; cursor: pointer; }
+.daracl-grid .dg-cell.varsql-icon-cell .dg-button > .dg-cell-content::before { content: ''; width: 14px; height: 14px; background-color: currentColor; -webkit-mask: var(--varsql-cell-icon) center / contain no-repeat; mask: var(--varsql-cell-icon) center / contain no-repeat; }
+.daracl-grid .dg-cell.varsql-icon-edit { --varsql-cell-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z'/%3E%3Cpath d='m15 5 4 4'/%3E%3C/svg%3E"); }
+.daracl-grid .dg-cell.varsql-icon-delete { --varsql-cell-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h18'/%3E%3Cpath d='M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6'/%3E%3Cpath d='M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2'/%3E%3Cpath d='M10 11v6'/%3E%3Cpath d='M14 11v6'/%3E%3C/svg%3E"); }
+.daracl-grid .dg-cell.varsql-icon-delete .dg-button > .dg-cell-content { color: var(--color-destructive); }

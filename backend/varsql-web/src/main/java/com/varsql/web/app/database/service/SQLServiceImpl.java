@@ -261,6 +261,8 @@ public class SQLServiceImpl{
 					ssrv= new SqlSourceResultVO();
 				}
 				ssrv.setViewType(SqlDataConstants.VIEWTYPE.GRID.val());
+				// 결과 값을 바꾸다 난 오류도 원인을 화면에 보여 준다(메시지 없이 실패로만 나왔다)
+				resultMessage = StringUtils.escape(StringUtils.isBlank(ssrv.getResultMessage()) ? errorMsg : ssrv.getResultMessage(), EscapeType.html);
 			}else {
 				boolean ssrvNullFlag = false;
 				if(ssrv==null) {

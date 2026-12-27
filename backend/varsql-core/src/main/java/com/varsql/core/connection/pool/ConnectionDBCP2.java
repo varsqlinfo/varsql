@@ -190,8 +190,9 @@ public class ConnectionDBCP2 extends AbstractConnectionPool{
 
 		Properties p =new Properties();
 
-		p.setProperty("user", ci.getUsername());
-		p.setProperty("password", ci.getPassword());
+		// 계정이 없는 DB(SQLite 등)는 값이 null 이다(Oracle 저장소는 빈 값을 null 로 저장한다). Properties 는 null 을 받지 못한다
+		if(ci.getUsername() != null) p.setProperty("user", ci.getUsername());
+		if(ci.getPassword() != null) p.setProperty("password", ci.getPassword());
 
 		if(customInfo != null){
 			Iterator iter = customInfo.keySet().iterator();

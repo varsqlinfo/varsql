@@ -18,6 +18,7 @@ import com.varsql.core.common.util.TimeZoneUtils;
 import com.varsql.core.common.util.VarsqlDateUtils;
 import com.varsql.core.db.datatype.handler.MetaDataHandler;
 import com.varsql.core.db.datatype.handler.ResultSetHandler;
+import com.varsql.core.db.datatype.handler.ResultSetHandlers;
 import com.varsql.core.db.datatype.handler.StatementHandler;
 
 public enum DefaultDataType implements DataType {
@@ -28,11 +29,9 @@ public enum DefaultDataType implements DataType {
 				
 				pstmt.setObject(parameterIndex, value);
 			}
-		}).resultSetHandler(new ResultSetHandler() {
-			public Object getValue(DataType dataType, ResultSet rs, int columnIndex, DataExceptionReturnType dert, boolean isFormatValue) throws SQLException {
-				return rs.getObject(columnIndex);
-			}
-		}).build()
+		// BIT(n) 은 드라이버마다 주는 값이 다르다(Boolean, byte[], 16진 글자). 비트 문자열로 읽는다(왼쪽 정렬. MySQL / MariaDB 는 각 타입 정의에서 오른쪽 정렬로 바꾼다)
+		}).resultSetHandler(ResultSetHandlers.bit(false)
+		).build()
 	),
 	TINYINT(Types.TINYINT, DBColumnMetaInfo.TINYINT, DataTypeHandler.builder().statementHandler(new StatementHandler() {
 			public void setParameter(PreparedStatement pstmt, int parameterIndex, Object value) throws SQLException {
@@ -287,7 +286,13 @@ public enum DefaultDataType implements DataType {
 			}
 		}).resultSetHandler(new ResultSetHandler() {
 			public Object getValue(DataType dataType, ResultSet rs, int columnIndex, DataExceptionReturnType dert, boolean isFormatValue) throws SQLException {
-				Date val = rs.getDate(columnIndex);
+				Date val;
+				try {
+					val = rs.getDate(columnIndex);
+				}catch(SQLException e) {
+					// 드라이버가 날짜로 바꾸지 못하는 값(SQLite 에 글자로 넣은 날짜 : Error parsing date)은 저장된 글자 그대로 보여 준다
+					return rs.getString(columnIndex);
+				}
 				
 				if(isNull(val)) return null;
 				
@@ -325,7 +330,13 @@ public enum DefaultDataType implements DataType {
 			}
 		}).resultSetHandler(new ResultSetHandler() {
 			public Object getValue(DataType dataType, ResultSet rs, int columnIndex, DataExceptionReturnType dert, boolean isFormatValue) throws SQLException {
-				Time val = rs.getTime(columnIndex);
+				Time val;
+				try {
+					val = rs.getTime(columnIndex);
+				}catch(SQLException e) {
+					// 드라이버가 날짜로 바꾸지 못하는 값(SQLite 에 글자로 넣은 날짜 : Error parsing date)은 저장된 글자 그대로 보여 준다
+					return rs.getString(columnIndex);
+				}
 				
 				if(isNull(val)) return null;
 				
@@ -361,7 +372,13 @@ public enum DefaultDataType implements DataType {
 			}
 		}).resultSetHandler(new ResultSetHandler() {
 			public Object getValue(DataType dataType, ResultSet rs, int columnIndex, DataExceptionReturnType dert, boolean isFormatValue) throws SQLException {
-				Timestamp val = rs.getTimestamp(columnIndex);
+				Timestamp val;
+				try {
+					val = rs.getTimestamp(columnIndex);
+				}catch(SQLException e) {
+					// 드라이버가 날짜로 바꾸지 못하는 값(SQLite 에 글자로 넣은 날짜 : Error parsing date)은 저장된 글자 그대로 보여 준다
+					return rs.getString(columnIndex);
+				}
 				
 				if(isNull(val)) return null;
 				
@@ -400,7 +417,7 @@ public enum DefaultDataType implements DataType {
 			}
 		}).resultSetHandler(new ResultSetHandler() {
 			public Object getValue(DataType dataType, ResultSet rs, int columnIndex, DataExceptionReturnType dert, boolean isFormatValue) throws SQLException {
-				return rs.getObject(columnIndex);
+				return ResultSetHandler.safeValue(dataType, rs.getObject(columnIndex));
 			}
 		}).build()
 	),
@@ -413,7 +430,7 @@ public enum DefaultDataType implements DataType {
 			}
 		}).resultSetHandler(new ResultSetHandler() {
 			public Object getValue(DataType dataType, ResultSet rs, int columnIndex, DataExceptionReturnType dert, boolean isFormatValue) throws SQLException {
-				return rs.getObject(columnIndex);
+				return ResultSetHandler.safeValue(dataType, rs.getObject(columnIndex));
 			}
 		}).build()
 	),
@@ -434,7 +451,13 @@ public enum DefaultDataType implements DataType {
 				try {
 					return Arrays.toString((Object[])reval);
 				}catch(RuntimeException e) {
-					return reval.toString();
+					// java.sql.Array 나 기본형 배열은 내용을 펼쳐 보여 준다(ClickHouse 는 toString 이 주소만 준다)
+					Object value = ResultSetHandler.safeValue(dataType, reval);
+					if(ResultSetHandler.isIdentityText(reval, value)) {
+						String text = rs.getString(columnIndex);
+						if(text != null) return text;
+					}
+					return value;
 				}
 			}
 		}).build()
@@ -447,7 +470,12 @@ public enum DefaultDataType implements DataType {
 			}
 		}).resultSetHandler(new ResultSetHandler() {
 			public Object getValue(DataType dataType, ResultSet rs, int columnIndex, DataExceptionReturnType dert, boolean isFormatValue) throws SQLException {
-				if(isNull(rs.getBlob(columnIndex))) return null;
+				try {
+					if(isNull(rs.getBlob(columnIndex))) return null;
+				}catch(java.sql.SQLFeatureNotSupportedException e) {
+					// SQLite 드라이버는 getBlob 을 지원하지 않는다(not implemented by SQLite JDBC driver). 바이트로 읽어 null 인지 본다
+					if(isNull(rs.getBytes(columnIndex))) return null;
+				}
 				
 				return dataType.getTypeName();
 			}
@@ -499,7 +527,7 @@ public enum DefaultDataType implements DataType {
 			}
 		}).resultSetHandler(new ResultSetHandler() {
 			public Object getValue(DataType dataType, ResultSet rs, int columnIndex, DataExceptionReturnType dert, boolean isFormatValue) throws SQLException {
-				return rs.getRef(columnIndex);
+				return ResultSetHandler.safeValue(dataType, rs.getRef(columnIndex));
 			}
 		}).build()
 	),
@@ -512,7 +540,14 @@ public enum DefaultDataType implements DataType {
 			}
 		}).resultSetHandler(new ResultSetHandler() {
 			public Object getValue(DataType dataType, ResultSet rs, int columnIndex, DataExceptionReturnType dert, boolean isFormatValue) throws SQLException {
-				return rs.getBoolean(columnIndex);
+				try {
+					boolean value = rs.getBoolean(columnIndex);
+					// 기본형으로 읽으면 NULL 이 false 가 된다. NULL 은 null 로 돌려준다
+					return rs.wasNull() ? null : value;
+				}catch(SQLException e) {
+					// boolean 으로 바꿀 수 없는 값(비트 문자열 등)은 글자 그대로 읽는다
+					return rs.getString(columnIndex);
+				}
 			}
 		}).build()
 	),
@@ -524,7 +559,13 @@ public enum DefaultDataType implements DataType {
 			}
 		}).resultSetHandler(new ResultSetHandler() {
 			public Object getValue(DataType dataType, ResultSet rs, int columnIndex, DataExceptionReturnType dert, boolean isFormatValue) throws SQLException {
-				return rs.getRowId(columnIndex);
+				// RowId 객체를 그대로 돌려주면 응답을 JSON 으로 만들 수 없다(Oracle). 글자로 읽는다
+				if(rs.getRowId(columnIndex) == null) return null;
+				try {
+					return rs.getString(columnIndex);
+				}catch(SQLException e) {
+					return ResultSetHandler.safeValue(dataType, rs.getRowId(columnIndex));
+				}
 			}
 		}).build()
 	),
@@ -588,7 +629,7 @@ public enum DefaultDataType implements DataType {
 			}
 		}).resultSetHandler(new ResultSetHandler() {
 			public Object getValue(DataType dataType, ResultSet rs, int columnIndex, DataExceptionReturnType dert, boolean isFormatValue) throws SQLException {
-				return rs.getObject(columnIndex);
+				return ResultSetHandler.safeValue(dataType, rs.getObject(columnIndex));
 			}
 		}).build()
 	),

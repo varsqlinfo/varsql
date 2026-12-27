@@ -331,8 +331,12 @@ public final class SQLUtils {
 				ssrv.setViewType(SqlDataConstants.VIEWTYPE.MSG.val());
 				ssrv.setResultCnt(stmt.getUpdateCount());
 
+				String dmlKeyword = SQLCommandType.OTHER.equals(tmpSqlSource.getCommand()) ? dmlKeyword(executeQuery) : null;
 				if(SQLCommandType.isUpdateCountCommand(tmpSqlSource.getCommand())) {
 					ssrv.setResultMessage(String.format("%s count : %s", tmpSqlSource.getCommand().getCommandName(), ssrv.getResultCnt()));
+				}else if(dmlKeyword != null) {
+					// 파서가 문장을 해석하지 못해 종류가 OTHER 로 남은 입력 · 수정 · 삭제문도 처리 건수를 알려 준다(OTHER success 로만 나왔다)
+					ssrv.setResultMessage(String.format("%s count : %s", dmlKeyword, ssrv.getResultCnt()));
 				}else {
 					ssrv.setResultMessage(String.format("%s success", tmpSqlSource.getCommand().getCommandName()));
 				}
@@ -569,5 +573,32 @@ public final class SQLUtils {
 		}
 		
 		return new GenQueryInfo(querySb.toString(), newColumnList);
+	}
+
+	/**
+	 * 문장의 첫 단어가 입력 · 수정 · 삭제 명령이면 그 이름(대문자)을 돌려준다. 앞의 공백과 주석은 건너뛴다.
+	 * 파서가 해석하지 못한 문장(DB 고유 리터럴 등)의 결과 메시지에 쓴다.
+	 */
+	static String dmlKeyword(String sql) {
+		if(sql == null) return null;
+		int i = 0, n = sql.length();
+		while(i < n) {
+			char c = sql.charAt(i);
+			if(Character.isWhitespace(c)) {
+				i++;
+			}else if(c == '-' && i + 1 < n && sql.charAt(i + 1) == '-') {
+				int end = sql.indexOf('\n', i);
+				i = end < 0 ? n : end + 1;
+			}else if(c == '/' && i + 1 < n && sql.charAt(i + 1) == '*') {
+				int end = sql.indexOf("*/", i + 2);
+				i = end < 0 ? n : end + 2;
+			}else {
+				break;
+			}
+		}
+		int start = i;
+		while(i < n && Character.isLetter(sql.charAt(i))) i++;
+		String word = sql.substring(start, i).toUpperCase();
+		return "INSERT".equals(word) || "UPDATE".equals(word) || "DELETE".equals(word) || "MERGE".equals(word) ? word : null;
 	}
 }

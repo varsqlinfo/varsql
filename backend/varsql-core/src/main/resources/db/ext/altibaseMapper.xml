@@ -1,0 +1,241 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+	 PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	 "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+	Altibase 시스템 카탈로그(SYSTEM_.SYS_..., V$SEQ) 조회.
+	주의 : 실제 Altibase 서버에서 실행해 보지 못했다(미검증, 2026-12-26). 도커 이미지(altibase/altibase 7.3, 8.1)가 라이선스 없이는 기동되지 않는다.
+	Altibase 매뉴얼의 데이터 딕셔너리 구조를 기준으로 썼으므로, 서버에서 확인한 뒤 이 주석을 고친다.
+	테이블 / 뷰 목록과 컬럼은 JDBC 표준 메타로 읽는다(MapperObjectDBMeta). 여기에는 그 밖의 객체와 DDL 조회만 둔다. 스키마는 사용자 이름이다.
+-->
+<mapper namespace="altibase.mata">
+	<!-- 함수 / 프로시저 정보 -->
+	<resultMap id="objectInfoMap" type="objectInfo">
+		<id property="name" column="OBJECT_NAME" />
+		<result property="type" column="OBJECT_TYPE"/>
+		<result property="created" column="CREATED"/>
+		<result property="status" column="STATUS"/>
+		<result property="returnType" column="RETURN_TYPE"/>
+		<collection property="colList" javaType="java.util.ArrayList" resultMap="objectColInfoMap"/>
+	</resultMap>
+
+	<resultMap id="objectColInfoMap" type="objectColumnInfo">
+		<id property="no" column="SEQUENCE" />
+		<result property="name" column="ARGUMENT_NAME"/>
+		<result property="typeName" column="DATA_TYPE"/>
+		<result property="columnType" column="IN_OUT"/>
+	</resultMap>
+
+	<!-- 트리거 정보 -->
+	<resultMap id="triggerInfoMap" type="triggerInfo">
+		<result property="name" column="OBJECT_NAME" />
+		<result property="tblName" column="TABLE_NAME"/>
+		<result property="eventType" column="EVENTTYPE"/>
+		<result property="timing" column="TIMING"/>
+		<result property="created" column="CREATED"/>
+		<result property="status" column="STATUS"/>
+		<result property="remarks" column="REMARKS"/>
+	</resultMap>
+
+	<!-- 시퀀스 정보 -->
+	<resultMap id="sequenceInfoMap" type="sequenceInfo">
+		<result property="name" column="OBJECT_NAME" />
+		<result property="minValue" column="MIN_VALUE"/>
+		<result property="maxValue" column="MAX_VALUE"/>
+		<result property="incrementBy" column="INCREMENT_BY"/>
+		<result property="created" column="CREATED"/>
+		<result property="status" column="STATUS"/>
+		<result property="cacheSize" column="CACHE_SIZE"/>
+		<result property="cycleFlag" column="CYCLE_FLAG"/>
+		<result property="orderFlag" column="ORDER_FLAG"/>
+		<result property="lastNumber" column="LAST_NUMBER"/>
+	</resultMap>
+
+	<!-- 함수 목록 (OBJECT_TYPE : 0 프로시저, 1 함수) -->
+	<select id="functionList" parameterType="databaseParamInfo" resultType="objectInfo">
+		select p.PROC_NAME as "name", 'FUNCTION' as "type", decode(p.STATUS, 0, 'VALID', 'INVALID') as "status"
+		from SYSTEM_.SYS_PROCEDURES_ p, SYSTEM_.SYS_USERS_ u
+		where p.USER_ID = u.USER_ID and u.USER_NAME = #{schema} and p.OBJECT_TYPE = 1
+		order by p.PROC_NAME
+	</select>
+
+	<!-- 프로시저 목록 -->
+	<select id="procedureList" parameterType="databaseParamInfo" resultType="objectInfo">
+		select p.PROC_NAME as "name", 'PROCEDURE' as "type", decode(p.STATUS, 0, 'VALID', 'INVALID') as "status"
+		from SYSTEM_.SYS_PROCEDURES_ p, SYSTEM_.SYS_USERS_ u
+		where p.USER_ID = u.USER_ID and u.USER_NAME = #{schema} and p.OBJECT_TYPE = 0
+		order by p.PROC_NAME
+	</select>
+
+	<!-- 함수 / 프로시저의 인자 (INOUT_TYPE : 0 IN, 1 OUT, 2 INOUT) -->
+	<select id="objectMetadataList" parameterType="databaseParamInfo" resultMap="objectInfoMap">
+		select
+			p.PROC_NAME as "OBJECT_NAME"
+			, decode(p.OBJECT_TYPE, 1, 'FUNCTION', 'PROCEDURE') as "OBJECT_TYPE"
+			, decode(p.STATUS, 0, 'VALID', 'INVALID') as "STATUS"
+			, rd.TYPE_NAME as "RETURN_TYPE"
+			, a.PARA_NAME as "ARGUMENT_NAME"
+			, d.TYPE_NAME as "DATA_TYPE"
+			, decode(a.INOUT_TYPE, 0, 'IN', 1, 'OUT', 2, 'INOUT') as "IN_OUT"
+			, a.PARA_ORDER as "SEQUENCE"
+		from SYSTEM_.SYS_PROCEDURES_ p
+			inner join SYSTEM_.SYS_USERS_ u on p.USER_ID = u.USER_ID
+			left outer join SYSTEM_.SYS_PROC_PARAS_ a on a.PROC_OID = p.PROC_OID
+			left outer join V$DATATYPE d on d.DATA_TYPE = a.DATA_TYPE
+			left outer join V$DATATYPE rd on rd.DATA_TYPE = p.RETURN_DATA_TYPE
+		where u.USER_NAME = #{schema}
+		<choose>
+			<when test='"procedure".equalsIgnoreCase(objectType)'>and p.OBJECT_TYPE = 0</when>
+			<otherwise>and p.OBJECT_TYPE = 1</otherwise>
+		</choose>
+		<if test="custom != null and custom.objectNameList != null">
+			<foreach item="item" index="index" collection="custom.objectNameList" open="and (" close=")" separator="or">
+				p.PROC_NAME in <foreach item="name" collection="item" open="(" separator="," close=")">#{name}</foreach>
+			</foreach>
+		</if>
+		order by p.PROC_NAME, a.PARA_ORDER
+	</select>
+
+	<!-- 인덱스 목록 -->
+	<select id="indexList" parameterType="databaseParamInfo" resultType="objectInfo">
+		select i.INDEX_NAME as "name", '' as "status"
+		from SYSTEM_.SYS_INDICES_ i, SYSTEM_.SYS_USERS_ u
+		where i.USER_ID = u.USER_ID and u.USER_NAME = #{schema}
+		order by i.INDEX_NAME
+	</select>
+
+	<!-- 인덱스와 컬럼 (IS_UNIQUE : T / F, SORT_ORDER : A / D) -->
+	<select id="indexMetadata" parameterType="databaseParamInfo" resultType="dataMap">
+		select
+			t.TABLE_NAME as "TABLE_NAME"
+			, i.INDEX_NAME as "INDEX_NAME"
+			, c.COLUMN_NAME as "COLUMN_NAME"
+			, ic.INDEX_COL_ORDER + 1 as "ORDINAL_POSITION"
+			, decode(i.IS_UNIQUE, 'T', 'UQ', '') as "TYPE"
+			, decode(ic.SORT_ORDER, 'D', 'DESC', 'ASC') as "ASC_OR_DESC"
+		from SYSTEM_.SYS_INDICES_ i, SYSTEM_.SYS_USERS_ u, SYSTEM_.SYS_TABLES_ t, SYSTEM_.SYS_INDEX_COLUMNS_ ic, SYSTEM_.SYS_COLUMNS_ c
+		where i.USER_ID = u.USER_ID and i.TABLE_ID = t.TABLE_ID and ic.INDEX_ID = i.INDEX_ID and c.COLUMN_ID = ic.COLUMN_ID
+			and u.USER_NAME = #{schema}
+		<if test="custom != null and custom.objectNameList != null">
+			<foreach item="item" index="index" collection="custom.objectNameList" open="and (" close=")" separator="or">
+				i.INDEX_NAME in <foreach item="name" collection="item" open="(" separator="," close=")">#{name}</foreach>
+			</foreach>
+		</if>
+		order by t.TABLE_NAME, i.INDEX_NAME, ic.INDEX_COL_ORDER
+	</select>
+
+	<!-- 트리거 목록 -->
+	<select id="triggerList" parameterType="databaseParamInfo" resultType="objectInfo">
+		select g.TRIGGER_NAME as "name"
+		from SYSTEM_.SYS_TRIGGERS_ g
+		where g.USER_NAME = #{schema}
+		order by g.TRIGGER_NAME
+	</select>
+
+	<!-- 트리거 정보 (EVENT_TIME : 1 BEFORE, 2 AFTER, 3 INSTEAD OF / EVENT_TYPE : 1 INSERT, 2 DELETE, 4 UPDATE 의 합) -->
+	<select id="triggerMetadata" parameterType="databaseParamInfo" resultMap="triggerInfoMap">
+		select
+			t.TABLE_NAME as "TABLE_NAME"
+			, g.TRIGGER_NAME as "OBJECT_NAME"
+			, decode(g.EVENT_TYPE, 1, 'INSERT', 2, 'DELETE', 4, 'UPDATE', 3, 'INSERT OR DELETE', 5, 'INSERT OR UPDATE', 6, 'DELETE OR UPDATE', 7, 'INSERT OR DELETE OR UPDATE', '') as "EVENTTYPE"
+			, decode(g.EVENT_TIME, 1, 'BEFORE', 2, 'AFTER', 3, 'INSTEAD OF', '') as "TIMING"
+			, decode(g.IS_ENABLE, 1, 'ENABLED', 'DISABLED') as "STATUS"
+		from SYSTEM_.SYS_TRIGGERS_ g, SYSTEM_.SYS_TABLES_ t
+		where g.TABLE_ID = t.TABLE_ID and g.USER_NAME = #{schema}
+		<if test="custom != null and custom.objectNameList != null">
+			<foreach item="item" index="index" collection="custom.objectNameList" open="and (" close=")" separator="or">
+				g.TRIGGER_NAME in <foreach item="name" collection="item" open="(" separator="," close=")">#{name}</foreach>
+			</foreach>
+		</if>
+		order by t.TABLE_NAME, g.TRIGGER_NAME
+	</select>
+
+	<!-- 시퀀스 목록 (SYS_TABLES_ 의 TABLE_TYPE = S) -->
+	<select id="sequenceList" parameterType="databaseParamInfo" resultType="objectInfo">
+		select t.TABLE_NAME as "name"
+		from SYSTEM_.SYS_TABLES_ t, SYSTEM_.SYS_USERS_ u
+		where t.USER_ID = u.USER_ID and u.USER_NAME = #{schema} and t.TABLE_TYPE = 'S'
+		order by t.TABLE_NAME
+	</select>
+
+	<!-- 시퀀스 정보 -->
+	<select id="sequenceMetadata" parameterType="databaseParamInfo" resultMap="sequenceInfoMap">
+		select
+			t.TABLE_NAME as "OBJECT_NAME"
+			, s.MIN_SEQ as "MIN_VALUE"
+			, s.MAX_SEQ as "MAX_VALUE"
+			, s.INCREMENT_SEQ as "INCREMENT_BY"
+			, s.CACHE_SIZE as "CACHE_SIZE"
+			, s.IS_CYCLE as "CYCLE_FLAG"
+			, s.CURRENT_SEQ as "LAST_NUMBER"
+		from SYSTEM_.SYS_TABLES_ t, SYSTEM_.SYS_USERS_ u, V$SEQ s
+		where t.USER_ID = u.USER_ID and s.SEQ_OID = t.TABLE_OID and u.USER_NAME = #{schema} and t.TABLE_TYPE = 'S'
+		<if test="custom != null and custom.objectNameList != null">
+			<foreach item="item" index="index" collection="custom.objectNameList" open="and (" close=")" separator="or">
+				t.TABLE_NAME in <foreach item="name" collection="item" open="(" separator="," close=")">#{name}</foreach>
+			</foreach>
+		</if>
+		order by t.TABLE_NAME
+	</select>
+
+	<!-- 시퀀스 DDL 재료 -->
+	<select id="sequenceScript" parameterType="databaseParamInfo" resultType="hashmap">
+		select
+			t.TABLE_NAME as "objectName"
+			, s.MIN_SEQ as "minValue"
+			, s.MAX_SEQ as "maxValue"
+			, s.INCREMENT_SEQ as "increment"
+			, nvl(s.CURRENT_SEQ, s.START_SEQ) as "lastNumber"
+		from SYSTEM_.SYS_TABLES_ t, SYSTEM_.SYS_USERS_ u, V$SEQ s
+		where t.USER_ID = u.USER_ID and s.SEQ_OID = t.TABLE_OID and u.USER_NAME = #{schema} and t.TABLE_TYPE = 'S' and t.TABLE_NAME = #{objectName}
+	</select>
+
+	<!-- 뷰 DDL (create view 문이 여러 줄로 나뉘어 저장된다) -->
+	<select id="viewScript" parameterType="databaseParamInfo" resultType="string">
+		select vp.PARSE
+		from SYSTEM_.SYS_VIEW_PARSE_ vp, SYSTEM_.SYS_TABLES_ t, SYSTEM_.SYS_USERS_ u
+		where vp.VIEW_ID = t.TABLE_ID and t.USER_ID = u.USER_ID and u.USER_NAME = #{schema} and t.TABLE_NAME = #{objectName}
+		order by vp.SEQ_NO
+	</select>
+
+	<!-- 인덱스 DDL 재료 (컬럼마다 한 줄) -->
+	<select id="indexScript" parameterType="databaseParamInfo" resultType="dataMap">
+		select
+			t.TABLE_NAME as "tableName"
+			, i.INDEX_NAME as "objectName"
+			, c.COLUMN_NAME as "columnName"
+			, ic.INDEX_COL_ORDER + 1 as "ordinalPosition"
+			, decode(ic.SORT_ORDER, 'D', 'DESC', 'ASC') as "ascOrDesc"
+			, decode(i.IS_UNIQUE, 'T', 'UQ', '') as "type"
+		from SYSTEM_.SYS_INDICES_ i, SYSTEM_.SYS_USERS_ u, SYSTEM_.SYS_TABLES_ t, SYSTEM_.SYS_INDEX_COLUMNS_ ic, SYSTEM_.SYS_COLUMNS_ c
+		where i.USER_ID = u.USER_ID and i.TABLE_ID = t.TABLE_ID and ic.INDEX_ID = i.INDEX_ID and c.COLUMN_ID = ic.COLUMN_ID
+			and u.USER_NAME = #{schema} and i.INDEX_NAME = #{objectName}
+		order by ic.INDEX_COL_ORDER
+	</select>
+
+	<!-- 함수 DDL (create function 문이 여러 줄로 나뉘어 저장된다) -->
+	<select id="functionScript" parameterType="databaseParamInfo" resultType="string">
+		select pp.PARSE
+		from SYSTEM_.SYS_PROC_PARSE_ pp, SYSTEM_.SYS_PROCEDURES_ p, SYSTEM_.SYS_USERS_ u
+		where pp.PROC_OID = p.PROC_OID and p.USER_ID = u.USER_ID and u.USER_NAME = #{schema} and p.OBJECT_TYPE = 1 and p.PROC_NAME = #{objectName}
+		order by pp.SEQ_NO
+	</select>
+
+	<!-- 프로시저 DDL -->
+	<select id="procedureScript" parameterType="databaseParamInfo" resultType="string">
+		select pp.PARSE
+		from SYSTEM_.SYS_PROC_PARSE_ pp, SYSTEM_.SYS_PROCEDURES_ p, SYSTEM_.SYS_USERS_ u
+		where pp.PROC_OID = p.PROC_OID and p.USER_ID = u.USER_ID and u.USER_NAME = #{schema} and p.OBJECT_TYPE = 0 and p.PROC_NAME = #{objectName}
+		order by pp.SEQ_NO
+	</select>
+
+	<!-- 트리거 DDL (create trigger 문이 여러 줄로 나뉘어 저장된다) -->
+	<select id="triggerScript" parameterType="databaseParamInfo" resultType="string">
+		select gs.SUBSTRING
+		from SYSTEM_.SYS_TRIGGER_STRINGS_ gs, SYSTEM_.SYS_TRIGGERS_ g
+		where gs.TRIGGER_OID = g.TRIGGER_OID and g.USER_NAME = #{schema} and g.TRIGGER_NAME = #{objectName}
+		order by gs.SEQNO
+	</select>
+
+</mapper>

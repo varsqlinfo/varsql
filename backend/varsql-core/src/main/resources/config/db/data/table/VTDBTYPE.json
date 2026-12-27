@@ -1,0 +1,145 @@
+{
+  "metadata": {
+    "exportInfo": {
+      "tableName": "VTDBTYPE",
+      "columns": [
+        {
+          "name": "TYPEID",
+          "alias": "TYPEID",
+          "type": "CHARACTER VARYING",
+          "typeCode": 12,
+          "number": false,
+          "lob": false
+        },
+        {
+          "name": "NAME",
+          "alias": "NAME",
+          "type": "CHARACTER VARYING",
+          "typeCode": 12,
+          "number": false,
+          "lob": false
+        },
+        {
+          "name": "LANGKEY",
+          "alias": "LANGKEY",
+          "type": "CHARACTER VARYING",
+          "typeCode": 12,
+          "number": false,
+          "lob": false
+        },
+        {
+          "name": "URLPREFIX",
+          "alias": "URLPREFIX",
+          "type": "CHARACTER VARYING",
+          "typeCode": 12,
+          "number": false,
+          "lob": false
+        }
+      ]
+    }
+  },
+  "items": [
+    {
+      "TYPEID": "001",
+      "NAME": "db2",
+      "LANGKEY": "dbtype.db2",
+      "URLPREFIX": "db2"
+    },
+    {
+      "TYPEID": "002",
+      "NAME": "oracle",
+      "LANGKEY": "dbtype.oracle",
+      "URLPREFIX": "oracle"
+    },
+    {
+      "TYPEID": "003",
+      "NAME": "mysql",
+      "LANGKEY": "dbtype.mysql",
+      "URLPREFIX": "mysql"
+    },
+    {
+      "TYPEID": "004",
+      "NAME": "sqlserver",
+      "LANGKEY": "dbtype.sqlserver",
+      "URLPREFIX": "sqlserver"
+    },
+    {
+      "TYPEID": "005",
+      "NAME": "h2",
+      "LANGKEY": "dbtype.h2",
+      "URLPREFIX": "h2"
+    },
+    {
+      "TYPEID": "006",
+      "NAME": "sybase",
+      "LANGKEY": "dbtype.sybase",
+      "URLPREFIX": "sybase"
+    },
+    {
+      "TYPEID": "007",
+      "NAME": "postgresql",
+      "LANGKEY": "dbtype.postgresql",
+      "URLPREFIX": "postgresql"
+    },
+    {
+      "TYPEID": "008",
+      "NAME": "mariadb",
+      "LANGKEY": "dbtype.mariadb",
+      "URLPREFIX": "mariadb"
+    },
+    {
+      "TYPEID": "009",
+      "NAME": "tibero",
+      "LANGKEY": "dbtype.tibero",
+      "URLPREFIX": "tibero"
+    },
+    {
+      "TYPEID": "010",
+      "NAME": "cubrid",
+      "LANGKEY": "dbtype.cubrid",
+      "URLPREFIX": "cubrid"
+    },
+    {
+      "TYPEID": "011",
+      "NAME": "derby",
+      "LANGKEY": "dbtype.derby",
+      "URLPREFIX": "derby"
+    },
+    {
+      "TYPEID": "012",
+      "NAME": "hsqldb",
+      "LANGKEY": "dbtype.hsqldb",
+      "URLPREFIX": "hsqldb"
+    },
+    {
+      "TYPEID": "013",
+      "NAME": "sqlite",
+      "LANGKEY": "dbtype.sqlite",
+      "URLPREFIX": "sqlite"
+    },
+    {
+      "TYPEID": "014",
+      "NAME": "firebird",
+      "LANGKEY": "dbtype.firebird",
+      "URLPREFIX": "firebird"
+    },
+    {
+      "TYPEID": "015",
+      "NAME": "clickhouse",
+      "LANGKEY": "dbtype.clickhouse",
+      "URLPREFIX": "clickhouse"
+    },
+    {
+      "TYPEID": "016",
+      "NAME": "altibase",
+      "LANGKEY": "dbtype.altibase",
+      "URLPREFIX": "altibase"
+    },
+    {
+      "TYPEID": "999",
+      "NAME": "etc",
+      "LANGKEY": "dbtype.etc",
+      "URLPREFIX": "etc"
+    }
+  ]
+}

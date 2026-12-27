@@ -48,8 +48,10 @@ public class DatabaseChangeExecutor {
 	private String resourcePath = RESOURCE_TYPE.CLASSPATH.getPath("config/db/changeset/%s/*.xml");
 	/** 기본 데이터(json) 위치. null 이면 넣지 않는다 */
 	private String dataResourcePath = RESOURCE_TYPE.CLASSPATH.getPath("config/db/data/table/*.json");
-	/** true 면 기본 데이터를 넣지 않고 건너뛴 것으로 변경 이력에 남긴다(설치 선택) */
+	/** true 면 선택 데이터(AI 기본 데이터 : VTAI_ 로 시작하는 파일)를 넣지 않고 건너뛴 것으로 변경 이력에 남긴다(설치 선택) */
 	private boolean tableDataSkip;
+	/** 설치할 때 넣지 않도록 고를 수 있는 데이터 파일의 이름 앞부분. 그 밖의 파일(DB 종류, 드라이버 종류 등)은 항상 넣는다 */
+	private static final String OPTIONAL_DATA_PREFIX = "VTAI_";
 	private String logPath;
 	private ConnectionInfo connectionInfo;
 	private boolean failRevertFlag;
@@ -86,7 +88,8 @@ public class DatabaseChangeExecutor {
 	}
 	
 	/**
-	 * 기본 데이터(json)를 넣지 않는다. 건너뛴 파일은 변경 이력에 state : skip 으로 남겨 다음 시작 때도 넣지 않는다.
+	 * 선택 데이터(AI 기본 데이터, VTAI_*.json)를 넣지 않는다. 건너뛴 파일은 변경 이력에 state : skip 으로 남겨 다음 시작 때도 넣지 않는다.
+	 * DB 종류(VTDBTYPE), 드라이버 종류(VTDBTYPE_DRIVER_TYPE)처럼 앱이 동작하는 데 필요한 데이터는 이 값과 상관없이 넣는다.
 	 *
 	 * @param tableDataSkip
 	 */
@@ -289,7 +292,7 @@ public class DatabaseChangeExecutor {
 				continue;
 			}
 			
-			if(this.tableDataSkip) {
+			if(this.tableDataSkip && fileName.startsWith(OPTIONAL_DATA_PREFIX)) {
 				skipTableData(changeLogSQL, fileName, hash);
 				continue;
 			}

@@ -50,6 +50,7 @@ public class MetaControlBean {
 	private CommandTypeFactory commandTypeFactory;
 	private StatementSetter statementSetter;
 	private ExecutionPlan executionPlan;
+	private com.varsql.core.db.dataedit.TableDataEditor tableDataEditor;
 
 	private String dbVenderName;
 
@@ -101,6 +102,13 @@ public class MetaControlBean {
 			this.executionPlan = getBeanObject(annoInfo.executionPlanBean());
 		} catch (Exception e) {
 			logger.error("@@@ varsql bean error executionPlan :{} ", e.getMessage(), e);
+		}
+
+		// 테이블 데이터 수정 처리기
+		try {
+			this.tableDataEditor = getBeanObject(annoInfo.tableDataEditorBean());
+		} catch (Exception e) {
+			logger.error("@@@ varsql bean error tableDataEditor :{} ", e.getMessage(), e);
 		}
 	}
 
@@ -328,6 +336,11 @@ public class MetaControlBean {
 	 * sql command type factory
 	 * @return CommandTypeFactory
 	 */
+	/** 테이블 데이터 수정 처리기(@MetaBeanConfig.tableDataEditorBean). 등록하지 않은 DB 는 TableDataEditorOther */
+	public com.varsql.core.db.dataedit.TableDataEditor getTableDataEditor() {
+		return tableDataEditor == null ? new com.varsql.core.db.dataedit.TableDataEditorOther(this) : tableDataEditor;
+	}
+
 	/** 실행계획 제공자(지원하지 않는 DB 는 ExecutionPlanOther) */
 	public ExecutionPlan getExecutionPlan() {
 		return executionPlan == null ? new ExecutionPlanOther() : executionPlan;

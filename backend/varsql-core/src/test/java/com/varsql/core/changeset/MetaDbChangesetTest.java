@@ -68,22 +68,36 @@ class MetaDbChangesetTest {
 		ConnectionInfo connectionInfo = ConnectionInfo.builder().connid("00000").aliasName("meta").type("h2").url(url).username("sa").password("").build();
 		String resourcePath = RESOURCE_TYPE.CLASSPATH.getPath("config/db/changeset/" + type + "/*.xml");
 
-		new DatabaseChangeExecutor(connectionInfo, false, null, resourcePath).changeApply();
+		// DB 종류 / 드라이버 종류는 changeset 이 아니라 기본 데이터(config/db/data/table/VTDBTYPE*.json)로 넣는다
+		String dataPath = RESOURCE_TYPE.CLASSPATH.getPath("config/db/data/table/VTDBTYPE*.json");
+		DatabaseChangeExecutor first = new DatabaseChangeExecutor(connectionInfo, false, null, resourcePath);
+		first.setDataResourcePath(dataPath);
+		first.changeApply();
 
 		try (Connection conn = DriverManager.getConnection(url, "sa", ""); Statement stmt = conn.createStatement()) {
-			assertEquals(8, count(stmt, "select count(*) from VTDATABASE_CHANGELOG where STATE = 'success'"), type + " 적용 이력");
+			assertEquals(10, count(stmt, "select count(*) from VTDATABASE_CHANGELOG where STATE = 'success'"), type + " 적용 이력");
 			assertEquals(1, count(stmt, "select count(*) from VTUSER"), type + " 기본 사용자");
-			assertEquals(11, count(stmt, "select count(*) from VTDBTYPE"), type + " db 종류");
+			assertEquals(17, count(stmt, "select count(*) from VTDBTYPE"), type + " db 종류");
+			assertEquals(19, count(stmt, "select count(*) from VTDBTYPE_DRIVER_TYPE"), type + " 드라이버 종류");
+			assertEquals(1, count(stmt, "select count(*) from VTDBTYPE_DRIVER_TYPE where DRIVER_ID = '016' and DRIVER_DESC = 'ojdbc 11 이상' and DEFAULT_PORT = 1521"), type + " 한글 설명과 숫자 값");
+			// 기본 데이터 : sqlite, firebird, clickhouse, altibase 종류와 드라이버
+			assertEquals(4, count(stmt, "select count(*) from VTDBTYPE where name in ('sqlite', 'firebird', 'clickhouse', 'altibase')"), type + " sqlite, firebird, clickhouse, altibase 종류");
+			assertEquals(4, count(stmt, "select count(*) from VTDBTYPE_DRIVER_TYPE where DBTYPE in ('sqlite', 'firebird', 'clickhouse', 'altibase')"), type + " 새 DB 드라이버 종류");
+			// 기본 데이터 : derby, hsqldb 종류 + Derby 드라이버 클래스
+			assertEquals(2, count(stmt, "select count(*) from VTDBTYPE where name in ('derby', 'hsqldb')"), type + " derby, hsqldb 종류");
+			assertEquals(1, count(stmt, "select count(*) from VTDBTYPE_DRIVER_TYPE where DBDRIVER = 'org.apache.derby.client.ClientAutoloadedDriver' and URL_FORMAT like 'jdbc:derby%'"), type + " derby 드라이버");
 			assertEquals(0, count(stmt, "select count(*) from VTERD_HISTORY"), type + " erd 이력 테이블");
 			assertEquals(0, count(stmt, "select count(*) from VTAI_PROMPT_VERSION"), type + " ai 프롬프트 버전 테이블");
 			assertEquals(0, count(stmt, "select count(*) from VTQTZ_TRIGGERS"), type + " quartz 테이블");
 		}
 
 		// 다시 실행하면 이력을 보고 모두 건너뛴다(같은 테이블을 또 만들면 실패한다)
-		new DatabaseChangeExecutor(connectionInfo, false, null, resourcePath).changeApply();
+		DatabaseChangeExecutor second = new DatabaseChangeExecutor(connectionInfo, false, null, resourcePath);
+		second.setDataResourcePath(dataPath);
+		second.changeApply();
 
 		try (Connection conn = DriverManager.getConnection(url, "sa", ""); Statement stmt = conn.createStatement()) {
-			assertEquals(8, count(stmt, "select count(*) from VTDATABASE_CHANGELOG"), type + " 두 번째 실행 뒤 이력 수");
+			assertEquals(10, count(stmt, "select count(*) from VTDATABASE_CHANGELOG"), type + " 두 번째 실행 뒤 이력 수");
 		}
 	}
 

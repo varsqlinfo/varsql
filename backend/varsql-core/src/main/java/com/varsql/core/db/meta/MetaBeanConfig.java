@@ -6,6 +6,8 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 import com.varsql.core.db.DBVenderType;
+import com.varsql.core.db.dataedit.TableDataEditor;
+import com.varsql.core.db.dataedit.TableDataEditorOther;
 import com.varsql.core.db.datatype.DataTypeFactory;
 import com.varsql.core.db.ddl.script.DDLScript;
 import com.varsql.core.db.report.table.TableReport;
@@ -42,6 +44,9 @@ public @interface MetaBeanConfig {
 
 	/** 실행계획 제공자. 없으면 지원하지 않는 것으로 본다 */
 	Class<? extends ExecutionPlan> executionPlanBean() default ExecutionPlanOther.class;
+
+	/** 테이블 데이터 수정 처리기({Db}DataEditor). 없으면 기본 설정(primary key → 모든 컬럼)으로 동작한다 */
+	Class<? extends TableDataEditor> tableDataEditorBean() default TableDataEditorOther.class;
 
 	DBVenderType dbVenderType();
 

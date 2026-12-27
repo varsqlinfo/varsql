@@ -51,7 +51,7 @@ function ScriptResult({ value, fileName, onInsert }: { value: string; fileName: 
   );
 }
 
-const DB_TYPES = ['MYSQL', 'MARIADB', 'ORACLE', 'POSTGRESQL', 'SQLSERVER', 'H2', 'DB2', 'TIBERO', 'CUBRID', 'HSQLDB', 'DERBY', 'SYBASE', 'OTHER'];
+const DB_TYPES = ['MYSQL', 'MARIADB', 'ORACLE', 'POSTGRESQL', 'SQLSERVER', 'H2', 'DB2', 'TIBERO', 'CUBRID', 'HSQLDB', 'DERBY', 'SYBASE', 'SQLITE', 'FIREBIRD', 'CLICKHOUSE', 'ALTIBASE', 'OTHER'];
 
 function newColumn(index: number): GenColumn {
   return { name: `COLUMN_${index}`, typeName: 'VARCHAR', length: 255, nullable: 'Y', defaultVal: '', comment: '', primaryKey: false };

@@ -13,6 +13,10 @@ const slowSql = (mark: string) => `select count(*) as ${mark} from system_range(
 /** 사용자 계정으로 SQL 작업 화면의 실행 API 를 불러 오래 걸리는 SQL 을 돌려 둔다(끝나면 window 에 결과를 남긴다) */
 async function startSlowSql(userPage: Page, reqUid: string, mark: string): Promise<void> {
   const conuid = String(readState().userConuid);
+  // 사용자 DB 목록은 접속 목록을 불러올 때 세션에 올라간다(메인 화면이 하는 일). 로그인 직후 화면을 옮기면 그 요청이 끊길 수 있어 여기서 먼저 불러 둔다
+  await userPage.evaluate(async () => {
+    await fetch('/varsql/api/user/connections', { headers: { 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'include' });
+  });
   await userPage.evaluate(({ conuid, reqUid, sql }) => {
     const token = (document.cookie.match(/(?:^|; )varsql_ct=([^;]*)/) ?? [])[1];
     const body = new URLSearchParams({ sql, limit: '10', requid$$: reqUid });

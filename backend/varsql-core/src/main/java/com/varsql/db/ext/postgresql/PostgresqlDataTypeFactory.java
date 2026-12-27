@@ -14,7 +14,7 @@ import com.varsql.core.db.meta.MetaBeanConfig;
  * @author ytkim
  *
  */
-@MetaBeanConfig(dbVenderType = DBVenderType.POSTGRESQL, metaBean = PostgresqlDBMeta.class, ddlBean = PostgresqlDDLScript.class, dataTypeBean = PostgresqlDataTypeFactory.class, executionPlanBean = PostgresqlExecutionPlan.class)
+@MetaBeanConfig(dbVenderType = DBVenderType.POSTGRESQL, metaBean = PostgresqlDBMeta.class, ddlBean = PostgresqlDDLScript.class, dataTypeBean = PostgresqlDataTypeFactory.class, executionPlanBean = PostgresqlExecutionPlan.class, tableDataEditorBean = PostgresqlDataEditor.class)
 public class PostgresqlDataTypeFactory extends AbstractDataTypeFactory{
 	
 	// 버전별 데이타를 체크 하기위해서 버전을 받음. 

@@ -23,7 +23,7 @@ import com.varsql.core.db.meta.MetaBeanConfig;
  * @author ytkim
  *
  */
-@MetaBeanConfig(dbVenderType = DBVenderType.SQLSERVER, metaBean = SqlserverDBMeta.class, ddlBean = SqlserverDDLScript.class, dataTypeBean = SqlserverDataTypeFactory.class, statementSetterBean = SqlserverStatementSetter.class, commandTypeBean = SqlserverCommandTypeFactory.class, executionPlanBean = SqlserverExecutionPlan.class)
+@MetaBeanConfig(dbVenderType = DBVenderType.SQLSERVER, metaBean = SqlserverDBMeta.class, ddlBean = SqlserverDDLScript.class, dataTypeBean = SqlserverDataTypeFactory.class, statementSetterBean = SqlserverStatementSetter.class, commandTypeBean = SqlserverCommandTypeFactory.class, executionPlanBean = SqlserverExecutionPlan.class, tableDataEditorBean = SqlserverDataEditor.class)
 public class SqlserverDataTypeFactory extends AbstractDataTypeFactory{
 	
 	public SqlserverDataTypeFactory() {

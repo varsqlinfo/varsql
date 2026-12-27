@@ -14,7 +14,7 @@ import com.varsql.core.db.meta.MetaBeanConfig;
  * @author ytkim
  *
  */
-@MetaBeanConfig(dbVenderType = DBVenderType.TIBERO, metaBean = TiberoDBMeta.class, ddlBean = TiberoDDLScript.class, dataTypeBean = TiberoDataTypeFactory.class, executionPlanBean = TiberoExecutionPlan.class)
+@MetaBeanConfig(dbVenderType = DBVenderType.TIBERO, metaBean = TiberoDBMeta.class, ddlBean = TiberoDDLScript.class, dataTypeBean = TiberoDataTypeFactory.class, executionPlanBean = TiberoExecutionPlan.class, tableDataEditorBean = TiberoDataEditor.class)
 public class TiberoDataTypeFactory extends AbstractDataTypeFactory{
 	
 	// 버전별 데이타를 체크 하기위해서 버전을 받음. 

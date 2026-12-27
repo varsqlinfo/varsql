@@ -1,0 +1,330 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+	 PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	 "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+	Firebird 시스템 테이블(RDB$...) 조회. Firebird 5.0.4 (Jaybird 6.0.7) 에서 확인(2026-12-26).
+	테이블 / 뷰 목록과 컬럼은 JDBC 표준 메타로 읽는다(MapperObjectDBMeta). 여기에는 그 밖의 객체와 DDL 조회만 둔다.
+	Firebird 5 까지는 스키마가 없어 스키마 조건을 쓰지 않는다. 패키지 안의 함수 / 프로시저는 뺀다.
+	시스템 테이블의 이름 컬럼은 CHAR 라 trim 한다. 프로시저 / 함수 / 트리거는 본문만 저장되어 머리 부분을 카탈로그 값으로 만든다.
+-->
+<mapper namespace="firebird.mata">
+	<!-- 함수 / 프로시저 정보 -->
+	<resultMap id="objectInfoMap" type="objectInfo">
+		<id property="name" column="OBJECT_NAME" />
+		<result property="type" column="OBJECT_TYPE"/>
+		<result property="created" column="CREATED"/>
+		<result property="status" column="STATUS"/>
+		<result property="returnType" column="RETURN_TYPE"/>
+		<collection property="colList" javaType="java.util.ArrayList" resultMap="objectColInfoMap"/>
+	</resultMap>
+
+	<resultMap id="objectColInfoMap" type="objectColumnInfo">
+		<id property="no" column="SEQUENCE" />
+		<result property="name" column="ARGUMENT_NAME"/>
+		<result property="typeName" column="DATA_TYPE"/>
+		<result property="columnType" column="IN_OUT"/>
+	</resultMap>
+
+	<!-- 트리거 정보 -->
+	<resultMap id="triggerInfoMap" type="triggerInfo">
+		<result property="name" column="OBJECT_NAME" />
+		<result property="tblName" column="TABLE_NAME"/>
+		<result property="eventType" column="EVENTTYPE"/>
+		<result property="timing" column="TIMING"/>
+		<result property="created" column="CREATED"/>
+		<result property="status" column="STATUS"/>
+		<result property="remarks" column="REMARKS"/>
+	</resultMap>
+
+	<!-- 시퀀스 정보 -->
+	<resultMap id="sequenceInfoMap" type="sequenceInfo">
+		<result property="name" column="OBJECT_NAME" />
+		<result property="minValue" column="MIN_VALUE"/>
+		<result property="maxValue" column="MAX_VALUE"/>
+		<result property="incrementBy" column="INCREMENT_BY"/>
+		<result property="created" column="CREATED"/>
+		<result property="status" column="STATUS"/>
+		<result property="cacheSize" column="CACHE_SIZE"/>
+		<result property="cycleFlag" column="CYCLE_FLAG"/>
+		<result property="orderFlag" column="ORDER_FLAG"/>
+		<result property="lastNumber" column="LAST_NUMBER"/>
+	</resultMap>
+
+	<!-- RDB$FIELDS 한 줄을 타입 이름으로 바꾼다. f : RDB$FIELDS 의 별칭 -->
+	<sql id="typeName">
+		trim(case
+			when ${f}.rdb$field_type in (7, 8, 16, 26) and coalesce(${f}.rdb$field_sub_type, 0) = 1 then 'NUMERIC(' || ${f}.rdb$field_precision || ',' || (-${f}.rdb$field_scale) || ')'
+			when ${f}.rdb$field_type in (7, 8, 16, 26) and coalesce(${f}.rdb$field_sub_type, 0) = 2 then 'DECIMAL(' || ${f}.rdb$field_precision || ',' || (-${f}.rdb$field_scale) || ')'
+			when ${f}.rdb$field_type = 7 then 'SMALLINT'
+			when ${f}.rdb$field_type = 8 then 'INTEGER'
+			when ${f}.rdb$field_type = 16 then 'BIGINT'
+			when ${f}.rdb$field_type = 26 then 'INT128'
+			when ${f}.rdb$field_type = 10 then 'FLOAT'
+			when ${f}.rdb$field_type = 27 then 'DOUBLE PRECISION'
+			when ${f}.rdb$field_type = 24 then 'DECFLOAT(16)'
+			when ${f}.rdb$field_type = 25 then 'DECFLOAT(34)'
+			when ${f}.rdb$field_type = 23 then 'BOOLEAN'
+			when ${f}.rdb$field_type = 12 then 'DATE'
+			when ${f}.rdb$field_type = 13 then 'TIME'
+			when ${f}.rdb$field_type = 28 then 'TIME WITH TIME ZONE'
+			when ${f}.rdb$field_type = 35 then 'TIMESTAMP'
+			when ${f}.rdb$field_type = 29 then 'TIMESTAMP WITH TIME ZONE'
+			when ${f}.rdb$field_type = 14 then 'CHAR(' || coalesce(${f}.rdb$character_length, ${f}.rdb$field_length) || ')'
+			when ${f}.rdb$field_type = 37 then 'VARCHAR(' || coalesce(${f}.rdb$character_length, ${f}.rdb$field_length) || ')'
+			when ${f}.rdb$field_type = 261 then 'BLOB SUB_TYPE ' || coalesce(${f}.rdb$field_sub_type, 0)
+			else 'UNKNOWN(' || ${f}.rdb$field_type || ')'
+		end)
+	</sql>
+
+	<!-- 트리거 종류 번호(RDB$TRIGGER_TYPE)를 시점으로 바꾼다. 8192 부터는 DB / DDL 트리거 -->
+	<sql id="triggerTiming">
+		trim(case
+			when t.rdb$trigger_type >= 8192 then ''
+			when bin_and(t.rdb$trigger_type + 1, 1) = 0 then 'BEFORE'
+			else 'AFTER'
+		end)
+	</sql>
+
+	<!-- 트리거 종류 번호를 이벤트로 바꾼다 (2 비트씩 세 칸 : 1 insert, 2 update, 3 delete) -->
+	<sql id="triggerEvent">
+		trim(case
+			when t.rdb$trigger_type >= 16384 then 'DDL'
+			when t.rdb$trigger_type >= 8192 then decode(t.rdb$trigger_type - 8192, 0, 'ON CONNECT', 1, 'ON DISCONNECT', 2, 'ON TRANSACTION START', 3, 'ON TRANSACTION COMMIT', 4, 'ON TRANSACTION ROLLBACK', 'DATABASE')
+			else
+				decode(bin_and(bin_shr(t.rdb$trigger_type + 1, 1), 3), 1, 'INSERT', 2, 'UPDATE', 3, 'DELETE', '')
+				|| decode(bin_and(bin_shr(t.rdb$trigger_type + 1, 3), 3), 1, ' OR INSERT', 2, ' OR UPDATE', 3, ' OR DELETE', '')
+				|| decode(bin_and(bin_shr(t.rdb$trigger_type + 1, 5), 3), 1, ' OR INSERT', 2, ' OR UPDATE', 3, ' OR DELETE', '')
+		end)
+	</sql>
+
+	<!-- 함수 목록 -->
+	<select id="functionList" parameterType="databaseParamInfo" resultType="objectInfo">
+		select trim(rdb$function_name) as "name", 'FUNCTION' as "type", '' as "status"
+		from rdb$functions
+		where coalesce(rdb$system_flag, 0) = 0 and rdb$package_name is null
+		order by rdb$function_name
+	</select>
+
+	<!-- 프로시저 목록 -->
+	<select id="procedureList" parameterType="databaseParamInfo" resultType="objectInfo">
+		select trim(rdb$procedure_name) as "name", 'PROCEDURE' as "type", '' as "status"
+		from rdb$procedures
+		where coalesce(rdb$system_flag, 0) = 0 and rdb$package_name is null
+		order by rdb$procedure_name
+	</select>
+
+	<!-- 함수 / 프로시저의 인자 -->
+	<select id="objectMetadataList" parameterType="databaseParamInfo" resultMap="objectInfoMap">
+		<choose>
+			<when test='"procedure".equalsIgnoreCase(objectType)'>
+		select
+			trim(p.rdb$procedure_name) as "OBJECT_NAME"
+			, 'PROCEDURE' as "OBJECT_TYPE"
+			, cast(null as varchar(10)) as "RETURN_TYPE"
+			, trim(a.rdb$parameter_name) as "ARGUMENT_NAME"
+			, <include refid="typeName"><property name="f" value="f"/></include> as "DATA_TYPE"
+			, trim(case a.rdb$parameter_type when 0 then 'IN' when 1 then 'OUT' end) as "IN_OUT"
+			, a.rdb$parameter_type * 1000 + a.rdb$parameter_number + 1 as "SEQUENCE"
+		from rdb$procedures p
+			left join rdb$procedure_parameters a on a.rdb$procedure_name = p.rdb$procedure_name and a.rdb$package_name is null
+			left join rdb$fields f on f.rdb$field_name = a.rdb$field_source
+		where coalesce(p.rdb$system_flag, 0) = 0 and p.rdb$package_name is null
+		<if test="custom != null and custom.objectNameList != null">
+			<foreach item="item" index="index" collection="custom.objectNameList" open="and (" close=")" separator="or">
+				trim(p.rdb$procedure_name) in <foreach item="name" collection="item" open="(" separator="," close=")">#{name}</foreach>
+			</foreach>
+		</if>
+		order by p.rdb$procedure_name, a.rdb$parameter_type, a.rdb$parameter_number
+			</when>
+			<otherwise>
+		select
+			trim(p.rdb$function_name) as "OBJECT_NAME"
+			, 'FUNCTION' as "OBJECT_TYPE"
+			, <include refid="typeName"><property name="f" value="rf"/></include> as "RETURN_TYPE"
+			, trim(a.rdb$argument_name) as "ARGUMENT_NAME"
+			, <include refid="typeName"><property name="f" value="f"/></include> as "DATA_TYPE"
+			, trim(case when a.rdb$argument_position is null then null else 'IN' end) as "IN_OUT"
+			, a.rdb$argument_position as "SEQUENCE"
+		from rdb$functions p
+			left join rdb$function_arguments r on r.rdb$function_name = p.rdb$function_name and r.rdb$package_name is null and r.rdb$argument_position = p.rdb$return_argument
+			left join rdb$fields rf on rf.rdb$field_name = r.rdb$field_source
+			left join rdb$function_arguments a on a.rdb$function_name = p.rdb$function_name and a.rdb$package_name is null and a.rdb$argument_position &lt;&gt; p.rdb$return_argument
+			left join rdb$fields f on f.rdb$field_name = a.rdb$field_source
+		where coalesce(p.rdb$system_flag, 0) = 0 and p.rdb$package_name is null
+		<if test="custom != null and custom.objectNameList != null">
+			<foreach item="item" index="index" collection="custom.objectNameList" open="and (" close=")" separator="or">
+				trim(p.rdb$function_name) in <foreach item="name" collection="item" open="(" separator="," close=")">#{name}</foreach>
+			</foreach>
+		</if>
+		order by p.rdb$function_name, a.rdb$argument_position
+			</otherwise>
+		</choose>
+	</select>
+
+	<!-- 인덱스 목록 (primary key / unique / foreign key 제약이 만든 RDB$ 인덱스는 뺀다) -->
+	<select id="indexList" parameterType="databaseParamInfo" resultType="objectInfo">
+		select trim(rdb$index_name) as "name", trim(case rdb$index_inactive when 1 then 'INACTIVE' else '' end) as "status"
+		from rdb$indices
+		where coalesce(rdb$system_flag, 0) = 0 and rdb$index_name not starting with 'RDB$'
+		order by rdb$index_name
+	</select>
+
+	<!-- 인덱스와 컬럼 (Firebird 는 정렬 방향이 인덱스 전체에 하나다. 식으로 만든 인덱스는 컬럼이 없다) -->
+	<select id="indexMetadata" parameterType="databaseParamInfo" resultType="dataMap">
+		select
+			trim(i.rdb$relation_name) as "TABLE_NAME"
+			, trim(i.rdb$index_name) as "INDEX_NAME"
+			, coalesce(trim(s.rdb$field_name), '(expression)') as "COLUMN_NAME"
+			, coalesce(s.rdb$field_position, 0) + 1 as "ORDINAL_POSITION"
+			, trim(case i.rdb$unique_flag when 1 then 'UQ' else '' end) as "TYPE"
+			, trim(case i.rdb$index_type when 1 then 'DESC' else 'ASC' end) as "ASC_OR_DESC"
+		from rdb$indices i left join rdb$index_segments s on s.rdb$index_name = i.rdb$index_name
+		where coalesce(i.rdb$system_flag, 0) = 0 and i.rdb$index_name not starting with 'RDB$'
+		<if test="custom != null and custom.objectNameList != null">
+			<foreach item="item" index="index" collection="custom.objectNameList" open="and (" close=")" separator="or">
+				trim(i.rdb$index_name) in <foreach item="name" collection="item" open="(" separator="," close=")">#{name}</foreach>
+			</foreach>
+		</if>
+		order by i.rdb$relation_name, i.rdb$index_name, s.rdb$field_position
+	</select>
+
+	<!-- 트리거 목록 -->
+	<select id="triggerList" parameterType="databaseParamInfo" resultType="objectInfo">
+		select trim(rdb$trigger_name) as "name"
+		from rdb$triggers
+		where coalesce(rdb$system_flag, 0) = 0
+		order by rdb$trigger_name
+	</select>
+
+	<!-- 트리거 정보 -->
+	<select id="triggerMetadata" parameterType="databaseParamInfo" resultMap="triggerInfoMap">
+		select
+			trim(t.rdb$relation_name) as "TABLE_NAME"
+			, trim(t.rdb$trigger_name) as "OBJECT_NAME"
+			, <include refid="triggerEvent"/> as "EVENTTYPE"
+			, <include refid="triggerTiming"/> as "TIMING"
+			, trim(case t.rdb$trigger_inactive when 1 then 'INACTIVE' else 'ACTIVE' end) as "STATUS"
+		from rdb$triggers t
+		where coalesce(t.rdb$system_flag, 0) = 0
+		<if test="custom != null and custom.objectNameList != null">
+			<foreach item="item" index="index" collection="custom.objectNameList" open="and (" close=")" separator="or">
+				trim(t.rdb$trigger_name) in <foreach item="name" collection="item" open="(" separator="," close=")">#{name}</foreach>
+			</foreach>
+		</if>
+		order by t.rdb$relation_name, t.rdb$trigger_name
+	</select>
+
+	<!-- 시퀀스 목록 -->
+	<select id="sequenceList" parameterType="databaseParamInfo" resultType="objectInfo">
+		select trim(rdb$generator_name) as "name"
+		from rdb$generators
+		where coalesce(rdb$system_flag, 0) = 0
+		order by rdb$generator_name
+	</select>
+
+	<!-- 시퀀스 정보 (현재 값은 카탈로그에 없다. gen_id(이름, 0) 으로만 읽을 수 있어 시작 값을 보여 준다. 최소 / 최대 값은 없다) -->
+	<select id="sequenceMetadata" parameterType="databaseParamInfo" resultMap="sequenceInfoMap">
+		select
+			trim(rdb$generator_name) as "OBJECT_NAME"
+			, rdb$generator_increment as "INCREMENT_BY"
+			, rdb$initial_value as "LAST_NUMBER"
+		from rdb$generators
+		where coalesce(rdb$system_flag, 0) = 0
+		<if test="custom != null and custom.objectNameList != null">
+			<foreach item="item" index="index" collection="custom.objectNameList" open="and (" close=")" separator="or">
+				trim(rdb$generator_name) in <foreach item="name" collection="item" open="(" separator="," close=")">#{name}</foreach>
+			</foreach>
+		</if>
+		order by rdb$generator_name
+	</select>
+
+	<!-- 시퀀스 DDL 재료 (최소 / 최대 값이 없어 템플릿이 그 줄을 뺀다) -->
+	<select id="sequenceScript" parameterType="databaseParamInfo" resultType="hashmap">
+		select
+			trim(rdb$generator_name) as "objectName"
+			, rdb$generator_increment as "increment"
+			, rdb$initial_value as "lastNumber"
+		from rdb$generators
+		where trim(rdb$generator_name) = #{objectName}
+	</select>
+
+	<!-- 뷰 DDL (조회 문만 나온다. create view 는 템플릿이 붙인다) -->
+	<select id="viewScript" parameterType="databaseParamInfo" resultType="string">
+		select rdb$view_source from rdb$relations
+		where trim(rdb$relation_name) = #{objectName}
+	</select>
+
+	<!-- 인덱스 DDL (create index 문 전체. 식으로 만든 인덱스는 COMPUTED BY) -->
+	<select id="indexSource" parameterType="databaseParamInfo" resultType="string">
+		select
+			'CREATE' || trim(trailing from case i.rdb$unique_flag when 1 then ' UNIQUE' else '' end)
+			|| trim(trailing from case i.rdb$index_type when 1 then ' DESCENDING' else '' end)
+			|| ' INDEX ' || trim(i.rdb$index_name) || ' ON ' || trim(i.rdb$relation_name)
+			|| coalesce(' COMPUTED BY ' || i.rdb$expression_source
+				, ' (' || (select list(x.col, ', ') from (
+						select trim(s.rdb$field_name) as col from rdb$index_segments s
+						where trim(s.rdb$index_name) = #{objectName}
+						order by s.rdb$field_position
+					) x) || ')')
+			|| ';'
+		from rdb$indices i
+		where trim(i.rdb$index_name) = #{objectName}
+	</select>
+
+	<!-- 함수 DDL (머리 부분을 만들고 저장된 본문을 붙인다) -->
+	<select id="functionScript" parameterType="databaseParamInfo" resultType="string">
+		select
+			'CREATE FUNCTION ' || trim(p.rdb$function_name)
+			|| ' (' || coalesce((select list(x.txt, ', ') from (
+					select trim(a.rdb$argument_name) || ' ' || <include refid="typeName"><property name="f" value="f"/></include> as txt
+					from rdb$functions fn
+						join rdb$function_arguments a on a.rdb$function_name = fn.rdb$function_name and a.rdb$package_name is null and a.rdb$argument_position &lt;&gt; fn.rdb$return_argument
+						join rdb$fields f on f.rdb$field_name = a.rdb$field_source
+					where trim(fn.rdb$function_name) = #{objectName} and fn.rdb$package_name is null
+					order by a.rdb$argument_position
+				) x), '') || ')'
+			|| ascii_char(10) || 'RETURNS ' || <include refid="typeName"><property name="f" value="rf"/></include>
+			|| ascii_char(10) || 'AS' || ascii_char(10) || p.rdb$function_source
+		from rdb$functions p
+			left join rdb$function_arguments r on r.rdb$function_name = p.rdb$function_name and r.rdb$package_name is null and r.rdb$argument_position = p.rdb$return_argument
+			left join rdb$fields rf on rf.rdb$field_name = r.rdb$field_source
+		where trim(p.rdb$function_name) = #{objectName} and p.rdb$package_name is null
+	</select>
+
+	<!-- 프로시저 DDL (머리 부분을 만들고 저장된 본문을 붙인다) -->
+	<select id="procedureScript" parameterType="databaseParamInfo" resultType="string">
+		select
+			'CREATE PROCEDURE ' || trim(p.rdb$procedure_name)
+			|| coalesce(' (' || (select list(x.txt, ', ') from (
+					select trim(a.rdb$parameter_name) || ' ' || <include refid="typeName"><property name="f" value="f"/></include> as txt
+					from rdb$procedure_parameters a join rdb$fields f on f.rdb$field_name = a.rdb$field_source
+					where trim(a.rdb$procedure_name) = #{objectName} and a.rdb$package_name is null and a.rdb$parameter_type = 0
+					order by a.rdb$parameter_number
+				) x) || ')', '')
+			|| coalesce(ascii_char(10) || 'RETURNS (' || (select list(x.txt, ', ') from (
+					select trim(a.rdb$parameter_name) || ' ' || <include refid="typeName"><property name="f" value="f"/></include> as txt
+					from rdb$procedure_parameters a join rdb$fields f on f.rdb$field_name = a.rdb$field_source
+					where trim(a.rdb$procedure_name) = #{objectName} and a.rdb$package_name is null and a.rdb$parameter_type = 1
+					order by a.rdb$parameter_number
+				) x) || ')', '')
+			|| ascii_char(10) || 'AS' || ascii_char(10) || p.rdb$procedure_source
+		from rdb$procedures p
+		where trim(p.rdb$procedure_name) = #{objectName} and p.rdb$package_name is null
+	</select>
+
+	<!-- 트리거 DDL (머리 부분을 만들고 저장된 본문(as 부터)을 붙인다) -->
+	<select id="triggerScript" parameterType="databaseParamInfo" resultType="string">
+		select
+			'CREATE TRIGGER ' || trim(t.rdb$trigger_name)
+			|| coalesce(' FOR ' || trim(t.rdb$relation_name), '')
+			|| trim(trailing from case t.rdb$trigger_inactive when 1 then ' INACTIVE' else ' ACTIVE' end)
+			|| ' ' || <include refid="triggerTiming"/> || ' ' || <include refid="triggerEvent"/>
+			|| ' POSITION ' || coalesce(t.rdb$trigger_sequence, 0)
+			|| ascii_char(10) || t.rdb$trigger_source
+		from rdb$triggers t
+		where trim(t.rdb$trigger_name) = #{objectName}
+	</select>
+
+</mapper>

@@ -30,7 +30,7 @@
     "@daracl/grid": "file:vendor/daracl-grid-1.0.2.tgz",
     "@daracl/grid-react": "file:vendor/daracl-grid-react-1.0.1.tgz",
     "@daracl/layout": "file:vendor/daracl-layout-0.1.1.tgz",
-    "@daracl/sql-parser": "file:vendor/daracl-sql-parser-0.1.4.tgz",
+    "@daracl/sql-parser": "file:vendor/daracl-sql-parser-0.1.8.tgz",
     "@daracl/toast": "0.0.14",
     "@hugerte/hugerte-react": "2.0.2",
     "@monaco-editor/react": "4.7.0",

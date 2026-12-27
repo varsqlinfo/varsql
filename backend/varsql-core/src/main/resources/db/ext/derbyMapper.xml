@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+	 PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	 "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+	Apache Derby 시스템 카탈로그(SYS) 조회. Derby 10.17 에서 확인(2026-12-26)
+	테이블 / 뷰 목록과 컬럼은 JDBC 표준 메타로 읽는다(MapperObjectDBMeta). 여기에는 그 밖의 객체와 DDL 조회만 둔다.
+-->
+<mapper namespace="derby.mata">
+	<!-- 함수 / 프로시저 정보 -->
+	<resultMap id="objectInfoMap" type="objectInfo">
+		<id property="name" column="OBJECT_NAME" />
+		<result property="type" column="OBJECT_TYPE"/>
+		<result property="created" column="CREATED"/>
+		<result property="status" column="STATUS"/>
+		<result property="returnType" column="RETURN_TYPE"/>
+		<collection property="colList" javaType="java.util.ArrayList" resultMap="objectColInfoMap"/>
+	</resultMap>
+
+	<resultMap id="objectColInfoMap" type="objectColumnInfo">
+		<id property="no" column="SEQUENCE" />
+		<result property="name" column="ARGUMENT_NAME"/>
+		<result property="typeName" column="DATA_TYPE"/>
+		<result property="columnType" column="IN_OUT"/>
+	</resultMap>
+
+	<!-- 트리거 정보 -->
+	<resultMap id="triggerInfoMap" type="triggerInfo">
+		<result property="name" column="OBJECT_NAME" />
+		<result property="tblName" column="TABLE_NAME"/>
+		<result property="eventType" column="EVENTTYPE"/>
+		<result property="timing" column="TIMING"/>
+		<result property="created" column="CREATED"/>
+		<result property="status" column="STATUS"/>
+		<result property="remarks" column="REMARKS"/>
+	</resultMap>
+
+	<!-- 시퀀스 정보 -->
+	<resultMap id="sequenceInfoMap" type="sequenceInfo">
+		<result property="name" column="OBJECT_NAME" />
+		<result property="minValue" column="MIN_VALUE"/>
+		<result property="maxValue" column="MAX_VALUE"/>
+		<result property="incrementBy" column="INCREMENT_BY"/>
+		<result property="created" column="CREATED"/>
+		<result property="status" column="STATUS"/>
+		<result property="cacheSize" column="CACHE_SIZE"/>
+		<result property="cycleFlag" column="CYCLE_FLAG"/>
+		<result property="orderFlag" column="ORDER_FLAG"/>
+		<result property="lastNumber" column="LAST_NUMBER"/>
+	</resultMap>
+
+	<!-- 함수 목록 -->
+	<select id="functionList" parameterType="databaseParamInfo" resultType="objectInfo">
+		select a.ALIAS as "name", 'FUNCTION' as "type", '' as "status"
+		from SYS.SYSALIASES a inner join SYS.SYSSCHEMAS s on a.SCHEMAID = s.SCHEMAID
+		where s.SCHEMANAME = #{schema} and a.ALIASTYPE = 'F'
+		order by a.ALIAS
+	</select>
+
+	<!-- 프로시저 목록 -->
+	<select id="procedureList" parameterType="databaseParamInfo" resultType="objectInfo">
+		select a.ALIAS as "name", 'PROCEDURE' as "type", '' as "status"
+		from SYS.SYSALIASES a inner join SYS.SYSSCHEMAS s on a.SCHEMAID = s.SCHEMAID
+		where s.SCHEMANAME = #{schema} and a.ALIASTYPE = 'P'
+		order by a.ALIAS
+	</select>
+
+	<!-- 함수 / 프로시저 정보. Derby 카탈로그에는 인자 표가 없어 이름만 읽고, 인자 · 반환 타입은 DerbyDBMeta 가 JDBC 표준 메타로 채운다 -->
+	<select id="objectMetadataList" parameterType="databaseParamInfo" resultMap="objectInfoMap">
+		select
+			a.ALIAS as "OBJECT_NAME"
+		from SYS.SYSALIASES a inner join SYS.SYSSCHEMAS s on a.SCHEMAID = s.SCHEMAID
+		where s.SCHEMANAME = #{schema}
+		<choose>
+			<when test='"procedure".equalsIgnoreCase(objectType)'>and a.ALIASTYPE = 'P'</when>
+			<otherwise>and a.ALIASTYPE = 'F'</otherwise>
+		</choose>
+		<if test="custom != null and custom.objectNameList != null">
+			<foreach item="item" index="index" collection="custom.objectNameList" open="and (" close=")" separator="or">
+				a.ALIAS in <foreach item="name" collection="item" open="(" separator="," close=")">#{name}</foreach>
+			</foreach>
+		</if>
+		order by a.ALIAS
+	</select>
+
+	<!-- 인덱스 목록 (primary key / unique 제약의 인덱스는 뺀다) -->
+	<select id="indexList" parameterType="databaseParamInfo" resultType="objectInfo">
+		select c.CONGLOMERATENAME as "name", '' as "status"
+		from SYS.SYSCONGLOMERATES c inner join SYS.SYSTABLES t on c.TABLEID = t.TABLEID
+			inner join SYS.SYSSCHEMAS s on t.SCHEMAID = s.SCHEMAID
+		where s.SCHEMANAME = #{schema} and c.ISINDEX = true and c.ISCONSTRAINT = false
+		order by t.TABLENAME, c.CONGLOMERATENAME
+	</select>
+
+	<!-- 인덱스가 걸린 테이블 (컬럼은 DerbyDBMeta 가 JDBC 로 읽는다) -->
+	<select id="indexTableList" parameterType="databaseParamInfo" resultType="hashmap">
+		select c.CONGLOMERATENAME as "INDEX_NAME", t.TABLENAME as "TABLE_NAME"
+		from SYS.SYSCONGLOMERATES c inner join SYS.SYSTABLES t on c.TABLEID = t.TABLEID
+			inner join SYS.SYSSCHEMAS s on t.SCHEMAID = s.SCHEMAID
+		where s.SCHEMANAME = #{schema} and c.ISINDEX = true and c.ISCONSTRAINT = false
+		<if test="custom != null and custom.objectNameList != null">
+			<foreach item="item" index="index" collection="custom.objectNameList" open="and (" close=")" separator="or">
+				c.CONGLOMERATENAME in <foreach item="name" collection="item" open="(" separator="," close=")">#{name}</foreach>
+			</foreach>
+		</if>
+		order by t.TABLENAME, c.CONGLOMERATENAME
+	</select>
+
+	<!-- 인덱스 하나가 걸린 테이블 (DDL 용) -->
+	<select id="indexTableOne" parameterType="databaseParamInfo" resultType="hashmap">
+		select c.CONGLOMERATENAME as "INDEX_NAME", t.TABLENAME as "TABLE_NAME"
+		from SYS.SYSCONGLOMERATES c inner join SYS.SYSTABLES t on c.TABLEID = t.TABLEID
+			inner join SYS.SYSSCHEMAS s on t.SCHEMAID = s.SCHEMAID
+		where s.SCHEMANAME = #{schema} and c.ISINDEX = true and c.CONGLOMERATENAME = #{objectName}
+	</select>
+
+	<!-- 트리거 목록 -->
+	<select id="triggerList" parameterType="databaseParamInfo" resultType="objectInfo">
+		select g.TRIGGERNAME as "name", g.CREATIONTIMESTAMP as "created"
+		from SYS.SYSTRIGGERS g inner join SYS.SYSTABLES t on g.TABLEID = t.TABLEID
+			inner join SYS.SYSSCHEMAS s on g.SCHEMAID = s.SCHEMAID
+		where s.SCHEMANAME = #{schema}
+		order by t.TABLENAME, g.TRIGGERNAME
+	</select>
+
+	<!-- 트리거 정보 -->
+	<select id="triggerMetadata" parameterType="databaseParamInfo" resultMap="triggerInfoMap">
+		select
+			t.TABLENAME as "TABLE_NAME"
+			, g.TRIGGERNAME as "OBJECT_NAME"
+			, (case g.EVENT when 'I' then 'INSERT' when 'U' then 'UPDATE' when 'D' then 'DELETE' else g.EVENT end) as "EVENTTYPE"
+			, (case g.FIRINGTIME when 'B' then 'BEFORE' when 'A' then 'AFTER' else g.FIRINGTIME end) as "TIMING"
+			, (case g.STATE when 'E' then 'ENABLED' when 'D' then 'DISABLED' else g.STATE end) as "STATUS"
+			, g.CREATIONTIMESTAMP as "CREATED"
+		from SYS.SYSTRIGGERS g inner join SYS.SYSTABLES t on g.TABLEID = t.TABLEID
+			inner join SYS.SYSSCHEMAS s on g.SCHEMAID = s.SCHEMAID
+		where s.SCHEMANAME = #{schema}
+		<if test="custom != null and custom.objectNameList != null">
+			<foreach item="item" index="index" collection="custom.objectNameList" open="and (" close=")" separator="or">
+				g.TRIGGERNAME in <foreach item="name" collection="item" open="(" separator="," close=")">#{name}</foreach>
+			</foreach>
+		</if>
+		order by t.TABLENAME, g.TRIGGERNAME
+	</select>
+
+	<!-- 시퀀스 목록 -->
+	<select id="sequenceList" parameterType="databaseParamInfo" resultType="objectInfo">
+		select q.SEQUENCENAME as "name"
+		from SYS.SYSSEQUENCES q inner join SYS.SYSSCHEMAS s on q.SCHEMAID = s.SCHEMAID
+		where s.SCHEMANAME = #{schema}
+		order by q.SEQUENCENAME
+	</select>
+
+	<!-- 시퀀스 정보 -->
+	<select id="sequenceMetadata" parameterType="databaseParamInfo" resultMap="sequenceInfoMap">
+		select
+			q.SEQUENCENAME as "OBJECT_NAME"
+			, q.MINIMUMVALUE as "MIN_VALUE"
+			, q.MAXIMUMVALUE as "MAX_VALUE"
+			, q.CYCLEOPTION as "CYCLE_FLAG"
+			, q.INCREMENT as "INCREMENT_BY"
+			, q.CURRENTVALUE as "LAST_NUMBER"
+		from SYS.SYSSEQUENCES q inner join SYS.SYSSCHEMAS s on q.SCHEMAID = s.SCHEMAID
+		where s.SCHEMANAME = #{schema}
+		<if test="custom != null and custom.objectNameList != null">
+			<foreach item="item" index="index" collection="custom.objectNameList" open="and (" close=")" separator="or">
+				q.SEQUENCENAME in <foreach item="name" collection="item" open="(" separator="," close=")">#{name}</foreach>
+			</foreach>
+		</if>
+		order by q.SEQUENCENAME
+	</select>
+
+	<!-- 시퀀스 DDL 재료 -->
+	<select id="sequenceScript" parameterType="databaseParamInfo" resultType="hashmap">
+		select
+			q.SEQUENCENAME as "objectName"
+			, q.MINIMUMVALUE as "minValue"
+			, q.MAXIMUMVALUE as "maxValue"
+			, q.INCREMENT as "increment"
+			, q.CURRENTVALUE as "lastNumber"
+		from SYS.SYSSEQUENCES q inner join SYS.SYSSCHEMAS s on q.SCHEMAID = s.SCHEMAID
+		where s.SCHEMANAME = #{schema} and q.SEQUENCENAME = #{objectName}
+	</select>
+
+	<!-- 뷰 DDL (create view 문 전체) -->
+	<select id="viewScript" parameterType="databaseParamInfo" resultType="string">
+		select v.VIEWDEFINITION
+		from SYS.SYSVIEWS v inner join SYS.SYSTABLES t on v.TABLEID = t.TABLEID
+			inner join SYS.SYSSCHEMAS s on t.SCHEMAID = s.SCHEMAID
+		where s.SCHEMANAME = #{schema} and t.TABLENAME = #{objectName}
+	</select>
+
+	<!-- 함수 DDL. ALIASINFO 는 "자바메서드(인자) RETURNS ..." 꼴이라 메서드 이름을 EXTERNAL NAME 으로 옮긴다 -->
+	<select id="functionScript" parameterType="databaseParamInfo" resultType="string">
+		select
+			'CREATE FUNCTION ' || a.ALIAS || substr(cast(a.ALIASINFO as varchar(8000)), locate('(', cast(a.ALIASINFO as varchar(8000))))
+			|| ' EXTERNAL NAME ''' || cast(a.JAVACLASSNAME as varchar(2000)) || '.' || substr(cast(a.ALIASINFO as varchar(8000)), 1, locate('(', cast(a.ALIASINFO as varchar(8000))) - 1) || ''''
+		from SYS.SYSALIASES a inner join SYS.SYSSCHEMAS s on a.SCHEMAID = s.SCHEMAID
+		where s.SCHEMANAME = #{schema} and a.ALIASTYPE = 'F' and a.ALIAS = #{objectName}
+	</select>
+
+	<!-- 프로시저 DDL -->
+	<select id="procedureScript" parameterType="databaseParamInfo" resultType="string">
+		select
+			'CREATE PROCEDURE ' || a.ALIAS || substr(cast(a.ALIASINFO as varchar(8000)), locate('(', cast(a.ALIASINFO as varchar(8000))))
+			|| ' EXTERNAL NAME ''' || cast(a.JAVACLASSNAME as varchar(2000)) || '.' || substr(cast(a.ALIASINFO as varchar(8000)), 1, locate('(', cast(a.ALIASINFO as varchar(8000))) - 1) || ''''
+		from SYS.SYSALIASES a inner join SYS.SYSSCHEMAS s on a.SCHEMAID = s.SCHEMAID
+		where s.SCHEMANAME = #{schema} and a.ALIASTYPE = 'P' and a.ALIAS = #{objectName}
+	</select>
+
+	<!-- 트리거 DDL (카탈로그의 구성 정보로 만든다) -->
+	<select id="triggerScript" parameterType="databaseParamInfo" resultType="string">
+		select
+			'CREATE TRIGGER ' || g.TRIGGERNAME
+			|| (case g.FIRINGTIME when 'B' then ' NO CASCADE BEFORE ' else ' AFTER ' end)
+			|| (case g.EVENT when 'I' then 'INSERT' when 'U' then 'UPDATE' else 'DELETE' end)
+			|| ' ON ' || t.TABLENAME
+			|| (case when g.REFERENCINGOLD or g.REFERENCINGNEW then ' REFERENCING' else '' end)
+			|| (case when g.REFERENCINGOLD then ' OLD AS ' || g.OLDREFERENCINGNAME else '' end)
+			|| (case when g.REFERENCINGNEW then ' NEW AS ' || g.NEWREFERENCINGNAME else '' end)
+			|| (case g.TYPE when 'R' then ' FOR EACH ROW ' else ' FOR EACH STATEMENT ' end)
+			|| cast(g.TRIGGERDEFINITION as varchar(8000))
+		from SYS.SYSTRIGGERS g inner join SYS.SYSTABLES t on g.TABLEID = t.TABLEID
+			inner join SYS.SYSSCHEMAS s on g.SCHEMAID = s.SCHEMAID
+		where s.SCHEMANAME = #{schema} and g.TRIGGERNAME = #{objectName}
+	</select>
+
+</mapper>

@@ -218,8 +218,8 @@ importers:
         specifier: file:vendor/daracl-layout-0.1.1.tgz
         version: file:vendor/daracl-layout-0.1.1.tgz(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@daracl/sql-parser':
-        specifier: file:vendor/daracl-sql-parser-0.1.4.tgz
-        version: file:vendor/daracl-sql-parser-0.1.4.tgz
+        specifier: file:vendor/daracl-sql-parser-0.1.8.tgz
+        version: file:vendor/daracl-sql-parser-0.1.8.tgz
       '@daracl/toast':
         specifier: 0.0.14
         version: 0.0.14(@daracl/core@0.0.15)
@@ -460,9 +460,9 @@ packages:
       typescript:
         optional: true
 
-  '@daracl/sql-parser@file:vendor/daracl-sql-parser-0.1.4.tgz':
-    resolution: {integrity: sha512-39cdvAPDmjxiyCoewFvP7qTQbGwnm+Kl0uO3zFakEKj3UFTxwimBtzmGPNR/tysrpWDXp2IoUYhfLfNxmpuAxA==, tarball: file:vendor/daracl-sql-parser-0.1.4.tgz}
-    version: 0.1.4
+  '@daracl/sql-parser@file:vendor/daracl-sql-parser-0.1.8.tgz':
+    resolution: {integrity: sha512-/jpiIllm9OzsegZAfMsE8ymecN+LRi11MfnnCqfFo9OpOPlaCuMe96JpQzsBAhhtmqs67qRrQYohq0pvH6Cvsg==, tarball: file:vendor/daracl-sql-parser-0.1.8.tgz}
+    version: 0.1.8
     engines: {node: ^20.19.0 || >=22.12.0}
 
   '@daracl/toast@0.0.14':
@@ -2192,7 +2192,7 @@ snapshots:
       - supports-color
       - tsrs
 
-  '@daracl/sql-parser@file:vendor/daracl-sql-parser-0.1.4.tgz': {}
+  '@daracl/sql-parser@file:vendor/daracl-sql-parser-0.1.8.tgz': {}
 
   '@daracl/toast@0.0.14(@daracl/core@0.0.15)':
     dependencies:

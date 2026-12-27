@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+	 PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	 "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+	SQLite sqlite_master / pragma 함수 조회. SQLite 3.55 (sqlite-jdbc 3.55.0.0) 에서 확인(2026-12-26).
+	테이블 / 뷰 목록과 컬럼은 JDBC 표준 메타로 읽는다(MapperObjectDBMeta). 여기에는 인덱스 · 트리거와 DDL 조회만 둔다.
+	SQLite 는 스키마가 없어(기본 DB 이름 main) 스키마 조건을 쓰지 않는다. 함수 · 프로시저 · 시퀀스는 없다.
+-->
+<mapper namespace="sqlite.mata">
+	<!-- 트리거 정보 -->
+	<resultMap id="triggerInfoMap" type="triggerInfo">
+		<result property="name" column="OBJECT_NAME" />
+		<result property="tblName" column="TABLE_NAME"/>
+		<result property="eventType" column="EVENTTYPE"/>
+		<result property="timing" column="TIMING"/>
+		<result property="created" column="CREATED"/>
+		<result property="status" column="STATUS"/>
+		<result property="remarks" column="REMARKS"/>
+	</resultMap>
+
+	<!-- 인덱스 목록 (primary key / unique 제약이 만든 내부 인덱스는 sql 이 비어 있어 뺀다) -->
+	<select id="indexList" parameterType="databaseParamInfo" resultType="objectInfo">
+		select name as "name", '' as "status"
+		from sqlite_master
+		where type = 'index' and sql is not null
+		order by name
+	</select>
+
+	<!-- 인덱스와 컬럼 (식으로 만든 인덱스 컬럼은 이름이 없다) -->
+	<select id="indexMetadata" parameterType="databaseParamInfo" resultType="dataMap">
+		select
+			m.tbl_name as "TABLE_NAME"
+			, m.name as "INDEX_NAME"
+			, coalesce(x.name, '(expression)') as "COLUMN_NAME"
+			, x.seqno + 1 as "ORDINAL_POSITION"
+			, case when l."unique" = 1 then 'UQ' else '' end as "TYPE"
+			, case when x."desc" = 1 then 'DESC' else 'ASC' end as "ASC_OR_DESC"
+		from sqlite_master m, pragma_index_list(m.tbl_name) l, pragma_index_xinfo(m.name) x
+		where m.type = 'index' and m.sql is not null and l.name = m.name and x.key = 1
+		<if test="custom != null and custom.objectNameList != null">
+			<foreach item="item" index="index" collection="custom.objectNameList" open="and (" close=")" separator="or">
+				m.name in <foreach item="name" collection="item" open="(" separator="," close=")">#{name}</foreach>
+			</foreach>
+		</if>
+		order by m.tbl_name, m.name, x.seqno
+	</select>
+
+	<!-- 트리거 목록 -->
+	<select id="triggerList" parameterType="databaseParamInfo" resultType="objectInfo">
+		select name as "name"
+		from sqlite_master
+		where type = 'trigger'
+		order by name
+	</select>
+
+	<!-- 트리거 정보. 시점과 이벤트는 카탈로그에 따로 없어 생성 문의 머리 부분(ON 앞)에서 찾는다 -->
+	<select id="triggerMetadata" parameterType="databaseParamInfo" resultMap="triggerInfoMap">
+		select
+			t.tbl_name as "TABLE_NAME"
+			, t.name as "OBJECT_NAME"
+			, case when t.h like '% INSERT %' then 'INSERT' when t.h like '% UPDATE %' then 'UPDATE' when t.h like '% DELETE %' then 'DELETE' else '' end as "EVENTTYPE"
+			, case when t.h like '% BEFORE %' then 'BEFORE' when t.h like '% INSTEAD OF %' then 'INSTEAD OF' else 'AFTER' end as "TIMING"
+			, '' as "STATUS"
+		from (
+			select name, tbl_name, replace(replace(upper(substr(sql, 1, instr(upper(replace(replace(sql, char(10), ' '), char(9), ' ')), ' ON '))), char(10), ' '), char(9), ' ') || ' ' as h
+			from sqlite_master
+			where type = 'trigger'
+		) t
+		where 1 = 1
+		<if test="custom != null and custom.objectNameList != null">
+			<foreach item="item" index="index" collection="custom.objectNameList" open="and (" close=")" separator="or">
+				t.name in <foreach item="name" collection="item" open="(" separator="," close=")">#{name}</foreach>
+			</foreach>
+		</if>
+		order by t.tbl_name, t.name
+	</select>
+
+	<!-- 테이블 DDL (만들 때 쓴 문장 그대로) -->
+	<select id="tableScript" parameterType="databaseParamInfo" resultType="string">
+		select sql || ';' from sqlite_master where type = 'table' and name = #{objectName}
+	</select>
+
+	<!-- 뷰 DDL (create view 문 전체) -->
+	<select id="viewScript" parameterType="databaseParamInfo" resultType="string">
+		select sql from sqlite_master where type = 'view' and name = #{objectName}
+	</select>
+
+	<!-- 인덱스 DDL (create index 문 전체) -->
+	<select id="indexSource" parameterType="databaseParamInfo" resultType="string">
+		select sql || ';' from sqlite_master where type = 'index' and name = #{objectName}
+	</select>
+
+	<!-- 트리거 DDL (create trigger 문 전체) -->
+	<select id="triggerScript" parameterType="databaseParamInfo" resultType="string">
+		select sql from sqlite_master where type = 'trigger' and name = #{objectName}
+	</select>
+
+</mapper>

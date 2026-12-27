@@ -3,6 +3,7 @@ package com.varsql.core.sql.util;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
+import java.sql.Types;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -19,9 +20,14 @@ import com.varsql.core.connection.ConnectionInfoManager;
 import com.varsql.core.db.DBVenderType;
 import com.varsql.core.db.MetaControlFactory;
 import com.varsql.core.db.datatype.DataExceptionReturnType;
+import com.varsql.core.db.datatype.DBColumnMetaInfo;
 import com.varsql.core.db.datatype.DataType;
+import com.varsql.core.db.datatype.DataTypeConfigInfo;
 import com.varsql.core.db.datatype.DataTypeFactory;
+import com.varsql.core.db.datatype.DataTypeHandler;
 import com.varsql.core.db.datatype.DefaultDataType;
+import com.varsql.core.db.datatype.VenderDataType;
+import com.varsql.core.db.datatype.handler.ResultSetHandlers;
 import com.varsql.core.db.valueobject.SqlStatementInfo;
 import com.varsql.core.exception.ResultSetConvertException;
 import com.varsql.core.sql.beans.GridColumnInfo;
@@ -51,6 +57,39 @@ import lombok.Setter;
 public final class SQLResultSetUtils {
 	
 	private SQLResultSetUtils(){}
+	/** JSON 컬럼 : 드라이버에 따라 byte[] 로 온다(H2). 글자로 읽는다. 타입 코드가 OTHER 라 DB 별 타입으로 올리지 않고 여기서 고른다 */
+	private static final DataType JSON_TEXT = new VenderDataType(DataTypeConfigInfo.builder().typeName("JSON").typeCode(Types.OTHER).jdbcDataTypeMetaInfo(DBColumnMetaInfo.STRING)
+		.dataTypeHandler(DataTypeHandler.builder().resultSetHandler(ResultSetHandlers.text()).build()).build());
+
+	/**
+	 * 결과 컬럼의 값을 읽을 타입. 타입 이름으로 찾고, 이름만으로는 틀리게 읽히는 경우를 바로잡는다.
+	 *
+	 * <ul>
+	 *   <li>JSON : 이름으로 찾으면 OTHER 가 되어 byte[] 를 주는 드라이버(H2)에서 값이 보이지 않는다.</li>
+	 *   <li>이름은 문자 타입인데 타입 코드가 이진인 컬럼(Firebird BINARY / VARBINARY 는 이름이 CHAR / VARCHAR 다) : 글자로 읽으면 깨진 글자가 보인다. 이진 타입으로 읽는다.</li>
+	 * </ul>
+	 */
+	private static DataType resultDataType(DataTypeFactory dataTypeFactory, ResultSetMetaData rsmd, int idx, String columnTypeName) {
+		DataType dataType = dataTypeFactory.getDataType(0, columnTypeName);
+
+		if(dataType == DefaultDataType.OTHER && "JSON".equalsIgnoreCase(columnTypeName)) {
+			return JSON_TEXT;
+		}
+
+		try {
+			int code = rsmd.getColumnType(idx);
+			if(code == Types.BINARY || code == Types.VARBINARY || code == Types.LONGVARBINARY) {
+				int nameCode = dataType.getTypeCode();
+				if(nameCode == Types.CHAR || nameCode == Types.VARCHAR || nameCode == Types.LONGVARCHAR || nameCode == Types.NCHAR || nameCode == Types.NVARCHAR) {
+					return DefaultDataType.getDefaultDataType(code);
+				}
+			}
+		}catch(SQLException e) {
+			// 타입 코드를 알 수 없으면 이름으로 찾은 타입을 쓴다
+		}
+		return dataType;
+	}
+
 	/**
 	 * resultSet을  리스트로 만드는 방법
 	 * 리스트 형식 List<Map> rows = new ArrayList<Map>();
@@ -118,7 +157,7 @@ public final class SQLResultSetUtils {
 				columnKeyCheck.put(columnName, 0);
 			}
 			
-			dataType = dataTypeFactory.getDataType(0, columnTypeName);
+			dataType = resultDataType(dataTypeFactory, rsmd, idx, columnTypeName);
 			
 			columnInfo = new GridColumnInfo();
 			setColumnTypeInfo(dataType.getTypeCode(), columnInfo);
@@ -246,7 +285,7 @@ public final class SQLResultSetUtils {
 				columnNameDuplicateCheck.put(columnName, 0);
 			}
 			
-			dataType = dataTypeFactory.getDataType(0, columnTypeName);
+			dataType = resultDataType(dataTypeFactory, rsmd, idx, columnTypeName);
 			
 			columnInfo = new GridColumnInfo();
 			setColumnTypeInfo(dataType.getTypeCode(), columnInfo);
@@ -347,7 +386,7 @@ public final class SQLResultSetUtils {
 				columnKeyCheck.put(columnName, 0);
 			}
 			
-			dataType = dataTypeFactory.getDataType(0, columnTypeName);
+			dataType = resultDataType(dataTypeFactory, rsmd, idx, columnTypeName);
 			resultSetGridList.add(new ResultSetGridInfo(idx, dataType, columnName));
 		}
 
@@ -419,7 +458,7 @@ public final class SQLResultSetUtils {
 				columnKeyCheck.put(columnName, 0);
 			}
 			
-			dataType = dataTypeFactory.getDataType(0, columnTypeName);
+			dataType = resultDataType(dataTypeFactory, rsmd, idx, columnTypeName);
 			resultSetGridList.add(new ResultSetGridInfo(idx, dataType, columnName));
 		}
 		

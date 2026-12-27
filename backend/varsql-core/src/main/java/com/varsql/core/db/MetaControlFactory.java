@@ -52,6 +52,7 @@ public final class MetaControlFactory {
 			sb.append("] commandTypeBean : [").append(annoInfo.commandTypeBean()).append("]");
 			sb.append("] statementSetterBean : [").append(annoInfo.statementSetterBean()).append("]");
 			sb.append("] executionPlanBean : [").append(annoInfo.executionPlanBean()).append("]");
+			sb.append("] tableDataEditorBean : [").append(annoInfo.tableDataEditorBean()).append("]");
 			logger.info("meta bean config : {}" , sb.toString());
 		}
 		

@@ -147,6 +147,10 @@ export const DaraFormView = forwardRef<DaraFormHandle, DaraFormViewProps>(functi
     panesRef.current = panes;
     const start = previous ?? initialValues;
     if (start) applyValues(form, panes, start, true);
+    // 값을 넣으며 초기화하면 잠금이 풀린다. 필드 정의에서 잠근(disabled) 칸은 다시 잠근다
+    fields.forEach((field) => {
+      if (field.disabled === true && field.name) form.setFieldDisabled(field.name, true);
+    });
     // 탭 안의 입력은 탭의 폼이 알린다
     const notify = () => callbacks.current.onChange?.(readValues(form, panes));
     const unsubscribes = [form, ...panes.map((pane) => pane.form)].map((item) => item.subscribe(notify));
