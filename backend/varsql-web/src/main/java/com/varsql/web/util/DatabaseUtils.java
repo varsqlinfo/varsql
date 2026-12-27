@@ -5,6 +5,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import com.varsql.core.connection.ConnectionInfoManager;
 import com.varsql.core.db.DBVenderType;
 import com.varsql.core.db.MetaControlBean;
 import com.varsql.core.db.MetaControlFactory;
@@ -43,6 +44,22 @@ public final class DatabaseUtils {
 		return new DatabaseParamInfo(dbConnectionEntityToDatabaseInfo(dbConnectionEntity));
 	}
 	
+	/** 읽기 전용 DB 에서 쓰기를 막을 때의 메시지 */
+	public static final String READ_ONLY_MESSAGE = "read only database : only SELECT can be executed";
+
+	/**
+	 * 읽기 전용 DB 인지(관리자 > Database 관리의 "읽기 전용"). 로그인 때의 값이 아니라 지금의 접속 정보를 본다 —
+	 * 관리자가 저장하면 접속 정보를 다시 읽으므로, 이미 로그인한 사용자에게도 바로 적용된다.
+	 */
+	public static boolean isOnlySelect(String vconnid) {
+		try {
+			return ConnectionInfoManager.getInstance().getConnectionInfo(vconnid).isOnlySelect();
+		} catch (Exception e) {
+			// 접속 정보를 읽지 못하면 실행도 되지 않는다
+			return false;
+		}
+	}
+
 	/**
 	 * dbConnectionEntity to DatabaseInfo
 	 *
@@ -57,6 +74,7 @@ public final class DatabaseUtils {
 			.name(dbConnectionEntity.getVname())
 			.basetableYn(dbConnectionEntity.getBasetableYn())
 			.lazyLoad(dbConnectionEntity.getLazyloadYn())
+			.onlySelectYn(dbConnectionEntity.getOnlySelectYn())
 			.version(dbConnectionEntity.getVdbversion())
 			.schemaViewYn(dbConnectionEntity.getSchemaViewYn())
 			.maxSelectCount(ConvertUtils.intValue(dbConnectionEntity.getMaxSelectCount()))

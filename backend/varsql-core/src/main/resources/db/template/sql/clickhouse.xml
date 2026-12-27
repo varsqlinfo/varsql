@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE templateConfig SYSTEM  "sqlTemplate.dtd">
+
+<!-- ClickHouse SQL 템플릿. 공통 템플릿(other.xml)에서 이 DB 의 문법에 맞지 않는 구획을 고쳤다. MERGE 를 지원하지 않고, 수정 / 삭제는 ALTER TABLE … UPDATE / DELETE(mutation)로 한다. -->
+<templateConfig>
+	<table>
+		<select>
+		<![CDATA[
+select * from ${objectName}
+		]]>
+		</select>
+		
+		<selectCount>
+		<![CDATA[
+SELECT COUNT(*) as "cnt" FROM (${selectQuery}) AS count_table
+		]]>
+		</selectCount>
+		
+		<selectPaging>
+		<![CDATA[
+${selectQuery}
+$$ if (h:isNotEmpty(sortColumn)) {
+ORDER BY ${sortColumn}
+$$ }
+LIMIT \#{pageSize} OFFSET \#{startRow}
+		]]>
+		</selectPaging>
+
+        <!-- insert query -->
+        <insert>
+        <![CDATA[
+insert into ${objectName} ( 
+$$ var i = 0;
+$$ for (var c : columnList) {
+    ${h:addChar(i, '', ',')}${c.name}
+$$ i = i + 1; }
+)values(
+$$ var i = 0;
+$$ for (var c : columnList) {
+	    ${h:addChar(i, '', ',')} ?
+$$ i = i + 1; }
+)
+		]]>
+        </insert>
+            
+        <update>
+        <![CDATA[
+ALTER TABLE ${objectName}
+UPDATE
+$$ var i = 0;
+$$ for (var c : columnList) {
+    ${h:addChar(i, '', ',')}${c.name} = ?
+$$ i = i + 1; }
+WHERE condition
+		]]>
+        </update>    
+		
+        <delete>
+        <![CDATA[
+ALTER TABLE ${objectName} DELETE WHERE condition
+		]]>
+        </delete>    
+		
+        <createSelect>
+        <![CDATA[
+CREATE TABLE ${objectName}_backup
+ENGINE = MergeTree
+ORDER BY tuple()
+AS
+SELECT
+	*
+FROM ${objectName}
+WHERE condition;
+		]]>
+        </createSelect>    
+		
+        <merge>
+        <![CDATA[
+-- ClickHouse has no MERGE. Insert the new rows (a ReplacingMergeTree table keeps the last row of each key)
+insert into ${objectName} (
+$$ var i = 0;
+$$ for (var c : columnList) {
+    ${h:addChar(i, '', ',')}${c.name}
+$$ i = i + 1; }
+) values (
+$$ var i = 0;
+$$ for (var c : columnList) {
+    ${h:addChar(i, '', ',')} ?
+$$ i = i + 1; }
+)
+		]]>
+        </merge>
+            
+		
+	</table>
+</templateConfig>

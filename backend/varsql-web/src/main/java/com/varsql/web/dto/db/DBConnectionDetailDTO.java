@@ -51,6 +51,8 @@ public class DBConnectionDetailDTO{
 
 	private String lazyloadYn;
 
+	private String onlySelectYn;
+
 	private String schemaViewYn;
 
 	private int maxActive;

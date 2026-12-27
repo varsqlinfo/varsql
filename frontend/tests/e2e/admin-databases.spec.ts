@@ -29,7 +29,7 @@ function expectSaved(saved: Record<string, unknown>, values: Record<string, stri
 test('관리자 > Database 관리: 탭 폼 입력 → 저장 → 수정 → 복사 → 삭제', async ({ page }) => {
   const name = `db-${TAG}`;
   const basic = { vname: name, urlDirectYn: true, vurl: `jdbc:h2:mem:${TAG};DB_CLOSE_DELAY=-1`, vid: 'sa' };
-  const option = { useYn: true, enableConnectionPool: true, lazyloadYn: true, basetableYn: false, schemaViewYn: false, useColumnLabel: false, testWhileIdle: true, minIdle: '3', maxActive: '7', timeout: '20000', exportcount: '2000', maxSelectCount: '5000' };
+  const option = { useYn: true, onlySelectYn: true, enableConnectionPool: true, lazyloadYn: true, basetableYn: false, schemaViewYn: false, useColumnLabel: false, testWhileIdle: true, minIdle: '3', maxActive: '7', timeout: '20000', exportcount: '2000', maxSelectCount: '5000' };
   await open(page, 'admin');
   const detail = page.getByRole('region', { name: 'DB 연결 정보', exact: true });
   await expect(button(detail, '새로 만들기')).toBeVisible();
@@ -66,7 +66,7 @@ test('관리자 > Database 관리: 탭 폼 입력 → 저장 → 수정 → 복�
   await tab(detail, '옵션').click();
   await expect.poll(() => readForm(detail, Object.keys(option))).toEqual(option);
 
-  const change = { useYn: false, lazyloadYn: false, basetableYn: true, minIdle: '1', maxActive: '4' };
+  const change = { useYn: false, onlySelectYn: false, lazyloadYn: false, basetableYn: true, minIdle: '1', maxActive: '4' };
   await fillForm(detail, change);
   await tab(detail, '기본 정보').click();
   await fillForm(detail, { vid: 'sa2' });

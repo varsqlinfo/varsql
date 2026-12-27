@@ -36,6 +36,8 @@ React 화면이 쓰는 API 목록이다. 컨트롤러 코드의 매핑에서 뽑
 | PUT | `/api/databases/{conuid}/tab` | DatabaseController |
 | GET | `/api/databases/{conuid}/preferences/{prefKey:.+}` | DatabasePreferencesController |
 | PUT | `/api/databases/{conuid}/preferences/{prefKey:.+}` | DatabasePreferencesController |
+| GET | `/api/databases/{conuid}/preferences/code-templates/user` | DatabasePreferencesController |
+| PUT | `/api/databases/{conuid}/preferences/code-templates/user` | DatabasePreferencesController |
 | POST | `/api/databases/{conuid}/utils/gen/convert-table-ddl` | DatabaseSourceGenerateController |
 | POST | `/api/databases/{conuid}/utils/gen/create-table-ddl` | DatabaseSourceGenerateController |
 | GET | `/api/databases/{conuid}/utils/multi-db-sql-execute` | DatabaseUtilsController |
@@ -181,6 +183,11 @@ React 화면이 쓰는 API 목록이다. 컨트롤러 코드의 매핑에서 뽑
 | PUT | `/api/manager/db-groups/{groupId}/users` | DbGroupController |
 | DELETE | `/api/manager/glossary/{wordIdx}` | GlossaryController |
 | GET | `/api/manager/glossary` | GlossaryController |
+| GET | `/api/manager/glossary/template` | GlossaryController |
+| POST | `/api/manager/glossary/upload` | GlossaryController |
+| GET | `/api/manager/code-templates` | CodeTemplateMgmtController |
+| PUT | `/api/manager/code-templates` | CodeTemplateMgmtController |
+| POST | `/api/manager/code-templates/render` | CodeTemplateMgmtController |
 | POST | `/api/manager/glossary` | GlossaryController |
 | PUT | `/api/manager/glossary/{wordIdx}` | GlossaryController |
 | GET | `/api/manager/common/database-options` | ManagerCommonController |

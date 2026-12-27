@@ -32,7 +32,7 @@ class MetaDbChangesetTest {
 	@Test
 	void everyTypeHasTheSameChangesetFiles() throws Exception {
 		int expected = ResourceUtils.getResources(RESOURCE_TYPE.CLASSPATH.getPath("config/db/changeset/h2/*.xml")).length;
-		assertTrue(expected >= 8);
+		assertTrue(expected >= 9);
 
 		ChangeLogParser parser = new ChangeLogParser();
 		for (String type : TYPES) {
@@ -75,7 +75,7 @@ class MetaDbChangesetTest {
 		first.changeApply();
 
 		try (Connection conn = DriverManager.getConnection(url, "sa", ""); Statement stmt = conn.createStatement()) {
-			assertEquals(10, count(stmt, "select count(*) from VTDATABASE_CHANGELOG where STATE = 'success'"), type + " 적용 이력");
+			assertEquals(11, count(stmt, "select count(*) from VTDATABASE_CHANGELOG where STATE = 'success'"), type + " 적용 이력");
 			assertEquals(1, count(stmt, "select count(*) from VTUSER"), type + " 기본 사용자");
 			assertEquals(17, count(stmt, "select count(*) from VTDBTYPE"), type + " db 종류");
 			assertEquals(19, count(stmt, "select count(*) from VTDBTYPE_DRIVER_TYPE"), type + " 드라이버 종류");
@@ -89,6 +89,7 @@ class MetaDbChangesetTest {
 			assertEquals(0, count(stmt, "select count(*) from VTERD_HISTORY"), type + " erd 이력 테이블");
 			assertEquals(0, count(stmt, "select count(*) from VTAI_PROMPT_VERSION"), type + " ai 프롬프트 버전 테이블");
 			assertEquals(0, count(stmt, "select count(*) from VTQTZ_TRIGGERS"), type + " quartz 테이블");
+			assertEquals(0, count(stmt, "select count(*) from VTCODE_TEMPLATE_GROUP g left join VTCODE_TEMPLATE t on t.GROUP_ID = g.GROUP_ID"), type + " 코드 생성 템플릿 테이블");
 		}
 
 		// 다시 실행하면 이력을 보고 모두 건너뛴다(같은 테이블을 또 만들면 실패한다)
@@ -97,7 +98,7 @@ class MetaDbChangesetTest {
 		second.changeApply();
 
 		try (Connection conn = DriverManager.getConnection(url, "sa", ""); Statement stmt = conn.createStatement()) {
-			assertEquals(10, count(stmt, "select count(*) from VTDATABASE_CHANGELOG"), type + " 두 번째 실행 뒤 이력 수");
+			assertEquals(11, count(stmt, "select count(*) from VTDATABASE_CHANGELOG"), type + " 두 번째 실행 뒤 이력 수");
 		}
 	}
 

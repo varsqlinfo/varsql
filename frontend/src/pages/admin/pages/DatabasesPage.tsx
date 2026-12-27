@@ -62,7 +62,7 @@ export function validateDatabase(form: DatabaseForm): Errors {
   return errors;
 }
 
-const YN_KEYS: (keyof DatabaseForm)[] = ['urlDirectYn', 'useYn', 'enableConnectionPool', 'lazyloadYn', 'basetableYn', 'schemaViewYn', 'useColumnLabel', 'testWhileIdle'];
+const YN_KEYS: (keyof DatabaseForm)[] = ['urlDirectYn', 'useYn', 'enableConnectionPool', 'lazyloadYn', 'basetableYn', 'schemaViewYn', 'useColumnLabel', 'testWhileIdle', 'onlySelectYn'];
 const NUMBER_KEYS: (keyof DatabaseForm)[] = ['vport', 'minIdle', 'maxActive', 'timeout', 'exportcount', 'maxSelectCount'];
 
 /** DatabaseForm → daracl form 값 */
@@ -92,6 +92,7 @@ function numberField(name: string, label: string, min: number, max: number): For
 
 const OPTION_FORM: FormFieldDef[] = [
   yn('useYn', t('사용')),
+  yn('onlySelectYn', t('읽기 전용(SELECT 만 실행)')),
   yn('enableConnectionPool', t('연결 풀 사용')),
   yn('lazyloadYn', t('메타 정보 나중에 읽기(lazy load)')),
   yn('basetableYn', t('기본 테이블만 보기')),

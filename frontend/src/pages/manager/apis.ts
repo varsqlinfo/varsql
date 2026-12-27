@@ -1,5 +1,8 @@
 import type { PageQuery, PageResult } from '@/common/hooks/usePagedList';
-import { request, toForm } from '@/http/axios';
+import { t } from '@/common/i18n';
+import { ApiError } from '@/http/api-result';
+import { rawRequest, request, toForm } from '@/http/axios';
+import { saveBlob } from '@/http/download';
 import { listRequest, pageParams, pageRequest } from '@/http/paged';
 
 /* 매니저 API(/api/manager/**, docs/09). 요청 값은 form 파라미터 */
@@ -202,6 +205,55 @@ export async function saveGlossary(word: GlossaryWord): Promise<void> {
 
 export async function deleteGlossary(wordIdx: number): Promise<void> {
   await request({ loading: true, url: `/manager/glossary/${wordIdx}`, method: 'delete' });
+}
+
+/** 엑셀 올리기에서 잘못된 칸. code : REQUIRED(필수), TOO_LONG(value 자 초과), DUPLICATE(value 행과 같은 용어) */
+export interface GlossaryUploadError {
+  row: number;
+  field: string;
+  code: string;
+  value: number;
+}
+
+/** 엑셀 올리기 결과. errors 가 있거나 tooManyRows 면 아무것도 저장하지 않았다 */
+export interface GlossaryUploadResult {
+  inserted: number;
+  updated: number;
+  errors: GlossaryUploadError[];
+  errorsTruncated: boolean;
+  tooManyRows: boolean;
+}
+
+/** 올릴 수 있는 엑셀 파일 크기(5MB, 서버와 같다) */
+export const GLOSSARY_UPLOAD_MAX_BYTES = 5 * 1024 * 1024;
+
+/** 엑셀 올리기용 템플릿(xlsx) 받기 */
+export async function downloadGlossaryTemplate(): Promise<void> {
+  const response = await rawRequest<Blob>({ url: '/manager/glossary/template', method: 'get', responseType: 'blob', loading: true });
+  if (response.status >= 400 || !(response.data instanceof Blob)) throw new Error(t('파일을 받지 못했습니다.'));
+  saveBlob(response.data, 'glossary-template.xlsx');
+}
+
+/** 엑셀(xlsx / xls)로 용어 올리기. 같은 용어가 있으면 고치고 없으면 추가한다 */
+export async function uploadGlossary(file: File): Promise<GlossaryUploadResult> {
+  const data = new FormData();
+  data.append('file', file);
+  let result;
+  try {
+    result = await request({ loading: true, url: '/manager/glossary/upload', method: 'post', data });
+  } catch (error) {
+    // 50006(COMM_FILE_IMPORT_ERROR) : 엑셀로 읽을 수 없는 파일(확장자만 엑셀, 암호가 걸린 파일 등)이거나 너무 큰 파일
+    if (error instanceof ApiError && error.resultCode === 50006) throw new Error(t('엑셀 파일을 읽지 못했습니다. 파일 형식과 크기를 확인하세요.'), { cause: error });
+    throw error;
+  }
+  const item = (result.item ?? {}) as Partial<GlossaryUploadResult>;
+  return {
+    inserted: item.inserted ?? 0,
+    updated: item.updated ?? 0,
+    errors: item.errors ?? [],
+    errorsTruncated: item.errorsTruncated === true,
+    tooManyRows: item.tooManyRows === true,
+  };
 }
 
 /* ---------------- Q&A ---------------- */
@@ -514,4 +566,27 @@ export interface CronPreview {
 
 export async function fetchCronPreview(expression: string, count: number, signal?: AbortSignal): Promise<CronPreview> {
   return (await request({ url: '/manager/jobs/cron-preview', method: 'get', params: { expression, count }, signal })).item as CronPreview;
+}
+
+/* ---------- 코드 생성 템플릿(공통 / DB 별) ---------- */
+
+/** 코드 생성 템플릿의 범위 : SYSTEM(공통, 모든 사용자), DB(그 DB 의 화면에서만) */
+export type CodeTemplateScope = 'SYSTEM' | 'DB';
+
+/** 범위의 템플릿. value : 메뉴 배열(JSON 문자열), usingDefault : 공통을 저장한 적이 없어 기본 템플릿을 보여 주는지 */
+export async function fetchCodeTemplates(scope: CodeTemplateScope, vconnid?: string): Promise<{ value: string; usingDefault: boolean }> {
+  const result = await request({ url: '/manager/code-templates', method: 'get', params: scope === 'DB' ? { scope, vconnid } : { scope } });
+  const item = (result.item ?? {}) as { value?: unknown; usingDefault?: unknown };
+  return { value: typeof item.value === 'string' ? item.value : '', usingDefault: item.usingDefault === true };
+}
+
+/** 범위의 템플릿 저장. 빈 값이면 그 범위를 비운다(공통은 기본 템플릿으로 돌아간다) */
+export async function saveCodeTemplates(scope: CodeTemplateScope, vconnid: string | undefined, prefVal: string): Promise<void> {
+  await request({ url: '/manager/code-templates', method: 'put', data: toForm(scope === 'DB' ? { scope, vconnid, prefVal } : { scope, prefVal }) });
+}
+
+/** 템플릿(JEXL) 실행 : 편집 화면의 결과 확인. 템플릿 오류는 ApiError(메시지 : 오류 위치와 내용) */
+export async function renderCodeTemplate(template: string, data: Record<string, unknown>, trim = true): Promise<string> {
+  const result = await request({ url: '/manager/code-templates/render', method: 'post', data: { template, data, trim } });
+  return typeof result.item === 'string' ? result.item : '';
 }

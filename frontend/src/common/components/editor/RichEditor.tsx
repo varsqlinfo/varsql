@@ -5,6 +5,7 @@ import hugerte from 'hugerte';
 import { useDarkMode } from '@/common/hooks/useDarkMode';
 import { getLang, t } from '@/common/i18n';
 import { HUGERTE_KO } from './hugerteKo';
+import { uploadBoardImage } from './imageUpload';
 
 hugerte.addI18n('ko_KR', HUGERTE_KO);
 
@@ -57,8 +58,19 @@ export default function RichEditor({ id, label, value, onChange, height = 360, c
         block_formats: t('본문=p; 제목 1=h1; 제목 2=h2; 제목 3=h3; 제목 4=h4; 서식 있는 텍스트=pre'),
         formats: FORMATS,
         codesample_languages: CODE_LANGUAGES,
-        // 그림은 주소로만 넣는다(data: 붙여넣기는 서버에서 지워진다)
-        paste_data_images: false,
+        // 붙여넣거나 끌어다 놓은 그림은 서버에 올리고 그 주소로 넣는다(data: 주소는 서버에서 지워진다)
+        paste_data_images: true,
+        automatic_uploads: true,
+        images_file_types: 'jpeg,jpg,png,gif,webp',
+        images_reuse_filename: false,
+        images_upload_handler: async (blobInfo: { blob: () => Blob; filename: () => string }) => {
+          try {
+            return await uploadBoardImage(blobInfo.blob(), blobInfo.filename());
+          } catch (error) {
+            // 올리지 못한 그림은 본문에서 뺀다(남겨 두면 저장할 때 서버가 지운다)
+            throw Object.assign(new Error(error instanceof Error ? error.message : t('그림을 올리지 못했습니다.')), { remove: true });
+          }
+        },
         image_uploadtab: false,
         image_dimensions: true,
         link_default_target: '_blank',

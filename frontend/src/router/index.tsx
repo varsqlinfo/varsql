@@ -20,6 +20,7 @@ import JoinPage from '@/pages/join';
 import LoginPage from '@/pages/login';
 import ManagerLayout from '@/pages/manager';
 import BoardsPage from '@/pages/manager/pages/BoardsPage';
+import CodeTemplatesPage from '@/pages/manager/pages/CodeTemplatesPage';
 import DbComparePage from '@/pages/manager/pages/DbComparePage';
 import DbGroupsPage, { DbGroupUsersPage } from '@/pages/manager/pages/DbGroupsPage';
 import GlossaryPage from '@/pages/manager/pages/GlossaryPage';
@@ -104,6 +105,7 @@ export const router = createBrowserRouter(
             { path: 'db-compare', element: <DbComparePage /> },
             { path: 'boards', element: <BoardsPage /> },
             { path: 'glossary', element: <GlossaryPage /> },
+            { path: 'code-templates', element: <CodeTemplatesPage /> },
             { path: 'qna', element: <QnaMgmtPage /> },
             { path: 'stats/sql', element: <SqlStatsPage /> },
             { path: 'stats/logs', element: <SqlLogsPage /> },

@@ -103,6 +103,11 @@ export function toEditorHtml(value: string | null | undefined): string {
 }
 
 /** 글자도 그림도 없는 빈 내용인지 */
+/** 아직 서버에 올라가지 않은 그림(data: / blob: 주소)이 본문에 있는지. 그대로 저장하면 서버가 그 그림을 지운다 */
+export function hasPendingImage(html: string | null | undefined): boolean {
+  return /<img\b[^>]*\ssrc\s*=\s*["']?(?:data|blob):/i.test(html ?? '');
+}
+
 export function isBlankContent(html: string | null | undefined): boolean {
   if (!html) return true;
   if (/<(?:img|hr|table)\b/i.test(html)) return false;

@@ -67,6 +67,7 @@ public class ConnectionInfoComponent {
 			.exportCount(NumberUtils.toInt(dto.getConnection().getExportcount()+"", 1000))
 			.maxSelectCount(NumberUtils.toInt(dto.getConnection().getMaxSelectCount()+"", 1000))
 			.testWhileIdle("Y".equals(dto.getConnection().getTestWhileIdle()))
+			.onlySelect("Y".equals(dto.getConnection().getOnlySelectYn()))
 			.enableConnectionPool(!"N".equals(dto.getConnection().getEnableConnectionPool()))
 			.validationQuery(StringUtils.isBlank(validation_query) ? ValidationProperty.getInstance().validationQuery(type) : validation_query)
 			.password(StringUtils.isBlank(pw)?"":PasswordCryptionFactory.getInstance().decrypt(pw));

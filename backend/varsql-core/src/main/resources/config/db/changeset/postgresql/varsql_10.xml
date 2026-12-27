@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  파일 번호가 7 다음에 10 인 까닭 : 2.2.0 에 varsql_8.xml, varsql_9.xml(DB 종류 추가)이 있었다가 기본 데이터로 합쳐졌다.
+  적용 이력(VTDATABASE_CHANGELOG)은 파일 이름으로 남으므로, 그 이름을 다시 쓰면 2.2.0 을 띄웠던 DB 에서는 적용되지 않는다.
+-->
+<database>
+  <description>코드 생성 템플릿(메뉴 / 템플릿) 테이블 생성. 범위 : SYSTEM(공통), DB(접속별), USER(개인)</description>
+  <apply>
+    <sql description="add code template 테이블" multiple="true" delimiter="~">
+<![CDATA[
+CREATE TABLE VTCODE_TEMPLATE_GROUP (
+  GROUP_ID VARCHAR(32) NOT NULL
+  , SCOPE_TYPE VARCHAR(10) NOT NULL
+  , VCONNID VARCHAR(5)
+  , VIEWID VARCHAR(36)
+  , GROUP_NAME VARCHAR(250) NOT NULL
+  , SORT_ORDER INTEGER NOT NULL
+  , EXTRA_INFO TEXT
+  , REG_ID VARCHAR(36)
+  , REG_DT TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
+  , UPD_ID VARCHAR(36)
+  , UPD_DT TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
+  , CONSTRAINT PK_VTCODE_TEMPLATE_GROUP PRIMARY KEY (GROUP_ID)
+)
+~
+CREATE INDEX IDX_VTCODE_TEMPLATE_GROUP_01 ON VTCODE_TEMPLATE_GROUP (SCOPE_TYPE, VCONNID, VIEWID)
+~
+CREATE TABLE VTCODE_TEMPLATE (
+  TEMPLATE_ID VARCHAR(32) NOT NULL
+  , GROUP_ID VARCHAR(32) NOT NULL
+  , TEMPLATE_NAME VARCHAR(250) NOT NULL
+  , VIEW_MODE VARCHAR(20) NOT NULL
+  , TEMPLATE_CONT TEXT
+  , EXTRA_INFO TEXT
+  , SORT_ORDER INTEGER NOT NULL
+  , REG_ID VARCHAR(36)
+  , REG_DT TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
+  , UPD_ID VARCHAR(36)
+  , UPD_DT TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
+  , CONSTRAINT PK_VTCODE_TEMPLATE PRIMARY KEY (TEMPLATE_ID)
+)
+~
+CREATE INDEX IDX_VTCODE_TEMPLATE_01 ON VTCODE_TEMPLATE (GROUP_ID)
+]]>
+    </sql>
+  </apply>
+  <revert>
+    <sql description="code template revert" multiple="true" delimiter="~">
+<![CDATA[
+drop table VTCODE_TEMPLATE
+~
+drop table VTCODE_TEMPLATE_GROUP
+]]>
+    </sql>
+  </revert>
+</database>

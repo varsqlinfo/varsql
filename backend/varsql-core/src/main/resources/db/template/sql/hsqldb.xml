@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE templateConfig SYSTEM  "sqlTemplate.dtd">
+
+<!-- HSQLDB (HyperSQL 2.x) SQL 템플릿. 공통 템플릿(other.xml)에서 이 DB 의 문법에 맞지 않는 구획을 고쳤다. -->
+<templateConfig>
+	<table>
+		<select>
+		<![CDATA[
+select * from ${objectName}
+		]]>
+		</select>
+		
+		<selectCount>
+		<![CDATA[
+SELECT COUNT(*) as "cnt" FROM (${selectQuery}) AS count_table
+		]]>
+		</selectCount>
+		
+		<selectPaging>
+		<![CDATA[
+${selectQuery}
+$$ if (h:isNotEmpty(sortColumn)) {
+ORDER BY ${sortColumn}
+$$ }
+LIMIT \#{pageSize} OFFSET \#{startRow}
+		]]>
+		</selectPaging>
+
+        <!-- insert query -->
+        <insert>
+        <![CDATA[
+insert into ${objectName} ( 
+$$ var i = 0;
+$$ for (var c : columnList) {
+    ${h:addChar(i, '', ',')}${c.name}
+$$ i = i + 1; }
+)values(
+$$ var i = 0;
+$$ for (var c : columnList) {
+	    ${h:addChar(i, '', ',')} ?
+$$ i = i + 1; }
+)
+		]]>
+        </insert>
+            
+        <update>
+        <![CDATA[
+update ${objectName} 
+ set 
+$$ var i = 0;
+$$ for (var c : columnList) {
+    ${h:addChar(i, '', ',')}${c.name} = ?
+$$ i = i + 1; }
+		]]>
+        </update>    
+		
+        <delete>
+        <![CDATA[
+delete from ${objectName}
+		]]>
+        </delete>    
+		
+        <createSelect>
+        <![CDATA[
+CREATE TABLE ${objectName}_backup AS (
+SELECT
+	*
+FROM ${objectName}
+WHERE condition
+) WITH DATA;
+		]]>
+        </createSelect>    
+		
+        <merge>
+        <![CDATA[
+MERGE INTO ${objectName} a
+USING (VALUES (1)) b ON (
+
+)
+when matched then
+	update
+	set
+$$ var i = 0;
+$$ for (var c : columnList) {
+    ${h:addChar(i, '', ',')}${c.name} = ?
+$$ i = i + 1; }
+when not matched then
+	insert (
+$$ var i = 0;
+$$ for (var c : columnList) {
+    ${h:addChar(i, '', ',')}${c.name}
+$$ i = i + 1; }
+	) values (
+$$ var i = 0;
+$$ for (var c : columnList) {
+    ${h:addChar(i, '', ',')} ?
+$$ i = i + 1; }
+	)
+		]]>
+        </merge>
+            
+		
+	</table>
+</templateConfig>

@@ -286,6 +286,9 @@ public class AdminDbMgmtServiceImpl extends AbstractService{
 		if (!updateFlag) {
 			saveEntity = reqEntity;
 		}
+
+		// 읽기 전용 값은 Y 가 아니면 N 으로 저장한다
+		saveEntity.setOnlySelectYn("Y".equals(saveEntity.getOnlySelectYn()) ? "Y" : "N");
 		
 		if (vtConnection.isPasswordChange() || !updateFlag) {
 			saveEntity.setVpw(PasswordCryptionFactory.getInstance().encrypt(vtConnection.getVpw()));

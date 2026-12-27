@@ -1,6 +1,7 @@
 import DOMPurify from 'dompurify';
 import { describe, expect, it } from 'vitest';
-import { isBlankContent, isHtmlContent, renderBoardContent, sanitizeBoardHtml, toEditorHtml } from '@/common/board/content';
+import { hasPendingImage, isBlankContent, isHtmlContent, renderBoardContent, sanitizeBoardHtml, toEditorHtml } from '@/common/board/content';
+import { boardImageUrl, IMAGE_MAX_BYTES, imageUploadError } from '@/common/components/editor/imageUpload';
 
 // happy-dom 21 은 Node.prototype.nodeName getter 가 요소 이름을 돌려주지 않아 DOMPurify 가 모든 요소를 지운다.
 // 이 환경에서는 HTML 정리 검사를 건너뛰고, 브라우저(Chrome)에서 같은 검사를 따로 돌린다(docs/08 참고)
@@ -46,5 +47,22 @@ describe('게시판 내용(HugeRTE HTML / 이전 markdown)', () => {
     expect(isBlankContent('<p>&nbsp;</p><p><br></p>')).toBe(true);
     expect(isBlankContent('<p>댓글</p>')).toBe(false);
     expect(isBlankContent('<p><img src="https://x/a.png"></p>')).toBe(false);
+  });
+
+  it('붙여넣은 그림 : 올릴 수 있는 형식 / 크기, 본문에 넣는 주소, 아직 올라가지 않은 그림', () => {
+    expect(imageUploadError({ type: 'image/png', size: 1000 })).toBeNull();
+    expect(imageUploadError({ type: 'image/svg+xml', size: 1000 })).not.toBeNull();
+    expect(imageUploadError({ type: 'text/html', size: 1000 })).not.toBeNull();
+    expect(imageUploadError({ type: 'image/jpeg', size: IMAGE_MAX_BYTES + 1 })).not.toBeNull();
+    expect(boardImageUrl('202612abcd')).toMatch(/\/api\/files\/images\/202612abcd$/);
+
+    expect(hasPendingImage('<p><img src="data:image/png;base64,AAA"></p>')).toBe(true);
+    expect(hasPendingImage('<p><img alt="a" src="blob:http://127.0.0.1/x"></p>')).toBe(true);
+    expect(hasPendingImage('<p><img src="/varsql/api/files/images/202612abcd"> data: 글자</p>')).toBe(false);
+    expect(hasPendingImage(null)).toBe(false);
+  });
+
+  it.skipIf(!purifyWorks)('서버에 올린 본문 그림 주소는 보여 줄 때 남긴다', () => {
+    expect(sanitizeBoardHtml('<p><img src="/varsql/api/files/images/202612abcd" alt="a"></p>')).toContain('src="/varsql/api/files/images/202612abcd"');
   });
 });

@@ -26,6 +26,8 @@ public class DatabaseInfo implements java.io.Serializable {
 	private String version;
 	private int maxSelectCount;
 	private int maxExportCount;
+	/** 읽기 전용(로그인 때의 값. 실행을 막을 때는 ConnectionInfo.isOnlySelect() 를 본다) */
+	private boolean onlySelect;
 	
 	public static DatabaseInfo toDatabaseInfo(ConnectionInfo connectionInfo) {
 		return DatabaseInfo.builder()
@@ -34,12 +36,13 @@ public class DatabaseInfo implements java.io.Serializable {
 				.name(connectionInfo.getAliasName())
 				.maxSelectCount(connectionInfo.getMaxSelectCount())
 				.maxExportCount(connectionInfo.getExportCount())
+				.onlySelectYn(connectionInfo.isOnlySelect() ? "Y" : "N")
 				.build();
 	}
 
 	@Builder
 	public DatabaseInfo(String vconnid, String type, String name, String basetableYn, String lazyLoad, String version, 
-			String schemaViewYn, int maxSelectCount, int maxExportCount){
+			String schemaViewYn, int maxSelectCount, int maxExportCount, String onlySelectYn){
 		
 		this.vconnid= vconnid;
 		this.type= type.toUpperCase();
@@ -50,5 +53,6 @@ public class DatabaseInfo implements java.io.Serializable {
 		this.version= version;
 		this.maxSelectCount = maxSelectCount;
 		this.maxExportCount = maxExportCount;
+		this.onlySelect = "Y".equals(onlySelectYn);
 	}
 }

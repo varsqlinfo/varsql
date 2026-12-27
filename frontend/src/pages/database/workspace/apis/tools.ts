@@ -45,6 +45,24 @@ export async function savePreference(conuid: string, prefKey: PrefKey, prefVal: 
   await request({ url: `${base(conuid)}/preferences/${prefKey}`, method: 'put', data: toForm({ prefVal }) });
 }
 
+/** 물려받는 코드 생성 메뉴(공통 SYSTEM / 접속별 DB) */
+export interface InheritedTemplateGroup {
+  scope: string;
+  name: string;
+  templateCount: number;
+}
+
+/** 내 코드 생성 템플릿(개인 범위). value : 메뉴 배열(JSON 문자열), inherited : 함께 보이는 공통 / DB 메뉴 */
+export async function fetchUserCodeTemplates(conuid: string): Promise<{ value: string; inherited: InheritedTemplateGroup[] }> {
+  const result = await item<{ value?: string; inherited?: InheritedTemplateGroup[] }>(`${base(conuid)}/preferences/code-templates/user`);
+  return { value: typeof result?.value === 'string' ? result.value : '', inherited: Array.isArray(result?.inherited) ? result.inherited : [] };
+}
+
+/** 내 코드 생성 템플릿 저장. 빈 값이면 모두 지운다 */
+export async function saveUserCodeTemplates(conuid: string, prefVal: string): Promise<void> {
+  await request({ url: `${base(conuid)}/preferences/code-templates/user`, method: 'put', data: toForm({ prefVal }) });
+}
+
 /* ---------- 내보내기 ---------- */
 
 export interface SpecColumn {

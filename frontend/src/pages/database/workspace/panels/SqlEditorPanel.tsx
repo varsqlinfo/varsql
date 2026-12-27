@@ -4,7 +4,7 @@ import type { SideItem } from '../components/SideBar';
 import type { AiChatMessage, EditorCapture } from '../plugins/ai/aiSql';
 import type { SqlFileSummary } from '../sqlFileApis';
 import Editor from '@monaco-editor/react';
-import { AlignLeft, Braces, FilePlus, FolderOpen, ListTree, Map as MapIcon, Play, Redo2, Replace, Save, SaveAll, Send, Square, Undo2, WrapText } from 'lucide-react';
+import { AlignLeft, Braces, CircleHelp, FilePlus, FolderOpen, ListTree, Map as MapIcon, Play, Redo2, Replace, Save, SaveAll, Send, Square, Undo2, WrapText } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { choiceDialog } from '@/common/components/ConfirmDialog';
@@ -35,6 +35,7 @@ import { ConvertTextDialog } from '../tools/ConvertTextDialog';
 import { toMonacoOptions, useEditorSettings } from '../tools/editorSettings';
 import { getFormatSettings } from '../tools/formatSettings';
 import { matchesShortcut, shortcutCommandLabel, toMonacoKeybinding, useShortcutSettings, withShortcut } from '../tools/shortcutSettings';
+import { TemplateHelpDialog } from '../tools/TemplateHelpDialog';
 
 type CodeEditor = Parameters<OnMount>[0];
 
@@ -149,6 +150,8 @@ export function SqlEditorPanel({ panel }: PanelComponentProps) {
 
   // SQL 보내기(쪽지): 선택 영역이 있으면 선택 영역, 없으면 전체
   const [sendSql, setSendSql] = useState<string | null>(null);
+  // 동적 SQL(#{이름}, {{if}} …) 도움말
+  const [sqlHelpOpen, setSqlHelpOpen] = useState(false);
   // 텍스트 변환: 선택 영역을 데이터로 연다(기존 SQL 툴바 "텍스트 변환")
   const [convertSource, setConvertSource] = useState<string | null>(null);
   /** 실행 취소 / 다시 실행(편집기로 초점을 돌린다) */
@@ -655,6 +658,9 @@ export function SqlEditorPanel({ panel }: PanelComponentProps) {
         >
           <Send />
         </Button>
+        <Button size="sm" variant="ghost" onClick={() => setSqlHelpOpen(true)} title={t('동적 SQL 도움말: #{이름}, {{if 조건}} 쓰는 법')} aria-label={t('동적 SQL 도움말')}>
+          <CircleHelp />
+        </Button>
         <Button
           size="sm"
           variant={paramOpen ? 'secondary' : 'outline'}
@@ -775,6 +781,7 @@ export function SqlEditorPanel({ panel }: PanelComponentProps) {
           }}
         />
       )}
+      <TemplateHelpDialog open={sqlHelpOpen} topic="sql" onClose={() => setSqlHelpOpen(false)} />
       <SendNoteDialog
         open={sendSql != null}
         initialContent={sendSql ?? ''}

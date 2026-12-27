@@ -54,6 +54,9 @@ public class ConnectionInfo implements Serializable {
 	
 	private boolean useColumnLabel;
 
+	/** 읽기 전용. true 면 SELECT 만 실행할 수 있다(VTCONNECTION.ONLY_SELECT_YN) */
+	private boolean onlySelect;
+
 	private JDBCDriverInfo jdbcDriverInfo;
 	
 	@Builder
@@ -61,7 +64,7 @@ public class ConnectionInfo implements Serializable {
 			, int connectionTimeOut, int exportCount, int initialSize, int maxActive, int minIdle, int maxIdle, long maxWait
 			, long timebetweenevictionrunsmillis, boolean testWhileIdle, String validationQuery, String useColumnLabel
 			, String connectionOptions, boolean enableConnectionPool, JDBCDriverInfo jdbcDriverInfo, String schema, String databaseName, boolean createConnectionPool
-			, int maxSelectCount) {
+			, int maxSelectCount, boolean onlySelect) {
 		
 		this.connid = connid;
 		this.aliasName = aliasName;
@@ -88,6 +91,7 @@ public class ConnectionInfo implements Serializable {
 		this.databaseName = databaseName;
 		this.createConnectionPool = createConnectionPool;
 		this.maxSelectCount = maxSelectCount;
+		this.onlySelect = onlySelect;
 	}
 	
 	public void setEnableConnectionPool(boolean enableConnectionPool){

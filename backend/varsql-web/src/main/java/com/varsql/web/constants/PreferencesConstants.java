@@ -19,6 +19,8 @@ public interface PreferencesConstants {
 		,TABLE_EXPORT("tool.table.export")
 		,CONVERT_TEXT("main.converttext.sqleditor")
 		,CONTEXTMENU_SERVICEOBJECT("main.contextmenu.serviceobject")
+		// 개인 코드 생성 템플릿을 VTCODE_TEMPLATE 에 저장했다는 표시(Y). 있으면 예전 값(main.contextmenu.serviceobject)을 읽지 않는다
+		,CONTEXTMENU_MIGRATED("main.contextmenu.migrated")
 		,TABLE_DATA_EXPORT("tool.table_data.export")
 		,MULTIPLE_DATABASE_SQLEXECUTE("multiple.database.sqlexecute")
 		// SQL 편집기 설정(글꼴, 탭, 화면 표시). 설정 > Editor 설정

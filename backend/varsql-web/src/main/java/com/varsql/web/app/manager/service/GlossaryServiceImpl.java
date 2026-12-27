@@ -88,4 +88,53 @@ public class GlossaryServiceImpl{
 	}
 	
 	
+	/**
+	 * 엑셀로 올린 용어를 저장한다. 같은 용어가 이미 있으면 영문 / 약어 / 설명을 바꾸고 없으면 추가한다.
+	 * 잘못된 행이 하나라도 있으면 저장하지 않고 오류 목록만 돌려준다.
+	 * @return inserted, updated, errors(행 번호 / 필드 / 코드), errorsTruncated, tooManyRows
+	 */
+	@Transactional(value=ResourceConfigConstants.APP_TRANSMANAGER, rollbackFor=Exception.class)
+	public java.util.Map<String, Object> uploadGlossary(GlossaryExcel.ParseResult parsed) {
+		java.util.Map<String, Object> result = new java.util.LinkedHashMap<>();
+		int inserted = 0;
+		int updated = 0;
+
+		if (parsed.isValid()) {
+			java.util.List<GlossaryExcel.WordRow> rows = parsed.getRows();
+			// 있는 용어를 나눠서 찾는다(IN 조건 크기 제한). 같은 용어가 여러 건이면 먼저 만든 것을 바꾼다
+			java.util.Map<String, GlossaryEntity> existing = new java.util.HashMap<>();
+			for (int from = 0; from < rows.size(); from += 500) {
+				java.util.List<String> words = rows.subList(from, Math.min(from + 500, rows.size())).stream().map(GlossaryExcel.WordRow::getWord).toList();
+				for (GlossaryEntity entity : glossaryEntityRepository.findByWordIn(words)) {
+					GlossaryEntity first = existing.get(entity.getWord());
+					if (first == null || entity.getWordIdx() < first.getWordIdx()) {
+						existing.put(entity.getWord(), entity);
+					}
+				}
+			}
+
+			java.util.List<GlossaryEntity> saves = new java.util.ArrayList<>();
+			for (GlossaryExcel.WordRow row : rows) {
+				GlossaryEntity entity = existing.get(row.getWord());
+				if (entity == null) {
+					entity = GlossaryEntity.builder().word(row.getWord()).build();
+					inserted++;
+				} else {
+					updated++;
+				}
+				entity.setWordEn(row.getWordEn());
+				entity.setWordAbbr(row.getWordAbbr());
+				entity.setWordDesc(row.getWordDesc());
+				saves.add(entity);
+			}
+			glossaryEntityRepository.saveAll(saves);
+		}
+
+		result.put("inserted", inserted);
+		result.put("updated", updated);
+		result.put("errors", parsed.getErrors());
+		result.put("errorsTruncated", parsed.isErrorsTruncated());
+		result.put("tooManyRows", parsed.isTooManyRows());
+		return result;
+	}
 }

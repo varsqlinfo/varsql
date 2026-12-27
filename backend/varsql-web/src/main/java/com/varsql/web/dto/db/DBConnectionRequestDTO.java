@@ -93,6 +93,10 @@ public class DBConnectionRequestDTO{
 	@Size(max=1)
 	private String lazyloadYn;
 
+	/** 읽기 전용(Y / N). 보내지 않으면 수정할 때는 기존 값, 새로 만들 때는 N */
+	@Size(max=1)
+	private String onlySelectYn;
+
 	@NotEmpty
 	@Size(max=1)
 	private String schemaViewYn;
@@ -157,6 +161,7 @@ public class DBConnectionRequestDTO{
 				.basetableYn(basetableYn)
 				.schemaViewYn(schemaViewYn)
 				.lazyloadYn(lazyloadYn)
+				.onlySelectYn(onlySelectYn)
 				.maxActive(maxActive)
 				.minIdle(minIdle)
 				.timeout(timeout)

@@ -122,4 +122,70 @@ describe('RowDetailDialog(상세 보기)', () => {
     expect(canPreview({ dbType: 'CLOB' }, null)).toBe(false);
     expect(canPreview({ dbType: 'JSON' }, { a: 1 })).toBe(false);
   });
+
+  it('XML 은 따로 구분해 들여쓴 모양으로 보여 준다. HTML 태그로 시작하면 HTML 이다', async () => {
+    const { canPreview, formatXml, previewModes } = await import('@/pages/database/workspace/tools/ValuePreviewDialog');
+    const xml = '<?xml version="1.0" encoding="UTF-8"?><order id="1" note="a > b"><item>pen</item><item/><empty></empty><memo><![CDATA[<b>x</b>]]></memo><!-- c --><deep><a><b>1</b></a></deep></order>';
+    expect(formatXml(xml)).toBe([
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<order id="1" note="a > b">',
+      '  <item>pen</item>',
+      '  <item/>',
+      '  <empty></empty>',
+      '  <memo>',
+      '    <![CDATA[<b>x</b>]]>',
+      '  </memo>',
+      '  <!-- c -->',
+      '  <deep>',
+      '    <a>',
+      '      <b>1</b>',
+      '    </a>',
+      '  </deep>',
+      '</order>',
+    ].join('\n'));
+    // 이미 줄을 바꿔 쓴 XML 도 같은 모양이 된다
+    expect(formatXml('<a>\n   <b>  1 </b>\n</a>')).toBe('<a>\n  <b>1</b>\n</a>');
+
+    expect(previewModes(xml)).toEqual(['xml', 'text']);
+    expect(previewModes('<root><a>1</a></root>')).toEqual(['xml', 'text']);
+    // HTML 태그로 시작하면 짝이 맞아도 HTML, 짝이 맞지 않는 HTML 도 HTML
+    expect(previewModes('<div><p>a</p></div>')).toEqual(['html', 'text']);
+    expect(previewModes('<!DOCTYPE html><html><body>a</body></html>')).toEqual(['html', 'text']);
+    expect(previewModes('<custom>a<br>b</custom>')).toEqual(['html', 'text']);
+    expect(previewModes('{"a":1}')).toEqual(['json', 'text']);
+    expect(previewModes('plain < text')).toEqual(['text']);
+
+    // XML 이 아닌 것 : 짝이 맞지 않음, 뿌리가 둘, 뿌리 밖의 글, 따옴표 없는 속성, 태그 없는 글
+    for (const bad of ['<a><b></a></b>', '<a/><b/>', '<a/>tail', '<a x=1/>', 'plain', '<a>', '<?xml version="1.0"?>']) expect(formatXml(bad), bad).toBeNull();
+
+    // 팝업 : 처음에 XML(들여쓴 모양)로 열리고 원문으로 바꿀 수 있다
+    const { ValuePreviewDialog } = await import('@/pages/database/workspace/tools/ValuePreviewDialog');
+    render(<ValuePreviewDialog name="DOC" value="<root><a>1</a></root>" onClose={() => {}} />);
+    expect(screen.getByTestId('value-preview').getAttribute('data-mode')).toBe('xml');
+    expect(screen.getByTestId('code').textContent).toBe('<root>\n  <a>1</a>\n</root>');
+    fireEvent.click(screen.getByRole('button', { name: '원문' }));
+    expect(screen.getByTestId('code').textContent).toBe('<root><a>1</a></root>');
+    fireEvent.click(screen.getByRole('button', { name: 'XML' }));
+    expect(screen.getByTestId('value-preview').getAttribute('data-mode')).toBe('xml');
+
+    // VARCHAR 여도 내용이 XML 이면 미리보기 버튼을 보여 준다
+    expect(canPreview({ dbType: 'VARCHAR' }, '<?xml version="1.0"?><a/>')).toBe(true);
+    expect(canPreview({ dbType: 'VARCHAR' }, 'a < b')).toBe(false);
+  });
+
+  it('값은 10줄 높이까지만 보이고(칸 안에서 스크롤), 5000자를 넘으면 앞부분만 보이고 전체는 미리보기에서 본다', () => {
+    const long = 'x'.repeat(5200);
+    render(<RowDetailDialog columns={[{ key: 'A', label: 'A', dbType: 'VARCHAR' }, { key: 'B', label: 'B', dbType: 'CLOB' }] as never} fields={[]} rows={[{ A: 'short', B: long }]} index={0} onClose={() => {}} />);
+    const values = screen.getAllByTestId('row-detail-value');
+    expect(values.map((item) => item.style.maxHeight)).toEqual(['12.5rem', '12.5rem']);
+    expect(values[0].textContent).toBe('short');
+    expect(values[1].textContent?.startsWith(`${'x'.repeat(5000)}… `)).toBe(true);
+    expect(values[1].textContent).toContain('(전체 5200자 가운데 앞 5000자)');
+    expect(values[1].textContent).toContain('나머지는 미리보기에서 봅니다.');
+    // 미리보기에는 전체 값이 열린다
+    fireEvent.click(screen.getByRole('button', { name: 'B 미리보기' }));
+    expect(screen.getByTestId('code').textContent).toBe(long);
+    // 짧은 일반 글자 값에는 미리보기 버튼이 없다
+    expect(screen.queryByRole('button', { name: 'A 미리보기' })).toBeNull();
+  });
 });

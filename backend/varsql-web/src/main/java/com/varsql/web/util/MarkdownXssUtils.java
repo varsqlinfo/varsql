@@ -6,7 +6,9 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.jsoup.Jsoup;
+import org.jsoup.nodes.Attribute;
 import org.jsoup.nodes.Document;
+import org.jsoup.nodes.Element;
 import org.jsoup.safety.Safelist;
 
 /**
@@ -18,7 +20,16 @@ public class MarkdownXssUtils {
     private static final Safelist SAFE_LIST;
 
     static {
-        SAFE_LIST = Safelist.basic();
+        // 본문 그림(편집기에 붙여넣어 서버에 올린 것)은 주소가 상대 경로라 프로토콜 검사에서 지워진다. 그 주소만 따로 허용한다
+        SAFE_LIST = new Safelist(Safelist.basic()) {
+            @Override
+            public boolean isSafeAttribute(String tagName, Element el, Attribute attr) {
+                if ("img".equals(tagName) && "src".equals(attr.getKey()) && isBoardImageUrl(attr.getValue())) {
+                    return true;
+                }
+                return super.isSafeAttribute(tagName, el, attr);
+            }
+        };
 
         SAFE_LIST
             .addTags("h1", "h2", "h3", "h4", "h5", "h6")
@@ -29,6 +40,13 @@ public class MarkdownXssUtils {
             .addAttributes("code", "class")
             .addProtocols("a", "href", "http", "https", "mailto")
             .addProtocols("img", "src", "http", "https"); // img src는 http, https 만
+    }
+
+    /** 본문 그림 주소 : {컨텍스트 경로}/api/files/images/{yyyyMM + 파일 id}. 다른 상대 경로는 허용하지 않는다 */
+    private static final Pattern BOARD_IMAGE_URL = Pattern.compile("^(?:/[A-Za-z0-9_\\-]+)*/api/files/images/\\d{6}[A-Za-z0-9_\\-]+$");
+
+    static boolean isBoardImageUrl(String url) {
+        return url != null && BOARD_IMAGE_URL.matcher(url).matches();
     }
 
     /** -------- 2) 패턴 정의 ------- **/

@@ -116,6 +116,10 @@ public class DBConnectionEntity extends AbstractAuditorModel{
 	@Column(name ="URL_DIRECT_YN")
 	private String urlDirectYn;
 
+	/** 읽기 전용(Y 면 SELECT 만 실행할 수 있다). 값이 없으면 N 으로 본다 */
+	@Column(name ="ONLY_SELECT_YN")
+	private String onlySelectYn;
+
 	@Column(name ="VSERVERIP")
 	private String vserverip;
 
@@ -150,7 +154,7 @@ public class DBConnectionEntity extends AbstractAuditorModel{
 			, String vid, String vpw, int maxActive, int minIdle, int timeout, long exportcount, String vconnopt
 			, String vpoolopt, String vdbversion, String useYn, String schemaViewYn, boolean delYn, String basetableYn
 			, String lazyloadYn, String urlDirectYn, String vserverip, String vdatabasename, int vport, long maxSelectCount
-			, String useColumnLabel, String testWhileIdle, String enableConnectionPool) {
+			, String useColumnLabel, String testWhileIdle, String enableConnectionPool, String onlySelectYn) {
 		
 		this.vconnid = vconnid;
 		this.vname = vname;
@@ -179,6 +183,7 @@ public class DBConnectionEntity extends AbstractAuditorModel{
 		this.useColumnLabel = useColumnLabel;
 		this.testWhileIdle = testWhileIdle;
 		this.enableConnectionPool = enableConnectionPool;
+		this.onlySelectYn = onlySelectYn;
 
 	}
 
@@ -225,6 +230,8 @@ public class DBConnectionEntity extends AbstractAuditorModel{
 	public final static String LAZYLOAD_YN="lazyloadYn";
 
 	public final static String URL_DIRECT_YN="urlDirectYn";
+
+	public final static String ONLY_SELECT_YN="onlySelectYn";
 
 	public final static String VSERVERIP="vserverip";
 

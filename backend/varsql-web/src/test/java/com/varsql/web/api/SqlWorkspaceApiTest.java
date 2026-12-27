@@ -668,6 +668,54 @@ class SqlWorkspaceApiTest extends BaseTestCase {
 		assertNotEquals(ResultStatusCode.SUCCESS.getCode(), mismatch.at("/header/resultCode").asInt(), "conuid mismatch : " + mismatch);
 	}
 
+	/**
+	 * 읽기 전용 DB(VTCONNECTION.ONLY_SELECT_YN = Y)는 SELECT 만 실행한다.
+	 * 관리자가 값을 바꾸면 접속 정보를 다시 읽으므로 이미 로그인한 세션에도 바로 적용된다.
+	 */
+	@Test
+	void readOnlyDatabaseRunsSelectOnly() throws Exception {
+		MockHttpSession session = login();
+		String base = "/api/databases/" + findConuid(session);
+
+		assertEquals(ResultStatusCode.SUCCESS.getCode(), json(execute(session, base, "create table ZT_READ_ONLY (ID int)")).at("/header/resultCode").asInt());
+		setOnlySelect("Y");
+		try {
+			JsonNode workspace = json(mockMvc.perform(get(base + "/workspace").session(session)).andReturn());
+			assertTrue(workspace.toString().contains("\"onlySelect\":true"), "workspace : " + workspace);
+
+			JsonNode select = json(execute(session, base, "select * from ZT_READ_ONLY"));
+			assertEquals(ResultStatusCode.SUCCESS.getCode(), select.at("/header/resultCode").asInt(), "select : " + select);
+
+			for (String sql : new String[] { "insert into ZT_READ_ONLY (ID) values (1)", "update ZT_READ_ONLY set ID = 2", "delete from ZT_READ_ONLY"
+					, "drop table ZT_READ_ONLY", "create table ZT_READ_ONLY2 (ID int)", "select * from ZT_READ_ONLY;\ninsert into ZT_READ_ONLY (ID) values (3)" }) {
+				JsonNode blocked = json(execute(session, base, sql));
+				assertNotEquals(ResultStatusCode.SUCCESS.getCode(), blocked.at("/header/resultCode").asInt(), sql + " : " + blocked);
+				assertTrue(blocked.at("/header/resultMessage").asText().contains("read only"), sql + " : " + blocked);
+			}
+
+			// 데이터 수정도 막는다
+			JsonNode edit = json(mockMvc.perform(post(base + "/data-edit/apply").session(session).with(csrf())
+					.param("objectName", "ZT_READ_ONLY")
+					.param("rows", "[{\"action\":\"INSERT\",\"values\":{\"ID\":\"9\"}}]")).andReturn());
+			assertNotEquals(ResultStatusCode.SUCCESS.getCode(), edit.at("/header/resultCode").asInt(), "data edit : " + edit);
+			assertTrue(edit.at("/header/resultMessage").asText().contains("read only"), "data edit : " + edit);
+		} finally {
+			setOnlySelect("N");
+		}
+
+		// 막힌 문장은 하나도 실행되지 않았다
+		JsonNode rows = json(execute(session, base, "select count(*) as CNT from ZT_READ_ONLY"));
+		assertEquals(0, rows.at("/body/list/0/data/0").elements().next().asInt(), "rows : " + rows);
+		assertEquals(ResultStatusCode.SUCCESS.getCode(), json(execute(session, base, "drop table ZT_READ_ONLY")).at("/header/resultCode").asInt());
+	}
+
+	private void setOnlySelect(String yn) throws Exception {
+		DBConnectionEntity conn = dbConnectionEntityRepository.findByVconnid(vconnid);
+		conn.setOnlySelectYn(yn);
+		dbConnectionEntityRepository.saveAndFlush(conn);
+		com.varsql.core.connection.ConnectionInfoManager.getInstance().getConnectionInfo(vconnid, true);
+	}
+
 	@Test
 	void stateChangingApiRequiresCsrf() throws Exception {
 		MockHttpSession session = login();

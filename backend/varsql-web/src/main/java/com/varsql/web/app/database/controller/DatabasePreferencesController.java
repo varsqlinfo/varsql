@@ -17,6 +17,11 @@ import com.varsql.web.constants.PreferencesConstants.PREFKEY;
 import com.varsql.web.dto.user.PreferencesRequestDTO;
 import com.varsql.web.util.VarsqlUtils;
 
+import com.varsql.web.app.codetemplate.CodeTemplateJson;
+import com.varsql.web.app.codetemplate.CodeTemplateService;
+import com.varsql.web.util.SecurityUtil;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 
 /**
@@ -33,6 +38,8 @@ public class DatabasePreferencesController {
 
 	private final PreferencesServiceImpl preferencesServiceImpl;
 
+	private final CodeTemplateService codeTemplateService;
+
 	/**
 	 * 설정 값 조회. prefKey 는 PreferencesConstants.PREFKEY 의 key(예: main.contextmenu.serviceobject).
 	 * 저장 값이 없을 때: 컨텍스트 메뉴 / 텍스트 변환은 기본값, 그 밖의 설정은 "{}" (기존 화면과 같음).
@@ -47,7 +54,12 @@ public class DatabasePreferencesController {
 
 		preferencesInfo.setPrefKey(key.key());
 
-		if(key == PREFKEY.CONTEXTMENU_SERVICEOBJECT || key == PREFKEY.CONVERT_TEXT) {
+		// 코드 생성 템플릿 : 공통 → DB → 개인 순으로 합친 값(객체 메뉴가 읽는다)
+		if(key == PREFKEY.CONTEXTMENU_SERVICEOBJECT) {
+			return VarsqlUtils.getResponseResultItemOne(codeTemplateService.effectiveValue(preferencesInfo.getVconnid(), SecurityUtil.userViewId()));
+		}
+
+		if(key == PREFKEY.CONVERT_TEXT) {
 			String prefVal = preferencesServiceImpl.selectPreferencesInfo(preferencesInfo);
 			return VarsqlUtils.getResponseResultItemOne(prefVal == null ? PreferencesDataFactory.getInstance().getDefaultValue(key.key()) : prefVal);
 		}
@@ -64,7 +76,42 @@ public class DatabasePreferencesController {
 		}
 
 		preferencesInfo.setPrefKey(key.key());
+
+		// 코드 생성 템플릿은 개인 범위로 저장한다(빈 값이면 개인 템플릿을 모두 지운다). 표시 값은 서비스만 쓴다
+		if(key == PREFKEY.CONTEXTMENU_SERVICEOBJECT) {
+			return saveUserTemplates(preferencesInfo);
+		}
+		if(key == PREFKEY.CONTEXTMENU_MIGRATED) {
+			return VarsqlUtils.failResult(ResultStatusCode.DATA_NOT_VALID, null, "read only preferences key : " + prefKey);
+		}
 		return preferencesServiceImpl.savePreferencesInfo(preferencesInfo);
+	}
+
+	private ResponseResult<?> saveUserTemplates(PreferencesRequestDTO preferencesInfo) {
+		try {
+			codeTemplateService.saveUser(preferencesInfo.getVconnid(), SecurityUtil.userViewId(), preferencesInfo.getPrefVal());
+		} catch (CodeTemplateJson.InvalidValueException e) {
+			return VarsqlUtils.failResult(ResultStatusCode.DATA_NOT_VALID, null, e.getMessage());
+		}
+		return VarsqlUtils.getResponseResultItemOne(1);
+	}
+
+	/**
+	 * 개인 코드 생성 템플릿 편집 화면 값.
+	 * body.item : value(개인 템플릿 json 배열), inherited(물려받는 메뉴 : scope SYSTEM / DB, name, templateCount)
+	 */
+	@GetMapping("/code-templates/user")
+	public ResponseResult<?> userTemplates(PreferencesRequestDTO preferencesInfo) {
+		Map<String, Object> item = new LinkedHashMap<>();
+		item.put("value", CodeTemplateJson.write(codeTemplateService.userGroups(preferencesInfo.getVconnid(), SecurityUtil.userViewId())));
+		item.put("inherited", codeTemplateService.inheritedGroups(preferencesInfo.getVconnid()));
+		return VarsqlUtils.getResponseResultItemOne(item);
+	}
+
+	/** 개인 코드 생성 템플릿 저장. 파라미터 : prefVal(json 배열, 빈 값이면 개인 템플릿을 모두 지운다) */
+	@PutMapping("/code-templates/user")
+	public ResponseResult<?> saveUserTemplatesValue(PreferencesRequestDTO preferencesInfo) {
+		return saveUserTemplates(preferencesInfo);
 	}
 
 	/** 정의된 설정 키만 허용한다(임의 키로 저장 / 조회하지 않도록) */

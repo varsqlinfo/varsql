@@ -100,6 +100,11 @@ function RowValuesPanel() {
   return <RowValues columns={state.columns} row={state.row} />;
 }
 
+/** 상세에서 값 하나에 보여 주는 글자 수. 넘는 부분은 미리보기에서 본다 */
+export const DETAIL_VALUE_MAX = 5000;
+/** 상세에서 값 하나가 차지하는 줄 수. 넘으면 그 칸 안에서 스크롤한다 */
+const DETAIL_VALUE_LINES = 10;
+
 function RowValues({ columns, row }: { columns: ResultColumn[]; row: Row }) {
   // 미리보기로 연 값(긴 글 컬럼)
   const [preview, setPreview] = useState<{ name: string; value: string } | null>(null);
@@ -115,26 +120,33 @@ function RowValues({ columns, row }: { columns: ResultColumn[]; row: Row }) {
         <tbody>
           {columns.map((column) => {
             const value = row[column.key];
+            const text = displayValue(value);
+            // 긴 값은 앞부분만 그린다(통째로 그리면 화면이 느려진다). 전체는 미리보기에서 본다
+            const cut = typeof value === 'string' && text.length > DETAIL_VALUE_MAX;
             return (
               <tr key={column.key} className="border-b last:border-b-0 align-top">
                 <th scope="row" className="px-2 py-1 text-left font-medium break-all">
                   {column.label}
                   {column.dbType && <span className="ml-1 font-normal text-muted-foreground">{column.dbType}</span>}
                 </th>
-                <td className={`px-2 py-1 font-mono break-all whitespace-pre-wrap ${value == null ? 'text-muted-foreground' : ''}`}>
-                  {canPreview(column, value) && (
+                <td className={`px-2 py-1 font-mono ${value == null ? 'text-muted-foreground' : ''}`}>
+                  {(cut || canPreview(column, value)) && (
                     <Button
                       size="icon"
                       variant="outline"
                       className="float-right ml-2 size-6"
                       aria-label={t('{0} 미리보기', column.label)}
                       title={t('미리보기')}
-                      onClick={() => setPreview({ name: column.label, value })}
+                      onClick={() => setPreview({ name: column.label, value: String(value) })}
                     >
                       <Eye />
                     </Button>
                   )}
-                  {displayValue(value)}
+                  {/* 10줄까지만 보이고 넘으면 이 칸 안에서 스크롤한다 */}
+                  <div className="overflow-auto leading-5 break-all whitespace-pre-wrap" style={{ maxHeight: `${DETAIL_VALUE_LINES * 1.25}rem` }} data-testid="row-detail-value">
+                    {cut ? text.slice(0, DETAIL_VALUE_MAX) : text}
+                    {cut && <div className="mt-1 font-sans text-muted-foreground">{`… ${t('(전체 {0}자 가운데 앞 {1}자)', text.length, DETAIL_VALUE_MAX)} ${t('나머지는 미리보기에서 봅니다.')}`}</div>}
+                  </div>
                 </td>
               </tr>
             );
@@ -154,7 +166,7 @@ const LAYOUT_OPTIONS = { settings: { reorderEnabled: false, showMinimizeIcon: fa
 /**
  * 결과 행 상세 보기(기존 database/extension/detailView 팝업).
  * 결과 목록 그리드와 상세를 @daracl/layout 으로 나눠 보여 주고, 목록에서 행을 누르면(또는 화살표 키로 옮기면) 그 행의 컬럼 / 값을 세로로 보여 준다.
- * 목록 위치는 머리줄 오른쪽 버튼으로 위 / 왼쪽 / 오른쪽으로 바꾼다. 긴 값(LOB 등)도 줄여서 보여 주지 않는다.
+ * 목록 위치는 머리줄 오른쪽 버튼으로 위 / 왼쪽 / 오른쪽으로 바꾼다. 값은 10줄까지 보이고 넘으면 칸 안에서 스크롤한다. 5000자를 넘는 값은 앞부분만 보이고 전체는 미리보기에서 본다.
  */
 export function RowDetailDialog({ columns, fields, rows, index, onClose }: RowDetailDialogProps) {
   const clamp = (value: number) => Math.min(Math.max(value, 0), Math.max(rows.length - 1, 0));

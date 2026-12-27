@@ -18,6 +18,8 @@ import com.varsql.web.util.ValidateUtils;
 import com.varsql.web.util.VarsqlUtils;
 import com.daracl.common.app.beans.ResponseResult;
 
+import com.varsql.web.app.codetemplate.CodeTemplateService;
+import com.varsql.web.util.SecurityUtil;
 import lombok.RequiredArgsConstructor;
 
 /**
@@ -34,6 +36,8 @@ public class PreferencesServiceImpl{
 	private final Logger logger = LoggerFactory.getLogger(PreferencesServiceImpl.class);
 
 	private final UserDBPreferencesEntityRepository userDBPreferencesEntityRepository ;
+
+	private final CodeTemplateService codeTemplateService;
 
 	/**
 	 *
@@ -127,10 +131,9 @@ public class PreferencesServiceImpl{
 			returnVal.put(key, prefVal);
 		});
 		
-		if(ValidateUtils.isMapValueBlank(returnVal, PreferencesConstants.PREFKEY.CONTEXTMENU_SERVICEOBJECT.key())) {
-			returnVal.put(PreferencesConstants.PREFKEY.CONTEXTMENU_SERVICEOBJECT.key(), PreferencesDataFactory.getInstance().getDefaultValue(PreferencesConstants.PREFKEY.CONTEXTMENU_SERVICEOBJECT.key()));
-		}
-		
+		// 코드 생성 템플릿은 공통 → DB → 개인 순으로 합친 값을 준다(저장된 개인 값만으로는 정하지 않는다)
+		returnVal.put(PreferencesConstants.PREFKEY.CONTEXTMENU_SERVICEOBJECT.key(), codeTemplateService.effectiveValue(preferencesInfo.getVconnid(), SecurityUtil.userViewId()));
+
 		if(ValidateUtils.isMapValueBlank(returnVal, PreferencesConstants.PREFKEY.MAIN_SETTING.key())) {
 			returnVal.put(PreferencesConstants.PREFKEY.MAIN_SETTING.key(), "{}");
 		}

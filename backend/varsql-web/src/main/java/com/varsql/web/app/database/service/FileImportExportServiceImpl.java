@@ -31,6 +31,8 @@ import com.varsql.web.dto.file.FileImportResult;
 import com.varsql.web.model.entity.app.FileInfoEntity;
 import com.varsql.web.repository.app.FileInfoEntityRepository;
 import com.varsql.web.util.FileServiceUtils;
+import com.varsql.web.util.DatabaseUtils;
+import com.varsql.web.util.VarsqlUtils;
 import com.varsql.web.util.SecurityUtil;
 import com.daracl.common.app.beans.ResponseResult;
 import com.daracl.common.utils.FileUtils;
@@ -71,6 +73,11 @@ public class FileImportExportServiceImpl{
 			
 		String conuid  = fii.getConuid();
 		String importType = fii.getImportType();
+
+		// 읽기 전용 DB 에는 가져오기를 할 수 없다
+		if(DatabaseUtils.isOnlySelect(SecurityUtil.userDBInfo(conuid).getVconnid())) {
+			return VarsqlUtils.failResult(VarsqlAppCode.EC_SQL, null, DatabaseUtils.READ_ONLY_MESSAGE);
+		}
 
 		List<FileInfoEntity> importFileList = fileInfoEntityRepository.findAllById(Arrays.asList(FileUtils.getFileIds(fii.getFileIds())));
 

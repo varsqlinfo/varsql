@@ -15,7 +15,7 @@ import { cn } from '@/common/utils/cn';
 import { getContextUrl } from '@/common/utils/context-path';
 import { formatFileSize } from '@/common/utils/format';
 import { FormAlert } from '@/layouts/AuthLayout';
-import { isBlankContent, renderBoardContent, toEditorHtml } from './content';
+import { hasPendingImage, isBlankContent, renderBoardContent, toEditorHtml } from './content';
 
 /** 글 한 건에 올릴 수 있는 첨부 수 */
 export const MAX_BOARD_FILES = 5;
@@ -194,6 +194,10 @@ export function ArticleDetail({ api, articleId, onBack, onEdit, onDeleted, onCha
       toast.error(t('댓글을 입력하세요.'));
       return;
     }
+    if (hasPendingImage(comment)) {
+      toast.error(t('그림을 올리는 중입니다. 잠시 뒤에 다시 저장하세요.'));
+      return;
+    }
     await api.saveComment(articleId, comment);
     setComment('');
     await loadComments();
@@ -201,6 +205,10 @@ export function ArticleDetail({ api, articleId, onBack, onEdit, onDeleted, onCha
 
   const saveReply = () => void run(async () => {
     if (!reply || isBlankContent(reply.text)) return;
+    if (hasPendingImage(reply.text)) {
+      toast.error(t('그림을 올리는 중입니다. 잠시 뒤에 다시 저장하세요.'));
+      return;
+    }
     await api.saveComment(articleId, reply.text, { parentCommentId: reply.parent.commentId });
     setReply(null);
     await loadComments();
@@ -208,6 +216,10 @@ export function ArticleDetail({ api, articleId, onBack, onEdit, onDeleted, onCha
 
   const saveEdit = () => void run(async () => {
     if (!editing || isBlankContent(editing.text)) return;
+    if (hasPendingImage(editing.text)) {
+      toast.error(t('그림을 올리는 중입니다. 잠시 뒤에 다시 저장하세요.'));
+      return;
+    }
     await api.saveComment(articleId, editing.text, { commentId: editing.comment.commentId, parentCommentId: editing.comment.parentCommentId || undefined });
     setEditing(null);
     await loadComments();
@@ -347,6 +359,10 @@ export function ArticleWrite({ api, article, onCancel, onSaved }: { api: BoardAp
     }
     if (form.title.length > 250) {
       setError(t('250자 이하로 입력하세요.'));
+      return;
+    }
+    if (hasPendingImage(form.contents)) {
+      setError(t('그림을 올리는 중입니다. 잠시 뒤에 다시 저장하세요.'));
       return;
     }
     setBusy(true);

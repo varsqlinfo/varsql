@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -679,6 +680,148 @@ class ManagementApiTest extends BaseTestCase {
 				.build();
 		setRegUpdId(user);
 		userInfoRepository.save(user);
+	}
+
+	/**
+	 * 코드 생성 템플릿 : 공통(SYSTEM)은 모든 접속에서, DB 는 그 접속에서만, 개인(USER)은 그 사용자에게만 보인다.
+	 * 같은 이름의 메뉴는 공통 → DB → 개인 순으로 뒤의 것이 대신한다. 매니저는 관리하는 DB 만 고친다.
+	 */
+	@Test
+	void codeTemplatesAreMergedByScope() throws Exception {
+		saveUser(MANAGER_ID, "MANAGER");
+		String db1 = vconnids.get(DB_1);
+		String db2 = vconnids.get(DB_2);
+		dbManagerEntityRepository.save(DBManagerEntity.builder().vconnid(db1).viewid(userInfoRepository.findByUid(MANAGER_ID).getViewid()).build());
+		entityManager.flush();
+		entityManager.clear();
+
+		MockHttpSession manager = login(MANAGER_ID);
+		MockHttpSession admin = login(ADMIN_ID);
+		String pref1 = "/api/databases/" + findConuid(admin, DB_1) + "/preferences/";
+		String pref2 = "/api/databases/" + findConuid(admin, DB_2) + "/preferences/";
+		String mgmt = "/api/manager/code-templates";
+		String menuKey = "main.contextmenu.serviceobject";
+
+		// 설치할 때 기본 템플릿이 공통(SYSTEM) 데이터로 들어간다(config/db/data/table/VTCODE_TEMPLATE*.json)
+		JsonNode initial = json(mockMvc.perform(get(mgmt).session(manager).param("scope", "SYSTEM")).andReturn());
+		assertSuccess(initial);
+		assertFalse(initial.at("/body/item/usingDefault").asBoolean(), "initial : " + initial);
+		assertEquals(objectMapper.readTree(com.varsql.core.configuration.PreferencesDataFactory.getInstance().getDefaultValue(menuKey)),
+				objectMapper.readTree(initial.at("/body/item/value").asText()), "설치 데이터는 기본 템플릿과 같다");
+		assertTrue(menuNames(admin, pref1 + menuKey).contains("mybatis"), "default menu");
+
+		// 공통 저장. 화면이 모르는 속성도 그대로 돌려준다
+		String common = "[{\"name\":\"common\",\"note\":\"n\",\"templateInfos\":[{\"name\":\"c1\",\"viewMode\":\"dialog\",\"main\":\"COMMON\",\"custom\":7}]},{\"name\":\"only-common\",\"templateInfos\":[]}]";
+		assertSuccess(json(mockMvc.perform(put(mgmt).session(manager).with(csrf()).param("scope", "SYSTEM").param("prefVal", common)).andReturn()));
+		JsonNode savedCommon = json(mockMvc.perform(get(mgmt).session(manager).param("scope", "SYSTEM")).andReturn());
+		assertFalse(savedCommon.at("/body/item/usingDefault").asBoolean(), "saved : " + savedCommon);
+		JsonNode commonValue = objectMapper.readTree(savedCommon.at("/body/item/value").asText());
+		assertEquals("n", commonValue.at("/0/note").asText(), "extra : " + commonValue);
+		assertEquals(7, commonValue.at("/0/templateInfos/0/custom").asInt(), "extra : " + commonValue);
+		assertEquals("dialog", commonValue.at("/0/templateInfos/0/viewMode").asText());
+		assertEquals("COMMON", commonValue.at("/0/templateInfos/0/main").asText());
+
+		// DB 별 저장 : 관리하는 DB 만
+		String dbValue = "[{\"name\":\"db-menu\",\"templateInfos\":[{\"name\":\"d1\",\"main\":\"DB\"}]},{\"name\":\"common\",\"templateInfos\":[{\"name\":\"c-db\",\"main\":\"COMMON-DB\"}]}]";
+		assertSuccess(json(mockMvc.perform(put(mgmt).session(manager).with(csrf()).param("scope", "DB").param("vconnid", db1).param("prefVal", dbValue)).andReturn()));
+		assertForbidden(mockMvc.perform(put(mgmt).session(manager).with(csrf()).param("scope", "DB").param("vconnid", db2).param("prefVal", dbValue)).andReturn());
+		assertForbidden(mockMvc.perform(get(mgmt).session(manager).param("scope", "DB").param("vconnid", db2)).andReturn());
+
+		// 공통은 모든 접속에서 보이고, DB 템플릿은 그 접속에서만 보인다. 같은 이름(common)은 DB 것이 대신한다(자리는 그대로)
+		assertEquals(java.util.List.of("common", "only-common", "db-menu"), menuNames(admin, pref1 + menuKey));
+		assertEquals("COMMON-DB", menuValue(admin, pref1 + menuKey).at("/0/templateInfos/0/main").asText());
+		assertEquals(java.util.List.of("common", "only-common"), menuNames(admin, pref2 + menuKey));
+		assertEquals("COMMON", menuValue(admin, pref2 + menuKey).at("/0/templateInfos/0/main").asText());
+
+		// 개인 저장 : 그 사용자의 그 접속에서만. 같은 이름(db-menu)은 개인 것이 대신한다
+		String userValue = "[{\"name\":\"db-menu\",\"templateInfos\":[{\"name\":\"mine\",\"main\":\"USER\"}]},{\"name\":\"my\",\"templateInfos\":[]}]";
+		assertSuccess(json(mockMvc.perform(put(pref1 + "code-templates/user").session(admin).with(csrf()).param("prefVal", userValue)).andReturn()));
+		assertEquals(java.util.List.of("common", "only-common", "db-menu", "my"), menuNames(admin, pref1 + menuKey));
+		assertEquals("USER", menuValue(admin, pref1 + menuKey).at("/2/templateInfos/0/main").asText());
+		assertEquals(java.util.List.of("common", "only-common"), menuNames(admin, pref2 + menuKey), "other database");
+
+		JsonNode mine = json(mockMvc.perform(get(pref1 + "code-templates/user").session(admin)).andReturn());
+		assertSuccess(mine);
+		assertEquals(2, objectMapper.readTree(mine.at("/body/item/value").asText()).size(), "mine : " + mine);
+		// 물려받는 메뉴 : common 은 DB 것, only-common 은 공통 것
+		assertEquals("DB", findBy(mine.at("/body/item/inherited"), "name", "common").path("scope").asText(), "inherited : " + mine);
+		assertEquals("SYSTEM", findBy(mine.at("/body/item/inherited"), "name", "only-common").path("scope").asText(), "inherited : " + mine);
+		assertEquals(1, findBy(mine.at("/body/item/inherited"), "name", "db-menu").path("templateCount").asInt(), "inherited : " + mine);
+
+		// 다른 사용자에게는 개인 템플릿이 보이지 않는다(매니저도 사용자 화면에서는 같은 규칙)
+		String managerPref1 = "/api/databases/" + findConuid(manager, DB_1) + "/preferences/";
+		assertEquals(java.util.List.of("common", "only-common", "db-menu"), menuNames(manager, managerPref1 + menuKey));
+		assertEquals("DB", menuValue(manager, managerPref1 + menuKey).at("/2/templateInfos/0/main").asText());
+
+		// 예전 주소(설정 키)로 저장해도 개인 범위로 저장한다
+		assertSuccess(json(mockMvc.perform(put(pref1 + menuKey).session(admin).with(csrf()).param("prefVal", "[{\"name\":\"my2\",\"templateInfos\":[]}]")).andReturn()));
+		assertEquals(java.util.List.of("common", "only-common", "db-menu", "my2"), menuNames(admin, pref1 + menuKey));
+
+		// 틀린 값 : 배열이 아님, 메뉴 이름 없음 / 겹침. 저장하지 않는다
+		for (String bad : new String[] { "{}", "not json", "[{\"name\":\"\"}]", "[{\"name\":\"a\"},{\"name\":\"a\"}]", "[{\"name\":\"a\",\"templateInfos\":[{\"name\":\"\"}]}]" }) {
+			JsonNode invalid = json(mockMvc.perform(put(pref1 + "code-templates/user").session(admin).with(csrf()).param("prefVal", bad)).andReturn());
+			assertEquals(ResultStatusCode.DATA_NOT_VALID.getCode(), invalid.at("/header/resultCode").asInt(), bad + " : " + invalid);
+			JsonNode invalidCommon = json(mockMvc.perform(put(mgmt).session(manager).with(csrf()).param("scope", "SYSTEM").param("prefVal", bad)).andReturn());
+			assertEquals(ResultStatusCode.DATA_NOT_VALID.getCode(), invalidCommon.at("/header/resultCode").asInt(), bad + " : " + invalidCommon);
+		}
+		assertEquals(java.util.List.of("common", "only-common", "db-menu", "my2"), menuNames(admin, pref1 + menuKey), "after invalid save");
+		JsonNode badScope = json(mockMvc.perform(get(mgmt).session(manager).param("scope", "USER")).andReturn());
+		assertEquals(ResultStatusCode.DATA_NOT_VALID.getCode(), badScope.at("/header/resultCode").asInt(), "scope : " + badScope);
+		// 표시 값은 화면에서 저장할 수 없다
+		JsonNode marker = json(mockMvc.perform(put(pref1 + "main.contextmenu.migrated").session(admin).with(csrf()).param("prefVal", "N")).andReturn());
+		assertEquals(ResultStatusCode.DATA_NOT_VALID.getCode(), marker.at("/header/resultCode").asInt(), "marker : " + marker);
+
+		// 예전 개인 설정(VTPREFERENCES 한 줄) : 새로 저장하기 전까지 개인 범위로 읽고, 기본 템플릿과 같은 메뉴는 뺀다
+		String adminViewid = userInfoRepository.findByUid(ADMIN_ID).getViewid();
+		com.fasterxml.jackson.databind.node.ArrayNode legacy = (com.fasterxml.jackson.databind.node.ArrayNode) objectMapper.readTree(
+				com.varsql.core.configuration.PreferencesDataFactory.getInstance().getDefaultValue(menuKey));
+		legacy.addObject().put("name", "legacy-menu").putArray("templateInfos").addObject().put("name", "old").put("viewMode", "editor").put("main", "OLD");
+		entityManager.persist(com.varsql.web.model.entity.user.UserDBPreferencesEntity.builder().vconnid(db2).viewid(adminViewid).prefKey(menuKey).prefVal(legacy.toString()).build());
+		entityManager.flush();
+		entityManager.clear();
+		JsonNode legacyMine = json(mockMvc.perform(get(pref2 + "code-templates/user").session(admin)).andReturn());
+		JsonNode legacyValue = objectMapper.readTree(legacyMine.at("/body/item/value").asText());
+		assertEquals(1, legacyValue.size(), "legacy : " + legacyMine);
+		assertEquals("legacy-menu", legacyValue.at("/0/name").asText());
+		assertEquals(java.util.List.of("common", "only-common", "legacy-menu"), menuNames(admin, pref2 + menuKey));
+
+		// 개인 템플릿을 비워 저장하면 예전 값은 더 읽지 않는다. 예전 값 자체는 지우지 않는다
+		assertSuccess(json(mockMvc.perform(put(pref2 + "code-templates/user").session(admin).with(csrf()).param("prefVal", "[]")).andReturn()));
+		assertEquals(java.util.List.of("common", "only-common"), menuNames(admin, pref2 + menuKey));
+		entityManager.flush();
+		entityManager.clear();
+		assertEquals(1L, entityManager.createQuery("select count(p) from UserDBPreferencesEntity p where p.vconnid = :v and p.viewid = :u and p.prefKey = :k", Long.class)
+				.setParameter("v", db2).setParameter("u", adminViewid).setParameter("k", menuKey).getSingleResult(), "legacy row is kept");
+
+		// 공통을 빈 목록으로 저장하면 기본 템플릿으로 돌아간다
+		assertSuccess(json(mockMvc.perform(put(mgmt).session(manager).with(csrf()).param("scope", "SYSTEM").param("prefVal", "[]")).andReturn()));
+		assertTrue(json(mockMvc.perform(get(mgmt).session(manager).param("scope", "SYSTEM")).andReturn()).at("/body/item/usingDefault").asBoolean());
+		assertTrue(menuNames(admin, pref2 + menuKey).contains("mybatis"), "default again");
+
+		// 결과 확인(템플릿 실행)
+		JsonNode rendered = json(mockMvc.perform(post(mgmt + "/render").session(manager).with(csrf())
+				.contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+				.content("{\"template\":\" ${table.name} \",\"data\":{\"table\":{\"name\":\"T1\"}},\"trim\":true}")).andReturn());
+		assertSuccess(rendered);
+		assertEquals("T1", rendered.at("/body/item").asText(), "render : " + rendered);
+
+		// 일반 사용자는 매니저 API 를 쓸 수 없다
+		MockHttpSession user = login(USER_A);
+		assertForbidden(mockMvc.perform(get(mgmt).session(user).param("scope", "SYSTEM")).andReturn());
+		assertForbidden(mockMvc.perform(put(mgmt).session(user).with(csrf()).param("scope", "SYSTEM").param("prefVal", "[]")).andReturn());
+	}
+
+	/** 설정 값(json 문자열)을 읽는다 */
+	private JsonNode menuValue(MockHttpSession session, String url) throws Exception {
+		JsonNode result = json(mockMvc.perform(get(url).session(session)).andReturn());
+		assertSuccess(result);
+		return objectMapper.readTree(result.at("/body/item").asText());
+	}
+
+	private java.util.List<String> menuNames(MockHttpSession session, String url) throws Exception {
+		java.util.List<String> names = new java.util.ArrayList<>();
+		menuValue(session, url).forEach((item) -> names.add(item.path("name").asText()));
+		return names;
 	}
 
 	private MockHttpSession login(String uid) throws Exception {

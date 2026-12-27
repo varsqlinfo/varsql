@@ -1,5 +1,5 @@
 import type { SideMenu } from '@/common/components/layout/SideMenuLayout';
-import { ArrowLeftRight, BookA, CalendarClock, ChartColumn, Group, ListChecks, MessageCircleQuestion, Newspaper, Users } from 'lucide-react';
+import { ArrowLeftRight, BookA, CalendarClock, ChartColumn, FileCode, Group, ListChecks, MessageCircleQuestion, Newspaper, Users } from 'lucide-react';
 import { SideMenuLayout } from '@/common/components/layout/SideMenuLayout';
 import { t } from '@/common/i18n';
 import { useUserStore } from '@/stores/user';
@@ -18,6 +18,7 @@ export const MANAGER_MENUS: SideMenu[] = [
   { to: '/manager/db-compare', label: t('DB 비교'), icon: ArrowLeftRight },
   { to: '/manager/boards', label: t('게시판관리'), icon: Newspaper },
   { to: '/manager/glossary', label: t('용어집'), icon: BookA },
+  { to: '/manager/code-templates', label: t('코드 생성 템플릿'), icon: FileCode },
   { to: '/manager/qna', label: t('Q&A 관리'), icon: MessageCircleQuestion },
   {
     label: t('로그'),

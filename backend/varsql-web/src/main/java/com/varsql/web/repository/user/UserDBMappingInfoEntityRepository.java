@@ -92,6 +92,7 @@ public interface UserDBMappingInfoEntityRepository extends DefaultJpaRepository,
 					.name(dbConnEntity.getVname())
 					.basetableYn(dbConnEntity.getBasetableYn())
 					.lazyLoad(dbConnEntity.getLazyloadYn())
+					.onlySelectYn(dbConnEntity.getOnlySelectYn())
 					.version(dbConnEntity.getVdbversion())
 					.schemaViewYn(dbConnEntity.getSchemaViewYn())
 					.maxSelectCount(ConvertUtils.intValue(dbConnEntity.getMaxSelectCount()))

@@ -68,6 +68,7 @@ import com.varsql.web.model.entity.sql.SqlStatisticsEntity;
 import com.varsql.web.repository.app.FileInfoEntityRepository;
 import com.varsql.web.util.ConvertUtils;
 import com.varsql.web.util.FileServiceUtils;
+import com.varsql.web.util.DatabaseUtils;
 import com.varsql.web.util.SecurityUtil;
 import com.varsql.web.util.VarsqlUtils;
 import com.daracl.common.app.beans.DataMap;
@@ -161,6 +162,18 @@ public class SQLServiceImpl{
 		}
 
 		List<SqlSource> sqlList = parseInfo.getBody().getList();
+
+		// 읽기 전용 DB 는 SELECT 만 실행한다. 하나라도 다른 문장이 있으면 아무것도 실행하지 않는다
+		if(sqlList != null && DatabaseUtils.isOnlySelect(dbinfo.getVconnid())) {
+			for (int i = 0; i < sqlList.size(); i++) {
+				SqlSource source = sqlList.get(i);
+				if(source.getCommand() == null || !source.getCommand().isSelectCommand()) {
+					return ResponseResult.of(ResponseHeader.builder().resultCode(VarsqlAppCode.EC_SQL)
+							.resultMessage(DatabaseUtils.READ_ONLY_MESSAGE + (source.getCommand() == null ? "" : " [" + source.getCommand().name() + "]")).build(),
+							ItemResponse.of(source, Map.of(SQLTask.ERROR_LINE_KEY, i)));
+				}
+			}
+		}
 
 		int limit = sqlExecuteInfo.getLimit();
 		limit = limit <= 0 ? SqlDataConstants.DEFAULT_LIMIT_ROW_COUNT : limit;

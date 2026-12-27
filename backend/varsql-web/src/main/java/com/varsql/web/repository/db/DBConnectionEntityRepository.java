@@ -75,6 +75,7 @@ public interface DBConnectionEntityRepository extends DefaultJpaRepository, JpaR
 					.name(dto.getConnection().getVname())
 					.basetableYn(dto.getConnection().getBasetableYn())
 					.lazyLoad(dto.getConnection().getLazyloadYn())
+					.onlySelectYn(dto.getConnection().getOnlySelectYn())
 					.version(dto.getConnection().getVdbversion())
 					.schemaViewYn(dto.getConnection().getSchemaViewYn())
 					.maxSelectCount(ConvertUtils.intValue(dto.getConnection().getMaxSelectCount()))

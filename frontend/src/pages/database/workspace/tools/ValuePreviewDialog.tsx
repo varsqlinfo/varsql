@@ -9,7 +9,7 @@ import { t } from '@/common/i18n';
 import { copyText } from '@/common/utils/clipboard';
 
 /** 보기 형식 */
-export type PreviewMode = 'text' | 'json' | 'html';
+export type PreviewMode = 'text' | 'json' | 'xml' | 'html';
 
 /** 긴 글을 담는 타입(CLOB, TEXT, JSON, XML 등). H2 는 CLOB 을 CHARACTER LARGE OBJECT 로 알려 준다 */
 const TEXT_LOB = /CLOB|TEXT|JSON|XML|CHARACTER LARGE OBJECT|LONG\s*N?VARCHAR|^LONG$|^STRING$/i;
@@ -27,7 +27,7 @@ export function canPreview(column: { dbType?: string; lob?: boolean }, value: un
   const dbType = column.dbType ?? '';
   if (TEXT_LOB.test(dbType)) return true;
   if (BINARY.test(dbType)) return false;
-  return column.lob === true || formatJson(value) !== null || looksLikeHtml(value);
+  return column.lob === true || formatJson(value) !== null || looksLikeHtml(value) || formatXml(value) !== null;
 }
 
 /** JSON 객체 / 배열이면 보기 좋게 들여쓴 글, 아니면 null */
@@ -47,10 +47,76 @@ export function looksLikeHtml(text: string): boolean {
   return /^<(?:!doctype\s+html|[a-z][\w-]*[\s>/])/i.test(trimmed) && /<\/[a-z][\w-]*\s*>|^<!doctype\s+html/i.test(trimmed);
 }
 
+/** XML 조각 : 선언 / 처리 명령, 주석, CDATA, DOCTYPE, 닫는 태그, 여는(또는 빈) 태그, 글 */
+const XML_TOKEN = /<\?[\s\S]*?\?>|<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>|<![^>]*>|<\/[^\s>]+\s*>|<[A-Za-z_][^\s/>]*(?:\s+[^\s=/>]+\s*=\s*(?:"[^"]*"|'[^']*'))*\s*\/?>|[^<]+/g;
+
+/**
+ * XML 이면 들여쓴 글, 아니면 null. 태그의 짝이 맞고 뿌리 요소가 하나일 때만 XML 로 본다.
+ * 요소 안에 글만 있으면 한 줄로 두고, 그 밖에는 조각마다 줄을 바꿔 2칸씩 들여쓴다(주석 / CDATA 의 내용은 그대로 둔다).
+ */
+export function formatXml(text: string): string | null {
+  const trimmed = text.trim();
+  if (!trimmed.startsWith('<')) return null;
+  const tokens = trimmed.match(XML_TOKEN) ?? [];
+  // 조각으로 나누지 못한 글자가 있으면(따옴표 없는 속성, 닫히지 않은 < 등) XML 이 아니다
+  if (tokens.join('').length !== trimmed.length) return null;
+
+  const lines: string[] = [];
+  const stack: string[] = [];
+  let roots = 0;
+  const push = (line: string) => lines.push(`${'  '.repeat(stack.length)}${line}`);
+
+  for (let index = 0; index < tokens.length; index += 1) {
+    const token = tokens[index];
+    if (!token.startsWith('<')) {
+      const value = token.trim();
+      if (value === '') continue;
+      // 뿌리 요소 밖의 글은 XML 이 아니다
+      if (stack.length === 0) return null;
+      push(value);
+    } else if (token.startsWith('<?') || token.startsWith('<!')) {
+      if (token.startsWith('<![CDATA[') && stack.length === 0) return null;
+      push(token);
+    } else if (token.startsWith('</')) {
+      const name = token.slice(2, -1).trim();
+      if (stack.pop() !== name) return null;
+      push(token);
+    } else {
+      const name = /^<([^\s/>]+)/.exec(token)?.[1] ?? '';
+      if (stack.length === 0) roots += 1;
+      if (token.endsWith('/>')) {
+        push(token);
+        continue;
+      }
+      // <a>글</a>, <a></a> 는 한 줄로 둔다
+      const next = tokens[index + 1] ?? '';
+      const after = tokens[index + 2] ?? '';
+      const closes = (value: string) => value.startsWith('</') && value.slice(2, -1).trim() === name;
+      if (closes(next)) {
+        push(`${token}${next}`);
+        index += 1;
+      } else if (!next.startsWith('<') && closes(after)) {
+        push(`${token}${next.trim()}${after}`);
+        index += 2;
+      } else {
+        push(token);
+        stack.push(name);
+      }
+    }
+  }
+  return stack.length === 0 && roots === 1 ? lines.join('\n') : null;
+}
+
+/** 뿌리 태그가 HTML 태그인지(이러면 XML 로 짝이 맞아도 HTML 화면으로 본다) */
+const HTML_ROOT = /^(?:<!doctype\s+html|<(?:html|head|body|div|p|span|table|thead|tbody|tr|td|th|ul|ol|li|dl|h[1-6]|a|img|br|hr|section|article|header|footer|nav|main|aside|form|pre|blockquote|b|i|u|strong|em|small|font|center|style|label|input|button|select|textarea|figure|code)[\s>/])/i;
+
 /** 값에 맞는 보기 형식들(원문은 항상 있다)과 처음 보여 줄 형식 */
 export function previewModes(text: string): PreviewMode[] {
   const modes: PreviewMode[] = [];
   if (formatJson(text) !== null) modes.push('json');
+  // HTML 태그로 시작하면 HTML, 그 밖에 태그의 짝이 맞으면 XML. 짝이 맞지 않아도 HTML 처럼 생겼으면 HTML 로 그려 본다
+  else if (HTML_ROOT.test(text.trim()) && looksLikeHtml(text)) modes.push('html');
+  else if (formatXml(text) !== null) modes.push('xml');
   else if (looksLikeHtml(text)) modes.push('html');
   modes.push('text');
   return modes;
@@ -65,7 +131,7 @@ export function htmlPreviewDocument(html: string): string {
   return `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:"><style>body{font:13px/1.5 system-ui,sans-serif;margin:12px;color:#111;background:#fff}</style></head><body>${safe}</body></html>`;
 }
 
-const MODE_LABEL: Record<PreviewMode, () => string> = { text: () => t('원문'), json: () => 'JSON', html: () => 'HTML' };
+const MODE_LABEL: Record<PreviewMode, () => string> = { text: () => t('원문'), json: () => 'JSON', xml: () => 'XML', html: () => 'HTML' };
 
 interface ValuePreviewDialogProps {
   /** 컬럼 이름 */
@@ -76,13 +142,14 @@ interface ValuePreviewDialogProps {
 
 /**
  * 긴 글(CLOB 등) 값 미리보기 팝업.
- * JSON 이면 들여쓴 모양으로, HTML 이면 화면으로 그려 보여 주고, 원문은 언제나 볼 수 있다.
+ * JSON / XML 이면 들여쓴 모양으로, HTML 이면 화면으로 그려 보여 주고, 원문은 언제나 볼 수 있다.
  */
 export function ValuePreviewDialog({ name, value, onClose }: ValuePreviewDialogProps) {
   const modes = useMemo(() => previewModes(value), [value]);
   const [mode, setMode] = useState<PreviewMode>(modes[0] ?? 'text');
   const json = useMemo(() => formatJson(value), [value]);
-  const shown = mode === 'json' ? (json ?? value) : value;
+  const xml = useMemo(() => (modes.includes('xml') ? formatXml(value) : null), [modes, value]);
+  const shown = mode === 'json' ? (json ?? value) : mode === 'xml' ? (xml ?? value) : value;
   const bodyHeight = Math.max(280, Math.round((typeof window === 'undefined' ? 800 : window.innerHeight) * 0.6));
 
   const copy = () => {
@@ -116,7 +183,7 @@ export function ValuePreviewDialog({ name, value, onClose }: ValuePreviewDialogP
       <div style={{ height: bodyHeight }} data-testid="value-preview" data-mode={mode}>
         {mode === 'html'
           ? <iframe title={t('{0} 미리보기', name)} sandbox="" srcDoc={htmlPreviewDocument(value)} className="h-full w-full rounded-md border bg-white" />
-          : <LazyCodeViewer className="h-full rounded-md border" value={shown} language={looksLikeHtml(value) ? 'xml' : undefined} label={t('{0} 미리보기', name)} wordWrap />}
+          : <LazyCodeViewer className="h-full rounded-md border" value={shown} language={xml !== null || looksLikeHtml(value) ? 'xml' : undefined} label={t('{0} 미리보기', name)} wordWrap />}
       </div>
     </Dialog>
   );

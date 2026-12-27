@@ -87,6 +87,7 @@ CREATE TABLE VTCONNECTION (
   ,DEL_YN   CHAR(1) default 'N'    
   ,BASETABLE_YN   CHAR(1) default 'Y'  
   ,LAZYLOAD_YN   CHAR(1) default 'N'  
+  ,ONLY_SELECT_YN   CHAR(1) default 'N'
   ,TEST_WHILE_IDLE   CHAR(1) default 'N'  
   ,ENABLE_CONNECTION_POOL   CHAR(1) default 'N'  
   ,USE_COLUMN_LABEL CHAR(1) default 'Y'

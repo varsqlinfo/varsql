@@ -1,0 +1,122 @@
+{
+  "metadata" : {
+    "exportInfo" : {
+      "tableName" : "VTCODE_TEMPLATE_GROUP",
+      "columns" : [ {
+        "name" : "GROUP_ID",
+        "alias" : "A",
+        "type" : "CHARACTER VARYING",
+        "typeCode" : 12,
+        "number" : false,
+        "lob" : false
+      }, {
+        "name" : "SCOPE_TYPE",
+        "alias" : "B",
+        "type" : "CHARACTER VARYING",
+        "typeCode" : 12,
+        "number" : false,
+        "lob" : false
+      }, {
+        "name" : "VCONNID",
+        "alias" : "C",
+        "type" : "CHARACTER VARYING",
+        "typeCode" : 12,
+        "number" : false,
+        "lob" : false
+      }, {
+        "name" : "VIEWID",
+        "alias" : "D",
+        "type" : "CHARACTER VARYING",
+        "typeCode" : 12,
+        "number" : false,
+        "lob" : false
+      }, {
+        "name" : "GROUP_NAME",
+        "alias" : "E",
+        "type" : "CHARACTER VARYING",
+        "typeCode" : 12,
+        "number" : false,
+        "lob" : false
+      }, {
+        "name" : "SORT_ORDER",
+        "alias" : "F",
+        "type" : "INTEGER",
+        "typeCode" : 4,
+        "number" : true,
+        "lob" : false
+      }, {
+        "name" : "EXTRA_INFO",
+        "alias" : "G",
+        "type" : "CHARACTER LARGE OBJECT",
+        "typeCode" : 2005,
+        "number" : false,
+        "lob" : true
+      }, {
+        "name" : "REG_ID",
+        "alias" : "H",
+        "type" : "CHARACTER VARYING",
+        "typeCode" : 12,
+        "number" : false,
+        "lob" : false
+      }, {
+        "name" : "REG_DT",
+        "alias" : "I",
+        "type" : "TIMESTAMP",
+        "typeCode" : 93,
+        "number" : false,
+        "lob" : false
+      }, {
+        "name" : "UPD_ID",
+        "alias" : "J",
+        "type" : "CHARACTER VARYING",
+        "typeCode" : 12,
+        "number" : false,
+        "lob" : false
+      }, {
+        "name" : "UPD_DT",
+        "alias" : "K",
+        "type" : "TIMESTAMP",
+        "typeCode" : 93,
+        "number" : false,
+        "lob" : false
+      } ]
+    }
+  },
+  "items" : [ {
+    "A" : "codeTemplateGroup01",
+    "B" : "SYSTEM",
+    "C" : null,
+    "D" : null,
+    "E" : "mybatis",
+    "F" : 0,
+    "G" : null,
+    "H" : "$SYSTEM$",
+    "I" : 1798000000000,
+    "J" : "$SYSTEM$",
+    "K" : 1798000000000
+  }, {
+    "A" : "codeTemplateGroup02",
+    "B" : "SYSTEM",
+    "C" : null,
+    "D" : null,
+    "E" : "java",
+    "F" : 1,
+    "G" : null,
+    "H" : "$SYSTEM$",
+    "I" : 1798000000000,
+    "J" : "$SYSTEM$",
+    "K" : 1798000000000
+  }, {
+    "A" : "codeTemplateGroup03",
+    "B" : "SYSTEM",
+    "C" : null,
+    "D" : null,
+    "E" : "javascript",
+    "F" : 2,
+    "G" : null,
+    "H" : "$SYSTEM$",
+    "I" : 1798000000000,
+    "J" : "$SYSTEM$",
+    "K" : 1798000000000
+  } ]
+}

@@ -1,0 +1,230 @@
+{
+  "metadata" : {
+    "exportInfo" : {
+      "tableName" : "VTCODE_TEMPLATE",
+      "columns" : [ {
+        "name" : "TEMPLATE_ID",
+        "alias" : "A",
+        "type" : "CHARACTER VARYING",
+        "typeCode" : 12,
+        "number" : false,
+        "lob" : false
+      }, {
+        "name" : "GROUP_ID",
+        "alias" : "B",
+        "type" : "CHARACTER VARYING",
+        "typeCode" : 12,
+        "number" : false,
+        "lob" : false
+      }, {
+        "name" : "TEMPLATE_NAME",
+        "alias" : "C",
+        "type" : "CHARACTER VARYING",
+        "typeCode" : 12,
+        "number" : false,
+        "lob" : false
+      }, {
+        "name" : "VIEW_MODE",
+        "alias" : "D",
+        "type" : "CHARACTER VARYING",
+        "typeCode" : 12,
+        "number" : false,
+        "lob" : false
+      }, {
+        "name" : "TEMPLATE_CONT",
+        "alias" : "E",
+        "type" : "CHARACTER LARGE OBJECT",
+        "typeCode" : 2005,
+        "number" : false,
+        "lob" : true
+      }, {
+        "name" : "EXTRA_INFO",
+        "alias" : "F",
+        "type" : "CHARACTER LARGE OBJECT",
+        "typeCode" : 2005,
+        "number" : false,
+        "lob" : true
+      }, {
+        "name" : "SORT_ORDER",
+        "alias" : "G",
+        "type" : "INTEGER",
+        "typeCode" : 4,
+        "number" : true,
+        "lob" : false
+      }, {
+        "name" : "REG_ID",
+        "alias" : "H",
+        "type" : "CHARACTER VARYING",
+        "typeCode" : 12,
+        "number" : false,
+        "lob" : false
+      }, {
+        "name" : "REG_DT",
+        "alias" : "I",
+        "type" : "TIMESTAMP",
+        "typeCode" : 93,
+        "number" : false,
+        "lob" : false
+      }, {
+        "name" : "UPD_ID",
+        "alias" : "J",
+        "type" : "CHARACTER VARYING",
+        "typeCode" : 12,
+        "number" : false,
+        "lob" : false
+      }, {
+        "name" : "UPD_DT",
+        "alias" : "K",
+        "type" : "TIMESTAMP",
+        "typeCode" : 93,
+        "number" : false,
+        "lob" : false
+      } ]
+    }
+  },
+  "items" : [ {
+    "A" : "codeTemplate0101",
+    "B" : "codeTemplateGroup01",
+    "C" : "selectWhere",
+    "D" : "editor",
+    "E" : "\n\t\t\t\nselect * from ${table.name}\n$$ for (var i = 0; i < size(columns); ++i) { var c = columns[i];\n${i == 0 ? 'where' : '  and'} ${c.name} = ${h:bind(h:camelCase(c.name))}\n$$ }\n;\n\t\t\t\t\n\t\t\t",
+    "F" : null,
+    "G" : 0,
+    "H" : "$SYSTEM$",
+    "I" : 1798000000000,
+    "J" : "$SYSTEM$",
+    "K" : 1798000000000
+  }, {
+    "A" : "codeTemplate0102",
+    "B" : "codeTemplateGroup01",
+    "C" : "insert",
+    "D" : "editor",
+    "E" : "\n\t\t\t\ninsert into ${table.name} (${h:join(h:names(columns), ', ')})\nvalues (${h:join(h:bind(h:names(columns)), ', ')});\n\t\t\t\t\n\t\t\t",
+    "F" : null,
+    "G" : 1,
+    "H" : "$SYSTEM$",
+    "I" : 1798000000000,
+    "J" : "$SYSTEM$",
+    "K" : 1798000000000
+  }, {
+    "A" : "codeTemplate0103",
+    "B" : "codeTemplateGroup01",
+    "C" : "update",
+    "D" : "editor",
+    "E" : "\n\t\t\t\n$$ var cols = h:pkExcludeColumns(columns);\n$$ var pks = h:pkColumns(columns);\nupdate ${table.name}\nset\n$$ for (var i = 0; i < size(cols); ++i) { var c = cols[i];\n\t${h:sep(i, ', ')}${c.name} = ${h:bind(c.name)}\n$$ }\n$$ for (var i = 0; i < size(pks); ++i) { var c = pks[i];\n${i == 0 ? 'where' : '  and'} ${c.name} = ${h:bind(c.name)}\n$$ }\n;\n\t\t\t\t\n\t\t\t",
+    "F" : null,
+    "G" : 2,
+    "H" : "$SYSTEM$",
+    "I" : 1798000000000,
+    "J" : "$SYSTEM$",
+    "K" : 1798000000000
+  }, {
+    "A" : "codeTemplate0104",
+    "B" : "codeTemplateGroup01",
+    "C" : "delete",
+    "D" : "editor",
+    "E" : "\n\t\t\t\n$$ var pks = h:pkColumns(columns);\ndelete from ${table.name}\n$$ for (var i = 0; i < size(pks); ++i) { var c = pks[i];\n${i == 0 ? 'where' : '  and'} ${c.name} = ${h:bind(c.name)}\n$$ }\n;\n\t\t\t\t\n\t\t\t",
+    "F" : null,
+    "G" : 3,
+    "H" : "$SYSTEM$",
+    "I" : 1798000000000,
+    "J" : "$SYSTEM$",
+    "K" : 1798000000000
+  }, {
+    "A" : "codeTemplate0105",
+    "B" : "codeTemplateGroup01",
+    "C" : "insertCamelcase",
+    "D" : "editor",
+    "E" : "\n\t\t\t\ninsert into ${table.name} (${h:join(h:names(columns), ', ')})\nvalues (${h:join(h:bind(h:camelCase(h:names(columns))), ', ')});\n\t\t\t\t\n\t\t\t",
+    "F" : null,
+    "G" : 4,
+    "H" : "$SYSTEM$",
+    "I" : 1798000000000,
+    "J" : "$SYSTEM$",
+    "K" : 1798000000000
+  }, {
+    "A" : "codeTemplate0106",
+    "B" : "codeTemplateGroup01",
+    "C" : "updateCamelcase",
+    "D" : "editor",
+    "E" : "\n\t\t\t\n$$ var cols = h:pkExcludeColumns(columns);\n$$ var pks = h:pkColumns(columns);\nupdate ${table.name}\nset\n$$ for (var i = 0; i < size(cols); ++i) { var c = cols[i];\n\t${h:sep(i, ', ')}${c.name} = ${h:bind(h:camelCase(c.name))}\n$$ }\n$$ for (var i = 0; i < size(pks); ++i) { var c = pks[i];\n${i == 0 ? 'where' : '  and'} ${c.name} = ${h:bind(h:camelCase(c.name))}\n$$ }\n;\n\t\t\t\t\n\t\t\t",
+    "F" : null,
+    "G" : 5,
+    "H" : "$SYSTEM$",
+    "I" : 1798000000000,
+    "J" : "$SYSTEM$",
+    "K" : 1798000000000
+  }, {
+    "A" : "codeTemplate0107",
+    "B" : "codeTemplateGroup01",
+    "C" : "deleteCamelcase",
+    "D" : "editor",
+    "E" : "\n\t\t\t\n$$ var pks = h:pkColumns(columns);\ndelete from ${table.name}\n$$ for (var i = 0; i < size(pks); ++i) { var c = pks[i];\n${i == 0 ? 'where' : '  and'} ${c.name} = ${h:bind(h:camelCase(c.name))}\n$$ }\n;\n\t\t\t\t\n\t\t\t",
+    "F" : null,
+    "G" : 6,
+    "H" : "$SYSTEM$",
+    "I" : 1798000000000,
+    "J" : "$SYSTEM$",
+    "K" : 1798000000000
+  }, {
+    "A" : "codeTemplate0201",
+    "B" : "codeTemplateGroup02",
+    "C" : "java_bean",
+    "D" : "dialog",
+    "E" : "\n\t\t\t\n$$ var cols = h:excludeColumns(columns, ['REG_ID', 'REG_DT', 'UPD_ID', 'UPD_DT']);\npublic class ${h:pascalCase(table.name)} {\n\n$$ for (var c : cols) {\n\tprivate ${h:javaType(c)} ${h:camelCase(c.name)};${empty(c.comment) ? '' : ' // ' + c.comment}\n$$ }\n\n$$ for (var c : cols) {\n\tpublic ${h:javaType(c)} get${h:pascalCase(c.name)}() {\n\t\treturn this.${h:camelCase(c.name)};\n\t}\n\n\tpublic void set${h:pascalCase(c.name)}(${h:javaType(c)} ${h:camelCase(c.name)}) {\n\t\tthis.${h:camelCase(c.name)} = ${h:camelCase(c.name)};\n\t}\n\n$$ }\n}\n\t\t\t\t\n\t\t\t",
+    "F" : null,
+    "G" : 0,
+    "H" : "$SYSTEM$",
+    "I" : 1798000000000,
+    "J" : "$SYSTEM$",
+    "K" : 1798000000000
+  }, {
+    "A" : "codeTemplate0202",
+    "B" : "codeTemplateGroup02",
+    "C" : "java_jpa",
+    "D" : "dialog",
+    "E" : "\n\t\t\t\n$$ var cols = h:excludeColumns(columns, ['REG_ID', 'REG_DT', 'UPD_ID', 'UPD_DT']);\n$$ var cls = h:pascalCase(table.name) + 'Entity';\nimport java.sql.Timestamp;\n\nimport jakarta.persistence.Column;\nimport jakarta.persistence.Entity;\nimport jakarta.persistence.Id;\nimport jakarta.persistence.Table;\n\nimport org.hibernate.annotations.DynamicUpdate;\n\nimport lombok.Builder;\nimport lombok.Getter;\nimport lombok.NoArgsConstructor;\nimport lombok.Setter;\n\n@Getter\n@Setter\n@DynamicUpdate\n@NoArgsConstructor\n@Entity\n@Table(name = ${cls}._TB_NAME)\npublic class ${cls} {\n\n\tpublic final static String _TB_NAME = \"${table.name}\";\n\n$$ for (var c : cols) {\n$$   if (h:isPk(c)) {\n\t@Id\n$$   }\n\t@Column(name = \"${c.name}\")\n\tprivate ${h:javaType(c)} ${h:camelCase(c.name)};${empty(c.comment) ? '' : ' // ' + c.comment}\n\n$$ }\n\t@Builder\n\tpublic ${cls}(\n$$ for (var i = 0; i < size(cols); ++i) { var c = cols[i];\n\t\t${h:javaType(c)} ${h:camelCase(c.name)}${i < size(cols) - 1 ? ',' : ''}\n$$ }\n\t) {\n$$ for (var c : cols) {\n\t\tthis.${h:camelCase(c.name)} = ${h:camelCase(c.name)};\n$$ }\n\t}\n\n$$ for (var c : cols) {\n\tpublic final static String ${h:upperCase(c.name)} = \"${h:camelCase(c.name)}\";\n$$ }\n}\n\t\t\t\t\n\t\t\t",
+    "F" : null,
+    "G" : 1,
+    "H" : "$SYSTEM$",
+    "I" : 1798000000000,
+    "J" : "$SYSTEM$",
+    "K" : 1798000000000
+  }, {
+    "A" : "codeTemplate0203",
+    "B" : "codeTemplateGroup02",
+    "C" : "java_req_dto",
+    "D" : "dialog",
+    "E" : "\n\t\t\t\n$$ var cols = h:excludeColumns(columns, ['REG_ID', 'REG_DT', 'UPD_ID', 'UPD_DT']);\n$$ var cls = h:pascalCase(table.name) + 'RequestDTO';\nimport lombok.Builder;\nimport lombok.Getter;\nimport lombok.NoArgsConstructor;\nimport lombok.Setter;\n\n@Getter\n@Setter\n@NoArgsConstructor\npublic class ${cls} {\n\n$$ for (var c : cols) {\n\tprivate ${h:javaType(c)} ${h:camelCase(c.name)};${empty(c.comment) ? '' : ' // ' + c.comment}\n$$ }\n\n\t@Builder\n\tpublic ${cls}(\n$$ for (var i = 0; i < size(cols); ++i) { var c = cols[i];\n\t\t${h:javaType(c)} ${h:camelCase(c.name)}${i < size(cols) - 1 ? ',' : ''}\n$$ }\n\t) {\n$$ for (var c : cols) {\n\t\tthis.${h:camelCase(c.name)} = ${h:camelCase(c.name)};\n$$ }\n\t}\n}\n\t\t\t\t\n\t\t\t",
+    "F" : null,
+    "G" : 2,
+    "H" : "$SYSTEM$",
+    "I" : 1798000000000,
+    "J" : "$SYSTEM$",
+    "K" : 1798000000000
+  }, {
+    "A" : "codeTemplate0204",
+    "B" : "codeTemplateGroup02",
+    "C" : "java_res_dto",
+    "D" : "dialog",
+    "E" : "\n\t\t\t\n$$ var cols = h:excludeColumns(columns, ['REG_ID', 'REG_DT', 'UPD_ID', 'UPD_DT']);\nimport java.io.Serializable;\n\nimport lombok.Getter;\nimport lombok.NoArgsConstructor;\nimport lombok.Setter;\n\n@Getter\n@Setter\n@NoArgsConstructor\npublic class ${h:pascalCase(table.name)}ResponseDTO implements Serializable {\n\n$$ for (var c : cols) {\n\tprivate ${h:javaType(c)} ${h:camelCase(c.name)};${empty(c.comment) ? '' : ' // ' + c.comment}\n$$ }\n}\n\t\t\t\t\n\t\t\t",
+    "F" : null,
+    "G" : 3,
+    "H" : "$SYSTEM$",
+    "I" : 1798000000000,
+    "J" : "$SYSTEM$",
+    "K" : 1798000000000
+  }, {
+    "A" : "codeTemplate0301",
+    "B" : "codeTemplateGroup03",
+    "C" : "json",
+    "D" : "dialog",
+    "E" : "\n\t\t\t\n$$ var cols = h:excludeColumns(columns, ['REG_ID', 'REG_DT', 'UPD_ID', 'UPD_DT']);\n{\n$$ for (var i = 0; i < size(cols); ++i) {\n\t${h:camelCase(cols[i].name)}: ''${i < size(cols) - 1 ? ',' : ''}\n$$ }\n}\n\t\t\t\t\n\t\t\t",
+    "F" : null,
+    "G" : 0,
+    "H" : "$SYSTEM$",
+    "I" : 1798000000000,
+    "J" : "$SYSTEM$",
+    "K" : 1798000000000
+  } ]
+}

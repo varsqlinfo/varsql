@@ -621,13 +621,13 @@ ERROR VarsqlRuntimeException
 ### DB2 | tableCreateConversion | table-nullopt
 ERROR VarsqlRuntimeException
 ### DB2 | tableRename | map-notnull
-ALTER TABLE TB_USER RENAME TB_USER2
+RENAME TABLE TB_USER TO TB_USER2
 ### DB2 | tableRename | map-null
-ALTER TABLE TB_USER RENAME TB_USER2
+RENAME TABLE TB_USER TO TB_USER2
 ### DB2 | tableAddComment | map-notnull
-ALTER TABLE TB_USER COMMENT = '이름 ''x''';
+COMMENT ON TABLE TB_USER IS '이름 ''x''';
 ### DB2 | tableAddComment | map-null
-ALTER TABLE TB_USER COMMENT = '이름 ''x''';
+COMMENT ON TABLE TB_USER IS '이름 ''x''';
 ### DB2 | tableModifyComment | map-notnull
 ERROR VarsqlRuntimeException
 ### DB2 | tableModifyComment | map-null
@@ -637,25 +637,25 @@ ERROR VarsqlRuntimeException
 ### DB2 | tableDropComment | map-null
 ERROR VarsqlRuntimeException
 ### DB2 | tableColumnAdd | map-notnull
-alter table TB_USER add column NAME VARCHAR(100) 'abc'
+ALTER TABLE TB_USER ADD COLUMN NAME VARCHAR(100) 'abc'
 ### DB2 | tableColumnAdd | map-null
-alter table TB_USER add column NAME VARCHAR(100) 'abc'
+ALTER TABLE TB_USER ADD COLUMN NAME VARCHAR(100) 'abc'
 ### DB2 | tableColumnRename | map-notnull
 ALTER TABLE TB_USER RENAME COLUMN NAME TO NAME2
 ### DB2 | tableColumnRename | map-null
 ALTER TABLE TB_USER RENAME COLUMN NAME TO NAME2
 ### DB2 | tableColumnModify | map-notnull
-alter table TB_USER modify NAME VARCHAR(100)  not null  'abc'
+ALTER TABLE TB_USER ALTER COLUMN NAME SET DATA TYPE VARCHAR(100)
 ### DB2 | tableColumnModify | map-null
-alter table TB_USER modify NAME VARCHAR(100)  'abc'
+ALTER TABLE TB_USER ALTER COLUMN NAME SET DATA TYPE VARCHAR(100)
 ### DB2 | tableColumnDrop | map-notnull
-alter table TB_USER drop  NAME
+ALTER TABLE TB_USER DROP COLUMN NAME
 ### DB2 | tableColumnDrop | map-null
-alter table TB_USER drop  NAME
+ALTER TABLE TB_USER DROP COLUMN NAME
 ### DB2 | tableColumnAddComment | map-notnull
-ALTER TABLE TB_USER MODIFY NAME VARCHAR(100) COMMENT '이름 ''x''';
+COMMENT ON COLUMN TB_USER.NAME IS '이름 ''x''';
 ### DB2 | tableColumnAddComment | map-null
-ALTER TABLE TB_USER MODIFY NAME VARCHAR(100) COMMENT '이름 ''x''';
+COMMENT ON COLUMN TB_USER.NAME IS '이름 ''x''';
 ### DB2 | tableColumnModifyComment | map-notnull
 ERROR VarsqlRuntimeException
 ### DB2 | tableColumnModifyComment | map-null
@@ -739,58 +739,60 @@ ERROR VarsqlRuntimeException
 ERROR VarsqlRuntimeException
 ### DB2 | sql.tableMerge | sort
 MERGE INTO TB_SQL a
-USING dual on (
-	
+USING (SELECT 1 AS dual FROM SYSIBM.SYSDUMMY1) b ON (
+
 )
-when matched then 
-	update 
-	set 
-		    ID = ?
-		    ,NAME = ?
-		    ,REG_DT = ?
+when matched then
+	update
+	set
+    ID = ?
+    ,NAME = ?
+    ,REG_DT = ?
 when not matched then
-	insert(
-		    ID
-		    ,NAME
-		    ,REG_DT
-	)values(
-		     ?
-		    , ?
-		    , ?
+	insert (
+    ID
+    ,NAME
+    ,REG_DT
+	) values (
+     ?
+    , ?
+    , ?
 	)
 ### DB2 | sql.tableMerge | nosort
 MERGE INTO TB_SQL a
-USING dual on (
-	
+USING (SELECT 1 AS dual FROM SYSIBM.SYSDUMMY1) b ON (
+
 )
-when matched then 
-	update 
-	set 
-		    ID = ?
-		    ,NAME = ?
-		    ,REG_DT = ?
+when matched then
+	update
+	set
+    ID = ?
+    ,NAME = ?
+    ,REG_DT = ?
 when not matched then
-	insert(
-		    ID
-		    ,NAME
-		    ,REG_DT
-	)values(
-		     ?
-		    , ?
-		    , ?
+	insert (
+    ID
+    ,NAME
+    ,REG_DT
+	) values (
+     ?
+    , ?
+    , ?
 	)
 ### DB2 | sql.tableCreateSelect | sort
-CREATE TABLE TB_SQL_backup AS
+CREATE TABLE TB_SQL_backup AS (
 SELECT
 	*
 FROM TB_SQL
-WHERE condition;
+WHERE condition
+) WITH DATA;
 ### DB2 | sql.tableCreateSelect | nosort
-CREATE TABLE TB_SQL_backup AS
+CREATE TABLE TB_SQL_backup AS (
 SELECT
 	*
 FROM TB_SQL
-WHERE condition;
+WHERE condition
+) WITH DATA;
 ### ORACLE | sequenceCreate | seq-cycle
 /* DROP SEQUENCE SEQ_USER; */
 
@@ -2182,34 +2184,18 @@ CREATE TABLE TB_USER(
 );
 
 ALTER TABLE TB_USER ADD X;
-
-COMMENT ON TABLE TB_USER IS '사용자 테이블';
-COMMENT ON COLUMN TB_USER.ID is '아이디';
-COMMENT ON COLUMN TB_USER.REG_DT is '등록일 ''x''';
 ### DERBY | tableCreate | table-nodrop
 CREATE TABLE TB_USER(
      ID NUMBER   NOT NULL 
     , NAME VARCHAR(100)  DEFAULT 'abc' 
     , REG_DT TIMESTAMP  
 );
-
-
-
-COMMENT ON TABLE TB_USER IS '사용자 테이블';
-COMMENT ON COLUMN TB_USER.ID is '아이디';
-COMMENT ON COLUMN TB_USER.REG_DT is '등록일 ''x''';
 ### DERBY | tableCreate | table-nullopt
 CREATE TABLE TB_USER(
      ID NUMBER   NOT NULL 
     , NAME VARCHAR(100)  DEFAULT 'abc' 
     , REG_DT TIMESTAMP  
 );
-
-
-
-COMMENT ON TABLE TB_USER IS '사용자 테이블';
-COMMENT ON COLUMN TB_USER.ID is '아이디';
-COMMENT ON COLUMN TB_USER.REG_DT is '등록일 ''x''';
 ### DERBY | tableCreateConversion | table-full
 ERROR VarsqlRuntimeException
 ### DERBY | tableCreateConversion | table-nodrop
@@ -2217,13 +2203,13 @@ ERROR VarsqlRuntimeException
 ### DERBY | tableCreateConversion | table-nullopt
 ERROR VarsqlRuntimeException
 ### DERBY | tableRename | map-notnull
-ALTER TABLE TB_USER RENAME TB_USER2
+RENAME TABLE TB_USER TO TB_USER2
 ### DERBY | tableRename | map-null
-ALTER TABLE TB_USER RENAME TB_USER2
+RENAME TABLE TB_USER TO TB_USER2
 ### DERBY | tableAddComment | map-notnull
-ALTER TABLE TB_USER COMMENT = '이름 ''x''';
+-- Derby does not support comments on tables : TB_USER
 ### DERBY | tableAddComment | map-null
-ALTER TABLE TB_USER COMMENT = '이름 ''x''';
+-- Derby does not support comments on tables : TB_USER
 ### DERBY | tableModifyComment | map-notnull
 ERROR VarsqlRuntimeException
 ### DERBY | tableModifyComment | map-null
@@ -2233,25 +2219,25 @@ ERROR VarsqlRuntimeException
 ### DERBY | tableDropComment | map-null
 ERROR VarsqlRuntimeException
 ### DERBY | tableColumnAdd | map-notnull
-alter table TB_USER add column NAME VARCHAR(100) 'abc'
+ALTER TABLE TB_USER ADD COLUMN NAME VARCHAR(100) 'abc'
 ### DERBY | tableColumnAdd | map-null
-alter table TB_USER add column NAME VARCHAR(100) 'abc'
+ALTER TABLE TB_USER ADD COLUMN NAME VARCHAR(100) 'abc'
 ### DERBY | tableColumnRename | map-notnull
-ALTER TABLE TB_USER RENAME COLUMN NAME TO NAME2
+RENAME COLUMN TB_USER.NAME TO NAME2
 ### DERBY | tableColumnRename | map-null
-ALTER TABLE TB_USER RENAME COLUMN NAME TO NAME2
+RENAME COLUMN TB_USER.NAME TO NAME2
 ### DERBY | tableColumnModify | map-notnull
-alter table TB_USER modify NAME VARCHAR(100)  not null  'abc'
+ALTER TABLE TB_USER ALTER COLUMN NAME SET DATA TYPE VARCHAR(100)
 ### DERBY | tableColumnModify | map-null
-alter table TB_USER modify NAME VARCHAR(100)  'abc'
+ALTER TABLE TB_USER ALTER COLUMN NAME SET DATA TYPE VARCHAR(100)
 ### DERBY | tableColumnDrop | map-notnull
-alter table TB_USER drop  NAME
+ALTER TABLE TB_USER DROP COLUMN NAME
 ### DERBY | tableColumnDrop | map-null
-alter table TB_USER drop  NAME
+ALTER TABLE TB_USER DROP COLUMN NAME
 ### DERBY | tableColumnAddComment | map-notnull
-ALTER TABLE TB_USER MODIFY NAME VARCHAR(100) COMMENT '이름 ''x''';
+-- Derby does not support comments on columns : TB_USER.NAME
 ### DERBY | tableColumnAddComment | map-null
-ALTER TABLE TB_USER MODIFY NAME VARCHAR(100) COMMENT '이름 ''x''';
+-- Derby does not support comments on columns : TB_USER.NAME
 ### DERBY | tableColumnModifyComment | map-notnull
 ERROR VarsqlRuntimeException
 ### DERBY | tableColumnModifyComment | map-null
@@ -2277,22 +2263,12 @@ SELECT COUNT(*) as "cnt" FROM (select * from TB_SQL where a = 'x' and b < 3) AS 
 ### DERBY | sql.tableSelectCount | nosort
 SELECT COUNT(*) as "cnt" FROM (select * from TB_SQL where a = 'x' and b < 3) AS count_table
 ### DERBY | sql.tableSelectPaging | sort
-SELECT * FROM ( 
-	SELECT a.*, ROW_NUMBER() OVER (
-		ORDER BY A ,B
-	) AS rnum 
-	FROM ( 
-		select * from TB_SQL where a = 'x' and b < 3 
-	) a  
-) AS tmp WHERE rnum BETWEEN #{startRow} AND #{endRow}
+select * from TB_SQL where a = 'x' and b < 3
+ORDER BY A ,B
+OFFSET #{startRow} ROWS FETCH NEXT #{pageSize} ROWS ONLY
 ### DERBY | sql.tableSelectPaging | nosort
-SELECT * FROM ( 
-	SELECT a.*, ROW_NUMBER() OVER (
-	) AS rnum 
-	FROM ( 
-		select * from TB_SQL where a = 'x' and b < 3 
-	) a  
-) AS tmp WHERE rnum BETWEEN #{startRow} AND #{endRow}
+select * from TB_SQL where a = 'x' and b < 3
+OFFSET #{startRow} ROWS FETCH NEXT #{pageSize} ROWS ONLY
 ### DERBY | sql.tableInsert | sort
 insert into TB_SQL ( 
     ID
@@ -2335,54 +2311,66 @@ ERROR VarsqlRuntimeException
 ERROR VarsqlRuntimeException
 ### DERBY | sql.tableMerge | sort
 MERGE INTO TB_SQL a
-USING dual on (
-	
+USING SYSIBM.SYSDUMMY1 b ON (
+
 )
-when matched then 
-	update 
-	set 
-		    ID = ?
-		    ,NAME = ?
-		    ,REG_DT = ?
+when matched then
+	update
+	set
+    ID = ?
+    ,NAME = ?
+    ,REG_DT = ?
 when not matched then
-	insert(
-		    ID
-		    ,NAME
-		    ,REG_DT
-	)values(
-		     ?
-		    , ?
-		    , ?
+	insert (
+    ID
+    ,NAME
+    ,REG_DT
+	) values (
+     ?
+    , ?
+    , ?
 	)
 ### DERBY | sql.tableMerge | nosort
 MERGE INTO TB_SQL a
-USING dual on (
-	
+USING SYSIBM.SYSDUMMY1 b ON (
+
 )
-when matched then 
-	update 
-	set 
-		    ID = ?
-		    ,NAME = ?
-		    ,REG_DT = ?
+when matched then
+	update
+	set
+    ID = ?
+    ,NAME = ?
+    ,REG_DT = ?
 when not matched then
-	insert(
-		    ID
-		    ,NAME
-		    ,REG_DT
-	)values(
-		     ?
-		    , ?
-		    , ?
+	insert (
+    ID
+    ,NAME
+    ,REG_DT
+	) values (
+     ?
+    , ?
+    , ?
 	)
 ### DERBY | sql.tableCreateSelect | sort
 CREATE TABLE TB_SQL_backup AS
 SELECT
 	*
 FROM TB_SQL
+WITH NO DATA;
+
+INSERT INTO TB_SQL_backup
+SELECT
+	*
+FROM TB_SQL
 WHERE condition;
 ### DERBY | sql.tableCreateSelect | nosort
 CREATE TABLE TB_SQL_backup AS
+SELECT
+	*
+FROM TB_SQL
+WITH NO DATA;
+
+INSERT INTO TB_SQL_backup
 SELECT
 	*
 FROM TB_SQL
@@ -2619,13 +2607,13 @@ ERROR VarsqlRuntimeException
 ### HSQLDB | tableCreateConversion | table-nullopt
 ERROR VarsqlRuntimeException
 ### HSQLDB | tableRename | map-notnull
-ALTER TABLE TB_USER RENAME TB_USER2
+ALTER TABLE TB_USER RENAME TO TB_USER2
 ### HSQLDB | tableRename | map-null
-ALTER TABLE TB_USER RENAME TB_USER2
+ALTER TABLE TB_USER RENAME TO TB_USER2
 ### HSQLDB | tableAddComment | map-notnull
-ALTER TABLE TB_USER COMMENT = '이름 ''x''';
+COMMENT ON TABLE TB_USER IS '이름 ''x''';
 ### HSQLDB | tableAddComment | map-null
-ALTER TABLE TB_USER COMMENT = '이름 ''x''';
+COMMENT ON TABLE TB_USER IS '이름 ''x''';
 ### HSQLDB | tableModifyComment | map-notnull
 ERROR VarsqlRuntimeException
 ### HSQLDB | tableModifyComment | map-null
@@ -2635,25 +2623,25 @@ ERROR VarsqlRuntimeException
 ### HSQLDB | tableDropComment | map-null
 ERROR VarsqlRuntimeException
 ### HSQLDB | tableColumnAdd | map-notnull
-alter table TB_USER add column NAME VARCHAR(100) 'abc'
+ALTER TABLE TB_USER ADD COLUMN NAME VARCHAR(100) 'abc'
 ### HSQLDB | tableColumnAdd | map-null
-alter table TB_USER add column NAME VARCHAR(100) 'abc'
+ALTER TABLE TB_USER ADD COLUMN NAME VARCHAR(100) 'abc'
 ### HSQLDB | tableColumnRename | map-notnull
-ALTER TABLE TB_USER RENAME COLUMN NAME TO NAME2
+ALTER TABLE TB_USER ALTER COLUMN NAME RENAME TO NAME2
 ### HSQLDB | tableColumnRename | map-null
-ALTER TABLE TB_USER RENAME COLUMN NAME TO NAME2
+ALTER TABLE TB_USER ALTER COLUMN NAME RENAME TO NAME2
 ### HSQLDB | tableColumnModify | map-notnull
-alter table TB_USER modify NAME VARCHAR(100)  not null  'abc'
+ALTER TABLE TB_USER ALTER COLUMN NAME SET DATA TYPE VARCHAR(100)
 ### HSQLDB | tableColumnModify | map-null
-alter table TB_USER modify NAME VARCHAR(100)  'abc'
+ALTER TABLE TB_USER ALTER COLUMN NAME SET DATA TYPE VARCHAR(100)
 ### HSQLDB | tableColumnDrop | map-notnull
-alter table TB_USER drop  NAME
+ALTER TABLE TB_USER DROP COLUMN NAME
 ### HSQLDB | tableColumnDrop | map-null
-alter table TB_USER drop  NAME
+ALTER TABLE TB_USER DROP COLUMN NAME
 ### HSQLDB | tableColumnAddComment | map-notnull
-ALTER TABLE TB_USER MODIFY NAME VARCHAR(100) COMMENT '이름 ''x''';
+COMMENT ON COLUMN TB_USER.NAME IS '이름 ''x''';
 ### HSQLDB | tableColumnAddComment | map-null
-ALTER TABLE TB_USER MODIFY NAME VARCHAR(100) COMMENT '이름 ''x''';
+COMMENT ON COLUMN TB_USER.NAME IS '이름 ''x''';
 ### HSQLDB | tableColumnModifyComment | map-notnull
 ERROR VarsqlRuntimeException
 ### HSQLDB | tableColumnModifyComment | map-null
@@ -2679,22 +2667,12 @@ SELECT COUNT(*) as "cnt" FROM (select * from TB_SQL where a = 'x' and b < 3) AS 
 ### HSQLDB | sql.tableSelectCount | nosort
 SELECT COUNT(*) as "cnt" FROM (select * from TB_SQL where a = 'x' and b < 3) AS count_table
 ### HSQLDB | sql.tableSelectPaging | sort
-SELECT * FROM ( 
-	SELECT a.*, ROW_NUMBER() OVER (
-		ORDER BY A ,B
-	) AS rnum 
-	FROM ( 
-		select * from TB_SQL where a = 'x' and b < 3 
-	) a  
-) AS tmp WHERE rnum BETWEEN #{startRow} AND #{endRow}
+select * from TB_SQL where a = 'x' and b < 3
+ORDER BY A ,B
+LIMIT #{pageSize} OFFSET #{startRow}
 ### HSQLDB | sql.tableSelectPaging | nosort
-SELECT * FROM ( 
-	SELECT a.*, ROW_NUMBER() OVER (
-	) AS rnum 
-	FROM ( 
-		select * from TB_SQL where a = 'x' and b < 3 
-	) a  
-) AS tmp WHERE rnum BETWEEN #{startRow} AND #{endRow}
+select * from TB_SQL where a = 'x' and b < 3
+LIMIT #{pageSize} OFFSET #{startRow}
 ### HSQLDB | sql.tableInsert | sort
 insert into TB_SQL ( 
     ID
@@ -2737,58 +2715,60 @@ ERROR VarsqlRuntimeException
 ERROR VarsqlRuntimeException
 ### HSQLDB | sql.tableMerge | sort
 MERGE INTO TB_SQL a
-USING dual on (
-	
+USING (VALUES (1)) b ON (
+
 )
-when matched then 
-	update 
-	set 
-		    ID = ?
-		    ,NAME = ?
-		    ,REG_DT = ?
+when matched then
+	update
+	set
+    ID = ?
+    ,NAME = ?
+    ,REG_DT = ?
 when not matched then
-	insert(
-		    ID
-		    ,NAME
-		    ,REG_DT
-	)values(
-		     ?
-		    , ?
-		    , ?
+	insert (
+    ID
+    ,NAME
+    ,REG_DT
+	) values (
+     ?
+    , ?
+    , ?
 	)
 ### HSQLDB | sql.tableMerge | nosort
 MERGE INTO TB_SQL a
-USING dual on (
-	
+USING (VALUES (1)) b ON (
+
 )
-when matched then 
-	update 
-	set 
-		    ID = ?
-		    ,NAME = ?
-		    ,REG_DT = ?
+when matched then
+	update
+	set
+    ID = ?
+    ,NAME = ?
+    ,REG_DT = ?
 when not matched then
-	insert(
-		    ID
-		    ,NAME
-		    ,REG_DT
-	)values(
-		     ?
-		    , ?
-		    , ?
+	insert (
+    ID
+    ,NAME
+    ,REG_DT
+	) values (
+     ?
+    , ?
+    , ?
 	)
 ### HSQLDB | sql.tableCreateSelect | sort
-CREATE TABLE TB_SQL_backup AS
+CREATE TABLE TB_SQL_backup AS (
 SELECT
 	*
 FROM TB_SQL
-WHERE condition;
+WHERE condition
+) WITH DATA;
 ### HSQLDB | sql.tableCreateSelect | nosort
-CREATE TABLE TB_SQL_backup AS
+CREATE TABLE TB_SQL_backup AS (
 SELECT
 	*
 FROM TB_SQL
-WHERE condition;
+WHERE condition
+) WITH DATA;
 ### POSTGRESQL | sequenceCreate | seq-cycle
 /* DROP SEQUENCE SEQ_USER; */
 
@@ -4983,34 +4963,18 @@ CREATE TABLE TB_USER(
 );
 
 ALTER TABLE TB_USER ADD X;
-
-COMMENT ON TABLE TB_USER IS '사용자 테이블';
-COMMENT ON COLUMN TB_USER.ID is '아이디';
-COMMENT ON COLUMN TB_USER.REG_DT is '등록일 ''x''';
 ### SQLITE | tableCreate | table-nodrop
 CREATE TABLE TB_USER(
      ID NUMBER   NOT NULL 
     , NAME VARCHAR(100)  DEFAULT 'abc' 
     , REG_DT TIMESTAMP  
 );
-
-
-
-COMMENT ON TABLE TB_USER IS '사용자 테이블';
-COMMENT ON COLUMN TB_USER.ID is '아이디';
-COMMENT ON COLUMN TB_USER.REG_DT is '등록일 ''x''';
 ### SQLITE | tableCreate | table-nullopt
 CREATE TABLE TB_USER(
      ID NUMBER   NOT NULL 
     , NAME VARCHAR(100)  DEFAULT 'abc' 
     , REG_DT TIMESTAMP  
 );
-
-
-
-COMMENT ON TABLE TB_USER IS '사용자 테이블';
-COMMENT ON COLUMN TB_USER.ID is '아이디';
-COMMENT ON COLUMN TB_USER.REG_DT is '등록일 ''x''';
 ### SQLITE | tableCreateConversion | table-full
 ERROR VarsqlRuntimeException
 ### SQLITE | tableCreateConversion | table-nodrop
@@ -5018,13 +4982,13 @@ ERROR VarsqlRuntimeException
 ### SQLITE | tableCreateConversion | table-nullopt
 ERROR VarsqlRuntimeException
 ### SQLITE | tableRename | map-notnull
-ALTER TABLE TB_USER RENAME TB_USER2
+ALTER TABLE TB_USER RENAME TO TB_USER2
 ### SQLITE | tableRename | map-null
-ALTER TABLE TB_USER RENAME TB_USER2
+ALTER TABLE TB_USER RENAME TO TB_USER2
 ### SQLITE | tableAddComment | map-notnull
-ALTER TABLE TB_USER COMMENT = '이름 ''x''';
+-- SQLite does not support comments on tables : TB_USER
 ### SQLITE | tableAddComment | map-null
-ALTER TABLE TB_USER COMMENT = '이름 ''x''';
+-- SQLite does not support comments on tables : TB_USER
 ### SQLITE | tableModifyComment | map-notnull
 ERROR VarsqlRuntimeException
 ### SQLITE | tableModifyComment | map-null
@@ -5034,25 +4998,25 @@ ERROR VarsqlRuntimeException
 ### SQLITE | tableDropComment | map-null
 ERROR VarsqlRuntimeException
 ### SQLITE | tableColumnAdd | map-notnull
-alter table TB_USER add column NAME VARCHAR(100) 'abc'
+ALTER TABLE TB_USER ADD COLUMN NAME VARCHAR(100) 'abc'
 ### SQLITE | tableColumnAdd | map-null
-alter table TB_USER add column NAME VARCHAR(100) 'abc'
+ALTER TABLE TB_USER ADD COLUMN NAME VARCHAR(100) 'abc'
 ### SQLITE | tableColumnRename | map-notnull
 ALTER TABLE TB_USER RENAME COLUMN NAME TO NAME2
 ### SQLITE | tableColumnRename | map-null
 ALTER TABLE TB_USER RENAME COLUMN NAME TO NAME2
 ### SQLITE | tableColumnModify | map-notnull
-alter table TB_USER modify NAME VARCHAR(100)  not null  'abc'
+-- SQLite cannot change the type of a column. Create a new table and copy the data : TB_USER.NAME VARCHAR(100)
 ### SQLITE | tableColumnModify | map-null
-alter table TB_USER modify NAME VARCHAR(100)  'abc'
+-- SQLite cannot change the type of a column. Create a new table and copy the data : TB_USER.NAME VARCHAR(100)
 ### SQLITE | tableColumnDrop | map-notnull
-alter table TB_USER drop  NAME
+ALTER TABLE TB_USER DROP COLUMN NAME
 ### SQLITE | tableColumnDrop | map-null
-alter table TB_USER drop  NAME
+ALTER TABLE TB_USER DROP COLUMN NAME
 ### SQLITE | tableColumnAddComment | map-notnull
-ALTER TABLE TB_USER MODIFY NAME VARCHAR(100) COMMENT '이름 ''x''';
+-- SQLite does not support comments on columns : TB_USER.NAME
 ### SQLITE | tableColumnAddComment | map-null
-ALTER TABLE TB_USER MODIFY NAME VARCHAR(100) COMMENT '이름 ''x''';
+-- SQLite does not support comments on columns : TB_USER.NAME
 ### SQLITE | tableColumnModifyComment | map-notnull
 ERROR VarsqlRuntimeException
 ### SQLITE | tableColumnModifyComment | map-null
@@ -5078,22 +5042,12 @@ SELECT COUNT(*) as "cnt" FROM (select * from TB_SQL where a = 'x' and b < 3) AS 
 ### SQLITE | sql.tableSelectCount | nosort
 SELECT COUNT(*) as "cnt" FROM (select * from TB_SQL where a = 'x' and b < 3) AS count_table
 ### SQLITE | sql.tableSelectPaging | sort
-SELECT * FROM ( 
-	SELECT a.*, ROW_NUMBER() OVER (
-		ORDER BY A ,B
-	) AS rnum 
-	FROM ( 
-		select * from TB_SQL where a = 'x' and b < 3 
-	) a  
-) AS tmp WHERE rnum BETWEEN #{startRow} AND #{endRow}
+select * from TB_SQL where a = 'x' and b < 3
+ORDER BY A ,B
+LIMIT #{pageSize} OFFSET #{startRow}
 ### SQLITE | sql.tableSelectPaging | nosort
-SELECT * FROM ( 
-	SELECT a.*, ROW_NUMBER() OVER (
-	) AS rnum 
-	FROM ( 
-		select * from TB_SQL where a = 'x' and b < 3 
-	) a  
-) AS tmp WHERE rnum BETWEEN #{startRow} AND #{endRow}
+select * from TB_SQL where a = 'x' and b < 3
+LIMIT #{pageSize} OFFSET #{startRow}
 ### SQLITE | sql.tableInsert | sort
 insert into TB_SQL ( 
     ID
@@ -5135,47 +5089,33 @@ ERROR VarsqlRuntimeException
 ### SQLITE | sql.tableSelectInsert | nosort
 ERROR VarsqlRuntimeException
 ### SQLITE | sql.tableMerge | sort
-MERGE INTO TB_SQL a
-USING dual on (
-	
+INSERT INTO TB_SQL (
+    ID
+    ,NAME
+    ,REG_DT
+) VALUES (
+     ?
+    , ?
+    , ?
 )
-when matched then 
-	update 
-	set 
-		    ID = ?
-		    ,NAME = ?
-		    ,REG_DT = ?
-when not matched then
-	insert(
-		    ID
-		    ,NAME
-		    ,REG_DT
-	)values(
-		     ?
-		    , ?
-		    , ?
-	)
+ON CONFLICT (key_column) DO UPDATE SET
+    ID = excluded.ID
+    ,NAME = excluded.NAME
+    ,REG_DT = excluded.REG_DT
 ### SQLITE | sql.tableMerge | nosort
-MERGE INTO TB_SQL a
-USING dual on (
-	
+INSERT INTO TB_SQL (
+    ID
+    ,NAME
+    ,REG_DT
+) VALUES (
+     ?
+    , ?
+    , ?
 )
-when matched then 
-	update 
-	set 
-		    ID = ?
-		    ,NAME = ?
-		    ,REG_DT = ?
-when not matched then
-	insert(
-		    ID
-		    ,NAME
-		    ,REG_DT
-	)values(
-		     ?
-		    , ?
-		    , ?
-	)
+ON CONFLICT (key_column) DO UPDATE SET
+    ID = excluded.ID
+    ,NAME = excluded.NAME
+    ,REG_DT = excluded.REG_DT
 ### SQLITE | sql.tableCreateSelect | sort
 CREATE TABLE TB_SQL_backup AS
 SELECT
@@ -5420,13 +5360,13 @@ ERROR VarsqlRuntimeException
 ### FIREBIRD | tableCreateConversion | table-nullopt
 ERROR VarsqlRuntimeException
 ### FIREBIRD | tableRename | map-notnull
-ALTER TABLE TB_USER RENAME TB_USER2
+-- Firebird cannot rename a table. Create TB_USER2 and copy the data from TB_USER
 ### FIREBIRD | tableRename | map-null
-ALTER TABLE TB_USER RENAME TB_USER2
+-- Firebird cannot rename a table. Create TB_USER2 and copy the data from TB_USER
 ### FIREBIRD | tableAddComment | map-notnull
-ALTER TABLE TB_USER COMMENT = '이름 ''x''';
+COMMENT ON TABLE TB_USER IS '이름 ''x''';
 ### FIREBIRD | tableAddComment | map-null
-ALTER TABLE TB_USER COMMENT = '이름 ''x''';
+COMMENT ON TABLE TB_USER IS '이름 ''x''';
 ### FIREBIRD | tableModifyComment | map-notnull
 ERROR VarsqlRuntimeException
 ### FIREBIRD | tableModifyComment | map-null
@@ -5436,25 +5376,25 @@ ERROR VarsqlRuntimeException
 ### FIREBIRD | tableDropComment | map-null
 ERROR VarsqlRuntimeException
 ### FIREBIRD | tableColumnAdd | map-notnull
-alter table TB_USER add column NAME VARCHAR(100) 'abc'
+ALTER TABLE TB_USER ADD NAME VARCHAR(100) 'abc'
 ### FIREBIRD | tableColumnAdd | map-null
-alter table TB_USER add column NAME VARCHAR(100) 'abc'
+ALTER TABLE TB_USER ADD NAME VARCHAR(100) 'abc'
 ### FIREBIRD | tableColumnRename | map-notnull
-ALTER TABLE TB_USER RENAME COLUMN NAME TO NAME2
+ALTER TABLE TB_USER ALTER COLUMN NAME TO NAME2
 ### FIREBIRD | tableColumnRename | map-null
-ALTER TABLE TB_USER RENAME COLUMN NAME TO NAME2
+ALTER TABLE TB_USER ALTER COLUMN NAME TO NAME2
 ### FIREBIRD | tableColumnModify | map-notnull
-alter table TB_USER modify NAME VARCHAR(100)  not null  'abc'
+ALTER TABLE TB_USER ALTER COLUMN NAME TYPE VARCHAR(100)
 ### FIREBIRD | tableColumnModify | map-null
-alter table TB_USER modify NAME VARCHAR(100)  'abc'
+ALTER TABLE TB_USER ALTER COLUMN NAME TYPE VARCHAR(100)
 ### FIREBIRD | tableColumnDrop | map-notnull
-alter table TB_USER drop  NAME
+ALTER TABLE TB_USER DROP NAME
 ### FIREBIRD | tableColumnDrop | map-null
-alter table TB_USER drop  NAME
+ALTER TABLE TB_USER DROP NAME
 ### FIREBIRD | tableColumnAddComment | map-notnull
-ALTER TABLE TB_USER MODIFY NAME VARCHAR(100) COMMENT '이름 ''x''';
+COMMENT ON COLUMN TB_USER.NAME IS '이름 ''x''';
 ### FIREBIRD | tableColumnAddComment | map-null
-ALTER TABLE TB_USER MODIFY NAME VARCHAR(100) COMMENT '이름 ''x''';
+COMMENT ON COLUMN TB_USER.NAME IS '이름 ''x''';
 ### FIREBIRD | tableColumnModifyComment | map-notnull
 ERROR VarsqlRuntimeException
 ### FIREBIRD | tableColumnModifyComment | map-null
@@ -5480,22 +5420,12 @@ SELECT COUNT(*) as "cnt" FROM (select * from TB_SQL where a = 'x' and b < 3) AS 
 ### FIREBIRD | sql.tableSelectCount | nosort
 SELECT COUNT(*) as "cnt" FROM (select * from TB_SQL where a = 'x' and b < 3) AS count_table
 ### FIREBIRD | sql.tableSelectPaging | sort
-SELECT * FROM ( 
-	SELECT a.*, ROW_NUMBER() OVER (
-		ORDER BY A ,B
-	) AS rnum 
-	FROM ( 
-		select * from TB_SQL where a = 'x' and b < 3 
-	) a  
-) AS tmp WHERE rnum BETWEEN #{startRow} AND #{endRow}
+select * from TB_SQL where a = 'x' and b < 3
+ORDER BY A ,B
+OFFSET #{startRow} ROWS FETCH NEXT #{pageSize} ROWS ONLY
 ### FIREBIRD | sql.tableSelectPaging | nosort
-SELECT * FROM ( 
-	SELECT a.*, ROW_NUMBER() OVER (
-	) AS rnum 
-	FROM ( 
-		select * from TB_SQL where a = 'x' and b < 3 
-	) a  
-) AS tmp WHERE rnum BETWEEN #{startRow} AND #{endRow}
+select * from TB_SQL where a = 'x' and b < 3
+OFFSET #{startRow} ROWS FETCH NEXT #{pageSize} ROWS ONLY
 ### FIREBIRD | sql.tableInsert | sort
 insert into TB_SQL ( 
     ID
@@ -5538,54 +5468,56 @@ ERROR VarsqlRuntimeException
 ERROR VarsqlRuntimeException
 ### FIREBIRD | sql.tableMerge | sort
 MERGE INTO TB_SQL a
-USING dual on (
-	
+USING (SELECT 1 AS dual FROM RDB$DATABASE) b ON (
+
 )
-when matched then 
-	update 
-	set 
-		    ID = ?
-		    ,NAME = ?
-		    ,REG_DT = ?
+when matched then
+	update
+	set
+    ID = ?
+    ,NAME = ?
+    ,REG_DT = ?
 when not matched then
-	insert(
-		    ID
-		    ,NAME
-		    ,REG_DT
-	)values(
-		     ?
-		    , ?
-		    , ?
+	insert (
+    ID
+    ,NAME
+    ,REG_DT
+	) values (
+     ?
+    , ?
+    , ?
 	)
 ### FIREBIRD | sql.tableMerge | nosort
 MERGE INTO TB_SQL a
-USING dual on (
-	
+USING (SELECT 1 AS dual FROM RDB$DATABASE) b ON (
+
 )
-when matched then 
-	update 
-	set 
-		    ID = ?
-		    ,NAME = ?
-		    ,REG_DT = ?
+when matched then
+	update
+	set
+    ID = ?
+    ,NAME = ?
+    ,REG_DT = ?
 when not matched then
-	insert(
-		    ID
-		    ,NAME
-		    ,REG_DT
-	)values(
-		     ?
-		    , ?
-		    , ?
+	insert (
+    ID
+    ,NAME
+    ,REG_DT
+	) values (
+     ?
+    , ?
+    , ?
 	)
 ### FIREBIRD | sql.tableCreateSelect | sort
-CREATE TABLE TB_SQL_backup AS
+-- Firebird has no CREATE TABLE AS SELECT. Create TB_SQL_backup first, then copy the data
+INSERT INTO TB_SQL_backup
 SELECT
 	*
 FROM TB_SQL
 WHERE condition;
 ### FIREBIRD | sql.tableCreateSelect | nosort
-CREATE TABLE TB_SQL_backup AS
+-- Firebird has no CREATE TABLE AS SELECT. Create TB_SQL_backup first, then copy the data
+INSERT INTO TB_SQL_backup
 SELECT
 	*
 FROM TB_SQL
@@ -5788,9 +5720,9 @@ CREATE TABLE TB_USER(
 
 ALTER TABLE TB_USER ADD X;
 
-COMMENT ON TABLE TB_USER IS '사용자 테이블';
-COMMENT ON COLUMN TB_USER.ID is '아이디';
-COMMENT ON COLUMN TB_USER.REG_DT is '등록일 ''x''';
+ALTER TABLE TB_USER MODIFY COMMENT '사용자 테이블';
+ALTER TABLE TB_USER COMMENT COLUMN ID '아이디';
+ALTER TABLE TB_USER COMMENT COLUMN REG_DT '등록일 ''x''';
 ### CLICKHOUSE | tableCreate | table-nodrop
 CREATE TABLE TB_USER(
      ID NUMBER   NOT NULL 
@@ -5800,9 +5732,9 @@ CREATE TABLE TB_USER(
 
 
 
-COMMENT ON TABLE TB_USER IS '사용자 테이블';
-COMMENT ON COLUMN TB_USER.ID is '아이디';
-COMMENT ON COLUMN TB_USER.REG_DT is '등록일 ''x''';
+ALTER TABLE TB_USER MODIFY COMMENT '사용자 테이블';
+ALTER TABLE TB_USER COMMENT COLUMN ID '아이디';
+ALTER TABLE TB_USER COMMENT COLUMN REG_DT '등록일 ''x''';
 ### CLICKHOUSE | tableCreate | table-nullopt
 CREATE TABLE TB_USER(
      ID NUMBER   NOT NULL 
@@ -5812,9 +5744,9 @@ CREATE TABLE TB_USER(
 
 
 
-COMMENT ON TABLE TB_USER IS '사용자 테이블';
-COMMENT ON COLUMN TB_USER.ID is '아이디';
-COMMENT ON COLUMN TB_USER.REG_DT is '등록일 ''x''';
+ALTER TABLE TB_USER MODIFY COMMENT '사용자 테이블';
+ALTER TABLE TB_USER COMMENT COLUMN ID '아이디';
+ALTER TABLE TB_USER COMMENT COLUMN REG_DT '등록일 ''x''';
 ### CLICKHOUSE | tableCreateConversion | table-full
 ERROR VarsqlRuntimeException
 ### CLICKHOUSE | tableCreateConversion | table-nodrop
@@ -5822,13 +5754,13 @@ ERROR VarsqlRuntimeException
 ### CLICKHOUSE | tableCreateConversion | table-nullopt
 ERROR VarsqlRuntimeException
 ### CLICKHOUSE | tableRename | map-notnull
-ALTER TABLE TB_USER RENAME TB_USER2
+RENAME TABLE TB_USER TO TB_USER2
 ### CLICKHOUSE | tableRename | map-null
-ALTER TABLE TB_USER RENAME TB_USER2
+RENAME TABLE TB_USER TO TB_USER2
 ### CLICKHOUSE | tableAddComment | map-notnull
-ALTER TABLE TB_USER COMMENT = '이름 ''x''';
+ALTER TABLE TB_USER MODIFY COMMENT '이름 ''x''';
 ### CLICKHOUSE | tableAddComment | map-null
-ALTER TABLE TB_USER COMMENT = '이름 ''x''';
+ALTER TABLE TB_USER MODIFY COMMENT '이름 ''x''';
 ### CLICKHOUSE | tableModifyComment | map-notnull
 ERROR VarsqlRuntimeException
 ### CLICKHOUSE | tableModifyComment | map-null
@@ -5838,25 +5770,25 @@ ERROR VarsqlRuntimeException
 ### CLICKHOUSE | tableDropComment | map-null
 ERROR VarsqlRuntimeException
 ### CLICKHOUSE | tableColumnAdd | map-notnull
-alter table TB_USER add column NAME VARCHAR(100) 'abc'
+ALTER TABLE TB_USER ADD COLUMN NAME VARCHAR(100) 'abc'
 ### CLICKHOUSE | tableColumnAdd | map-null
-alter table TB_USER add column NAME VARCHAR(100) 'abc'
+ALTER TABLE TB_USER ADD COLUMN NAME VARCHAR(100) 'abc'
 ### CLICKHOUSE | tableColumnRename | map-notnull
 ALTER TABLE TB_USER RENAME COLUMN NAME TO NAME2
 ### CLICKHOUSE | tableColumnRename | map-null
 ALTER TABLE TB_USER RENAME COLUMN NAME TO NAME2
 ### CLICKHOUSE | tableColumnModify | map-notnull
-alter table TB_USER modify NAME VARCHAR(100)  not null  'abc'
+ALTER TABLE TB_USER MODIFY COLUMN NAME VARCHAR(100) 'abc'
 ### CLICKHOUSE | tableColumnModify | map-null
-alter table TB_USER modify NAME VARCHAR(100)  'abc'
+ALTER TABLE TB_USER MODIFY COLUMN NAME VARCHAR(100) 'abc'
 ### CLICKHOUSE | tableColumnDrop | map-notnull
-alter table TB_USER drop  NAME
+ALTER TABLE TB_USER DROP COLUMN NAME
 ### CLICKHOUSE | tableColumnDrop | map-null
-alter table TB_USER drop  NAME
+ALTER TABLE TB_USER DROP COLUMN NAME
 ### CLICKHOUSE | tableColumnAddComment | map-notnull
-ALTER TABLE TB_USER MODIFY NAME VARCHAR(100) COMMENT '이름 ''x''';
+ALTER TABLE TB_USER COMMENT COLUMN NAME '이름 ''x''';
 ### CLICKHOUSE | tableColumnAddComment | map-null
-ALTER TABLE TB_USER MODIFY NAME VARCHAR(100) COMMENT '이름 ''x''';
+ALTER TABLE TB_USER COMMENT COLUMN NAME '이름 ''x''';
 ### CLICKHOUSE | tableColumnModifyComment | map-notnull
 ERROR VarsqlRuntimeException
 ### CLICKHOUSE | tableColumnModifyComment | map-null
@@ -5882,22 +5814,12 @@ SELECT COUNT(*) as "cnt" FROM (select * from TB_SQL where a = 'x' and b < 3) AS 
 ### CLICKHOUSE | sql.tableSelectCount | nosort
 SELECT COUNT(*) as "cnt" FROM (select * from TB_SQL where a = 'x' and b < 3) AS count_table
 ### CLICKHOUSE | sql.tableSelectPaging | sort
-SELECT * FROM ( 
-	SELECT a.*, ROW_NUMBER() OVER (
-		ORDER BY A ,B
-	) AS rnum 
-	FROM ( 
-		select * from TB_SQL where a = 'x' and b < 3 
-	) a  
-) AS tmp WHERE rnum BETWEEN #{startRow} AND #{endRow}
+select * from TB_SQL where a = 'x' and b < 3
+ORDER BY A ,B
+LIMIT #{pageSize} OFFSET #{startRow}
 ### CLICKHOUSE | sql.tableSelectPaging | nosort
-SELECT * FROM ( 
-	SELECT a.*, ROW_NUMBER() OVER (
-	) AS rnum 
-	FROM ( 
-		select * from TB_SQL where a = 'x' and b < 3 
-	) a  
-) AS tmp WHERE rnum BETWEEN #{startRow} AND #{endRow}
+select * from TB_SQL where a = 'x' and b < 3
+LIMIT #{pageSize} OFFSET #{startRow}
 ### CLICKHOUSE | sql.tableInsert | sort
 insert into TB_SQL ( 
     ID
@@ -5919,75 +5841,63 @@ insert into TB_SQL (
 	    , ?
 )
 ### CLICKHOUSE | sql.tableUpdate | sort
-update TB_SQL 
- set 
+ALTER TABLE TB_SQL
+UPDATE
     ID = ?
     ,NAME = ?
     ,REG_DT = ?
+WHERE condition
 ### CLICKHOUSE | sql.tableUpdate | nosort
-update TB_SQL 
- set 
+ALTER TABLE TB_SQL
+UPDATE
     ID = ?
     ,NAME = ?
     ,REG_DT = ?
+WHERE condition
 ### CLICKHOUSE | sql.tableDelete | sort
-delete from TB_SQL
+ALTER TABLE TB_SQL DELETE WHERE condition
 ### CLICKHOUSE | sql.tableDelete | nosort
-delete from TB_SQL
+ALTER TABLE TB_SQL DELETE WHERE condition
 ### CLICKHOUSE | sql.tableSelectInsert | sort
 ERROR VarsqlRuntimeException
 ### CLICKHOUSE | sql.tableSelectInsert | nosort
 ERROR VarsqlRuntimeException
 ### CLICKHOUSE | sql.tableMerge | sort
-MERGE INTO TB_SQL a
-USING dual on (
-	
+-- ClickHouse has no MERGE. Insert the new rows (a ReplacingMergeTree table keeps the last row of each key)
+insert into TB_SQL (
+    ID
+    ,NAME
+    ,REG_DT
+) values (
+     ?
+    , ?
+    , ?
 )
-when matched then 
-	update 
-	set 
-		    ID = ?
-		    ,NAME = ?
-		    ,REG_DT = ?
-when not matched then
-	insert(
-		    ID
-		    ,NAME
-		    ,REG_DT
-	)values(
-		     ?
-		    , ?
-		    , ?
-	)
 ### CLICKHOUSE | sql.tableMerge | nosort
-MERGE INTO TB_SQL a
-USING dual on (
-	
+-- ClickHouse has no MERGE. Insert the new rows (a ReplacingMergeTree table keeps the last row of each key)
+insert into TB_SQL (
+    ID
+    ,NAME
+    ,REG_DT
+) values (
+     ?
+    , ?
+    , ?
 )
-when matched then 
-	update 
-	set 
-		    ID = ?
-		    ,NAME = ?
-		    ,REG_DT = ?
-when not matched then
-	insert(
-		    ID
-		    ,NAME
-		    ,REG_DT
-	)values(
-		     ?
-		    , ?
-		    , ?
-	)
 ### CLICKHOUSE | sql.tableCreateSelect | sort
-CREATE TABLE TB_SQL_backup AS
+CREATE TABLE TB_SQL_backup
+ENGINE = MergeTree
+ORDER BY tuple()
+AS
 SELECT
 	*
 FROM TB_SQL
 WHERE condition;
 ### CLICKHOUSE | sql.tableCreateSelect | nosort
-CREATE TABLE TB_SQL_backup AS
+CREATE TABLE TB_SQL_backup
+ENGINE = MergeTree
+ORDER BY tuple()
+AS
 SELECT
 	*
 FROM TB_SQL
@@ -6224,13 +6134,13 @@ ERROR VarsqlRuntimeException
 ### ALTIBASE | tableCreateConversion | table-nullopt
 ERROR VarsqlRuntimeException
 ### ALTIBASE | tableRename | map-notnull
-ALTER TABLE TB_USER RENAME TB_USER2
+ALTER TABLE TB_USER RENAME TO TB_USER2
 ### ALTIBASE | tableRename | map-null
-ALTER TABLE TB_USER RENAME TB_USER2
+ALTER TABLE TB_USER RENAME TO TB_USER2
 ### ALTIBASE | tableAddComment | map-notnull
-ALTER TABLE TB_USER COMMENT = '이름 ''x''';
+COMMENT ON TABLE TB_USER IS '이름 ''x''';
 ### ALTIBASE | tableAddComment | map-null
-ALTER TABLE TB_USER COMMENT = '이름 ''x''';
+COMMENT ON TABLE TB_USER IS '이름 ''x''';
 ### ALTIBASE | tableModifyComment | map-notnull
 ERROR VarsqlRuntimeException
 ### ALTIBASE | tableModifyComment | map-null
@@ -6240,25 +6150,25 @@ ERROR VarsqlRuntimeException
 ### ALTIBASE | tableDropComment | map-null
 ERROR VarsqlRuntimeException
 ### ALTIBASE | tableColumnAdd | map-notnull
-alter table TB_USER add column NAME VARCHAR(100) 'abc'
+ALTER TABLE TB_USER ADD COLUMN (NAME VARCHAR(100) 'abc')
 ### ALTIBASE | tableColumnAdd | map-null
-alter table TB_USER add column NAME VARCHAR(100) 'abc'
+ALTER TABLE TB_USER ADD COLUMN (NAME VARCHAR(100) 'abc')
 ### ALTIBASE | tableColumnRename | map-notnull
 ALTER TABLE TB_USER RENAME COLUMN NAME TO NAME2
 ### ALTIBASE | tableColumnRename | map-null
 ALTER TABLE TB_USER RENAME COLUMN NAME TO NAME2
 ### ALTIBASE | tableColumnModify | map-notnull
-alter table TB_USER modify NAME VARCHAR(100)  not null  'abc'
+ALTER TABLE TB_USER MODIFY COLUMN (NAME VARCHAR(100)  not null )
 ### ALTIBASE | tableColumnModify | map-null
-alter table TB_USER modify NAME VARCHAR(100)  'abc'
+ALTER TABLE TB_USER MODIFY COLUMN (NAME VARCHAR(100) )
 ### ALTIBASE | tableColumnDrop | map-notnull
-alter table TB_USER drop  NAME
+ALTER TABLE TB_USER DROP COLUMN NAME
 ### ALTIBASE | tableColumnDrop | map-null
-alter table TB_USER drop  NAME
+ALTER TABLE TB_USER DROP COLUMN NAME
 ### ALTIBASE | tableColumnAddComment | map-notnull
-ALTER TABLE TB_USER MODIFY NAME VARCHAR(100) COMMENT '이름 ''x''';
+COMMENT ON COLUMN TB_USER.NAME IS '이름 ''x''';
 ### ALTIBASE | tableColumnAddComment | map-null
-ALTER TABLE TB_USER MODIFY NAME VARCHAR(100) COMMENT '이름 ''x''';
+COMMENT ON COLUMN TB_USER.NAME IS '이름 ''x''';
 ### ALTIBASE | tableColumnModifyComment | map-notnull
 ERROR VarsqlRuntimeException
 ### ALTIBASE | tableColumnModifyComment | map-null
@@ -6280,26 +6190,24 @@ select * from TB_SQL
 ### ALTIBASE | sql.tableSelect | nosort
 select * from TB_SQL
 ### ALTIBASE | sql.tableSelectCount | sort
-SELECT COUNT(*) as "cnt" FROM (select * from TB_SQL where a = 'x' and b < 3) AS count_table
+SELECT COUNT(*) as "cnt" FROM (select * from TB_SQL where a = 'x' and b < 3) count_table
 ### ALTIBASE | sql.tableSelectCount | nosort
-SELECT COUNT(*) as "cnt" FROM (select * from TB_SQL where a = 'x' and b < 3) AS count_table
+SELECT COUNT(*) as "cnt" FROM (select * from TB_SQL where a = 'x' and b < 3) count_table
 ### ALTIBASE | sql.tableSelectPaging | sort
-SELECT * FROM ( 
-	SELECT a.*, ROW_NUMBER() OVER (
+SELECT * FROM (
+	SELECT a.*, ROWNUM rnum
+	FROM (
+		select * from TB_SQL where a = 'x' and b < 3
 		ORDER BY A ,B
-	) AS rnum 
-	FROM ( 
-		select * from TB_SQL where a = 'x' and b < 3 
-	) a  
-) AS tmp WHERE rnum BETWEEN #{startRow} AND #{endRow}
+	) a WHERE ROWNUM <= #{endRow}
+) WHERE rnum > #{startRow}
 ### ALTIBASE | sql.tableSelectPaging | nosort
-SELECT * FROM ( 
-	SELECT a.*, ROW_NUMBER() OVER (
-	) AS rnum 
-	FROM ( 
-		select * from TB_SQL where a = 'x' and b < 3 
-	) a  
-) AS tmp WHERE rnum BETWEEN #{startRow} AND #{endRow}
+SELECT * FROM (
+	SELECT a.*, ROWNUM rnum
+	FROM (
+		select * from TB_SQL where a = 'x' and b < 3
+	) a WHERE ROWNUM <= #{endRow}
+) WHERE rnum > #{startRow}
 ### ALTIBASE | sql.tableInsert | sort
 insert into TB_SQL ( 
     ID
@@ -6342,45 +6250,45 @@ ERROR VarsqlRuntimeException
 ERROR VarsqlRuntimeException
 ### ALTIBASE | sql.tableMerge | sort
 MERGE INTO TB_SQL a
-USING dual on (
-	
+USING (SELECT 1 AS dummy FROM dual) b ON (
+
 )
-when matched then 
-	update 
-	set 
-		    ID = ?
-		    ,NAME = ?
-		    ,REG_DT = ?
+when matched then
+	update
+	set
+    ID = ?
+    ,NAME = ?
+    ,REG_DT = ?
 when not matched then
-	insert(
-		    ID
-		    ,NAME
-		    ,REG_DT
-	)values(
-		     ?
-		    , ?
-		    , ?
+	insert (
+    ID
+    ,NAME
+    ,REG_DT
+	) values (
+     ?
+    , ?
+    , ?
 	)
 ### ALTIBASE | sql.tableMerge | nosort
 MERGE INTO TB_SQL a
-USING dual on (
-	
+USING (SELECT 1 AS dummy FROM dual) b ON (
+
 )
-when matched then 
-	update 
-	set 
-		    ID = ?
-		    ,NAME = ?
-		    ,REG_DT = ?
+when matched then
+	update
+	set
+    ID = ?
+    ,NAME = ?
+    ,REG_DT = ?
 when not matched then
-	insert(
-		    ID
-		    ,NAME
-		    ,REG_DT
-	)values(
-		     ?
-		    , ?
-		    , ?
+	insert (
+    ID
+    ,NAME
+    ,REG_DT
+	) values (
+     ?
+    , ?
+    , ?
 	)
 ### ALTIBASE | sql.tableCreateSelect | sort
 CREATE TABLE TB_SQL_backup AS

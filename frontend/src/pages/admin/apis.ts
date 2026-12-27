@@ -101,6 +101,8 @@ export interface DatabaseForm {
   useYn: Yn;
   enableConnectionPool: Yn;
   lazyloadYn: Yn;
+  /** 읽기 전용. Y 면 이 DB 에서는 SELECT 만 실행할 수 있다 */
+  onlySelectYn: Yn;
   basetableYn: Yn;
   schemaViewYn: Yn;
   useColumnLabel: Yn;
@@ -131,6 +133,7 @@ export function newDatabaseForm(): DatabaseForm {
     useYn: 'Y',
     enableConnectionPool: 'N',
     lazyloadYn: 'N',
+    onlySelectYn: 'N',
     basetableYn: 'Y',
     schemaViewYn: 'Y',
     useColumnLabel: 'Y',

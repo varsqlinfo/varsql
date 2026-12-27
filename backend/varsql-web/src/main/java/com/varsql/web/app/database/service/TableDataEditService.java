@@ -33,6 +33,7 @@ import com.varsql.web.common.service.CommonLogService;
 import com.varsql.web.dto.db.DBMetadataRequestDTO;
 import com.varsql.web.model.entity.sql.SqlStatisticsEntity;
 import com.varsql.web.util.ConvertUtils;
+import com.varsql.web.util.DatabaseUtils;
 import com.varsql.web.util.SecurityUtil;
 
 import lombok.RequiredArgsConstructor;
@@ -95,6 +96,10 @@ public class TableDataEditService {
 		}
 		if (rows.isEmpty()) {
 			return fail(new SQLException("no changed rows"), null);
+		}
+		// 읽기 전용 DB 는 데이터를 고칠 수 없다
+		if (DatabaseUtils.isOnlySelect(param.getVconnid())) {
+			return fail(new SQLException(DatabaseUtils.READ_ONLY_MESSAGE), null);
 		}
 		if (rows.size() > MAX_ROWS) {
 			return fail(new SQLException(String.format("too many rows : %d (max %d)", rows.size(), MAX_ROWS)), null);

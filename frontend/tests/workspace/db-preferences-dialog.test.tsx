@@ -6,8 +6,8 @@ import { DbPreferencesDialog } from '@/pages/database/workspace/tools/DbPreferen
 import { DEFAULT_EDITOR_SETTINGS, resetEditorSettingsStore } from '@/pages/database/workspace/tools/editorSettings';
 import { editorFormFields, fromEditorFormValues, toEditorFormValues } from '@/pages/database/workspace/tools/EditorSettingsSection';
 
-const api = vi.hoisted(() => ({ fetchPreference: vi.fn(), savePreference: vi.fn(), renderTemplate: vi.fn() }));
-vi.mock('@/pages/database/workspace/apis/tools', () => ({ fetchPreference: api.fetchPreference, savePreference: api.savePreference, renderTemplate: api.renderTemplate }));
+const api = vi.hoisted(() => ({ fetchPreference: vi.fn(), savePreference: vi.fn(), renderTemplate: vi.fn(), fetchUserCodeTemplates: vi.fn(), saveUserCodeTemplates: vi.fn() }));
+vi.mock('@/pages/database/workspace/apis/tools', () => ({ ...api }));
 
 /** 서버 JEXL 실행 대신 : ${table.name}, ${h:join(h:names(columns), ' ')} 만 바꾸고 '(' 가 짝이 안 맞으면 문법 오류 */
 async function fakeRender(_conuid: string, template: string, data: { table: { name: string }; columns: { name: string }[] }) {
@@ -26,12 +26,40 @@ vi.mock('@/common/components/SqlEditor/LazyCodeViewer', () => ({
 }));
 
 const SAVED = [{ name: 'Java', templateInfos: [{ name: 'VO', viewMode: 'editor', main: 'class ${table.name}' }] }];
+/** 내 템플릿(개인 범위) 응답. inherited : 함께 보이는 공통 / DB 메뉴 */
+const mine = (groups: unknown = SAVED) => ({
+  value: JSON.stringify(groups),
+  inherited: [{ scope: 'SYSTEM', name: 'mybatis', templateCount: 3 }, { scope: 'DB', name: 'team', templateCount: 1 }],
+});
 
 describe('설정 대화상자 > 코드 생성 설정', () => {
   beforeEach(() => {
     api.fetchPreference.mockReset().mockResolvedValue(JSON.stringify(SAVED));
     api.savePreference.mockReset().mockResolvedValue(undefined);
+    api.fetchUserCodeTemplates.mockReset().mockResolvedValue(mine());
+    api.saveUserCodeTemplates.mockReset().mockResolvedValue(undefined);
     api.renderTemplate.mockReset().mockImplementation(fakeRender);
+  });
+
+  it('내 템플릿만 고치고, 물려받는 공통 / DB 메뉴는 안내로 보여 준다', async () => {
+    render(<DbPreferencesDialog conuid="c1" open onClose={() => {}} />);
+    const tree = await screen.findByRole('list', { name: '코드 생성 메뉴' });
+    // 편집 목록에는 내 메뉴만 있다
+    expect(within(tree).getByRole('button', { name: 'Java' })).toBeInTheDocument();
+    expect(within(tree).queryByRole('button', { name: 'mybatis' })).not.toBeInTheDocument();
+
+    const inherited = within(screen.getByRole('list', { name: '물려받는 메뉴' })).getAllByRole('listitem').map((item) => item.textContent);
+    expect(inherited).toEqual(['mybatis공통 · 하위 메뉴 3개', 'teamDB · 하위 메뉴 1개']);
+    expect(api.fetchUserCodeTemplates).toHaveBeenCalledWith('c1');
+    // 합친 값(설정 키)은 읽지 않는다
+    expect(api.fetchPreference).not.toHaveBeenCalledWith('c1', 'main.contextmenu.serviceobject');
+  });
+
+  it('내 템플릿이 없으면 빈 목록 안내를 보여 준다', async () => {
+    api.fetchUserCodeTemplates.mockResolvedValue(mine([]));
+    render(<DbPreferencesDialog conuid="c1" open onClose={() => {}} />);
+    const tree = await screen.findByRole('list', { name: '코드 생성 메뉴' });
+    expect(tree).toHaveTextContent('내 템플릿이 없습니다.');
   });
 
   it('메뉴 트리와 템플릿, 예제 결과를 보여 주고 편집해서 적용한다', async () => {
@@ -58,9 +86,9 @@ describe('설정 대화상자 > 코드 생성 설정', () => {
     await waitFor(() => expect(screen.getByLabelText('결과 확인')).toHaveTextContent('test_id link_id'));
 
     await userEvent.click(screen.getByRole('button', { name: '적용' }));
-    await waitFor(() => expect(api.savePreference).toHaveBeenCalledTimes(1));
-    const [conuid, key, value] = api.savePreference.mock.calls[0];
-    expect([conuid, key]).toEqual(['c1', 'main.contextmenu.serviceobject']);
+    await waitFor(() => expect(api.saveUserCodeTemplates).toHaveBeenCalledTimes(1));
+    const [conuid, value] = api.saveUserCodeTemplates.mock.calls[0];
+    expect(conuid).toBe('c1');
     expect(JSON.parse(value)).toEqual([{ name: 'Java', templateInfos: [
       SAVED[0].templateInfos[0],
       { name: 'cols', viewMode: 'dialog', main: '${h:join(h:names(columns), \' \')}' },
@@ -76,13 +104,13 @@ describe('설정 대화상자 > 코드 생성 설정', () => {
 
     await userEvent.click(screen.getByRole('button', { name: '적용' }));
     expect(await screen.findByText(/Java > VO : 템플릿 오류 - 문법 오류/)).toBeInTheDocument();
-    expect(api.savePreference).not.toHaveBeenCalled();
+    expect(api.saveUserCodeTemplates).not.toHaveBeenCalled();
   });
 
   it('예전 Handlebars 템플릿이면 실행하지 않고 기본값으로 다시 만들도록 안내한다', async () => {
-    api.fetchPreference.mockResolvedValue(JSON.stringify([{ name: 'Java', templateInfos: [{ name: 'VO', viewMode: 'editor', main: 'class {{table.name}}' }] }]));
+    api.fetchUserCodeTemplates.mockResolvedValue(mine([{ name: 'Java', templateInfos: [{ name: 'VO', viewMode: 'editor', main: 'class {{table.name}}' }] }]));
     render(<DbPreferencesDialog conuid="c1" open onClose={() => {}} />);
-    const alert = await screen.findByRole('alert');
+    const alert = (await screen.findAllByRole('alert')).find((item) => item.textContent?.includes('예전 Handlebars 형식'))!;
     expect(alert).toHaveTextContent('예전 Handlebars 형식');
     expect(within(alert).getByRole('button', { name: '기본값으로' })).toBeInTheDocument();
     expect(await screen.findByText(/템플릿 오류 : 예전 Handlebars/)).toBeInTheDocument();
@@ -99,7 +127,7 @@ describe('설정 대화상자 > 코드 생성 설정', () => {
     expect(await screen.findByRole('article', { name: '도우미 함수(h:)' })).toHaveTextContent('camelCase');
   });
 
-  it('메뉴 추가 / 삭제, 기본값으로는 빈 값을 저장하고 다시 읽는다', async () => {
+  it('메뉴 추가 / 삭제, 기본값으로는 내 템플릿을 비우고 다시 읽는다', async () => {
     render(<DbPreferencesDialog conuid="c1" open onClose={() => {}} />);
     const tree = await screen.findByRole('list', { name: '코드 생성 메뉴' });
 
@@ -109,8 +137,8 @@ describe('설정 대화상자 > 코드 생성 설정', () => {
     expect(within(tree).queryByRole('button', { name: 'Java' })).not.toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: '기본값으로' }));
-    await waitFor(() => expect(api.savePreference).toHaveBeenCalledWith('c1', 'main.contextmenu.serviceobject', ''));
-    expect(api.fetchPreference).toHaveBeenCalledTimes(2);
+    await waitFor(() => expect(api.saveUserCodeTemplates).toHaveBeenCalledWith('c1', ''));
+    expect(api.fetchUserCodeTemplates).toHaveBeenCalledTimes(2);
     expect(await within(await screen.findByRole('list', { name: '코드 생성 메뉴' })).findByRole('button', { name: 'Java' })).toBeInTheDocument();
   });
 
@@ -136,6 +164,8 @@ describe('설정 대화상자 > Editor 설정', () => {
     resetEditorSettingsStore();
     api.fetchPreference.mockReset().mockImplementation(async (_c: string, key: string) => (key === 'main.sqleditor.setting' ? JSON.stringify({ fontSize: 15, tabSize: 2, insertSpaces: false }) : JSON.stringify(SAVED)));
     api.savePreference.mockReset().mockResolvedValue(undefined);
+    api.fetchUserCodeTemplates.mockReset().mockResolvedValue(mine());
+    api.saveUserCodeTemplates.mockReset().mockResolvedValue(undefined);
     api.renderTemplate.mockReset().mockImplementation(fakeRender);
   });
 

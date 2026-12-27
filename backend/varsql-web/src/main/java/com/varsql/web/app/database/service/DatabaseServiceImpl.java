@@ -34,6 +34,7 @@ import com.varsql.web.repository.spec.DBConnTabSpec;
 import com.varsql.web.repository.user.UserInfoRepository;
 import com.varsql.web.security.User;
 import com.varsql.web.util.DefaultValueUtils;
+import com.varsql.web.util.DatabaseUtils;
 import com.varsql.web.util.SecurityUtil;
 import com.daracl.common.app.beans.DataMap;
 import com.daracl.common.app.beans.ResponseResult;
@@ -87,6 +88,7 @@ public class DatabaseServiceImpl{
 		json.put("schema", ConnectionInfoManager.getInstance().getConnectionInfo(dbinfo.getVconnid()).getSchema());
 		json.put("type", dbinfo.getType());
 		json.put("lazyload", dbinfo.isLazyLoad());
+		json.put("onlySelect", DatabaseUtils.isOnlySelect(dbinfo.getVconnid()));
 		
 		DatabaseParamInfo dpi = new DatabaseParamInfo(dbinfo);
 		
