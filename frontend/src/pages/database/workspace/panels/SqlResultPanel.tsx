@@ -40,12 +40,10 @@ export function findColumn(result: SqlResult | undefined, key: string | undefine
   return key ? result?.column?.find((column) => column.key === key) : undefined;
 }
 
-/** 컬럼 정보 탭 그리드 */
+/** 컬럼 정보 탭 그리드. 순번은 그리드의 행 번호 컬럼이 보여 준다 */
 const COLUMN_FIELDS = [
-  { name: 'no', label: '#', width: 44, align: 'right' as const },
   { name: 'label', label: t('컬럼'), width: 220 },
   { name: 'dbType', label: t('DB 타입'), width: 140 },
-  { name: 'type', label: t('분류'), width: 100 },
 ];
 
 /** 로그 시각(HH:mm:ss.SSS) */
@@ -336,7 +334,8 @@ export function SqlResultPanel({ panel }: PanelComponentProps) {
     // 컬럼 이름이 잘리지 않게 머리글 글자 폭만큼 컬럼을 넓힌다
     header: { enabledViewAllLabel: true, help: { enabled: true, showDelay: 300, click: (info: { field?: { name?: string } }) => insertRef.current.insertColumn(findColumn(insertRef.current.current, info?.field?.name)) } },
   }), []);
-  const columnOptions = useMemo(() => ({ ...GRID_SEARCH_OPTIONS, body: WORKSPACE_GRID_BODY, contextMenu: { items: [{ key: 'copy', label: 'Copy', hotkey: 'Ctrl+C' }] } }), []);
+  // 결과 탭과 같이 셀 범위를 선택한다(끌기 / Shift / Ctrl → 복사)
+  const columnOptions = useMemo(() => ({ ...GRID_SEARCH_OPTIONS, body: WORKSPACE_GRID_BODY, selectionMode: 'multiCell' as const, contextMenu: { items: [{ key: 'copy', label: 'Copy', hotkey: 'Ctrl+C' }] } }), []);
   // 결과 셀 두 번 누르면 값을 편집기에(기존 bodyOptions.cellDblClick)
   const insertTextRef = useRef(insertText);
   insertTextRef.current = insertText;

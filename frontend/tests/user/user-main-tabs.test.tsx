@@ -54,6 +54,22 @@ describe('사용자 메인 DB 탭', () => {
     expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual(['B', 'C']);
   });
 
+  it('브라우저 기본 마우스 메뉴를 띄우지 않는다(글자 입력 칸은 둔다). 화면을 떠나면 다시 뜬다', async () => {
+    const { unmount } = render(<UserMainPage />);
+    await waitFor(() => expect(screen.getByTestId('ws-a')).toBeTruthy());
+    document.body.insertAdjacentHTML('beforeend', '<input id="ctx-input" type="text" /><div class="monaco-editor"><textarea id="ctx-monaco"></textarea></div>');
+    const prevented = (el: Element) => !fireEvent.contextMenu(el);
+
+    expect(prevented(screen.getByTestId('ws-a'))).toBe(true);
+    expect(prevented(document.getElementById('ctx-monaco')!)).toBe(true);
+    expect(prevented(document.getElementById('ctx-input')!)).toBe(false);
+
+    unmount();
+    expect(prevented(document.body)).toBe(false);
+    document.getElementById('ctx-input')?.remove();
+    document.querySelector('.monaco-editor')?.remove();
+  });
+
   it('처음에는 보고 있던 탭만 불러오고, 다른 탭은 처음 누를 때 불러온다(다시 눌러도 새로 만들지 않는다)', async () => {
     render(<UserMainPage />);
     await waitFor(() => expect(screen.getByTestId('ws-a')).toBeTruthy());

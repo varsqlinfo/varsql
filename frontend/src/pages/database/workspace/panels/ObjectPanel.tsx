@@ -309,25 +309,35 @@ export function ObjectPanel({ panel }: PanelComponentProps) {
       {/* 객체 유형은 기존 화면과 같이 탭으로 */}
       <div className="flex h-[30px] shrink-0 items-end gap-1 border-b px-1">
         <div ref={tabListRef} role="tablist" aria-label={t('객체 유형')} className="scrollbar-none flex min-w-0 flex-1 items-end gap-0.5 overflow-x-auto">
-          {menus.map((menu) => (
-            <button
-              key={menu.contentid}
-              type="button"
-              role="tab"
-              aria-selected={objectType === menu.contentid}
-              className={cn(
-                'relative top-px h-7 shrink-0 rounded-t-md border border-b-0 px-2.5 text-xs whitespace-nowrap',
-                objectType === menu.contentid ? 'bg-background font-medium text-foreground' : 'border-transparent text-muted-foreground hover:bg-accent hover:text-foreground',
-              )}
-              onClick={() => setObjectType(menu.contentid)}
-            >
-              {menu.name}
-            </button>
-          ))}
+          {menus.map((menu) => {
+            const active = objectType === menu.contentid;
+            return (
+              <div
+                key={menu.contentid}
+                className={cn(
+                  'relative top-px flex h-7 shrink-0 items-center rounded-t-md border border-b-0 text-xs whitespace-nowrap',
+                  active ? 'bg-background font-medium text-foreground' : 'border-transparent text-muted-foreground hover:bg-accent hover:text-foreground',
+                )}
+              >
+                {/* 새로고침은 지금 보고 있는 객체 유형의 이름 앞에 둔다 */}
+                {active && (
+                  <button
+                    type="button"
+                    className="ml-1 flex size-5 shrink-0 items-center justify-center rounded-sm text-muted-foreground hover:bg-accent hover:text-foreground [&_svg]:size-3.5"
+                    aria-label={t('새로고침')}
+                    title={t('새로고침')}
+                    onClick={() => void load(true)}
+                  >
+                    <RefreshCw className={cn(loading && 'animate-spin')} />
+                  </button>
+                )}
+                <button type="button" role="tab" aria-selected={active} className={cn('h-full pr-2.5', active ? 'pl-1' : 'pl-2.5')} onClick={() => setObjectType(menu.contentid)}>
+                  {menu.name}
+                </button>
+              </div>
+            );
+          })}
         </div>
-        <Button variant="ghost" size="icon" className="mb-0.5 size-6 shrink-0" aria-label={t('새로고침')} title={t('새로고침')} onClick={() => void load(true)}>
-          <RefreshCw className={cn(loading && 'animate-spin')} />
-        </Button>
       </div>
       {error && <p role="alert" className="px-2 text-xs text-destructive">{error}</p>}
       <div className="min-h-0 flex-1" data-testid="object-list">

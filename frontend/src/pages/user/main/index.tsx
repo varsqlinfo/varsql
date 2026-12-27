@@ -29,6 +29,13 @@ export function isRefreshKey(e: Pick<KeyboardEvent, 'key' | 'ctrlKey' | 'metaKey
   return (e.ctrlKey || e.metaKey) && (e.key === 'r' || e.key === 'R');
 }
 
+/** 글자를 입력하는 칸인지(편집기 Monaco 는 자기 메뉴를 쓰므로 뺀다) */
+function isTextInput(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement) || target.closest('.monaco-editor')) return false;
+  if (target instanceof HTMLTextAreaElement || target.isContentEditable) return true;
+  return target instanceof HTMLInputElement && !['checkbox', 'radio', 'button', 'submit', 'reset', 'file', 'range', 'color'].includes(target.type);
+}
+
 export default function UserMainPage() {
   const [connections, setConnections] = useState<ConnectionItem[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -158,6 +165,17 @@ export default function UserMainPage() {
     // 편집기(Monaco)보다 먼저 받도록 capture 단계에서
     window.addEventListener('keydown', onKeyDown, true);
     return () => window.removeEventListener('keydown', onKeyDown, true);
+  }, []);
+
+  // 브라우저 기본 마우스 메뉴(뒤로 / 새로 고침 / 검사 …)를 띄우지 않는다. 화면이 만든 메뉴(그리드, 객체 목록, 편집기)는
+  // 각자 먼저 처리하므로 그대로 뜬다. 글자 입력 칸은 붙여넣기를 쓸 수 있게 기본 메뉴를 둔다.
+  useEffect(() => {
+    const onContextMenu = (e: MouseEvent) => {
+      if (isTextInput(e.target)) return;
+      e.preventDefault();
+    };
+    window.addEventListener('contextmenu', onContextMenu);
+    return () => window.removeEventListener('contextmenu', onContextMenu);
   }, []);
 
   // 탭 끌어 옮기기(기존 pubTab 의 moveTab)
