@@ -136,7 +136,8 @@ public class DatabaseChangeExecutor {
 			changeLogInfo = changeLogSQL.history();
 		}catch(Exception e) {
 			changeLogInfo = new HashMap();
-			logger.error("change log select error : {} ", e.getMessage());
+			// 처음 설치하는 빈 DB 에는 변경 이력 테이블이 아직 없다(아래에서 전체를 적용하며 만든다). 오류가 아니므로 INFO 로 남긴다
+			logger.info("change log not found. apply all changesets : {} ", e.getMessage());
 		}
 		
 		ChangeLogParser changeLogParser = new ChangeLogParser();

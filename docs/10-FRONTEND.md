@@ -106,7 +106,7 @@ cd <varsql>/frontend && pnpm install
 | 회원 가입(`/join`): 입력 검증, 아이디 / 이메일 중복 확인, 가입 후 자동 로그인 | 완료 |
 | 비밀번호 찾기(`/lost-password`): MANAGER 모드 안내 / EMAIL 모드 메일 발송 | MANAGER 모드 완료. EMAIL 모드는 메일 서버가 없어 단위 테스트만 |
 | 비밀번호 재설정(`/reset-password?token=`): 토큰 확인, 새 비밀번호 | 잘못된 토큰 안내 확인. 정상 토큰은 메일 서버가 필요해 단위 테스트만 |
-| 설치(`/setup`): 시작(설치 경로, 화면 언어) → 관리자 계정 → 사이트 설정 → 예제 DB → 확인 → 설치(진행 막대 + 단계 표시, `GET /api/setup/install/progress` 를 1초마다 읽음) → 완료 안내(다음 할 일, 다시 시작 확인). AI 기본 데이터는 묻지 않고 항상 넣는다. 왼쪽 단계 목록으로 지나온 단계를 오가고, 확인 단계의 수정 버튼으로 해당 단계로 간다. 입력을 벗어나면 그 항목만 검사하고 비밀번호 규칙 충족 여부를 보여 준다 | 완료 (war + 빈 설치 경로 `build/dev-varsql-setup-home3` / `home4` 에서 설치 → 재기동 후 로그인, testdb 등록, 설치 중 진행 표시 확인. 2026-12-22) |
+| 설치(`/setup`): 시작(설치 경로, 화면 언어) → 관리자 계정 → 사이트 설정 → 로그인 보안(추가 인증 OTP 사용 여부, 기본 사용 안 함) → 예제 DB → 확인 → 설치(진행 막대 + 단계 표시, `GET /api/setup/install/progress` 를 1초마다 읽음) → 완료 안내(다음 할 일, 다시 시작 확인). AI 기본 데이터는 묻지 않고 항상 넣는다. 왼쪽 단계 목록으로 지나온 단계를 오가고, 확인 단계의 수정 버튼으로 해당 단계로 간다. 입력을 벗어나면 그 항목만 검사하고 비밀번호 규칙 충족 여부를 보여 준다 | 완료 (war + 빈 설치 경로 `build/dev-varsql-setup-home3` / `home4` 에서 설치 → 재기동 후 로그인, testdb 등록, 설치 중 진행 표시 확인. 2026-12-22) |
 | 설치 전 접근(로그인 등) → `/setup`, 설치된 서버의 `/setup` → 안내 | 완료 |
 
 | 사용자 환경설정(`/user/preferences/**`): 일반(사용자 정보), 비밀번호 | 완료 |
@@ -380,6 +380,22 @@ cd <varsql>/frontend && pnpm install
   - 적용은 편집기 되돌리기(Ctrl+Z) 기록에 남는다. 답의 파라미터 가운데 없는 이름은 파라미터 패널에 줄을 더한다.
 - 취소는 화면에서만 응답을 버린다. 서버는 처리를 마치고 이력에 남긴다.
 - 쓸 수 있는 모델이 없으면 안내만 보이고 입력할 수 없다. 모델과 API Key 는 관리자 > AI 설정에서 넣는다.
+
+### 3.0.17 로그인 추가 인증(OTP) (2026-12-28)
+
+- 설치 화면(`pages/setup`)의 "로그인 보안" 단계에서 OTP 사용 여부를 고른다(기본 사용 안 함, `appInfo.useOtp`). 사용으로 고르면 관리자도 첫 로그인에서 인증 앱을 등록한다.
+- 로그인 화면(`pages/login`): 비밀번호 확인 뒤 서버가 추가 인증을 요구하면 `OtpStep` 을 보인다. 인증 앱 · 이메일 코드 · 복구 코드를 탭으로 고르고(쓸 수 있는 것만), 인증 앱이 없으면 QR 코드(`OtpQrCode`, `qrcode-generator` 2.0.4 로 칸 정보를 받아 svg 로 그린다)와 설정 키로 등록한다. 등록을 마치면 복구 코드 10개를 한 번 보여 준 뒤 다음 화면으로 간다. 잠김 · 수단 없음은 안내만 한다. "처음으로" 는 비밀번호를 비우고 돌아간다.
+- `login()` 은 로그인 사용자 또는 추가 인증 상태(`OtpNext`)를 돌려준다(`isOtpNext` 로 구분). 회원가입 뒤 자동 로그인에서 추가 인증이 필요하면 로그인 화면으로 보낸다.
+- 데이터 수정의 머리글 help(2026-12-28): SQL 결과 표와 같이 데이터 컬럼 머리글에 help(▲)가 있다. 마우스를 올리면 컬럼 이름과 타입을 보여 주고, 누르면 컬럼 이름을 툴바의 WHERE 조건 끝에 넣고 입력칸으로 간다(`appendWhereColumn`, 조회는 Enter / 돋보기로). `header.help.enabled` 는 끄고 `headerHelp` 를 적은 열에만 나오게 해 수정 / 삭제 아이콘 열에는 없다
+- SQL 편집기의 자동완성 창(2026-12-28): 편집기 안이 아니라 body 아래 전용 영역(`common/components/SqlEditor/overflowNode.ts`, `overflowWidgetsDomNode`)에 띄운다 — 패널 경계선 · 옆 패널 제목 줄 · 상단 헤더에 가려지지 않는다
+- 데이터 수정의 이어 읽기(2026-12-28): 한 번에 작업 화면의 LIMIT 만큼 읽고, 표를 끝까지 내리면(세로 스크롤 막대가 끝에 닿으면) 다음 행을 같은 조건으로 읽어 뒤에 붙인다(`/sql/execute` 의 `offset`). 표 아래에 읽은 행 수와 "다음 N행 읽기" 가 있다(행이 화면보다 적어 스크롤이 없을 때). 붙이는 행은 `grid.addItems`(조회 행 상태)로 넣어 고친 칸 · 삭제 표시 · 추가한 행이 그대로 남고, 추가한 행이 있으면 그 앞에 들어간다. 이미 읽은 행이 다시 오면 뺀다(`appendEditRows`). 선택은 `selectionMode: 'multiCell'`
+- 데이터 수정(`TableDataEditDialog`)의 삭제 표시를 그리드 기능으로 바꿨다(@daracl/grid 1.0.7, 2026-12-28): `deleteMode: 'soft'` + `softDeleteNewRows: false`, 휴지통은 `getItemStatus` 가 `D` 면 `restoreItems`, 아니면 `removeItems`. 삭제 칸만 `enabledOnDeleted` 로 삭제 표시 행에서도 눌린다. 삭제 표시 행의 편집 차단과 모양(`--dg-row-delete-*`, index.css)은 그리드가 맡고, 직접 두던 표시 값(`vsqlDeleted`)과 칸 클래스(`varsql-row-deleted`)는 없앴다. 저장할 행은 전처럼 조회한 값과 비교해 구하고(`diffGridItems`) 삭제 표시만 그리드 상태에서 읽는다
+- 매니저 > 사용자 관리: 목록 위 "등록" 버튼(`UserCreateDialog`) — 아이디 · 이름 · 이메일 · 비밀번호(확인) · 회사 · 부서 · 설명을 넣어 사용자를 만든다(기존 JSP 화면에는 없던 기능). 가입과 같은 입력 검사를 하고, 승인된 USER 로 만들어져 바로 로그인된다. 아이디 · 메일 중복은 서버 응답으로 해당 칸에 알린다
+- 환경설정 > 일반: 이메일을 고칠 수 있다(기존 화면은 읽기 전용). 형식 검사 뒤 칸을 벗어날 때와 저장할 때 `/api/user/profile/email-check` 로 다른 사용자가 쓰는지 확인한다. 내 이메일 그대로면 묻지 않는다
+- 매니저 > 사용자 관리: 사용자 상세의 "정보 수정" 버튼(`UserEditDialog`) — 이름 · 메일 · 회사 · 부서 · 설명을 고친다(기존 JSP 화면에는 없던 기능). 자기보다 권한이 낮은 사용자에게만 버튼이 보이고(`canEditUser`), 서버도 같은 검사를 한다. 저장하면 목록과 상세를 다시 읽는다. 메일 중복은 "이미 사용 중인 이메일입니다."
+- 매니저 > 사용자 관리: 사용자 상세에 "로그인 추가 인증(OTP)" 칸(`UserOtpPanel`) — 필수 여부, 인증 앱 / 이메일 코드 허용, 등록 상태 · 남은 복구 코드, OTP 초기화. 전역 설정이 꺼져 있으면 알려 준다.
+- 관리자 > 내용 템플릿 관리(`/admin/content-templates`, `ContentTemplatesPage`): 메일 제목 · 본문 템플릿 목록 / 입력 / 미리보기(HTML 은 DOMPurify 로 정제해 sandbox iframe 에 보인다) / 삭제.
+- 통합 테스트(`tests/integration`)와 화면 입력 테스트 서버는 `varsql.login.otp.enabled` 를 끈 상태로 돌린다.
 
 ## 4. 배포
 - `backend/` 에서 `./gradlew :varsql-web:bootWar`: `../frontend/dist` 가 있으면 war 의 `WEB-INF/classes/static/app` 에 넣는다. `-PwithFrontend` 를 주면 먼저 `pnpm install --frozen-lockfile`, `pnpm build` 를 실행한다.

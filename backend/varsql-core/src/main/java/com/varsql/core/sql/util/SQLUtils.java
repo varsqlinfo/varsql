@@ -208,6 +208,11 @@ public final class SQLUtils {
 		int fetchSize = sqlExecuteInfo.getLimit(); 
 
 		int maxRow = sqlExecuteInfo.getLimit();
+		// 이어 읽기 : 건너뛸 행까지 받아야 그 다음 행을 읽을 수 있다(넘치면 제한 없음)
+		if(maxRow > 0 && sqlExecuteInfo.getOffset() > 0) {
+			long withOffset = (long)maxRow + sqlExecuteInfo.getOffset();
+			maxRow = withOffset > Integer.MAX_VALUE ? 0 : (int)withOffset;
+		}
 
 		String requid = sqlExecuteInfo.getRequid$$();
 		

@@ -729,6 +729,32 @@ class SqlWorkspaceApiTest extends BaseTestCase {
 		assertEquals(null, result.at("/body/list").isMissingNode() ? null : result.at("/body/list"), "csrf 없는 요청은 실행되지 않아야 한다");
 	}
 
+	/** 이어 읽기 : offset 만큼 건너뛴 다음 행부터 limit 만큼 읽는다. 끝을 넘으면 빈 결과 */
+	@Test
+	void sqlExecuteSkipsOffsetRows() throws Exception {
+		MockHttpSession session = login();
+		String conuid = findConuid(session);
+		String sql = "select x from system_range(1, 25) order by x";
+
+		assertEquals(java.util.List.of(1, 2, 3, 4, 5, 6, 7, 8, 9, 10), executeFirstColumn(session, conuid, sql, 10, null));
+		assertEquals(java.util.List.of(11, 12, 13, 14, 15, 16, 17, 18, 19, 20), executeFirstColumn(session, conuid, sql, 10, 10));
+		assertEquals(java.util.List.of(21, 22, 23, 24, 25), executeFirstColumn(session, conuid, sql, 10, 20));
+		assertEquals(java.util.List.of(), executeFirstColumn(session, conuid, sql, 10, 30));
+		// 음수는 0 으로 본다
+		assertEquals(java.util.List.of(1, 2, 3), executeFirstColumn(session, conuid, sql, 3, -5));
+	}
+
+	private java.util.List<Integer> executeFirstColumn(MockHttpSession session, String conuid, String sql, int limit, Integer offset) throws Exception {
+		org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder request = post("/api/databases/" + conuid + "/sql/execute").session(session).with(csrf())
+				.param("sql", sql).param("limit", String.valueOf(limit));
+		if (offset != null) request.param("offset", String.valueOf(offset));
+		JsonNode result = json(mockMvc.perform(request).andReturn());
+		assertEquals(ResultStatusCode.SUCCESS.getCode(), result.at("/header/resultCode").asInt(), "execute : " + result);
+		java.util.List<Integer> values = new java.util.ArrayList<>();
+		for (JsonNode row : result.at("/body/list/0/data")) values.add(row.elements().next().asInt());
+		return values;
+	}
+
 	@Test
 	void guestCannotAccessDatabaseApi() throws Exception {
 		MockHttpSession session = login();

@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.daracl.common.app.beans.ResponseResult;
@@ -70,13 +71,30 @@ public class UserPreferencesController {
 		return ResponseResult.item(item);
 	}
 
-	/** 내 정보 수정. 파라미터: uname, orgNm, deptNm, mobileNo, telNo, empNo, lang, description */
+	/** 내 정보 수정. 파라미터: uname, uemail(선택), orgNm, deptNm, mobileNo, telNo, empNo, lang, description */
 	@PutMapping("/profile")
 	public ResponseResult<?> userInfoSave(@Valid UserModReqeustDTO userForm, BindingResult result, HttpServletRequest req, HttpServletResponse res) throws Exception {
 		if(result.hasErrors()){
 			return VarsqlUtils.getResponseResultValidItem(result);
 		}
+		// 이메일을 보냈으면 비어 있지 않아야 하고 다른 사용자와 겹치지 않아야 한다
+		if(userForm.getUemail() != null) {
+			String email = userForm.getUemail().trim();
+			if(email.isEmpty()) {
+				return VarsqlUtils.failResult(ResultStatusCode.DATA_NOT_VALID, null, null, ItemResponse.of("uemail"));
+			}
+			if(userPreferencesServiceImpl.otherUserEmailCount(email) > 0) {
+				return VarsqlUtils.failResult(ResultStatusCode.DUPLICATES, null, null, ItemResponse.of("uemail"));
+			}
+			userForm.setUemail(email);
+		}
 		return VarsqlUtils.getResponseResultItemOne(userPreferencesServiceImpl.updateUserInfo(userForm, req, res));
+	}
+
+	/** 내 정보의 이메일 중복 확인. body.item: 같은 이메일을 쓰는 다른 사용자 수(내 이메일은 세지 않는다) */
+	@GetMapping("/profile/email-check")
+	public ResponseResult<?> profileEmailCheck(@RequestParam(value = "uemail", required = true) String uemail) {
+		return VarsqlUtils.getResponseResultItemOne(userPreferencesServiceImpl.otherUserEmailCount(uemail.trim()));
 	}
 
 	/** 비밀번호 변경. 파라미터: currPw, upw, confirmUpw (PasswordRequestDTO) */

@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -129,7 +130,14 @@ public class VarsqlAuthenticationSuccessHandler extends SimpleUrlAuthenticationS
 			// React(SPA) 로그인: 이동 대신 로그인 사용자 정보를 JSON 으로 내려준다(varhub 와 동일)
 			if(VarsqlUtils.isAjaxRequest(request)) {
 				super.clearAuthenticationAttributes(request);
-				VarsqlUtils.writeJson(response, ResponseResult.item(LoginUserInfo.of(userInfo)));
+				Map<String, Object> item = LoginUserInfo.of(userInfo);
+				// 인증 앱 등록을 마친 로그인 : 새 복구 코드를 이번 한 번만 내려준다
+				Object recoveryCodes = request.getAttribute(LoginOtpService.RECOVERY_CODES);
+				if (recoveryCodes != null) {
+					response.setHeader("Cache-Control", "no-store");
+					item.put("recoveryCodes", recoveryCodes);
+				}
+				VarsqlUtils.writeJson(response, ResponseResult.item(item));
 				return;
 			}
 

@@ -12,7 +12,11 @@ import { Dialog } from '@/common/components/ui/dialog';
 import { Input } from '@/common/components/ui/input';
 import { t } from '@/common/i18n';
 import { cn } from '@/common/utils/cn';
+import { useUserStore } from '@/stores/user';
 import { acceptUsers, blockUser, blockUserDatabase, fetchUserDetail, fetchUsers, removeUserGroup, resetUserPassword } from '../apis';
+import { UserCreateDialog } from './UserCreateDialog';
+import { UserEditDialog } from './UserEditDialog';
+import { UserOtpPanel } from './UserOtpPanel';
 
 type GridUser = ManagedUser & { acceptText: string; blockText: string; pwReset: string };
 type UserDatabase = UserDetail['databases'][number] & { useText: string; action: string };
@@ -38,6 +42,16 @@ const DB_FIELDS = [
   { name: 'useText', label: t('사용'), width: 60, align: 'center' as const, cellClassName: statusCell({ 가능: 'good', 차단: 'critical' }) },
   { name: 'action', label: t('작업'), width: 70, renderer: { type: 'button' } },
 ];
+
+/** 권한 순서(높을수록 큼). 서버는 자기보다 권한이 낮은 사용자만 고치게 한다 */
+const ROLE_RANK: Record<string, number> = { GUEST: 0, USER: 1, MANAGER: 2, ADMIN: 3 };
+
+/** 로그인한 사용자(권한 myRole)가 이 사용자의 정보를 고칠 수 있는지 */
+export function canEditUser(myRole: string | undefined, targetRole: string): boolean {
+  const mine = ROLE_RANK[myRole ?? ''];
+  const target = ROLE_RANK[targetRole];
+  return mine !== undefined && target !== undefined && mine > target;
+}
 
 /** 사용자 정보 표(아이디, 이름, 메일, 소속, 권한, 상태, 가입일, 설명) */
 function UserInfoTable({ user }: { user: ManagedUser }) {
@@ -83,6 +97,9 @@ export default function UsersPage() {
   const [detail, setDetail] = useState<UserDetail | null>(null);
   const [tempPassword, setTempPassword] = useState<{ user: ManagedUser; password: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [editing, setEditing] = useState<ManagedUser | null>(null);
+  const [creating, setCreating] = useState(false);
+  const myRole = useUserStore((state) => state.user?.topAuthority);
 
   const run = async (action: () => Promise<void>) => {
     setBusy(true);
@@ -152,13 +169,15 @@ export default function UsersPage() {
   });
 
   const buttons: GridButton[] = [
-    { name: 'accept', label: t('승인'), icon: 'permission', className: 'dg-primary', position: 'left', onClick: () => accept('Y') },
-    { name: 'reject', label: t('거절'), icon: 'stop', position: 'left', onClick: () => accept('N') },
+    // 목록 오른쪽에 거절, 승인, 등록 순서로 둔다
+    { name: 'reject', label: t('거절'), icon: 'stop', position: 'right', onClick: () => accept('N') },
+    { name: 'accept', label: t('승인'), icon: 'permission', className: 'dg-primary', position: 'right', onClick: () => accept('Y') },
+    { name: 'create', label: t('등록'), icon: 'add', position: 'right', onClick: () => setCreating(true) },
   ];
 
   return (
     <section>
-      <PageHeader title={t('사용자 관리')} description={t('가입 승인 / 거절은 목록에서 체크한 사용자에게 적용됩니다. 아이디를 누르면 오른쪽에 사용자 정보와 DB 그룹, 쓸 수 있는 DB 를 보여 줍니다.')} />
+      <PageHeader title={t('사용자 관리')} description={t('등록으로 사용자를 직접 만들 수 있습니다. 가입 승인 / 거절은 목록에서 체크한 사용자에게 적용됩니다. 아이디를 누르면 오른쪽에 사용자 정보와 DB 그룹, 쓸 수 있는 DB 를 보여 줍니다.')} />
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
         <ListGrid<GridUser>
           ref={gridRef}
@@ -181,11 +200,13 @@ export default function UsersPage() {
                 <>
                   <div className="flex items-center gap-2">
                     <h2 className="min-w-0 flex-1 truncate text-base font-semibold">{`${detail.user.uname} (${detail.user.uid})`}</h2>
+                    {canEditUser(myRole, detail.user.userRole) && <Button size="sm" variant="outline" disabled={busy} onClick={() => setEditing(detail.user)}>{t('정보 수정')}</Button>}
                     {detail.user.blockYn
                       ? <Button size="sm" variant="outline" disabled={busy} onClick={() => block('N')}>{t('차단 해제')}</Button>
                       : <Button size="sm" variant="destructive" disabled={busy} onClick={() => block('Y')}>{t('사용자 차단')}</Button>}
                   </div>
                   <UserInfoTable user={detail.user} />
+                  <UserOtpPanel key={detail.user.viewid} user={detail.user} />
                   <div>
                     <h3 className="mb-1 text-sm font-medium">{t('DB 그룹 {0}', detail.groups.length)}</h3>
                     <ListGrid<UserDetail['groups'][number] & { action: string }>
@@ -215,6 +236,23 @@ export default function UsersPage() {
             : <p className="text-sm text-muted-foreground">{t('왼쪽 목록에서 아이디를 누르면 사용자 정보와 DB 그룹, 사용할 수 있는 DB 를 보여 줍니다.')}</p>}
         </section>
       </div>
+      <UserCreateDialog
+        open={creating}
+        onClose={() => setCreating(false)}
+        onCreated={() => {
+          setCreating(false);
+          gridRef.current?.reload();
+        }}
+      />
+      <UserEditDialog
+        user={editing}
+        onClose={() => setEditing(null)}
+        onSaved={() => {
+          setEditing(null);
+          gridRef.current?.reload();
+          void run(refreshDetail);
+        }}
+      />
       <Dialog
         open={!!tempPassword}
         title={t('임시 비밀번호')}

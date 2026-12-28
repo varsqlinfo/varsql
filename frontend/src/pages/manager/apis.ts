@@ -108,6 +108,37 @@ export async function fetchUserDetail(viewid: string): Promise<UserDetail> {
   return { user: result.item as ManagedUser, databases: metadata.dbConnList ?? [], groups: metadata.dbGroup ?? [] };
 }
 
+/** 사용자 관리에서 고치는 값(아이디 · 권한 · 비밀번호 · 승인 / 차단은 따로 바꾼다) */
+export interface UserInfoForm {
+  uname: string;
+  uemail: string;
+  orgNm: string;
+  deptNm: string;
+  description: string;
+}
+
+/** 사용자 정보 수정. 자기보다 권한이 낮은 사용자만. 메일이 겹치면 ApiError(DUPLICATES) */
+export async function updateUserInfo(viewid: string, form: UserInfoForm): Promise<ManagedUser> {
+  return (await request({ loading: true, url: `/manager/users/${encodeURIComponent(viewid)}`, method: 'put', data: toForm({ ...form }) })).item as ManagedUser;
+}
+
+/** 사용자 등록 값(회원가입과 같은 항목) */
+export interface UserCreateForm {
+  uid: string;
+  uname: string;
+  uemail: string;
+  upw: string;
+  confirmUpw: string;
+  orgNm: string;
+  deptNm: string;
+  description: string;
+}
+
+/** 사용자 등록(승인된 USER). 아이디 · 메일이 겹치면 ApiError(DUPLICATES, body.item = uid / uemail) */
+export async function createUser(form: UserCreateForm): Promise<ManagedUser> {
+  return (await request({ loading: true, url: '/manager/users', method: 'post', data: toForm({ ...form }) })).item as ManagedUser;
+}
+
 /** 가입 승인(Y) / 거절(N). 여러 명 */
 export async function acceptUsers(viewids: string[], acceptyn: 'Y' | 'N'): Promise<void> {
   await request({ url: '/manager/users/accept', method: 'put', data: toForm({ acceptyn, selectItem: viewids.join(',') }) });
@@ -121,6 +152,41 @@ export async function blockUser(viewid: string, blockYn: 'Y' | 'N'): Promise<voi
 /** 비밀번호 초기화(비밀번호 재설정 방식이 MANAGER 일 때). 새 임시 비밀번호 */
 export async function resetUserPassword(viewid: string): Promise<string> {
   return (await request({ loading: true, url: `/manager/users/${encodeURIComponent(viewid)}/password-reset`, method: 'post' })).item as string;
+}
+
+/** 사용자의 로그인 추가 인증(OTP) 상태. 비밀키 · 코드는 오지 않는다 */
+export interface UserOtp {
+  /** 전역 설정(varsql.login.otp.enabled). 꺼져 있으면 아래 정책은 로그인에 쓰이지 않는다 */
+  enabled: boolean;
+  required: boolean;
+  totpAllowed: boolean;
+  emailAllowed: boolean;
+  /** 인증 앱을 등록했는지 */
+  appRegistered: boolean;
+  activatedDt: string | null;
+  /** 남은 복구 코드 수 */
+  recoveryRemain: number;
+  email: string | null;
+  /** 이메일 코드로 로그인해 소유를 확인한 주소 */
+  verifiedEmail: string | null;
+  /** 코드를 여러 번 틀려 잠긴 상태인지 */
+  locked: boolean;
+}
+
+export async function fetchUserOtp(viewid: string): Promise<UserOtp> {
+  return (await request({ url: `/manager/users/${encodeURIComponent(viewid)}/otp`, method: 'get' })).item as UserOtp;
+}
+
+/** OTP 필수 여부와 허용 수단을 바꾼다 */
+export async function saveUserOtp(viewid: string, policy: Pick<UserOtp, 'required' | 'totpAllowed' | 'emailAllowed'>): Promise<UserOtp> {
+  const yn = (value: boolean) => (value ? 'Y' : 'N');
+  const data = toForm({ required: yn(policy.required), totpAllowed: yn(policy.totpAllowed), emailAllowed: yn(policy.emailAllowed) });
+  return (await request({ loading: true, url: `/manager/users/${encodeURIComponent(viewid)}/otp`, method: 'put', data })).item as UserOtp;
+}
+
+/** OTP 초기화 : 등록한 인증 앱 · 복구 코드 · 잠금을 지운다(다음 로그인에서 다시 등록) */
+export async function resetUserOtp(viewid: string): Promise<UserOtp> {
+  return (await request({ loading: true, url: `/manager/users/${encodeURIComponent(viewid)}/otp/reset`, method: 'post' })).item as UserOtp;
 }
 
 /** DB 사용 차단(block) / 해제(cancel) */

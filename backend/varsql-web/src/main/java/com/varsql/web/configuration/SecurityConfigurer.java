@@ -53,6 +53,7 @@ import com.varsql.web.security.VarsqlAccessDeniedHandler;
 import com.varsql.web.security.VarsqlAuthenticationFailHandler;
 import com.varsql.web.security.VarsqlAuthenticationLogoutHandler;
 import com.varsql.web.security.VarsqlAuthenticationLogoutSuccessHandler;
+import com.varsql.web.security.LoginOtpService;
 import com.varsql.web.security.VarsqlAuthenticationProvider;
 import com.varsql.web.security.VarsqlAuthenticationSuccessHandler;
 import com.varsql.web.security.VarsqlBasicAuthenticationEntryPoint;
@@ -175,10 +176,12 @@ public class SecurityConfigurer {
 				.loginProcessingUrl(SecurityConstants.LOGIN_PROCESSING_URL)
 				.usernameParameter("vsql_login_id")
 				.passwordParameter("vsql_login_password")
+				// 로그인 추가 인증(OTP)이 세션과 OTP 파라미터를 읽을 수 있게 요청을 넘긴다
+				.authenticationDetailsSource(LoginOtpService.Details::new)
 				.successHandler(varsqlAuthenticationSuccessHandler)
 				.failureHandler(varsqlAuthenticationFailHandler)
 				.permitAll())
-			.authenticationProvider(new VarsqlAuthenticationProvider(userService()))
+			.authenticationProvider(new VarsqlAuthenticationProvider(userService(), beanFactory.getBeanProvider(LoginOtpService.class)))
 			.authorizeHttpRequests(auth -> auth
 				// Security 5 의 authorizeRequests 는 forward/error/include 디스패치를 다시 검사하지 않았다. 같은 동작을 유지한다.
 				.dispatcherTypeMatchers(DispatcherType.FORWARD, DispatcherType.ERROR, DispatcherType.INCLUDE, DispatcherType.ASYNC).permitAll()

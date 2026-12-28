@@ -55,9 +55,9 @@ const DEFAULT_DB_TYPE: SetupDbType = { type: 'h2', label: 'H2', embedded: true, 
 /** 설치 진행 상태를 읽는 간격(ms) */
 const PROGRESS_INTERVAL = 1000;
 
-/** 마지막 입력 단계(확인) 번호. 0: 시작, 1~4: 단계, 5: 완료 */
-const LAST_STEP = 4;
-const DONE_STEP = 5;
+/** 마지막 입력 단계(확인) 번호. 0: 시작, 1~5: 단계, 6: 완료 */
+const LAST_STEP = 5;
+const DONE_STEP = 6;
 
 interface StepInfo {
   label: string;
@@ -69,6 +69,7 @@ function stepInfos(): StepInfo[] {
   return [
     { label: t('관리자 계정'), description: t('처음 로그인할 관리자 계정을 만듭니다.') },
     { label: t('사이트 설정'), description: t('파일 저장 경로, 기본 문자셋, 메타 DB 를 정합니다.') },
+    { label: t('로그인 보안'), description: t('로그인할 때 추가 인증(OTP)을 쓸지 고릅니다.') },
     { label: t('예제 DB'), description: t('SQL 을 바로 써 볼 수 있는 예제 DB 를 만들지 고릅니다.') },
     { label: t('설치'), description: t('입력한 내용을 확인하고 설치합니다.') },
   ];
@@ -415,6 +416,8 @@ export default function SetupPage() {
   const [dbErrors, setDbErrors] = useState<DbErrors>({});
   const [showDbPw, setShowDbPw] = useState(false);
   const [useTestDb, setUseTestDb] = useState<YesNo>('Y');
+  // 로그인 추가 인증(OTP). 기본은 사용 안 함
+  const [useOtp, setUseOtp] = useState<YesNo>('N');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [restart, setRestart] = useState<RestartState | 'checking' | null>(null);
@@ -535,7 +538,7 @@ export default function SetupPage() {
     try {
       await install({
         userInfo: { ...account, id: account.id.trim(), name: account.name.trim(), email: account.email.trim(), lang: getLang() },
-        appInfo: { charset, fileRetentionPeriod: Number(retention.trim()), dataPath: dataPath.trim(), useTestDb },
+        appInfo: { charset, fileRetentionPeriod: Number(retention.trim()), dataPath: dataPath.trim(), useTestDb, useOtp },
         dbInfo: dbType.embedded
           ? { type: dbType.type, pw: dbInput.pw, confirmPw: dbInput.confirmPw }
           : { type: dbType.type, url: dbInput.url.trim(), username: dbInput.username.trim(), pw: dbInput.pw },
@@ -595,12 +598,14 @@ export default function SetupPage() {
             <code className="break-all rounded bg-muted px-1">{loginUrl()}</code>
           </li>
           <li>{installedHere ? t('관리자 계정({0})으로 로그인합니다.', account.id.trim()) : t('설치할 때 만든 관리자 계정으로 로그인합니다.')}</li>
+          {installedHere && useOtp === 'Y' && <li>{t('처음 로그인할 때 휴대폰 인증 앱(Google Authenticator 등)을 등록합니다.')}</li>}
           {installedHere && <li>{t('AI 기능을 쓰려면 관리자 화면의 AI 설정에서 API Key 를 등록합니다.')}</li>}
         </ol>
         {installedHere && (
           <dl className="grid grid-cols-[8rem_1fr] gap-x-3 gap-y-1 rounded-lg border px-3 py-2 text-sm">
             <ReviewItem label={t('설치 경로')}>{load.installRoot}</ReviewItem>
             <ReviewItem label={t('데이터 경로')}>{dataPath.trim()}</ReviewItem>
+            <ReviewItem label={t('추가 인증(OTP)')}>{useOtp === 'Y' ? t('사용') : t('사용 안 함')}</ReviewItem>
             <ReviewItem label={t('예제 DB')}>{useTestDb === 'Y' ? t('만들었습니다(testdb)') : t('만들지 않았습니다')}</ReviewItem>
           </dl>
         )}
@@ -743,6 +748,23 @@ export default function SetupPage() {
         )}
 
         {step === 3 && (
+          <>
+            <ChoiceField
+              name="useOtp"
+              legend={t('추가 인증(OTP)')}
+              description={t('비밀번호를 확인한 뒤 휴대폰 인증 앱(Google Authenticator 등)의 6자리 코드를 한 번 더 확인합니다.')}
+              value={useOtp}
+              yesLabel={t('사용')}
+              noLabel={t('사용 안 함')}
+              onChange={setUseOtp}
+            />
+            {useOtp === 'Y'
+              ? <FormAlert type="info">{t('관리자를 포함한 모든 사용자가 처음 로그인할 때 인증 앱을 등록해야 합니다. 사용자별 예외는 매니저 화면의 사용자 관리에서 정합니다.')}</FormAlert>
+              : <p className="text-sm text-muted-foreground">{t('설치한 뒤에도 설정 파일(varsql.properties)의 varsql.login.otp.enabled 값을 true 로 바꾸고 서버를 다시 시작하면 쓸 수 있습니다.')}</p>}
+          </>
+        )}
+
+        {step === 4 && (
           <ChoiceField
             name="useTestDb"
             legend={t('예제 DB')}
@@ -773,6 +795,9 @@ export default function SetupPage() {
               {!dbType.embedded && <ReviewItem label={t('DB 계정')}>{dbInput.username.trim()}</ReviewItem>}
             </ReviewSection>
             <ReviewSection title={steps[2].label} disabled={submitting} onEdit={() => goStep(3)}>
+              <ReviewItem label={t('추가 인증(OTP)')}>{useOtp === 'Y' ? t('사용') : t('사용 안 함')}</ReviewItem>
+            </ReviewSection>
+            <ReviewSection title={steps[3].label} disabled={submitting} onEdit={() => goStep(4)}>
               <ReviewItem label={t('예제 DB')}>{useTestDb === 'Y' ? t('만들기') : t('만들지 않기')}</ReviewItem>
             </ReviewSection>
             <p className="text-sm text-muted-foreground">{t('설치가 끝나면 서버를 다시 시작해야 합니다.')}</p>

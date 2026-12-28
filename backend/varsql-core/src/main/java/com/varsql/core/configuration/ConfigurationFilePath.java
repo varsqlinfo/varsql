@@ -44,6 +44,27 @@ public class ConfigurationFilePath extends AbstractConfiguration{
 		}
 
 		setH2BindAddress();
+		setSpringConfigLocation();
+	}
+
+	/** Spring Boot 가 설정 파일을 더 찾을 위치를 정하는 시스템 프로퍼티 */
+	public static final String SPRING_CONFIG_LOCATION_KEY = "spring.config.additional-location";
+
+	/**
+	 * 설치 경로의 config/application.properties 를 Spring Boot 가 읽게 한다(war 안의 기본 값 위에 겹쳐 읽는다).
+	 * Spring Boot 는 실행한 폴더의 ./config 만 찾으므로, 설치 경로(com.varsql.resource.root)를 기준으로 위치를 알려 준다.
+	 * 파일이 없으면 war 안의 값만 쓴다(optional). 명령줄 인자(--server.port 등)는 이 파일보다 앞선다.
+	 * -Dspring.config.additional-location 이나 환경 변수 SPRING_CONFIG_ADDITIONAL_LOCATION 으로 직접 지정했으면 그 값을 쓴다.
+	 */
+	private void setSpringConfigLocation() {
+		if(System.getProperty(SPRING_CONFIG_LOCATION_KEY) == null && System.getenv("SPRING_CONFIG_ADDITIONAL_LOCATION") == null) {
+			System.setProperty(SPRING_CONFIG_LOCATION_KEY, springConfigLocation(VARSQL_INSTALL_PATH));
+		}
+	}
+
+	/** 설치 경로의 config 폴더를 가리키는 Spring 설정 위치. 끝의 / 는 폴더라는 뜻이다 */
+	public static String springConfigLocation(String installRoot) {
+		return "optional:file:" + installRoot + "/config/";
 	}
 
 	/**

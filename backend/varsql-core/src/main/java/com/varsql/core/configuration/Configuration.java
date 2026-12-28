@@ -401,6 +401,18 @@ public class Configuration extends AbstractConfiguration{
 		return getProperties().getProperty("varsql.db.pw.secret.key","MTZkNzMwM2QtMDQ4NS0zOTlhLWEyZmMtODAwNTg0NDY0NzZk");
 	}
 
+	/**
+	 * 로그인할 때 추가 인증(OTP)을 거칠지(varsql.login.otp.enabled, 기본 false).
+	 * 켜면 관리자가 "사용 안 함"으로 정한 사용자를 뺀 모두가 비밀번호 뒤에 OTP 를 입력한다.
+	 */
+	public boolean isLoginOtpEnabled() {
+		String value = getProperties().getProperty("varsql.login.otp.enabled", "false").trim();
+		if (!"true".equalsIgnoreCase(value) && !"false".equalsIgnoreCase(value)) {
+			throw new IllegalStateException("Invalid varsql.login.otp.enabled : " + value);
+		}
+		return "true".equalsIgnoreCase(value);
+	}
+
 	public String getDbPWCryptoType() {
 		return getProperties().getProperty("varsql.db.pw.crpyto","aes");
 	}

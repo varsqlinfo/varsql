@@ -15,6 +15,8 @@ import com.varsql.core.common.constants.VarsqlConstants;
 import com.varsql.core.common.util.UUIDUtil;
 import com.varsql.core.configuration.Configuration;
 import com.varsql.web.app.websocket.service.WebSocketServiceImpl;
+import com.varsql.web.dto.user.UserInfoMgmtRequestDTO;
+import com.varsql.web.dto.user.UserReqeustDTO;
 import com.varsql.web.common.service.AbstractService;
 import com.varsql.web.constants.MessageType;
 import com.varsql.web.constants.ResourceConfigConstants;
@@ -244,6 +246,76 @@ public class UserMgmtServiceImpl extends AbstractService{
 		metadata.put("dbGroup", dbGroupEntityRepository.findAll(DBGroupSpec.userGroupList(viewid)));
 
 		return ResponseResult.item(UserMapper.INSTANCE.toDto(detailUser), metadata);
+	}
+
+	/**
+	 * 사용자 정보 수정(이름, 메일, 회사, 부서, 설명). 아이디 · 비밀번호 · 권한 · 승인 / 차단 상태는 바꾸지 않는다.
+	 * 비밀번호 초기화와 같이 요청자보다 권한이 낮은 사용자만 고칠 수 있다.
+	 *
+	 * @param viewid 대상 사용자
+	 * @param userForm 바꿀 값
+	 * @return 바뀐 사용자 정보. 메일이 다른 사용자와 겹치면 DUPLICATES(body.item = uemail)
+	 */
+	@Transactional(value=ResourceConfigConstants.APP_TRANSMANAGER, rollbackFor=Exception.class)
+	public ResponseResult updateUserInfo(String viewid, UserInfoMgmtRequestDTO userForm) {
+		UserEntity entity = userMgmtRepository.findByViewid(viewid);
+		if(entity == null) {
+			return VarsqlUtils.failResult(ResultStatusCode.NOT_FOUND, null, "user not found : " + viewid);
+		}
+
+		checkModifiableTargets(Arrays.asList(entity), "updateUserInfo");
+
+		String email = userForm.getUemail().trim();
+		if(userMgmtRepository.countByUemailAndViewidNot(email, viewid) > 0) {
+			return VarsqlUtils.failResult(ResultStatusCode.DUPLICATES, null, null, ItemResponse.of("uemail"));
+		}
+
+		log.info("update user info user: {}, user id: {}", SecurityUtil.userViewId(), viewid);
+
+		entity.setUname(userForm.getUname().trim());
+		entity.setUemail(email);
+		entity.setOrgNm(trimToEmpty(userForm.getOrgNm()));
+		entity.setDeptNm(trimToEmpty(userForm.getDeptNm()));
+		entity.setDescription(userForm.getDescription() == null ? "" : userForm.getDescription());
+		entity = userMgmtRepository.save(entity);
+
+		return ResponseResult.item(UserMapper.INSTANCE.toDto(entity));
+	}
+
+	/**
+	 * 사용자 등록. 가입(JoinServiceImpl.saveUser)과 달리 매니저가 직접 만들므로 승인된 USER 로 저장한다.
+	 *
+	 * @param userForm 가입과 같은 입력 값
+	 * @return 만든 사용자 정보. 아이디 · 메일이 겹치면 DUPLICATES(body.item = uid / uemail)
+	 */
+	@Transactional(value=ResourceConfigConstants.APP_TRANSMANAGER, rollbackFor=Exception.class)
+	public ResponseResult createUser(UserReqeustDTO userForm) {
+		String uid = userForm.getUid().trim();
+		String email = userForm.getUemail().trim();
+
+		if(userMgmtRepository.countByUid(uid) > 0) {
+			return VarsqlUtils.failResult(ResultStatusCode.DUPLICATES, null, null, ItemResponse.of("uid"));
+		}
+		if(userMgmtRepository.countByUemail(email) > 0) {
+			return VarsqlUtils.failResult(ResultStatusCode.DUPLICATES, null, null, ItemResponse.of("uemail"));
+		}
+
+		log.info("create user user: {}, new user id: {}", SecurityUtil.userViewId(), uid);
+
+		UserEntity entity = userForm.toEntity();
+		entity.setUid(uid);
+		entity.setUemail(email);
+		entity.setUname(userForm.getUname().trim());
+		entity.setUserRole(AuthorityTypeImpl.USER.name());
+		entity.setAcceptYn(true);
+		entity.setBlockYn(false);
+		entity = userMgmtRepository.save(entity);
+
+		return ResponseResult.item(UserMapper.INSTANCE.toDto(entity));
+	}
+
+	private static String trimToEmpty(String value) {
+		return value == null ? "" : value.trim();
 	}
 
 	/**

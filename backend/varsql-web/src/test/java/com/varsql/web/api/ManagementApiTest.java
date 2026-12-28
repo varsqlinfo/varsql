@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -24,6 +25,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.mock.web.MockHttpSession;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.transaction.annotation.Transactional;
@@ -666,6 +668,159 @@ class ManagementApiTest extends BaseTestCase {
 		JsonNode result = json(mvcResult);
 		assertEquals(ResultStatusCode.FORBIDDEN.getCode(), result.at("/header/resultCode").asInt(),
 				mvcResult.getRequest().getRequestURI() + " : " + result);
+	}
+
+	/**
+	 * 사용자 정보 수정 : 이름 · 메일 · 회사 · 부서 · 설명만 바뀐다. 자기보다 권한이 낮은 사용자만 고칠 수 있고,
+	 * 다른 사용자가 쓰는 메일로는 바꿀 수 없다.
+	 */
+	@Test
+	void managerEditsUserInfo() throws Exception {
+		saveUser(MANAGER_ID, "MANAGER");
+		entityManager.flush();
+		entityManager.clear();
+		String viewidA = userInfoRepository.findByUid(USER_A).getViewid();
+		String adminViewid = userInfoRepository.findByUid(ADMIN_ID).getViewid();
+		MockHttpSession manager = login(MANAGER_ID);
+
+		JsonNode saved = json(mockMvc.perform(userInfo(put("/api/manager/users/" + viewidA), manager, " 새 이름 ", "new-a@varsql.test")).andReturn());
+		assertSuccess(saved);
+		assertEquals("새 이름", saved.at("/body/item/uname").asText(), "saved : " + saved);
+		entityManager.flush();
+		entityManager.clear();
+		UserEntity changed = userInfoRepository.findByUid(USER_A);
+		assertEquals("새 이름", changed.getUname());
+		assertEquals("new-a@varsql.test", changed.getUemail());
+		assertEquals("회사", changed.getOrgNm());
+		assertEquals("부서", changed.getDeptNm());
+		assertEquals("설명", changed.getDescription());
+		// 아이디 · 권한 · 상태는 보내도 바뀌지 않는다
+		assertEquals(USER_A, changed.getUid());
+		assertEquals("USER", changed.getUserRole());
+		assertTrue(changed.isAcceptYn());
+		assertFalse(changed.isBlockYn());
+		// 바뀐 뒤에도 같은 비밀번호로 로그인된다
+		login(USER_A);
+
+		// 자기 메일 그대로 저장은 된다. 다른 사용자의 메일은 안 된다
+		assertSuccess(json(mockMvc.perform(userInfo(put("/api/manager/users/" + viewidA), manager, "새 이름", "new-a@varsql.test")).andReturn()));
+		JsonNode duplicated = json(mockMvc.perform(userInfo(put("/api/manager/users/" + viewidA), manager, "새 이름", USER_B + "@varsql.test")).andReturn());
+		assertEquals(ResultStatusCode.DUPLICATES.getCode(), duplicated.at("/header/resultCode").asInt(), "duplicated : " + duplicated);
+		assertEquals("uemail", duplicated.at("/body/item").asText(), "duplicated : " + duplicated);
+
+		// 값 검사 : 이름 없음, 메일 형식
+		JsonNode noName = json(mockMvc.perform(userInfo(put("/api/manager/users/" + viewidA), manager, " ", "new-a@varsql.test")).andReturn());
+		assertEquals(ResultStatusCode.DATA_NOT_VALID.getCode(), noName.at("/header/resultCode").asInt(), "no name : " + noName);
+		JsonNode badMail = json(mockMvc.perform(userInfo(put("/api/manager/users/" + viewidA), manager, "이름", "not-mail")).andReturn());
+		assertEquals(ResultStatusCode.DATA_NOT_VALID.getCode(), badMail.at("/header/resultCode").asInt(), "bad mail : " + badMail);
+
+		// 매니저는 관리자를, 관리자는 자기 자신(같은 권한)을 고칠 수 없다. 일반 사용자는 이 API 를 쓸 수 없다
+		assertForbidden(mockMvc.perform(userInfo(put("/api/manager/users/" + adminViewid), manager, "x", "x@varsql.test")).andReturn());
+		assertForbidden(mockMvc.perform(userInfo(put("/api/manager/users/" + adminViewid), login(ADMIN_ID), "x", "x@varsql.test")).andReturn());
+		JsonNode byUser = json(mockMvc.perform(userInfo(put("/api/manager/users/" + viewidA), login(USER_B), "x", "x@varsql.test")).andReturn());
+		assertNotEquals(ResultStatusCode.SUCCESS.getCode(), byUser.at("/header/resultCode").asInt(), "by user : " + byUser);
+		assertEquals(ADMIN_ID, userInfoRepository.findByUid(ADMIN_ID).getUname());
+
+		// 없는 사용자
+		JsonNode missing = json(mockMvc.perform(userInfo(put("/api/manager/users/no-such-user"), manager, "x", "x@varsql.test")).andReturn());
+		assertEquals(ResultStatusCode.NOT_FOUND.getCode(), missing.at("/header/resultCode").asInt(), "missing : " + missing);
+	}
+
+	/** 매니저의 사용자 등록 : 승인된 USER 로 만들어지고 바로 로그인된다. 아이디 · 메일 중복과 값 검사는 가입과 같다 */
+	@Test
+	void managerCreatesUser() throws Exception {
+		saveUser(MANAGER_ID, "MANAGER");
+		entityManager.flush();
+		entityManager.clear();
+		MockHttpSession manager = login(MANAGER_ID);
+		String uid = "mgmtcreated";
+
+		JsonNode created = json(mockMvc.perform(newUser(manager, " " + uid + " ", uid + "@varsql.test", PW, PW)).andReturn());
+		assertSuccess(created);
+		assertEquals(uid, created.at("/body/item/uid").asText(), "created : " + created);
+		entityManager.flush();
+		entityManager.clear();
+		UserEntity saved = userInfoRepository.findByUid(uid);
+		assertNotNull(saved);
+		assertEquals("USER", saved.getUserRole());
+		assertTrue(saved.isAcceptYn());
+		assertFalse(saved.isBlockYn());
+		assertEquals("등록 사용자", saved.getUname());
+		assertEquals("회사", saved.getOrgNm());
+		assertNotEquals(PW, saved.getUpw(), "비밀번호는 암호화해 저장한다");
+		// 입력한 비밀번호로 로그인된다
+		MvcResult loginResult = mockMvc.perform(post("/login_check").header("X-Requested-With", "XMLHttpRequest")
+				.param("vsql_login_id", uid).param("vsql_login_password", PW).with(csrf())).andReturn();
+		assertSuccess(json(loginResult));
+
+		// 아이디 · 메일 중복
+		JsonNode dupId = json(mockMvc.perform(newUser(manager, uid, "other-" + uid + "@varsql.test", PW, PW)).andReturn());
+		assertEquals(ResultStatusCode.DUPLICATES.getCode(), dupId.at("/header/resultCode").asInt(), "dup id : " + dupId);
+		assertEquals("uid", dupId.at("/body/item").asText());
+		JsonNode dupMail = json(mockMvc.perform(newUser(manager, uid + "2", USER_A + "@varsql.test", PW, PW)).andReturn());
+		assertEquals(ResultStatusCode.DUPLICATES.getCode(), dupMail.at("/header/resultCode").asInt(), "dup mail : " + dupMail);
+		assertEquals("uemail", dupMail.at("/body/item").asText());
+
+		// 값 검사 : 비밀번호 확인, 메일 형식
+		JsonNode confirm = json(mockMvc.perform(newUser(manager, uid + "3", uid + "3@varsql.test", PW, PW + "x")).andReturn());
+		assertEquals(ResultStatusCode.DATA_NOT_VALID.getCode(), confirm.at("/header/resultCode").asInt(), "confirm : " + confirm);
+		assertEquals("confirmUpw", confirm.at("/body/item").asText());
+		JsonNode badMail = json(mockMvc.perform(newUser(manager, uid + "4", "not-mail", PW, PW)).andReturn());
+		assertEquals(ResultStatusCode.DATA_NOT_VALID.getCode(), badMail.at("/header/resultCode").asInt(), "bad mail : " + badMail);
+
+		// 일반 사용자는 등록할 수 없다
+		JsonNode byUser = json(mockMvc.perform(newUser(login(USER_A), uid + "5", uid + "5@varsql.test", PW, PW)).andReturn());
+		assertNotEquals(ResultStatusCode.SUCCESS.getCode(), byUser.at("/header/resultCode").asInt(), "by user : " + byUser);
+		assertNull(userInfoRepository.findByUid(uid + "5"));
+	}
+
+	private MockHttpServletRequestBuilder newUser(MockHttpSession session, String uid, String uemail, String upw, String confirmUpw) {
+		return post("/api/manager/users").session(session).with(csrf())
+				.param("uid", uid).param("uname", "등록 사용자").param("uemail", uemail).param("upw", upw).param("confirmUpw", confirmUpw)
+				.param("orgNm", "회사").param("deptNm", "부서").param("description", "설명");
+	}
+
+	/** 내 정보의 이메일 수정 : 형식과 중복을 검사한다. 보내지 않으면 그대로다 */
+	@Test
+	void profileEmailChange() throws Exception {
+		MockHttpSession userA = login(USER_A);
+		String mine = USER_A + "@varsql.test";
+
+		// 중복 확인 : 내 이메일은 세지 않는다
+		assertEquals(0, json(mockMvc.perform(get("/api/user/profile/email-check").session(userA).param("uemail", mine)).andReturn()).at("/body/item").asInt());
+		assertEquals(1, json(mockMvc.perform(get("/api/user/profile/email-check").session(userA).param("uemail", USER_B + "@varsql.test")).andReturn()).at("/body/item").asInt());
+		assertEquals(0, json(mockMvc.perform(get("/api/user/profile/email-check").session(userA).param("uemail", "free@varsql.test")).andReturn()).at("/body/item").asInt());
+
+		// 이메일을 보내지 않으면 바뀌지 않는다
+		assertSuccess(json(mockMvc.perform(put("/api/user/profile").session(userA).with(csrf()).param("uname", "사용자A")).andReturn()));
+		assertEquals(mine, json(mockMvc.perform(get("/api/user/profile").session(userA)).andReturn()).at("/body/item/uemail").asText());
+
+		// 다른 사용자의 이메일, 잘못된 형식, 빈 값은 거부한다
+		JsonNode duplicated = json(mockMvc.perform(put("/api/user/profile").session(userA).with(csrf())
+				.param("uname", "사용자A").param("uemail", USER_B + "@varsql.test")).andReturn());
+		assertEquals(ResultStatusCode.DUPLICATES.getCode(), duplicated.at("/header/resultCode").asInt(), "duplicated : " + duplicated);
+		assertEquals("uemail", duplicated.at("/body/item").asText());
+		JsonNode badMail = json(mockMvc.perform(put("/api/user/profile").session(userA).with(csrf())
+				.param("uname", "사용자A").param("uemail", "not-mail")).andReturn());
+		assertEquals(ResultStatusCode.DATA_NOT_VALID.getCode(), badMail.at("/header/resultCode").asInt(), "bad mail : " + badMail);
+		assertEquals("uemail", badMail.at("/body/item").asText());
+		JsonNode empty = json(mockMvc.perform(put("/api/user/profile").session(userA).with(csrf())
+				.param("uname", "사용자A").param("uemail", " ")).andReturn());
+		assertEquals(ResultStatusCode.DATA_NOT_VALID.getCode(), empty.at("/header/resultCode").asInt(), "empty : " + empty);
+		assertEquals(mine, json(mockMvc.perform(get("/api/user/profile").session(userA)).andReturn()).at("/body/item/uemail").asText());
+
+		// 새 이메일로 바꾼다. 같은 값으로 다시 저장해도 된다
+		assertSuccess(json(mockMvc.perform(put("/api/user/profile").session(userA).with(csrf())
+				.param("uname", "사용자A").param("uemail", "changed-a@varsql.test")).andReturn()));
+		assertEquals("changed-a@varsql.test", json(mockMvc.perform(get("/api/user/profile").session(userA)).andReturn()).at("/body/item/uemail").asText());
+		assertSuccess(json(mockMvc.perform(put("/api/user/profile").session(userA).with(csrf())
+				.param("uname", "사용자A").param("uemail", "changed-a@varsql.test")).andReturn()));
+	}
+
+	private MockHttpServletRequestBuilder userInfo(MockHttpServletRequestBuilder builder, MockHttpSession session, String uname, String uemail) {
+		return builder.session(session).with(csrf())
+				.param("uname", uname).param("uemail", uemail).param("orgNm", " 회사 ").param("deptNm", "부서").param("description", "설명")
+				.param("uid", "hacked").param("userRole", "ADMIN").param("blockYn", "true").param("acceptYn", "false");
 	}
 
 	private void saveUser(String uid, String role) {

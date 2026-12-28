@@ -102,6 +102,12 @@ export function toEditData(info: TableEditInfo, result: SqlResult | undefined): 
  * 조회 SQL 에 사용자가 적은 조건을 붙인다. 앞의 WHERE 와 끝의 ; 는 떼고, 비어 있으면 그대로 돌려준다.
  * 테이블 별칭은 t 다(조건에서 컬럼 이름만 써도 된다).
  */
+/** 적어 둔 조회 조건 끝에 컬럼 이름을 붙인다(머리글의 help 를 눌렀을 때). 앞에 글자가 있으면 한 칸 띄운다 */
+export function appendWhereColumn(where: string, name: string): string {
+  if (!name) return where;
+  return !where || /\s$/.test(where) ? `${where}${name}` : `${where} ${name}`;
+}
+
 export function withWhere(selectSql: string, where: string): string {
   const condition = where.trim().replace(/;+\s*$/, '').replace(/^where\s+/i, '').trim();
   return condition ? `${selectSql} WHERE ${condition}` : selectSql;
@@ -130,6 +136,22 @@ const existingKey = (index: number) => `r${index}`;
 const isNewKey = (key: unknown) => typeof key === 'string' && key.startsWith('n');
 
 /** 조회한 행 → 그리드 행. null 은 빈 칸으로 보인다 */
+/**
+ * 이어 읽은 행을 뒤에 붙인다. 조회 사이에 순서가 달라져 이미 읽은 행이 다시 오면 뺀다
+ * (행 식별자가 있으면 그것으로, 없으면 조회한 값 전체로 같은 행인지 본다).
+ */
+export function appendEditRows(data: EditData, page: EditRow[]): EditData {
+  const idOf = (row: EditRow) => (row.rowId != null ? `id:${row.rowId}` : `v:${JSON.stringify(row.original)}`);
+  const seen = new Set(data.rows.map(idOf));
+  const added = page.filter((row) => {
+    const id = idOf(row);
+    if (seen.has(id)) return false;
+    seen.add(id);
+    return true;
+  });
+  return added.length === 0 ? data : { columns: data.columns, rows: [...data.rows, ...added] };
+}
+
 export function toGridItems(data: EditData): GridItem[] {
   return data.rows.map((row, rowIndex) => {
     const item: GridItem = { [ROW_KEY]: existingKey(rowIndex), ...rowButtons() };
@@ -152,9 +174,9 @@ export function newGridItem(data: EditData, seq: number, values: Record<string, 
 
 /** 요청한 행이 화면의 어느 행인지 */
 export interface RowRef {
-  /** 그리드 행의 고유 값(ROW_KEY). 삭제한 행은 그리드에 없다 */
+  /** 그리드 행의 고유 값(ROW_KEY) */
   key: string;
-  /** 화면(그리드)의 행 번호(1 부터). 삭제한 행은 처음 조회했을 때의 번호 */
+  /** 화면(그리드)의 행 번호(1 부터). 그리드에 없는 행은 처음 조회했을 때의 번호 */
   no: number;
   action: TableRowEdit['action'];
 }
@@ -173,11 +195,12 @@ export interface GridDiff {
 
 /**
  * 그리드의 현재 행과 조회한 값을 비교해 바뀐 내용을 구한다(그리드의 내부 상태에 기대지 않는다).
- * - 조회한 행이 그리드에 없으면 삭제
+ * - 조회한 행이 삭제 표시(deleted : 그리드의 soft 삭제 상태 D 인 행의 키)이거나 그리드에 없으면 삭제.
+ *   삭제 표시한 행은 고친 칸이 있어도 삭제만 보낸다
  * - 조회한 행의 칸이 조회한 값과 다르면 수정. 비운 칸은 NULL 로 바꾼다
  * - 추가한 행은 적은 칸만 넣는다(비운 칸은 DB 의 기본값). 아무것도 적지 않은 행은 보내지 않는다
  */
-export function diffGridItems(data: EditData, items: GridItem[]): GridDiff {
+export function diffGridItems(data: EditData, items: GridItem[], deleted: ReadonlySet<string> = new Set()): GridDiff {
   const diff: GridDiff = { rows: [], refs: [], updated: 0, inserted: 0, deleted: 0, missing: [] };
   const byKey = new Map(items.map((item) => [String(item[ROW_KEY]), item]));
   const noOf = new Map(items.map((item, index) => [String(item[ROW_KEY]), index + 1]));
@@ -185,9 +208,9 @@ export function diffGridItems(data: EditData, items: GridItem[]): GridDiff {
   data.rows.forEach((row, rowIndex) => {
     const key = existingKey(rowIndex);
     const item = byKey.get(key);
-    if (!item) {
+    if (!item || deleted.has(key)) {
       diff.rows.push({ action: 'DELETE', rowId: row.rowId, original: row.original, values: {} });
-      diff.refs.push({ key, no: rowIndex + 1, action: 'DELETE' });
+      diff.refs.push({ key, no: noOf.get(key) ?? rowIndex + 1, action: 'DELETE' });
       diff.deleted++;
       return;
     }

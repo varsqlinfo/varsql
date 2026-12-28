@@ -19,6 +19,11 @@ Tomcat 을 따로 설치하지 않는다. app/varsql.war 안에 웹 서버가 �
                      비우면 JAVA_HOME, 그다음 PATH 의 java 를 쓴다.
   VARSQL_HOME        설치 경로(설정, 내부 DB, 업로드 파일, 로그). 비우면 이 폴더의 varsql-home.
   VARSQL_PORT        포트. 기본 12345.
+
+서버 설정 (varsql-home/config/application.properties)
+  설치하면 만들어진다. 값은 모두 주석이고, 바꿀 줄의 맨 앞 # 을 지운 뒤 다시 시작하면 그 값이 쓰인다.
+  주석으로 둔 줄은 기본 값이 쓰인다. 올리는 파일 크기 제한 등 Spring Boot 설정을 적을 수 있다.
+  포트는 여기 적어도 bin/env.bat/.sh 의 VARSQL_PORT 가 쓰인다.
   VARSQL_JAVA_OPTS   JVM 옵션. 기본 -Xms512m -Xmx2g.
 
   접속 경로(/varsql)는 바꿀 수 없다.

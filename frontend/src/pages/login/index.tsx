@@ -1,4 +1,5 @@
 import type { FormEvent } from 'react';
+import type { LoggedInUser, OtpNext } from './apis';
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { Button } from '@/common/components/ui/button';
@@ -9,8 +10,9 @@ import { ApiError } from '@/http/api-result';
 import { AuthLayout, FormAlert } from '@/layouts/AuthLayout';
 import { fetchResetMode } from '@/pages/password/apis';
 import { afterLoginPath, useUserStore } from '@/stores/user';
-import { login, logout } from './apis';
+import { isOtpNext, login, logout } from './apis';
 import { clearLoginLost, isLoginLost, markLoginSuccess } from './login-lost';
+import { OtpStep, RecoveryCodes } from './OtpStep';
 
 /** 로그인 화면(기존 login/loginForm.jsp) */
 export default function LoginPage() {
@@ -27,6 +29,10 @@ export default function LoginPage() {
   // 로그인 직후 로그인이 풀렸을 때(같은 주소의 다른 포트 VarSQL 이 쿠키를 덮어쓴 경우 등) 캐시 정리를 안내한다
   const [loginLost] = useState(isLoginLost);
   const [clearing, setClearing] = useState(false);
+  // 비밀번호는 맞았고 추가 인증(OTP)이 남았다
+  const [otp, setOtp] = useState<OtpNext | null>(null);
+  // 인증 앱 등록을 막 마친 로그인 : 복구 코드를 보여 준 뒤 다음 화면으로 간다
+  const [recovery, setRecovery] = useState<LoggedInUser | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -50,6 +56,31 @@ export default function LoginPage() {
     window.location.reload();
   };
 
+  /** 로그인을 마치고 다음 화면으로 간다 */
+  const enter = (loginUser: LoggedInUser) => {
+    markLoginSuccess();
+    const next = afterLoginPath(loginUser, location.state);
+    // 사용자 설정 언어가 다르면 그 언어로 다음 화면을 연다
+    if (changeLanguage(loginUser.locale, { href: `${import.meta.env.BASE_URL.replace(/\/+$/, '')}${next}` })) return;
+    setUser(loginUser);
+    navigate(next, { replace: true });
+  };
+
+  /** 로그인됐다. 복구 코드를 받았으면 먼저 보여 준다 */
+  const finishLogin = (loginUser: LoggedInUser) => {
+    setOtp(null);
+    setPassword('');
+    if (loginUser.recoveryCodes?.length) setRecovery(loginUser);
+    else enter(loginUser);
+  };
+
+  /** 추가 인증을 그만두고 아이디 · 비밀번호 입력으로 돌아간다 */
+  const cancelOtp = () => {
+    setOtp(null);
+    setPassword('');
+    setError(null);
+  };
+
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
     if (!uid.trim() || !password) {
@@ -59,13 +90,9 @@ export default function LoginPage() {
     setSubmitting(true);
     setError(null);
     try {
-      const loginUser = await login({ uid: uid.trim(), password, rememberMe });
-      markLoginSuccess();
-      const next = afterLoginPath(loginUser, location.state);
-      // 사용자 설정 언어가 다르면 그 언어로 다음 화면을 연다
-      if (changeLanguage(loginUser.locale, { href: `${import.meta.env.BASE_URL.replace(/\/+$/, '')}${next}` })) return;
-      setUser(loginUser);
-      navigate(next, { replace: true });
+      const result = await login({ uid: uid.trim(), password, rememberMe });
+      if (isOtpNext(result)) setOtp(result);
+      else finishLogin(result);
     } catch (e) {
       if (e instanceof ApiError && e.isSetupRequired) {
         navigate('/setup', { replace: true });
@@ -76,6 +103,22 @@ export default function LoginPage() {
       setSubmitting(false);
     }
   };
+
+  if (recovery) {
+    return (
+      <AuthLayout title="VarSQL" description={t('복구 코드를 보관하세요.')}>
+        <RecoveryCodes codes={recovery.recoveryCodes ?? []} onConfirm={() => enter(recovery)} />
+      </AuthLayout>
+    );
+  }
+
+  if (otp) {
+    return (
+      <AuthLayout title="VarSQL" description={otp.otpStatus === 'SETUP' ? t('로그인하려면 인증 앱을 등록하세요.') : t('추가 인증이 필요합니다.')}>
+        <OtpStep uid={uid.trim()} password={password} rememberMe={rememberMe} first={otp} onDone={finishLogin} onCancel={cancelOtp} />
+      </AuthLayout>
+    );
+  }
 
   return (
     <AuthLayout

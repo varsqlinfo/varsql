@@ -5,7 +5,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { useImperativeHandle, useRef, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '@/http/api-result';
-import { diffGridItems, editSummary, fieldOf, keepLongText, newGridItem, previewLongText, toEditData, toGridItems, withWhere } from '@/pages/database/workspace/tools/tableDataEdit';
+import { appendEditRows, appendWhereColumn, diffGridItems, editSummary, fieldOf, keepLongText, newGridItem, previewLongText, toEditData, toGridItems, withWhere } from '@/pages/database/workspace/tools/tableDataEdit';
 import { TableDataEditDialog } from '@/pages/database/workspace/tools/TableDataEditDialog';
 
 const mocks = vi.hoisted(() => ({
@@ -18,12 +18,12 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@/pages/database/workspace/apis/tools', () => ({ fetchTableEditInfo: mocks.fetchTableEditInfo, applyTableEdits: mocks.applyTableEdits }));
 vi.mock('@/pages/database/workspace/apis', () => ({ executeSql: mocks.executeSql }));
 /** 테스트에서 그리드를 다루는 손잡이(칸 고치기, 행 고르기) */
-const gridCtl: { dblClick?: (key: string, field: string) => void; edit?: (key: string, field: string, value: string) => void; select?: (key: string) => void; items?: () => GridItem[] } = {};
+const gridCtl: { status?: (key: string) => string | undefined; options?: Record<string, unknown>; dblClick?: (key: string, field: string) => void; edit?: (key: string, field: string, value: string) => void; select?: (key: string) => void; items?: () => GridItem[] } = {};
 
 interface FakeGridProps {
   ref?: React.Ref<unknown>;
   items: GridItem[];
-  fields: { name: string; label: string; editable?: boolean; cellClassName?: string; renderer?: { type?: string; click?: (info: { item: GridItem }) => void } }[];
+  fields: { name: string; label: string; headerHelp?: string; editable?: boolean; cellClassName?: string | ((info: { item: GridItem }) => string); renderer?: { type?: string; click?: (info: { item: GridItem }) => void } }[];
   options: { rowIdField: string; body?: { cellDblClick?: (info: { item?: GridItem; field?: { name?: string } }) => void }; toolbar: { items: { children: { name: string; label: string; renderer?: unknown; click?: () => void; search?: () => unknown }[] }[][] } };
   onItemsChange?: (items: GridItem[]) => void;
 }
@@ -35,6 +35,8 @@ vi.mock('@daracl/grid-react', () => ({
     const [source, setSource] = useState(items);
     const live = useRef(items);
     const selected = useRef<string[]>([]);
+    // 그리드의 soft 삭제 : 삭제 표시한 행의 키
+    const deleted = useRef(new Set<string>());
     const whereInput = useRef<HTMLInputElement>(null);
     const idField = options.rowIdField;
     const put = (next: GridItem[], notify = true) => {
@@ -48,16 +50,34 @@ vi.mock('@daracl/grid-react', () => ({
       live.current = items;
       setRows(items);
       selected.current = [];
+      deleted.current = new Set();
     }
     const grid = {
       getAllItems: () => live.current,
       createItem: (item: GridItem) => put([...live.current, item]),
+      // 조회한 행으로 붙인다(상태 R). rowId + before 면 그 행 앞에 넣는다
+      addItems: (added: GridItem[], opts?: { rowId?: string; position?: string }) => {
+        const at = opts?.rowId && opts.position === 'before' ? live.current.findIndex((item) => item[idField] === opts.rowId) : -1;
+        put(at < 0 ? [...live.current, ...added] : [...live.current.slice(0, at), ...added, ...live.current.slice(at)]);
+      },
       removeItems: (ids: string[]) => {
         selected.current = [];
-        put(live.current.filter((item) => !ids.includes(String(item[idField]))));
+        // deleteMode 'soft' + softDeleteNewRows false : 추가한 행(n…)만 표에서 빼고 나머지는 삭제 표시만 한다
+        const soft = (options as { deleteMode?: string }).deleteMode === 'soft';
+        ids.filter((id) => soft && !id.startsWith('n')).forEach((id) => deleted.current.add(id));
+        put(live.current.filter((item) => !ids.includes(String(item[idField])) || deleted.current.has(String(item[idField]))).map((item) => ({ ...item })));
       },
+      restoreItems: (ids: string[]) => {
+        ids.forEach((id) => deleted.current.delete(id));
+        put(live.current.map((item) => ({ ...item })));
+        return ids;
+      },
+      getItemStatus: (id: string) => (deleted.current.has(id) ? 'D' : id.startsWith('n') ? 'C' : 'R'),
       updateItems: (changes: GridItem[]) => put(live.current.map((item) => ({ ...item, ...changes.find((change) => change[idField] === item[idField]) }))),
-      setItems: (next: GridItem[]) => put(next, false),
+      setItems: (next: GridItem[]) => {
+        deleted.current = new Set();
+        put(next, false);
+      },
       selectRowById: (id: string) => {
         selected.current = [id];
       },
@@ -73,6 +93,8 @@ vi.mock('@daracl/grid-react', () => ({
     gridCtl.select = (key) => grid.selectRowById(key);
     gridCtl.dblClick = (key, field) => options.body?.cellDblClick?.({ item: grid.getItemById(key), field: { name: field } });
     gridCtl.items = () => live.current;
+    gridCtl.status = (key) => grid.getItemStatus(key);
+    gridCtl.options = options as unknown as Record<string, unknown>;
     return (
       <div>
         {options.toolbar.items.flat().flatMap((layout) => layout.children).map((button) => (button.renderer === 'search'
@@ -84,12 +106,22 @@ vi.mock('@daracl/grid-react', () => ({
             )
           : <button key={button.name} type="button" onClick={button.click}>{button.label}</button>))}
         <table>
-          <thead><tr>{fields.map((field) => <th key={field.name}>{field.label}</th>)}</tr></thead>
+          <thead>
+            <tr>
+              {fields.map((field) => (
+                <th key={field.name}>
+                  {field.label}
+                  {/* 머리글 help : 누르면 options.header.help.click 을 부른다 */}
+                  {field.headerHelp ? <button type="button" onClick={() => (options as unknown as { header?: { help?: { click?: (info: { field: { name: string } }) => void } } }).header?.help?.click?.({ field: { name: field.name } })}>{`${field.label} help`}</button> : null}
+                </th>
+              ))}
+            </tr>
+          </thead>
           <tbody>
             {rows.map((row) => (
               <tr key={String(row[idField])} data-row={String(row[idField])}>
                 {fields.map((field) => (
-                  <td key={field.name} className={field.cellClassName}>
+                  <td key={field.name} className={typeof field.cellClassName === 'function' ? field.cellClassName({ item: row }) : field.cellClassName}>
                     {field.renderer?.type === 'button'
                       ? <button type="button" aria-label={`${String(row[idField])} ${String(row[field.name])}`} onClick={() => field.renderer?.click?.({ item: row })}>{String(row[field.name])}</button>
                       : String(row[field.name] ?? '')}
@@ -233,6 +265,39 @@ describe('데이터 수정 : 값 처리', () => {
     expect(diff.missing).toEqual([{ ref: { key: 'n3', no: 5, action: 'INSERT' }, columns: ['ID'] }]);
   });
 
+  it('삭제 표시한 행은 표에 남아 있어도 삭제로 보낸다(고친 칸은 보내지 않는다). 번호는 화면의 행 번호', () => {
+    const data = toEditData(ROWID_INFO, RESULT);
+    const items = toGridItems(data);
+    const current = [items[0], { ...items[1], f1: 'x' }, items[2]];
+    const diff = diffGridItems(data, current, new Set(['r1']));
+    expect(diff.rows).toEqual([{ action: 'DELETE', rowId: '12', original: { ID: 2, NAME: null, MEMO: null }, values: {} }]);
+    expect(diff.refs).toEqual([{ key: 'r1', no: 2, action: 'DELETE' }]);
+    expect(diff.deleted).toBe(1);
+  });
+
+  it('이어 읽은 행은 뒤에 붙이고, 이미 읽은 행(같은 행 식별자 / 같은 값)은 뺀다', () => {
+    const data = toEditData(ROWID_INFO, RESULT);
+    const merged = appendEditRows(data, [
+      { rowId: '13', original: { ID: 3, NAME: 'three', MEMO: null } },
+      { rowId: '14', original: { ID: 4, NAME: 'four', MEMO: null } },
+    ]);
+    expect(merged.rows.map((row) => row.rowId)).toEqual(['11', '12', '13', '14']);
+    expect(merged.columns).toBe(data.columns);
+    expect(toGridItems(merged).at(-1)).toMatchObject({ vsqlRow: 'r3', f0: '4', f1: 'four' });
+    // 붙일 행이 없으면 그대로
+    expect(appendEditRows(data, [{ rowId: '11', original: {} }])).toBe(data);
+    // 행 식별자가 없으면 조회한 값으로 같은 행인지 본다
+    const noId = { columns: data.columns, rows: [{ rowId: null, original: { ID: 1 } }] };
+    expect(appendEditRows(noId, [{ rowId: null, original: { ID: 1 } }, { rowId: null, original: { ID: 2 } }]).rows).toHaveLength(2);
+  });
+
+  it('조회 조건에 컬럼 이름 넣기 : 끝에 붙이고, 앞에 글자가 있으면 한 칸 띄운다', () => {
+    expect(appendWhereColumn('', 'ID')).toBe('ID');
+    expect(appendWhereColumn('ID > 1 and', 'NAME')).toBe('ID > 1 and NAME');
+    expect(appendWhereColumn('ID > 1 and ', 'NAME')).toBe('ID > 1 and NAME');
+    expect(appendWhereColumn('ID > 1', '')).toBe('ID > 1');
+  });
+
   it('조회 조건 : 앞의 WHERE 와 끝의 ; 는 떼고 붙인다. 비어 있으면 그대로', () => {
     expect(withWhere('SELECT t.* FROM T1 t', '')).toBe('SELECT t.* FROM T1 t');
     expect(withWhere('SELECT t.* FROM T1 t', '  ')).toBe('SELECT t.* FROM T1 t');
@@ -343,7 +408,7 @@ describe('데이터 수정 창', () => {
     expect(mocks.executeSql).toHaveBeenCalledTimes(1);
   });
 
-  it('툴바의 행 추가, 행 앞의 삭제 버튼 : 추가한 행과 삭제를 함께 보낸다', async () => {
+  it('툴바의 행 추가, 행 앞의 삭제 버튼 : 조회한 행은 표에 남기고 삭제 표시만 한다. 추가한 행과 삭제를 함께 보낸다', async () => {
     mocks.confirmDialog.mockResolvedValue(true);
     mocks.applyTableEdits.mockResolvedValue({ updated: 0, inserted: 1, deleted: 1 });
     await open();
@@ -353,8 +418,24 @@ describe('데이터 수정 창', () => {
     edit(key, 'f0', '7');
     edit(key, 'f1', 'seven');
 
+    // 조회한 행 : 표에 남고 삭제 표시가 붙는다. 다시 누르면 풀린다
     fireEvent.click(screen.getByRole('button', { name: 'r2 삭제' }));
-    expect(gridCtl.items!().map((item) => item.vsqlRow)).toEqual(['r0', 'r1', key]);
+    expect(gridCtl.items!().map((item) => item.vsqlRow)).toEqual(['r0', 'r1', 'r2', key]);
+    // 삭제 표시는 그리드의 soft 삭제에 맡긴다(추가한 행은 바로 뺀다). 삭제 표시한 행에서도 삭제 버튼은 눌린다
+    expect(gridCtl.options).toMatchObject({ deleteMode: 'soft', softDeleteNewRows: false, selectionMode: 'multiCell' });
+    expect(gridCtl.status!('r2')).toBe('D');
+    expect(gridCtl.status!('r1')).toBe('R');
+    expect(screen.getByRole('button', { name: '저장 (2행)' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'r2 삭제' }));
+    expect(gridCtl.status!('r2')).toBe('R');
+    expect(screen.getByRole('button', { name: '저장 (1행)' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'r2 삭제' }));
+
+    // 추가한 행은 DB 에 없으므로 표에서 바로 뺀다
+    fireEvent.click(screen.getByRole('button', { name: '행 추가' }));
+    const extra = addedKeys()[1];
+    fireEvent.click(screen.getByRole('button', { name: `${extra} 삭제` }));
+    expect(gridCtl.items!().map((item) => item.vsqlRow)).toEqual(['r0', 'r1', 'r2', key]);
 
     fireEvent.click(screen.getByRole('button', { name: '저장 (2행)' }));
     await waitFor(() => expect(mocks.applyTableEdits).toHaveBeenCalled());
@@ -486,6 +567,21 @@ describe('데이터 수정 창', () => {
     expect(mocks.applyTableEdits).not.toHaveBeenCalled();
   });
 
+  it('머리글의 help 를 누르면 그 컬럼 이름이 WHERE 조건 끝에 들어간다. 아이콘 열에는 help 가 없다', async () => {
+    await open();
+    const where = screen.getByLabelText('WHERE') as HTMLInputElement;
+    fireEvent.click(screen.getByRole('button', { name: /^ID.* help$/ }));
+    expect(where.value).toBe('ID');
+    // 적어 둔 조건 뒤에 붙인다
+    where.value = 'ID > 1 and';
+    fireEvent.click(screen.getByRole('button', { name: /^NAME.* help$/ }));
+    expect(where.value).toBe('ID > 1 and NAME');
+    // 데이터 컬럼에만 있다(수정 / 삭제 아이콘 열에는 없다)
+    expect(screen.getAllByRole('button', { name: / help$/ })).toHaveLength(3);
+    // 넣기만 하고 조회하지는 않는다
+    expect(mocks.executeSql).toHaveBeenCalledTimes(1);
+  });
+
   it('툴바의 WHERE 조건으로 다시 읽고, 다시 조회 / 저장 뒤에도 같은 조건을 쓴다', async () => {
     await open();
     const where = screen.getByRole('textbox', { name: 'WHERE' });
@@ -523,5 +619,46 @@ describe('데이터 수정 창', () => {
     render(<TableDataEditDialog conuid="c1" objectName="T1" schema="PUBLIC" limit={100} onClose={() => {}} />);
     expect(await screen.findByText('이 DB 는 데이터 수정을 지원하지 않습니다.')).toBeTruthy();
     expect(mocks.executeSql).not.toHaveBeenCalled();
+  });
+
+  it('이어 읽기 : 한 번에 읽는 행 수를 채웠으면 다음 행을 읽어 뒤에 붙인다. 고친 내용과 삭제 표시, 추가한 행은 그대로다', async () => {
+    const page = (from: number, count: number): SqlResult => ({
+      ...RESULT,
+      data: Array.from({ length: count }, (_, index) => ({ A: 100 + from + index, B: from + index, C: `name${from + index}`, D: null })),
+    });
+    mocks.executeSql.mockReset();
+    mocks.executeSql.mockResolvedValueOnce([page(1, 3)]).mockResolvedValueOnce([page(4, 3)]).mockResolvedValueOnce([page(7, 1)]);
+    render(<TableDataEditDialog conuid="c1" objectName="T1" schema="PUBLIC" limit={3} onClose={() => {}} />);
+    expect(await screen.findByText('3행을 읽었습니다.')).toBeTruthy();
+
+    // 고치고, 삭제 표시하고, 행을 추가한 뒤 이어 읽는다
+    edit('r0', 'f1', 'changed');
+    fireEvent.click(screen.getByRole('button', { name: 'r1 삭제' }));
+    fireEvent.click(screen.getByRole('button', { name: '행 추가' }));
+    const [added] = addedKeys();
+    fireEvent.click(screen.getByRole('button', { name: '다음 3행 읽기' }));
+    expect(await screen.findByText('6행을 읽었습니다.')).toBeTruthy();
+    expect(mocks.executeSql.mock.calls[1][1]).toMatchObject({ sql: ROWID_INFO.selectSql, limit: 3, offset: 3 });
+    // 이어 읽은 행은 추가한 행 앞에 온다
+    expect(gridCtl.items!().map((item) => item.vsqlRow)).toEqual(['r0', 'r1', 'r2', 'r3', 'r4', 'r5', added]);
+    expect(gridCtl.items!()[0].f1).toBe('changed');
+    expect(gridCtl.items!()[3]).toMatchObject({ f0: '4', f1: 'name4' });
+    expect(gridCtl.status!('r1')).toBe('D');
+    expect(screen.getByRole('button', { name: '저장 (2행)' })).toBeTruthy();
+
+    // 마지막 조회가 덜 차면 끝이다
+    fireEvent.click(screen.getByRole('button', { name: '다음 3행 읽기' }));
+    expect(await screen.findByText('7행을 모두 읽었습니다.')).toBeTruthy();
+    expect(mocks.executeSql.mock.calls[2][1]).toMatchObject({ offset: 6 });
+    expect(screen.queryByRole('button', { name: '다음 3행 읽기' })).toBeNull();
+    // 이어 읽은 행을 고치면 그 행의 식별자로 보낸다
+    edit('r6', 'f1', 'last');
+    expect(screen.getByRole('button', { name: '저장 (3행)' })).toBeTruthy();
+  });
+
+  it('이어 읽기 : 한 번에 읽는 행 수보다 적게 읽었으면 더 읽지 않는다', async () => {
+    await open();
+    expect(screen.getByText('3행을 모두 읽었습니다.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /행 읽기$/ })).toBeNull();
   });
 });

@@ -35,6 +35,13 @@ public class VarsqlAuthenticationFailHandler implements AuthenticationFailureHan
 
     	// React(SPA) 로그인: JSON 응답. 실패 사유(아이디 없음 / 비밀번호 불일치)는 구분하지 않고 같은 메시지 코드로 내려준다.
     	// 예외 메시지에 입력한 아이디가 들어 있어 계정 존재 여부가 드러나므로 차단 사용자 외에는 메시지를 넣지 않는다(varhub 와 동일).
+    	// 비밀번호는 맞았고 추가 인증(OTP)이 남았다 : 다음에 할 일을 내려준다(로그인 실패가 아니다)
+    	if (ex instanceof LoginOtpService.Required otp) {
+    		res.setHeader("Cache-Control", "no-store");
+    		VarsqlUtils.writeJson(res, ResponseResult.item(otp.getNext()));
+    		return;
+    	}
+
     	if(VarsqlUtils.isAjaxRequest(req)) {
     		boolean blockingUser = ex instanceof BlockingUserException;
     		ResponseHeader.ResponseHeaderBuilder header = ResponseHeader.builder()

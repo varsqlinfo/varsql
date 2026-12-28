@@ -10,6 +10,7 @@ import { toast } from 'sonner';
 import { choiceDialog } from '@/common/components/ConfirmDialog';
 import { monaco } from '@/common/components/SqlEditor/monaco';
 import { EDITOR_SCROLLBAR, MONACO_CONTAINER_CLASS } from '@/common/components/SqlEditor/options';
+import { monacoOverflowNode } from '@/common/components/SqlEditor/overflowNode';
 import { Button } from '@/common/components/ui/button';
 import { useDarkMode } from '@/common/hooks/useDarkMode';
 import { useHorizontalWheel } from '@/common/hooks/useHorizontalWheel';
@@ -708,7 +709,7 @@ export function SqlEditorPanel({ panel }: PanelComponentProps) {
                   onChange={(value) => {
                     if (activeIdRef.current) tabStore.getState().setContent(activeIdRef.current, value ?? '');
                   }}
-                  options={{ ...toMonacoOptions(editorSettings), minimap: { enabled: minimap }, scrollbar: EDITOR_SCROLLBAR, automaticLayout: true, scrollBeyondLastLine: false, quickSuggestions: { other: true, comments: false, strings: false }, suggestOnTriggerCharacters: true, fixedOverflowWidgets: true, wordWrap: wordWrap ? 'on' : 'off' }}
+                  options={{ ...toMonacoOptions(editorSettings), minimap: { enabled: minimap }, scrollbar: EDITOR_SCROLLBAR, automaticLayout: true, scrollBeyondLastLine: false, quickSuggestions: { other: true, comments: false, strings: false }, suggestOnTriggerCharacters: true, fixedOverflowWidgets: true, overflowWidgetsDomNode: monacoOverflowNode(), wordWrap: wordWrap ? 'on' : 'off' }}
                 />
               )
             : (

@@ -182,8 +182,8 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  '@daracl/grid': file:vendor/daracl-grid-1.0.2.tgz
-  '@daracl/grid-react': file:vendor/daracl-grid-react-1.0.1.tgz
+  '@daracl/grid': file:vendor/daracl-grid-1.0.7.tgz
+  '@daracl/grid-react': file:vendor/daracl-grid-react-1.0.7.tgz
   '@daracl/layout': file:vendor/daracl-layout-0.1.1.tgz
   dompurify: 3.5.1
   htmlparser2: 12.0.0
@@ -209,11 +209,11 @@ importers:
         specifier: 0.1.1
         version: 0.1.1(@daracl/core@0.0.15)(@daracl/datetimepicker@0.0.21(@daracl/core@0.0.15))(@daracl/toast@0.0.14(@daracl/core@0.0.15))
       '@daracl/grid':
-        specifier: file:vendor/daracl-grid-1.0.2.tgz
-        version: file:vendor/daracl-grid-1.0.2.tgz
+        specifier: file:vendor/daracl-grid-1.0.7.tgz
+        version: file:vendor/daracl-grid-1.0.7.tgz(@daracl/core@0.0.15)
       '@daracl/grid-react':
-        specifier: file:vendor/daracl-grid-react-1.0.1.tgz
-        version: file:vendor/daracl-grid-react-1.0.1.tgz(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: file:vendor/daracl-grid-react-1.0.7.tgz
+        version: file:vendor/daracl-grid-react-1.0.7.tgz(@daracl/core@0.0.15)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@daracl/layout':
         specifier: file:vendor/daracl-layout-0.1.1.tgz
         version: file:vendor/daracl-layout-0.1.1.tgz(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -253,6 +253,9 @@ importers:
       pdfkit:
         specifier: 0.20.2
         version: 0.20.2
+      qrcode-generator:
+        specifier: 2.0.4
+        version: 2.0.4
       react:
         specifier: 19.3.1
         version: 19.3.1
@@ -421,18 +424,20 @@ packages:
       '@daracl/datetimepicker': '>=0.0.19 <0.1.0'
       '@daracl/toast': '>=0.0.10 <0.1.0'
 
-  '@daracl/grid-react@file:vendor/daracl-grid-react-1.0.1.tgz':
-    resolution: {integrity: sha512-flDxwdztGiaHbi3+JftdGC/47qjFz056Dl9AcX7SkgOebkvubT8IA2JPJNK7gAWexcqwo0Kn93ZhazGuOOVoVA==, tarball: file:vendor/daracl-grid-react-1.0.1.tgz}
-    version: 1.0.1
+  '@daracl/grid-react@file:vendor/daracl-grid-react-1.0.7.tgz':
+    resolution: {integrity: sha512-4Zb95AAJ2YvRAOZFsobKyT3PRnLQsrTezV7MKqxgEmymVq+BK1uhG4c7aZNmwKLhngUguaWUQoSuQpr6rDjMVg==, tarball: file:vendor/daracl-grid-react-1.0.7.tgz}
+    version: 1.0.7
     engines: {node: ^20.19.0 || >=22.12.0}
     peerDependencies:
       react: ^18.2.0 || ^19.0.0
       react-dom: ^18.2.0 || ^19.0.0
 
-  '@daracl/grid@file:vendor/daracl-grid-1.0.2.tgz':
-    resolution: {integrity: sha512-l5NpJEvFpgi4Hsw43tf6GkRT7jUuE49IoehEzF+YCS5zHSJ1Xs+jOyONgyLcFYv0pad6AvxWJUyZZP7rX5jOOA==, tarball: file:vendor/daracl-grid-1.0.2.tgz}
-    version: 1.0.2
+  '@daracl/grid@file:vendor/daracl-grid-1.0.7.tgz':
+    resolution: {integrity: sha512-QXV633/fu1VQ4E6pm8UpczeDBTqfzRXTmQ6LDWOvsOPF/nPPQwm/siB73LvdWH1WUin9k9odPtvN9gnIb2yhow==, tarball: file:vendor/daracl-grid-1.0.7.tgz}
+    version: 1.0.7
     engines: {node: ^20.19.0 || >=22.12.0}
+    peerDependencies:
+      '@daracl/core': '>=0.0.15 <0.1.0'
 
   '@daracl/layout@file:vendor/daracl-layout-0.1.1.tgz':
     resolution: {integrity: sha512-fRs0kC8rt06L7ImDOTuVtOtINCy0X3yiNGjLYVTsssNrYpiUsxNzLKS8LddCdJDRfON7Gu4pZ4LY9BWdgJJ3nw==, tarball: file:vendor/daracl-layout-0.1.1.tgz}
@@ -1674,6 +1679,9 @@ packages:
     resolution: {integrity: sha512-+Owyggi9IxT1ePKGafcI87ubSmxol6smwJ+RAHDQlx9+9cPwFWDiKFFCPuWhr9ignlGpZ9vDQLw67N4dcTVFEA==}
     engines: {node: '>=20'}
 
+  qrcode-generator@2.0.4:
+    resolution: {integrity: sha512-mZSiP6RnbHl4xL2Ap5HfkjLnmxfKcPWpWe/c+5XxCuetEenqmNFf1FH/ftXPCtFG5/TDobjsjz6sSNL0Sr8Z9g==}
+
   react-dom@19.3.1:
     resolution: {integrity: sha512-Y0bARz53lhEC1NMCASs0/j+faB/zqt3R8hpvg1e8+61ZVJ4UL0UdC4cBbXfZMcIuhrfgeILTLe+ZeBCavQPtKQ==}
     peerDependencies:
@@ -2138,15 +2146,16 @@ snapshots:
     transitivePeerDependencies:
       - sass
 
-  '@daracl/grid-react@file:vendor/daracl-grid-react-1.0.1.tgz(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@daracl/grid-react@file:vendor/daracl-grid-react-1.0.7.tgz(@daracl/core@0.0.15)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@daracl/grid': file:vendor/daracl-grid-1.0.2.tgz
+      '@daracl/grid': file:vendor/daracl-grid-1.0.7.tgz(@daracl/core@0.0.15)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
     transitivePeerDependencies:
+      - '@daracl/core'
       - sass
 
-  '@daracl/grid@file:vendor/daracl-grid-1.0.2.tgz':
+  '@daracl/grid@file:vendor/daracl-grid-1.0.7.tgz(@daracl/core@0.0.15)':
     dependencies:
       '@daracl/core': 0.0.15
       '@daracl/ui-style': 0.0.8
@@ -3269,6 +3278,8 @@ snapshots:
   qified@0.10.1:
     dependencies:
       hookified: 2.2.0
+
+  qrcode-generator@2.0.4: {}
 
   react-dom@19.3.1(react@19.3.1):
     dependencies:

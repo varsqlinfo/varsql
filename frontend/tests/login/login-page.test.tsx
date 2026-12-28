@@ -10,7 +10,8 @@ import { useUserStore } from '@/stores/user';
 const loginMock = vi.fn();
 const logoutMock = vi.fn();
 const fetchMeMock = vi.fn();
-vi.mock('@/pages/login/apis', () => ({
+vi.mock('@/pages/login/apis', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   login: (...args: unknown[]) => loginMock(...args),
   fetchMe: () => fetchMeMock(),
   logout: () => logoutMock(),

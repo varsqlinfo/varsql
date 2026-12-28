@@ -1,5 +1,5 @@
 import type { SideMenu } from '@/common/components/layout/SideMenuLayout';
-import { Bot, Bug, Database, DatabaseZap, Info, Plug, UserCog } from 'lucide-react';
+import { Bot, Bug, Database, DatabaseZap, Info, Mail, Plug, UserCog } from 'lucide-react';
 import { SideMenuLayout } from '@/common/components/layout/SideMenuLayout';
 import { t } from '@/common/i18n';
 
@@ -10,6 +10,8 @@ export const ADMIN_MENUS: SideMenu[] = [
   { to: '/admin/database-managers', label: t('Database & 매니저 관리'), icon: DatabaseZap },
   { to: '/admin/error-logs', label: t('에러 로그'), icon: Bug },
   { to: '/admin/drivers', label: t('JDBC 제공자 관리'), icon: Plug },
+  // 메일 제목 · 본문 템플릿(새 기능). 로그인 추가 인증(OTP) 메일이 쓴다
+  { to: '/admin/content-templates', label: t('내용 템플릿 관리'), icon: Mail },
   {
     // AI 설정(새 기능): Provider 연결 정보, 모델, 프롬프트
     label: t('AI 설정'),

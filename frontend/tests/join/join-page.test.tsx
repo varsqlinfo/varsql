@@ -9,12 +9,13 @@ import { fieldByLabel } from '../helpers';
 
 const api = vi.hoisted(() => ({ countUid: vi.fn(), countEmail: vi.fn(), join: vi.fn(), login: vi.fn() }));
 vi.mock('@/pages/join/apis', () => ({ countUid: api.countUid, countEmail: api.countEmail, join: api.join }));
-vi.mock('@/pages/login/apis', () => ({ login: api.login, fetchMe: vi.fn(), logout: vi.fn() }));
+vi.mock('@/pages/login/apis', async (importOriginal) => ({ ...(await importOriginal<object>()), login: api.login, fetchMe: vi.fn(), logout: vi.fn() }));
 
 function renderJoin() {
   const router = createMemoryRouter([
     { path: '/join', element: <JoinPage /> },
     { path: '/guest', element: <div>guest main</div> },
+    { path: '/login', element: <div>login page</div> },
   ], { initialEntries: ['/join'] });
   render(<RouterProvider router={router} />);
 }
@@ -69,6 +70,15 @@ describe('회원가입', () => {
     await waitFor(() => expect(screen.getByText('guest main')).toBeInTheDocument());
     expect(api.join).toHaveBeenCalledWith(expect.objectContaining({ uid: 'newuser', uemail: 'new@varsql.test', upw: 'pass1234', confirmUpw: 'pass1234' }));
     expect(api.login).toHaveBeenCalledWith({ uid: 'newuser', password: 'pass1234' });
+  });
+
+  it('추가 인증(OTP)을 쓰는 설치면 가입 뒤 로그인 화면으로 간다', async () => {
+    api.join.mockResolvedValue(undefined);
+    api.login.mockResolvedValue({ otpStatus: 'SETUP', emailAvailable: false, appAvailable: false, canEnroll: false, setupKey: 'JBSWY3DPEHPK3PXP' });
+    renderJoin();
+    await fill(VALID);
+    await userEvent.click(screen.getByRole('button', { name: '가입' }));
+    await waitFor(() => expect(screen.getByText('login page')).toBeInTheDocument());
   });
 
   it('서버 검사 오류는 해당 입력에 보여 준다', async () => {

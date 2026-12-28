@@ -1,3 +1,4 @@
+import type { LoggedInUser, LoginResult } from '@/pages/login/apis';
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { ApiError } from '@/http/api-result';
@@ -127,7 +128,13 @@ export async function loginAs(role: string): Promise<{ viewid: string; uid: stri
   const account = readState()[role] as Account;
   // 로그인 전 요청으로 CSRF 쿠키를 받는다(화면도 내 정보를 먼저 읽는다)
   await fetchMe().catch(() => undefined);
-  return login({ uid: account.id, password: account.pw });
+  return loggedIn(await login({ uid: account.id, password: account.pw }));
+}
+
+/** 로그인 응답이 사용자 정보인지 확인한다. 테스트 서버는 추가 인증(OTP)을 끈 상태여야 한다 */
+export function loggedIn(result: LoginResult): LoggedInUser {
+  if ('otpStatus' in result) throw new Error(`otp required : ${result.otpStatus} (테스트 서버의 varsql.login.otp.enabled 를 끄세요)`);
+  return result;
 }
 
 /** 페이지 응답의 모양(daracl Pagination) */

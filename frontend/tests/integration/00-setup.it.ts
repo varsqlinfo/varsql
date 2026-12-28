@@ -22,7 +22,7 @@ describe('설치', () => {
     const account = readState().admin as { id: string; pw: string; name: string; email: string };
     await setup.install({
       userInfo: { id: account.id, name: account.name, email: account.email, pw: account.pw, confirmPw: account.pw },
-      appInfo: { charset: 'UTF-8', fileRetentionPeriod: 30, dataPath: info.installRoot, useTestDb: 'Y' },
+      appInfo: { charset: 'UTF-8', fileRetentionPeriod: 30, dataPath: info.installRoot, useTestDb: 'Y', useOtp: 'N' },
       // 내장 DB 비밀번호는 테스트 관리자 계정의 값을 같이 쓴다(테스트 서버 전용)
       dbInfo: { type: 'h2', pw: account.pw, confirmPw: account.pw },
     });

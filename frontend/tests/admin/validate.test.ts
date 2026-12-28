@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { newDatabaseForm, newDriverForm } from '@/pages/admin/apis';
+import { newContentTemplateForm, newDatabaseForm, newDriverForm } from '@/pages/admin/apis';
+import { OTP_EMAIL_TEMPLATE_ID, validateContentTemplate } from '@/pages/admin/pages/ContentTemplatesPage';
 import { validateDatabase } from '@/pages/admin/pages/DatabasesPage';
 import { MAX_DRIVER_FILES, validateDriver } from '@/pages/admin/pages/DriversPage';
 
@@ -32,5 +33,22 @@ describe('validateDriver', () => {
     expect(validateDriver(form, MAX_DRIVER_FILES + 1).file).toBeDefined();
     expect(validateDriver({ ...form, pathType: 'path' }, 0).driverPath).toBeDefined();
     expect(validateDriver(form, 1)).toEqual({});
+  });
+});
+
+describe('validateContentTemplate', () => {
+  it('ID, 이름, 본문을 요구하고 ID 글자를 검사한다', () => {
+    const errors = validateContentTemplate(newContentTemplateForm());
+    expect(errors.templateId).toBeDefined();
+    expect(errors.templateName).toBeDefined();
+    expect(errors.templateCont).toBeDefined();
+    expect(validateContentTemplate({ ...newContentTemplateForm(), templateId: 'a b', templateName: 'n', templateCont: 'c' }).templateId).toBeDefined();
+    expect(validateContentTemplate({ ...newContentTemplateForm(), templateId: 'mail_1-a', templateName: 'n', templateCont: 'c' })).toEqual({});
+  });
+
+  it('OTP 메일 템플릿은 본문에 코드 변수가 있어야 한다', () => {
+    const form = { ...newContentTemplateForm(), templateId: OTP_EMAIL_TEMPLATE_ID, templateName: 'OTP', templateCont: '코드를 입력하세요.' };
+    expect(validateContentTemplate(form).templateCont).toBeDefined();
+    expect(validateContentTemplate({ ...form, templateCont: `코드 : ${'$'}{otpCode}` })).toEqual({});
   });
 });

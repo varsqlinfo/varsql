@@ -17,8 +17,8 @@ export interface Profile {
   description: string | null;
 }
 
-/** 저장할 수 있는 항목(아이디 / 이메일은 바꾸지 않는다) */
-export type ProfileForm = Omit<Profile, 'uid' | 'uemail'>;
+/** 저장할 수 있는 항목(아이디는 바꾸지 않는다) */
+export type ProfileForm = Omit<Profile, 'uid'>;
 
 export async function fetchProfile(): Promise<Profile> {
   return (await request({ url: '/user/profile', method: 'get' })).item as Profile;
@@ -26,6 +26,12 @@ export async function fetchProfile(): Promise<Profile> {
 
 export async function saveProfile(form: ProfileForm): Promise<void> {
   await request({ url: '/user/profile', method: 'put', data: toForm({ ...form }) });
+}
+
+/** 같은 이메일을 쓰는 다른 사용자 수(0 이면 사용 가능, 내 이메일은 세지 않는다) */
+export async function countOtherEmail(uemail: string): Promise<number> {
+  const result = await request({ url: '/user/profile/email-check', method: 'get', params: { uemail } });
+  return Number(result.item ?? 0);
 }
 
 export interface PasswordForm {

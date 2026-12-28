@@ -34,6 +34,9 @@ public class SqlStatementInfo{
 	// limit count
 	private int limit;
 
+	// 결과에서 건너뛸 행 수(이어 읽기). 건너뛴 다음 행부터 limit 만큼 읽는다
+	private int offset;
+
 	// sql parameer
 	private Map sqlParam;
 	
@@ -84,6 +87,14 @@ public class SqlStatementInfo{
 
 	public void setLimit(int limit) {
 		this.limit =limit;
+	}
+
+	public int getOffset() {
+		return offset < 0 ? 0 : offset;
+	}
+
+	public void setOffset(int offset) {
+		this.offset = offset;
 	}
 
 	public Map getSqlParam() {

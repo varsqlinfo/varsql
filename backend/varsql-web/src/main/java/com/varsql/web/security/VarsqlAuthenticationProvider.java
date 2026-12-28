@@ -12,13 +12,20 @@ import org.springframework.stereotype.Component;
 
 import com.varsql.web.exception.BlockingUserException;
 
+import org.springframework.beans.factory.ObjectProvider;
+import com.varsql.core.configuration.Configuration;
+
 @Component
 public class VarsqlAuthenticationProvider implements AuthenticationProvider {
 
 	private final UserService userService;
-	
-	public VarsqlAuthenticationProvider(UserService userService) {
+
+	/** 로그인 추가 인증(OTP). 전역 설정이 켜져 있을 때만 쓴다 */
+	private final ObjectProvider<LoginOtpService> otpService;
+
+	public VarsqlAuthenticationProvider(UserService userService, ObjectProvider<LoginOtpService> otpService) {
 		this.userService = userService;
+		this.otpService = otpService;
 	}
 
 	@Override
@@ -46,6 +53,16 @@ public class VarsqlAuthenticationProvider implements AuthenticationProvider {
 
 		if(user.isBlockYn()){
 			throw new BlockingUserException("block user : '"+ username+"'");
+		}
+
+		// 추가 인증(OTP). SSO 는 SSO 쪽에서 신원을 확인하므로 거치지 않는다
+		if (!(authentication instanceof SsoAuthToken) && Configuration.getInstance().isLoginOtpEnabled()) {
+			// 세션과 OTP 파라미터를 읽을 수 없는 로그인(HTTP Basic 등)은 비밀번호만으로 통과시키지 않는다
+			if (!(authentication.getDetails() instanceof LoginOtpService.Details details)) {
+				throw new BadCredentialsException("OTP required");
+			}
+			LoginOtpService.Next next = otpService.getObject().verify(user, details.takeRequest());
+			if (next != null) throw new LoginOtpService.Required(next);
 		}
 
 		return new UsernamePasswordAuthenticationToken(user, "", user.getAuthorities());

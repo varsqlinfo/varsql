@@ -55,16 +55,16 @@ describe('사용자: 환경설정', () => {
     const account = state().user as Account;
     const profile = await pref.fetchProfile();
     expect(profile).toMatchObject({ uid: account.id, uemail: account.email });
-    await pref.saveProfile({ uname: account.name, orgNm: '연동테스트', deptNm: `${tag} 부서`, mobileNo: '010-0000-0000', telNo: '', empNo: 'IT001', lang: 'ko', description: '연동 테스트로 고친 정보' });
+    await pref.saveProfile({ uemail: account.email, uname: account.name, orgNm: '연동테스트', deptNm: `${tag} 부서`, mobileNo: '010-0000-0000', telNo: '', empNo: 'IT001', lang: 'ko', description: '연동 테스트로 고친 정보' });
     const saved = await pref.fetchProfile();
     expect(saved).toMatchObject({ deptNm: `${tag} 부서`, empNo: 'IT001', description: '연동 테스트로 고친 정보', lang: 'ko' });
     note('pages/user/preferences/apis#saveProfile', 'crud', '저장한 값이 다시 읽은 값과 같다', true);
-    const invalid = await outcome(() => pref.saveProfile({ uname: '', orgNm: null, deptNm: null, mobileNo: null, telNo: null, empNo: null, lang: null, description: null }));
+    const invalid = await outcome(() => pref.saveProfile({ uemail: account.email, uname: '', orgNm: null, deptNm: null, mobileNo: null, telNo: null, empNo: null, lang: null, description: null }));
     note('pages/user/preferences/apis#saveProfile', 'validation', '이름 없음', !invalid.ok, invalid.ok ? '저장됨' : `resultCode ${invalid.error.resultCode}, item ${JSON.stringify(invalid.error.body?.item)}`);
-    if (invalid.ok) await pref.saveProfile({ uname: account.name, orgNm: '연동테스트', deptNm: `${tag} 부서`, mobileNo: '010-0000-0000', telNo: '', empNo: 'IT001', lang: 'ko', description: '연동 테스트로 고친 정보' });
-    const long = await outcome(() => pref.saveProfile({ uname: 'n'.repeat(400), orgNm: null, deptNm: null, mobileNo: null, telNo: null, empNo: null, lang: null, description: null }));
+    if (invalid.ok) await pref.saveProfile({ uemail: account.email, uname: account.name, orgNm: '연동테스트', deptNm: `${tag} 부서`, mobileNo: '010-0000-0000', telNo: '', empNo: 'IT001', lang: 'ko', description: '연동 테스트로 고친 정보' });
+    const long = await outcome(() => pref.saveProfile({ uemail: account.email, uname: 'n'.repeat(400), orgNm: null, deptNm: null, mobileNo: null, telNo: null, empNo: null, lang: null, description: null }));
     note('pages/user/preferences/apis#saveProfile', 'validation', '이름 400자', !long.ok, long.ok ? '저장됨' : `resultCode ${long.error.resultCode}`);
-    if (long.ok) await pref.saveProfile({ uname: account.name, orgNm: '연동테스트', deptNm: `${tag} 부서`, mobileNo: '010-0000-0000', telNo: '', empNo: 'IT001', lang: 'ko', description: '연동 테스트로 고친 정보' });
+    if (long.ok) await pref.saveProfile({ uemail: account.email, uname: account.name, orgNm: '연동테스트', deptNm: `${tag} 부서`, mobileNo: '010-0000-0000', telNo: '', empNo: 'IT001', lang: 'ko', description: '연동 테스트로 고친 정보' });
 
     const databases = await pref.fetchDatabases();
     expect(databases.length).toBeGreaterThanOrEqual(2);

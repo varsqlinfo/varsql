@@ -193,7 +193,12 @@ public final class SQLResultSetUtils {
 			int columnSize = resultSetGridList.size();
 			Map row = null;
 			ResultSetGridInfo resultSetGridInfo;
-			
+
+			// 이어 읽기 : 앞의 offset 행은 읽지 않고 넘긴다
+			for (int skip = sqlExecuteInfo.getOffset(); skip > 0 && rs.next(); skip--) {
+				// 건너뛴다
+			}
+
 			while (rs.next()) {
 				
 				row = new LinkedHashMap(count);

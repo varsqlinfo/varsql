@@ -36,4 +36,7 @@ public class AppVO {
 	// AI 기본 데이터(Provider, Model 목록) 적재 여부. N 일 때만 넣지 않는다
 	private String useAiData;
 	
+	// 로그인 추가 인증(OTP) 사용 여부. Y 일 때만 켠다(기본 사용 안 함). varsql.login.otp.enabled 로 저장한다
+	private String useOtp;
+	
 }

@@ -106,13 +106,20 @@ describe('설치 화면', () => {
     await userEvent.type(fieldByLabel('DB 비밀번호 확인'), 'h2pw1');
     await userEvent.click(screen.getByRole('button', { name: '다음' }));
 
-    // 3. 예제 DB (AI 기본 데이터는 묻지 않고 항상 넣는다)
+    // 3. 로그인 보안: 추가 인증(OTP)은 기본이 사용 안 함
+    expect(screen.getByRole('heading', { name: '로그인 보안' })).toBeInTheDocument();
+    expect(screen.getByLabelText('사용 안 함')).toBeChecked();
+    expect(screen.getByText(/varsql\.login\.otp\.enabled/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: '다음' }));
+
+    // 4. 예제 DB (AI 기본 데이터는 묻지 않고 항상 넣는다)
     await userEvent.click(screen.getByLabelText('만들지 않기'));
     expect(screen.queryByText('AI 기본 데이터')).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: '다음' }));
 
-    // 4. 확인 후 설치
+    // 5. 확인 후 설치
     expect(screen.getByRole('heading', { name: '설치 내용 확인' })).toBeInTheDocument();
+    expect(screen.getByText('사용 안 함')).toBeInTheDocument();
     expect(screen.getByText('admin@varsql.test')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: '설치' }));
     expect(await screen.findByRole('heading', { name: '설치 완료' })).toBeInTheDocument();
@@ -121,7 +128,7 @@ describe('설치 화면', () => {
     expect(screen.getByText('만들지 않았습니다')).toBeInTheDocument();
     expect(api.install).toHaveBeenCalledWith({
       userInfo: { id: 'admin', name: '관리자', email: 'admin@varsql.test', pw: 'admin123', confirmPw: 'admin123', lang: 'ko' },
-      appInfo: { charset: 'UTF-8', fileRetentionPeriod: 30, dataPath: 'C:/varsql-home', useTestDb: 'N' },
+      appInfo: { charset: 'UTF-8', fileRetentionPeriod: 30, dataPath: 'C:/varsql-home', useTestDb: 'N', useOtp: 'N' },
       dbInfo: { type: 'h2', pw: 'h2pw1', confirmPw: 'h2pw1' },
     });
   });
@@ -207,6 +214,7 @@ describe('설치 화면', () => {
     await userEvent.click(screen.getByRole('button', { name: '다음' }));
 
     await userEvent.click(screen.getByRole('button', { name: '다음' }));
+    await userEvent.click(screen.getByRole('button', { name: '다음' }));
     expect(screen.getByText('jdbc:postgresql://db:5432/varsql')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: '설치' }));
     expect(await screen.findByRole('heading', { name: '설치 완료' })).toBeInTheDocument();
@@ -235,10 +243,37 @@ describe('설치 화면', () => {
     expect(fieldByLabel('비밀번호 확인')).toHaveAttribute('type', 'text');
   });
 
+  it('추가 인증(OTP)을 사용으로 고르면 안내를 보여 주고 설치 값으로 보낸다', async () => {
+    api.fetchSetupInfo.mockResolvedValue({ installRoot: 'C:/varsql-home', isInstall: false });
+    api.install.mockResolvedValue(undefined);
+    renderSetup();
+    await fillAccount();
+    await userEvent.click(screen.getByRole('button', { name: '다음' }));
+
+    await userEvent.click(screen.getByLabelText('사용'));
+    expect(screen.getByRole('status')).toHaveTextContent('모든 사용자가 처음 로그인할 때 인증 앱을 등록해야 합니다.');
+    await userEvent.click(screen.getByRole('button', { name: '다음' }));
+    await userEvent.click(screen.getByRole('button', { name: '다음' }));
+
+    // 확인 단계에서 고친다 → 로그인 보안 단계로 돌아간다
+    await userEvent.click(screen.getByRole('button', { name: '로그인 보안 수정' }));
+    expect(screen.getByLabelText('사용')).toBeChecked();
+    await userEvent.click(screen.getByRole('button', { name: '다음' }));
+    await userEvent.click(screen.getByRole('button', { name: '다음' }));
+
+    await userEvent.click(screen.getByRole('button', { name: '설치' }));
+    expect(await screen.findByRole('heading', { name: '설치 완료' })).toBeInTheDocument();
+    expect(screen.getByText(/처음 로그인할 때 휴대폰 인증 앱/)).toBeInTheDocument();
+    expect(api.install).toHaveBeenCalledWith(expect.objectContaining({
+      appInfo: { charset: 'UTF-8', fileRetentionPeriod: 30, dataPath: 'C:/varsql-home', useTestDb: 'Y', useOtp: 'Y' },
+    }));
+  });
+
   it('확인 단계에서 수정으로 돌아가고 단계 목록으로 다시 온다', async () => {
     api.fetchSetupInfo.mockResolvedValue({ installRoot: 'C:/varsql-home', isInstall: false });
     renderSetup();
     await fillAccount();
+    await userEvent.click(screen.getByRole('button', { name: '다음' }));
     await userEvent.click(screen.getByRole('button', { name: '다음' }));
     await userEvent.click(screen.getByRole('button', { name: '다음' }));
 
@@ -276,6 +311,7 @@ describe('설치 화면', () => {
     }));
     renderSetup();
     await fillAccount();
+    await userEvent.click(screen.getByRole('button', { name: '다음' }));
     await userEvent.click(screen.getByRole('button', { name: '다음' }));
     await userEvent.click(screen.getByRole('button', { name: '다음' }));
     await userEvent.click(screen.getByRole('button', { name: '설치' }));

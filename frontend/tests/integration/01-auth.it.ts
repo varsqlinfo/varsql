@@ -5,7 +5,7 @@ import { CSRF_NAME, getCsrfToken, rawRequest } from '@/http/axios';
 import * as joinApis from '@/pages/join/apis';
 import * as loginApis from '@/pages/login/apis';
 import * as passwordApis from '@/pages/password/apis';
-import { failure, note, outcome, readState, saveState, track } from './support';
+import { failure, loggedIn, note, outcome, readState, saveState, track } from './support';
 
 const loginApi = track('pages/login/apis', loginApis);
 const joinApi = track('pages/join/apis', joinApis);
@@ -100,7 +100,7 @@ describe('인증 / 가입 / 비밀번호', () => {
   it('승인 전 계정(GUEST)도 로그인은 된다. 관리자 로그인 → 내 정보 → 로그아웃 → 401', async () => {
     const state = readState();
     const guest = state.guest as Account;
-    const guestUser = await loginApi.login({ uid: guest.id, password: guest.pw });
+    const guestUser = loggedIn(await loginApi.login({ uid: guest.id, password: guest.pw }));
     expect(guestUser.uid).toBe(guest.id);
     expect(guestUser.topAuthority).toBe('GUEST');
     await loginApi.logout();
@@ -108,7 +108,7 @@ describe('인증 / 가입 / 비밀번호', () => {
     expect((await failure(() => loginApi.fetchMe())).resultCode).toBe(ResultCode.LOGIN_INVALID);
 
     const admin = state.admin as Account;
-    const user = await loginApi.login({ uid: admin.id, password: admin.pw });
+    const user = loggedIn(await loginApi.login({ uid: admin.id, password: admin.pw }));
     expect(user).toMatchObject({ uid: admin.id, topAuthority: 'ADMIN' });
     expect(user.roles).toContain('ADMIN');
     expect(typeof user.viewid).toBe('string');

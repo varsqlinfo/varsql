@@ -1,0 +1,106 @@
+{
+  "metadata" : {
+    "exportInfo" : {
+      "tableName" : "VTCONTENT_TEMPLATE",
+      "columns" : [ {
+          "name" : "TEMPLATE_ID",
+          "alias" : "A",
+          "type" : "CHARACTER VARYING",
+          "typeCode" : 12,
+          "number" : false,
+          "lob" : false
+        }, {
+          "name" : "TEMPLATE_NAME",
+          "alias" : "B",
+          "type" : "CHARACTER VARYING",
+          "typeCode" : 12,
+          "number" : false,
+          "lob" : false
+        }, {
+          "name" : "TEMPLATE_TYPE",
+          "alias" : "C",
+          "type" : "CHARACTER VARYING",
+          "typeCode" : 12,
+          "number" : false,
+          "lob" : false
+        }, {
+          "name" : "TEMPLATE_CONT",
+          "alias" : "D",
+          "type" : "CHARACTER LARGE OBJECT",
+          "typeCode" : 2005,
+          "number" : false,
+          "lob" : true
+        }, {
+          "name" : "TEMPLATE_DESC",
+          "alias" : "E",
+          "type" : "CHARACTER VARYING",
+          "typeCode" : 12,
+          "number" : false,
+          "lob" : false
+        }, {
+          "name" : "SEND_USER",
+          "alias" : "F",
+          "type" : "CHARACTER VARYING",
+          "typeCode" : 12,
+          "number" : false,
+          "lob" : false
+        }, {
+          "name" : "SEND_SUBJECT",
+          "alias" : "G",
+          "type" : "CHARACTER VARYING",
+          "typeCode" : 12,
+          "number" : false,
+          "lob" : false
+        }, {
+          "name" : "USE_YN",
+          "alias" : "H",
+          "type" : "CHARACTER",
+          "typeCode" : 1,
+          "number" : false,
+          "lob" : false
+        }, {
+          "name" : "REG_ID",
+          "alias" : "I",
+          "type" : "CHARACTER VARYING",
+          "typeCode" : 12,
+          "number" : false,
+          "lob" : false
+        }, {
+          "name" : "REG_DT",
+          "alias" : "J",
+          "type" : "TIMESTAMP",
+          "typeCode" : 93,
+          "number" : false,
+          "lob" : false
+        }, {
+          "name" : "UPD_ID",
+          "alias" : "K",
+          "type" : "CHARACTER VARYING",
+          "typeCode" : 12,
+          "number" : false,
+          "lob" : false
+        }, {
+          "name" : "UPD_DT",
+          "alias" : "L",
+          "type" : "TIMESTAMP",
+          "typeCode" : 93,
+          "number" : false,
+          "lob" : false
+        } ]
+    }
+  },
+  "items" : [ {
+      "A" : "otpEmailSend",
+      "B" : "OTP 로그인 인증 메일",
+      "C" : "TEXT",
+      "D" : "VarSQL 로그인 인증 코드 : ${otpCode}\n이 코드는 ${expiresMinutes}분 동안 유효합니다.\n\nYour VarSQL login verification code is ${otpCode}.\nThis code is valid for ${expiresMinutes} minutes.",
+      "E" : "로그인 추가 인증(OTP) 이메일 코드 메일. 변수 : ${otpCode} = 인증 코드, ${expiresMinutes} = 유효 시간(분)",
+      "F" : null,
+      "G" : "[VarSQL] Login verification code",
+      "H" : "Y",
+      "I" : "$SYSTEM$",
+      "J" : 1798000000000,
+      "K" : "$SYSTEM$",
+      "L" : 1798000000000
+    } ]
+}

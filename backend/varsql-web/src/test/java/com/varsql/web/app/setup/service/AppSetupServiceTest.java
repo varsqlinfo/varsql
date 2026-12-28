@@ -140,6 +140,35 @@ public class AppSetupServiceTest {
 		assertEquals("", AppSetupService.dbInfoForConfigFile(DatabaseVO.builder().type("postgresql").pw("").build(), props).getPw());
 	}
 
+	/** 로그인 추가 인증(OTP)은 설치 화면에서 "사용" 을 골랐을 때만 켠다. 보내지 않으면 사용 안 함 */
+	@Test
+	void otpIsOffUnlessSelected() {
+		assertEquals("false", AppSetupService.otpEnabledValue(null));
+		assertEquals("false", AppSetupService.otpEnabledValue(AppVO.builder().charset("UTF-8").build()));
+		assertEquals("false", AppSetupService.otpEnabledValue(AppVO.builder().useOtp("N").build()));
+		assertEquals("false", AppSetupService.otpEnabledValue(AppVO.builder().useOtp("true").build()));
+		assertEquals("true", AppSetupService.otpEnabledValue(AppVO.builder().useOtp("Y").build()));
+		assertEquals("varsql.login.otp.enabled", AppSetupService.OTP_ENABLED_KEY);
+	}
+
+	/**
+	 * 설치 경로에 만드는 config/application.properties 는 안내용이다 : 값이 모두 주석이라 만든 직후에는 war 안의 기본 값이 그대로 쓰인다.
+	 * 주석을 푼 줄이 섞이면 버전이 올라가 기본 값이 바뀌어도 옛 값이 계속 쓰인다.
+	 */
+	@Test
+	void springConfigGuideFileChangesNothing() throws Exception {
+		String text = ResourceUtils.getResourceString(RESOURCE_TYPE.CLASSPATH.getPath(AppSetupService.SPRING_CONFIG_TEMPLATE));
+		java.util.Properties props = new java.util.Properties();
+		props.load(new java.io.StringReader(text));
+		assertEquals(0, props.size(), "uncommented : " + props.keySet());
+		assertTrue(text.contains("#server.port="));
+		// 한글 등이 들어가면 properties 파일로 읽을 때 깨진다
+		assertTrue(text.chars().allMatch(ch -> ch < 128));
+		assertEquals("config/application.properties", AppSetupService.SPRING_CONFIG_FILE);
+		// classpath 의 config/ 아래에 두면 Spring 이 설치하지 않아도 읽는다
+		assertTrue(!AppSetupService.SPRING_CONFIG_TEMPLATE.startsWith("config/"));
+	}
+
 	private static SetupConfigDTO validDto(DatabaseVO dbInfo) {
 		SetupConfigDTO dto = new SetupConfigDTO();
 		dto.setUserInfo(AdminVO.builder().id("admin").name("varsql admin").email("admin@varsql.test").pw("a1234").confirmPw("a1234").build());

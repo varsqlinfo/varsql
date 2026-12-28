@@ -30,6 +30,7 @@ import com.varsql.core.sql.util.JdbcUtils;
 import com.varsql.web.app.setup.support.SetupDatabaseType;
 import com.varsql.web.constants.UploadFileType;
 import com.varsql.web.dto.setup.AdminVO;
+import com.varsql.web.dto.setup.AppVO;
 import com.varsql.web.dto.setup.DatabaseVO;
 import com.varsql.web.dto.setup.SampleDBSqlVO;
 import com.varsql.web.dto.setup.SetupConfigDTO;
@@ -53,6 +54,9 @@ public class AppSetupService{
 	private final static Logger logger = LoggerFactory.getLogger(AppSetupService.class);
 
 	/** 설치 진행 단계 */
+	/** 로그인 추가 인증(OTP) 사용 여부 설정 키(Configuration.isLoginOtpEnabled 가 읽는다) */
+	static final String OTP_ENABLED_KEY = "varsql.login.otp.enabled";
+
 	public static final String STAGE_CONFIG = "CONFIG";
 	public static final String STAGE_META_DB = "META_DB";
 	public static final String STAGE_ADMIN = "ADMIN";
@@ -126,6 +130,7 @@ public class AppSetupService{
 			installAppProp(setupConfigDTO, createdFiles);
 			installDbInfo(setupConfigDTO, createdFiles);
 			installDbTypeConfig(setupConfigDTO.getDbInfo(), createdFiles);
+			installSpringConfig(createdFiles);
 			
 			this.progress = progressOf("RUNNING", ++step, total, stage = STAGE_META_DB);
 			DatabaseChangeExecutor mainDce = createDbInfo(setupConfigDTO);
@@ -533,13 +538,31 @@ public class AppSetupService{
 		});
 	}
 
+	/** 설치 경로에 만드는 서버 설정 안내 파일의 원본(war 안). classpath 의 config/ 에 두면 Spring 이 직접 읽으므로 다른 폴더에 둔다 */
+	static final String SPRING_CONFIG_TEMPLATE = "config-template/application.properties";
+	static final String SPRING_CONFIG_FILE = "config/application.properties";
+
+	/**
+	 * 서버 설정(Spring Boot)을 바꿀 수 있는 config/application.properties 를 설치 경로에 만든다.
+	 * 값은 모두 주석이라 만든 직후에는 war 안의 기본 값이 그대로 쓰인다. 바꿀 줄의 주석을 풀고 다시 시작하면 그 값이 쓰인다
+	 * (읽는 위치는 ConfigurationFilePath.setSpringConfigLocation). 이미 있으면 그대로 둔다.
+	 */
+	private void installSpringConfig(List<File> createdFiles) throws IOException {
+		writeConfigIfAbsent(SPRING_CONFIG_TEMPLATE, SPRING_CONFIG_FILE, createdFiles, text -> text);
+	}
+
 	private void writeConfigIfAbsent(String configPath, List<File> createdFiles, java.util.function.UnaryOperator<String> change) throws IOException {
+		writeConfigIfAbsent(configPath, configPath, createdFiles, change);
+	}
+
+	/** classpath 의 sourcePath 를 고쳐서 설치 경로의 configPath 에 만든다. 이미 있으면 그대로 둔다 */
+	private void writeConfigIfAbsent(String sourcePath, String configPath, List<File> createdFiles, java.util.function.UnaryOperator<String> change) throws IOException {
 		File target = ResourceUtils.getInstallPathFile(configPath);
 		if(target.exists()) {
 			return ;
 		}
 		
-		String text = ResourceUtils.getResourceString(RESOURCE_TYPE.CLASSPATH.getPath(configPath));
+		String text = ResourceUtils.getResourceString(RESOURCE_TYPE.CLASSPATH.getPath(sourcePath));
 		
 		if(!target.getParentFile().exists()) {
 			target.getParentFile().mkdirs();
@@ -560,6 +583,11 @@ public class AppSetupService{
 				logger.warn("config file delete fail : {}", file);
 			}
 		}
+	}
+
+	/** 설치 화면의 "로그인 추가 인증(OTP)" 선택을 설정 값으로 바꾼다. Y 일 때만 true(보내지 않으면 사용 안 함) */
+	static String otpEnabledValue(AppVO appInfo) {
+		return appInfo != null && "Y".equalsIgnoreCase(appInfo.getUseOtp()) ? "true" : "false";
 	}
 
 	/**
@@ -587,6 +615,8 @@ public class AppSetupService{
 			props.replaceProperty("varsql.default.charset", StringUtils.isBlank(setupConfigDTO.getAppInfo().getCharset())? VarsqlConstants.CHAR_SET :setupConfigDTO.getAppInfo().getCharset());
 			props.replaceProperty("backup.cleanup.retention.days", setupConfigDTO.getAppInfo().getFileRetentionPeriod()+"");
 			props.replaceProperty("file.upload.path", FileUtils.pathConcat(setupConfigDTO.getAppInfo().getDataPath(), Configuration.DEFAULT_UPLOAD_FOLDER));
+			// 로그인 추가 인증(OTP) : 설치 화면에서 "사용" 을 골랐을 때만 켠다. 나중에 이 값을 바꾸고 다시 시작하면 바뀐다
+			props.replaceProperty(OTP_ENABLED_KEY, otpEnabledValue(setupConfigDTO.getAppInfo()));
 			
 			if(!isExsits) {
 				props.replaceProperty("varsql.db.pw.secret.key", PasswordUtil.createPassword(PasswordType.MULTIPLE, 45));

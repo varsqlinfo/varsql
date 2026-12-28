@@ -64,6 +64,11 @@ public class UserPreferencesServiceImpl extends AbstractService{
 		return userInfoRepository.findByViewid(viewid);
 	}
 
+	/** 로그인한 사용자가 아닌 다른 사용자가 이 이메일을 쓰는 수 */
+	public long otherUserEmailCount(String uemail) {
+		return userInfoRepository.countByUemailAndViewidNot(uemail, SecurityUtil.userViewId());
+	}
+
 	/**
 	 *
 	 * @Method Name  : updateUserInfo
@@ -86,6 +91,10 @@ public class UserPreferencesServiceImpl extends AbstractService{
 
 		userInfo.setLang(userForm.getLang());
 		userInfo.setUname(userForm.getUname());
+		// 이메일은 보냈을 때만 바꾼다(형식 · 중복은 컨트롤러에서 검사). 바뀐 주소의 OTP 소유 확인은 다음 로그인에서 지워진다
+		if(userForm.getUemail() != null && !userForm.getUemail().isBlank()) {
+			userInfo.setUemail(userForm.getUemail().trim());
+		}
 		userInfo.setOrgNm(userForm.getOrgNm());
 		userInfo.setDeptNm(userForm.getDeptNm());
 		userInfo.setMobileNo(userForm.getMobileNo());

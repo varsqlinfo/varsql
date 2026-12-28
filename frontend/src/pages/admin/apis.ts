@@ -332,3 +332,63 @@ export async function fetchAppConfig(): Promise<Record<string, unknown>> {
 export async function fetchSystemInfo(): Promise<Record<string, unknown>> {
   return itemRequest<Record<string, unknown>>('/admin/env/system-info');
 }
+
+/* ---------------- 내용 템플릿(메일 제목 · 본문) ---------------- */
+
+/** 메일 등으로 보내는 내용의 템플릿(VTCONTENT_TEMPLATE). 제목 · 본문의 ${이름} 자리에 값을 넣는다 */
+export interface ContentTemplate {
+  templateId: string;
+  templateName: string;
+  /** TEXT, HTML */
+  templateType: string;
+  templateCont: string | null;
+  templateDesc: string | null;
+  sendUser: string | null;
+  sendSubject: string | null;
+  useYn: Yn;
+  updDt?: string | null;
+}
+
+export interface ContentTemplateForm {
+  templateId: string;
+  templateName: string;
+  templateType: string;
+  templateCont: string;
+  templateDesc: string;
+  sendUser: string;
+  sendSubject: string;
+  useYn: Yn;
+}
+
+export function newContentTemplateForm(): ContentTemplateForm {
+  return { templateId: '', templateName: '', templateType: 'TEXT', templateCont: '', templateDesc: '', sendUser: '', sendSubject: '', useYn: 'Y' };
+}
+
+export async function fetchContentTemplates(): Promise<ContentTemplate[]> {
+  return listRequest<ContentTemplate>('/admin/content-templates');
+}
+
+export async function fetchContentTemplate(templateId: string): Promise<ContentTemplate> {
+  return itemRequest<ContentTemplate>(`/admin/content-templates/${encodeURIComponent(templateId)}`);
+}
+
+/** 저장. isNew 면 등록(POST), 아니면 수정(PUT) */
+export async function saveContentTemplate(form: ContentTemplateForm, isNew: boolean): Promise<ContentTemplate> {
+  const url = isNew ? '/admin/content-templates' : `/admin/content-templates/${encodeURIComponent(form.templateId)}`;
+  return (await request({ loading: true, url, method: isNew ? 'post' : 'put', data: toForm({ ...form }) })).item as ContentTemplate;
+}
+
+export async function deleteContentTemplate(templateId: string): Promise<void> {
+  await request({ loading: true, url: `/admin/content-templates/${encodeURIComponent(templateId)}`, method: 'delete' });
+}
+
+/** 저장하지 않은 제목 · 본문에 예시 값을 넣어 본 결과 */
+export interface ContentTemplatePreview {
+  subject: string;
+  content: string;
+  variables: Record<string, unknown>;
+}
+
+export async function previewContentTemplate(sendSubject: string, templateCont: string): Promise<ContentTemplatePreview> {
+  return (await request({ url: '/admin/content-templates/preview', method: 'post', data: toForm({ sendSubject, templateCont }) })).item as ContentTemplatePreview;
+}

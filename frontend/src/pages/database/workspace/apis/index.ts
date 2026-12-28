@@ -94,6 +94,8 @@ export async function fetchObjectColumns(conuid: string, objectType: string, obj
 export interface ExecuteParams {
   sql: string;
   limit: number;
+  /** 결과에서 건너뛸 행 수(이어 읽기). 그 다음 행부터 limit 만큼 읽는다 */
+  offset?: number;
   requid: string;
   schema?: string;
   /** SQL 파라미터(JSON 문자열) */
@@ -105,7 +107,7 @@ export async function executeSql(conuid: string, params: ExecuteParams): Promise
   const result = await request({
     url: `${base(conuid)}/sql/execute`,
     method: 'post',
-    data: toForm({ sql: params.sql, limit: params.limit, schema: params.schema, sqlParam: params.sqlParam, requid$$: params.requid }),
+    data: toForm({ sql: params.sql, limit: params.limit, offset: params.offset, schema: params.schema, sqlParam: params.sqlParam, requid$$: params.requid }),
   });
   return (result.list ?? []) as SqlResult[];
 }

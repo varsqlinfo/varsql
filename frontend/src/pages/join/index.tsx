@@ -9,7 +9,7 @@ import { t } from '@/common/i18n';
 import { differentFromId, email, firstError, hasErrors, identical, lengthBetween, minLength, required } from '@/common/utils/validate';
 import { ApiError, ResultCode } from '@/http/api-result';
 import { AuthLayout, FormAlert } from '@/layouts/AuthLayout';
-import { login } from '@/pages/login/apis';
+import { isOtpNext, login } from '@/pages/login/apis';
 import { homePath, useUserStore } from '@/stores/user';
 import { countEmail, countUid, join } from './apis';
 
@@ -83,6 +83,11 @@ export default function JoinPage() {
       await join(value);
       // 기존 화면처럼 가입한 계정으로 바로 로그인한다
       const loginUser = await login({ uid: value.uid, password: value.upw });
+      // 추가 인증(OTP)을 쓰는 설치면 로그인 화면에서 인증 앱 등록부터 한다
+      if (isOtpNext(loginUser)) {
+        navigate('/login', { replace: true });
+        return;
+      }
       setUser(loginUser);
       navigate(homePath(loginUser), { replace: true });
     } catch (e) {

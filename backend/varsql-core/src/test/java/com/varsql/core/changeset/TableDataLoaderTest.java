@@ -79,10 +79,12 @@ class TableDataLoaderTest {
 		assertEquals(0, count(info, "select count(*) from VTAI_PROVIDER where API_KEY is not null"));
 		// 날짜(epoch 밀리초)를 날짜로 넣는다
 		assertEquals(8, count(info, "select count(*) from VTAI_PROVIDER where REG_DT > TIMESTAMP '2020-01-01 00:00:00'"));
-		assertEquals(8, count(info, "select count(*) from VTDATABASE_CHANGELOG where TYPE = 'data' and STATE = 'success'"));
+		assertEquals(9, count(info, "select count(*) from VTDATABASE_CHANGELOG where TYPE = 'data' and STATE = 'success'"));
 		// 코드 생성 템플릿 : 기본 템플릿이 공통(SYSTEM) 범위로 들어간다
 		assertEquals(3, count(info, "select count(*) from VTCODE_TEMPLATE_GROUP where SCOPE_TYPE = 'SYSTEM' and VCONNID is null and VIEWID is null"));
 		assertEquals(12, count(info, "select count(*) from VTCODE_TEMPLATE t join VTCODE_TEMPLATE_GROUP g on g.GROUP_ID = t.GROUP_ID where LENGTH(t.TEMPLATE_CONT) > 10"));
+		// 로그인 추가 인증(OTP) 메일의 기본 내용 템플릿 : 본문에 코드 변수가 있어야 메일에 쓰인다
+		assertEquals(1, count(info, "select count(*) from VTCONTENT_TEMPLATE where TEMPLATE_ID = 'otpEmailSend' and TEMPLATE_TYPE = 'TEXT' and USE_YN = 'Y' and TEMPLATE_CONT like '%${otpCode}%' and TEMPLATE_CONT like '%${expiresMinutes}%'"));
 		// DB 종류 / 드라이버 종류도 기본 데이터로 들어간다
 		assertEquals(17, count(info, "select count(*) from VTDBTYPE"));
 		assertEquals(19, count(info, "select count(*) from VTDBTYPE_DRIVER_TYPE"));
@@ -107,7 +109,7 @@ class TableDataLoaderTest {
 
 		assertEquals(0, count(info, "select count(*) from VTAI_PROVIDER"));
 		assertEquals(0, count(info, "select count(*) from VTAI_MODEL"));
-		assertEquals(8, count(info, "select count(*) from VTDATABASE_CHANGELOG where TYPE = 'data'"));
+		assertEquals(9, count(info, "select count(*) from VTDATABASE_CHANGELOG where TYPE = 'data'"));
 	}
 
 	@Test
@@ -123,7 +125,7 @@ class TableDataLoaderTest {
 
 		assertEquals(7, count(info, "select count(*) from VTAI_PROVIDER"));
 		assertEquals(models, count(info, "select count(*) from VTAI_MODEL"));
-		assertEquals(8, count(info, "select count(*) from VTDATABASE_CHANGELOG where TYPE = 'data'"));
+		assertEquals(9, count(info, "select count(*) from VTDATABASE_CHANGELOG where TYPE = 'data'"));
 	}
 
 	@Test
@@ -171,7 +173,7 @@ class TableDataLoaderTest {
 		assertEquals(1, count(info, "select count(*) from VTAI_PROVIDER"));
 		assertEquals(21, count(info, "select count(*) from VTAI_MODEL"));
 		// 실패한 파일은 이력에 남기지 않아 다음에 다시 시도한다
-		assertEquals(7, count(info, "select count(*) from VTDATABASE_CHANGELOG where TYPE = 'data'"));
+		assertEquals(8, count(info, "select count(*) from VTDATABASE_CHANGELOG where TYPE = 'data'"));
 
 		execute(info, "delete from VTAI_PROVIDER where PROVIDER_ID = 'mine'");
 		new DatabaseChangeExecutor(info, false).changeApply();

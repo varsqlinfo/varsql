@@ -63,7 +63,7 @@ React 화면이 쓰는 API 목록이다. 컨트롤러 코드의 매핑에서 뽑
 | GET | `/api/databases/{conuid}/plugins/glossary` | PluginController |
 | GET | `/api/databases/{conuid}/plugins/history` | PluginController |
 | POST | `/api/databases/{conuid}/sql/cancel` | SQLController |
-| POST | `/api/databases/{conuid}/sql/execute` | SQLController |
+| POST | `/api/databases/{conuid}/sql/execute` | SQLController (`offset` 을 보내면 결과에서 그만큼 건너뛴 다음 행부터 `limit` 만큼 읽는다 — 데이터 수정의 이어 읽기. 없거나 음수면 0) |
 | POST | `/api/databases/{conuid}/sql/export` | SQLController |
 | POST | `/api/databases/{conuid}/sql/explain` | SQLController (실행계획. sql, sqlParam, analyze. body.list = 문장별 { sql, dbType, analyze, nodes 트리, columns + rows 표, text 글 }. 지원 여부는 workspace 의 executionPlan.supported / analyze) |
 | GET | `/api/databases/{conuid}/data-edit/info` | TableDataEditController (테이블 데이터 수정 정보. objectName, schema. body.item = { keyType : ROWID / PK / ALL, keyColumns, columns[name, typeCode, typeName, editable, primaryKey, required(행 추가 때 필수 : NOT NULL 이고 기본값 / 자동 증가가 없다)], selectSql, rowIdColumn, editable, message : NO_KEY_COLUMN / NOT_SUPPORTED }. 화면은 selectSql 을 `/sql/execute` 로 실행해 행을 읽는다) |
@@ -132,7 +132,8 @@ React 화면이 쓰는 API 목록이다. 컨트롤러 코드의 매핑에서 뽑
 | GET | `/api/user/qna` | UserPreferencesController |
 | POST | `/api/user/qna` | UserPreferencesController |
 | PUT | `/api/user/password` | UserPreferencesController |
-| PUT | `/api/user/profile` | UserPreferencesController |
+| PUT | `/api/user/profile` | UserPreferencesController (`uemail` 을 보내면 이메일도 바꾼다 — 형식이 틀리거나 비어 있으면 DATA_NOT_VALID, 다른 사용자가 쓰면 DUPLICATES + `body.item = "uemail"`. 보내지 않으면 그대로) |
+| GET | `/api/user/profile/email-check` | UserPreferencesController (`uemail` — `body.item`: 같은 이메일을 쓰는 다른 사용자 수. 내 이메일은 세지 않는다) |
 | PUT | `/api/user/qna/{qnaid}` | UserPreferencesController |
 | DELETE | `/api/user/files` | UserPreferencesFileController |
 | GET | `/api/user/files` | UserPreferencesFileController |
@@ -226,11 +227,16 @@ React 화면이 쓰는 API 목록이다. 컨트롤러 코드의 매핑에서 뽑
 | POST | `/api/manager/tasks/sql/{taskId}/execute` | TaskSqlMgmtController |
 | DELETE | `/api/manager/users/{viewid}/db-groups/{groupId}` | UserMgmtController |
 | GET | `/api/manager/users` | UserMgmtController |
+| POST | `/api/manager/users` | UserMgmtController (사용자 등록: `uid`, `uname`, `uemail`, `upw`, `confirmUpw` 필수, `orgNm`, `deptNm`, `description` — 가입과 같은 검사. 가입과 달리 승인된 USER 로 만든다. 아이디 · 메일이 겹치면 DUPLICATES + `body.item = "uid" / "uemail"`) |
 | GET | `/api/manager/users/{viewid}` | UserMgmtController |
+| PUT | `/api/manager/users/{viewid}` | UserMgmtController (사용자 정보 수정: `uname` · `uemail` 필수, `orgNm`, `deptNm`, `description`. 자기보다 권한이 낮은 사용자만 — 아니면 FORBIDDEN. 메일이 다른 사용자와 겹치면 DUPLICATES + `body.item = "uemail"`. 아이디 · 권한 · 비밀번호 · 승인 / 차단은 바꾸지 않는다) |
 | POST | `/api/manager/users/{viewid}/password-reset` | UserMgmtController |
 | PUT | `/api/manager/users/accept` | UserMgmtController |
 | PUT | `/api/manager/users/{viewid}/block` | UserMgmtController |
 | PUT | `/api/manager/users/{viewid}/db-block` | UserMgmtController |
+| GET | `/api/manager/users/{viewid}/otp` | UserMgmtController (로그인 추가 인증 상태 : enabled, required, totpAllowed, emailAllowed, appRegistered, activatedDt, recoveryRemain, email, verifiedEmail, locked. 비밀키 · 코드는 주지 않는다) |
+| PUT | `/api/manager/users/{viewid}/otp` | UserMgmtController (정책 저장. required, totpAllowed, emailAllowed = Y/N. 필수인데 허용 수단이 없으면 422) |
+| POST | `/api/manager/users/{viewid}/otp/reset` | UserMgmtController (인증 앱 등록 · 복구 코드 · 잠금 · 진행 중인 인증을 지운다) |
 
 ## 관리자 (/api/admin)
 
@@ -284,6 +290,12 @@ React 화면이 쓰는 API 목록이다. 컨트롤러 코드의 매핑에서 뽑
 | GET | `/api/admin/managers/databases/{vconnid}` | ManagerMgmtController |
 | PUT | `/api/admin/managers/databases/{vconnid}` | ManagerMgmtController |
 | PUT | `/api/admin/managers/{viewid}/role` | ManagerMgmtController |
+| GET | `/api/admin/content-templates` | ContentTemplateController (내용 템플릿 목록, VTCONTENT_TEMPLATE) |
+| GET | `/api/admin/content-templates/{templateId}` | ContentTemplateController |
+| POST | `/api/admin/content-templates` | ContentTemplateController (등록. templateId(영문 · 숫자 · - · _), templateName, templateType=TEXT/HTML, templateCont, templateDesc, sendUser, sendSubject, useYn=Y/N) |
+| PUT | `/api/admin/content-templates/{templateId}` | ContentTemplateController (수정) |
+| DELETE | `/api/admin/content-templates/{templateId}` | ContentTemplateController |
+| POST | `/api/admin/content-templates/preview` | ContentTemplateController (sendSubject, templateCont 에 예시 값을 넣은 결과 : subject, content, variables) |
 
 ## 인증 / 가입 / 설치 / 파일 / 공통
 
@@ -313,6 +325,14 @@ React 화면이 쓰는 API 목록이다. 컨트롤러 코드의 매핑에서 뽑
 | GET | `/api/progress/{progressUid}` | ProgressInfoController |
 
 ## 비고
+- **로그인 추가 인증(OTP, 2026-12-28)**: `varsql.properties` 의 `varsql.login.otp.enabled=true` 로 켠다(기본 false). 켜면 매니저가 "필수 아님" 으로 둔 사용자를 뺀 전원이 비밀번호 뒤에 추가 인증을 한다. 정책이 없는 사용자는 필수 · 인증 앱만 허용이고, 인증 앱을 등록하지 않았으면 다음 로그인에서 등록한다.
+  - 모든 단계가 `POST /login_check`(ajax) 이다. `vsql_login_id`, `vsql_login_password` 에 `otpAction`(app : 인증 앱 코드, confirm : 등록 확인, send : 메일 보내기, email : 메일 코드, recovery : 복구 코드, enroll : 메일 코드로 본인 확인 뒤 인증 앱 다시 등록) 과 `otpCode` 를 더해 보낸다.
+  - 추가 인증이 남았으면 HTTP 200 에 `body.item = {otpStatus, emailAvailable, appAvailable, canEnroll, setupKey}`. otpStatus : REQUIRED, SETUP(setupKey = 인증 앱에 넣을 Base32 키), UNAVAILABLE, SENT, SEND_FAILED, RATE_LIMIT, INVALID, LOCKED. 이때는 로그인되지 않은 상태다(다른 API 는 resultCode 401).
+  - 성공 응답은 기존 로그인 사용자 정보이고, 인증 앱 등록을 막 마쳤으면 `recoveryCodes`(24자 16진수 10개)를 이번 한 번만 함께 준다.
+  - 규칙 : 인증 요청 10분, 메일 코드 5분, 5번 틀리면 5분 잠금, 메일은 60초 간격 · 10분에 3번, TOTP 는 RFC 6238(SHA1, 30초, 6자리, 앞뒤 1칸 허용, 같은 코드 재사용 불가). 비밀키는 암호화, 메일 코드는 HMAC, 복구 코드는 BCrypt 로 저장한다. 인증 요청은 로그인 세션에 묶인다.
+  - SSO 로그인은 추가 인증을 하지 않는다. 자동 로그인(remember-me)으로 들어올 때는 다시 묻지 않는다. 켜져 있으면 ajax 가 아닌 로그인(HTTP Basic 등)은 거절한다.
+  - 메일 문구 : 관리자 > 내용 템플릿 관리의 ID `otpEmailSend` 템플릿(사용 Y, 본문에 `${otpCode}`)을 쓰고, 없으면 기본 문구. 이 템플릿은 기본 데이터(`config/db/data/table/VTCONTENT_TEMPLATE.json`)로 설치 · 다음 기동 때 한 번 들어간다(관리자가 지우면 다시 생기지 않는다). 변수 `${otpCode}`, `${expiresMinutes}`.
+  - 테이블(변경 이력 varsql_12) : VTUSER_OTP_POLICY, VTUSER_TOTP, VTUSER_TOTP_RECOVERY, VTUSER_OTP_LIMIT, VTLOGIN_CHALLENGE, VTLOGIN_EMAIL_OTP, VTCONTENT_TEMPLATE.
 - `PUT /api/user/password`: `currPw`, `upw`, `confirmUpw` 필수. 확인 불일치 422, 현재 비밀번호 틀림 `resultCode` 50001(`VarsqlAppCode.COMM_PASSWORD_NOT_VALID`).
 - `PUT /api/user/profile`: 보낸 항목으로 사용자 정보를 덮어쓴다(빠진 항목은 비워진다). 화면은 모든 항목을 보낸다.
 - 쪽지: `POST /api/user/notes/resend` 는 받은 쪽지에만 답장(원래 보낸 사람에게 감). `GET /api/user/notes/{noteId}/replies` 는 보낸 사람 / 받은 사람만.
@@ -331,6 +351,8 @@ React 화면이 쓰는 API 목록이다. 컨트롤러 코드의 매핑에서 뽑
 - 게시판 글 수정은 multipart 이므로 `POST /.../articles/{articleId}` 로 받는다.
 - 설정 화면은 React(`{컨텍스트}/app/setup`)다. JSP 설정 화면용 `GET /setup`, `POST /setup/install` 은 없앴다(2026-12-23).
 - 설치 body 의 `appInfo.useAiData` 가 `N` 이면 AI 기본 데이터(`config/db/data/table/VTAI_*.json`)를 넣지 않고 변경 이력에 `state=skip` 으로 남긴다(다음 시작 때도 넣지 않는다). 값이 없으면 넣는다(React 설치 화면은 이 값을 보내지 않아 항상 넣는다). DB 종류 / 드라이버 종류(`VTDBTYPE.json`, `VTDBTYPE_DRIVER_TYPE.json`)는 이 값과 상관없이 항상 넣는다. 설치 로그에는 비밀번호를 남기지 않는다.
+- 서버 설정 파일(2026-12-28): 설치하면 설치 경로에 `config/application.properties` 를 만든다(원본 `config-template/application.properties`, 값은 모두 주석 — 이미 있으면 그대로 둔다). 서버가 뜰 때 `ConfigurationFilePath` 가 `spring.config.additional-location=optional:file:{설치 경로}/config/` 를 지정해 Spring Boot 가 war 안의 `application.properties` 위에 겹쳐 읽는다(파일이 없으면 war 안의 값만). 주석을 푼 줄만 바뀌고, 다시 시작해야 반영된다. 명령줄 인자(`start.bat` 의 `--server.port`)가 이 파일보다 앞선다. `-Dspring.config.additional-location` 이나 환경 변수로 직접 지정했으면 그 값을 쓴다
+- 설치 body 의 `appInfo.useOtp` 가 `Y` 이면 로그인 추가 인증(OTP)을 켠다(`varsql.properties` 의 `varsql.login.otp.enabled=true`). 값이 없거나 `Y` 가 아니면 `false`(기본 사용 안 함). 설치 뒤에는 그 값을 바꾸고 다시 시작한다(2026-12-28).
 - `GET /api/setup/install/progress` 는 `{state, step, total, stage}` 를 준다. state 는 READY / RUNNING / DONE / FAILED, stage 는 CONFIG → META_DB → ADMIN → TEST_DB(예제 DB 를 만들 때만) 순서다. 설치 중에 설치를 다시 요청하면 거부한다(resultCode 403).
 - `GET /api/setup` 의 `dbTypes` 는 고를 수 있는 메타 DB 종류(`type, label, embedded, urlExample, driverClass, driverAvailable`)다. h2(기본), mysql, mariadb, oracle, sqlserver, postgresql, cubrid (tibero 는 2026-12-25 에 설치 목록에서 뺐다. 접속 DB 로는 그대로 쓴다). `driverAvailable` 은 JDBC 드라이버를 쓸 수 있는지다: 서버 클래스 경로 또는 설치 화면에서 올린 jar(기본 배포에는 H2 드라이버만 있다).
 - `POST /api/setup/driver` 는 메타 DB 의 JDBC 드라이버 jar 를 올린다(multipart: `type`, `file` 여러 개). 고른 종류의 드라이버 클래스가 들어 있는 jar 만 받아 `{설치 경로}/jdbcDriver/meta` 에 두고, 바뀐 `dbTypes` 를 돌려준다. 드라이버가 이미 있는 종류 · jar 가 아닌 이름 · 파일당 50MB 초과 · 5개 초과는 거부한다(resultCode 422). 서버를 다시 시작하지 않고 설치에 쓰고, 다시 시작한 뒤에도 그 폴더에서 읽는다(`MetaDbDriverLoader`). 설치가 끝난 서버에는 이 API 가 없다.

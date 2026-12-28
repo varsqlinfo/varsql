@@ -25,8 +25,11 @@ export interface SetupDbType {
 export interface SetupConfig {
   /** lang: 설치 화면에서 고른 언어. 관리자 계정의 기본 언어가 된다 */
   userInfo: { id: string; name: string; email: string; pw: string; confirmPw: string; lang?: string };
-  /** AI 기본 데이터(Provider, Model 목록)는 묻지 않고 항상 넣는다(useAiData 를 보내지 않음) */
-  appInfo: { charset: string; fileRetentionPeriod: number; dataPath: string; useTestDb: 'Y' | 'N' };
+  /**
+   * AI 기본 데이터(Provider, Model 목록)는 묻지 않고 항상 넣는다(useAiData 를 보내지 않음).
+   * useOtp: 로그인 추가 인증(OTP) 사용 여부. Y 일 때만 켠다(설정 파일의 varsql.login.otp.enabled)
+   */
+  appInfo: { charset: string; fileRetentionPeriod: number; dataPath: string; useTestDb: 'Y' | 'N'; useOtp: 'Y' | 'N' };
   /** H2 는 type 과 새로 정할 비밀번호(pw, confirmPw)를 보낸다. 다른 DB 는 접속 정보를 함께 보낸다 */
   dbInfo: { type: string; url?: string; username?: string; pw?: string; confirmPw?: string };
 }

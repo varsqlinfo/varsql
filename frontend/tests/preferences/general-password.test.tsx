@@ -6,7 +6,7 @@ import GeneralPage, { validateProfile } from '@/pages/user/preferences/pages/Gen
 import PasswordPage, { PASSWORD_NOT_VALID } from '@/pages/user/preferences/pages/PasswordPage';
 import { fieldByLabel } from '../helpers';
 
-const api = vi.hoisted(() => ({ fetchProfile: vi.fn(), saveProfile: vi.fn(), changePassword: vi.fn() }));
+const api = vi.hoisted(() => ({ fetchProfile: vi.fn(), saveProfile: vi.fn(), countOtherEmail: vi.fn(), changePassword: vi.fn() }));
 vi.mock('@/pages/user/preferences/apis', () => api);
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 vi.mock('sonner', () => ({ toast }));
@@ -30,19 +30,21 @@ describe('일반 설정', () => {
     Object.values(toast).forEach((fn) => fn.mockReset());
     api.fetchProfile.mockResolvedValue(PROFILE);
     api.saveProfile.mockResolvedValue(undefined);
+    api.countOtherEmail.mockResolvedValue(0);
   });
 
   it('서버 길이 제한으로 검사한다', () => {
-    const errors = validateProfile({ uname: '', orgNm: 'x'.repeat(251), deptNm: '', mobileNo: '0'.repeat(21), telNo: '', empNo: '', lang: '', description: '' });
+    const errors = validateProfile({ uname: '', uemail: 'not-mail', orgNm: 'x'.repeat(251), deptNm: '', mobileNo: '0'.repeat(21), telNo: '', empNo: '', lang: '', description: '' });
     expect(errors.uname).toBe('필수 입력사항입니다.');
+    expect(errors.uemail).toBe('이메일이 유효하지 않습니다.');
     expect(errors.orgNm).toBe('0~250자로 입력하세요.');
     expect(errors.mobileNo).toBe('0~20자로 입력하세요.');
   });
 
-  it('아이디 / 이메일은 바꿀 수 없고, 저장할 때 모든 항목을 보낸다', async () => {
+  it('아이디는 바꿀 수 없고, 저장할 때 모든 항목을 보낸다', async () => {
     render(<GeneralPage />);
     expect(await screen.findByDisplayValue('user1')).toBeDisabled();
-    expect(screen.getByDisplayValue('user1@varsql.test')).toBeDisabled();
+    expect(screen.getByDisplayValue('user1@varsql.test')).toBeEnabled();
 
     await userEvent.clear(fieldByLabel('이름'));
     await userEvent.type(fieldByLabel('이름'), '새 이름');
@@ -51,6 +53,7 @@ describe('일반 설정', () => {
 
     await waitFor(() => expect(api.saveProfile).toHaveBeenCalledWith({
       uname: '새 이름',
+      uemail: 'user1@varsql.test',
       orgNm: 'org',
       deptNm: '개발',
       mobileNo: '010',
@@ -60,6 +63,45 @@ describe('일반 설정', () => {
       description: '',
     }));
     expect(toast.success).toHaveBeenCalledWith('저장했습니다.');
+    // 이메일을 바꾸지 않았으면 중복 확인을 하지 않는다
+    expect(api.countOtherEmail).not.toHaveBeenCalled();
+  });
+
+  it('이메일을 바꾸면 중복을 확인하고 저장한다', async () => {
+    render(<GeneralPage />);
+    await userEvent.clear(await screen.findByLabelText(/^이메일/));
+    await userEvent.type(fieldByLabel('이메일'), ' new@varsql.test ');
+    await userEvent.tab();
+    await waitFor(() => expect(api.countOtherEmail).toHaveBeenCalledWith('new@varsql.test'));
+    await userEvent.click(screen.getByRole('button', { name: '저장' }));
+    await waitFor(() => expect(api.saveProfile).toHaveBeenCalledWith(expect.objectContaining({ uemail: 'new@varsql.test' })));
+  });
+
+  it('다른 사용자가 쓰는 이메일이나 잘못된 형식이면 저장하지 않는다', async () => {
+    api.countOtherEmail.mockResolvedValue(1);
+    render(<GeneralPage />);
+    await userEvent.clear(await screen.findByLabelText(/^이메일/));
+    await userEvent.type(fieldByLabel('이메일'), 'other@varsql.test');
+    await userEvent.tab();
+    expect(await screen.findByText('이미 사용 중인 이메일입니다.')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: '저장' }));
+    await waitFor(() => expect(api.countOtherEmail).toHaveBeenCalledTimes(2));
+    expect(api.saveProfile).not.toHaveBeenCalled();
+
+    await userEvent.clear(fieldByLabel('이메일'));
+    await userEvent.type(fieldByLabel('이메일'), 'not-mail');
+    await userEvent.click(screen.getByRole('button', { name: '저장' }));
+    expect(screen.getByText('이메일이 유효하지 않습니다.')).toBeInTheDocument();
+    expect(api.saveProfile).not.toHaveBeenCalled();
+  });
+
+  it('서버가 이메일 중복으로 거절하면 이메일 칸에 알린다', async () => {
+    api.saveProfile.mockRejectedValue(new ApiError('duplicate', { resultCode: 409 }, { item: 'uemail' }));
+    render(<GeneralPage />);
+    await userEvent.clear(await screen.findByLabelText(/^이메일/));
+    await userEvent.type(fieldByLabel('이메일'), 'race@varsql.test');
+    await userEvent.click(screen.getByRole('button', { name: '저장' }));
+    expect(await screen.findByText('이미 사용 중인 이메일입니다.')).toBeInTheDocument();
   });
 
   it('이름이 비어 있으면 저장하지 않는다', async () => {

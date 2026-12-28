@@ -14,13 +14,14 @@ import { Button } from '@/common/components/ui/button';
 import { Dialog } from '@/common/components/ui/dialog';
 import { t } from '@/common/i18n';
 import { cn } from '@/common/utils/cn';
+import { escapeHtml } from '@/common/utils/html';
 import { createUid } from '@/common/utils/uid';
 import { ApiError } from '@/http/api-result';
 import { FormAlert } from '@/layouts/AuthLayout';
 import { executeSql } from '../apis';
 import { applyTableEdits, fetchTableEditInfo } from '../apis/tools';
 import { LongTextEditorDialog } from './LongTextEditorDialog';
-import { diffGridItems, editSummary, fieldOf, keepLongText, keyTypeMessage, newGridItem, notSingleRowMessage, previewLongText, ROW_DELETE, ROW_EDIT, ROW_KEY, toEditData, toGridItems, withWhere } from './tableDataEdit';
+import { appendEditRows, appendWhereColumn, diffGridItems, editSummary, fieldOf, keepLongText, keyTypeMessage, newGridItem, notSingleRowMessage, previewLongText, ROW_DELETE, ROW_EDIT, ROW_KEY, toEditData, toGridItems, withWhere } from './tableDataEdit';
 
 interface TableDataEditDialogProps {
   conuid: string;
@@ -53,13 +54,21 @@ interface FormState {
   values: Record<string, unknown>;
 }
 
-const GRID_HEIGHT = 420;
+/** 표 바깥(창의 머리줄 · 안내 문구 · 버튼 줄 · 여백)이 차지하는 높이(px) */
+const DIALOG_CHROME = 300;
+const MIN_GRID_HEIGHT = 240;
+/** 창을 화면 높이에 맞게 열었을 때 표의 높이 */
+const gridHeightOf = () => Math.max(MIN_GRID_HEIGHT, (typeof window === 'undefined' ? 0 : window.innerHeight) - DIALOG_CHROME);
 const EMPTY_COUNTS = { inserted: 0, updated: 0, deleted: 0 };
+/** 세로 스크롤 막대와 끝 사이가 이 값(px) 이내면 끝에 닿은 것으로 보고 다음 행을 이어 읽는다 */
+const LOAD_MORE_GAP = 4;
 
 /**
  * 테이블 데이터 수정(객체 우클릭 > 데이터 수정).
  * 그리드(@daracl/grid)에서 칸을 고치고, 그리드 툴바로 행을 추가(표에 바로 / 폼으로)한다.
- * 행 맨 앞의 [수정] 은 그 행을 폼으로 열고, [삭제] 는 그 행을 뺀다.
+ * 행 맨 앞의 [수정] 은 그 행을 폼으로 열고, [삭제] 는 그 행에 삭제 표시를 한다(다시 누르면 푼다. 추가한 행은 바로 뺀다).
+ * 삭제 표시는 그리드의 soft 삭제(deleteMode 'soft', removeItems / restoreItems)가 맡는다 — 표시한 행은 그리드가 편집을 막고 모양도 그린다.
+ * 창은 처음부터 화면 높이에 맞춰 크게 연다.
  * 저장하면 확인을 받고 서버에 반영한다. 바뀐 내용은 그리드의 현재 행과 조회한 값을 비교해서 구한다.
  * 행은 DB 의 행 식별자 → primary key → 모든 컬럼 순서로 찾는다(서버가 정한다).
  * 한 행의 처리가 정확히 한 건에 반영되지 않으면 서버가 모두 되돌리고, 여기서는 그 행을 알려준다.
@@ -67,6 +76,11 @@ const EMPTY_COUNTS = { inserted: 0, updated: 0, deleted: 0 };
 export function TableDataEditDialog({ conuid, objectName, schema, limit, onClose }: TableDataEditDialogProps) {
   const [info, setInfo] = useState<TableEditInfo | null>(null);
   const [data, setData] = useState<EditData>({ columns: [], rows: [] });
+  /** 표에 처음 채우는 행. 이어 읽은 행은 그리드에 직접 붙이므로(고친 내용을 지키려고) 다시 조회할 때만 바꾼다 */
+  const [gridItems, setGridItems] = useState<GridItem[]>([]);
+  /** 다음에 이어 읽을 행이 더 있을 수 있는지(마지막 조회가 한 번에 읽는 행 수를 채웠는지) */
+  const [hasMore, setHasMore] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [counts, setCounts] = useState(EMPTY_COUNTS);
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -75,6 +89,13 @@ export function TableDataEditDialog({ conuid, objectName, schema, limit, onClose
   const [formError, setFormError] = useState<string | null>(null);
   /** 긴 글 편집기로 연 칸. key 가 있으면 표의 행, 없으면 열려 있는 폼의 칸 */
   const [longText, setLongText] = useState<{ index: number; value: string; key?: string } | null>(null);
+  /** 표의 높이 : 창을 화면 높이에 맞춰 열고, 브라우저 크기가 바뀌면 따라간다 */
+  const [gridHeight, setGridHeight] = useState(gridHeightOf);
+  useEffect(() => {
+    const onResize = () => setGridHeight(gridHeightOf());
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
   const gridRef = useRef<DaraGridHandle>(null);
   const formRef = useRef<DaraFormHandle>(null);
   /** 지금 표에 적용된 조회 조건 */
@@ -82,8 +103,17 @@ export function TableDataEditDialog({ conuid, objectName, schema, limit, onClose
   /** 추가한 행의 순번 */
   const newSeq = useRef(0);
   /** 그리드 툴바의 콜백은 고정하고 최신 값은 ref 로 읽는다 */
-  const stateRef = useRef({ data, busy });
-  stateRef.current = { data, busy };
+  const stateRef = useRef({ data, busy, info, hasMore, loading, loadingMore });
+  stateRef.current = { data, busy, info, hasMore, loading, loadingMore };
+  /** 표 영역(스크롤이 끝에 닿았는지 볼 때 쓴다) */
+  const regionRef = useRef<HTMLDivElement>(null);
+
+  /** 조회한 값으로 표를 새로 채운다 */
+  const resetData = useCallback((next: EditData, more = false) => {
+    setData(next);
+    setGridItems(toGridItems(next));
+    setHasMore(more);
+  }, []);
 
   /** where : 툴바에 적은 조건. 조회에 성공하면 whereRef 에 남겨 다시 조회 / 저장 뒤에도 같은 조건으로 읽는다 */
   const load = useCallback(async (where = '') => {
@@ -96,33 +126,80 @@ export function TableDataEditDialog({ conuid, objectName, schema, limit, onClose
       const editInfo = await fetchTableEditInfo(conuid, objectName, schema);
       setInfo(editInfo);
       if (!editInfo.editable) {
-        setData({ columns: [], rows: [] });
+        resetData({ columns: [], rows: [] });
         setError(editInfo.message === 'NOT_SUPPORTED' ? t('이 DB 는 데이터 수정을 지원하지 않습니다.') : t('이 테이블은 행을 찾을 수 있는 컬럼이 없어 수정할 수 없습니다.'));
         return;
       }
       const results = await executeSql(conuid, { sql: withWhere(editInfo.selectSql, where), limit, requid: createUid(), schema: schema || undefined });
-      setData(toEditData(editInfo, results.find((result) => result.column)));
+      const first = toEditData(editInfo, results.find((result) => result.column));
+      // 한 번에 읽는 행 수를 다 채웠으면 뒤에 행이 더 있을 수 있다
+      resetData(first, first.rows.length >= limit);
       whereRef.current = where;
     } catch (e) {
       // 조건이 틀려 실패했으면 표는 그대로 두고 알린다(조건을 고쳐 다시 조회할 수 있게)
-      if (!where) setData({ columns: [], rows: [] });
+      if (!where) resetData({ columns: [], rows: [] });
       // 서버의 SQL 오류 문구에는 줄바꿈이 <br/> 로 들어 있다
       const message = (e as Error).message.replace(/<br\s*\/?>/gi, '\n');
       setError(where ? `${t('조건으로 조회하지 못했습니다.')}\n${message}` : message);
     } finally {
       setLoading(false);
     }
-  }, [conuid, objectName, schema, limit]);
+  }, [conuid, objectName, schema, limit, resetData]);
 
   useEffect(() => {
     whereRef.current = '';
     // 다른 테이블을 열 때 앞 테이블의 표가 남지 않게 비운다
-    setData({ columns: [], rows: [] });
+    resetData({ columns: [], rows: [] });
     if (objectName) void load();
     else setInfo(null);
-  }, [objectName, load]);
+  }, [objectName, load, resetData]);
 
-  const gridItems = useMemo(() => toGridItems(data), [data]);
+  /**
+   * 이어 읽기 : 지금까지 읽은 행 다음부터 한 번 더 읽어 표 뒤에 붙인다(같은 조회 조건).
+   * 고친 칸 · 삭제 표시 · 추가한 행은 그대로 둔다 — 그리드에 조회한 행으로 붙이고(addItems), 추가한 행이 있으면 그 앞에 넣는다.
+   */
+  const loadMore = async () => {
+    const current = stateRef.current;
+    const grid = gridRef.current?.grid;
+    if (!objectName || !grid || !current.info?.editable || !current.hasMore || current.loading || current.loadingMore || current.busy) return;
+    stateRef.current.loadingMore = true;
+    setLoadingMore(true);
+    try {
+      const results = await executeSql(conuid, { sql: withWhere(current.info.selectSql, whereRef.current), limit, offset: current.data.rows.length, requid: createUid(), schema: schema || undefined });
+      const page = toEditData(current.info, results.find((result) => result.column)).rows;
+      // 그 사이에 다시 조회했으면(다른 조건, 저장) 버린다
+      if (stateRef.current.data !== current.data) return;
+      const merged = appendEditRows(current.data, page);
+      const added = toGridItems(merged).slice(current.data.rows.length);
+      if (added.length > 0) {
+        const firstNew = (grid.getAllItems() as GridItem[]).find((item) => String(item[ROW_KEY]).startsWith('n'));
+        grid.addItems(added, firstNew ? { rowId: String(firstNew[ROW_KEY]), position: 'before' } : {});
+        setData(merged);
+      }
+      setHasMore(page.length >= limit);
+    } catch (e) {
+      setError(`${t('다음 행을 읽지 못했습니다.')}\n${(e as Error).message.replace(/<br\s*\/?>/gi, '\n')}`);
+    } finally {
+      setLoadingMore(false);
+    }
+  };
+
+  /**
+   * 세로 스크롤이 움직인 뒤 : 스크롤 막대가 끝에 닿았으면 다음 행을 읽는다.
+   * 그리드는 행을 재사용해 그리므로(가상 스크롤) 그려진 행으로는 끝인지 알 수 없어 스크롤 막대의 위치로 본다.
+   * 이미 끝에 있을 때 더 내리면 그리드가 알리지 않으므로 표 영역의 휠 입력에서도 부른다.
+   */
+  const loadMoreAtEnd = () => {
+    if (!stateRef.current.hasMore || stateRef.current.loadingMore) return;
+    requestAnimationFrame(() => {
+      const bar = regionRef.current?.querySelector('.dg-scroll.dg-vertical');
+      const track = bar?.querySelector('.dg-scroll-track')?.getBoundingClientRect();
+      const thumb = bar?.querySelector('.dg-scroll-thumb')?.getBoundingClientRect();
+      // 스크롤 막대가 없으면(행이 화면보다 적으면) 아래의 "다음 행 읽기" 로 읽는다
+      if (!track || !thumb || track.height === 0 || thumb.height === 0) return;
+      if (track.bottom - thumb.bottom <= Math.max(LOAD_MORE_GAP, track.height * 0.02)) void loadMore();
+    });
+  };
 
   // 표를 다시 채우면 그리드가 툴바 입력을 비운다. 적용한 조회 조건을 다시 넣는다
   useEffect(() => {
@@ -132,10 +209,16 @@ export function TableDataEditDialog({ conuid, objectName, schema, limit, onClose
 
   /** 그리드의 현재 행 */
   const currentItems = () => (gridRef.current?.grid?.getAllItems() ?? gridItems) as GridItem[];
-  const currentDiff = () => diffGridItems(stateRef.current.data, currentItems());
+  /** 그리드가 삭제 표시(soft 삭제, 상태 D)한 행의 키 */
+  const deletedKeys = (items: GridItem[]) => {
+    const grid = gridRef.current?.grid;
+    return new Set(grid ? items.map((item) => String(item[ROW_KEY])).filter((key) => grid.getItemStatus(key) === 'D') : []);
+  };
+  const diffOf = (items: GridItem[]) => diffGridItems(stateRef.current.data, items, deletedKeys(items));
+  const currentDiff = () => diffOf(currentItems());
   /** 바뀐 행 수를 다시 센다(저장 버튼, 안내 문구) */
   const refreshCounts = (items?: GridItem[]) => {
-    const diff = diffGridItems(stateRef.current.data, items ?? currentItems());
+    const diff = diffOf(items ?? currentItems());
     setCounts({ inserted: diff.inserted, updated: diff.updated, deleted: diff.deleted });
   };
 
@@ -182,11 +265,15 @@ export function TableDataEditDialog({ conuid, objectName, schema, limit, onClose
     setForm({ mode: 'view', key, values: toFormValues(item) });
   };
 
-  /** 행 앞의 [삭제] : 그 행을 표에서 뺀다(조회한 행은 저장할 때 삭제된다) */
+  /**
+   * 행 앞의 [삭제] : 조회한 행은 표에 그대로 두고 삭제 표시만 한다(저장할 때 삭제된다). 다시 누르면 표시를 푼다.
+   * 추가한 행은 DB 에 없으므로 그리드가 표에서 바로 뺀다(softDeleteNewRows false)
+   */
   const removeRow = (key: string) => {
     const grid = gridRef.current?.grid;
     if (!grid || stateRef.current.busy) return;
-    grid.removeItems([key]);
+    if (grid.getItemStatus(key) === 'D') grid.restoreItems([key]);
+    else grid.removeItems([key]);
     refreshCounts();
   };
   /** 긴 글 칸을 두 번 누르면 편집기로 연다(칸에서는 고치지 않는다) */
@@ -227,8 +314,22 @@ export function TableDataEditDialog({ conuid, objectName, schema, limit, onClose
   };
 
   /** 그리드의 버튼 열 콜백은 고정하고 최신 함수는 ref 로 부른다 */
-  const rowActions = useRef({ openViewForm, removeRow, openCellEditor });
-  rowActions.current = { openViewForm, removeRow, openCellEditor };
+  /** 머리글의 help 를 누르면 그 컬럼 이름을 툴바의 WHERE 조건 끝에 넣고 이어서 적을 수 있게 입력칸으로 간다(SQL 결과 표의 help 와 같은 방식) */
+  const insertWhereColumn = (fieldName: string | undefined) => {
+    const grid = gridRef.current?.grid;
+    const column = stateRef.current.data.columns.find((_, index) => fieldOf(index) === fieldName);
+    if (!grid || !column) return;
+    const where = appendWhereColumn(String(grid.getToolbarValues()?.where ?? ''), column.name);
+    grid.setToolbarValues({ where });
+    const input = regionRef.current?.querySelector<HTMLInputElement>('.dg-toolbar input');
+    if (input) {
+      input.focus();
+      input.setSelectionRange(where.length, where.length);
+    }
+  };
+
+  const rowActions = useRef({ openViewForm, removeRow, openCellEditor, loadMoreAtEnd, insertWhereColumn });
+  rowActions.current = { openViewForm, removeRow, openCellEditor, loadMoreAtEnd, insertWhereColumn };
 
   /** 폼의 값을 표에 넣는다(add : 새 행, view : 고른 행) */
   const applyForm = () => {
@@ -278,6 +379,8 @@ export function TableDataEditDialog({ conuid, objectName, schema, limit, onClose
       cellClassName: `varsql-icon-cell ${icon}`,
       align: 'center',
       editable: false,
+      // 삭제 표시한 행은 그리드가 클릭을 막는다. 삭제 버튼만 살려 다시 눌러 표시를 풀 수 있게 한다
+      enabledOnDeleted: name === ROW_DELETE,
       sort: false,
       resize: false,
       renderer: {
@@ -292,6 +395,7 @@ export function TableDataEditDialog({ conuid, objectName, schema, limit, onClose
       label: `${column.name}${column.required ? ' *' : ''}${column.primaryKey ? ' (PK)' : ''}`,
       width: 150,
       align: column.number ? 'right' : 'left',
+      headerHelp: t('<b>{0}</b> {1}<br>누르면 WHERE 조건에 컬럼 이름을 넣습니다.', escapeHtml(column.name), escapeHtml(column.typeName ?? '')),
       // 긴 글(CLOB 등)은 칸에서 고치지 않는다 — 한 줄 입력으로는 줄바꿈이 사라진다. 행 앞의 수정 버튼(폼)에서 고친다
       editable: column.editable && !column.longText,
     } as GridFieldOption)),
@@ -300,11 +404,19 @@ export function TableDataEditDialog({ conuid, objectName, schema, limit, onClose
   const gridOptions = useMemo(() => ({
     editable: true,
     rowIdField: ROW_KEY,
-    // 뺀 행은 표에서 없앤다. 조회한 행이 표에 없으면 저장할 때 삭제로 보낸다
-    deleteMode: 'hard',
+    // 조회한 행의 삭제는 그리드의 삭제 표시(soft 삭제)로 남기고, 저장한 적 없는 추가 행은 표에서 바로 뺀다
+    deleteMode: 'soft',
+    softDeleteNewRows: false,
+    // 여러 칸을 끌어서 고르고 복사 / 붙여 넣을 수 있다(결과 표와 같다)
+    selectionMode: 'multiCell',
     fixedLeftIndex: 2,
     // 열 폭을 정한 값 그대로 둔다(남는 폭을 나눠 주면 아이콘 열까지 넓어진다)
     enabledWidthFixed: true,
+    // 표를 끝까지 내리면 다음 행을 이어 읽는다
+    scroll: { vertical: { onUpdate: () => rowActions.current.loadMoreAtEnd() } },
+    // 머리글의 help(▲) : 마우스를 올리면 타입을 보여 주고, 누르면 컬럼 이름을 WHERE 조건에 넣는다.
+    // enabled 를 끄면 headerHelp 를 적은 열(데이터 컬럼)에만 나온다 — 수정 / 삭제 아이콘 열에는 없다
+    header: { help: { enabled: false, showDelay: 300, click: (info: { field?: { name?: string } }) => rowActions.current.insertWhereColumn(info?.field?.name) } },
     body: {
       ...WORKSPACE_GRID_BODY,
       // 긴 글(CLOB 등) 칸을 두 번 누르면 편집기를 연다
@@ -436,11 +548,11 @@ export function TableDataEditDialog({ conuid, objectName, schema, limit, onClose
       const item = e instanceof ApiError ? (e.body?.item as NotSingleRow | null | undefined) : null;
       const ref = typeof item?.rowIndex === 'number' ? diff.refs[item.rowIndex] : undefined;
       if (item?.reason === 'NOT_SINGLE_ROW' && ref) {
-        if (ref.action !== 'DELETE') gridRef.current?.grid?.selectRowById(ref.key, {} as never);
+        // 삭제 표시한 행도 표에 남아 있어 화면의 행 번호로 알린다
+        gridRef.current?.grid?.selectRowById(ref.key, {} as never);
         setError(ref.action === 'INSERT'
           ? t('{0}번째 행을 넣지 못해 모두 되돌렸습니다.', ref.no)
-          // 삭제한 행은 표에 없어 처음 조회했을 때의 번호로 알린다
-          : `${ref.action === 'DELETE' ? `${t('삭제한 행(처음 조회한 순서)')} · ` : ''}${notSingleRowMessage(ref.no, item.affected ?? 0)}`);
+          : notSingleRowMessage(ref.no, item.affected ?? 0));
       } else {
         setError(`${t('반영하지 못해 모두 되돌렸습니다.')}\n${(e as Error).message}`);
       }
@@ -459,7 +571,8 @@ export function TableDataEditDialog({ conuid, objectName, schema, limit, onClose
       open
       title={t('데이터 수정 : {0}', objectName)}
       onClose={() => void close()}
-      className="max-w-6xl"
+      // 처음부터 화면 높이에 맞춰 크게 연다(불러오는 동안에도 같은 크기)
+      className="h-full max-w-6xl"
       footer={(
         <>
           <Button variant="outline" onClick={() => void reload()} disabled={loading || busy}>
@@ -482,7 +595,7 @@ export function TableDataEditDialog({ conuid, objectName, schema, limit, onClose
           <p className={cn('text-xs', info.keyType === 'ALL' ? 'text-amber-700 dark:text-amber-400' : 'text-muted-foreground')}>
             {keyTypeMessage(info)}
             {' '}
-            {t('최대 {0}행까지 읽습니다. 칸을 두 번 눌러 값을 고치세요. 행 앞의 연필은 폼으로 수정, 휴지통은 삭제입니다. * 표시는 필수 입력입니다.', limit)}
+            {t('한 번에 {0}행씩 읽고, 표를 끝까지 내리면 다음 행을 이어 읽습니다. 칸을 두 번 눌러 값을 고치세요. 행 앞의 연필은 폼으로 수정, 휴지통은 삭제 표시(다시 누르면 취소)입니다. * 표시는 필수 입력입니다.', limit)}
             {data.columns.some((column) => column.longText) && ` ${t('긴 글(CLOB 등)은 칸을 두 번 누르면 편집기로 열립니다.')}`}
             {total > 0 && <span className="ml-2 font-medium text-foreground">{editSummary(counts)}</span>}
           </p>
@@ -490,16 +603,24 @@ export function TableDataEditDialog({ conuid, objectName, schema, limit, onClose
         {error && <FormAlert type="error"><span className="whitespace-pre-line">{error}</span></FormAlert>}
         {loading && <p className="text-sm text-muted-foreground">{t('불러오는 중…')}</p>}
         {ready && (
-          <div role="region" aria-label={t('수정할 데이터')} onMouseOver={showIconTitle}>
+          <div ref={regionRef} role="region" aria-label={t('수정할 데이터')} onMouseOver={showIconTitle} onWheel={loadMoreAtEnd}>
             <DaraGrid
               ref={gridRef}
               items={gridItems}
               fields={fields}
-              height={GRID_HEIGHT}
+              height={gridHeight}
               gridStyle={WORKSPACE_GRID_STYLE}
               options={gridOptions}
               onItemsChange={(items) => refreshCounts(items as GridItem[])}
             />
+            <p className="mt-1 flex items-center gap-2 text-xs text-muted-foreground" aria-live="polite">
+              <span>{hasMore ? t('{0}행을 읽었습니다.', data.rows.length) : t('{0}행을 모두 읽었습니다.', data.rows.length)}</span>
+              {hasMore && (
+                <button type="button" className="underline underline-offset-2 hover:text-foreground disabled:opacity-50" disabled={loadingMore || busy} onClick={() => void loadMore()}>
+                  {loadingMore ? t('읽는 중…') : t('다음 {0}행 읽기', limit)}
+                </button>
+              )}
+            </p>
           </div>
         )}
       </div>
