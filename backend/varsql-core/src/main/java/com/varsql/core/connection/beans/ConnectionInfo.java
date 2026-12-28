@@ -1,6 +1,8 @@
 package com.varsql.core.connection.beans;
 
 import java.io.Serializable;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 import jakarta.persistence.Transient;
 
@@ -141,6 +143,26 @@ public class ConnectionInfo implements Serializable {
 	    result.append("}");
 
 	    return result.toString();
+	}
+
+	/**
+	 * DB 종류(버전)가 정한 기본 드라이버 속성. 없으면 빈 Map.
+	 * 값은 각 DB 의 DBMeta 가 DBVersionInfo.defaultConnectionOptions 로 정한다(예 : ClickHouse 의 jdbc_ignore_unsupported_values)
+	 */
+	public Map<String, String> defaultConnectionOptions() {
+		if (version == null || version.getDefaultConnectionOptions() == null) {
+			return Map.of();
+		}
+		return version.getDefaultConnectionOptions();
+	}
+
+	/** 메타 조회용 커넥션의 드라이버 속성 = 기본 속성 + 메타 조회 전용 속성(DBVersionInfo.metaConnectionOptions) */
+	public Map<String, String> metaConnectionOptions() {
+		Map<String, String> options = new LinkedHashMap<>(defaultConnectionOptions());
+		if (version != null && version.getMetaConnectionOptions() != null) {
+			options.putAll(version.getMetaConnectionOptions());
+		}
+		return options;
 	}
 
 }

@@ -5,6 +5,7 @@ import java.sql.Connection;
 import java.sql.Driver;
 import java.util.Arrays;
 import java.util.Map;
+import java.util.Properties;
 import java.util.concurrent.ConcurrentHashMap;
 
 import javax.sql.DataSource;
@@ -55,6 +56,12 @@ public final class SQLManager {
 	private static Logger logger = LoggerFactory.getLogger(SQLManager.class);
 
 	private final static String LOG_PREFIX = "com.varsql.core.varsql_query";
+
+	/**
+	 * 메타 조회(객체 목록, 컬럼, DDL)에서 DB 가 한 번에 내려 주는 행 수.
+	 * 지정하지 않으면 드라이버 기본값(Oracle · Tibero 는 10행)이라, 컬럼이 많은 스키마에서는 DB 왕복이 수백 ~ 수천 번 생긴다.
+	 */
+	public static final int META_FETCH_SIZE = 500;
 
 	private Map<String, SqlSessionFactory> sqlSessionFactoryMap = new ConcurrentHashMap<String, SqlSessionFactory>();
 
@@ -194,9 +201,13 @@ public final class SQLManager {
 		
 		if(!connInfo.isEnableConnectionPool()) {
 	    	if(dbDriver != null) {
-	    		return new SingleDriverDataSource(dbDriver, connInfo.getUrl(), connInfo.getUsername(), connInfo.getPassword());
+	    		SingleDriverDataSource single = new SingleDriverDataSource(dbDriver, connInfo.getUrl(), connInfo.getUsername(), connInfo.getPassword());
+	    		single.setConnectionProperties(metaConnectionProperties(connInfo));
+	    		return single;
 	    	}else {
-				return new SingleConnectionDataSource(connInfo.getJdbcDriverInfo().getDriverClass(), connInfo.getUrl(), connInfo.getUsername(), connInfo.getPassword());
+				SingleConnectionDataSource single = new SingleConnectionDataSource(connInfo.getJdbcDriverInfo().getDriverClass(), connInfo.getUrl(), connInfo.getUsername(), connInfo.getPassword());
+				single.setConnectionProperties(metaConnectionProperties(connInfo));
+				return single;
 	    	}
 		}
 		
@@ -207,6 +218,8 @@ public final class SQLManager {
 		dataSource.setUrl(connInfo.getUrl());
 		dataSource.setUsername(connInfo.getUsername());
 		dataSource.setPassword(connInfo.getPassword());
+
+		metaConnectionProperties(connInfo).forEach((key, value) -> dataSource.addConnectionProperty((String) key, (String) value));
 
 		// ===== 풀 기본 =====
 		dataSource.setInitialSize(2);
@@ -246,6 +259,16 @@ public final class SQLManager {
 	}
 
 	/**
+	 * 메타 조회용 커넥션에 주는 드라이버 속성(풀을 쓰든 안 쓰든 같다).
+	 * 값은 각 DB 의 DBMeta 가 정한다 — DBVersionInfo 의 defaultConnectionOptions(모든 커넥션) 와 metaConnectionOptions(메타 조회 전용)
+	 */
+	static Properties metaConnectionProperties(ConnectionInfo connInfo) {
+		Properties props = new Properties();
+		connInfo.metaConnectionOptions().forEach(props::setProperty);
+		return props;
+	}
+
+	/**
 	 *
 	 * @param environment 
 	 * @Method Name  : getConfiguration
@@ -261,6 +284,7 @@ public final class SQLManager {
 		configuration.setJdbcTypeForNull(JdbcType.NULL);
 		configuration.setCacheEnabled(true);
 		configuration.setLogPrefix(LOG_PREFIX);
+		configuration.setDefaultFetchSize(META_FETCH_SIZE);
 		
 		Arrays.asList(new Class[] {
 			com.varsql.core.db.valueobject.DatabaseParamInfo.class,

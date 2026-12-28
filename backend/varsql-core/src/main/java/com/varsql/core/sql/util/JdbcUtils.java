@@ -194,14 +194,25 @@ public final class JdbcUtils {
 		}
 		
     	if(dbDriver != null) {
-    		return new SingleDriverDataSource(dbDriver, connInfo.getUrl(), connInfo.getUsername(), connInfo.getPassword());
+    		SingleDriverDataSource dataSource = new SingleDriverDataSource(dbDriver, connInfo.getUrl(), connInfo.getUsername(), connInfo.getPassword());
+    		dataSource.setConnectionProperties(defaultConnectionProperties(connInfo));
+    		return dataSource;
     	}else if(connInfo.getJdbcDriverInfo() != null) {
-			return new SingleConnectionDataSource(connInfo.getJdbcDriverInfo().getDriverClass(), connInfo.getUrl(), connInfo.getUsername(), connInfo.getPassword());
+			SingleConnectionDataSource dataSource = new SingleConnectionDataSource(connInfo.getJdbcDriverInfo().getDriverClass(), connInfo.getUrl(), connInfo.getUsername(), connInfo.getPassword());
+			dataSource.setConnectionProperties(defaultConnectionProperties(connInfo));
+			return dataSource;
     	}else {
     		throw new ConnectionException("jdbc driver info is required to build a data source : " + connInfo.getConnid());
     	}
 	}
 	
+	/** DB 종류가 정한 기본 드라이버 속성(DBVersionInfo.defaultConnectionOptions) */
+	private static Properties defaultConnectionProperties(ConnectionInfo connInfo) {
+		Properties props = new Properties();
+		connInfo.defaultConnectionOptions().forEach(props::setProperty);
+		return props;
+	}
+
 	private static class MysqlExecutor implements Executor {
 		@Override
 		public void execute(Runnable command) {

@@ -45,6 +45,9 @@ public abstract class AbstractDBMeta implements DBMeta{
 
 	private final Logger logger = LoggerFactory.getLogger(AbstractDBMeta.class);
 
+	/** 버전 구분이 없는 DB 의 버전 값. 이 값으로 만든 버전 정보는 버전 목록에 넣지 않고 기본 버전으로만 쓴다(기본 커넥션 옵션을 줄 때 쓴다) */
+	protected static final int NO_VERSION = -1;
+
 	protected MetaControlBean dbInstanceFactory;
 	protected List<ServiceObject> serviceMenu =new LinkedList<ServiceObject>();
 	protected List<DBVersionInfo> dbVersionInfo =new LinkedList<DBVersionInfo>();
@@ -67,7 +70,9 @@ public abstract class AbstractDBMeta implements DBMeta{
 		
 		if(versionArr != null) {
 			for (DBVersionInfo versionInfo : versionArr) {
-				dbVersionInfo.add(versionInfo);
+				if(versionInfo.getMajor() != NO_VERSION) {
+					dbVersionInfo.add(versionInfo);
+				}
 				
 				if(versionInfo.isDefultFlag()) {
 					this.defaultVersion = versionInfo;
@@ -78,7 +83,7 @@ public abstract class AbstractDBMeta implements DBMeta{
 				this.defaultVersion = versionArr[versionArr.length -1];
 			}
 		}else {
-			this.defaultVersion = DBVersionInfo.builder(-1, -1, -1).defultFlag(true).build();
+			this.defaultVersion = DBVersionInfo.builder(NO_VERSION, NO_VERSION, NO_VERSION).defultFlag(true).build();
 		}
 	}
 

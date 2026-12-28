@@ -59,6 +59,8 @@ public class ConnectionHIKARI extends AbstractConnectionPool{
 	        if (connInfo.getConnectionTimeOut() > 0) {
 	        	config.setConnectionTimeout(TimeUnit.SECONDS.toMillis(connInfo.getConnectionTimeOut()));
 	        }
+	        // DB 종류가 정한 기본 속성. 아래 커넥션 옵션에 같은 키가 있으면 그 값으로 바뀐다
+	        connInfo.defaultConnectionOptions().forEach(config::addDataSourceProperty);
 	        // 커넥션 옵션은 드라이버 속성으로 넘긴다(풀 설정용 키는 뺀다)
 	        if (connectionOptions != null) {
 	        	for (Object key : connectionOptions.keySet()) {

@@ -194,6 +194,9 @@ public class ConnectionDBCP2 extends AbstractConnectionPool{
 		if(ci.getUsername() != null) p.setProperty("user", ci.getUsername());
 		if(ci.getPassword() != null) p.setProperty("password", ci.getPassword());
 
+		// DB 종류가 정한 기본 속성. 아래 커넥션 옵션에 같은 키가 있으면 그 값으로 바뀐다
+		ci.defaultConnectionOptions().forEach(p::setProperty);
+
 		if(customInfo != null){
 			Iterator iter = customInfo.keySet().iterator();
 			Object key = null;

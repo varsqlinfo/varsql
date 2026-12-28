@@ -222,6 +222,11 @@ public class AdminDbMgmtServiceImpl extends AbstractService{
 			Properties p = new Properties();
 			p.setProperty("user", username);
 			p.setProperty("password", pwd);
+			// DB 종류가 정한 기본 드라이버 속성(예 : ClickHouse 의 jdbc_ignore_unsupported_values). 실제 접속(커넥션 풀)과 같은 조건으로 확인한다
+			Map<String, String> defaultOptions = MetaControlFactory.getDbInstanceFactory(DBVenderType.getDBType(driverProviderEntity.getDbType())).getDefaultVenderVersion().getDefaultConnectionOptions();
+			if (defaultOptions != null) {
+				defaultOptions.forEach(p::setProperty);
+			}
 
 			List<FileInfo> driverJarFiles;
 

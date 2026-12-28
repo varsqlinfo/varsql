@@ -10,6 +10,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
 import com.varsql.core.connection.beans.ConnectionInfo;
+import com.varsql.core.db.meta.DBVersionInfo;
 import com.varsql.core.exception.ConnectionFactoryException;
 
 /**
@@ -34,6 +35,20 @@ class ConnectionDBCP2Test {
 
 		assertFalse(properties.containsKey("user"));
 		assertFalse(properties.containsKey("password"));
+	}
+
+	/** DB 종류가 정한 기본 속성이 들어가고, 커넥션 옵션에 같은 키가 있으면 그 값이 우선한다 */
+	@Test
+	void setConnectionOptionAppliesDbDefaultsAndLetsUserOverride() {
+		ConnectionDBCP2 pool = new ConnectionDBCP2();
+		ConnectionInfo connInfo = ConnectionInfo.builder().connid("defaults")
+				.version(DBVersionInfo.builder(-1, -1, -1).defaultConnectionOptions(Map.of("opt_a", "true", "opt_b", "1")).build()).build();
+
+		assertEquals("true", pool.setConnectionOption(connInfo, null).getProperty("opt_a"));
+
+		Properties overridden = pool.setConnectionOption(connInfo, Map.of("opt_a", "false"));
+		assertEquals("false", overridden.getProperty("opt_a"));
+		assertEquals("1", overridden.getProperty("opt_b"));
 	}
 
 	@Test

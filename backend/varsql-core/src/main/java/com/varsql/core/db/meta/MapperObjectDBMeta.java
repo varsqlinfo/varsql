@@ -5,6 +5,7 @@ import java.util.List;
 import org.apache.ibatis.session.SqlSession;
 
 import com.varsql.core.db.MetaControlBean;
+import com.varsql.core.db.meta.DBVersionInfo;
 import com.varsql.core.db.mybatis.SQLManager;
 import com.varsql.core.db.mybatis.handler.resultset.IndexInfoHandler;
 import com.varsql.core.db.servicemenu.DBObjectType;
@@ -42,6 +43,11 @@ public abstract class MapperObjectDBMeta extends AbstractDBMeta {
 	/** 메뉴가 다른 DB 용 (예 : 함수 · 프로시저 · 시퀀스가 없는 SQLite). 메뉴에 없는 객체의 매퍼 id 는 없어도 된다 */
 	protected MapperObjectDBMeta(MetaControlBean dbInstanceFactory, ServiceObject[] serviceObjectArr) {
 		super(dbInstanceFactory, serviceObjectArr);
+	}
+
+	/** 버전 정보(기본 커넥션 옵션 포함)를 따로 주는 DB 용 (예 : ClickHouse) */
+	protected MapperObjectDBMeta(MetaControlBean dbInstanceFactory, ServiceObject[] serviceObjectArr, DBVersionInfo[] versionArr) {
+		super(dbInstanceFactory, serviceObjectArr, versionArr);
 	}
 
 	protected <T> List<T> selectList(DatabaseParamInfo dataParamInfo, String queryId) {
