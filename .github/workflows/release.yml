@@ -101,7 +101,7 @@ jobs:
           cp "backend/build/release/varsql-${VERSION}.zip" dist/
           cd dist
           unzip -q "varsql-${VERSION}.zip"
-          for f in app/varsql.war bin/start.sh bin/stop.sh bin/start.bat bin/stop.bat bin/env.sh bin/env.bat README.txt LICENSE.txt THIRD-PARTY-LICENSES.txt licenses/OFL-NotoSansKR.txt; do
+          for f in app/varsql.war bin/start.sh bin/stop.sh bin/start.bat bin/startBg.bat bin/stop.bat bin/env.sh bin/env.bat README.txt LICENSE.txt THIRD-PARTY-LICENSES.txt licenses/OFL-NotoSansKR.txt; do
             test -s "varsql-${VERSION}/$f" || { echo "::error::배포판에 $f 가 없습니다."; exit 1; }
           done
           test -x "varsql-${VERSION}/bin/start.sh" || { echo "::error::start.sh 에 실행 권한이 없습니다."; exit 1; }

@@ -8,6 +8,8 @@ Tomcat 을 따로 설치하지 않는다. app/varsql.war 안에 웹 서버가 �
 
 실행
   Windows : bin\start.bat          (종료는 bin\stop.bat 또는 이 창에서 Ctrl+C)
+            bin\startBg.bat        (백그라운드 실행. 창을 닫아도 계속 뜬다. 종료는 bin\stop.bat,
+                                    콘솔 로그는 varsql-home\logs\console.log. Windows 에서 로그아웃하면 내려간다)
   Linux   : bin/start.sh           (백그라운드 실행, 종료는 bin/stop.sh)
             bin/start.sh run       (이 터미널에서 실행, 종료는 Ctrl+C)
   접속    : http://127.0.0.1:12345/varsql/   (처음 접속하면 설치 화면이 나온다)
@@ -36,6 +38,7 @@ JDBC 드라이버 (내부 DB 를 H2 밖의 것으로 쓸 때)
 파일
   app/varsql.war     VarSQL (JDBC 드라이버 jar 도 이 폴더에 넣는다)
   bin/start.bat/.sh  기동
+  bin/startBg.bat    기동(Windows, 백그라운드)
   bin/stop.bat/.sh   종료. 내부 DB 를 디스크에 쓴 뒤 끝낸다.
                      작업 관리자나 taskkill /F, kill -9 로 강제 종료하면 내부 DB 파일이 깨질 수 있다.
   bin/env.bat/.sh    설정

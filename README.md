@@ -120,6 +120,7 @@ Java 21 or later is required. The packages with `-jre` in the name include it (`
 varsql-<version>/
 ├─ app/varsql.war     VarSQL (put JDBC driver jars in this folder too)
 ├─ bin/start.bat, .sh Start
+├─ bin/startBg.bat    Start in the background (Windows)
 ├─ bin/stop.bat, .sh  Stop (writes the internal database to disk before exiting; avoid killing the process)
 ├─ bin/env.bat, .sh   Settings (Java path, install path, port, JVM options)
 ├─ varsql-home/       Install path (settings, internal database, uploaded files, logs). Created on first start
@@ -131,6 +132,7 @@ varsql-<version>/
 ```
 - Start
 bin\start.bat             (Windows. Stop with bin\stop.bat or Ctrl+C in this window)
+bin\startBg.bat           (Windows. Runs in the background with no window; stop with bin\stop.bat. Stops when you sign out)
 bin/start.sh              (Linux. Runs in the background; stop with bin/stop.sh)
 bin/start.sh run          (Linux. Runs in this terminal; stop with Ctrl+C)
 

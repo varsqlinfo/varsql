@@ -120,6 +120,7 @@ pnpm dev
 varsql-<版本>/
 ├─ app/varsql.war     VarSQL (JDBC 驱动 jar 也放在此目录)
 ├─ bin/start.bat, .sh 启动
+├─ bin/startBg.bat    后台启动(Windows)
 ├─ bin/stop.bat, .sh  停止(先把内部数据库写入磁盘再结束。请避免强制终止)
 ├─ bin/env.bat, .sh   配置(Java 路径、安装路径、端口、JVM 选项)
 ├─ varsql-home/       安装路径(配置、内部数据库、上传文件、日志)。首次运行时创建
@@ -131,6 +132,7 @@ varsql-<版本>/
 ```
 - 启动
 bin\start.bat             (Windows。停止用 bin\stop.bat 或在此窗口按 Ctrl+C)
+bin\startBg.bat           (Windows。无窗口后台运行,停止用 bin\stop.bat。注销后会停止)
 bin/start.sh              (Linux。后台运行,停止用 bin/stop.sh)
 bin/start.sh run          (Linux。在当前终端运行,停止按 Ctrl+C)
 

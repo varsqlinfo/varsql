@@ -120,6 +120,7 @@ Java 21 이상이 필요하다. 이름에 `-jre` 가 붙은 배포판에는 Java
 varsql-<버전>/
 ├─ app/varsql.war     VarSQL (JDBC 드라이버 jar 도 이 폴더에 넣는다)
 ├─ bin/start.bat, .sh 기동
+├─ bin/startBg.bat    기동(Windows, 백그라운드)
 ├─ bin/stop.bat, .sh  종료(내부 DB 를 디스크에 쓴 뒤 끝낸다. 강제 종료는 피한다)
 ├─ bin/env.bat, .sh   설정(Java 경로, 설치 경로, 포트, JVM 옵션)
 ├─ varsql-home/       설치 경로(설정, 내부 DB, 업로드 파일, 로그). 처음 실행할 때 만들어진다
@@ -131,6 +132,7 @@ varsql-<버전>/
 ```
 - 시작
 bin\start.bat             (Windows. 종료는 bin\stop.bat 또는 이 창에서 Ctrl+C)
+bin\startBg.bat           (Windows. 창 없이 백그라운드 실행, 종료는 bin\stop.bat. 로그아웃하면 내려간다)
 bin/start.sh              (Linux. 백그라운드 실행, 종료는 bin/stop.sh)
 bin/start.sh run          (Linux. 이 터미널에서 실행, 종료는 Ctrl+C)
 
