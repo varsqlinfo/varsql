@@ -5,6 +5,17 @@ VarSQL itself is licensed under the Apache License, Version 2.0 (see LICENSE.txt
 This distribution contains the third-party software listed below. Each component remains under its own license;
 the license names are taken from the component's own metadata (Maven pom / npm package.json).
 Entries marked "확인 필요(라이선스 정보 없음)" have no license information in their metadata.
+Where a component offers several licenses, the column "Used under" names the one this distribution follows.
+
+License texts
+  Apache License 2.0                       LICENSE.txt
+  GNU Lesser General Public License 2.1    licenses/LGPL-2.1.txt
+  Eclipse Public License 2.0               licenses/EPL-2.0.txt
+  Eclipse Distribution License 1.0         licenses/EDL-1.0.txt
+  Mozilla Public License 2.0               licenses/MPL-2.0.txt
+  BSD notices of backend libraries         licenses/BSD-NOTICES.txt (ANTLR 3 / 4, StringTemplate, Janino, curvesapi)
+  Frontend packages (MIT, ISC, BSD, ...)   licenses/FRONTEND-LICENSES.txt
+The backend jars are included unmodified; license and notice files inside a jar (META-INF) stay in place.
 
 이 배포판에는 아래 제3자 소프트웨어가 들어 있습니다. 각 구성 요소는 자체 라이선스를 따릅니다.
 라이선스 이름은 각 구성 요소의 메타 정보(Maven pom / npm package.json)에서 읽은 그대로입니다.
@@ -14,12 +25,31 @@ Fonts
 -----
 Noto Sans KR (PDF export)  -  SIL Open Font License 1.1  -  licenses/OFL-NotoSansKR.txt
 
-Backend (jars in app/varsql.war: WEB-INF/lib, WEB-INF/lib-provided) - 127
+Components by the VarSQL author - 3
 ------------------------------------------------------------
-Jar                                                             Group                             License
---------------------------------------------------------------  --------------------------------  -------------------------------------------------------------------
+These are written by the author of VarSQL and are distributed as part of VarSQL under the same terms (Apache License 2.0).
+daracl-common-2.0.2.jar
+daracl-sql-parser-0.0.10.jar
+@daracl/cron-builder@0.0.2
+
+Source code of components under LGPL / EPL / MPL
+------------------------------------------------------------
+These components are included unmodified, as separate jar files that can be replaced. Their source code:
+Hibernate ORM (hibernate-core, hibernate-envers, hibernate-community-dialects) - LGPL 2.1
+    https://github.com/hibernate/hibernate-orm
+H2 Database (h2) - MPL 2.0
+    https://github.com/h2database/h2database
+Logback (logback-classic, logback-core) - EPL 2.0
+    https://github.com/qos-ch/logback
+AspectJ (aspectjweaver) - EPL 2.0
+    https://github.com/eclipse-aspectj/aspectj
+
+Backend (jars in app/varsql.war: WEB-INF/lib, WEB-INF/lib-provided) - 125
+------------------------------------------------------------
+Jar                                                             Group                             License                                                              Used under
+--------------------------------------------------------------  --------------------------------  -------------------------------------------------------------------  ---------------------------
 angus-activation-2.0.3.jar                                      org.eclipse.angus                 EDL 1.0
-antlr-runtime-3.3.jar                                           org.antlr                         확인 필요(라이선스 정보 없음)
+antlr-runtime-3.3.jar                                           org.antlr                         BSD-3-Clause
 antlr4-runtime-4.13.2.jar                                       org.antlr                         BSD-3-Clause
 aspectjweaver-1.9.25.1.jar                                      org.aspectj                       Eclipse Public License - v 2.0
 byte-buddy-1.17.8.jar                                           net.bytebuddy                     Apache License, Version 2.0
@@ -42,14 +72,12 @@ commons-math3-3.6.1.jar                                         org.apache.commo
 commons-pool2-2.12.1.jar                                        org.apache.commons                Apache-2.0
 commons-text-1.13.0.jar                                         org.apache.commons                Apache-2.0
 curvesapi-1.08.jar                                              com.github.virtuald               BSD License
-daracl-common-2.0.2.jar                                                                           확인 필요(라이선스 정보 없음)
-daracl-sql-formatter-0.0.2.jar                                                                    확인 필요(라이선스 정보 없음)
-daracl-sql-parser-0.0.7.jar                                                                       확인 필요(라이선스 정보 없음)
+daracl-sql-formatter-0.0.2.jar                                                                    MIT
 error_prone_annotations-2.49.0.jar                              com.google.errorprone             Apache 2.0
 failureaccess-1.0.2.jar                                         com.google.guava                  The Apache Software License, Version 2.0
 guava-33.4.0-jre.jar                                            com.google.guava                  Apache License, Version 2.0
-h2-2.5.252.jar                                                  com.h2database                    MPL 2.0 / EPL 1.0
-HdrHistogram-2.2.2.jar                                          org.hdrhistogram                  Public Domain, per Creative Commons CC0 / BSD-2-Clause
+h2-2.5.252.jar                                                  com.h2database                    MPL 2.0 / EPL 1.0                                                    MPL 2.0
+HdrHistogram-2.2.2.jar                                          org.hdrhistogram                  Public Domain, per Creative Commons CC0 / BSD-2-Clause               BSD-2-Clause
 hibernate-commons-annotations-7.0.3.Final.jar                   org.hibernate.common              Apache License Version 2.0
 hibernate-community-dialects-6.6.53.Final.jar                   org.hibernate.orm                 GNU Library General Public License v2.1 or later
 hibernate-core-6.6.53.Final.jar                                 org.hibernate.orm                 GNU Library General Public License v2.1 or later
@@ -66,16 +94,16 @@ jackson-datatype-jdk8-2.21.4.jar                                com.fasterxml.ja
 jackson-datatype-jsr310-2.21.4.jar                              com.fasterxml.jackson.datatype    The Apache Software License, Version 2.0
 jackson-module-parameter-names-2.21.4.jar                       com.fasterxml.jackson.module      The Apache Software License, Version 2.0
 jakarta.activation-api-2.1.4.jar                                jakarta.activation                EDL 1.0
-jakarta.annotation-api-2.1.1.jar                                jakarta.annotation                EPL 2.0 / GPL2 w/ CPE
+jakarta.annotation-api-2.1.1.jar                                jakarta.annotation                EPL 2.0 / GPL2 w/ CPE                                                EPL 2.0
 jakarta.inject-api-2.0.1.jar                                    jakarta.inject                    The Apache Software License, Version 2.0
-jakarta.mail-2.0.5.jar                                          org.eclipse.angus                 EPL 2.0 / GPL2 w/ CPE / EDL 1.0
-jakarta.persistence-api-3.1.0.jar                               jakarta.persistence               Eclipse Public License v. 2.0 / Eclipse Distribution License v. 1.0
-jakarta.transaction-api-2.0.1.jar                               jakarta.transaction               EPL 2.0 / GPL2 w/ CPE
+jakarta.mail-2.0.5.jar                                          org.eclipse.angus                 EPL 2.0 / GPL2 w/ CPE / EDL 1.0                                      EDL 1.0
+jakarta.persistence-api-3.1.0.jar                               jakarta.persistence               Eclipse Public License v. 2.0 / Eclipse Distribution License v. 1.0  EDL 1.0
+jakarta.transaction-api-2.0.1.jar                               jakarta.transaction               EPL 2.0 / GPL2 w/ CPE                                                EPL 2.0
 jakarta.validation-api-3.0.2.jar                                jakarta.validation                Apache License 2.0
 jakarta.xml.bind-api-4.0.5.jar                                  jakarta.xml.bind                  Eclipse Distribution License - v 1.0
 jandex-3.2.0.jar                                                io.smallrye                       Apache License, Version 2.0
 janino-3.1.12.jar                                               org.codehaus.janino               BSD-3-Clause
-javassist-3.28.0-GA.jar                                         org.javassist                     MPL 1.1 / LGPL 2.1 / Apache License 2.0
+javassist-3.28.0-GA.jar                                         org.javassist                     MPL 1.1 / LGPL 2.1 / Apache License 2.0                              Apache License 2.0
 jaxb-core-4.0.9.jar                                             org.glassfish.jaxb                Eclipse Distribution License - v 1.0
 jaxb-runtime-4.0.9.jar                                          org.glassfish.jaxb                Eclipse Distribution License - v 1.0
 jboss-logging-3.6.3.Final.jar                                   org.jboss.logging                 Apache License 2.0
@@ -88,8 +116,8 @@ LatencyUtils-2.0.3.jar                                          org.latencyutils
 listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar  com.google.guava                  The Apache Software License, Version 2.0
 log4j-api-2.24.3.jar                                            org.apache.logging.log4j          Apache-2.0
 log4j-to-slf4j-2.24.3.jar                                       org.apache.logging.log4j          Apache-2.0
-logback-classic-1.5.34.jar                                      ch.qos.logback                    EPL-2.0 / LGPL-2.1-only
-logback-core-1.5.34.jar                                         ch.qos.logback                    EPL-2.0 / LGPL-2.1-only
+logback-classic-1.5.34.jar                                      ch.qos.logback                    EPL-2.0 / LGPL-2.1-only                                              EPL-2.0
+logback-core-1.5.34.jar                                         ch.qos.logback                    EPL-2.0 / LGPL-2.1-only                                              EPL-2.0
 mapstruct-1.6.3.jar                                             org.mapstruct                     The Apache Software License, Version 2.0
 micrometer-commons-1.15.12.jar                                  io.micrometer                     The Apache Software License, Version 2.0
 micrometer-core-1.15.12.jar                                     io.micrometer                     The Apache Software License, Version 2.0
@@ -101,10 +129,10 @@ poi-ooxml-5.4.1.jar                                             org.apache.poi  
 poi-ooxml-lite-5.4.1.jar                                        org.apache.poi                    Apache License, Version 2.0
 quartz-2.5.2.jar                                                org.quartz-scheduler              The Apache License, Version 2.0
 querydsl-core-5.1.0.jar                                         com.querydsl                      Apache License, Version 2.0
-querydsl-jpa-5.1.0-jakarta.jar                                                                    확인 필요(라이선스 정보 없음)
+querydsl-jpa-5.1.0-jakarta.jar                                                                    Apache License, Version 2.0
 querydsl-sql-5.1.0.jar                                          com.querydsl                      Apache License, Version 2.0
 querydsl-sql-spring-5.1.0.jar                                   com.querydsl                      Apache License, Version 2.0
-reflections-0.10.2.jar                                          org.reflections                   WTFPL / The Apache Software License, Version 2.0
+reflections-0.10.2.jar                                          org.reflections                   WTFPL / The Apache Software License, Version 2.0                     Apache License, Version 2.0
 slf4j-api-2.0.18.jar                                            org.slf4j                         MIT
 snakeyaml-2.4.jar                                               org.yaml                          Apache License, Version 2.0
 SparseBitSet-1.3.jar                                            com.zaxxer                        The Apache Software License, Version 2.0
@@ -115,7 +143,7 @@ spring-batch-infrastructure-5.2.6.jar                           org.springframew
 spring-beans-6.2.19.jar                                         org.springframework               Apache License, Version 2.0
 spring-boot-3.5.16.jar                                          org.springframework.boot          Apache License, Version 2.0
 spring-boot-autoconfigure-3.5.16.jar                            org.springframework.boot          Apache License, Version 2.0
-spring-boot-jarmode-tools-3.5.16.jar                                                              확인 필요(라이선스 정보 없음)
+spring-boot-jarmode-tools-3.5.16.jar                                                              Apache License, Version 2.0
 spring-context-6.2.19.jar                                       org.springframework               Apache License, Version 2.0
 spring-context-support-6.2.19.jar                               org.springframework               Apache License, Version 2.0
 spring-core-6.2.19.jar                                          org.springframework               Apache License, Version 2.0
@@ -146,62 +174,68 @@ txw2-4.0.9.jar                                                  org.glassfish.ja
 woodstox-core-7.1.1.jar                                         com.fasterxml.woodstox            The Apache License, Version 2.0
 xmlbeans-5.3.0.jar                                              org.apache.xmlbeans               The Apache Software License, Version 2.0
 
+License not in the metadata; taken from:
+  antlr-runtime-3.3.jar : tool/LICENSE.txt of https://github.com/antlr/antlr3 (see licenses/BSD-NOTICES.txt); the pom has no license entry
+  daracl-sql-formatter-0.0.2.jar : META-INF/LICENSE in the jar
+  querydsl-jpa-5.1.0-jakarta.jar : parent pom com.querydsl:querydsl-root
+  spring-boot-jarmode-tools-3.5.16.jar : META-INF/LICENSE.txt in the jar
+
 Frontend (JavaScript bundled in app/varsql.war: static/app) - 55
 ------------------------------------------------------------
-Package                                      License                  Homepage
--------------------------------------------  -----------------------  ----------------------------------------------------------------------------------
-@daracl/core@0.0.15, 0.0.16                  MIT                      https://github.com/daracl/corejs
-@daracl/cron-builder@0.0.2                   확인 필요(라이선스 정보 없음)
-@daracl/datetimepicker@0.0.21                MIT                      https://github.com/daracl/ui-dateTimePicker
-@daracl/diagram@0.2.3                        MIT                      https://github.com/daracl/ui-diagram
-@daracl/form@0.0.33                          MIT                      https://github.com/daracl/ui-form
-@daracl/grid-react@1.0.1                     MIT                      https://github.com/daracl/ui-grid-react#readme
-@daracl/grid@1.0.2                           MIT                      https://github.com/daracl/ui-grid
+Package                                      License                  Used under  Homepage
+-------------------------------------------  -----------------------  ----------  ----------------------------------------------------------------------------------
+@daracl/core@0.0.15, 0.0.16                  MIT                                  https://github.com/daracl/corejs
+@daracl/datetimepicker@0.0.21                MIT                                  https://github.com/daracl/ui-dateTimePicker
+@daracl/diagram@0.2.3                        MIT                                  https://github.com/daracl/ui-diagram
+@daracl/form@0.1.1                           MIT                                  https://github.com/daracl/ui-form
+@daracl/grid-react@1.0.7                     MIT                                  https://github.com/daracl/ui-grid-react#readme
+@daracl/grid@1.0.7                           MIT                                  https://github.com/daracl/ui-grid
 @daracl/layout@0.1.1                         MIT
-@daracl/sql-parser@0.1.4                     MIT                      https://github.com/daracl/ui-sql-parser
-@daracl/toast@0.0.14                         MIT                      https://github.com/daracl/ui-toast
-@daracl/ui-style@0.0.8                       MIT                      https://github.com/daracl/ui-style
-@hugerte/framework-integration-shared@1.2.0  MIT                      https://github.com/hugerte/framework-integration-shared#readme
-@hugerte/hugerte-react@2.0.2                 MIT                      https://github.com/hugerte/hugerte-react#readme
-@monaco-editor/loader@1.7.0                  MIT                      https://github.com/suren-atoyan/monaco-loader.git
-@monaco-editor/react@4.7.0                   MIT                      https://github.com/suren-atoyan/monaco-react#readme
-@noble/ciphers@1.3.0                         MIT                      https://paulmillr.com/noble/
-@noble/hashes@1.8.2                          MIT                      https://paulmillr.com/noble/
-@remix-run/route-pattern@0.22.1              MIT                      https://github.com/remix-run/remix/tree/main/packages/route-pattern#readme
-@swc/helpers@0.5.24                          Apache-2.0               https://swc.rs
-@types/trusted-types@2.0.7                   MIT                      https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/trusted-types
-@vscode/diff@0.0.2-145                       MIT                      https://github.com/microsoft/vscode-packages/tree/main/vscode-diff
-base64-js@0.0.8, 1.5.1                       MIT                      https://github.com/beatgammit/base64-js
-brotli@1.3.3                                 MIT                      https://github.com/devongovett/brotli.js
-class-variance-authority@0.7.1               Apache-2.0               https://github.com/joe-bell/cva#readme
-clone@2.1.2                                  MIT                      https://github.com/pvorb/node-clone#readme
-clsx@2.1.1                                   MIT                      https://github.com/lukeed/clsx#readme
-cookie-es@3.1.1                              MIT                      https://github.com/unjs/cookie-es#readme
-dfa@1.2.0                                    MIT                      https://github.com/devongovett/dfa#readme
-dompurify@3.5.1                              (MPL-2.0 OR Apache-2.0)  https://github.com/cure53/DOMPurify
-echarts@6.1.0                                Apache-2.0               https://echarts.apache.org
-fast-deep-equal@3.1.3                        MIT                      https://github.com/epoberezkin/fast-deep-equal#readme
-fflate@0.8.4                                 MIT                      https://101arrowz.github.io/fflate
-fontkit@2.0.4                                MIT                      https://github.com/foliojs/fontkit#readme
-hugerte@1.0.15                               MIT                      https://hugerte.org/
-linebreak@1.1.0                              MIT                      https://github.com/devongovett/linebreaker
-lucide-react@1.94.0                          ISC                      https://lucide.dev
-marked@14.0.0                                MIT                      https://marked.js.org
-monaco-editor@0.58.0                         MIT                      https://github.com/microsoft/monaco-editor
-pako@0.2.9                                   MIT                      https://github.com/nodeca/pako
-pdfkit@0.20.2                                MIT                      http://pdfkit.org/
-png-js@2.0.0                                 MIT                      https://github.com/devongovett/png.js#readme
-react-dom@19.3.1                             MIT                      https://react.dev/
-react-router@8.5.5                           MIT                      https://github.com/remix-run/react-router#readme
-react@19.3.1                                 MIT                      https://react.dev/
-restructure@3.0.2                            MIT                      https://github.com/devongovett/restructure
-scheduler@0.28.0                             MIT                      https://react.dev/
-sonner@2.0.8                                 MIT                      https://sonner.emilkowal.ski/
-state-local@1.0.7                            MIT                      https://github.com/suren-atoyan/state-local#readme
-tailwind-merge@3.7.3                         MIT                      https://github.com/dcastil/tailwind-merge
-tiny-inflate@1.0.3                           MIT                      https://github.com/devongovett/tiny-inflate
-tslib@2.3.0, 2.9.1                           0BSD                     https://www.typescriptlang.org/
-unicode-properties@1.4.1                     MIT                      https://github.com/devongovett/unicode-properties
-unicode-trie@2.0.0                           MIT                      https://github.com/devongovett/unicode-trie
-zrender@6.1.0                                BSD-3-Clause             https://github.com/ecomfe/zrender#readme
-zustand@5.1.0                                MIT                      https://github.com/pmndrs/zustand
+@daracl/sql-parser@0.1.8                     MIT                                  https://github.com/daracl/ui-sql-parser
+@daracl/toast@0.0.14                         MIT                                  https://github.com/daracl/ui-toast
+@daracl/ui-style@0.0.8                       MIT                                  https://github.com/daracl/ui-style
+@hugerte/framework-integration-shared@1.2.0  MIT                                  https://github.com/hugerte/framework-integration-shared#readme
+@hugerte/hugerte-react@2.0.2                 MIT                                  https://github.com/hugerte/hugerte-react#readme
+@monaco-editor/loader@1.7.0                  MIT                                  https://github.com/suren-atoyan/monaco-loader.git
+@monaco-editor/react@4.7.0                   MIT                                  https://github.com/suren-atoyan/monaco-react#readme
+@noble/ciphers@1.3.0                         MIT                                  https://paulmillr.com/noble/
+@noble/hashes@1.8.2                          MIT                                  https://paulmillr.com/noble/
+@remix-run/route-pattern@0.22.1              MIT                                  https://github.com/remix-run/remix/tree/main/packages/route-pattern#readme
+@swc/helpers@0.5.24                          Apache-2.0                           https://swc.rs
+@types/trusted-types@2.0.7                   MIT                                  https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/trusted-types
+@vscode/diff@0.0.2-145                       MIT                                  https://github.com/microsoft/vscode-packages/tree/main/vscode-diff
+base64-js@0.0.8, 1.5.1                       MIT                                  https://github.com/beatgammit/base64-js
+brotli@1.3.3                                 MIT                                  https://github.com/devongovett/brotli.js
+class-variance-authority@0.7.1               Apache-2.0                           https://github.com/joe-bell/cva#readme
+clone@2.1.2                                  MIT                                  https://github.com/pvorb/node-clone#readme
+clsx@2.1.1                                   MIT                                  https://github.com/lukeed/clsx#readme
+cookie-es@3.1.1                              MIT                                  https://github.com/unjs/cookie-es#readme
+dfa@1.2.0                                    MIT                                  https://github.com/devongovett/dfa#readme
+dompurify@3.5.1                              (MPL-2.0 OR Apache-2.0)  Apache-2.0  https://github.com/cure53/DOMPurify
+echarts@6.1.0                                Apache-2.0                           https://echarts.apache.org
+fast-deep-equal@3.1.3                        MIT                                  https://github.com/epoberezkin/fast-deep-equal#readme
+fflate@0.8.4                                 MIT                                  https://101arrowz.github.io/fflate
+fontkit@2.0.4                                MIT                                  https://github.com/foliojs/fontkit#readme
+hugerte@1.0.15                               MIT                                  https://hugerte.org/
+linebreak@1.1.0                              MIT                                  https://github.com/devongovett/linebreaker
+lucide-react@1.94.0                          ISC                                  https://lucide.dev
+marked@14.0.0                                MIT                                  https://marked.js.org
+monaco-editor@0.58.0                         MIT                                  https://github.com/microsoft/monaco-editor
+pako@0.2.9                                   MIT                                  https://github.com/nodeca/pako
+pdfkit@0.20.2                                MIT                                  http://pdfkit.org/
+png-js@2.0.0                                 MIT                                  https://github.com/devongovett/png.js#readme
+qrcode-generator@2.0.4                       MIT                                  https://github.com/kazuhikoarase/qrcode-generator#readme
+react-dom@19.3.1                             MIT                                  https://react.dev/
+react-router@8.5.5                           MIT                                  https://github.com/remix-run/react-router#readme
+react@19.3.1                                 MIT                                  https://react.dev/
+restructure@3.0.2                            MIT                                  https://github.com/devongovett/restructure
+scheduler@0.28.0                             MIT                                  https://react.dev/
+sonner@2.0.8                                 MIT                                  https://sonner.emilkowal.ski/
+state-local@1.0.7                            MIT                                  https://github.com/suren-atoyan/state-local#readme
+tailwind-merge@3.7.3                         MIT                                  https://github.com/dcastil/tailwind-merge
+tiny-inflate@1.0.3                           MIT                                  https://github.com/devongovett/tiny-inflate
+tslib@2.3.0, 2.9.1                           0BSD                                 https://www.typescriptlang.org/
+unicode-properties@1.4.1                     MIT                                  https://github.com/devongovett/unicode-properties
+unicode-trie@2.0.0                           MIT                                  https://github.com/devongovett/unicode-trie
+zrender@6.1.0                                BSD-3-Clause                         https://github.com/ecomfe/zrender#readme
+zustand@5.1.0                                MIT                                  https://github.com/pmndrs/zustand

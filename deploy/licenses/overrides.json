@@ -1,0 +1,35 @@
+{
+  "_설명": "gen-third-party.mjs 가 읽는다. 메타 정보(pom / package.json)만으로 정할 수 없는 것을 적는다. 이름은 jar 는 버전 앞까지, 화면 패키지는 패키지 이름.",
+  "own": {
+    "_설명": "VarSQL 작성자가 만든 구성 요소. 제3자 목록에서 빼고 따로 적는다(VarSQL 과 같은 조건으로 배포).",
+    "names": ["daracl-common", "daracl-sql-parser", "@daracl/cron-builder"]
+  },
+  "licenses": {
+    "_설명": "메타 정보에 라이선스가 없는 것. basis 에 확인한 근거를 적는다.",
+    "antlr-runtime": { "license": "BSD-3-Clause", "basis": "tool/LICENSE.txt of https://github.com/antlr/antlr3 (see licenses/BSD-NOTICES.txt); the pom has no license entry" },
+    "daracl-sql-formatter": { "license": "MIT", "basis": "META-INF/LICENSE in the jar" },
+    "querydsl-jpa": { "license": "Apache License, Version 2.0", "basis": "parent pom com.querydsl:querydsl-root" },
+    "spring-boot-jarmode-tools": { "license": "Apache License, Version 2.0", "basis": "META-INF/LICENSE.txt in the jar" }
+  },
+  "chosen": {
+    "_설명": "여러 라이선스 중 하나를 고를 수 있는 것. VarSQL 배포판이 따르는 쪽을 적는다.",
+    "logback-classic": "EPL-2.0",
+    "logback-core": "EPL-2.0",
+    "javassist": "Apache License 2.0",
+    "reflections": "Apache License, Version 2.0",
+    "jakarta.mail": "EDL 1.0",
+    "jakarta.persistence-api": "EDL 1.0",
+    "h2": "MPL 2.0",
+    "jakarta.annotation-api": "EPL 2.0",
+    "jakarta.transaction-api": "EPL 2.0",
+    "HdrHistogram": "BSD-2-Clause",
+    "dompurify": "Apache-2.0"
+  },
+  "sources": {
+    "_설명": "소스 위치를 알려야 하는 라이선스(LGPL / EPL / MPL)의 구성 요소",
+    "Hibernate ORM (hibernate-core, hibernate-envers, hibernate-community-dialects) - LGPL 2.1": "https://github.com/hibernate/hibernate-orm",
+    "H2 Database (h2) - MPL 2.0": "https://github.com/h2database/h2database",
+    "Logback (logback-classic, logback-core) - EPL 2.0": "https://github.com/qos-ch/logback",
+    "AspectJ (aspectjweaver) - EPL 2.0": "https://github.com/eclipse-aspectj/aspectj"
+  }
+}

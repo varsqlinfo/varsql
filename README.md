@@ -17,7 +17,7 @@ Web-based SQL tool (web sql tool)
 VarSQL is a web-based SQL tool. Install it once on a server and your team can query and manage databases from a browser, with per-user database permissions.
 
 - SQL workspace in the browser: editor, result grid, object browser, DDL view, data export
-- Supported databases: MySQL, MariaDB, Oracle, PostgreSQL, SQL Server, DB2, Tibero, Cubrid, Sybase, H2, HSQLDB, Derby
+- Supported databases: Oracle, MySQL, MariaDB, PostgreSQL, SQL Server, DB2, and more
 - User, group and per-database permission management
 - SQL execution logs and statistics, cancel running SQL
 - Scheduled data backup, DDL backup, SQL tasks and data migration tasks
