@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { newContentTemplateForm, newDatabaseForm, newDriverForm } from '@/pages/admin/apis';
 import { OTP_EMAIL_TEMPLATE_ID, validateContentTemplate } from '@/pages/admin/pages/ContentTemplatesPage';
-import { validateDatabase } from '@/pages/admin/pages/DatabasesPage';
+import { dbVersionOptions, validateDatabase } from '@/pages/admin/pages/DatabasesPage';
 import { MAX_DRIVER_FILES, validateDriver } from '@/pages/admin/pages/DriversPage';
 
 describe('validateDatabase', () => {
@@ -50,5 +50,18 @@ describe('validateContentTemplate', () => {
     const form = { ...newContentTemplateForm(), templateId: OTP_EMAIL_TEMPLATE_ID, templateName: 'OTP', templateCont: '코드를 입력하세요.' };
     expect(validateContentTemplate(form).templateCont).toBeDefined();
     expect(validateContentTemplate({ ...form, templateCont: `코드 : ${'$'}{otpCode}` })).toEqual({});
+  });
+});
+
+describe('dbVersionOptions', () => {
+  it('제공자의 버전 목록을 그대로 돌려준다(1개 이하면 화면에서 DB 버전 칸을 숨긴다)', () => {
+    expect(dbVersionOptions([], '')).toHaveLength(0);
+    expect(dbVersionOptions([{ version: '11.0.0' }], '11.0.0')).toHaveLength(1);
+    expect(dbVersionOptions([{ version: '10.0.0' }, { version: '11.0.0' }], '').map((item) => item.value)).toEqual(['10.0.0', '11.0.0']);
+  });
+
+  it('저장된 버전이 목록에 없으면 맨 앞에 넣어 고를 수 있게 한다', () => {
+    expect(dbVersionOptions([{ version: '11.0.0' }], '9.0.0').map((item) => item.value)).toEqual(['9.0.0', '11.0.0']);
+    expect(dbVersionOptions([], '9.0.0')).toHaveLength(1);
   });
 });

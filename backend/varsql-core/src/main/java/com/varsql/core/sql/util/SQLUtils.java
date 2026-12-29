@@ -220,7 +220,7 @@ public final class SQLUtils {
 		
 		String executeQuery = tmpSqlSource.getQuery();
 		
-		SqlExecuteBean seb = SqlExecuteBean.builder().reqUid(requid).ip(sqlExecuteInfo.getIp()).build();
+		SqlExecuteBean seb = SqlExecuteBean.builder().reqUid(requid).ip(sqlExecuteInfo.getIp()).owner(sqlExecuteInfo.getOwner()).build();
 		
 		StatementSetter statementSetter = MetaControlFactory.getDbInstanceFactory(DBVenderType.getDBType(sqlExecuteInfo.getDatabaseInfo().getType())).getStatementSetter();
 		
@@ -356,7 +356,7 @@ public final class SQLUtils {
 	    	//logger.error(" sqlData : {}", tmpSqlSource.getQuery() ,e);
 	    	throw new SQLException(ssrv.getResultMessage() , e);
 		} finally {
-			SqlExecuteManager.getInstance().removeStatementInfo(requid);
+			SqlExecuteManager.getInstance().removeStatementInfoOf(requid, sqlExecuteInfo.getOwner());
 	    	JdbcUtils.close(stmt, rs);
 	    	
 	    }
@@ -388,14 +388,14 @@ public final class SQLUtils {
 		
 		SqlSource sqlSource = SqlSourceBuilder.getSqlSource(executeQuery, sqlExecuteInfo.getSqlParam(), dbType);
 		
-		SqlExecuteBean seb = SqlExecuteBean.builder().reqUid(requid).ip(sqlExecuteInfo.getIp()).build();
+		SqlExecuteBean seb = SqlExecuteBean.builder().reqUid(requid).ip(sqlExecuteInfo.getIp()).owner(sqlExecuteInfo.getOwner()).build();
 		
 		SqlExecuteManager.getInstance().addStatementInfo(seb, ExecuteStatementInfo.builder().conn(conn).build());
 		
 		try(PreparedStatement stmt  = conn.prepareStatement(executeQuery)){
 			
 			// request 실행 취소 정보 추가
-			SqlExecuteManager.getInstance().addStatementInfo(SqlExecuteBean.builder().reqUid(requid).ip(sqlExecuteInfo.getIp()).build(), ExecuteStatementInfo.builder().statement(stmt).sql(executeQuery).build());
+			SqlExecuteManager.getInstance().addStatementInfo(SqlExecuteBean.builder().reqUid(requid).ip(sqlExecuteInfo.getIp()).owner(sqlExecuteInfo.getOwner()).build(), ExecuteStatementInfo.builder().statement(stmt).sql(executeQuery).build());
 			
 			SQLParamUtils.setSqlParameter(stmt, sqlSource);
 			rs = stmt.executeQuery();
@@ -405,7 +405,7 @@ public final class SQLUtils {
 		}catch(SQLException e){
 			throw e;
 		} finally {
-			SqlExecuteManager.getInstance().removeStatementInfo(requid);
+			SqlExecuteManager.getInstance().removeStatementInfoOf(requid, sqlExecuteInfo.getOwner());
 			JdbcUtils.close(rs);
 		}
 	}
@@ -434,7 +434,7 @@ public final class SQLUtils {
 		
 		SqlSource sqlSource = SqlSourceBuilder.getSqlSource(executeQuery, sqlExecuteInfo.getSqlParam(), dbType);
 		
-		SqlExecuteBean seb = SqlExecuteBean.builder().reqUid(requid).ip(sqlExecuteInfo.getIp()).build();
+		SqlExecuteBean seb = SqlExecuteBean.builder().reqUid(requid).ip(sqlExecuteInfo.getIp()).owner(sqlExecuteInfo.getOwner()).build();
 		
 		SqlExecuteManager.getInstance().addStatementInfo(seb, ExecuteStatementInfo.builder().conn(conn).build());
 		
@@ -450,7 +450,7 @@ public final class SQLUtils {
 		}catch(SQLException e){
 			throw e;
 		} finally {
-			SqlExecuteManager.getInstance().removeStatementInfo(requid);
+			SqlExecuteManager.getInstance().removeStatementInfoOf(requid, sqlExecuteInfo.getOwner());
 			JdbcUtils.close(rs);
 		}
 	}

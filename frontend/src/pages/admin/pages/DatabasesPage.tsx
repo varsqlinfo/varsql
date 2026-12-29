@@ -39,6 +39,17 @@ const STATUS_LABEL: Record<string, string> = {
   SHUTDOWN: t('종료'),
 };
 
+/**
+ * DB 버전 선택 목록. 저장된 버전이 제공자의 목록에 없으면 맨 앞에 넣는다.
+ * 고를 것이 있을 때(2개 이상)만 화면에 DB 버전 칸을 보여 준다.
+ */
+export function dbVersionOptions(versions: { version: string }[], current: string): { label: string; value: string }[] {
+  return [
+    ...(current && !versions.some((item) => item.version === current) ? [{ label: current, value: current }] : []),
+    ...versions.map((item) => ({ label: item.version, value: item.version })),
+  ];
+}
+
 /** 입력 검사(기존 v-validate 규칙: 이름 / 드라이버 필수, 길이, 숫자 범위, 비밀번호 확인) */
 export function validateDatabase(form: DatabaseForm): Errors {
   const errors: Errors = {};
@@ -145,11 +156,7 @@ export default function DatabasesPage() {
 
   // URL 직접 입력 / 비밀번호 바꾸기에 따라 필드가 바뀐다(바뀌면 폼을 다시 만들고 값은 유지)
   const basicFields = useMemo<FormFieldDef[]>(() => {
-    const versions = provider?.versionList ?? [];
-    const versionOptions = [
-      ...(form.vdbversion && !versions.some((item) => item.version === form.vdbversion) ? [{ label: form.vdbversion, value: form.vdbversion }] : []),
-      ...versions.map((item) => ({ label: item.version, value: item.version })),
-    ];
+    const versionOptions = dbVersionOptions(provider?.versionList ?? [], form.vdbversion);
     return [
       { name: 'vname', label: t('이름'), required: true, rule: { maxLength: 250 } },
       {
@@ -160,7 +167,8 @@ export default function DatabasesPage() {
         description: providers.length === 0 ? t('JDBC 제공자 관리에서 먼저 등록하세요.') : undefined,
         listItem: { list: providers.map((item) => ({ label: item.providerName, value: item.driverProviderId })) },
       },
-      { name: 'vdbversion', label: t('DB 버전'), renderType: 'dropdown', listItem: { list: versionOptions } },
+      // DB 버전은 고를 것이 있을 때(2개 이상)만 보여 준다. 숨겨도 값은 상태(form)에 남아 그대로 저장된다
+      ...(versionOptions.length >= 2 ? [{ name: 'vdbversion', label: t('DB 버전'), renderType: 'dropdown', listItem: { list: versionOptions } }] : []),
       { name: 'urlDirectYn', label: 'JDBC URL', renderType: 'checkbox', description: t('끄면 서버 주소 / 포트 / DB 이름으로 URL 을 만든다'), listItem: { list: [{ label: t('직접 입력'), value: 'Y' }] } },
       ...(form.urlDirectYn === 'Y'
         ? [{ name: 'vurl', label: 'JDBC URL', required: true, rule: { maxLength: 250 } }]
@@ -226,7 +234,8 @@ export default function DatabasesPage() {
     if (patch.vdriver !== undefined && patch.vdriver !== form.vdriver) {
       const next = providers.find((item) => item.driverProviderId === patch.vdriver);
       const versions = next?.versionList ?? [];
-      const vdbversion = form.vdbversion || (versions.length > 0 ? versions[versions.length - 1].version : '');
+      // 버전이 없는 제공자로 바꾸면 이전 제공자의 버전을 비운다(DB 버전 칸이 숨겨져 화면에서 고칠 수 없다)
+      const vdbversion = versions.length === 0 ? '' : form.vdbversion || versions[versions.length - 1].version;
       const vurl = !form.vconnid && next && next.dbType !== provider?.dbType ? (urlFormats[next.driverId ?? ''] ?? '').trim() : form.vurl;
       const merged = { ...form, ...patch, vdbversion, vurl };
       setForm(merged);

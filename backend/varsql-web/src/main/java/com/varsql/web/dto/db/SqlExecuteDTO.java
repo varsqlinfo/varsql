@@ -22,10 +22,25 @@ public class SqlExecuteDTO extends SqlStatementInfo{
 	private String conuid;
 	
 	private String exportObjectName;
+
+	/** 실행한 사용자(viewid). 로그인 정보에서만 넣는다 */
+	private String ownerViewId;
 	
 	public void setConuid(String conuid) {
 		this.conuid = conuid; 
 		setDatabaseInfo(SecurityUtil.loginInfo().getDatabaseInfo().get(conuid));
+		this.ownerViewId = SecurityUtil.userViewId();
+	}
+
+	@Override
+	public String getOwner() {
+		return ownerViewId;
+	}
+
+	/** 요청 파라미터(owner)로는 바꿀 수 없다. 주인은 로그인 사용자다 */
+	@Override
+	public void setOwner(String owner) {
+		// 무시
 	}
 
 	public String getExportObjectName() {

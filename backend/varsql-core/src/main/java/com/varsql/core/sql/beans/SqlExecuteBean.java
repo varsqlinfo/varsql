@@ -32,6 +32,9 @@ public class SqlExecuteBean {
 	private List<ExecuteStatementInfo> executeStatements;
 	
 	private String ip;
+
+	/** 실행한 사용자(viewid). 없으면(배치 등) 매니저만 취소할 수 있다 */
+	private String owner;
 	
 	private long startTime;
 	

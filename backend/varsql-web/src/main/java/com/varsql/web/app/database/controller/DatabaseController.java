@@ -243,10 +243,10 @@ public class DatabaseController {
 		return databaseServiceImpl.connTabInfo(dbConnTabRequestDTO, HttpUtils.getServletRequestParam(req));
 	}
 
-	/** 실행 중인 요청 취소. 파라미터: requid$$ (쉼표로 여러 개) */
+	/** 실행 중인 요청 취소. 파라미터: requid$$ (쉼표로 여러 개). 자기가 실행한 것만 취소한다 */
 	@PostMapping("/requests/cancel")
 	public ResponseResult<?> connectionCancel(@RequestParam(value = HttpParamConstants.REQ_UID, required = true) String requestUid) throws Exception {
-		SqlExecuteManager.getInstance().cancelStatements(java.util.Arrays.asList(requestUid.split(",")));
+		SqlExecuteManager.getInstance().cancelStatements(java.util.Arrays.asList(requestUid.split(",")), SecurityUtil.userViewId());
 
 		return VarsqlUtils.getResponseResultItemOne("");
 	}

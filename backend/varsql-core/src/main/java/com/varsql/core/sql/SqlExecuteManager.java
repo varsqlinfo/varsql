@@ -9,6 +9,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -44,6 +45,9 @@ public class SqlExecuteManager {
 	/** 커넥션을 끊은 뒤 실행이 끝나기를 기다리는 시간 */
 	private volatile long abortWaitMillis = 3000;
 
+	/** 물리 소켓을 닫은 뒤 실행이 끝나기를 기다리는 시간 */
+	private volatile long socketCloseWaitMillis = 3000;
+
 	/** cancel / abort 호출용(드라이버 호출이 멈춰도 요청 스레드와 다른 실행을 막지 않는다) */
 	private final ExecutorService cancelExecutor = Executors.newCachedThreadPool(runnable -> {
 		Thread thread = new Thread(runnable, "varsql-sql-cancel");
@@ -76,7 +80,12 @@ public class SqlExecuteManager {
 			seb.addStatement(statement);
 			SQL_EXECUTE_INFO.put(requid, seb);
 		}else {
-			SQL_EXECUTE_INFO.get(requid).addStatement(statement);
+			SqlExecuteBean running = SQL_EXECUTE_INFO.get(requid);
+			// 다른 사용자가 실행 중인 요청 ID 로는 실행을 더하지 못한다(남의 실행에 섞이지 않게 한다)
+			if(running != seb && !Objects.equals(running.getOwner(), seb.getOwner())) {
+				throw new IllegalStateException("request id is already in use : " + requid);
+			}
+			running.addStatement(statement);
 		}
 	}
 	
@@ -111,6 +120,32 @@ public class SqlExecuteManager {
 		removeStatementInfo(requid, false);
 	}
 	
+	/**
+	 * 실행이 끝났을 때 실행 목록에서 뺀다. 그 요청 ID 를 다른 사용자가 실행 중이면 건드리지 않는다
+	 * (남의 요청 ID 로 실행을 보냈다 거절된 쪽이 주인의 실행 정보를 지우지 못하게 한다).
+	 *
+	 * @param requid request uid
+	 * @param owner 실행한 사용자(viewid). 없으면 주인 정보가 없는 실행만 뺀다
+	 */
+	public synchronized void removeStatementInfoOf(String requid, String owner) {
+		SqlExecuteBean seb = getStatementInfo(requid);
+
+		if (seb == null || !Objects.equals(seb.getOwner(), owner)) return ;
+
+		SQL_EXECUTE_INFO.remove(requid);
+	}
+
+	/**
+	 * 그 요청 ID 를 다른 사용자가 실행 중인지
+	 *
+	 * @param requid request uid
+	 * @param owner 확인하는 사용자(viewid)
+	 */
+	public boolean isRunningByOther(String requid, String owner) {
+		SqlExecuteBean seb = getStatementInfo(requid);
+		return seb != null && !Objects.equals(seb.getOwner(), owner);
+	}
+
 	/**
 	 * remove request
 	 * 
@@ -147,6 +182,9 @@ public class SqlExecuteManager {
 	 * 1) statement.cancel() 을 부르고 실행이 끝나기를 기다린다.
 	 * 2) 그래도 끝나지 않으면(드라이버가 취소를 지원하지 않거나 DB 가 응답하지 않을 때) 커넥션을 강제로 끊는다(Connection.abort).
 	 *    DB 응답을 기다리던 실행 스레드는 오류를 받고 빠져나오고, 끊긴 커넥션은 풀에서 버려진다.
+	 *
+	 * 3) 그래도 끝나지 않으면(드라이버의 abort 가 실행 중인 연결의 잠금에 막힐 때) 커넥션의 물리 소켓을 닫는다.
+	 *    소켓 읽기에 멈춰 있던 실행 스레드가 오류를 받고 빠져나온다. 소켓이 없는 드라이버는 할 수 있는 일이 없다.
 	 *
 	 * 실행 목록에서는 실행한 쪽이 끝났을 때(removeStatementInfo)만 빠진다. 끝내 멈추지 않은 실행은 목록에 남아 다시 취소할 수 있다.
 	 * Java 21 은 Thread.stop() 을 쓸 수 없고, interrupt 는 DB 응답 대기를 깨우지 못하면서 내장 H2 의 파일 채널을 닫을 수 있어 쓰지 않는다.
@@ -194,9 +232,47 @@ public class SqlExecuteManager {
 
 		waitFinished(targets, abortWaitMillis);
 
+		if (targets.isEmpty()) return ;
+
+		// 3. 커넥션 끊기도 듣지 않은 실행은 물리 소켓을 닫는다
+		boolean socketClosed = false;
 		for (Entry<String, SqlExecuteBean> entry : targets.entrySet()) {
-			logger.warn("커넥션을 끊은 뒤에도 실행이 끝나지 않았다(실행 목록에 남긴다). requid : {}, thread id : {}", entry.getKey(), entry.getValue().getThreadId());
+			boolean closed = closeConnectionSockets(snapshot(entry.getValue()));
+			socketClosed |= closed;
+			logger.warn("커넥션 끊기로 끝나지 않아 물리 소켓을 닫는다. requid : {}, thread id : {}, 소켓 닫음 : {}", entry.getKey(), entry.getValue().getThreadId(), closed);
 		}
+
+		if (socketClosed) {
+			waitFinished(targets, socketCloseWaitMillis);
+		}
+
+		for (Entry<String, SqlExecuteBean> entry : targets.entrySet()) {
+			logger.warn("물리 소켓까지 닫았지만 실행이 끝나지 않았다(실행 목록에 남긴다). requid : {}, thread id : {}", entry.getKey(), entry.getValue().getThreadId());
+		}
+	}
+
+	/**
+	 * 주인(owner)이 실행한 것만 취소한다. 다른 사용자의 실행과 주인 정보가 없는 실행(배치 등)은 건드리지 않는다.
+	 *
+	 * @param requids
+	 * @param owner 요청한 사용자(viewid)
+	 */
+	public void cancelStatements(Collection<String> requids, String owner) {
+		if (owner == null) return ;
+
+		List<String> owned = new ArrayList<String>();
+		for (String requid : requids) {
+			SqlExecuteBean seb = getStatementInfo(requid);
+			if (seb == null) continue;
+
+			if (owner.equals(seb.getOwner())) {
+				owned.add(requid);
+			} else {
+				logger.warn("cancel 거부(주인이 아님). requid : {}, 요청 사용자 : {}", requid, owner);
+			}
+		}
+
+		if (!owned.isEmpty()) cancelStatements(owned);
 	}
 
 	/**
@@ -235,6 +311,19 @@ public class SqlExecuteManager {
 		}
 	}
 
+	/** 소켓을 하나라도 닫았으면 true. Socket.close() 는 드라이버 잠금과 무관해 바로 돌아온다 */
+	private boolean closeConnectionSockets(List<ExecuteStatementInfo> statements) {
+		boolean closed = false;
+		for (ExecuteStatementInfo info : statements) {
+			try {
+				closed |= info.closeConnectionSocket();
+			} catch (Throwable e) {
+				logger.error("connection socket close error : {}", e.getMessage());
+			}
+		}
+		return closed;
+	}
+
 	/** 실행이 끝나(목록에서 빠져) targets 에서 지워지기를 기다린다. 남은 것은 아직 실행 중이다 */
 	private void waitFinished(Map<String, SqlExecuteBean> targets, long waitMillis) {
 		long end = System.currentTimeMillis() + waitMillis;
@@ -258,5 +347,6 @@ public class SqlExecuteManager {
 	void setWaitMillis(long cancelWaitMillis, long abortWaitMillis) {
 		this.cancelWaitMillis = cancelWaitMillis;
 		this.abortWaitMillis = abortWaitMillis;
+		this.socketCloseWaitMillis = abortWaitMillis;
 	}
 }

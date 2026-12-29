@@ -71,7 +71,7 @@ public class SelectExecutor implements Executor{
 		String ip = StringUtils.isBlank(statementInfo.getIp()) ? "select-executor" : statementInfo.getIp();
 
 		// 커넥션(취소가 듣지 않을 때 끊는 대상)과 statement 를 같은 실행 정보에 올린다
-		SqlExecuteBean seb = SqlExecuteBean.builder().reqUid(requid).ip(ip).build();
+		SqlExecuteBean seb = SqlExecuteBean.builder().reqUid(requid).ip(ip).owner(statementInfo.getOwner()).build();
 
 		Connection conn = null;
 		PreparedStatement pstmt = null;
@@ -112,7 +112,7 @@ public class SelectExecutor implements Executor{
 				JdbcUtils.close(conn, pstmt, rs);
 			}
 			// request 실행 취소 정보 제거
-			SqlExecuteManager.getInstance().removeStatementInfo(requid);
+			SqlExecuteManager.getInstance().removeStatementInfoOf(requid, statementInfo.getOwner());
 		}
 		result.setTotalCount(resultHandler.getTotalCount());
 		result.setEndTime(System.currentTimeMillis());

@@ -260,4 +260,7 @@
 <entry key="template.error.run.at">执行错误(第 {0} 行 第 {1} 列) : {2}</entry>
 <entry key="template.error.stack">执行错误 : 调用层次太深。</entry>
 
+<entry key="sql.execute.job.duplicate">该请求正在执行中。</entry>
+<entry key="sql.execute.job.busy">正在执行的 SQL 过多，请稍后重试。</entry>
+<entry key="sql.execute.job.notfound">找不到 SQL 执行信息。可能因连接断开而被取消。</entry>
 </properties>

@@ -267,4 +267,7 @@
 <entry key="template.error.run.at">実行エラー({0}行 {1}列) : {2}</entry>
 <entry key="template.error.stack">実行エラー : 呼び出しが深すぎます。</entry>
 
+<entry key="sql.execute.job.duplicate">すでに実行中のリクエストです。</entry>
+<entry key="sql.execute.job.busy">実行中の SQL が多すぎます。しばらくしてからもう一度実行してください。</entry>
+<entry key="sql.execute.job.notfound">SQL の実行情報が見つかりません。接続が切れてキャンセルされた可能性があります。</entry>
 </properties>

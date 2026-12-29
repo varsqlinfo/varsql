@@ -12,10 +12,13 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.daracl.common.app.beans.ResponseResult;
 import com.daracl.common.utils.HttpUtils;
+import com.daracl.common.utils.StringUtils;
 import com.varsql.web.app.database.service.SQLServiceImpl;
+import com.varsql.web.app.database.service.SqlExecuteJobManager;
 import com.varsql.web.constants.HttpParamConstants;
 import com.varsql.web.dto.db.SqlExecuteDTO;
 import com.varsql.web.dto.sql.SqlGridDownloadInfo;
+import com.varsql.web.util.SecurityUtil;
 import com.varsql.web.util.VarsqlUtils;
 
 import lombok.RequiredArgsConstructor;
@@ -42,13 +45,34 @@ public class SQLController {
 
 	private final SQLServiceImpl sqlServiceImpl;
 
+	private final SqlExecuteJobManager sqlExecuteJobManager;
+
 	/**
 	 * sql 실행. 성공: body.list(결과 목록), 실패: header.resultCode / resultMessage + body.item(오류 sql) + body.metadata.errorLine
+	 *
+	 * async=true 이고 requid$$ 가 있으면 실행과 결과 받기를 나눈다. 잠깐 기다려 끝나면 위와 같은 결과를,
+	 * 끝나지 않으면 body.item.jobStatus = running 을 돌려주고 화면은 /execute/result 로 결과를 물어본다.
+	 * 화면이 묻지 않게 되면(새로 고침 · 브라우저 종료 · 연결 끊김) 서버가 그 실행을 취소한다.
 	 */
 	@PostMapping("/execute")
-	public ResponseResult<?> sqlExecute(SqlExecuteDTO sqlExecuteInfo, HttpServletRequest req) throws Exception {
+	public ResponseResult<?> sqlExecute(SqlExecuteDTO sqlExecuteInfo, @RequestParam(value = "async", required = false, defaultValue = "false") boolean async, HttpServletRequest req) throws Exception {
 		logger.debug("sqlData , :{}" , sqlExecuteInfo);
-		return sqlServiceImpl.sqlExecute(sqlExecuteInfo, VarsqlUtils.getClientIp(req));
+		String ip = VarsqlUtils.getClientIp(req);
+
+		if (!async || StringUtils.isBlank(sqlExecuteInfo.getRequid$$())) {
+			return sqlServiceImpl.sqlExecute(sqlExecuteInfo, ip);
+		}
+
+		return sqlExecuteJobManager.start(sqlExecuteInfo.getRequid$$(), SecurityUtil.userViewId(), () -> sqlServiceImpl.sqlExecute(sqlExecuteInfo, ip));
+	}
+
+	/**
+	 * 실행 결과 받기(async 실행). 파라미터: requid$$. 실행 중이면 body.item.jobStatus = running, 끝났으면 /execute 와 같은 결과.
+	 * 실행한 사용자만 받을 수 있다.
+	 */
+	@PostMapping("/execute/result")
+	public ResponseResult<?> sqlExecuteResult(@RequestParam(value = HttpParamConstants.REQ_UID, required = true) String requestUid) throws Exception {
+		return sqlExecuteJobManager.result(requestUid, SecurityUtil.userViewId());
 	}
 
 	/**
@@ -88,9 +112,9 @@ public class SQLController {
 		sqlServiceImpl.gridDownload(sqlGridDownloadInfo, req, response);
 	}
 
-	/** 실행 취소. 파라미터: requid$$ */
+	/** 실행 취소. 파라미터: requid$$ (쉼표로 여러 개). 자기가 실행한 것만 취소한다 */
 	@PostMapping("/cancel")
 	public ResponseResult<?> requestCancel(@RequestParam(value = HttpParamConstants.REQ_UID, required = true) String requestUid) throws Exception {
-		return VarsqlUtils.getResponseResultItemOne(sqlServiceImpl.requestCancel(requestUid));
+		return VarsqlUtils.getResponseResultItemOne(sqlServiceImpl.requestCancel(requestUid, SecurityUtil.userViewId()));
 	}
 }

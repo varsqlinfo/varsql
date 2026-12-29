@@ -8,7 +8,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ErrorView, LoadingView } from '@/common/components/StatusView';
 import { requestTheme } from '@/common/hooks/useDarkMode';
 import { t } from '@/common/i18n';
-import { fetchWorkspace } from './apis';
+import { cancelSqlOnLeave, fetchWorkspace } from './apis';
 import { createLayoutStorage, goldenLayoutOptions, readMainSetting } from './layoutStorage';
 import { MetadataPanel } from './panels/MetadataPanel';
 import { ObjectPanel } from './panels/ObjectPanel';
@@ -136,6 +136,17 @@ export default function DatabaseWorkspace({ conuid, name, active = true }: { con
       },
     });
   }, [conuid, tabStore, store]);
+
+  // 새로 고침 · 탭 닫기로 화면을 떠나면 실행 중인 SQL 을 바로 취소한다(못 보내도 서버의 감시가 정리한다)
+  useEffect(() => {
+    if (!store) return undefined;
+    const onLeave = () => {
+      const { executing, requid } = store.getState();
+      if (executing && requid) cancelSqlOnLeave(conuid, requid);
+    };
+    window.addEventListener('pagehide', onLeave);
+    return () => window.removeEventListener('pagehide', onLeave);
+  }, [conuid, store]);
 
   if (error) return <ErrorView title={t('{0} 를 열지 못했습니다.', name ?? t('데이터베이스'))} message={error} onRetry={() => setAttempt((value) => value + 1)} />;
   if (!store || !tabStore || !storage) return <LoadingView label={t('데이터베이스 불러오는 중…')} detail={name} />;

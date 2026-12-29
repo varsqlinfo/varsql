@@ -1,5 +1,7 @@
 import type { FormatSettings } from '../tools/formatSettings';
-import { request, toForm } from '@/http/axios';
+import type { ApiSuccess } from '@/http/api-result';
+import { ApiError } from '@/http/api-result';
+import { request, sendOnLeave, toForm } from '@/http/axios';
 import { toFormatParams } from '../tools/formatSettings';
 
 /** DB 진입 정보(GET /api/databases/{conuid}/workspace) */
@@ -102,13 +104,39 @@ export interface ExecuteParams {
   sqlParam?: string;
 }
 
-/** SQL 실행(여러 문장이면 문장별 결과). 오류면 ApiError(body.metadata.errorLine) */
+/** 결과를 물어보다 통신이 끊겼을 때 다시 물어보는 횟수와 간격(ms) */
+export const RESULT_RETRY = { count: 3, delay: 1000 };
+
+/** 서버가 아직 실행 중이라고 답했는지(body.item.jobStatus) */
+function isRunning(result: ApiSuccess): boolean {
+  return !result.list && (result.item as { jobStatus?: string } | null)?.jobStatus === 'running';
+}
+
+/**
+ * SQL 실행(여러 문장이면 문장별 결과). 오류면 ApiError(body.metadata.errorLine)
+ *
+ * 실행과 결과 받기를 나눈다(async). 금방 끝나는 SQL 은 실행 요청이 결과를 바로 돌려주고,
+ * 오래 걸리면 "실행 중" 을 받아 끝날 때까지 결과를 물어본다. 서버는 물어보는 요청이 끊기면(새로 고침, 브라우저 종료, 연결 끊김) 그 실행을 취소한다.
+ */
 export async function executeSql(conuid: string, params: ExecuteParams): Promise<SqlResult[]> {
-  const result = await request({
+  let result = await request({
     url: `${base(conuid)}/sql/execute`,
     method: 'post',
-    data: toForm({ sql: params.sql, limit: params.limit, offset: params.offset, schema: params.schema, sqlParam: params.sqlParam, requid$$: params.requid }),
+    data: toForm({ sql: params.sql, limit: params.limit, offset: params.offset, schema: params.schema, sqlParam: params.sqlParam, requid$$: params.requid, async: 'true' }),
   });
+  let failures = 0;
+  while (isRunning(result)) {
+    try {
+      // 서버가 끝날 때까지 잠깐 기다렸다가 답하므로 바로 다시 물어본다
+      result = await request({ url: `${base(conuid)}/sql/execute/result`, method: 'post', data: toForm({ requid$$: params.requid }) });
+      failures = 0;
+    } catch (e) {
+      // 서버가 답한 오류(SQL 오류, 취소 등)는 그대로 알리고, 통신이 안 된 경우만 다시 물어본다
+      const network = e instanceof ApiError && e.httpStatus === undefined;
+      if (!network || ++failures > RESULT_RETRY.count) throw e;
+      await new Promise((resolve) => window.setTimeout(resolve, RESULT_RETRY.delay));
+    }
+  }
   return (result.list ?? []) as SqlResult[];
 }
 
@@ -152,6 +180,11 @@ export async function explainSql(conuid: string, params: { sql: string; sqlParam
 /** 실행 취소 */
 export async function cancelSql(conuid: string, requid: string): Promise<void> {
   await request({ url: `${base(conuid)}/sql/cancel`, method: 'post', data: toForm({ requid$$: requid }) });
+}
+
+/** 화면을 떠날 때(새로 고침, 탭 닫기)의 실행 취소. 응답을 기다리지 않는다 */
+export function cancelSqlOnLeave(conuid: string, requid: string): void {
+  sendOnLeave({ url: `${base(conuid)}/sql/cancel`, data: toForm({ requid$$: requid }) });
 }
 
 /** SQL 포맷. settings(설정 > SQL 포맷 설정)를 주면 그 모양으로, 없으면 서버 기본 모양으로 포맷한다 */

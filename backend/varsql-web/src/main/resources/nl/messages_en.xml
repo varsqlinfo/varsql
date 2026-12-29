@@ -264,4 +264,7 @@
 <entry key="template.error.run.at">Runtime error (line {0}, column {1}) : {2}</entry>
 <entry key="template.error.stack">Runtime error : the call stack is too deep.</entry>
 
+<entry key="sql.execute.job.duplicate">The request is already running.</entry>
+<entry key="sql.execute.job.busy">Too many SQL statements are running. Try again later.</entry>
+<entry key="sql.execute.job.notfound">The SQL execution was not found. It may have been canceled because the connection was lost.</entry>
 </properties>

@@ -151,6 +151,11 @@ public class SQLServiceImpl{
 
 		ResponseResult result = ResponseResult.ok();
 
+		// 다른 사용자가 실행 중인 요청 ID 로는 실행하지 않는다(남의 실행에 섞이거나 그 실행 정보를 지우지 않게 한다)
+		if(SqlExecuteManager.getInstance().isRunningByOther(sqlExecuteInfo.getRequid$$(), sqlExecuteInfo.getOwner())) {
+			return VarsqlUtils.failResult(VarsqlAppCode.EC_SQL_EXECUTOR, "sql.execute.job.duplicate", "The request is already running.");
+		}
+
 		DatabaseInfo dbinfo = sqlExecuteInfo.getDatabaseInfo();
 
 		ResponseResult<ListResponse<SqlSource>> parseInfo=SqlSourceBuilder.parseResponseResult(sqlExecuteInfo.getSql(), sqlExecuteInfo.getSqlParam(), DBVenderType.getDBType( dbinfo.getType() ));
@@ -314,7 +319,7 @@ public class SQLServiceImpl{
 			
 			// request 실행 취소 정보 제거
 			if(!StringUtils.isBlank(sqlExecuteInfo.getRequid$$())) {
-				SqlExecuteManager.getInstance().removeStatementInfo(sqlExecuteInfo.getRequid$$());
+				SqlExecuteManager.getInstance().removeStatementInfoOf(sqlExecuteInfo.getRequid$$(), sqlExecuteInfo.getOwner());
 			}
 		}
 
@@ -726,8 +731,19 @@ public class SQLServiceImpl{
 	}
 	
 	/**
-	 * sql 요청 취소
-	 * 
+	 * 사용자 화면의 실행 취소. 요청한 사용자가 실행한 것만 취소한다(전체 취소는 매니저만 할 수 있다).
+	 *
+	 * @param requestUid 요청 ID(쉼표로 여러 개)
+	 * @param owner 요청한 사용자(viewid)
+	 */
+	public String requestCancel(String requestUid, String owner) {
+		SqlExecuteManager.getInstance().cancelStatements(java.util.Arrays.asList(requestUid.split(",")), owner);
+		return "";
+	}
+
+	/**
+	 * 매니저 화면의 실행 취소(주인을 가리지 않는다). all 이면 전체 취소
+	 *
 	 * @param requestUid
 	 * @return
 	 */

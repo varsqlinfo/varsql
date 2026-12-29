@@ -32,7 +32,7 @@ React 화면이 쓰는 API 목록이다. 컨트롤러 코드의 매핑에서 뽑
 | GET | `/api/databases/{conuid}/objects/ddl` | DatabaseController |
 | GET | `/api/databases/{conuid}/objects/metadata` | DatabaseController |
 | GET | `/api/databases/{conuid}/service-menu` | DatabaseController |
-| POST | `/api/databases/{conuid}/requests/cancel` | DatabaseController |
+| POST | `/api/databases/{conuid}/requests/cancel` | DatabaseController (자기가 실행한 요청만 취소한다) |
 | PUT | `/api/databases/{conuid}/tab` | DatabaseController |
 | GET | `/api/databases/{conuid}/preferences/{prefKey:.+}` | DatabasePreferencesController |
 | PUT | `/api/databases/{conuid}/preferences/{prefKey:.+}` | DatabasePreferencesController |
@@ -62,8 +62,9 @@ React 화면이 쓰는 API 목록이다. 컨트롤러 코드의 매핑에서 뽑
 | POST | `/api/databases/{conuid}/files/upload` | FileImportExportController |
 | GET | `/api/databases/{conuid}/plugins/glossary` | PluginController |
 | GET | `/api/databases/{conuid}/plugins/history` | PluginController |
-| POST | `/api/databases/{conuid}/sql/cancel` | SQLController |
-| POST | `/api/databases/{conuid}/sql/execute` | SQLController (`offset` 을 보내면 결과에서 그만큼 건너뛴 다음 행부터 `limit` 만큼 읽는다 — 데이터 수정의 이어 읽기. 없거나 음수면 0) |
+| POST | `/api/databases/{conuid}/sql/cancel` | SQLController (`requid$$`. 자기가 실행한 것만 취소한다. 다른 사용자의 실행과 `all` 은 무시 — 전체 취소는 매니저의 `/api/manager/stats/executing/cancel`) |
+| POST | `/api/databases/{conuid}/sql/execute` | SQLController (`offset` 을 보내면 결과에서 그만큼 건너뛴 다음 행부터 `limit` 만큼 읽는다 — 데이터 수정의 이어 읽기. 없거나 음수면 0. `async=true` + `requid$$` 를 보내면 실행과 결과 받기를 나눈다: 1.5초 안에 끝나면 결과를 그대로, 아니면 `body.item = { jobStatus: "running", requid, elapsed }` 를 돌려주고 화면은 `/sql/execute/result` 로 결과를 물어본다. 화면이 60초 동안 묻지 않으면(새로 고침 · 브라우저 종료 · 연결 끊김) 서버가 그 실행을 취소한다 — `SqlExecuteJobManager`, 설정 `varsql.sql.execute.first-wait-millis` / `poll-wait-millis` / `abandon-millis` / `watch-interval-millis`) |
+| POST | `/api/databases/{conuid}/sql/execute/result` | SQLController (`requid$$`. async 실행의 결과. 최대 3초 기다렸다가 실행 중이면 `jobStatus: "running"`, 끝났으면 `/sql/execute` 와 같은 결과. 실행한 사용자만 받을 수 있고, 없는 요청 · 남의 요청은 resultCode 10003) |
 | POST | `/api/databases/{conuid}/sql/export` | SQLController |
 | POST | `/api/databases/{conuid}/sql/explain` | SQLController (실행계획. sql, sqlParam, analyze. body.list = 문장별 { sql, dbType, analyze, nodes 트리, columns + rows 표, text 글 }. 지원 여부는 workspace 의 executionPlan.supported / analyze) |
 | GET | `/api/databases/{conuid}/data-edit/info` | TableDataEditController (테이블 데이터 수정 정보. objectName, schema. body.item = { keyType : ROWID / PK / ALL, keyColumns, columns[name, typeCode, typeName, editable, primaryKey, required(행 추가 때 필수 : NOT NULL 이고 기본값 / 자동 증가가 없다)], selectSql, rowIdColumn, editable, message : NO_KEY_COLUMN / NOT_SUPPORTED }. 화면은 selectSql 을 `/sql/execute` 로 실행해 행을 읽는다) |
@@ -89,7 +90,7 @@ React 화면이 쓰는 API 목록이다. 컨트롤러 코드의 매핑에서 뽑
 - SQLite / Firebird / ClickHouse / Altibase 도 같은 구조(`com.varsql.db.ext.{sqlite,firebird,clickhouse,altibase}`, `db/ext/{db}Mapper.xml`)로 추가했다(DB 종류와 드라이버 종류 등록은 기본 데이터 `config/db/data/table/VTDBTYPE.json`, `VTDBTYPE_DRIVER_TYPE.json`).
   - SQLite 3.55 : 테이블, 뷰, 인덱스, 트리거. DDL 은 `sqlite_master` 의 생성 문을 그대로 쓴다. 스키마가 없어 `main` 을 스키마로 쓴다. 드라이버는 `sqlite-jdbc` 와 `slf4j-api` jar 가 함께 필요하다.
   - Firebird 5.0 : 테이블, 뷰, 함수, 프로시저, 인덱스, 트리거, 시퀀스. 스키마가 없어 데이터 수정 SQL 에 스키마를 붙이지 않는다(`TableDataEditConfig.schemaQualified(false)`). 시퀀스의 현재 값은 카탈로그에 없어 시작 값을 보여 준다.
-  - ClickHouse 26.8 : 테이블, 뷰. 드라이버가 `setAutoCommit(false)` 를 지원하지 않아 접속 URL 에 `jdbc_ignore_unsupported_values=true` 를 자동으로 붙인다(`ConnectionInfoComponent.driverUrl`). 트랜잭션이 없어 데이터 수정은 지원하지 않는다. 드라이버는 `clickhouse-jdbc-*-all` 과 `slf4j-api` jar 가 함께 필요하다.
+  - ClickHouse 26.8 : 테이블, 뷰. 드라이버가 `setAutoCommit(false)` 를 지원하지 않아 드라이버 속성 `jdbc_ignore_unsupported_values=true` 를 기본으로 준다. DB 별 기본 속성은 각 DB 의 DBMeta 가 `DBVersionInfo.defaultConnectionOptions`(커넥션 풀 · 메타 조회 · 연결 확인 공통) 와 `metaConnectionOptions`(메타 조회 전용, 예 : Oracle 의 `oracle.jdbc.useFetchSizeWithLongColumn`) 로 정하고, 접속 정보의 커넥션 옵션에 같은 키가 있으면 그 값이 우선한다(`ClickhouseDBMeta`, `OracleDBMeta`). 트랜잭션이 없어 데이터 수정은 지원하지 않는다. 드라이버는 `clickhouse-jdbc-*-all` 과 `slf4j-api` jar 가 함께 필요하다.
   - Altibase : 무료판 도커 이미지 `altibase/a_plus_edition`(A+ Edition 7.3.0.2.5, 라이선스 불필요)으로 확인했다(2026-12-26). 테이블 · 뷰 · 함수 · 프로시저 · 인덱스 · 트리거 · 시퀀스의 목록 / 정보 / DDL, 전 타입 입력 · 수정 · 삭제, 데이터 수정이 된다. 실행 계획은 지원하지 않는다. `altibase/altibase:7.3` / `8.1` 이미지는 라이선스 없이 기동되지 않는다.
 
 ### AI SQL 도우미 (/api/databases/{conuid}/ai)

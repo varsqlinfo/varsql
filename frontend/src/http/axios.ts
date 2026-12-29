@@ -221,6 +221,19 @@ export async function request(config: RequestConfig): Promise<ApiSuccess> {
 }
 
 /**
+ * 화면을 떠날 때(pagehide) 보내는 POST 요청. 응답은 받지 않는다.
+ * 떠나는 화면의 일반 요청은 브라우저가 끊어 버리므로, 화면이 사라져도 끝까지 보내는 fetch keepalive 를 쓴다.
+ */
+export function sendOnLeave(config: Pick<RequestConfig, 'url' | 'baseURL'> & { data: URLSearchParams }): void {
+  const baseURL = config.baseURL ?? import.meta.env.VITE_BASE_URL ?? '';
+  try {
+    void fetch(joinUrl(baseURL, config.url), { method: 'POST', body: config.data, headers: getCommonHeaders(), credentials: 'same-origin', keepalive: true }).catch(() => undefined);
+  } catch {
+    // 보내지 못해도 서버의 감시가 정리한다
+  }
+}
+
+/**
  * 응답 처리 없이 그대로 받는 요청(파일 받기 등). 실패는 ApiError 로 바꿔 던진다.
  * 응답 헤더 이름은 소문자다.
  */

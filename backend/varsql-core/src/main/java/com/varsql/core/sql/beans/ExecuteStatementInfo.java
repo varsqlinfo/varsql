@@ -5,6 +5,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.varsql.core.sql.util.ConnectionSocketCloser;
 
 import lombok.Builder;
 import lombok.Getter;
@@ -50,6 +51,15 @@ public class ExecuteStatementInfo {
 			this.conn.abort(Runnable::run);
 		}
 		
+	}
+
+	/**
+	 * 커넥션의 물리 소켓을 닫는다(abort 도 듣지 않을 때의 마지막 수단).
+	 *
+	 * @return 소켓을 찾아 닫았으면 true
+	 */
+	public boolean closeConnectionSocket() {
+		return ConnectionSocketCloser.close(this.conn);
 	}
 }
 

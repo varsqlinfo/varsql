@@ -24,6 +24,9 @@ public class SqlStatementInfo{
 	private String requid$$;
 	
 	private String ip;
+
+	// 실행한 사용자(viewid). 실행 취소 / 결과 조회 때 주인을 확인한다
+	private String owner;
 	
 	// sql
 	private String sql;
@@ -196,6 +199,14 @@ public class SqlStatementInfo{
 
 	public void setIp(String ip) {
 		this.ip = ip;
+	}
+
+	public String getOwner() {
+		return owner;
+	}
+
+	public void setOwner(String owner) {
+		this.owner = owner;
 	}
 
 	@Override
