@@ -289,11 +289,22 @@ docker build -t varsql/app:latest .
 
 メタ DB(H2)が 2.5.252 に上がったため、1.x で作った `varsql.mv.db` はそのままでは開けない。上げる前にインストールパスをバックアップし、`docs/08-BOOT3-MIGRATION-LOG.md` の H2 移行手順に従う。
 
-## Star History
+## スポンサー (Sponsors & Backers)
 
-<a href="https://star-history.com/#varsqlinfo/varsql&Date">
-  <picture>
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=varsqlinfo/varsql&type=Date" />
-    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=varsqlinfo/varsql&type=Date" />
-  </picture>
-</a>
+[![GitHub Sponsors で VarSQL を支援する](https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/varsqlinfo)
+
+支援金は VarSQL の継続的な開発、複数 DB との互換性の維持、バグ修正、AI 機能の改善に使う。
+
+### 🏆 Gold / Enterprise Sponsors ($500/月)
+
+_[GitHub Sponsors](https://github.com/sponsors/varsqlinfo) で最初の Gold スポンサーになってください!_
+
+### 🏢 Bronze / Startup Sponsors ($200/月)
+
+_[GitHub Sponsors](https://github.com/sponsors/varsqlinfo) で最初の Bronze スポンサーになってください!_
+
+### 🚀 Pro Contributors ($50/月)
+
+_[GitHub Sponsors](https://github.com/sponsors/varsqlinfo) で最初の Pro コントリビューターになってください!_
+
+スポンサーと支援者の一覧は [BACKERS.md](./BACKERS.md) にある。

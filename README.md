@@ -289,11 +289,22 @@ In the "Site settings" step of the setup screen, choose the database that stores
 
 The meta database (H2) was upgraded to 2.5.252, so a `varsql.mv.db` created by 1.x cannot be opened directly. Back up the install path before upgrading and follow the H2 migration steps in `docs/08-BOOT3-MIGRATION-LOG.md`.
 
-## Star History
+## Sponsors & Backers
 
-<a href="https://star-history.com/#varsqlinfo/varsql&Date">
-  <picture>
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=varsqlinfo/varsql&type=Date" />
-    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=varsqlinfo/varsql&type=Date" />
-  </picture>
-</a>
+[![Sponsor VarSQL on GitHub Sponsors](https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/varsqlinfo)
+
+Sponsorship goes to the ongoing development of VarSQL: keeping it compatible with many databases, fixing bugs, and improving the AI features.
+
+### 🏆 Gold / Enterprise Sponsors ($500/month)
+
+_Become our first Gold Sponsor on [GitHub Sponsors](https://github.com/sponsors/varsqlinfo)!_
+
+### 🏢 Bronze / Startup Sponsors ($200/month)
+
+_Become our first Bronze Sponsor on [GitHub Sponsors](https://github.com/sponsors/varsqlinfo)!_
+
+### 🚀 Pro Contributors ($50/month)
+
+_Become our first Pro Contributor on [GitHub Sponsors](https://github.com/sponsors/varsqlinfo)!_
+
+See the full list of sponsors and backers in [BACKERS.md](./BACKERS.md).

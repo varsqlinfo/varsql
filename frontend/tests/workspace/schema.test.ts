@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createLayoutStorage } from '@/pages/database/workspace/layoutStorage';
-import { createWorkspaceStore, initialSchema, qualifiedName } from '@/pages/database/workspace/store';
+import { createWorkspaceStore, initialSchema, isReadOnlyOf, qualifiedName } from '@/pages/database/workspace/store';
 
 const base = { conuid: 'C1', vname: 'db', type: 'H2', limitSelectRow: 100, maxExportCount: 1000 };
 const screenConfigInfo = { schema: 'PUBLIC', schemaList: ['INFORMATION_SCHEMA', 'PUBLIC', 'SALES'] };
@@ -60,5 +60,15 @@ describe('DB 탭별 테마', () => {
     second.getState().setTheme('dark');
     first.getState().setTheme('light');
     expect([first.getState().theme, second.getState().theme]).toEqual(['light', 'dark']);
+  });
+});
+
+describe('읽기 전용 접속', () => {
+  it('screenConfigInfo.onlySelect 가 true 일 때만 읽기 전용이다(객체 메뉴의 데이터 수정을 내지 않는다)', () => {
+    expect(isReadOnlyOf({ screenConfigInfo: { ...screenConfigInfo, onlySelect: true } })).toBe(true);
+    expect(isReadOnlyOf({ screenConfigInfo: { ...screenConfigInfo, onlySelect: false } })).toBe(false);
+    expect(isReadOnlyOf({ screenConfigInfo })).toBe(false);
+    expect(isReadOnlyOf({ screenConfigInfo: null })).toBe(false);
+    expect(isReadOnlyOf({})).toBe(false);
   });
 });

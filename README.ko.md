@@ -289,11 +289,22 @@ docker build -t varsql/app:latest .
 
 메타 DB(H2)가 2.5.252 로 올라가서 1.x 에서 만든 `varsql.mv.db` 는 바로 열리지 않는다. 올리기 전에 설치 경로를 백업하고 `docs/08-BOOT3-MIGRATION-LOG.md` 의 H2 이전 절차를 따른다.
 
-## Star History
+## 후원 (Sponsors & Backers)
 
-<a href="https://star-history.com/#varsqlinfo/varsql&Date">
-  <picture>
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=varsqlinfo/varsql&type=Date" />
-    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=varsqlinfo/varsql&type=Date" />
-  </picture>
-</a>
+[![GitHub Sponsors 로 VarSQL 후원하기](https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/varsqlinfo)
+
+후원금은 VarSQL 의 지속적인 개발, 여러 DB 와의 호환성 유지, 버그 수정, AI 기능 개선에 쓴다.
+
+### 🏆 Gold / Enterprise Sponsors ($500/월)
+
+_[GitHub Sponsors](https://github.com/sponsors/varsqlinfo) 에서 첫 번째 Gold 후원사가 되어 주세요!_
+
+### 🏢 Bronze / Startup Sponsors ($200/월)
+
+_[GitHub Sponsors](https://github.com/sponsors/varsqlinfo) 에서 첫 번째 Bronze 후원사가 되어 주세요!_
+
+### 🚀 Pro Contributors ($50/월)
+
+_[GitHub Sponsors](https://github.com/sponsors/varsqlinfo) 에서 첫 번째 Pro 기여자가 되어 주세요!_
+
+전체 후원자 명단은 [BACKERS.md](./BACKERS.md) 에 있다.

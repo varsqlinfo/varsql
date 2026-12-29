@@ -20,7 +20,7 @@ import { fetchServiceMenu } from '../apis';
 import { fetchPreference } from '../apis/tools';
 import { invalidateObjectMeta, loadObjectColumns, loadObjectList } from '../objectMetaCache';
 import { invalidateCompletion } from '../sqlCompletion';
-import { defaultSchemaOf, qualifiedName, schemaListOf, useWorkspace } from '../store';
+import { defaultSchemaOf, isReadOnlyOf, qualifiedName, schemaListOf, useWorkspace } from '../store';
 import { ObjectDataExportDialog, TemplateResultDialog } from '../tools/ObjectDialogs';
 import { countObjectSql, generateSql, SQL_KIND_LABEL, TABLE_SQL_KINDS, VIEW_SQL_KINDS } from '../tools/sqlGen';
 import { TableDataEditDialog } from '../tools/TableDataEditDialog';
@@ -65,6 +65,7 @@ export function ObjectPanel({ panel }: PanelComponentProps) {
   const setSchema = useWorkspace((state) => state.setSchema);
   const defaultSchema = defaultSchemaOf(info);
   const schemaList = schemaListOf(info);
+  const readOnly = isReadOnlyOf(info);
   /** SQL 에 쓰는 이름(기본 스키마가 아니면 스키마.이름) */
   const sqlName = (name: string) => qualifiedName(name, schema, defaultSchema);
   const [menu, setMenu] = useState<MenuState | null>(null);
@@ -214,7 +215,7 @@ export function ObjectPanel({ panel }: PanelComponentProps) {
 
   /**
    * 객체 우클릭 메뉴(기존 varsql.db.ui.js 컨텍스트 메뉴와 같은 구성).
-   * 테이블: 이름 / 데이터 보기 ▸ / 데이터 수정 / 복사 / sql ▸ / 사용자 템플릿 ▸ / 내보내기 ▸ / 새로고침.
+   * 테이블: 이름 / 데이터 보기 ▸ / 데이터 수정(읽기 전용 접속은 없음) / 복사 / sql ▸ / 사용자 템플릿 ▸ / 내보내기 ▸ / 새로고침.
    * 뷰: 이름 / 데이터 보기 ▸ / 복사 / sql ▸(select * / select column) / 사용자 템플릿 ▸. 그 밖의 객체: 이름 / 복사.
    */
   const menuItems = (name: string): MenuEntry[] => {
@@ -233,8 +234,8 @@ export function ObjectPanel({ panel }: PanelComponentProps) {
             ],
           }]
         : []),
-      // 데이터 수정은 테이블만(뷰는 수정 대상이 아니다)
-      ...(isTable ? [{ label: t('데이터 수정'), onSelect: () => setEditTarget(name) }] : []),
+      // 데이터 수정은 테이블만(뷰는 수정 대상이 아니다). 읽기 전용 접속에서는 메뉴를 내지 않는다
+      ...(isTable && !readOnly ? [{ label: t('데이터 수정'), onSelect: () => setEditTarget(name) }] : []),
       { label: t('복사'), onSelect: () => copyName(name) },
       ...(hasColumns
         ? [

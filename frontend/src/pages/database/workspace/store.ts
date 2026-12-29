@@ -111,6 +111,11 @@ export function defaultSchemaOf(info: Pick<WorkspaceInfo, 'screenConfigInfo'>): 
   return String(info.screenConfigInfo?.schema ?? '');
 }
 
+/** 읽기 전용 접속인지(관리자 > Database 관리의 "읽기 전용(SELECT 만 실행)"). 서버도 SELECT 외의 실행과 데이터 수정 저장을 막는다 */
+export function isReadOnlyOf(info: Pick<WorkspaceInfo, 'screenConfigInfo'>): boolean {
+  return info.screenConfigInfo?.onlySelect === true;
+}
+
 /** 고를 수 있는 스키마(DB 이름을 쓰는 DB 는 데이터베이스) 목록 */
 export function schemaListOf(info: Pick<WorkspaceInfo, 'screenConfigInfo'>): string[] {
   const list = info.screenConfigInfo?.schemaList;

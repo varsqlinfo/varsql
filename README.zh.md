@@ -289,11 +289,22 @@ docker build -t varsql/app:latest .
 
 元数据库(H2)已升级到 2.5.252,因此 1.x 创建的 `varsql.mv.db` 无法直接打开。升级前请备份安装路径,并按照 `docs/08-BOOT3-MIGRATION-LOG.md` 中的 H2 迁移步骤操作。
 
-## Star History
+## 赞助 (Sponsors & Backers)
 
-<a href="https://star-history.com/#varsqlinfo/varsql&Date">
-  <picture>
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=varsqlinfo/varsql&type=Date" />
-    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=varsqlinfo/varsql&type=Date" />
-  </picture>
-</a>
+[![通过 GitHub Sponsors 赞助 VarSQL](https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/varsqlinfo)
+
+赞助款用于 VarSQL 的持续开发、保持与多种数据库的兼容、修复缺陷以及改进 AI 功能。
+
+### 🏆 Gold / Enterprise Sponsors ($500/月)
+
+_欢迎在 [GitHub Sponsors](https://github.com/sponsors/varsqlinfo) 成为第一位 Gold 赞助商!_
+
+### 🏢 Bronze / Startup Sponsors ($200/月)
+
+_欢迎在 [GitHub Sponsors](https://github.com/sponsors/varsqlinfo) 成为第一位 Bronze 赞助商!_
+
+### 🚀 Pro Contributors ($50/月)
+
+_欢迎在 [GitHub Sponsors](https://github.com/sponsors/varsqlinfo) 成为第一位 Pro 贡献者!_
+
+完整的赞助者名单见 [BACKERS.md](./BACKERS.md)。

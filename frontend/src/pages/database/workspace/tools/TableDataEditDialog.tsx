@@ -89,7 +89,11 @@ export function TableDataEditDialog({ conuid, objectName, schema, limit, onClose
   const [formError, setFormError] = useState<string | null>(null);
   /** 긴 글 편집기로 연 칸. key 가 있으면 표의 행, 없으면 열려 있는 폼의 칸 */
   const [longText, setLongText] = useState<{ index: number; value: string; key?: string } | null>(null);
-  /** 표의 높이 : 창을 화면 높이에 맞춰 열고, 브라우저 크기가 바뀌면 따라간다 */
+  /**
+   * 표의 높이 : 창을 화면 높이에 맞춰 열고, 브라우저 크기가 바뀌면 따라간다.
+   * 이 값은 그리드를 담는 영역의 높이(style)로만 쓴다. 그리드의 height 옵션으로 넘기면 값이 바뀔 때마다 그리드가 새로 만들어져
+   * 고친 칸 · 삭제 표시 · 추가한 행 · 이어 읽은 행이 사라진다. 그리드는 height 'auto' 로 두어 영역의 크기를 스스로 따라가게 한다
+   */
   const [gridHeight, setGridHeight] = useState(gridHeightOf);
   useEffect(() => {
     const onResize = () => setGridHeight(gridHeightOf());
@@ -403,6 +407,8 @@ export function TableDataEditDialog({ conuid, objectName, schema, limit, onClose
 
   const gridOptions = useMemo(() => ({
     editable: true,
+    // 높이는 그리드를 담는 영역(style)을 따라간다. 숫자로 넘기면 크기가 바뀔 때 그리드가 새로 만들어진다
+    height: 'auto',
     rowIdField: ROW_KEY,
     // 조회한 행의 삭제는 그리드의 삭제 표시(soft 삭제)로 남기고, 저장한 적 없는 추가 행은 표에서 바로 뺀다
     deleteMode: 'soft',
@@ -608,7 +614,7 @@ export function TableDataEditDialog({ conuid, objectName, schema, limit, onClose
               ref={gridRef}
               items={gridItems}
               fields={fields}
-              height={gridHeight}
+              style={{ height: gridHeight }}
               gridStyle={WORKSPACE_GRID_STYLE}
               options={gridOptions}
               onItemsChange={(items) => refreshCounts(items as GridItem[])}

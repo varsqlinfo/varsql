@@ -398,8 +398,6 @@ jreSpec.platforms.each { String platform, Map info ->
 			inputs.file(jreNoticeFile)
 			inputs.files(tasks.named('releaseZip'))
 			outputs.file(output)
-			// releaseZip 이 바뀌어도 변경 없음으로 넘어가는 일이 있어(2.9.0 에서 발생) 항상 다시 만든다
-			outputs.upToDateWhen { false }
 			doLast {
 				File baseZip = tasks.named('releaseZip').get().archiveFile.get().asFile
 				File target = output.get().asFile

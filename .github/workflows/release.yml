@@ -60,7 +60,10 @@ jobs:
     env:
       VERSION: ${{ needs.version.outputs.version }}
     steps:
+      # 릴리스 문구를 커밋 문구로 만들려고 전체 이력과 태그를 받는다
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-java@v4
         with:
@@ -128,6 +131,19 @@ jobs:
           sha256sum "varsql-${VERSION}.zip" "varsql-${VERSION}.war" varsql-${VERSION}-*-jre.zip varsql-${VERSION}-*-jre.tar.gz > "varsql-${VERSION}.sha256"
           ls -l
 
+      # 릴리스 문구: 이전 릴리스(v 태그) 이후의 커밋 제목 목록. 이전 v 태그가 없으면 최근 30개
+      - name: 릴리스 문구
+        run: |
+          prev="$(git describe --tags --abbrev=0 --match 'v*' "${GITHUB_SHA}^" 2> /dev/null || true)"
+          if [ -n "$prev" ]; then
+            git log --no-merges --format='- %s' "${prev}..${GITHUB_SHA}" > dist/release-notes.md
+            printf '\n**Full Changelog**: https://github.com/%s/compare/%s...v%s\n' "$GITHUB_REPOSITORY" "$prev" "$VERSION" >> dist/release-notes.md
+          else
+            git log --no-merges --format='- %s' -n 30 "$GITHUB_SHA" > dist/release-notes.md
+          fi
+          test -s dist/release-notes.md || echo "- VarSQL ${VERSION}" > dist/release-notes.md
+          cat dist/release-notes.md
+
       - name: GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -140,7 +156,7 @@ jobs:
             "dist/varsql-${VERSION}.sha256" \
             --target "$GITHUB_SHA" \
             --title "VarSQL ${VERSION}" \
-            --generate-notes
+            --notes-file dist/release-notes.md
 
   # 릴리스와 따로 판단한다: 이 버전의 이미지가 Docker Hub 에 아직 없으면 만든다.
   # (릴리스는 됐는데 이미지 올리기만 실패한 경우, 워크플로를 다시 실행하면 이미지 작업만 돈다)
