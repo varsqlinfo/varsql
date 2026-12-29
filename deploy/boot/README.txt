@@ -4,6 +4,7 @@ Tomcat 을 따로 설치하지 않는다. app/varsql.war 안에 웹 서버가 �
 
 필요한 것
   - Java 21 이상
+    JRE 포함 배포판(파일 이름에 -jre 가 붙은 것)은 jre 폴더에 Java 가 들어 있어 따로 설치하지 않아도 된다.
 
 실행
   Windows : bin\start.bat          (종료는 bin\stop.bat 또는 이 창에서 Ctrl+C)
@@ -16,7 +17,7 @@ Tomcat 을 따로 설치하지 않는다. app/varsql.war 안에 웹 서버가 �
 설정 (bin/env.bat, bin/env.sh)
   VARSQL_JAVA_HOME   Java 21 이상이 설치된 폴더.
                      start 가 "Java 21 or later is required" 라고 하면 여기에 경로를 적는다.
-                     비우면 JAVA_HOME, 그다음 PATH 의 java 를 쓴다.
+                     비우면 jre 폴더(JRE 포함 배포판)의 Java, 그다음 JAVA_HOME, 그다음 PATH 의 java 를 쓴다.
   VARSQL_HOME        설치 경로(설정, 내부 DB, 업로드 파일, 로그). 비우면 이 폴더의 varsql-home.
   VARSQL_PORT        포트. 기본 12345.
 
@@ -41,6 +42,8 @@ JDBC 드라이버 (내부 DB 를 H2 밖의 것으로 쓸 때)
   varsql-home/       설치 경로. 처음 실행할 때 만들어진다.
   LICENSE.txt        VarSQL 라이선스(Apache License 2.0)
   THIRD-PARTY-LICENSES.txt, licenses/   함께 들어 있는 제3자 소프트웨어 · 글꼴의 라이선스
+  jre/               (JRE 포함 배포판) Java 런타임. 라이선스와 출처는 licenses/JRE-NOTICE.txt, 원문은 런타임의 legal 폴더
+                     Java 보안 패치를 받으려면 새 VarSQL 배포판의 jre 폴더로 바꾸거나 VARSQL_JAVA_HOME 으로 다른 Java 를 지정한다.
 
 로그
   varsql-home/logs/            (Linux 백그라운드 실행의 콘솔 출력은 console.log)
@@ -49,6 +52,7 @@ JDBC 드라이버 (내부 DB 를 H2 밖의 것으로 쓸 때)
   1. VarSQL 을 멈춘다.
   2. varsql-home 을 백업한다.
   3. app/varsql.war 와 bin 의 start / stop 스크립트를 새 것으로 바꾼다(app 에 넣은 드라이버 jar 는 그대로 둔다).
+     JRE 포함 배포판이면 jre 폴더도 새 것으로 바꾼다.
      bin/env.bat, bin/env.sh 와 varsql-home 은 그대로 둔다.
   4. 다시 띄운다.
 

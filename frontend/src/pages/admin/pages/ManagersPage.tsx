@@ -4,6 +4,7 @@ import type { PageQuery, PageResult } from '@/common/hooks/usePagedList';
 import { useRef } from 'react';
 import { toast } from 'sonner';
 import { confirmDialog } from '@/common/components/ConfirmDialog';
+import { listGridHeight } from '@/common/components/grid/gridHeight';
 import { ListGrid } from '@/common/components/grid/ListGrid';
 import { PageHeader } from '@/common/components/layout/SideMenuLayout';
 import { t } from '@/common/i18n';
@@ -54,11 +55,11 @@ export default function ManagersPage() {
       <div className="grid gap-5 xl:grid-cols-2">
         <section aria-label={t('사용자 목록')} className="flex min-w-0 flex-col gap-2">
           <h2 className="text-base font-semibold">{t('사용자 목록')}</h2>
-          <ListGrid<GridUser> ref={candidateRef} label={t('사용자 목록')} fields={CANDIDATE_FIELDS} load={loadCandidates} searchPlaceholder={t('이름 / 아이디')} rowIdField="viewid" onCellButton={(_name, user) => void change(user, 'add')} />
+          <ListGrid<GridUser> ref={candidateRef} label={t('사용자 목록')} fields={CANDIDATE_FIELDS} load={loadCandidates} pageSize={20} height={listGridHeight(20)} searchPlaceholder={t('이름 / 아이디')} rowIdField="viewid" onCellButton={(_name, user) => void change(user, 'add')} />
         </section>
         <section aria-label={t('매니저 목록')} className="flex min-w-0 flex-col gap-2">
           <h2 className="text-base font-semibold">{t('매니저 목록')}</h2>
-          <ListGrid<GridUser> ref={managerRef} label={t('매니저 목록')} fields={MANAGER_FIELDS} load={loadManagers} searchPlaceholder={t('이름 / 아이디')} rowIdField="viewid" onCellButton={(_name, user) => void change(user, 'del')} />
+          <ListGrid<GridUser> ref={managerRef} label={t('매니저 목록')} fields={MANAGER_FIELDS} load={loadManagers} pageSize={20} height={listGridHeight(20)} searchPlaceholder={t('이름 / 아이디')} rowIdField="viewid" onCellButton={(_name, user) => void change(user, 'del')} />
         </section>
       </div>
     </section>

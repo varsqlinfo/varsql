@@ -1,6 +1,7 @@
 import type { ErrorLog, ErrorLogCategory } from '../apis';
 import type { PageQuery } from '@/common/hooks/usePagedList';
 import { useState } from 'react';
+import { listGridHeight } from '@/common/components/grid/gridHeight';
 import { ListGrid } from '@/common/components/grid/ListGrid';
 import { PageHeader } from '@/common/components/layout/SideMenuLayout';
 import { t } from '@/common/i18n';
@@ -32,8 +33,9 @@ export default function ErrorLogsPage() {
           load={load}
           dropdowns={[{ name: 'category', label: t('검색 구분'), width: 120, options: CATEGORIES, value: category, onChange: (value) => setCategory(value as ErrorLogCategory) }]}
           searchPlaceholder={t('검색어')}
-          pageSize={25}
-          pageSizes={[25, 50, 100]}
+          pageSize={20}
+          height={listGridHeight(20, { scrollX: true })}
+          pageSizes={[20, 50, 100]}
           rowIdField="excpId"
           onRowClick={setDetail}
           rowClickFields={['excpTitle']}

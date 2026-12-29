@@ -92,6 +92,7 @@ public final class AuthService {
 			}
 
 			user.setUserLocale(LocaleConstants.parseLocaleString(userModel.getLang()));
+			user.setLocaleUnset(userModel.getLang() == null || userModel.getLang().isBlank());
 			user.setOrgNm(userModel.getOrgNm());
 			user.setDeptNm(userModel.getDeptNm());
 			user.setEmail(userModel.getUemail());

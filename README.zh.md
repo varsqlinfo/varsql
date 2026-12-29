@@ -108,12 +108,13 @@ pnpm dev
 | 文件 | 说明 |
 | --- | --- |
 | `varsql-<版本>.zip` | VarSQL + 启动脚本。解压后即可运行 |
+| `varsql-<版本>-<平台>-jre.zip` / `.tar.gz` | 内容相同,另外在 `jre` 目录中带有 Java 运行时(Eclipse Temurin 21 JRE),无需另外安装 Java。平台: `windows-x64`(zip)、`linux-x64`、`linux-aarch64`、`macos-x64`、`macos-aarch64`(tar.gz) |
 | `varsql-<版本>.war` | 仅 war。用 `java -jar` 启动,或以 `varsql.war` 放入现有 Tomcat 10.1 及以上的 `webapps` |
 | `varsql-<版本>.sha256` | 以上两个文件的校验和 |
 
 ## 运行
 
-需要 Java 21 及以上。
+需要 Java 21 及以上。名称带 `-jre` 的发行包已包含 Java(`jre` 目录,许可证和源码位置见 `licenses/JRE-NOTICE.txt`)。
 
 ```
 varsql-<版本>/
@@ -141,7 +142,7 @@ http://127.0.0.1:12345/varsql/
 
 | 名称 | 说明 |
 | --- | --- |
-| `VARSQL_JAVA_HOME` | 安装了 Java 21 及以上的目录。留空则使用 `JAVA_HOME`,其次是 `PATH` 中的 `java` |
+| `VARSQL_JAVA_HOME` | 安装了 Java 21 及以上的目录。留空则使用 `jre` 目录(`-jre` 发行包)中的 Java,其次是 `JAVA_HOME`,再次是 `PATH` 中的 `java` |
 | `VARSQL_HOME` | 安装路径。留空则为发布包目录下的 `varsql-home` |
 | `VARSQL_PORT` | 端口。默认 `12345` |
 | `VARSQL_JAVA_OPTS` | JVM 选项。默认 `-Xms512m -Xmx2g` |
@@ -178,6 +179,9 @@ http://127.0.0.1:12345/varsql/
 cd backend
 gradlew releaseZip                      # 构建前端 → war → build/release/varsql-<版本>.zip
 gradlew releaseZip -PskipFrontend       # 跳过前端构建,使用现有的 frontend/dist
+gradlew releaseJre                      # 为所有平台生成带 JRE 的发行包 (JRE 版本固定在 deploy/jre/jre.json,校验 SHA-256)
+gradlew releaseJreWindowsX64            # 只生成一个平台 (LinuxX64, LinuxAarch64, MacosX64, MacosAarch64)
+gradlew releaseAll                      # releaseZip + releaseJre
 ```
 
 - 启动脚本和配置文件的原件在 `deploy/boot` 中。

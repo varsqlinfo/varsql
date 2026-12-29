@@ -6,7 +6,8 @@ rem ---------------------------------------------------------------------------
 rem Java 21 or later is required.
 rem If the "java" on PATH is older (or missing), set the JDK/JRE folder here.
 rem   example: set "VARSQL_JAVA_HOME=C:\Program Files\Java\jdk-21"
-rem Empty: JAVA_HOME is used, then "java" on PATH.
+rem Empty: the bundled runtime (the "jre" folder, if this package has one) is used,
+rem then JAVA_HOME, then "java" on PATH.
 set "VARSQL_JAVA_HOME="
 
 rem Install path (settings, internal DB, uploaded files, logs).

@@ -32,6 +32,8 @@ public class User implements UserDetails {
 	private String password;
 	private String email;
 	private Locale userLocale;
+	/** 저장된 언어가 없는 사용자(가입 때 언어를 받지 않았다). 첫 로그인 때 화면 언어로 정한다 */
+	private boolean localeUnset;
 	private String fullname;
 	private String orgNm;
 	private String deptNm;
@@ -182,6 +184,14 @@ public class User implements UserDetails {
 
 	public void setUserLocale(Locale userLocale) {
 		this.userLocale = userLocale;
+	}
+
+	public boolean isLocaleUnset() {
+		return localeUnset;
+	}
+
+	public void setLocaleUnset(boolean localeUnset) {
+		this.localeUnset = localeUnset;
 	}
 
 	public String getOrgNm() {

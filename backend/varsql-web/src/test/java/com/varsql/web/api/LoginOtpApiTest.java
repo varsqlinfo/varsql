@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.atLeastOnce;
@@ -127,6 +128,22 @@ class LoginOtpApiTest extends BaseTestCase {
 		assertSuccess(result);
 		assertEquals(USER_ID, result.at("/body/item/uid").asText(), "login : " + result);
 		assertFalse(result.at("/body/item").has("otpStatus"));
+	}
+
+	/** 저장된 언어가 없는 사용자(가입 때 언어를 받지 않음)는 로그인한 화면의 언어가 사용자 언어로 저장된다 */
+	@Test
+	void userWithoutLanguageGetsLoginScreenLanguage() throws Exception {
+		assertNull(userInfoRepository.findByUid(USER_ID).getLang());
+
+		JsonNode first = json(mockMvc.perform(loginRequest(new MockHttpSession(), USER_ID, PW, null, null).header("Accept-Language", "ko")).andReturn());
+		assertSuccess(first);
+		assertEquals("ko", first.at("/body/item/locale").asText(), "login : " + first);
+		assertEquals("ko", userInfoRepository.findByUid(USER_ID).getLang());
+
+		// 한 번 정해진 언어는 다른 언어 화면으로 로그인해도 바뀌지 않는다
+		JsonNode second = json(mockMvc.perform(loginRequest(new MockHttpSession(), USER_ID, PW, null, null).header("Accept-Language", "ja-JP,ja;q=0.9")).andReturn());
+		assertEquals("ko", second.at("/body/item/locale").asText(), "login : " + second);
+		assertEquals("ko", userInfoRepository.findByUid(USER_ID).getLang());
 	}
 
 	@Test

@@ -67,6 +67,19 @@ public class VarsqlAuthenticationSuccessHandler extends SimpleUrlAuthenticationS
 		this.userCommonService = userCommonService;
 	}
 	
+	/**
+	 * 요청의 Accept-Language 에서 첫 언어를 지원 언어 코드(ko, en, ja, zh)로 바꾼다. 헤더가 없으면 null
+	 */
+	static String screenLanguage(HttpServletRequest request) {
+		String header = request.getHeader("Accept-Language");
+		if(StringUtils.isBlank(header)) return null;
+
+		String first = header.split(",")[0].split(";")[0].trim().replace('_', '-');
+		if(first.isEmpty() || "*".equals(first)) return null;
+
+		return LocaleConstants.getLocaleConstantsVal(first).getLocaleCode();
+	}
+
 	public void onAuthenticationSuccess(final HttpServletRequest request,
 			final HttpServletResponse response,
 			final Authentication authentication) throws IOException, ServletException {
@@ -88,6 +101,14 @@ public class VarsqlAuthenticationSuccessHandler extends SimpleUrlAuthenticationS
 				userInfo.setUserLocale(userLocale);
 			}
 		}else {
+			// 저장된 언어가 없는 사용자는 로그인한 화면의 언어(Accept-Language)를 사용자 언어로 저장한다.
+			// (가입 때 언어를 받지 않으면 영어로 정해져, 한국어 화면으로 로그인해도 영어로 바뀌었다)
+			String screenLang = userInfo.isLocaleUnset() ? screenLanguage(request) : null;
+			if(screenLang != null) {
+				userCommonService.changeUserLocale(screenLang, userInfo);
+				userInfo.setUserLocale(LocaleConstants.parseLocaleString(screenLang));
+				userInfo.setLocaleUnset(false);
+			}
 			userLocale = userInfo.getUserLocale();
 		}
 		

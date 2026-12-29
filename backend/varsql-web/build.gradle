@@ -297,3 +297,219 @@ tasks.register('releaseZip', Zip) {
 		println "배포판 : ${archiveFile.get().asFile}"
 	}
 }
+
+/*
+ * JRE 포함 배포판(Java 를 따로 설치하지 않고 띄운다). releaseZip 의 내용에 jre/ 와 licenses/JRE-NOTICE.txt 를 더한다.
+ *   gradlew releaseJre                 : 모든 플랫폼 (backend/build/release/varsql-{버전}-{플랫폼}-jre.zip | .tar.gz)
+ *   gradlew releaseJreWindowsX64       : 한 플랫폼만 (LinuxX64, LinuxAarch64, MacosX64, MacosAarch64)
+ *   gradlew releaseAll                 : releaseZip + releaseJre
+ * - JRE 는 deploy/jre/jre.json 에 고정한 빌드(파일 이름 + SHA-256)를 backend/build/jre-cache 에 내려받고, 쓸 때마다 SHA-256 을 확인한다.
+ *   JRE 를 올리려면 jre.json 의 release / version / 파일 이름 / sha256 을 함께 바꾼다(https://api.adoptium.net/v3/assets/latest/21/hotspot?image_type=jre).
+ * - Windows 는 zip, Linux / macOS 는 tar.gz (실행 권한과 JRE 의 심볼릭 링크를 그대로 담는다. Gradle 의 tarTree 복사는 링크를 빈 파일로 바꾼다).
+ * - JRE 는 수정하지 않고 그대로 넣는다(legal 폴더 포함). macOS 는 jre/Contents/Home 구조를 유지한다.
+ */
+def jreSpec = new groovy.json.JsonSlurper().parse(rootProject.file('../deploy/jre/jre.json'))
+def jreCacheDir = rootProject.layout.buildDirectory.dir('jre-cache')
+def jreNoticeFile = rootProject.layout.buildDirectory.file('jre-notice/JRE-NOTICE.txt')
+
+def sha256Of = { File file ->
+	def digest = java.security.MessageDigest.getInstance('SHA-256')
+	file.withInputStream { input ->
+		byte[] buffer = new byte[1 << 16]
+		int read
+		while ((read = input.read(buffer)) > 0) digest.update(buffer, 0, read)
+	}
+	digest.digest().encodeHex().toString()
+}
+
+// tar 를 읽고 쓰는 Ant 클래스(org.apache.tools.tar). 빌드 스크립트에는 바로 보이지 않아 Gradle 에 들어 있는 Ant 의 클래스 로더로 읽는다
+def antLoader = org.apache.tools.ant.Project.classLoader
+def TarIn = antLoader.loadClass('org.apache.tools.tar.TarInputStream')
+def TarOut = antLoader.loadClass('org.apache.tools.tar.TarOutputStream')
+def TarEntryClass = antLoader.loadClass('org.apache.tools.tar.TarEntry')
+def TAR_SYMLINK = antLoader.loadClass('org.apache.tools.tar.TarConstants').LF_SYMLINK
+
+def jreBundleTasks = []
+
+jreSpec.platforms.each { String platform, Map info ->
+	def taskSuffix = platform.split('-').collect { it.capitalize() }.join('')
+	def jreFile = jreCacheDir.map { it.file(info.file as String) }
+	def isZip = (info.file as String).endsWith('.zip')
+	def distName = "varsql-${project.version}"
+
+	def download = tasks.register("downloadJre${taskSuffix}") {
+		group = 'deploy'
+		description = "JRE(${platform})를 내려받고 SHA-256 을 확인한다"
+		outputs.file(jreFile)
+		// 캐시에 있어도 매번 SHA-256 을 확인한다
+		outputs.upToDateWhen { false }
+		doLast {
+			File target = jreFile.get().asFile
+			if (!target.exists()) {
+				if (gradle.startParameter.offline) {
+					throw new GradleException("JRE 가 캐시에 없습니다(--offline): ${target}")
+				}
+				target.parentFile.mkdirs()
+				File part = new File(target.parentFile, target.name + '.part')
+				def url = "${jreSpec.downloadBase}${info.file}"
+				println "JRE 내려받기 : ${url}"
+				new URL(url).withInputStream { input -> part.withOutputStream { output -> output << input } }
+				if (!part.renameTo(target)) throw new GradleException("JRE 파일을 옮기지 못했습니다: ${part}")
+			}
+			def actual = sha256Of(target)
+			if (!actual.equalsIgnoreCase(info.sha256 as String)) {
+				target.delete()
+				throw new GradleException("JRE SHA-256 이 다릅니다(파일을 지웠습니다). ${info.file} : ${actual}, 기대 값 : ${info.sha256}")
+			}
+		}
+	}
+
+	def bundle
+	if (isZip) {
+		bundle = tasks.register("releaseJre${taskSuffix}", Zip) {
+			group = 'deploy'
+			description = "JRE 포함 배포판(${platform}) zip 을 만든다"
+			dependsOn 'releaseZip', download, 'jreNotice'
+			archiveFileName = "${distName}-${platform}-jre.zip"
+			destinationDirectory = rootProject.layout.buildDirectory.dir('release')
+
+			from({ zipTree(tasks.named('releaseZip').get().archiveFile) })
+			into("${distName}/licenses") {
+				from(jreNoticeFile)
+			}
+			into("${distName}/jre") {
+				from({ zipTree(jreFile.get().asFile) }) {
+					// JRE zip 의 맨 위 폴더(jdk-21..-jre)를 뺀다
+					eachFile { file -> file.path = file.path.replaceFirst("^${java.util.regex.Pattern.quote(distName)}/jre/[^/]+/", "${distName}/jre/") }
+					includeEmptyDirs = false
+				}
+			}
+			doLast {
+				println "배포판 : ${archiveFile.get().asFile}"
+			}
+		}
+	} else {
+		bundle = tasks.register("releaseJre${taskSuffix}") {
+			group = 'deploy'
+			description = "JRE 포함 배포판(${platform}) tar.gz 를 만든다"
+			dependsOn 'releaseZip', download, 'jreNotice'
+			def output = rootProject.layout.buildDirectory.file("release/${distName}-${platform}-jre.tar.gz")
+			inputs.file(jreFile)
+			inputs.file(jreNoticeFile)
+			inputs.files(tasks.named('releaseZip'))
+			outputs.file(output)
+			doLast {
+				File baseZip = tasks.named('releaseZip').get().archiveFile.get().asFile
+				File target = output.get().asFile
+				target.parentFile.mkdirs()
+				long now = System.currentTimeMillis()
+
+				TarOut.newInstance(new java.util.zip.GZIPOutputStream(new BufferedOutputStream(new FileOutputStream(target)))).withCloseable { tar ->
+					tar.setLongFileMode(TarOut.LONGFILE_GNU)
+
+					def addFile = { name, mode, time, data ->
+						def entry = TarEntryClass.newInstance(name)
+						entry.setMode(mode as int)
+						entry.setModTime(time)
+						entry.setSize(data.length)
+						tar.putNextEntry(entry)
+						tar.write(data)
+						tar.closeEntry()
+					}
+					def addDir = { name, time ->
+						def entry = TarEntryClass.newInstance(name.endsWith('/') ? name : name + '/')
+						entry.setMode(0755)
+						entry.setModTime(time)
+						tar.putNextEntry(entry)
+						tar.closeEntry()
+					}
+
+					// 1. releaseZip 의 내용(.sh 는 실행 권한)
+					new java.util.zip.ZipFile(baseZip).withCloseable { zip ->
+						zip.entries().each { zipEntry ->
+							if (zipEntry.directory) {
+								addDir(zipEntry.name, zipEntry.time)
+							} else {
+								addFile(zipEntry.name, zipEntry.name.endsWith('.sh') ? 0755 : 0644, zipEntry.time, zip.getInputStream(zipEntry).bytes)
+							}
+						}
+					}
+
+					// 2. JRE 고지
+					addFile("${distName}/licenses/JRE-NOTICE.txt", 0644, now, jreNoticeFile.get().asFile.bytes)
+
+					// 3. JRE: 맨 위 폴더 이름만 jre 로 바꾸고 권한 · 심볼릭 링크 · 시각은 그대로 옮긴다
+					TarIn.newInstance(new java.util.zip.GZIPInputStream(new BufferedInputStream(new FileInputStream(jreFile.get().asFile)))).withCloseable { source ->
+						def entry
+						while ((entry = source.nextEntry) != null) {
+							String rest = entry.name.replaceFirst('^\\./', '').replaceFirst('^[^/]+/?', '')
+							if (rest.isEmpty()) {
+								addDir("${distName}/jre", entry.modTime.time)
+								continue
+							}
+							String name = "${distName}/jre/${rest}"
+							if (entry.directory) {
+								addDir(name, entry.modTime.time)
+							} else if (entry.symbolicLink) {
+								def link = TarEntryClass.newInstance(name, TAR_SYMLINK)
+								link.setLinkName(entry.linkName)
+								link.setMode(entry.mode)
+								link.setModTime(entry.modTime)
+								tar.putNextEntry(link)
+								tar.closeEntry()
+							} else if (entry.link) {
+								throw new GradleException("JRE 에 하드 링크가 있습니다(지원하지 않음): ${entry.name}")
+							} else {
+								def file = TarEntryClass.newInstance(name)
+								file.setMode(entry.mode)
+								file.setModTime(entry.modTime)
+								file.setSize(entry.size)
+								tar.putNextEntry(file)
+								byte[] buffer = new byte[1 << 16]
+								int read
+								while ((read = source.read(buffer)) > 0) tar.write(buffer, 0, read)
+								tar.closeEntry()
+							}
+						}
+					}
+				}
+				println "배포판 : ${target}"
+			}
+		}
+	}
+	jreBundleTasks << bundle
+}
+
+// 배포판에 넣는 JRE 고지(빌드, 라이선스, 소스 위치). 원본은 deploy/jre/JRE-NOTICE.txt
+tasks.register('jreNotice') {
+	def template = rootProject.file('../deploy/jre/JRE-NOTICE.txt')
+	inputs.file(template)
+	inputs.file(rootProject.file('../deploy/jre/jre.json'))
+	outputs.file(jreNoticeFile)
+	doLast {
+		def files = jreSpec.platforms.collect { key, value -> value.file }.join(', ')
+		def text = template.getText('UTF-8').replace('\r\n', '\n')
+				.replace('@VENDOR@', jreSpec.vendor as String)
+				.replace('@VERSION@', jreSpec.version as String)
+				.replace('@RELEASE@', jreSpec.release as String)
+				.replace('@LICENSE@', jreSpec.license as String)
+				.replace('@RELEASE_PAGE@', jreSpec.releasePage as String)
+				.replace('@SOURCE@', jreSpec.source as String)
+				.replace('@FILE@', 'one of: ' + files)
+		def target = jreNoticeFile.get().asFile
+		target.parentFile.mkdirs()
+		target.setText(text, 'UTF-8')
+	}
+}
+
+tasks.register('releaseJre') {
+	group = 'deploy'
+	description = 'JRE 포함 배포판을 모든 플랫폼용으로 만든다'
+	dependsOn jreBundleTasks
+}
+
+tasks.register('releaseAll') {
+	group = 'deploy'
+	description = '배포판 전체(JRE 없는 zip + 플랫폼별 JRE 포함 배포판)를 만든다'
+	dependsOn 'releaseZip', 'releaseJre'
+}

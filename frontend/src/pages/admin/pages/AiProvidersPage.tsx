@@ -6,6 +6,7 @@ import { useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { confirmDialog } from '@/common/components/ConfirmDialog';
 import { DaraFormView } from '@/common/components/form/DaraFormView';
+import { listGridHeight } from '@/common/components/grid/gridHeight';
 import { ListGrid } from '@/common/components/grid/ListGrid';
 import { PageHeader } from '@/common/components/layout/SideMenuLayout';
 import { Button } from '@/common/components/ui/button';
@@ -213,11 +214,12 @@ export default function AiProvidersPage() {
           label={t('AI Provider 목록')}
           fields={GRID_FIELDS}
           load={load}
+          pageSize={20}
           searchPlaceholder={t('코드, 이름')}
           dropdowns={[{ name: 'enabledYn', label: t('사용'), width: 90, options: enabledFilterOptions(), value: filter, onChange: (value) => setFilter(value as EnabledFilter) }]}
           deps={[filter]}
           rowIdField="providerId"
-          height={520}
+          height={listGridHeight(20)}
           onRowClick={(item) => void open(item)}
           rowClickFields={['providerName']}
         />

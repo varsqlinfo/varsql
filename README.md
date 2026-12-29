@@ -108,12 +108,13 @@ Download it from GitHub Releases. No separate Tomcat is needed (the web server i
 | File | Description |
 | --- | --- |
 | `varsql-<version>.zip` | VarSQL + start scripts. Unzip and run |
+| `varsql-<version>-<platform>-jre.zip` / `.tar.gz` | The same, with a Java runtime (Eclipse Temurin 21 JRE) in the `jre` folder. No Java installation needed. Platforms: `windows-x64` (zip), `linux-x64`, `linux-aarch64`, `macos-x64`, `macos-aarch64` (tar.gz) |
 | `varsql-<version>.war` | The war only. Run with `java -jar`, or put it into `webapps` of your Tomcat 10.1 or later as `varsql.war` |
 | `varsql-<version>.sha256` | Checksums of the two files above |
 
 ## Run
 
-Java 21 or later is required.
+Java 21 or later is required. The packages with `-jre` in the name include it (`jre` folder; its license and source are in `licenses/JRE-NOTICE.txt`).
 
 ```
 varsql-<version>/
@@ -141,7 +142,7 @@ Settings are in `bin/env.bat` (Windows) / `bin/env.sh` (Linux).
 
 | Name | Description |
 | --- | --- |
-| `VARSQL_JAVA_HOME` | Folder where Java 21 or later is installed. If empty, `JAVA_HOME` is used, then `java` on `PATH` |
+| `VARSQL_JAVA_HOME` | Folder where Java 21 or later is installed. If empty, the bundled `jre` folder (packages with `-jre`) is used, then `JAVA_HOME`, then `java` on `PATH` |
 | `VARSQL_HOME` | Install path. If empty, `varsql-home` in the distribution folder |
 | `VARSQL_PORT` | Port. Default `12345` |
 | `VARSQL_JAVA_OPTS` | JVM options. Default `-Xms512m -Xmx2g` |
@@ -178,6 +179,9 @@ Repository settings (Settings > Secrets and variables > Actions):
 cd backend
 gradlew releaseZip                      # frontend build → war → build/release/varsql-<version>.zip
 gradlew releaseZip -PskipFrontend       # skip the frontend build and use the existing frontend/dist
+gradlew releaseJre                      # packages with a JRE for every platform (JRE build pinned in deploy/jre/jre.json, SHA-256 checked)
+gradlew releaseJreWindowsX64            # one platform only (LinuxX64, LinuxAarch64, MacosX64, MacosAarch64)
+gradlew releaseAll                      # releaseZip + releaseJre
 ```
 
 - The originals of the start scripts and setting files are in `deploy/boot`.

@@ -1,0 +1,23 @@
+VarSQL - Bundled Java Runtime
+=============================
+
+The "jre" folder of this distribution contains an unmodified Java runtime, so that VarSQL can be
+started without installing Java. It is a separate program; VarSQL only runs on it.
+
+  Runtime   : @VENDOR@ JRE @VERSION@ (@RELEASE@)
+              @FILE@
+  License   : @LICENSE@
+              The license texts and the notices of the included components are in the "legal" folder
+              of the runtime (jre/legal, on macOS jre/Contents/Home/legal).
+  Binaries  : @RELEASE_PAGE@
+  Source    : @SOURCE@ (tag @RELEASE@)
+
+VarSQL itself is licensed under the Apache License, Version 2.0 (LICENSE.txt). The Classpath Exception
+of the runtime's license allows an independent program such as VarSQL to run on it under its own license.
+
+To use another Java (21 or later) instead, set VARSQL_JAVA_HOME in bin/env.bat or bin/env.sh,
+or delete the "jre" folder.
+
+이 배포판의 jre 폴더에는 Java 를 따로 설치하지 않고 VarSQL 을 띄울 수 있도록, 수정하지 않은 Java 런타임이 들어 있습니다.
+런타임은 VarSQL 과 별개의 프로그램이며 위 라이선스를 따릅니다. 라이선스 원문과 구성 요소별 고지는 런타임의 legal 폴더에 있습니다.
+다른 Java(21 이상)를 쓰려면 bin/env.bat 또는 bin/env.sh 의 VARSQL_JAVA_HOME 에 경로를 적거나 jre 폴더를 지웁니다.

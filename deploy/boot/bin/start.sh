@@ -16,17 +16,25 @@ VARSQL_JAVA_OPTS=${VARSQL_JAVA_OPTS:--Xms512m -Xmx2g}
 VARSQL_HOME=${VARSQL_HOME:-$BASE/varsql-home}
 
 java_help() {
-  echo "[VarSQL] Install Java $REQUIRED_JAVA or later, then open bin/env.sh and set its folder:"
+  echo "[VarSQL] Install Java $REQUIRED_JAVA or later (or use the VarSQL package that includes a JRE), then open bin/env.sh and set its folder:"
   echo "[VarSQL]     VARSQL_JAVA_HOME=/path/to/jdk-21"
   exit 1
 }
 
-# --- find java : VARSQL_JAVA_HOME > JAVA_HOME > PATH
+# --- find java : VARSQL_JAVA_HOME > bundled runtime (jre folder) > JAVA_HOME > PATH
 JAVA_EXE=java
 JAVA_FROM=PATH
 if [ -n "$JAVA_HOME" ]; then
   JAVA_EXE="$JAVA_HOME/bin/java"
   JAVA_FROM=JAVA_HOME
+fi
+# the package with a JRE has it in the jre folder (macOS keeps it under Contents/Home)
+if [ -x "$BASE/jre/bin/java" ]; then
+  JAVA_EXE="$BASE/jre/bin/java"
+  JAVA_FROM="bundled jre"
+elif [ -x "$BASE/jre/Contents/Home/bin/java" ]; then
+  JAVA_EXE="$BASE/jre/Contents/Home/bin/java"
+  JAVA_FROM="bundled jre"
 fi
 if [ -n "$VARSQL_JAVA_HOME" ]; then
   JAVA_EXE="$VARSQL_JAVA_HOME/bin/java"

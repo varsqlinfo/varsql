@@ -88,11 +88,12 @@ jobs:
           ./gradlew test -I "$GITHUB_WORKSPACE/.github/ci-tests.gradle" -Dorg.gradle.java.home="$JAVA_HOME" --no-daemon
 
       # 실행형 배포판: Tomcat 없이 java -jar 로 띄운다(war + deploy/boot 의 기동 스크립트). backend/varsql-web/build.gradle 의 releaseZip
+      # JRE 포함 배포판(releaseJre): deploy/jre/jre.json 에 고정한 Temurin JRE 를 내려받아 SHA-256 을 확인한 뒤 플랫폼별로 묶는다
       - name: 화면 + war 빌드, 배포판 묶기
         working-directory: backend
         run: |
           chmod +x gradlew
-          ./gradlew releaseZip -Dorg.gradle.java.home="$JAVA_HOME" --no-daemon
+          ./gradlew releaseAll -Dorg.gradle.java.home="$JAVA_HOME" --no-daemon
 
       - name: 배포판 확인
         run: |
@@ -106,7 +107,25 @@ jobs:
           test -x "varsql-${VERSION}/bin/start.sh" || { echo "::error::start.sh 에 실행 권한이 없습니다."; exit 1; }
           cp "varsql-${VERSION}/app/varsql.war" "varsql-${VERSION}.war"
           rm -rf "varsql-${VERSION}"
-          sha256sum "varsql-${VERSION}.zip" "varsql-${VERSION}.war" > "varsql-${VERSION}.sha256"
+
+          # JRE 포함 배포판: 묶인 java 와 고지 파일이 있는지 본다(Linux x64 는 실제로 실행해 본다)
+          cp ../backend/build/release/varsql-${VERSION}-*-jre.zip ../backend/build/release/varsql-${VERSION}-*-jre.tar.gz .
+          for p in linux-x64 linux-aarch64 macos-x64 macos-aarch64; do
+            test -s "varsql-${VERSION}-${p}-jre.tar.gz" || { echo "::error::JRE 포함 배포판(${p})이 없습니다."; exit 1; }
+            tar tzf "varsql-${VERSION}-${p}-jre.tar.gz" > list.txt
+            grep -qE "^varsql-${VERSION}/jre/(Contents/Home/)?bin/java$" list.txt || { echo "::error::${p} 배포판에 jre 의 java 가 없습니다."; exit 1; }
+            grep -qx "varsql-${VERSION}/licenses/JRE-NOTICE.txt" list.txt || { echo "::error::${p} 배포판에 JRE-NOTICE.txt 가 없습니다."; exit 1; }
+          done
+          test -s "varsql-${VERSION}-windows-x64-jre.zip" || { echo "::error::JRE 포함 배포판(windows-x64)이 없습니다."; exit 1; }
+          unzip -l "varsql-${VERSION}-windows-x64-jre.zip" > list.txt
+          grep -q "varsql-${VERSION}/jre/bin/java.exe" list.txt || { echo "::error::windows-x64 배포판에 jre 의 java.exe 가 없습니다."; exit 1; }
+          grep -q "varsql-${VERSION}/licenses/JRE-NOTICE.txt" list.txt || { echo "::error::windows-x64 배포판에 JRE-NOTICE.txt 가 없습니다."; exit 1; }
+          tar xzf "varsql-${VERSION}-linux-x64-jre.tar.gz"
+          test -x "varsql-${VERSION}/bin/start.sh" || { echo "::error::JRE 포함 배포판의 start.sh 에 실행 권한이 없습니다."; exit 1; }
+          "varsql-${VERSION}/jre/bin/java" -version
+          rm -rf "varsql-${VERSION}" list.txt
+
+          sha256sum "varsql-${VERSION}.zip" "varsql-${VERSION}.war" varsql-${VERSION}-*-jre.zip varsql-${VERSION}-*-jre.tar.gz > "varsql-${VERSION}.sha256"
           ls -l
 
       - name: GitHub Release
@@ -116,6 +135,8 @@ jobs:
           gh release create "v${VERSION}" \
             "dist/varsql-${VERSION}.zip" \
             "dist/varsql-${VERSION}.war" \
+            dist/varsql-${VERSION}-*-jre.zip \
+            dist/varsql-${VERSION}-*-jre.tar.gz \
             "dist/varsql-${VERSION}.sha256" \
             --target "$GITHUB_SHA" \
             --title "VarSQL ${VERSION}" \

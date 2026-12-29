@@ -108,12 +108,13 @@ GitHub 의 Releases 에서 받는다. Tomcat 을 따로 설치하지 않는다(w
 | 파일 | 내용 |
 | --- | --- |
 | `varsql-<버전>.zip` | VarSQL + 기동 스크립트. 압축을 풀어 바로 실행한다 |
+| `varsql-<버전>-<플랫폼>-jre.zip` / `.tar.gz` | 같은 내용에 Java 런타임(Eclipse Temurin 21 JRE)을 `jre` 폴더로 넣은 것. Java 를 따로 설치하지 않아도 된다. 플랫폼: `windows-x64`(zip), `linux-x64`, `linux-aarch64`, `macos-x64`, `macos-aarch64`(tar.gz) |
 | `varsql-<버전>.war` | war 만. `java -jar` 로 띄우거나, 쓰던 Tomcat 10.1 이상의 `webapps` 에 `varsql.war` 로 넣는다 |
 | `varsql-<버전>.sha256` | 위 두 파일의 체크섬 |
 
 ## 실행
 
-Java 21 이상이 필요하다.
+Java 21 이상이 필요하다. 이름에 `-jre` 가 붙은 배포판에는 Java 가 들어 있다(`jre` 폴더. 라이선스와 소스 위치는 `licenses/JRE-NOTICE.txt`).
 
 ```
 varsql-<버전>/
@@ -141,7 +142,7 @@ http://127.0.0.1:12345/varsql/
 
 | 이름 | 내용 |
 | --- | --- |
-| `VARSQL_JAVA_HOME` | Java 21 이상이 설치된 폴더. 비우면 `JAVA_HOME`, 그다음 `PATH` 의 `java` 를 쓴다 |
+| `VARSQL_JAVA_HOME` | Java 21 이상이 설치된 폴더. 비우면 `jre` 폴더(`-jre` 배포판)의 Java, 그다음 `JAVA_HOME`, 그다음 `PATH` 의 `java` 를 쓴다 |
 | `VARSQL_HOME` | 설치 경로. 비우면 배포판 폴더의 `varsql-home` |
 | `VARSQL_PORT` | 포트. 기본 `12345` |
 | `VARSQL_JAVA_OPTS` | JVM 옵션. 기본 `-Xms512m -Xmx2g` |
@@ -178,6 +179,9 @@ http://127.0.0.1:12345/varsql/
 cd backend
 gradlew releaseZip                      # 화면 빌드 → war → build/release/varsql-<버전>.zip
 gradlew releaseZip -PskipFrontend       # 화면 빌드를 건너뛰고 지금 있는 frontend/dist 를 쓴다
+gradlew releaseJre                      # JRE 포함 배포판을 모든 플랫폼용으로 만든다 (JRE 빌드는 deploy/jre/jre.json 에 고정, SHA-256 확인)
+gradlew releaseJreWindowsX64            # 한 플랫폼만 (LinuxX64, LinuxAarch64, MacosX64, MacosAarch64)
+gradlew releaseAll                      # releaseZip + releaseJre
 ```
 
 - 기동 스크립트와 설정 파일의 원본은 `deploy/boot` 에 있다.

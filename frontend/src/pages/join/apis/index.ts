@@ -1,3 +1,4 @@
+import { getLang } from '@/common/i18n';
 import { request, toForm } from '@/http/axios';
 
 export interface JoinForm {
@@ -21,7 +22,10 @@ export async function countEmail(uemail: string): Promise<number> {
   return Number(result.item ?? 0);
 }
 
-/** 가입(GUEST 권한, 관리자 승인 전). 실패하면 ApiError(DUPLICATES / DATA_NOT_VALID, body.item = 필드명) */
+/**
+ * 가입(GUEST 권한, 관리자 승인 전). 실패하면 ApiError(DUPLICATES / DATA_NOT_VALID, body.item = 필드명).
+ * 가입 화면의 언어를 사용자 언어로 저장한다(없으면 로그인 뒤 영어로 바뀐다).
+ */
 export async function join(form: JoinForm): Promise<void> {
-  await request({ url: '/join', method: 'post', data: toForm({ ...form }) });
+  await request({ url: '/join', method: 'post', data: toForm({ ...form, lang: getLang() }) });
 }

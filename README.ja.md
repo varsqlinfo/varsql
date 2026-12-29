@@ -108,12 +108,13 @@ GitHub の Releases からダウンロードする。Tomcat を別途インス�
 | ファイル | 内容 |
 | --- | --- |
 | `varsql-<バージョン>.zip` | VarSQL + 起動スクリプト。解凍してすぐに実行する |
+| `varsql-<バージョン>-<プラットフォーム>-jre.zip` / `.tar.gz` | 同じ内容に Java ランタイム(Eclipse Temurin 21 JRE)を `jre` フォルダに入れたもの。Java のインストールは不要。プラットフォーム: `windows-x64`(zip)、`linux-x64`、`linux-aarch64`、`macos-x64`、`macos-aarch64`(tar.gz) |
 | `varsql-<バージョン>.war` | war のみ。`java -jar` で起動するか、利用中の Tomcat 10.1 以上の `webapps` に `varsql.war` として置く |
 | `varsql-<バージョン>.sha256` | 上の 2 ファイルのチェックサム |
 
 ## 実行
 
-Java 21 以上が必要。
+Java 21 以上が必要。名前に `-jre` が付く配布物には Java が入っている(`jre` フォルダ。ライセンスとソースの場所は `licenses/JRE-NOTICE.txt`)。
 
 ```
 varsql-<バージョン>/
@@ -141,7 +142,7 @@ http://127.0.0.1:12345/varsql/
 
 | 名前 | 内容 |
 | --- | --- |
-| `VARSQL_JAVA_HOME` | Java 21 以上がインストールされたフォルダ。空の場合は `JAVA_HOME`、次に `PATH` の `java` を使う |
+| `VARSQL_JAVA_HOME` | Java 21 以上がインストールされたフォルダ。空の場合は `jre` フォルダ(`-jre` 配布物)の Java、次に `JAVA_HOME`、次に `PATH` の `java` を使う |
 | `VARSQL_HOME` | インストールパス。空の場合は配布版フォルダの `varsql-home` |
 | `VARSQL_PORT` | ポート。既定 `12345` |
 | `VARSQL_JAVA_OPTS` | JVM オプション。既定 `-Xms512m -Xmx2g` |
@@ -178,6 +179,9 @@ http://127.0.0.1:12345/varsql/
 cd backend
 gradlew releaseZip                      # 画面ビルド → war → build/release/varsql-<バージョン>.zip
 gradlew releaseZip -PskipFrontend       # 画面ビルドを省略し、今ある frontend/dist を使う
+gradlew releaseJre                      # JRE 入りの配布物を全プラットフォーム分作る (JRE ビルドは deploy/jre/jre.json に固定、SHA-256 を確認)
+gradlew releaseJreWindowsX64            # 1 つのプラットフォームのみ (LinuxX64, LinuxAarch64, MacosX64, MacosAarch64)
+gradlew releaseAll                      # releaseZip + releaseJre
 ```
 
 - 起動スクリプトと設定ファイルの原本は `deploy/boot` にある。

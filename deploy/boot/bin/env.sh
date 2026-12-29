@@ -6,7 +6,8 @@
 # Java 21 or later is required.
 # If the "java" on PATH is older (or missing), set the JDK/JRE folder here.
 #   example: VARSQL_JAVA_HOME=/usr/lib/jvm/java-21-openjdk
-# Empty: JAVA_HOME is used, then "java" on PATH.
+# Empty: the bundled runtime (the "jre" folder, if this package has one) is used,
+# then JAVA_HOME, then "java" on PATH.
 VARSQL_JAVA_HOME=""
 
 # Install path (settings, internal DB, uploaded files, logs).

@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { confirmDialog } from '@/common/components/ConfirmDialog';
 import { DaraFormView } from '@/common/components/form/DaraFormView';
+import { listGridHeight } from '@/common/components/grid/gridHeight';
 import { ListGrid } from '@/common/components/grid/ListGrid';
 import { statusCell } from '@/common/components/grid/status';
 import { PageHeader } from '@/common/components/layout/SideMenuLayout';
@@ -368,9 +369,10 @@ export default function DatabasesPage() {
           label={t('DB 목록')}
           fields={GRID_FIELDS}
           load={loadDatabases}
+          pageSize={20}
           searchPlaceholder={t('DB 이름')}
           rowIdField="vconnid"
-          height={560}
+          height={listGridHeight(20)}
           onRowClick={(item) => void open(item)}
           rowClickFields={['vname']}
           onCellButton={(name, item) => {

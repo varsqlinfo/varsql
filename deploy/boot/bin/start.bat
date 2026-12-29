@@ -14,12 +14,17 @@ if not defined VARSQL_PORT set "VARSQL_PORT=12345"
 if not defined VARSQL_JAVA_OPTS set "VARSQL_JAVA_OPTS=-Xms512m -Xmx2g"
 if not defined VARSQL_HOME set "VARSQL_HOME=%BASE%varsql-home"
 
-rem --- find java : VARSQL_JAVA_HOME > JAVA_HOME > PATH
+rem --- find java : VARSQL_JAVA_HOME > bundled runtime (jre folder) > JAVA_HOME > PATH
 set "JAVA_EXE=java"
 set "JAVA_FROM=PATH"
 if defined JAVA_HOME (
   set "JAVA_EXE=%JAVA_HOME%\bin\java.exe"
   set "JAVA_FROM=JAVA_HOME"
+)
+rem the package with a JRE has it in the jre folder
+if exist "%BASE%jre\bin\java.exe" (
+  set "JAVA_EXE=%BASE%jre\bin\java.exe"
+  set "JAVA_FROM=bundled jre"
 )
 if defined VARSQL_JAVA_HOME (
   set "JAVA_EXE=%VARSQL_JAVA_HOME%\bin\java.exe"
@@ -67,7 +72,7 @@ if not "%EXIT_CODE%"=="0" (
 exit /b %EXIT_CODE%
 
 :javaHelp
-echo [VarSQL] Install Java %REQUIRED_JAVA% or later, then open bin\env.bat and set its folder:
+echo [VarSQL] Install Java %REQUIRED_JAVA% or later ^(or use the VarSQL package that includes a JRE^), then open bin\env.bat and set its folder:
 echo [VarSQL]     set "VARSQL_JAVA_HOME=C:\path\to\jdk-21"
 :fail
 if not defined VARSQL_NO_PAUSE pause
