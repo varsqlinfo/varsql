@@ -1,6 +1,7 @@
 import type { ExecutionHistory, ManagedDatabase } from './apis';
 import type { PageQuery, PageResult } from '@/common/hooks/usePagedList';
 import { useEffect, useState } from 'react';
+import { ADMIN_ROW_HEIGHT } from '@/common/components/grid/gridHeight';
 import { ListGrid } from '@/common/components/grid/ListGrid';
 import { RUN_STATUS_TONES, statusCell } from '@/common/components/grid/status';
 import { Dialog } from '@/common/components/ui/dialog';
@@ -78,6 +79,7 @@ export function HistoryTable({ load, deps, downloadable = false }: { load: (quer
         load={loadRows}
         deps={deps}
         pageSize={15}
+        rowHeight={ADMIN_ROW_HEIGHT}
         rowIdField="histSeq"
         height={360}
         onRowClick={(item) => item.message && setOpen(item)}

@@ -22,6 +22,8 @@ export interface Article {
   authorName: string | null;
   /** 'Y' 공지 */
   noticeYn: string;
+  /** 카테고리(공통코드 articleCatg 의 하위 코드 codeId). 없으면 null */
+  articleCatg?: string | null;
   /** 고치거나 지울 수 있는지(상세 응답) */
   modifyAuth: boolean;
   regDt: string | null;
@@ -46,14 +48,36 @@ export interface ArticleForm {
   title: string;
   contents: string;
   noticeYn: 'Y' | 'N';
+  /** 카테고리 codeId. 없거나 빈 값이면 카테고리 없음 */
+  articleCatg?: string;
+}
+
+/** 글 카테고리 : 공통코드(codeKey articleCatg)의 사용 중인 하위 코드 */
+export interface ArticleCategory {
+  codeId: string;
+  code: string;
+  codeName: string | null;
+}
+
+/** 카테고리 표시 이름(코드명이 없으면 코드) */
+export function categoryLabel(categories: ArticleCategory[], codeId: string | null | undefined): string {
+  if (!codeId) return '';
+  const category = categories.find((item) => item.codeId === codeId);
+  return category ? category.codeName || category.code : '';
 }
 
 export class BoardApi {
   /** 예: /manager/boards/00001/articles */
   constructor(readonly base: string, readonly boardCode: string) {}
 
-  list(query: PageQuery): Promise<PageResult<Article>> {
-    return pageRequest<Article>(this.base, pageParams(query));
+  /** articleCatg : 이 카테고리의 글만(비우면 전체) */
+  list(query: PageQuery, articleCatg = ''): Promise<PageResult<Article>> {
+    return pageRequest<Article>(this.base, pageParams(query, { articleCatg: articleCatg || undefined }));
+  }
+
+  /** 고를 수 있는 카테고리 */
+  categories(): Promise<ArticleCategory[]> {
+    return listRequest<ArticleCategory>(`${this.base}/categories`);
   }
 
   async detail(articleId: number): Promise<Article> {
@@ -67,6 +91,7 @@ export class BoardApi {
     data.append('title', form.title);
     data.append('contents', form.contents);
     data.append('noticeYn', form.noticeYn);
+    data.append('articleCatg', form.articleCatg ?? '');
     if (removeFileIds.length > 0) data.append('removeFileIds', removeFileIds.join(','));
     files.forEach((file) => data.append('file', file));
     await request({ url: form.articleId ? `${this.base}/${form.articleId}` : this.base, method: 'post', data });

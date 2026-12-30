@@ -14,13 +14,14 @@ import { MetadataPanel } from './panels/MetadataPanel';
 import { ObjectPanel } from './panels/ObjectPanel';
 import { disposeSqlModels, SqlEditorPanel } from './panels/SqlEditorPanel';
 import { SqlResultPanel } from './panels/SqlResultPanel';
-import { workspaceComponentPanels } from './plugins';
+import { openWorkspaceComponent, workspaceComponentPanels } from './plugins';
 import { createSqlTabStore, isDirty, SqlTabContext } from './sqlTabs';
 import { createWorkspaceStore, MAIN_THEME_PROP, SELECT_SCHEMA_PROP, WorkspaceContext } from './store';
 import { registerWorkspace } from './workspaceHandles';
 import { WorkspaceMenuBar } from './WorkspaceMenuBar';
 import '@daracl/layout/style.css';
-import '@daracl/grid-react/style.css';
+// 그리드 CSS 는 @daracl/grid 의 것을 쓴다. @daracl/grid-react/style.css 는 grid-react 를 만들 때의 그리드(1.0.7) CSS 사본이라 새 버전의 스타일(autocomplete 등)이 없다
+import '@daracl/grid/dist/daracl.grid.css';
 
 /** SQL 작업 화면 기본 배치(기존 Golden Layout 기본 설정과 같은 배치) */
 export const defaultLayout: LayoutConfigInput = {
@@ -147,6 +148,15 @@ export default function DatabaseWorkspace({ conuid, name, active = true }: { con
     window.addEventListener('pagehide', onLeave);
     return () => window.removeEventListener('pagehide', onLeave);
   }, [conuid, store]);
+
+  // 패널에서 다른 컴포넌트 패널(게시판 등)을 열 수 있게 스토어에 올린다
+  useEffect(() => {
+    if (!store) return undefined;
+    store.getState().setOpenComponent((component) => {
+      openWorkspaceComponent(layoutRef.current, component);
+    });
+    return () => store.getState().setOpenComponent(null);
+  }, [store]);
 
   if (error) return <ErrorView title={t('{0} 를 열지 못했습니다.', name ?? t('데이터베이스'))} message={error} onRetry={() => setAttempt((value) => value + 1)} />;
   if (!store || !tabStore || !storage) return <LoadingView label={t('데이터베이스 불러오는 중…')} detail={name} />;

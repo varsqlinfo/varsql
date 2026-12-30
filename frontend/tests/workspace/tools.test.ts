@@ -61,10 +61,15 @@ describe('toGenColumns', () => {
       { id: '1', name: 'ID', typeName: ' integer ', length: '', nullable: 'Y', defaultVal: '', comment: '', primaryKey: true },
       { id: '2', name: 'NM', typeName: 'varchar', length: '20', nullable: 'N', defaultVal: null, comment: '이름', primaryKey: false },
       { id: '3', name: 'AGE', typeName: 'INT', length: 0, nullable: 'Y', primaryKey: 'false' },
+      // NULL 열은 체크박스라 참 / 거짓으로 온다
+      { id: '4', name: 'A', typeName: 'INT', length: null, nullable: true, primaryKey: false },
+      { id: '5', name: 'B', typeName: 'INT', length: null, nullable: false, primaryKey: false },
     ])).toEqual([
       { name: 'ID', typeName: 'INTEGER', length: null, nullable: 'N', defaultVal: '', comment: '', primaryKey: true },
       { name: 'NM', typeName: 'VARCHAR', length: 20, nullable: 'N', defaultVal: '', comment: '이름', primaryKey: false },
       { name: 'AGE', typeName: 'INT', length: null, nullable: 'Y', defaultVal: '', comment: '', primaryKey: false },
+      { name: 'A', typeName: 'INT', length: null, nullable: 'Y', defaultVal: '', comment: '', primaryKey: false },
+      { name: 'B', typeName: 'INT', length: null, nullable: 'N', defaultVal: '', comment: '', primaryKey: false },
     ]);
   });
 });
@@ -184,5 +189,21 @@ describe('layout storage', () => {
     expect(storage.load()).toEqual(config);
     await storage.clear?.();
     expect(JSON.parse(save.mock.calls[1][2] as string)).toEqual({ layoutConfig: LEGACY, mainTheme: 'dark' });
+  });
+});
+
+describe('타입 자동 완성(matchDataTypes)', async () => {
+  const { matchDataTypes } = await import('@/pages/database/workspace/apis/tools');
+  const types = ['VARCHAR2', 'NUMBER', 'NVARCHAR', 'CHAR', 'VARCHAR', 'INTEGER', 'TIMESTAMP'];
+
+  it('입력이 없으면 받은 순서 그대로(DB 고유 타입이 먼저)', () => {
+    expect(matchDataTypes(types, '')).toEqual(types);
+    expect(matchDataTypes(types, '  ', 2)).toEqual(['VARCHAR2', 'NUMBER']);
+  });
+
+  it('입력한 글자로 시작하는 타입이 먼저, 그 다음 글자가 들어 있는 타입. 대소문자를 가리지 않는다', () => {
+    expect(matchDataTypes(types, 'var')).toEqual(['VARCHAR2', 'VARCHAR', 'NVARCHAR']);
+    expect(matchDataTypes(types, 'CHAR')).toEqual(['CHAR', 'VARCHAR2', 'NVARCHAR', 'VARCHAR']);
+    expect(matchDataTypes(types, 'xyz')).toEqual([]);
   });
 });

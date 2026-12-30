@@ -5,7 +5,8 @@ import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState }
 import { toast } from 'sonner';
 import { t } from '@/common/i18n';
 import { FormAlert } from '@/layouts/AuthLayout';
-import '@daracl/grid-react/style.css';
+// 그리드 CSS 는 @daracl/grid 의 것을 쓴다. @daracl/grid-react/style.css 는 grid-react 를 만들 때의 그리드(1.0.7) CSS 사본이라 새 버전의 스타일(autocomplete 등)이 없다
+import '@daracl/grid/dist/daracl.grid.css';
 
 /** toolbar 버튼(grid toolbar 의 button renderer) */
 export interface GridButton {
@@ -59,6 +60,8 @@ interface ListGridProps<T> {
   checkbox?: boolean;
   rowIdField?: string;
   height?: number;
+  /** 본문 한 행의 높이(px). 없으면 그리드 기본값(26) */
+  rowHeight?: number;
   /** 그리드 본문 스타일(@daracl/grid style). 없으면 그리드 기본값 */
   gridStyle?: DaraGridProps['gridStyle'];
   /** 값이 바뀌면 1 페이지부터 다시 조회(조건 DB 등) */
@@ -71,6 +74,8 @@ interface ListGridProps<T> {
   onSearch?: (value: string) => void;
   /** renderer type 'button' 인 열을 눌렀을 때(열 이름, 행) */
   onCellButton?: (name: string, item: T) => void;
+  /** 행을 끌어 순서를 바꿨을 때(grid 의 rowMove). 바뀐 순서의 전체 행을 넘긴다. 주면 행 끌기 손잡이 열이 생긴다 */
+  onOrderChange?: (items: T[]) => void;
 }
 
 type Row = Record<string, unknown>;
@@ -98,6 +103,7 @@ function ListGridInner<T>({
   checkbox = false,
   rowIdField,
   height = 420,
+  rowHeight,
   gridStyle,
   deps = [],
   onRowClick,
@@ -105,14 +111,16 @@ function ListGridInner<T>({
   onRowDblClick,
   onCellButton,
   onSearch,
+  onOrderChange,
 }: ListGridProps<T>, ref: React.Ref<ListGridHandle>) {
   const gridRef = useRef<DaraGridHandle>(null);
   const [error, setError] = useState<string | null>(null);
   // 한 페이지 건수를 바꾸면 그 건수로 grid 를 다시 만든다
   const [pageSize, setPageSize] = useState(initialPageSize);
   const hasToolbarRef = useRef(false);
-  const callbacks = useRef({ load, buttons, dropdowns, onRowClick, onRowDblClick, onCellButton, onSearch });
-  callbacks.current = { load, buttons, dropdowns, onRowClick, onRowDblClick, onCellButton, onSearch };
+  const callbacks = useRef({ load, buttons, dropdowns, onRowClick, onRowDblClick, onCellButton, onSearch, onOrderChange });
+  callbacks.current = { load, buttons, dropdowns, onRowClick, onRowDblClick, onCellButton, onSearch, onOrderChange };
+  const rowMove = !!onOrderChange;
 
   // 옵션 모양이 바뀔 때만 grid 를 다시 만든다(콜백은 ref)
   const shape = JSON.stringify({
@@ -127,6 +135,8 @@ function ListGridInner<T>({
     height,
     rowClickFields,
     remote: !!load,
+    rowMove,
+    rowHeight,
   });
 
   const options = useMemo<DaraGridOptions>(() => {
@@ -135,7 +145,8 @@ function ListGridInner<T>({
         name: dropdown.name,
         label: dropdown.label,
         width: dropdown.width ?? 140,
-        defaultValue: dropdown.value ?? dropdown.options[0]?.value ?? '',
+        // 값이 아직 없으면(목록을 읽기 전의 '') 첫 항목을 보여 준다 — 비워 두면 값이 정해진 뒤에도 빈 칸으로 남는다
+        defaultValue: dropdown.value || dropdown.options[0]?.value || '',
         renderer: { type: 'dropdown', listItem: { list: dropdown.options } },
         change: ({ value }: { value: unknown }) => {
           const next = Array.isArray(value) ? String(value[0] ?? '') : String(value ?? '');
@@ -188,7 +199,9 @@ function ListGridInner<T>({
     return {
       height,
       rowIdField,
-      selectionMode: 'row',
+      // 칸을 끌어 여러 칸을 고르고(복사), 마우스를 올린 행 전체를 표시한다
+      selectionMode: 'multiCell',
+      hoverMode: 'row',
       // 버튼 열은 onCellButton 으로 보낸다
       fields: fields.map((field) => {
         if (field.renderer && (field.renderer as { type?: string }).type === 'button') {
@@ -218,6 +231,7 @@ function ListGridInner<T>({
         : { enabled: false },
       footer: load ? { enabled: true, paging: { enabled: true } } : { enabled: false },
       body: {
+        ...(rowHeight ? { row: { height: rowHeight } } : {}),
         cellClick: (info: { item?: Row; field?: { name?: string } }) => {
           // 버튼 열은 onCellButton 만 부른다
           const name = info.field?.name ?? '';
@@ -226,6 +240,21 @@ function ListGridInner<T>({
         cellDblClick: (info: { item?: Row }) => {
           if (info?.item) callbacks.current.onRowDblClick?.(info.item as T);
         },
+        // 행 끌어 옮기기(grid 기능). 놓은 뒤의 순서가 끌기 전과 다를 때만 알린다
+        rowMove: rowMove
+          ? {
+              enabled: true,
+              dragStart: () => {
+                orderRef.current = rowOrder();
+              },
+              dragEnd: () => {
+                const grid = gridRef.current?.grid;
+                if (!grid) return;
+                const next = rowOrder();
+                if (next.join('\u0000') !== orderRef.current.join('\u0000')) callbacks.current.onOrderChange?.(grid.getAllItems() as T[]);
+              },
+            }
+          : undefined,
       },
       dataSource: load
         ? {
@@ -251,6 +280,13 @@ function ListGridInner<T>({
     } as unknown as DaraGridOptions;
     // shape 가 같으면 같은 옵션을 쓴다
   }, [shape]);
+
+  /** 끌기 전 행 순서(행 ID. rowIdField 가 없으면 행 내용) */
+  const orderRef = useRef<string[]>([]);
+  function rowOrder(): string[] {
+    const rows = (gridRef.current?.grid?.getAllItems() ?? []) as Row[];
+    return rows.map((row) => (rowIdField ? String(row[rowIdField]) : JSON.stringify(row)));
+  }
 
   // 조건이 바뀌면 1 페이지부터
   const depsKey = JSON.stringify(deps);

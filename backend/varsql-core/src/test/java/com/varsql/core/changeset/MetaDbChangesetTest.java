@@ -27,7 +27,7 @@ import com.varsql.core.connection.beans.ConnectionInfo;
  */
 class MetaDbChangesetTest {
 
-	private static final String[] TYPES = { "h2", "mysql", "mariadb", "oracle", "sqlserver", "postgresql", "cubrid", "tibero" };
+	private static final String[] TYPES = { "h2", "mysql", "mariadb", "oracle", "sqlserver", "postgresql", "cubrid" };
 
 	@Test
 	void everyTypeHasTheSameChangesetFiles() throws Exception {
@@ -58,7 +58,6 @@ class MetaDbChangesetTest {
 		"mysql, MySQL, ''",
 		"mariadb, MariaDB, ''",
 		"oracle, Oracle, ''",
-		"tibero, Oracle, ''",
 		"sqlserver, MSSQLServer, ''",
 		// PostgreSQL 은 감싸지 않은 이름을 소문자로 바꾼다. 변경 이력의 컬럼 이름도 소문자로 온다
 		"postgresql, PostgreSQL, ;DATABASE_TO_LOWER=TRUE",
@@ -75,7 +74,7 @@ class MetaDbChangesetTest {
 		first.changeApply();
 
 		try (Connection conn = DriverManager.getConnection(url, "sa", ""); Statement stmt = conn.createStatement()) {
-			assertEquals(12, count(stmt, "select count(*) from VTDATABASE_CHANGELOG where STATE = 'success'"), type + " 적용 이력");
+			assertEquals(13, count(stmt, "select count(*) from VTDATABASE_CHANGELOG where STATE = 'success'"), type + " 적용 이력");
 			assertEquals(1, count(stmt, "select count(*) from VTUSER"), type + " 기본 사용자");
 			assertEquals(17, count(stmt, "select count(*) from VTDBTYPE"), type + " db 종류");
 			assertEquals(19, count(stmt, "select count(*) from VTDBTYPE_DRIVER_TYPE"), type + " 드라이버 종류");
@@ -93,6 +92,8 @@ class MetaDbChangesetTest {
 			// OTP 테이블. 기본 메일 템플릿은 기본 데이터(VTCONTENT_TEMPLATE.json)로 넣는다
 			assertEquals(0, count(stmt, "select count(*) from VTUSER_OTP_POLICY"), type + " otp 정책 테이블");
 			assertEquals(0, count(stmt, "select count(*) from VTCONTENT_TEMPLATE"), type + " 내용 템플릿 테이블");
+			// 공통코드 테이블(varsql_13.xml). 기본 데이터(VTCODE.json)는 여기서 넣지 않는다
+			assertEquals(0, count(stmt, "select count(*) from VTCODE where GRP_CODE_ID = 'ROOT' and USE_YN = 'Y' and SYSTEM_YN = 'N'"), type + " 공통코드 테이블");
 		}
 
 		// 다시 실행하면 이력을 보고 모두 건너뛴다(같은 테이블을 또 만들면 실패한다)
@@ -101,7 +102,7 @@ class MetaDbChangesetTest {
 		second.changeApply();
 
 		try (Connection conn = DriverManager.getConnection(url, "sa", ""); Statement stmt = conn.createStatement()) {
-			assertEquals(12, count(stmt, "select count(*) from VTDATABASE_CHANGELOG"), type + " 두 번째 실행 뒤 이력 수");
+			assertEquals(13, count(stmt, "select count(*) from VTDATABASE_CHANGELOG"), type + " 두 번째 실행 뒤 이력 수");
 		}
 	}
 

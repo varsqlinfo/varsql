@@ -55,5 +55,5 @@ export default function ManagerLayout() {
   const menus = isAdmin
     ? MANAGER_MENUS.map((menu) => (menu.label === 'Scheduler' && 'items' in menu ? { ...menu, items: [...menu.items, { to: '/manager/system-jobs', label: 'System Job' }] } : menu))
     : MANAGER_MENUS;
-  return <SideMenuLayout label={t('매니저 메뉴')} title={isAdmin ? t('매니저(관리자)') : t('매니저')} menus={menus} />;
+  return <SideMenuLayout label={t('매니저 메뉴')} title={isAdmin ? t('매니저(관리자)') : t('매니저')} menus={menus} groupsClosedAtStart />;
 }

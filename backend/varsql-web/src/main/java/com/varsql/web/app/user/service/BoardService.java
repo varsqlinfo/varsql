@@ -2,7 +2,9 @@ package com.varsql.web.app.user.service;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
@@ -20,14 +22,17 @@ import com.varsql.web.dto.board.BoardCommentRequestDTO;
 import com.varsql.web.dto.board.BoardCommentResponseDTO;
 import com.varsql.web.dto.board.BoardRequestDTO;
 import com.varsql.web.dto.board.BoardResponseDTO;
+import com.varsql.web.exception.BoardInvalidException;
 import com.varsql.web.exception.BoardNotFoundException;
 import com.varsql.web.exception.BoardPermissionException;
 import com.varsql.web.model.entity.board.BoardCommentEntity;
 import com.varsql.web.model.entity.board.BoardEntity;
 import com.varsql.web.model.entity.board.BoardFileEntity;
+import com.varsql.web.model.entity.code.CommonCodeEntity;
 import com.varsql.web.repository.board.BoardCommentRepository;
 import com.varsql.web.repository.board.BoardFileRepository;
 import com.varsql.web.repository.board.BoardRepository;
+import com.varsql.web.repository.code.CommonCodeRepository;
 import com.varsql.web.repository.spec.BoardSpec;
 import com.varsql.web.util.MarkdownXssUtils;
 import com.varsql.web.util.NumberUtils;
@@ -52,14 +57,55 @@ public class BoardService{
 
 	private final FileUploadService fileUploadService;
 
+	private final CommonCodeRepository commonCodeRepository;
+
+	/** 게시글 카테고리를 둔 공통코드의 식별명(CODE_KEY). 그 하위 코드가 카테고리다 */
+	public static final String ARTICLE_CATG_CODE_KEY = "articleCatg";
+
 	private final String BOARD_CONT_TYPE = "board";
 	private final String COMMENT_CONT_TYPE = "comment";
 
 	public ResponseResult list(String boardCode, SearchParameter searchParameter) {
+		return list(boardCode, searchParameter, null);
+	}
+
+	/** 고를 수 있는 카테고리 : 공통코드(codeKey articleCatg)의 사용 중인 하위 코드, 순서 순 */
+	public ResponseResult categories() {
+		return VarsqlUtils.getResponseResultItemList(categoryCodes().stream().map(item -> {
+			Map<String, Object> category = new LinkedHashMap<>();
+			category.put("codeId", item.getCodeId());
+			category.put("code", item.getCode());
+			category.put("codeName", item.getCodeName());
+			return category;
+		}).collect(Collectors.toList()));
+	}
+
+	private List<CommonCodeEntity> categoryCodes() {
+		CommonCodeEntity root = commonCodeRepository.findByCodeKey(ARTICLE_CATG_CODE_KEY);
+		if(root == null || !root.isUseYn()) {
+			return new ArrayList<>();
+		}
+		return commonCodeRepository.findAllByGrpCodeIdOrderBySortOrderAscCodeAsc(root.getCodeId()).stream().filter(CommonCodeEntity::isUseYn).collect(Collectors.toList());
+	}
+
+	/** 저장할 카테고리 값. 비우면 null, 고를 수 없는 값이면 오류. current(고치는 글의 지금 값)와 같으면 그대로 둔다 */
+	private String checkedCategory(String articleCatg, String current) {
+		if(StringUtils.isBlank(articleCatg)) {
+			return null;
+		}
+		String value = articleCatg.trim();
+		if(!value.equals(current) && categoryCodes().stream().noneMatch(item -> item.getCodeId().equals(value))) {
+			throw new BoardInvalidException("invalid article category : " + value);
+		}
+		return value;
+	}
+
+	/** articleCatg : 이 카테고리의 글만(비우면 전체) */
+	public ResponseResult list(String boardCode, SearchParameter searchParameter, String articleCatg) {
 		Sort sort =Sort.by(Sort.Direction.DESC, BoardEntity.NOTICE_YN).and(Sort.by(Sort.Direction.DESC, BoardEntity.REG_DT));
 
 		Page<BoardEntity> result = boardEntityRepository.findAll(
-			BoardSpec.boardSearch(boardCode, searchParameter)
+			BoardSpec.boardSearch(boardCode, searchParameter, articleCatg)
 			, VarsqlUtils.convertSearchInfoToPage(searchParameter, sort)
 		);
 
@@ -85,6 +131,7 @@ public class BoardService{
 
 		if(NumberUtils.isNullOrZero(boardRequestDTO.getArticleId())) {
 			boardEntity = boardRequestDTO.toEntity();
+			boardEntity.setArticleCatg(checkedCategory(boardRequestDTO.getArticleCatg(), null));
 			boardEntity.setAuthorName(SecurityUtil.loginInfo().getFullname());
 			boardEntity.setFileList(new ArrayList<BoardFileEntity>());
 		}else {
@@ -98,6 +145,7 @@ public class BoardService{
 			boardEntity.setContents(boardRequestDTO.getContents());
 			// 고칠 때도 공지 여부를 반영한다(예전에는 제목 / 내용만 바뀌어 공지를 켜거나 끌 수 없었다)
 			boardEntity.setNoticeYn('Y' == boardRequestDTO.getNoticeYn() ? 'Y' : 'N');
+			boardEntity.setArticleCatg(checkedCategory(boardRequestDTO.getArticleCatg(), boardEntity.getArticleCatg()));
 
 			String fileIds = boardRequestDTO.getRemoveFileIds();
 

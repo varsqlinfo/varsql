@@ -32,6 +32,10 @@ public class BoardRequestDTO {
 	private String authorName;
 	private char noticeYn;
 
+	/** 카테고리(공통코드 articleCatg 의 하위 코드 CODE_ID). 비우면 카테고리 없음 */
+	@Size(max=32)
+	private String articleCatg;
+
 	private String removeFileIds;
 
 	private List<MultipartFile> file;
@@ -44,6 +48,7 @@ public class BoardRequestDTO {
 				.contents(contents)
 				.commentCnt(0)
 				.noticeYn('Y'==noticeYn?'Y':'N')
+				.articleCatg(articleCatg == null || articleCatg.trim().isEmpty() ? null : articleCatg.trim())
 				.build();
 	}
 }

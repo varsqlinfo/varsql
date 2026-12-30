@@ -60,6 +60,6 @@ VarSQL React 화면(`frontend/`)의 TypeScript 코드 규칙이다. `ui-common-h
 ## 4. 하지 않는 것
 
 - 기존 `export default` 를 named 로 일괄 변환, 파일 일괄 재포맷 · 리네임.
-- 원본 로컬 라이브러리(ui-grid, ui-grid-react, ui-layout …) 소스 수정. 필요하면 원본 저장소에서 고쳐 `pnpm pack` 한 tgz 를 `vendor/` 에 둔다 (`/update-vendor`).
+- 원본 로컬 라이브러리(ui-grid, ui-grid-react, ui-layout …) 소스 수정. 필요하면 원본 저장소에서 고쳐 npm 에 올린 버전으로 바꾼다.
 - `pnpm install` / 의존성 추가 · 버전 변경을 사용자 확인 없이.
 - 확인용으로 프로젝트 안에서 `pnpm build` (war 에 들어가는 `dist` 가 바뀐다). 확인은 `harness/scripts/temp-build.mjs`.

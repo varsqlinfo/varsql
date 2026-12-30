@@ -1,9 +1,10 @@
-import type { Article } from '@/common/board/apis';
+import type { Article, ArticleCategory } from '@/common/board/apis';
 import type { ListGridHandle } from '@/common/components/grid/ListGrid';
 import type { PageQuery } from '@/common/hooks/usePagedList';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { BoardApi } from '@/common/board/apis';
+import { BoardApi, categoryLabel } from '@/common/board/apis';
 import { ArticleDetail, ArticleWrite } from '@/common/board/BoardPanel';
+import { ADMIN_PAGE_SIZE, ADMIN_ROW_HEIGHT, adminGridHeight } from '@/common/components/grid/gridHeight';
 import { ListGrid } from '@/common/components/grid/ListGrid';
 import { PageHeader } from '@/common/components/layout/SideMenuLayout';
 import { Button } from '@/common/components/ui/button';
@@ -13,9 +14,10 @@ import { useDatabaseOptions } from '../components';
 /** 오른쪽 영역: 안내 / 글 읽기 / 글쓰기·고치기 */
 type View = { mode: 'none' } | { mode: 'detail'; articleId: number } | { mode: 'write'; article: Article | null };
 
-type GridArticle = Article & { titleText: string };
+type GridArticle = Article & { titleText: string; categoryText: string };
 
 const FIELDS = [
+  { name: 'categoryText', label: t('카테고리'), width: 110 },
   { name: 'titleText', label: t('제목'), width: 220 },
   { name: 'authorName', label: t('작성자'), width: 80 },
   { name: 'regDt', label: t('작성일'), width: 120, align: 'center' as const },
@@ -42,10 +44,22 @@ export default function BoardsPage() {
 
   const api = useMemo(() => (vconnid ? new BoardApi(`/manager/boards/${vconnid}/articles`, vconnid) : null), [vconnid]);
 
+  // 카테고리(공통코드 articleCatg 의 하위 코드 — 모든 DB 게시판이 같이 쓴다). 읽지 못하면 조건 없이 쓴다
+  const [categories, setCategories] = useState<ArticleCategory[]>([]);
+  const [category, setCategory] = useState('');
+  useEffect(() => {
+    let alive = true;
+    if (!api) return undefined;
+    api.categories().then((items) => alive && setCategories(items), () => alive && setCategories([]));
+    return () => {
+      alive = false;
+    };
+  }, [api]);
+
   const load = async (query: PageQuery) => {
     if (!api) return { list: [], pagination: null };
-    const result = await api.list(query);
-    return { ...result, list: result.list.map((item) => ({ ...item, titleText: articleTitle(item) })) };
+    const result = await api.list(query, category);
+    return { ...result, list: result.list.map((item) => ({ ...item, titleText: articleTitle(item), categoryText: categoryLabel(categories, item.articleCatg) })) };
   };
   const reload = () => gridRef.current?.reload();
 
@@ -58,13 +72,17 @@ export default function BoardsPage() {
           label={t('글 목록')}
           fields={FIELDS}
           load={load}
-          deps={[vconnid]}
-          dropdowns={[{ name: 'vconnid', label: 'DB', width: 160, options: databases.map((db) => ({ label: db.vname, value: db.vconnid })), value: vconnid, onChange: setVconnid }]}
+          deps={[vconnid, category, categories.length]}
+          dropdowns={[
+            { name: 'vconnid', label: 'DB', width: 160, options: databases.map((db) => ({ label: db.vname, value: db.vconnid })), value: vconnid, onChange: setVconnid },
+            { name: 'articleCatg', label: t('카테고리'), width: 150, options: [{ label: t('전체 카테고리'), value: '' }, ...categories.map((item) => ({ label: item.codeName || item.code, value: item.codeId }))], value: category, onChange: setCategory },
+          ]}
           searchPlaceholder={t('제목 / 내용')}
-          pageSize={20}
-          pageSizes={[20, 50, 100]}
+          pageSize={ADMIN_PAGE_SIZE}
+          rowHeight={ADMIN_ROW_HEIGHT}
+          height={adminGridHeight()}
+          pageSizes={[ADMIN_PAGE_SIZE, 50, 100]}
           rowIdField="articleId"
-          height={600}
           onRowClick={(item) => setView({ mode: 'detail', articleId: item.articleId })}
           rowClickFields={['titleText']}
         />

@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { confirmDialog } from '@/common/components/ConfirmDialog';
 import { DaraFormView } from '@/common/components/form/DaraFormView';
-import { listGridHeight } from '@/common/components/grid/gridHeight';
+import { ADMIN_PAGE_SIZE, ADMIN_ROW_HEIGHT, adminGridHeight } from '@/common/components/grid/gridHeight';
 import { ListGrid } from '@/common/components/grid/ListGrid';
 import { PageHeader } from '@/common/components/layout/SideMenuLayout';
 import { Button } from '@/common/components/ui/button';
@@ -230,7 +230,8 @@ export default function AiModelsPage() {
           label={t('AI 모델 목록')}
           fields={GRID_FIELDS}
           load={load}
-          pageSize={20}
+          pageSize={ADMIN_PAGE_SIZE}
+          rowHeight={ADMIN_ROW_HEIGHT}
           searchPlaceholder={t('코드, 이름')}
           dropdowns={[
             { name: 'providerId', label: 'Provider', width: 160, options: [{ label: t('전체'), value: '' }, ...providers.map((item) => ({ label: item.providerName, value: item.providerId }))], value: providerFilter, onChange: setProviderFilter },
@@ -238,7 +239,7 @@ export default function AiModelsPage() {
           ]}
           deps={[providerFilter, filter]}
           rowIdField="modelId"
-          height={listGridHeight(20, { scrollX: true })}
+          height={adminGridHeight({ scrollX: true })}
           onRowClick={(item) => void open(item)}
           rowClickFields={['modelName']}
         />

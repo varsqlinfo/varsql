@@ -7,6 +7,7 @@ import Editor from '@monaco-editor/react';
 import { AlignLeft, Braces, CircleHelp, FilePlus, FolderOpen, ListTree, Map as MapIcon, Play, Redo2, Replace, Save, SaveAll, Send, Square, Undo2, WrapText } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
+import { codeBlockHtml } from '@/common/board/content';
 import { choiceDialog } from '@/common/components/ConfirmDialog';
 import { monaco } from '@/common/components/SqlEditor/monaco';
 import { EDITOR_SCROLLBAR, MONACO_CONTAINER_CLASS } from '@/common/components/SqlEditor/options';
@@ -92,6 +93,8 @@ export function SqlEditorPanel({ panel }: PanelComponentProps) {
   const limitSelectRow = useWorkspace((state) => state.info.limitSelectRow);
   const setEditorInsert = useWorkspace((state) => state.setEditorInsert);
   const setEditorCommand = useWorkspace((state) => state.setEditorCommand);
+  const openComponent = useWorkspace((state) => state.openComponent);
+  const setBoardDraft = useWorkspace((state) => state.setBoardDraft);
   const setResultKey = useWorkspace((state) => state.setResultKey);
   const editorRef = useRef<CodeEditor | null>(null);
   // 지금 떠 있는 편집기(단축키를 다시 등록할 때 쓴다. 파일을 모두 닫았다 열면 새 편집기가 된다)
@@ -313,6 +316,21 @@ export function SqlEditorPanel({ panel }: PanelComponentProps) {
     // 고른 글(없으면 전체)을 새 창의 왼쪽에 채워 연다
     if (!openTextDiffWindow(selected || editor.getValue())) toast.error(t('새 창을 열지 못했습니다. 브라우저의 팝업 차단을 확인하세요.'));
   };
+  // 편집기 메뉴의 게시판에 추가: 고른 SQL(없으면 전체)을 코드 블록으로 채운 게시판 글쓰기를 연다
+  const addToBoard = () => {
+    const editor = editorRef.current;
+    if (!editor) return;
+    const selection = editor.getSelection();
+    const selected = selection && !selection.isEmpty() ? editor.getModel()?.getValueInRange(selection) : '';
+    const sql = selected || editor.getValue();
+    if (!sql.trim()) {
+      toast.warning(t('게시판에 넣을 SQL 이 없습니다.'));
+      return;
+    }
+    if (!openComponent) return;
+    setBoardDraft({ title: activeTab?.sqlTitle ?? '', contents: codeBlockHtml(sql) });
+    openComponent('board');
+  };
   /** AI 요청 / 적용에 쓰는 지금 편집기 상태(탭, 전체 SQL, 선택 영역의 문자 위치) */
   const aiCapture = (): EditorCapture => {
     const editor = editorRef.current;
@@ -416,8 +434,8 @@ export function SqlEditorPanel({ panel }: PanelComponentProps) {
     onCompare: (message) => setAiDiff({ original: aiActionsRef.current.aiCapture().sql, message }),
   }), [conuid, hasEditor, aiErrorSql, aiErrorMessage]);
 
-  const actionsRef = useRef({ run, explain, format, save, saveAll, openDiff, cancel });
-  actionsRef.current = { run, explain, format, save, saveAll, openDiff, cancel };
+  const actionsRef = useRef({ run, explain, format, save, saveAll, openDiff, addToBoard, cancel });
+  actionsRef.current = { run, explain, format, save, saveAll, openDiff, addToBoard, cancel };
 
   // 편집기 명령과 단축키. 단축키 설정이 바뀌면 지우고 다시 등록한다(편집기는 keydown 을 위로 보내지 않으므로 저장도 편집기에 등록한다)
   useEffect(() => {
@@ -434,6 +452,7 @@ export function SqlEditorPanel({ panel }: PanelComponentProps) {
       ...(planSupported ? [editor.addAction({ id: 'varsql.explain', label: t('실행계획'), keybindings: binding('explain'), contextMenuGroupId: '0_varsql', contextMenuOrder: 1.5, run: () => actionsRef.current.explain() })] : []),
       editor.addAction({ id: 'varsql.format', label: t('포맷'), keybindings: binding('format'), contextMenuGroupId: '0_varsql', contextMenuOrder: 2, run: () => void actionsRef.current.format() }),
       editor.addAction({ id: 'varsql.diff', label: 'Diff', contextMenuGroupId: '0_varsql', contextMenuOrder: 3, run: () => actionsRef.current.openDiff() }),
+      editor.addAction({ id: 'varsql.board', label: t('게시판에 추가'), contextMenuGroupId: '0_varsql', contextMenuOrder: 4, run: () => actionsRef.current.addToBoard() }),
       editor.addAction({ id: 'varsql.cancel', label: shortcutCommandLabel('cancel'), keybindings: binding('cancel'), run: () => void actionsRef.current.cancel() }),
       editor.addAction({ id: 'varsql.save', label: t('저장'), keybindings: binding('save'), run: () => void actionsRef.current.save() }),
       editor.addAction({ id: 'varsql.saveAll', label: t('모두 저장'), keybindings: binding('saveAll'), run: () => void actionsRef.current.saveAll() }),

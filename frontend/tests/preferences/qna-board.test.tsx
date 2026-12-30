@@ -2,12 +2,46 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ConfirmHost } from '@/common/components/ConfirmDialog';
-import { QnaBoard } from '@/pages/user/qna/QnaBoard';
 import { fieldByLabel } from '../helpers';
 
 const api = vi.hoisted(() => ({ fetchQnaList: vi.fn(), createQna: vi.fn(), updateQna: vi.fn(), deleteQna: vi.fn() }));
 vi.mock('@/pages/user/qna/apis', () => api);
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+const grids = vi.hoisted(() => ({ props: {} as Record<string, { pageSize?: number; rowHeight?: number; searchPlaceholder?: string }> }));
+// 그리드 대신 : rowClickFields 열만 버튼으로 그려 누를 수 있게 한다(검색은 그리드 toolbar 가 한다)
+vi.mock('@/common/components/grid/ListGrid', async () => {
+  const { forwardRef, useEffect, useImperativeHandle, useRef, useState } = await import('react');
+  type Row = Record<string, unknown>;
+  type Props = { label: string; fields: { name: string }[]; load: (query: unknown) => Promise<{ list: Row[] }>; deps?: unknown[]; pageSize?: number; rowHeight?: number; searchPlaceholder?: string; rowClickFields?: string[]; onRowClick?: (item: Row) => void };
+  return {
+    ListGrid: forwardRef(({ label, fields, load, deps = [], pageSize, rowHeight, searchPlaceholder, rowClickFields = [], onRowClick }: Props, ref) => {
+      grids.props[label] = { pageSize, rowHeight, searchPlaceholder };
+      const [rows, setRows] = useState<Row[]>([]);
+      const loadRef = useRef(load);
+      loadRef.current = load;
+      const read = () => void loadRef.current({ page: 1, pageSize, searchValue: '' }).then((result) => setRows(result.list));
+      useEffect(read, [JSON.stringify(deps)]);
+      useImperativeHandle(ref, () => ({ reload: read, search: read, checkedItems: () => [], clearChecked: () => undefined }));
+      return (
+        <table aria-label={label}>
+          <tbody>
+            {rows.map((row, index) => (
+              <tr key={index}>
+                {fields.map((field) => (
+                  <td key={field.name}>
+                    {rowClickFields.includes(field.name) ? <button type="button" onClick={() => onRowClick?.(row)}>{String(row[field.name])}</button> : String(row[field.name] ?? '')}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      );
+    }),
+  };
+});
+
+const { QnaBoard } = await import('@/pages/user/qna/QnaBoard');
 
 const WAITING = { qnaid: 'Q1', title: '접속 문의', question: '질문 1', answer: null, answerDt: null, answerYn: 'N', regDt: '2026-12-20 09:00:00' };
 const ANSWERED = { qnaid: 'Q2', title: '권한 문의', question: '질문 2', answer: '권한을 줬습니다.', answerDt: '2026-12-20 10:00:00', answerYn: 'Y', regDt: '2026-12-19 09:00:00' };
@@ -32,7 +66,7 @@ describe('문의(QnA)', () => {
   it('새 문의를 등록한다(guest 는 guest API)', async () => {
     renderBoard('guest');
     await screen.findByText('접속 문의');
-    expect(api.fetchQnaList).toHaveBeenCalledWith('guest', { page: 1, pageSize: 10, searchValue: '' });
+    expect(api.fetchQnaList).toHaveBeenCalledWith('guest', { page: 1, pageSize: 15, searchValue: '' });
 
     await userEvent.click(screen.getByRole('button', { name: '저장' }));
     expect(fieldByLabel('제목')).toHaveAttribute('aria-invalid', 'true');
@@ -45,12 +79,13 @@ describe('문의(QnA)', () => {
     expect(api.fetchQnaList).toHaveBeenCalledTimes(2);
   });
 
-  it('검색어로 1페이지부터 다시 조회한다', async () => {
+  it('목록은 그리드로 그린다 : 15건, 행 높이 32, toolbar 검색, 답변 여부 열', async () => {
     renderBoard();
     await screen.findByText('접속 문의');
-    await userEvent.type(screen.getByLabelText('문의 검색'), ' 권한 ');
-    await userEvent.click(screen.getByRole('button', { name: '검색' }));
-    await waitFor(() => expect(api.fetchQnaList).toHaveBeenLastCalledWith('user', { page: 1, pageSize: 10, searchValue: '권한' }));
+    expect(grids.props['문의 목록']).toEqual({ pageSize: 15, rowHeight: 32, searchPlaceholder: '제목 / 내용 검색' });
+    const rows = within(screen.getByRole('table', { name: '문의 목록' })).getAllByRole('row');
+    expect(rows[0]).not.toHaveTextContent('답변');
+    expect(rows[1]).toHaveTextContent('답변');
   });
 
   it('답변이 달린 문의는 답변을 보여 주고 삭제할 수 없다', async () => {

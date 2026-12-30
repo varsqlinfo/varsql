@@ -1,5 +1,5 @@
 /* eslint-disable no-template-curly-in-string -- JEXL 템플릿(${식}) 문자열을 그대로 쓴다 */
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DbPreferencesDialog } from '@/pages/database/workspace/tools/DbPreferencesDialog';
@@ -7,6 +7,7 @@ import { DEFAULT_EDITOR_SETTINGS, resetEditorSettingsStore } from '@/pages/datab
 import { editorFormFields, fromEditorFormValues, toEditorFormValues } from '@/pages/database/workspace/tools/EditorSettingsSection';
 
 const api = vi.hoisted(() => ({ fetchPreference: vi.fn(), savePreference: vi.fn(), renderTemplate: vi.fn(), fetchUserCodeTemplates: vi.fn(), saveUserCodeTemplates: vi.fn() }));
+vi.mock('@/common/components/tree/DaraTreeView', () => import('../mocks/daraTreeView'));
 vi.mock('@/pages/database/workspace/apis/tools', () => ({ ...api }));
 
 /** 서버 JEXL 실행 대신 : ${table.name}, ${h:join(h:names(columns), ' ')} 만 바꾸고 '(' 가 짝이 안 맞으면 문법 오류 */
@@ -59,7 +60,8 @@ describe('설정 대화상자 > 코드 생성 설정', () => {
     api.fetchUserCodeTemplates.mockResolvedValue(mine([]));
     render(<DbPreferencesDialog conuid="c1" open onClose={() => {}} />);
     const tree = await screen.findByRole('list', { name: '코드 생성 메뉴' });
-    expect(tree).toHaveTextContent('내 템플릿이 없습니다.');
+    expect(within(tree).queryAllByRole('listitem')).toHaveLength(0);
+    expect(screen.getByText(/내 템플릿이 없습니다\./)).toBeInTheDocument();
   });
 
   it('메뉴 트리와 템플릿, 예제 결과를 보여 주고 편집해서 적용한다', async () => {
@@ -140,6 +142,24 @@ describe('설정 대화상자 > 코드 생성 설정', () => {
     await waitFor(() => expect(api.saveUserCodeTemplates).toHaveBeenCalledWith('c1', ''));
     expect(api.fetchUserCodeTemplates).toHaveBeenCalledTimes(2);
     expect(await within(await screen.findByRole('list', { name: '코드 생성 메뉴' })).findByRole('button', { name: 'Java' })).toBeInTheDocument();
+  });
+
+  it('트리에서 끌어 놓으면 메뉴 순서가 바뀌고, 하위 메뉴를 다른 메뉴로는 옮기지 않는다', async () => {
+    const { treeMock } = await import('../mocks/daraTreeView');
+    render(<DbPreferencesDialog conuid="c1" open onClose={() => {}} />);
+    const tree = await screen.findByRole('list', { name: '코드 생성 메뉴' });
+    await userEvent.click(screen.getByRole('button', { name: '메뉴 추가' }));
+    const texts = () => within(tree).getAllByRole('listitem').map((item) => item.textContent);
+    expect(texts()).toEqual(['Java', 'VO', '새 메뉴']);
+    const id = (text: string) => treeMock.items.find((item) => item.text === text)!.id;
+
+    // 하위 메뉴(VO)를 다른 메뉴 안으로 : 그대로
+    act(() => treeMock.onMove?.(id('VO'), id('새 메뉴'), 'child'));
+    expect(texts()).toEqual(['Java', 'VO', '새 메뉴']);
+
+    // 메뉴를 다른 메뉴 앞으로
+    act(() => treeMock.onMove?.(id('새 메뉴'), id('Java'), 'prev'));
+    expect(texts()).toEqual(['새 메뉴', 'Java', 'VO']);
   });
 
   it('대화상자 제목은 설정이고 고급 설정 메뉴는 없다', async () => {

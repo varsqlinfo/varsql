@@ -1,10 +1,12 @@
 ---
 name: update-vendor
-description: 로컬 라이브러리(@daracl/grid, grid-react, sql-parser, diagram, cron-builder, layout)를 원본 저장소에서 다시 pack 해서 frontend/vendor 의 tgz 를 바꾸고 설치한다. 다른 저장소에서 빌드하고 의존성을 바꾸므로 사용자가 직접 실행한다.
+description: npm 에 아직 없는 로컬 라이브러리를 원본 저장소에서 pack 해서 frontend/vendor 의 tgz 로 설치한다(@daracl 라이브러리는 2026-12-30 부터 모두 npm 을 쓰므로 예외일 때만). 다른 저장소에서 빌드하고 의존성을 바꾸므로 사용자가 직접 실행한다.
 disable-model-invocation: true
 ---
 
 # vendor tgz 교체
+
+> `@daracl/*` 라이브러리는 모두 npm 에서 설치한다(`pnpm add @daracl/<이름>@<버전>`). 이 절차는 npm 에 올리기 전의 버전을 급히 써야 할 때만 쓴다. `vendor/` 폴더는 없으면 만든다.
 
 `$ARGUMENTS` 는 바꿀 라이브러리(예: `ui-grid`, `@daracl/layout`)다. 절차의 근거는 `../docs/10-FRONTEND.md` 2.1절과 `pnpm-workspace.yaml` 주석이다.
 

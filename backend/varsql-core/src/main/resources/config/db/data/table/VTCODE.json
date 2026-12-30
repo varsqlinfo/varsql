@@ -1,0 +1,190 @@
+{
+  "metadata": {
+    "exportInfo": {
+      "tableName": "VTCODE",
+      "columns": [
+        {
+          "name": "CODE_ID",
+          "alias": "A",
+          "type": "CHARACTER VARYING",
+          "typeCode": 12,
+          "number": false,
+          "lob": false
+        },
+        {
+          "name": "GRP_CODE_ID",
+          "alias": "B",
+          "type": "CHARACTER VARYING",
+          "typeCode": 12,
+          "number": false,
+          "lob": false
+        },
+        {
+          "name": "CODE",
+          "alias": "C",
+          "type": "CHARACTER VARYING",
+          "typeCode": 12,
+          "number": false,
+          "lob": false
+        },
+        {
+          "name": "CODE_NAME",
+          "alias": "D",
+          "type": "CHARACTER VARYING",
+          "typeCode": 12,
+          "number": false,
+          "lob": false
+        },
+        {
+          "name": "CODE_KEY",
+          "alias": "E",
+          "type": "CHARACTER VARYING",
+          "typeCode": 12,
+          "number": false,
+          "lob": false
+        },
+        {
+          "name": "SORT_ORDER",
+          "alias": "F",
+          "type": "INTEGER",
+          "typeCode": 4,
+          "number": true,
+          "lob": false
+        },
+        {
+          "name": "CODE_DESC",
+          "alias": "G",
+          "type": "CHARACTER VARYING",
+          "typeCode": 12,
+          "number": false,
+          "lob": false
+        },
+        {
+          "name": "USE_YN",
+          "alias": "H",
+          "type": "CHARACTER",
+          "typeCode": 1,
+          "number": false,
+          "lob": false
+        },
+        {
+          "name": "SYSTEM_YN",
+          "alias": "I",
+          "type": "CHARACTER",
+          "typeCode": 1,
+          "number": false,
+          "lob": false
+        },
+        {
+          "name": "REG_ID",
+          "alias": "J",
+          "type": "CHARACTER VARYING",
+          "typeCode": 12,
+          "number": false,
+          "lob": false
+        },
+        {
+          "name": "REG_DT",
+          "alias": "K",
+          "type": "TIMESTAMP",
+          "typeCode": 93,
+          "number": false,
+          "lob": false
+        },
+        {
+          "name": "UPD_ID",
+          "alias": "L",
+          "type": "CHARACTER VARYING",
+          "typeCode": 12,
+          "number": false,
+          "lob": false
+        },
+        {
+          "name": "UPD_DT",
+          "alias": "M",
+          "type": "TIMESTAMP",
+          "typeCode": 93,
+          "number": false,
+          "lob": false
+        }
+      ]
+    }
+  },
+  "items": [
+    {
+      "A": "articleCatg",
+      "B": "ROOT",
+      "C": "articleCatg",
+      "D": "게시글 카테고리",
+      "E": "articleCatg",
+      "F": 1,
+      "G": "게시판 글의 카테고리",
+      "H": "Y",
+      "I": "Y",
+      "J": "$SYSTEM$",
+      "K": 1798000000000,
+      "L": "$SYSTEM$",
+      "M": 1798000000000
+    },
+    {
+      "A": "articleCatg_general",
+      "B": "articleCatg",
+      "C": "general",
+      "D": "일반",
+      "E": "articleCatg_general",
+      "F": 1,
+      "G": null,
+      "H": "Y",
+      "I": "Y",
+      "J": "$SYSTEM$",
+      "K": 1798000000000,
+      "L": "$SYSTEM$",
+      "M": 1798000000000
+    },
+    {
+      "A": "articleCatg_notice",
+      "B": "articleCatg",
+      "C": "notice",
+      "D": "공지",
+      "E": "articleCatg_notice",
+      "F": 2,
+      "G": null,
+      "H": "Y",
+      "I": "Y",
+      "J": "$SYSTEM$",
+      "K": 1798000000000,
+      "L": "$SYSTEM$",
+      "M": 1798000000000
+    },
+    {
+      "A": "articleCatg_question",
+      "B": "articleCatg",
+      "C": "question",
+      "D": "질문",
+      "E": "articleCatg_question",
+      "F": 3,
+      "G": null,
+      "H": "Y",
+      "I": "Y",
+      "J": "$SYSTEM$",
+      "K": 1798000000000,
+      "L": "$SYSTEM$",
+      "M": 1798000000000
+    },
+    {
+      "A": "articleCatg_tip",
+      "B": "articleCatg",
+      "C": "tip",
+      "D": "팁",
+      "E": "articleCatg_tip",
+      "F": 4,
+      "G": null,
+      "H": "Y",
+      "I": "Y",
+      "J": "$SYSTEM$",
+      "K": 1798000000000,
+      "L": "$SYSTEM$",
+      "M": 1798000000000
+    }
+  ]
+}

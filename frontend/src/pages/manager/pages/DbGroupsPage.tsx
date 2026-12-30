@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { confirmDialog } from '@/common/components/ConfirmDialog';
 import { DaraFormView } from '@/common/components/form/DaraFormView';
+import { ADMIN_PAGE_SIZE, ADMIN_ROW_HEIGHT, adminGridHeight } from '@/common/components/grid/gridHeight';
 import { ListGrid } from '@/common/components/grid/ListGrid';
 import { PageHeader } from '@/common/components/layout/SideMenuLayout';
 import { TransferList } from '@/common/components/TransferList';
@@ -44,6 +45,9 @@ function GroupList({ gridRef, onOpen, buttons }: { gridRef?: React.Ref<ListGridH
       load={fetchDbGroups}
       searchPlaceholder={t('그룹 이름')}
       buttons={buttons}
+      pageSize={ADMIN_PAGE_SIZE}
+      rowHeight={ADMIN_ROW_HEIGHT}
+      height={adminGridHeight()}
       rowIdField="groupId"
       onRowClick={onOpen}
       rowClickFields={['groupName']}

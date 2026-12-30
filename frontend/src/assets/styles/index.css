@@ -198,6 +198,26 @@
 .board-content code { font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.9em; background: var(--color-muted); border-radius: 3px; padding: 0 0.25em; }
 .board-content pre { background: var(--color-muted); border-radius: 4px; padding: 0.7em 0.9em; overflow-x: auto; white-space: pre-wrap; }
 .board-content pre code { background: none; padding: 0; }
+/* 코드 블록 복사 버튼(common/utils/codeCopy). 마우스를 올리거나 키보드로 갔을 때만 보인다 */
+.code-copy-wrap { position: relative; }
+.code-copy-btn { position: absolute; top: 0.35rem; right: 0.35rem; padding: 0.1rem 0.5rem; font-size: 11px; line-height: 1.5; color: var(--color-foreground); background: var(--color-background); border: 1px solid var(--color-border); border-radius: 4px; cursor: pointer; opacity: 0; transition: opacity 0.12s; }
+.code-copy-wrap:hover .code-copy-btn, .code-copy-btn:focus-visible { opacity: 1; }
+.code-copy-btn:hover { background: var(--color-accent); }
+/* 마우스가 없는 화면(터치)에서는 항상 보인다 */
+@media (hover: none) { .code-copy-btn { opacity: 1; } }
+
+/*
+ * 트리 끌어 놓기 표시(@daracl/tree 가 body 에 붙이는 .dt-drag-helper).
+ * 원래는 position: absolute 라 끌기 시작할 때(위치를 주기 전)와 화면 아래 · 오른쪽 끝에서 문서 크기를 늘려
+ * 스크롤 막대가 생겼다 없어지며 화면이 흔들린다. fixed 로 두어 문서 크기에 영향을 주지 않게 한다.
+ */
+body > .dt-drag-helper { position: fixed; pointer-events: none; }
+
+/* 트리 노드 버튼의 아이콘(DaraTreeView buttons). 글자색을 따르도록 mask 로 그린다 */
+.daracl-tree .dt-node-button > i.varsql-tree-icon { width: 14px; background-color: currentColor; -webkit-mask: var(--varsql-tree-icon) center / 14px 14px no-repeat; mask: var(--varsql-tree-icon) center / 14px 14px no-repeat; }
+.varsql-tree-icon-edit { --varsql-tree-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z'/%3E%3Cpath d='m15 5 4 4'/%3E%3C/svg%3E"); }
+.varsql-tree-icon-add { --varsql-tree-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='M12 5v14'/%3E%3C/svg%3E"); }
+.varsql-tree-icon-delete { --varsql-tree-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h18'/%3E%3Cpath d='M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6'/%3E%3Cpath d='M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2'/%3E%3Cpath d='M10 11v6'/%3E%3Cpath d='M14 11v6'/%3E%3C/svg%3E"); }
 .board-content hr { border: 0; border-top: 1px solid var(--color-border); }
 .board-content img { max-width: 100%; height: auto; }
 .board-content table { border-collapse: collapse; max-width: 100%; }

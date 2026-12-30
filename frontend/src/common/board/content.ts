@@ -1,5 +1,5 @@
 import DOMPurify from 'dompurify';
-import { unescapeHtml } from '@/common/utils/html';
+import { escapeHtml, unescapeHtml } from '@/common/utils/html';
 import { renderMarkdown } from '@/common/utils/markdown';
 
 /*
@@ -95,6 +95,11 @@ export function renderBoardContent(value: string | null | undefined): string {
   if (isHtmlContent(value)) return sanitizeBoardHtml(value);
   // 서버가 읽기 응답에서 jsoup 으로 &, <, > 를 entity 로 바꿔 보내므로 되돌린 뒤 markdown 으로 바꾼다
   return renderMarkdown(unescapeHtml(value));
+}
+
+/** 코드 블록 HTML(에디터의 코드 넣기와 같은 형식). SQL 편집기의 [게시판에 추가] 가 쓴다 */
+export function codeBlockHtml(code: string, language = 'sql'): string {
+  return `<pre class="language-${language}"><code>${escapeHtml(code.replace(/\r\n?/g, '\n'))}</code></pre>`;
 }
 
 /** 에디터에 넣을 HTML(이전 markdown 글은 HTML 로 바꿔 고친다) */

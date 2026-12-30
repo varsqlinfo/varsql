@@ -1,5 +1,5 @@
 import type { Authority } from '@/common/types/user';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { isGroup, matchesItem, SideMenuLayout } from '@/common/components/layout/SideMenuLayout';
@@ -68,14 +68,31 @@ describe('왼쪽 메뉴', () => {
     expect(matchesItem({ to: '/manager/stats/sql', label: '' }, '/manager/stats/sql')).toBe(true);
   });
 
-  const renderLayout = (path: string) => {
+  const renderLayout = (path: string, groupsClosedAtStart = false) => {
     const router = createMemoryRouter([{
       path: '/manager',
-      element: <SideMenuLayout label="매니저 메뉴" title="매니저" menus={MANAGER_MENUS} />,
+      element: <SideMenuLayout label="매니저 메뉴" title="매니저" menus={MANAGER_MENUS} groupsClosedAtStart={groupsClosedAtStart} />,
       children: [{ path: '*', element: <p>본문</p> }],
     }], { initialEntries: [path] });
     render(<RouterProvider router={router} />);
+    return router;
   };
+
+  it('접어 두고 시작(매니저 / 관리자): 저장된 펼침과 현재 화면의 그룹도 접혀 나오고, 화면을 옮기면 그 그룹이 펼쳐진다', async () => {
+    localStorage.setItem('varsql.sidemenu.매니저 메뉴', JSON.stringify({ collapsed: false, groups: { Task: true } }));
+    const router = renderLayout('/manager/stats/logs', true);
+    const groups = () => screen.getAllByRole('button').filter((item) => item.hasAttribute('aria-expanded') && item.hasAttribute('aria-controls'));
+    expect(groups().length).toBeGreaterThan(1);
+    expect(groups().every((item) => item.getAttribute('aria-expanded') === 'false')).toBe(true);
+    // 눌러서 펼친다
+    const log = screen.getByRole('button', { name: /로그/ });
+    fireEvent.click(log);
+    expect(log.getAttribute('aria-expanded')).toBe('true');
+    // 다른 그룹의 화면으로 옮기면 그 그룹이 펼쳐진다
+    const taskLink = MANAGER_MENUS.flatMap((menu) => (isGroup(menu) && menu.label === 'Task' ? menu.items : []))[0];
+    await act(() => router.navigate(taskLink.to));
+    expect(screen.getByRole('button', { name: /Task/ }).getAttribute('aria-expanded')).toBe('true');
+  });
 
   it('현재 화면이 속한 그룹만 펼쳐지고, 그룹을 눌러 접고 펼친다', () => {
     renderLayout('/manager/stats/logs');

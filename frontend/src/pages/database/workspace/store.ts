@@ -79,6 +79,13 @@ export interface RunOptions {
 }
 
 /** 상단 메뉴가 SQL Editor 에 보내는 명령 */
+/** 게시판 글쓰기에 채울 내용. id 는 같은 내용을 다시 보내도 새 요청으로 알아보게 하는 번호 */
+export interface BoardDraft {
+  id: number;
+  title: string;
+  contents: string;
+}
+
 export type EditorCommand = 'new' | 'open' | 'save' | 'saveAll' | 'undo' | 'redo' | 'find' | 'replace' | 'format' | 'run';
 
 /** 기존 화면의 LIMIT 선택값: 100, 500, 1000, 5000, 10000 중 최대 조회 건수보다 작은 것 + 최대 조회 건수 */
@@ -183,6 +190,12 @@ export interface WorkspaceState {
   editorInsert: ((text: string) => void) | null;
   /** SQL Editor 가 등록하는 명령 처리 함수 */
   editorCommand: ((command: EditorCommand) => void) | null;
+  /** 작업 화면이 등록하는 컴포넌트 패널 열기(게시판 등) */
+  openComponent: ((name: string) => void) | null;
+  setOpenComponent: (fn: ((name: string) => void) | null) => void;
+  /** 게시판 글쓰기에 채울 내용(SQL 편집기의 [게시판에 추가]). 게시판이 받아 가면 비운다 */
+  boardDraft: BoardDraft | null;
+  setBoardDraft: (draft: Omit<BoardDraft, 'id'> | null) => void;
   selectObject: (object: SelectedObject | null) => void;
   setActiveResult: (index: number) => void;
   setEditorInsert: (fn: ((text: string) => void) | null) => void;
@@ -263,6 +276,10 @@ export function createWorkspaceStore(info: WorkspaceInfo, deps: Pick<typeof api,
       setLimit: (limit) => set({ limit: Math.min(limit, info.limitSelectRow > 0 ? info.limitSelectRow : limit) }),
       editorInsert: null,
       editorCommand: null,
+      openComponent: null,
+      setOpenComponent: (openComponent) => set({ openComponent }),
+      boardDraft: null,
+      setBoardDraft: (draft) => set({ boardDraft: draft ? { ...draft, id: (get().boardDraft?.id ?? 0) + 1 } : null }),
       selectObject: (selectedObject) => set({ selectedObject }),
       clearLogs: () => set({ logs: [] }),
       setActiveResult: (activeResult) => set({ activeResult }),

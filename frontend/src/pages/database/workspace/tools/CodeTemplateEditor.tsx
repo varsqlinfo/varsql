@@ -1,13 +1,15 @@
 /* eslint-disable no-template-curly-in-string -- JEXL 템플릿(${식}) 문자열을 그대로 쓴다 */
 import type { ReactNode } from 'react';
 import type { TemplateGroup, TemplateItem } from './contextMenuSettings';
+import type { TreeDropPosition, TreeItem, TreeNodeButton } from '@/common/components/tree/DaraTreeView';
 import type { TemplateResult } from '@/common/utils/template';
-import { ArrowDown, ArrowUp, Download, FolderPlus, Plus, Trash2, Upload } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { Download, FolderPlus, Plus, Upload } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { confirmDialog } from '@/common/components/ConfirmDialog';
 import { LazyCodeViewer } from '@/common/components/SqlEditor/LazyCodeViewer';
 import { LoadingView } from '@/common/components/StatusView';
+import { DaraTreeView } from '@/common/components/tree/DaraTreeView';
 import { Button } from '@/common/components/ui/button';
 import { Input } from '@/common/components/ui/input';
 import { t } from '@/common/i18n';
@@ -15,9 +17,18 @@ import { cn } from '@/common/utils/cn';
 import { LEGACY_TEMPLATE_MESSAGE } from '@/common/utils/template';
 import { saveBlob } from '@/http/download';
 import { FormAlert } from '@/layouts/AuthLayout';
-import { hasLegacyTemplate, moveItem, newGroup, newTemplate, parseContextMenuSettings, toContextMenuValue, validateContextMenu } from './contextMenuSettings';
+import { hasLegacyTemplate, moveMenuNode, newGroup, newTemplate, parseContextMenuSettings, toContextMenuValue, validateContextMenu } from './contextMenuSettings';
 
-type Selection = { groupId: string; templateId?: string } | null;
+type MenuNode = { groupId: string; templateId?: string };
+type Selection = MenuNode | null;
+
+/** 트리의 맨 위 노드(그리지 않는다) */
+const TREE_ROOT = { id: 'menu-root', text: '' };
+
+/** 트리 노드 id. 메뉴와 하위 메뉴의 id 가 겹쳐도 다르게 */
+function nodeId(node: MenuNode): string {
+  return node.templateId ? `t:${node.groupId}:${node.templateId}` : `g:${node.groupId}`;
+}
 
 export interface CodeTemplateEditorProps {
   /** 편집 대상(범위)을 가리키는 값. 바뀌면 다시 읽는다 */
@@ -131,9 +142,52 @@ export function CodeTemplateEditor({ sourceKey, load: loadValue, save, preview, 
     if (selection?.templateId === item.id) setSelection({ groupId: target.id });
   };
 
-  const moveGroup = (index: number, offset: number) => update(moveItem(groups, index, offset));
-  const moveTemplate = (target: TemplateGroup, index: number, offset: number) =>
-    updateGroup(target.id, { templateInfos: moveItem(target.templateInfos, index, offset) });
+  // 왼쪽 메뉴 트리 : 메뉴 > 하위 메뉴
+  const { treeItems, nodes } = useMemo(() => {
+    const items: TreeItem[] = [];
+    const map = new Map<string, MenuNode>();
+    const add = (node: MenuNode, pid: string, text: string) => {
+      items.push({ id: nodeId(node), pid, text: text || t('(이름 없음)') });
+      map.set(nodeId(node), node);
+    };
+    for (const g of groups) {
+      add({ groupId: g.id }, TREE_ROOT.id, g.name);
+      for (const tpl of g.templateInfos) add({ groupId: g.id, templateId: tpl.id }, nodeId({ groupId: g.id }), tpl.name);
+    }
+    return { treeItems: items, nodes: map };
+  }, [groups]);
+
+  const removeNode = (id: string) => {
+    const node = nodes.get(id);
+    const target = groups.find((item) => item.id === node?.groupId);
+    if (!node || !target) return;
+    const item = target.templateInfos.find((tpl) => tpl.id === node.templateId);
+    if (item) void removeTemplate(target, item);
+    else if (!node.templateId) void removeGroup(target);
+  };
+
+  // 끌어 놓기 : 같은 단계 · 같은 메뉴 안에서 순서만 바꾼다
+  const onMove = (id: string, targetId: string, position: TreeDropPosition) => {
+    const drag = nodes.get(id);
+    const drop = nodes.get(targetId);
+    const moved = drag && drop ? moveMenuNode(groups, drag, drop, position) : null;
+    if (moved) update(moved);
+    else toast.info(drag?.templateId ? t('하위 메뉴는 같은 메뉴 안에서만 순서를 바꿀 수 있습니다.') : t('메뉴는 메뉴끼리만 순서를 바꿀 수 있습니다.'));
+  };
+
+  const addTemplateTo = (id: string) => {
+    const node = nodes.get(id);
+    if (node) addTemplate(node.groupId);
+  };
+  const selectNode = (id: string) => {
+    const node = nodes.get(id);
+    if (node) setSelection(node);
+  };
+
+  const treeButtons: TreeNodeButton[] = [
+    { name: 'add', title: t('하위 메뉴 추가'), icon: 'add', visible: (id) => nodes.get(id)?.templateId === undefined, onClick: (id) => addTemplateTo(id) },
+    { name: 'delete', title: t('삭제'), icon: 'delete', onClick: removeNode },
+  ];
 
   /** 저장 전 확인(템플릿은 서버에서 예제 테이블로 실행). 오류가 있으면 그 항목을 고르고 알린다 */
   const checked = async (): Promise<boolean> => {
@@ -220,39 +274,21 @@ export function CodeTemplateEditor({ sourceKey, load: loadValue, save, preview, 
               {t('메뉴 추가')}
             </Button>
           </div>
-          <ul className="min-h-0 flex-1 overflow-auto p-1 text-sm" aria-label={t('코드 생성 메뉴')}>
-            {groups.length === 0 && <li className="p-3 text-xs text-muted-foreground">{emptyText ?? t('메뉴가 없습니다. "메뉴 추가" 로 만드세요.')}</li>}
-            {groups.map((g, gIndex) => (
-              <li key={g.id}>
-                <TreeRow
-                  label={g.name || t('(이름 없음)')}
-                  active={selection?.groupId === g.id && !selection.templateId}
-                  onSelect={() => setSelection({ groupId: g.id })}
-                  onUp={gIndex > 0 ? () => moveGroup(gIndex, -1) : undefined}
-                  onDown={gIndex < groups.length - 1 ? () => moveGroup(gIndex, 1) : undefined}
-                  onAdd={() => addTemplate(g.id)}
-                  onRemove={() => void removeGroup(g)}
-                  bold
-                />
-                {g.templateInfos.length > 0 && (
-                  <ul className="ml-4 border-l pl-1">
-                    {g.templateInfos.map((tpl, tIndex) => (
-                      <li key={tpl.id}>
-                        <TreeRow
-                          label={tpl.name || t('(이름 없음)')}
-                          active={selection?.templateId === tpl.id}
-                          onSelect={() => setSelection({ groupId: g.id, templateId: tpl.id })}
-                          onUp={tIndex > 0 ? () => moveTemplate(g, tIndex, -1) : undefined}
-                          onDown={tIndex < g.templateInfos.length - 1 ? () => moveTemplate(g, tIndex, 1) : undefined}
-                          onRemove={() => void removeTemplate(g, tpl)}
-                        />
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </li>
-            ))}
-          </ul>
+          {groups.length === 0 && <p className="p-3 text-xs text-muted-foreground">{emptyText ?? t('메뉴가 없습니다. "메뉴 추가" 로 만드세요.')}</p>}
+          <div className={cn('min-h-0 flex-1 p-1', groups.length === 0 && 'hidden')}>
+            <DaraTreeView
+              label={t('코드 생성 메뉴')}
+              items={treeItems}
+              rootNode={TREE_ROOT}
+              showRoot={false}
+              height="100%"
+              selectedId={selection ? nodeId(selection) : undefined}
+              onSelect={selectNode}
+              buttons={treeButtons}
+              onMove={onMove}
+              onDeleteKey={removeNode}
+            />
+          </div>
         </div>
 
         {/* 선택한 항목 */}
@@ -277,7 +313,6 @@ export function CodeTemplateEditor({ sourceKey, load: loadValue, save, preview, 
           )}
           {group && template && (
             <TemplateEditor
-              key={template.id}
               preview={preview}
               template={template}
               onChange={(patch) => updateTemplate(group.id, template.id, patch)}
@@ -315,63 +350,30 @@ export function CodeTemplateEditor({ sourceKey, load: loadValue, save, preview, 
   );
 }
 
-function TreeRow({ label, active, onSelect, onUp, onDown, onAdd, onRemove, bold }: {
-  label: string;
-  active: boolean;
-  onSelect: () => void;
-  onUp?: () => void;
-  onDown?: () => void;
-  onAdd?: () => void;
-  onRemove: () => void;
-  bold?: boolean;
-}) {
-  return (
-    <div className={cn('group flex items-center gap-0.5 rounded px-1 hover:bg-accent/60', active && 'bg-accent')}>
-      <button type="button" className={cn('min-w-0 flex-1 truncate py-1 text-left', bold && 'font-medium')} onClick={onSelect} title={label}>
-        {label}
-      </button>
-      <IconButton label={t('{0} 위로', label)} disabled={!onUp} onClick={onUp}><ArrowUp /></IconButton>
-      <IconButton label={t('{0} 아래로', label)} disabled={!onDown} onClick={onDown}><ArrowDown /></IconButton>
-      {onAdd && <IconButton label={t('{0} 하위 메뉴 추가', label)} onClick={onAdd}><Plus /></IconButton>}
-      <IconButton label={t('{0} 삭제', label)} onClick={onRemove}><Trash2 /></IconButton>
-    </div>
-  );
-}
-
-function IconButton({ label, disabled, onClick, children }: { label: string; disabled?: boolean; onClick?: () => void; children: ReactNode }) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      title={label}
-      disabled={disabled}
-      onClick={onClick}
-      className="rounded p-0.5 text-muted-foreground hover:bg-background hover:text-foreground disabled:opacity-30 [&_svg]:size-3.5"
-    >
-      {children}
-    </button>
-  );
-}
-
 /** 하위 메뉴(템플릿) 편집: 이름, 보기 방식, 템플릿(JEXL), 예제 테이블 결과 */
 function TemplateEditor({ preview, template, onChange }: { preview: (main: string) => Promise<TemplateResult>; template: TemplateItem; onChange: (patch: Partial<TemplateItem>) => void }) {
   // 입력할 때마다 실행하지 않고 잠깐 멈췄을 때 서버에서 결과를 만든다(늦게 온 이전 결과는 버린다)
+  // 다른 하위 메뉴를 골라도 편집기는 다시 만들지 않는다(문서만 바꾼다 — 다시 만들면 고를 때마다 깜박인다)
   const [result, setResult] = useState<TemplateResult | null>(null);
+  const shownId = useRef<string | null>(null);
   useEffect(() => {
     let alive = true;
     const source = template.main;
+    // 다른 하위 메뉴로 바꿨을 때는 기다리지 않고 바로 결과를 만든다
+    const delay = shownId.current === template.id ? 400 : 0;
+    shownId.current = template.id;
     const timer = window.setTimeout(() => {
       if (!source.trim()) {
         setResult(null);
         return;
       }
       void preview(source).then((next) => alive && setResult(next));
-    }, 400);
+    }, delay);
     return () => {
       alive = false;
       window.clearTimeout(timer);
     };
-  }, [preview, template.main]);
+  }, [preview, template.id, template.main]);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2">
@@ -397,6 +399,7 @@ function TemplateEditor({ preview, template, onChange }: { preview: (main: strin
         <span className="text-xs font-medium text-muted-foreground">{t('템플릿(JEXL) — ${식} 출력, 맨 앞 $$ 줄은 if / for. 변수 table, columns, 도우미 h: (도움말 참고)')}</span>
         <LazyCodeViewer
           value={template.main}
+          path={`code-template/${template.id}`}
           language="jexl-template"
           label={t('템플릿')}
           className="min-h-0 flex-1 overflow-hidden rounded-md border"

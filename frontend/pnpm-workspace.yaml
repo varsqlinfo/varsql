@@ -4,24 +4,25 @@
 allowBuilds:
   esbuild: true
 
-# npm 에 없는 로컬 라이브러리는 vendor/*.tgz 로 설치한다(로컬 폴더 link: 는 쓰지 않는다)
-# - @daracl/layout    : F:/09.opensource/daracl/ui-layout (pnpm pack)
-# - @daracl/grid       : F:/09.opensource/daracl/ui-grid (pnpm pack)
-# - @daracl/grid-react : F:/09.opensource/daracl/ui-grid-react (pnpm pack). @daracl/grid 1.0.7 에 의존하므로 같은 tgz 로 맞춘다
+# @daracl 라이브러리는 모두 npm 에서 설치한다(로컬 폴더 link: 는 쓰지 않는다). npm 에 없는 것을 급히 써야 할 때만 vendor/*.tgz 를 쓴다
 minimumReleaseAgeExclude:
   - "@daracl/diagram@0.2.3"
   - "@daracl/form@0.1.1"
+  - "@daracl/layout@0.1.1"
+  - "@daracl/cron-builder@0.1.1"
+  - "@daracl/tree@0.1.0 || 0.1.1 || 0.1.2"
+  - "@daracl/grid@1.1.0"
 
 overrides:
-  "@daracl/grid": "file:vendor/daracl-grid-1.0.7.tgz"
-  "@daracl/grid-react": "file:vendor/daracl-grid-react-1.0.7.tgz"
-  "@daracl/layout": "file:vendor/daracl-layout-0.1.1.tgz"
   # 보안 권고 대응(2026-12-23): 간접 의존성을 고친 버전으로 올린다
   # - dompurify < 3.5.0 (GHSA-hrxw-jjj6-2g2j). monaco-editor 가 끌어오는 것도 같이 맞춘다
   # - domutils <= 4.0.2 (GHSA-42h4-gpjh-8xhf 등). @daracl/lint-config > postcss-html > htmlparser2 9 가 3.x 를 쓰므로 htmlparser2 를 올린다
   "dompurify": "3.5.1"
   "htmlparser2": "12.0.0"
   "domutils": "4.1.2"
+  # @daracl/grid-react 1.0.7 은 @daracl/grid 를 1.0.7 로 고정한다. grid 1.1.0(편집 렌더러 autocomplete)을 같이 쓰도록 맞춘다.
+  # grid-react 가 grid 1.1.0 을 쓰는 버전으로 배포되면 grid-react 를 올리고 이 줄을 지운다
+  "@daracl/grid": "1.1.0"
 
 # 의존성을 정확한 버전으로 기록한다
 saveExact: true

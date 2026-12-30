@@ -182,47 +182,48 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  '@daracl/grid': file:vendor/daracl-grid-1.0.7.tgz
-  '@daracl/grid-react': file:vendor/daracl-grid-react-1.0.7.tgz
-  '@daracl/layout': file:vendor/daracl-layout-0.1.1.tgz
   dompurify: 3.5.1
   htmlparser2: 12.0.0
   domutils: 4.1.2
+  '@daracl/grid': 1.1.0
 
 importers:
 
   .:
     dependencies:
       '@daracl/core':
-        specifier: 0.0.15
-        version: 0.0.15
+        specifier: 0.0.16
+        version: 0.0.16
       '@daracl/cron-builder':
-        specifier: file:vendor/daracl-cron-builder-0.0.2.tgz
-        version: file:vendor/daracl-cron-builder-0.0.2.tgz
+        specifier: 0.1.1
+        version: 0.1.1
       '@daracl/datetimepicker':
         specifier: 0.0.21
-        version: 0.0.21(@daracl/core@0.0.15)
+        version: 0.0.21(@daracl/core@0.0.16)
       '@daracl/diagram':
         specifier: 0.2.3
         version: 0.2.3
       '@daracl/form':
         specifier: 0.1.1
-        version: 0.1.1(@daracl/core@0.0.15)(@daracl/datetimepicker@0.0.21(@daracl/core@0.0.15))(@daracl/toast@0.0.14(@daracl/core@0.0.15))
+        version: 0.1.1(@daracl/core@0.0.16)(@daracl/datetimepicker@0.0.21(@daracl/core@0.0.16))(@daracl/toast@0.0.14(@daracl/core@0.0.16))
       '@daracl/grid':
-        specifier: file:vendor/daracl-grid-1.0.7.tgz
-        version: file:vendor/daracl-grid-1.0.7.tgz(@daracl/core@0.0.15)
+        specifier: 1.1.0
+        version: 1.1.0(@daracl/core@0.0.16)
       '@daracl/grid-react':
-        specifier: file:vendor/daracl-grid-react-1.0.7.tgz
-        version: file:vendor/daracl-grid-react-1.0.7.tgz(@daracl/core@0.0.15)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 1.0.7
+        version: 1.0.7(@daracl/core@0.0.16)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@daracl/layout':
-        specifier: file:vendor/daracl-layout-0.1.1.tgz
-        version: file:vendor/daracl-layout-0.1.1.tgz(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 0.1.1
+        version: 0.1.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@daracl/sql-parser':
-        specifier: file:vendor/daracl-sql-parser-0.1.8.tgz
-        version: file:vendor/daracl-sql-parser-0.1.8.tgz
+        specifier: 0.1.8
+        version: 0.1.8
       '@daracl/toast':
         specifier: 0.0.14
-        version: 0.0.14(@daracl/core@0.0.15)
+        version: 0.0.14(@daracl/core@0.0.16)
+      '@daracl/tree':
+        specifier: 0.1.2
+        version: 0.1.2(@daracl/core@0.0.16)
       '@hugerte/hugerte-react':
         specifier: 2.0.2
         version: 2.0.2(hugerte@1.0.15)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -394,17 +395,12 @@ packages:
     peerDependencies:
       postcss-selector-parser: ^7.1.1
 
-  '@daracl/core@0.0.15':
-    resolution: {integrity: sha512-vbf8Fo9TBdnAP+yoPVh98gRIxTlevradG6e8g2oTR6Q6F8HMktUbjETYhoEFte90YDs0NHnUELGCC9GLa+ZaPQ==}
-    engines: {node: ^20.19.0 || >=22.12.0}
-
   '@daracl/core@0.0.16':
     resolution: {integrity: sha512-AWKK1cvM2RTxONUtSHPC07Y8WmS2VpX3lObuBmNeQQ9qrI9KIQBrvgax7j6873BDt50gJTdcyu05sJHXC4Mv6A==}
     engines: {node: ^20.19.0 || >=22.12.0}
 
-  '@daracl/cron-builder@file:vendor/daracl-cron-builder-0.0.2.tgz':
-    resolution: {integrity: sha512-UEcWJcNJJJG1DYxCyAejb32EsJaPxjtKM0lmcAq7RSES6ANYOp4LYLa+CvggmNJC583Nlcxj1+Zavw+/Ir8tWQ==, tarball: file:vendor/daracl-cron-builder-0.0.2.tgz}
-    version: 0.0.2
+  '@daracl/cron-builder@0.1.1':
+    resolution: {integrity: sha512-wDlzHO+MdsBtIllH0cPZpJFXO2VsTbMLRkbvGN0VyEIM5oq5vNPlcryHpeM2k9+DeEolVrd3ndDvT6cSke/6Dw==}
 
   '@daracl/datetimepicker@0.0.21':
     resolution: {integrity: sha512-J0L001/WP904+s3SwTtdJd3x0E4OgWKWdkBRtFtgdGXNw5P6tKvmz6gNk89yLPKubjKEL09y278EMIyNGO/9VA==}
@@ -424,24 +420,21 @@ packages:
       '@daracl/datetimepicker': '>=0.0.19 <0.1.0'
       '@daracl/toast': '>=0.0.10 <0.1.0'
 
-  '@daracl/grid-react@file:vendor/daracl-grid-react-1.0.7.tgz':
-    resolution: {integrity: sha512-4Zb95AAJ2YvRAOZFsobKyT3PRnLQsrTezV7MKqxgEmymVq+BK1uhG4c7aZNmwKLhngUguaWUQoSuQpr6rDjMVg==, tarball: file:vendor/daracl-grid-react-1.0.7.tgz}
-    version: 1.0.7
+  '@daracl/grid-react@1.0.7':
+    resolution: {integrity: sha512-pODJqCjjeH5/FIfwGpphSC9o2gtTKtvkj+UQ4wZ2ml5cbFPNkezEd7czDARRGjtMA3HHNuJJpj91wun3vMOShw==}
     engines: {node: ^20.19.0 || >=22.12.0}
     peerDependencies:
       react: ^18.2.0 || ^19.0.0
       react-dom: ^18.2.0 || ^19.0.0
 
-  '@daracl/grid@file:vendor/daracl-grid-1.0.7.tgz':
-    resolution: {integrity: sha512-QXV633/fu1VQ4E6pm8UpczeDBTqfzRXTmQ6LDWOvsOPF/nPPQwm/siB73LvdWH1WUin9k9odPtvN9gnIb2yhow==, tarball: file:vendor/daracl-grid-1.0.7.tgz}
-    version: 1.0.7
+  '@daracl/grid@1.1.0':
+    resolution: {integrity: sha512-RtAfP/oekRPs+n+/TxWEoPbaZ2rdFrHD0Ztzrn0CXfZo/A9xUzVpfhu/J0DTTUrc+kRUhtv6LbIn3Gq0WFt5rQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
     peerDependencies:
       '@daracl/core': '>=0.0.15 <0.1.0'
 
-  '@daracl/layout@file:vendor/daracl-layout-0.1.1.tgz':
-    resolution: {integrity: sha512-fRs0kC8rt06L7ImDOTuVtOtINCy0X3yiNGjLYVTsssNrYpiUsxNzLKS8LddCdJDRfON7Gu4pZ4LY9BWdgJJ3nw==, tarball: file:vendor/daracl-layout-0.1.1.tgz}
-    version: 0.1.1
+  '@daracl/layout@0.1.1':
+    resolution: {integrity: sha512-CGeIDPtqZxuRlcdtz6m3cM8l7xjhKeDHBu9kiRN/vOWBactpQRcnj0aIUWEk+WRctyNVwpx9X/pi7IAfMayYbg==}
     engines: {node: ^20.19.0 || >=22.12.0}
     peerDependencies:
       react: ^18.2.0 || ^19.0.0
@@ -465,9 +458,8 @@ packages:
       typescript:
         optional: true
 
-  '@daracl/sql-parser@file:vendor/daracl-sql-parser-0.1.8.tgz':
-    resolution: {integrity: sha512-/jpiIllm9OzsegZAfMsE8ymecN+LRi11MfnnCqfFo9OpOPlaCuMe96JpQzsBAhhtmqs67qRrQYohq0pvH6Cvsg==, tarball: file:vendor/daracl-sql-parser-0.1.8.tgz}
-    version: 0.1.8
+  '@daracl/sql-parser@0.1.8':
+    resolution: {integrity: sha512-r9ojJW4WDve6ThuOBE5u5ngR2RbQS7wZRQ4bjzcqP5JT/GKpZfet9uT4qeXxa0QmmSOo1AFwAjBVaJjjPssa5g==}
     engines: {node: ^20.19.0 || >=22.12.0}
 
   '@daracl/toast@0.0.14':
@@ -475,6 +467,12 @@ packages:
     engines: {node: ^20.19.0 || >=22.12.0}
     peerDependencies:
       '@daracl/core': ^0.0.15
+
+  '@daracl/tree@0.1.2':
+    resolution: {integrity: sha512-kZOHroDKANTcxW0Jl2lp9H71+lUTGqRHSJ2fVzhIHt/kvV18q2Zf161F32hpJ+0FvnhIqIgYekZdizPPiZzFLA==}
+    engines: {node: ^20.19.0 || >=22.12.0}
+    peerDependencies:
+      '@daracl/core': '>=0.0.16'
 
   '@daracl/ui-style@0.0.8':
     resolution: {integrity: sha512-dVrklC198CHnkHNzpf+ClS9yYhOTMha/GH43Rd0L2Lqwc5a0eutN8AyDyBcQWwvyuH8pfQV4PW0yahvLV84ShQ==}
@@ -2116,54 +2114,52 @@ snapshots:
     dependencies:
       postcss-selector-parser: 7.2.1
 
-  '@daracl/core@0.0.15': {}
-
   '@daracl/core@0.0.16': {}
 
-  '@daracl/cron-builder@file:vendor/daracl-cron-builder-0.0.2.tgz':
+  '@daracl/cron-builder@0.1.1':
     dependencies:
       '@daracl/core': 0.0.16
       '@daracl/ui-style': 0.0.8
     transitivePeerDependencies:
       - sass
 
-  '@daracl/datetimepicker@0.0.21(@daracl/core@0.0.15)':
+  '@daracl/datetimepicker@0.0.21(@daracl/core@0.0.16)':
     dependencies:
-      '@daracl/core': 0.0.15
+      '@daracl/core': 0.0.16
       '@daracl/ui-style': 0.0.8
     transitivePeerDependencies:
       - sass
 
   '@daracl/diagram@0.2.3': {}
 
-  '@daracl/form@0.1.1(@daracl/core@0.0.15)(@daracl/datetimepicker@0.0.21(@daracl/core@0.0.15))(@daracl/toast@0.0.14(@daracl/core@0.0.15))':
+  '@daracl/form@0.1.1(@daracl/core@0.0.16)(@daracl/datetimepicker@0.0.21(@daracl/core@0.0.16))(@daracl/toast@0.0.14(@daracl/core@0.0.16))':
     dependencies:
-      '@daracl/core': 0.0.15
-      '@daracl/datetimepicker': 0.0.21(@daracl/core@0.0.15)
-      '@daracl/toast': 0.0.14(@daracl/core@0.0.15)
+      '@daracl/core': 0.0.16
+      '@daracl/datetimepicker': 0.0.21(@daracl/core@0.0.16)
+      '@daracl/toast': 0.0.14(@daracl/core@0.0.16)
       '@daracl/ui-style': 0.0.8
       tslib: 2.9.1
     transitivePeerDependencies:
       - sass
 
-  '@daracl/grid-react@file:vendor/daracl-grid-react-1.0.7.tgz(@daracl/core@0.0.15)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@daracl/grid-react@1.0.7(@daracl/core@0.0.16)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@daracl/grid': file:vendor/daracl-grid-1.0.7.tgz(@daracl/core@0.0.15)
+      '@daracl/grid': 1.1.0(@daracl/core@0.0.16)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
     transitivePeerDependencies:
       - '@daracl/core'
       - sass
 
-  '@daracl/grid@file:vendor/daracl-grid-1.0.7.tgz(@daracl/core@0.0.15)':
+  '@daracl/grid@1.1.0(@daracl/core@0.0.16)':
     dependencies:
-      '@daracl/core': 0.0.15
+      '@daracl/core': 0.0.16
       '@daracl/ui-style': 0.0.8
       pdfkit: 0.20.2
     transitivePeerDependencies:
       - sass
 
-  '@daracl/layout@file:vendor/daracl-layout-0.1.1.tgz(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@daracl/layout@0.1.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     optionalDependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
@@ -2201,11 +2197,18 @@ snapshots:
       - supports-color
       - tsrs
 
-  '@daracl/sql-parser@file:vendor/daracl-sql-parser-0.1.8.tgz': {}
+  '@daracl/sql-parser@0.1.8': {}
 
-  '@daracl/toast@0.0.14(@daracl/core@0.0.15)':
+  '@daracl/toast@0.0.14(@daracl/core@0.0.16)':
     dependencies:
-      '@daracl/core': 0.0.15
+      '@daracl/core': 0.0.16
+      '@daracl/ui-style': 0.0.8
+    transitivePeerDependencies:
+      - sass
+
+  '@daracl/tree@0.1.2(@daracl/core@0.0.16)':
+    dependencies:
+      '@daracl/core': 0.0.16
       '@daracl/ui-style': 0.0.8
     transitivePeerDependencies:
       - sass

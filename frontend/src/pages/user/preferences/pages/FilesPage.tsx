@@ -1,22 +1,34 @@
+import type { GridFieldOption } from '@daracl/grid-react';
 import type { UserFile, UserFileDetail, UserFileType } from '../apis';
+import type { ListGridHandle } from '@/common/components/grid/ListGrid';
+import type { PageQuery } from '@/common/hooks/usePagedList';
 import { Download } from 'lucide-react';
-import { useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { confirmDialog } from '@/common/components/ConfirmDialog';
-import { Paginator } from '@/common/components/Paginator';
+import { ADMIN_PAGE_SIZE, ADMIN_ROW_HEIGHT, adminGridHeight } from '@/common/components/grid/gridHeight';
+import { ListGrid } from '@/common/components/grid/ListGrid';
 import { LazyCodeViewer } from '@/common/components/SqlEditor/LazyCodeViewer';
 import { Button, buttonVariants } from '@/common/components/ui/button';
 import { Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TableRow } from '@/common/components/ui/table';
-import { usePagedList } from '@/common/hooks/usePagedList';
-import { useSelection } from '@/common/hooks/useSelection';
 import { t } from '@/common/i18n';
 import { fileExtension, formatFileSize } from '@/common/utils/format';
-import { FormAlert } from '@/layouts/AuthLayout';
+import { downloadUrl } from '@/http/download';
 import { deleteUserFiles, fetchUserFileDetail, fetchUserFiles, fetchZipEntry, fileDownloadUrl } from '../apis';
-import { ALL_DATABASES, ListToolbar } from '../components/ListToolbar';
+import { ALL_DATABASES, useDatabaseDropdown } from '../components/ListToolbar';
 import { PageTitle } from '../index';
 
 const TITLES: Record<UserFileType, string> = { import: t('가져온 파일'), export: t('내보낸 파일') };
+
+/** 목록 한 행(크기 글자, 내려받기 버튼 글자를 더한 것) */
+type FileRow = UserFile & { sizeText: string; download: string };
+
+const FIELDS: GridFieldOption[] = [
+  { name: 'fileName', label: t('파일 이름'), width: 220 },
+  { name: 'download', label: t('파일'), width: 84, renderer: { type: 'button' } },
+  { name: 'sizeText', label: t('크기'), width: 80, align: 'right' },
+  { name: 'regDt', label: t('등록일'), width: 140 },
+];
 
 interface Viewing {
   file: UserFile;
@@ -29,8 +41,12 @@ interface Viewing {
 /** 가져오기 / 내보내기에 쓴 파일(기존 preferences/fileImportList.jsp, fileExportList.jsp) */
 export default function FilesPage({ fileType }: { fileType: UserFileType }) {
   const [vconnid, setVconnid] = useState(ALL_DATABASES);
-  const list = usePagedList((query) => fetchUserFiles(fileType, vconnid, query), [fileType, vconnid]);
-  const selection = useSelection(list.items.map((item) => item.fileId));
+  const gridRef = useRef<ListGridHandle>(null);
+  const database = useDatabaseDropdown(vconnid, setVconnid);
+  const load = useCallback(async (query: PageQuery) => {
+    const result = await fetchUserFiles(fileType, vconnid, query);
+    return { ...result, list: result.list.map((item): FileRow => ({ ...item, sizeText: formatFileSize(item.fileSize), download: t('내려받기') })) };
+  }, [fileType, vconnid]);
   const [viewing, setViewing] = useState<Viewing | null>(null);
   const title = TITLES[fileType];
 
@@ -54,16 +70,17 @@ export default function FilesPage({ fileType }: { fileType: UserFileType }) {
   };
 
   const onDelete = async () => {
-    if (selection.selected.length === 0) {
+    const ids = (gridRef.current?.checkedItems<FileRow>() ?? []).map((item) => item.fileId);
+    if (ids.length === 0) {
       toast.error(t('삭제할 파일을 선택하세요.'));
       return;
     }
-    if (!await confirmDialog({ title: t('{0} 삭제', title), message: t('선택한 파일 {0}건을 삭제할까요?\n서버에 저장된 파일도 지워지며 되돌릴 수 없습니다.', selection.selected.length), confirmLabel: t('삭제'), destructive: true })) return;
+    if (!await confirmDialog({ title: t('{0} 삭제', title), message: t('선택한 파일 {0}건을 삭제할까요?\n서버에 저장된 파일도 지워지며 되돌릴 수 없습니다.', ids.length), confirmLabel: t('삭제'), destructive: true })) return;
     try {
-      await deleteUserFiles(selection.selected);
-      if (viewing && selection.isSelected(viewing.file.fileId)) setViewing(null);
-      selection.clear();
-      list.reload();
+      await deleteUserFiles(ids);
+      if (viewing && ids.includes(viewing.file.fileId)) setViewing(null);
+      gridRef.current?.clearChecked();
+      gridRef.current?.reload();
       toast.success(t('삭제했습니다.'));
     } catch (e) {
       toast.error((e as Error).message);
@@ -76,47 +93,24 @@ export default function FilesPage({ fileType }: { fileType: UserFileType }) {
     <section>
       <PageTitle>{title}</PageTitle>
       <div className="grid gap-5 xl:grid-cols-2">
-        <div className="flex min-w-0 flex-col gap-2">
-          <ListToolbar
-            vconnid={vconnid}
-            onVconnidChange={setVconnid}
-            keyword={list.keyword}
-            onKeywordChange={list.setKeyword}
-            onSearch={list.search}
-            onDelete={onDelete}
-            searchLabel={t('{0} 검색', title)}
-          />
-          {list.error && <FormAlert type="error">{list.error}</FormAlert>}
-          <Table aria-label={t('{0} 목록', title)} aria-busy={list.loading} className="rounded-md border">
-            <TableHeader>
-              <TableRow>
-                <TableHead className="w-8"><input type="checkbox" aria-label={t('전체 선택')} checked={selection.allSelected} onChange={selection.toggleAll} /></TableHead>
-                <TableHead>{t('파일 이름')}</TableHead>
-                <TableHead className="text-right">{t('크기')}</TableHead>
-                <TableHead>{t('등록일')}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {list.items.map((item) => (
-                <TableRow key={item.fileId} aria-selected={viewing?.file.fileId === item.fileId}>
-                  <TableCell><input type="checkbox" aria-label={t('{0} 선택', item.fileName)} checked={selection.isSelected(item.fileId)} onChange={() => selection.toggle(item.fileId)} /></TableCell>
-                  <TableCell className="max-w-72">
-                    <div className="flex items-center gap-1.5">
-                      <a href={fileDownloadUrl(item.fileId)} download className="shrink-0 text-muted-foreground hover:text-foreground" aria-label={t('{0} 내려받기', item.fileName)}>
-                        <Download className="size-4" />
-                      </a>
-                      <button type="button" className="min-w-0 truncate text-left hover:underline" onClick={() => void open(item)}>{item.fileName}</button>
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-right text-xs whitespace-nowrap">{formatFileSize(item.fileSize)}</TableCell>
-                  <TableCell className="text-xs whitespace-nowrap">{item.regDt}</TableCell>
-                </TableRow>
-              ))}
-              {!list.loading && list.items.length === 0 && <TableEmpty colSpan={4}>{t('파일이 없습니다.')}</TableEmpty>}
-            </TableBody>
-          </Table>
-          <Paginator pagination={list.pagination} onChange={list.goPage} />
-        </div>
+        <ListGrid<FileRow>
+          ref={gridRef}
+          label={t('{0} 목록', title)}
+          fields={FIELDS}
+          load={load}
+          deps={[fileType, vconnid]}
+          dropdowns={[database]}
+          searchPlaceholder={t('검색어')}
+          buttons={[{ name: 'delete', label: t('삭제'), icon: 'delete', onClick: () => void onDelete() }]}
+          checkbox
+          pageSize={ADMIN_PAGE_SIZE}
+          rowHeight={ADMIN_ROW_HEIGHT}
+          height={adminGridHeight()}
+          rowIdField="fileId"
+          onRowClick={(item) => void open(item)}
+          rowClickFields={['fileName']}
+          onCellButton={(_name, item) => downloadUrl(fileDownloadUrl(item.fileId))}
+        />
 
         <section aria-label={t('파일 내용')} className="flex min-w-0 flex-col gap-2 rounded-md border p-4">
           {viewing

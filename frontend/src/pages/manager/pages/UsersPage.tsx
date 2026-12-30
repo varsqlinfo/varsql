@@ -4,6 +4,7 @@ import type { PageQuery } from '@/common/hooks/usePagedList';
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { confirmDialog } from '@/common/components/ConfirmDialog';
+import { ADMIN_PAGE_SIZE, ADMIN_ROW_HEIGHT, adminGridHeight } from '@/common/components/grid/gridHeight';
 import { ListGrid } from '@/common/components/grid/ListGrid';
 import { statusCell } from '@/common/components/grid/status';
 import { PageHeader } from '@/common/components/layout/SideMenuLayout';
@@ -185,7 +186,10 @@ export default function UsersPage() {
           fields={USER_FIELDS}
           load={loadUsers}
           searchPlaceholder={t('이름 / 아이디')}
-          pageSizes={[10, 30, 50, 100]}
+          pageSize={ADMIN_PAGE_SIZE}
+          rowHeight={ADMIN_ROW_HEIGHT}
+          height={adminGridHeight()}
+          pageSizes={[ADMIN_PAGE_SIZE, 30, 50, 100]}
           buttons={buttons}
           checkbox
           rowIdField="viewid"
@@ -214,6 +218,7 @@ export default function UsersPage() {
                       fields={GROUP_FIELDS}
                       items={detail.groups.map((group) => ({ ...group, action: t('빼기') }))}
                       rowIdField="groupId"
+                      rowHeight={ADMIN_ROW_HEIGHT}
                       height={150}
                       onCellButton={(_name, group) => removeGroup(group.groupId, group.groupName)}
                     />
@@ -225,6 +230,7 @@ export default function UsersPage() {
                       fields={DB_FIELDS}
                       items={detail.databases.map((db) => ({ ...db, useText: db.blockYn === 'N' ? t('가능') : t('차단'), action: db.manager ? t('매니저') : db.blockYn === 'N' ? t('차단') : t('해제') }))}
                       rowIdField="vconnid"
+                      rowHeight={ADMIN_ROW_HEIGHT}
                       height={200}
                       onCellButton={(_name, db) => {
                         if (!db.manager) dbBlock(db.vconnid, db.vname, db.blockYn === 'N' ? 'block' : 'cancel');

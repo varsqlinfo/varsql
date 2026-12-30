@@ -68,6 +68,10 @@ public class BoardEntity extends AbstractAuditorModel {
 
 	@Column(name = "NOTICE_YN")
 	private char noticeYn;
+
+	/** 카테고리. 공통코드(codeKey articleCatg)의 하위 코드 CODE_ID. 없으면 null */
+	@Column(name = "ARTICLE_CATG")
+	private String articleCatg;
 	
 	@OneToMany(mappedBy = "article", fetch = FetchType.LAZY , cascade = {CascadeType.PERSIST, CascadeType.MERGE})
 	@SQLRestriction("CONT_TYPE = 'board' ")	
@@ -75,7 +79,7 @@ public class BoardEntity extends AbstractAuditorModel {
 
 	@Builder
 	public BoardEntity(String boardCode, long articleId, String title, String contents, long commentCnt,
-			String authorName, char noticeYn) {
+			String authorName, char noticeYn, String articleCatg) {
 		this.boardCode = boardCode;
 		this.articleId = articleId;
 		this.title = title;
@@ -83,6 +87,7 @@ public class BoardEntity extends AbstractAuditorModel {
 		this.commentCnt = commentCnt;
 		this.authorName = authorName;
 		this.noticeYn = noticeYn;
+		this.articleCatg = articleCatg;
 	}
 	
 	public final static String BOARD_CODE = "boardCode";
@@ -92,5 +97,6 @@ public class BoardEntity extends AbstractAuditorModel {
 	public final static String COMMENT_CNT = "commentCnt";
 	public final static String AUTHOR_NAME = "authorName";
 	public final static String NOTICE_YN = "noticeYn";
+	public final static String ARTICLE_CATG = "articleCatg";
 	
 }

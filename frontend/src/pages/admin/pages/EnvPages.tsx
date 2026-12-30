@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { ADMIN_ROW_HEIGHT } from '@/common/components/grid/gridHeight';
 import { ListGrid } from '@/common/components/grid/ListGrid';
 import { displayValue, KeyValueTable } from '@/common/components/KeyValueTable';
 import { PageHeader } from '@/common/components/layout/SideMenuLayout';
@@ -24,7 +25,7 @@ const ENV_FIELDS = [
 /** 이름 / 값 grid */
 function EnvGrid({ label, data }: { label: string; data: Record<string, unknown> | null }) {
   const items = Object.entries(data ?? {}).map(([key, value]) => ({ key, value: displayValue(value) }));
-  return <ListGrid label={label} fields={ENV_FIELDS} items={items} rowIdField="key" height={640} />;
+  return <ListGrid label={label} fields={ENV_FIELDS} items={items} rowIdField="key" rowHeight={ADMIN_ROW_HEIGHT} height={640} />;
 }
 
 /** APP 설정 정보(기존 admin/env/appEnv.jsp). 비밀번호는 서버가 내려주지 않는다 */

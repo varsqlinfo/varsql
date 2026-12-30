@@ -44,10 +44,16 @@ public class BoardController {
 		this.boardService = boardService;
 	}
 
-	/** 글 목록. 검색 파라미터: searchValue, page, pageSize */
+	/** 글 목록. 검색 파라미터: searchValue, page, pageSize, articleCatg(카테고리) */
 	@GetMapping
 	public ResponseResult<?> list(HttpServletRequest req) throws Exception {
-		return boardService.list(VarsqlUtils.getVonnid(req), HttpUtils.getSearchParameter(req));
+		return boardService.list(VarsqlUtils.getVonnid(req), HttpUtils.getSearchParameter(req), req.getParameter("articleCatg"));
+	}
+
+	/** 고를 수 있는 카테고리(공통코드 articleCatg 의 하위 코드) */
+	@GetMapping("/categories")
+	public ResponseResult<?> categories() {
+		return boardService.categories();
 	}
 
 	/** 글 등록(multipart). 파라미터: title, contents, file */

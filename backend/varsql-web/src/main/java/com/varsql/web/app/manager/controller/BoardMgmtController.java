@@ -61,7 +61,14 @@ public class BoardMgmtController {
 	@GetMapping
 	public ResponseResult<?> list(@PathVariable("boardCode") String boardCode, HttpServletRequest req) throws Exception {
 		checkManageBoard(boardCode);
-		return boardMgmtService.list(boardCode, HttpUtils.getSearchParameter(req));
+		return boardMgmtService.list(boardCode, HttpUtils.getSearchParameter(req), req.getParameter("articleCatg"));
+	}
+
+	/** 고를 수 있는 카테고리(공통코드 articleCatg 의 하위 코드) */
+	@GetMapping("/categories")
+	public ResponseResult<?> categories(@PathVariable("boardCode") String boardCode) {
+		checkManageBoard(boardCode);
+		return boardMgmtService.categories();
 	}
 
 	/** 글 등록(multipart). 파라미터: title, contents, noticeYn, file */

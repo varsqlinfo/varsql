@@ -14,7 +14,7 @@ vi.mock('@daracl/grid-react', () => ({
     return null;
   },
 }));
-vi.mock('@daracl/grid-react/style.css', () => ({}));
+vi.mock('@daracl/grid/dist/daracl.grid.css', () => ({}));
 
 const { ListGrid } = await import('@/common/components/grid/ListGrid');
 

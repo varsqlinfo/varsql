@@ -5,6 +5,7 @@ import type { PageQuery } from '@/common/hooks/usePagedList';
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { DaraFormView } from '@/common/components/form/DaraFormView';
+import { ADMIN_PAGE_SIZE, ADMIN_ROW_HEIGHT, adminGridHeight } from '@/common/components/grid/gridHeight';
 import { ListGrid } from '@/common/components/grid/ListGrid';
 import { statusCell } from '@/common/components/grid/status';
 import { PageHeader } from '@/common/components/layout/SideMenuLayout';
@@ -69,6 +70,9 @@ export default function QnaMgmtPage() {
           deps={[filter]}
           dropdowns={[{ name: 'answerFilter', label: t('답변'), width: 110, options: FILTERS, value: filter, onChange: (value) => setFilter(value as AnswerFilter) }]}
           searchPlaceholder={t('제목 / 내용')}
+          pageSize={ADMIN_PAGE_SIZE}
+          rowHeight={ADMIN_ROW_HEIGHT}
+          height={adminGridHeight()}
           rowIdField="qnaid"
           onRowClick={setCurrent}
           rowClickFields={['title']}

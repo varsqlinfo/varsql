@@ -1,6 +1,6 @@
 import DOMPurify from 'dompurify';
 import { describe, expect, it } from 'vitest';
-import { hasPendingImage, isBlankContent, isHtmlContent, renderBoardContent, sanitizeBoardHtml, toEditorHtml } from '@/common/board/content';
+import { codeBlockHtml, hasPendingImage, isBlankContent, isHtmlContent, renderBoardContent, sanitizeBoardHtml, toEditorHtml } from '@/common/board/content';
 import { boardImageUrl, IMAGE_MAX_BYTES, imageUploadError } from '@/common/components/editor/imageUpload';
 
 // happy-dom 21 은 Node.prototype.nodeName getter 가 요소 이름을 돌려주지 않아 DOMPurify 가 모든 요소를 지운다.
@@ -8,6 +8,13 @@ import { boardImageUrl, IMAGE_MAX_BYTES, imageUploadError } from '@/common/compo
 const purifyWorks = DOMPurify.sanitize('<p>a</p>') === '<p>a</p>';
 
 describe('게시판 내용(HugeRTE HTML / 이전 markdown)', () => {
+  it('SQL 을 코드 블록 HTML 로 바꾼다(게시판에 추가)', () => {
+    const html = codeBlockHtml('select *\r\nfrom t where a < 1 and b = \'x\'');
+    expect(html).toBe('<pre class="language-sql"><code>select *\nfrom t where a &lt; 1 and b = &#39;x&#39;</code></pre>');
+    expect(isHtmlContent(html)).toBe(true);
+    expect(isBlankContent(html)).toBe(false);
+  });
+
   it('에디터 HTML 과 이전 markdown 글을 구별한다', () => {
     expect(isHtmlContent('<p>안녕</p>')).toBe(true);
     expect(isHtmlContent('  <h2>제목</h2><ul><li>a</li></ul>')).toBe(true);

@@ -96,3 +96,34 @@ describe('DB 설정 > 코드 생성 설정', () => {
     expect(hasLegacyTemplate(groups)).toBe(false);
   });
 });
+
+describe('메뉴 트리 끌어 놓기(moveMenuNode)', async () => {
+  const { moveMenuNode } = await import('@/pages/database/workspace/tools/contextMenuSettings');
+  const tpl = (id: string) => ({ id, name: id, viewMode: 'editor', main: '' });
+  const groups = [
+    { id: 'A', name: 'A', templateInfos: [tpl('a1'), tpl('a2'), tpl('a3')] },
+    { id: 'B', name: 'B', templateInfos: [tpl('b1')] },
+    { id: 'C', name: 'C', templateInfos: [] },
+  ] as Parameters<typeof moveMenuNode>[0];
+  const names = (list: typeof groups | null) => list?.map((g) => [g.id, ...g.templateInfos.map((item) => item.id)].join(' '));
+
+  it('메뉴는 메뉴끼리 앞 · 뒤로 옮긴다', () => {
+    expect(names(moveMenuNode(groups, { groupId: 'C' }, { groupId: 'A' }, 'prev'))).toEqual(['C', 'A a1 a2 a3', 'B b1']);
+    expect(names(moveMenuNode(groups, { groupId: 'A' }, { groupId: 'B' }, 'next'))).toEqual(['B b1', 'A a1 a2 a3', 'C']);
+  });
+
+  it('하위 메뉴는 자기 메뉴 안에서만 순서를 바꾼다', () => {
+    expect(names(moveMenuNode(groups, { groupId: 'A', templateId: 'a3' }, { groupId: 'A', templateId: 'a1' }, 'prev'))).toEqual(['A a3 a1 a2', 'B b1', 'C']);
+    expect(names(moveMenuNode(groups, { groupId: 'A', templateId: 'a1' }, { groupId: 'A', templateId: 'a2' }, 'next'))).toEqual(['A a2 a1 a3', 'B b1', 'C']);
+  });
+
+  it('다른 메뉴로 옮기기, 메뉴 안에 넣기, 단계가 다른 곳, 제자리는 받지 않는다', () => {
+    expect(moveMenuNode(groups, { groupId: 'A', templateId: 'a1' }, { groupId: 'B', templateId: 'b1' }, 'next')).toBeNull();
+    expect(moveMenuNode(groups, { groupId: 'A', templateId: 'a1' }, { groupId: 'B' }, 'child')).toBeNull();
+    expect(moveMenuNode(groups, { groupId: 'A', templateId: 'a1' }, { groupId: 'B' }, 'next')).toBeNull();
+    expect(moveMenuNode(groups, { groupId: 'A' }, { groupId: 'B' }, 'child')).toBeNull();
+    expect(moveMenuNode(groups, { groupId: 'A' }, { groupId: 'B', templateId: 'b1' }, 'prev')).toBeNull();
+    expect(moveMenuNode(groups, { groupId: 'A' }, { groupId: 'B' }, 'prev')).toBeNull();
+    expect(moveMenuNode(groups, { groupId: 'A' }, { groupId: 'A' }, 'next')).toBeNull();
+  });
+});

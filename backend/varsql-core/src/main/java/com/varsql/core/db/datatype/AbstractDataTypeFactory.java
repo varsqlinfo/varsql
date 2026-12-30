@@ -1,5 +1,10 @@
 package com.varsql.core.db.datatype;
 
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
@@ -60,6 +65,29 @@ public abstract class AbstractDataTypeFactory implements DataTypeFactory {
 		return typeNameDataType != null ? typeNameDataType : getDataType(typeName);
 	}
 	
+	/**
+	 * 타입 이름 목록. DB 고유 타입(이름순) 뒤에 공통 타입(DefaultDataType 선언 순서, OTHER 제외)을 붙이고 같은 이름은 한 번만 넣는다.
+	 */
+	public List<String> getDataTypeNames() {
+		Set<String> names = new LinkedHashSet<String>();
+
+		Set<String> venderNames = new TreeSet<String>();
+		for(DataType item: typeCodeDataType.values()) {
+			if(!StringUtils.isBlank(item.getTypeName())) {
+				venderNames.add(item.getTypeName());
+			}
+		}
+		names.addAll(venderNames);
+
+		for(DefaultDataType item: DefaultDataType.values()) {
+			if(item != DefaultDataType.OTHER) {
+				names.add(item.getTypeName());
+			}
+		}
+
+		return new ArrayList<String>(names);
+	}
+
 	public void addDataType(DataType dataType) {
 		int typeCode =dataType.getTypeCode(); 
 		if(typeCodeDataType.containsKey(typeCode)) {

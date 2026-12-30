@@ -15,10 +15,11 @@ vi.mock('@/common/components/grid/ListGrid', async () => {
     load: (query: unknown) => Promise<{ list: Record<string, unknown>[] }>;
     deps: unknown[];
     buttons?: { name: string; label: string; onClick: () => void }[];
+    dropdowns?: { name: string; label?: string; options: { label: string; value: string }[]; value?: string; onChange: (value: string) => void }[];
     onRowClick: (item: Record<string, unknown>) => void;
   };
   return {
-    ListGrid: forwardRef(({ label, load, deps, buttons, onRowClick }: Props, ref) => {
+    ListGrid: forwardRef(({ label, load, deps, buttons, dropdowns, onRowClick }: Props, ref) => {
       const [rows, setRows] = useState<Record<string, unknown>[]>([]);
       const [seq, setSeq] = useState(0);
       useImperativeHandle(ref, () => ({
@@ -32,8 +33,18 @@ vi.mock('@/common/components/grid/ListGrid', async () => {
       }, [...deps, seq]);
       return (
         <div role="region" aria-label={label}>
+          {(dropdowns ?? []).map((dropdown) => (
+            <select key={dropdown.name} aria-label={dropdown.label} value={dropdown.value} onChange={(e) => dropdown.onChange(e.target.value)}>
+              {dropdown.options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+            </select>
+          ))}
           {(buttons ?? []).map((button) => <button key={button.name} type="button" onClick={button.onClick}>{button.label}</button>)}
-          {rows.map((row) => <button key={String(row.articleId)} type="button" onClick={() => onRowClick(row)}>{String(row.titleText)}</button>)}
+          {rows.map((row) => (
+            <button key={String(row.articleId)} type="button" onClick={() => onRowClick(row)}>
+              {row.categoryText ? `(${String(row.categoryText)}) ` : ''}
+              {String(row.titleText)}
+            </button>
+          ))}
         </div>
       );
     }),
@@ -53,6 +64,7 @@ describe('게시판 관리(왼쪽 목록 / 오른쪽 상세)', () => {
     grid.reloads = 0;
     api.fetchDatabaseOptions.mockResolvedValue([{ vconnid: '00001', vname: 'testdb' }]);
     vi.spyOn(BoardApi.prototype, 'list').mockResolvedValue({ list: ARTICLES as never, pagination: null } as never);
+    vi.spyOn(BoardApi.prototype, 'categories').mockResolvedValue([]);
     vi.spyOn(BoardApi.prototype, 'detail').mockImplementation(async (id: number) => ARTICLES.find((item) => item.articleId === id) as never);
     vi.spyOn(BoardApi.prototype, 'comments').mockResolvedValue([]);
     vi.spyOn(BoardApi.prototype, 'saveComment').mockResolvedValue();
@@ -63,6 +75,17 @@ describe('게시판 관리(왼쪽 목록 / 오른쪽 상세)', () => {
   it('목록 제목에 공지와 댓글 수를 붙인다', () => {
     expect(articleTitle({ title: 'a', noticeYn: 'Y', commentCnt: 3 })).toBe('[공지] a [3]');
     expect(articleTitle({ title: 'b', noticeYn: 'N', commentCnt: 0 })).toBe('b');
+  });
+
+  it('카테고리를 고르면 그 카테고리의 글만 조회하고, 목록에 카테고리 이름을 보여 준다', async () => {
+    vi.spyOn(BoardApi.prototype, 'categories').mockResolvedValue([{ codeId: 'c1', code: 'tip', codeName: '팁' }] as never);
+    const listApi = vi.spyOn(BoardApi.prototype, 'list').mockResolvedValue({ list: [{ ...ARTICLES[1], articleCatg: 'c1' }] as never, pagination: null } as never);
+    render(<BoardsPage />);
+    const list = await screen.findByRole('region', { name: '글 목록' });
+    expect(await within(list).findByRole('button', { name: '(팁) 질문' })).toBeTruthy();
+    expect(listApi.mock.calls.at(-1)?.[1]).toBe('');
+    fireEvent.change(within(list).getByRole('combobox', { name: '카테고리' }), { target: { value: 'c1' } });
+    await waitFor(() => expect(listApi.mock.calls.at(-1)?.[1]).toBe('c1'));
   });
 
   it('글을 고르면 오른쪽에 상세가 나오고 목록은 그대로 남는다', async () => {

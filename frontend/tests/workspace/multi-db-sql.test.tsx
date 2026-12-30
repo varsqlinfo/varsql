@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('@daracl/grid-react', () => ({
   DaraGrid: ({ items }: { items: unknown[] }) => <div data-testid="grid">{`rows:${items.length}`}</div>,
 }));
-vi.mock('@daracl/grid-react/style.css', () => ({}));
+vi.mock('@daracl/grid/dist/daracl.grid.css', () => ({}));
 // 편집기 대신 textarea
 vi.mock('@/common/components/SqlEditor/LazyCodeViewer', () => ({
   LazyCodeViewer: ({ value, onChange, label }: { value: string; onChange?: (v: string) => void; label: string }) => (

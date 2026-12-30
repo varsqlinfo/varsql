@@ -1,25 +1,34 @@
+import type { GridFieldOption } from '@daracl/grid-react';
 import type { FormEvent } from 'react';
 import type { Qna, QnaForm, QnaScope } from './apis';
-import { Search } from 'lucide-react';
-import { useState } from 'react';
+import type { ListGridHandle } from '@/common/components/grid/ListGrid';
+import type { PageQuery } from '@/common/hooks/usePagedList';
+import { useCallback, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { confirmDialog } from '@/common/components/ConfirmDialog';
 import { FormField } from '@/common/components/form/FormField';
-import { Paginator } from '@/common/components/Paginator';
+import { ADMIN_PAGE_SIZE, ADMIN_ROW_HEIGHT, adminGridHeight } from '@/common/components/grid/gridHeight';
+import { ListGrid } from '@/common/components/grid/ListGrid';
 import { Button } from '@/common/components/ui/button';
 import { Input } from '@/common/components/ui/input';
 import { Textarea } from '@/common/components/ui/textarea';
-import { usePagedList } from '@/common/hooks/usePagedList';
 import { t } from '@/common/i18n';
-import { cn } from '@/common/utils/cn';
 import { firstError, hasErrors, lengthBetween, required } from '@/common/utils/validate';
 import { ApiError, ResultCode } from '@/http/api-result';
-import { FormAlert } from '@/layouts/AuthLayout';
 import { createQna, deleteQna, fetchQnaList, updateQna } from './apis';
 
 type Errors = Partial<Record<keyof QnaForm, string>>;
 
 const EMPTY: QnaForm = { title: '', question: '' };
+
+/** 목록 한 행(답변 여부 글자를 더한 것) */
+type QnaRow = Qna & { answerText: string };
+
+const FIELDS: GridFieldOption[] = [
+  { name: 'title', label: t('제목'), width: 240 },
+  { name: 'answerText', label: t('답변'), width: 70, align: 'center' },
+  { name: 'regDt', label: t('등록일'), width: 140 },
+];
 
 /** 입력 검사(서버 QnARequesetDTO 와 같다) */
 export function validateQna(form: QnaForm): Errors {
@@ -34,7 +43,11 @@ export function validateQna(form: QnaForm): Errors {
  * 본인이 쓴 문의만 보이고, 답변이 달린 문의는 삭제할 수 없다.
  */
 export function QnaBoard({ scope }: { scope: QnaScope }) {
-  const list = usePagedList((query) => fetchQnaList(scope, query), [scope]);
+  const gridRef = useRef<ListGridHandle>(null);
+  const load = useCallback(async (query: PageQuery) => {
+    const result = await fetchQnaList(scope, query);
+    return { ...result, list: result.list.map((item): QnaRow => ({ ...item, answerText: item.answerYn !== 'N' ? t('답변') : '' })) };
+  }, [scope]);
   const [selected, setSelected] = useState<Qna | null>(null);
   const [form, setForm] = useState<QnaForm>(EMPTY);
   const [errors, setErrors] = useState<Errors>({});
@@ -68,7 +81,7 @@ export function QnaBoard({ scope }: { scope: QnaScope }) {
         select(null);
         toast.success(t('문의를 등록했습니다.'));
       }
-      list.reload();
+      gridRef.current?.reload();
     } catch (e) {
       if (e instanceof ApiError && e.resultCode === ResultCode.DATA_NOT_VALID && (e.body?.item === 'title' || e.body?.item === 'question')) {
         setErrors({ [e.body.item]: e.message });
@@ -86,7 +99,7 @@ export function QnaBoard({ scope }: { scope: QnaScope }) {
     try {
       await deleteQna(scope, selected.qnaid);
       select(null);
-      list.reload();
+      gridRef.current?.reload();
       toast.success(t('삭제했습니다.'));
     } catch (e) {
       toast.error((e as Error).message);
@@ -97,38 +110,20 @@ export function QnaBoard({ scope }: { scope: QnaScope }) {
 
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
-      <section aria-label={t('문의 목록')} className="flex min-w-0 flex-col gap-2">
-        <form
-          role="search"
-          className="flex gap-1"
-          onSubmit={(event) => {
-            event.preventDefault();
-            list.search();
-          }}
-        >
-          <Input aria-label={t('문의 검색')} placeholder={t('제목 / 내용 검색')} value={list.keyword} onChange={(e) => list.setKeyword(e.target.value)} />
-          <Button type="submit" variant="outline" size="icon" aria-label={t('검색')}><Search /></Button>
-        </form>
-        {list.error && <FormAlert type="error">{list.error}</FormAlert>}
-        <ul className="divide-y rounded-md border" aria-busy={list.loading}>
-          {list.items.map((item) => (
-            <li key={item.qnaid}>
-              <button
-                type="button"
-                aria-current={selected?.qnaid === item.qnaid ? 'true' : undefined}
-                className={cn('flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-accent', selected?.qnaid === item.qnaid && 'bg-accent')}
-                onClick={() => select(item)}
-              >
-                <span className="min-w-0 flex-1 truncate">{item.title}</span>
-                {item.answerYn !== 'N' && <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[11px] text-primary">{t('답변')}</span>}
-                <span className="shrink-0 text-xs text-muted-foreground">{item.regDt}</span>
-              </button>
-            </li>
-          ))}
-          {!list.loading && list.items.length === 0 && <li className="px-3 py-6 text-center text-sm text-muted-foreground">{t('문의가 없습니다.')}</li>}
-        </ul>
-        <Paginator pagination={list.pagination} onChange={list.goPage} />
-      </section>
+      <ListGrid<QnaRow>
+        ref={gridRef}
+        label={t('문의 목록')}
+        fields={FIELDS}
+        load={load}
+        deps={[scope]}
+        searchPlaceholder={t('제목 / 내용 검색')}
+        pageSize={ADMIN_PAGE_SIZE}
+        rowHeight={ADMIN_ROW_HEIGHT}
+        height={adminGridHeight()}
+        rowIdField="qnaid"
+        onRowClick={select}
+        rowClickFields={['title']}
+      />
 
       <section aria-label={selected ? t('문의 수정') : t('새 문의')} className="min-w-0">
         <form className="flex flex-col gap-3" onSubmit={onSubmit} noValidate>

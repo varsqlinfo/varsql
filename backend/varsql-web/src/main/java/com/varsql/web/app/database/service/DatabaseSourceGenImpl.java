@@ -10,6 +10,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import com.varsql.core.db.DBVenderType;
+import com.varsql.core.db.MetaControlBean;
 import com.varsql.core.db.MetaControlFactory;
 import com.varsql.core.db.valueobject.DatabaseParamInfo;
 import com.varsql.core.db.valueobject.ddl.DDLCreateOption;
@@ -71,6 +72,15 @@ public class DatabaseSourceGenImpl{
 	 * @param templateParam
 	 * @return
 	 */
+	/**
+	 * DB 종류의 데이터 타입 이름(테이블 생성 화면의 타입 자동 완성). DataTypeFactory 의 값을 그대로 준다.
+	 * 모르는 DB 종류는 OTHER 의 타입을 준다.
+	 */
+	public List<String> dataTypeNames(String dbType) {
+		MetaControlBean bean = MetaControlFactory.getDbInstanceFactory(DBVenderType.getDBType(dbType));
+		return bean == null || bean.getDataTypeImpl() == null ? new ArrayList<String>() : bean.getDataTypeImpl().getDataTypeNames();
+	}
+
 	public List<DDLInfo> createTableDDL(PreferencesRequestDTO preferencesInfo, String convertDb, String templateParam) {
 		DDLTemplateParam ddlTemplateParam = DaraclUtils.jsonStringToObject(templateParam, DDLTemplateParam.class, true);
 		

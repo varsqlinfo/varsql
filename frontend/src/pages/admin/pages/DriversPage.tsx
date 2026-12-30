@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { confirmDialog } from '@/common/components/ConfirmDialog';
 import { DaraFormView } from '@/common/components/form/DaraFormView';
-import { listGridHeight } from '@/common/components/grid/gridHeight';
+import { ADMIN_PAGE_SIZE, ADMIN_ROW_HEIGHT, adminGridHeight } from '@/common/components/grid/gridHeight';
 import { ListGrid } from '@/common/components/grid/ListGrid';
 import { PageHeader } from '@/common/components/layout/SideMenuLayout';
 import { Button } from '@/common/components/ui/button';
@@ -295,10 +295,11 @@ export default function DriversPage() {
           label={t('JDBC 제공자 목록')}
           fields={GRID_FIELDS}
           load={fetchDrivers}
-          pageSize={20}
+          pageSize={ADMIN_PAGE_SIZE}
+          rowHeight={ADMIN_ROW_HEIGHT}
           searchPlaceholder={t('이름')}
           rowIdField="driverProviderId"
-          height={listGridHeight(20)}
+          height={adminGridHeight()}
           onRowClick={(item) => void open(item)}
           rowClickFields={['providerName']}
         />

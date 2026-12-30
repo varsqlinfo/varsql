@@ -15,6 +15,8 @@ import java.io.File;
 import java.sql.Connection;
 
 import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 import jakarta.persistence.EntityManager;
@@ -409,6 +411,19 @@ class SqlWorkspaceApiTest extends BaseTestCase {
 		String genScript = genTable.at("/body/list/0/createScript").asText();
 		assertTrue(genScript.contains("CREATE TABLE T_NEW(") && genScript.contains("NM VARCHAR(20)"), "gen table : " + genTable);
 		assertTrue(genScript.contains("ALTER TABLE T_NEW ADD CONSTRAINT pk_T_NEW PRIMARY KEY (ID);"), "gen table pk : " + genScript);
+
+		// 타입 자동 완성 목록: DB 고유 타입이 먼저, 공통 타입이 뒤에 온다
+		JsonNode oracleTypes = json(mockMvc.perform(get(base + "/utils/gen/data-types").session(session).param("dbType", "ORACLE")).andReturn());
+		assertSuccess(oracleTypes);
+		List<String> oracleTypeNames = new ArrayList<>();
+		oracleTypes.at("/body/list").forEach((node) -> oracleTypeNames.add(node.asText()));
+		assertTrue(oracleTypeNames.contains("VARCHAR2") && oracleTypeNames.contains("NUMBER"), "oracle types : " + oracleTypeNames);
+		assertTrue(oracleTypeNames.indexOf("VARCHAR2") < oracleTypeNames.indexOf("INTEGER"), "vender types first : " + oracleTypeNames);
+		assertFalse(oracleTypeNames.contains("OTHER"), "no OTHER : " + oracleTypeNames);
+		assertEquals(oracleTypeNames.size(), new java.util.HashSet<>(oracleTypeNames).size(), "no duplicate : " + oracleTypeNames);
+		JsonNode h2Types = json(mockMvc.perform(get(base + "/utils/gen/data-types").session(session).param("dbType", "h2")).andReturn());
+		assertSuccess(h2Types);
+		assertTrue(h2Types.at("/body/list").toString().contains("CHARACTER VARYING") && !h2Types.at("/body/list").toString().contains("VARCHAR2"), "h2 types : " + h2Types);
 
 		// SQL 파일: 저장 → 목록 → 상세 → 삭제
 		JsonNode saved = json(mockMvc.perform(post(base + "/sql-files").session(session).with(csrf())

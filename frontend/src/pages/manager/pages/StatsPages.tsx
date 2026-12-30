@@ -10,6 +10,7 @@ import { toast } from 'sonner';
 import { EChart } from '@/common/components/chart/EChart';
 import { chartColors } from '@/common/components/chart/theme';
 import { confirmDialog } from '@/common/components/ConfirmDialog';
+import { ADMIN_PAGE_SIZE, ADMIN_ROW_HEIGHT, adminGridHeight } from '@/common/components/grid/gridHeight';
 import { ListGrid } from '@/common/components/grid/ListGrid';
 import { statusCell } from '@/common/components/grid/status';
 import { PageHeader } from '@/common/components/layout/SideMenuLayout';
@@ -58,7 +59,7 @@ function ChartCard({ title, summary, bars, tableFields, empty, onSelect, childre
         ? <p className="rounded-md border border-dashed p-6 text-center text-sm text-muted-foreground">{empty}</p>
         : view === 'chart'
           ? children
-          : <ListGrid<BarDatum> label={t('{0} 표', title)} fields={tableFields} items={bars} rowIdField="key" height={260} onRowClick={onSelect} rowClickFields={['label']} />}
+          : <ListGrid<BarDatum> label={t('{0} 표', title)} fields={tableFields} items={bars} rowIdField="key" rowHeight={ADMIN_ROW_HEIGHT} height={260} onRowClick={onSelect} rowClickFields={['label']} />}
     </section>
   );
 }
@@ -258,10 +259,11 @@ export function SqlLogsPage() {
           deps={[vconnid]}
           dropdowns={[{ name: 'vconnid', label: 'DB', width: 160, options: databases.map((db) => ({ label: db.vname, value: db.vconnid })), value: vconnid, onChange: setVconnid }]}
           searchPlaceholder={t('SQL / 아이디 / IP')}
-          pageSize={20}
-          pageSizes={[20, 50, 100]}
+          pageSize={ADMIN_PAGE_SIZE}
+          rowHeight={ADMIN_ROW_HEIGHT}
+          pageSizes={[ADMIN_PAGE_SIZE, 50, 100]}
           rowIdField="historyId"
-          height={600}
+          height={adminGridHeight({ scrollX: true })}
           onRowClick={setDetail}
           rowClickFields={['logSql']}
         />
@@ -386,6 +388,7 @@ export function ExecutingPage() {
         items={gridItems}
         dropdowns={[{ name: 'seconds', label: t('간격'), width: 90, options: REFRESH_SECONDS.map((value) => ({ label: t('{0}초', value), value: String(value) })), value: String(seconds), onChange: (value) => setSeconds(Number(value)) }]}
         buttons={buttons}
+        rowHeight={ADMIN_ROW_HEIGHT}
         rowIdField="reqUid"
         onCellButton={(_name, item: ExecutingRequest) => void cancel(item.reqUid)}
       />

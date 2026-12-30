@@ -138,3 +138,35 @@ export function moveItem<T>(list: T[], index: number, offset: number): T[] {
   next.splice(target, 0, item);
   return next;
 }
+
+/** list 의 fromId 항목을 toId 항목의 앞(prev) · 뒤(next)로 옮긴다. 옮길 수 없으면 null */
+function reorderById<T extends { id: string }>(list: T[], fromId: string, toId: string, position: 'prev' | 'next'): T[] | null {
+  const from = list.findIndex((item) => item.id === fromId);
+  if (from < 0 || fromId === toId || !list.some((item) => item.id === toId)) return null;
+  const next = [...list];
+  const [item] = next.splice(from, 1);
+  const to = next.findIndex((entry) => entry.id === toId);
+  next.splice(position === 'prev' ? to : to + 1, 0, item);
+  return next.every((entry, index) => entry === list[index]) ? null : next;
+}
+
+/**
+ * 메뉴 트리에서 끌어 놓기. 같은 단계 · 같은 메뉴 안에서 순서만 바꾼다
+ * (메뉴는 메뉴끼리, 하위 메뉴는 자기 메뉴 안에서만. 다른 메뉴로는 옮기지 않는다).
+ * 옮길 수 없는 위치면 null.
+ */
+export function moveMenuNode(
+  groups: TemplateGroup[],
+  drag: { groupId: string; templateId?: string },
+  drop: { groupId: string; templateId?: string },
+  position: 'prev' | 'next' | 'child',
+): TemplateGroup[] | null {
+  if (position === 'child') return null;
+  if (!drag.templateId) {
+    return drop.templateId ? null : reorderById(groups, drag.groupId, drop.groupId, position);
+  }
+  if (!drop.templateId || drop.groupId !== drag.groupId) return null;
+  const group = groups.find((item) => item.id === drag.groupId);
+  const moved = group && reorderById(group.templateInfos, drag.templateId, drop.templateId, position);
+  return moved ? groups.map((item) => (item === group ? { ...item, templateInfos: moved } : item)) : null;
+}

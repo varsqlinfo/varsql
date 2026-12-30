@@ -5,6 +5,7 @@ import AdminLayout from '@/pages/admin';
 import AiModelsPage from '@/pages/admin/pages/AiModelsPage';
 import AiPromptsPage from '@/pages/admin/pages/AiPromptsPage';
 import AiProvidersPage from '@/pages/admin/pages/AiProvidersPage';
+import CodesPage from '@/pages/admin/pages/CodesPage';
 import ContentTemplatesPage from '@/pages/admin/pages/ContentTemplatesPage';
 import DatabasesPage from '@/pages/admin/pages/DatabasesPage';
 import DbManagersPage from '@/pages/admin/pages/DbManagersPage';
@@ -89,6 +90,7 @@ export const router = createBrowserRouter(
             { path: 'error-logs', element: <ErrorLogsPage /> },
             { path: 'drivers', element: <DriversPage /> },
             { path: 'content-templates', element: <ContentTemplatesPage /> },
+            { path: 'codes', element: <CodesPage /> },
             { path: 'ai/providers', element: <AiProvidersPage /> },
             { path: 'ai/models', element: <AiModelsPage /> },
             { path: 'ai/prompts', element: <AiPromptsPage /> },

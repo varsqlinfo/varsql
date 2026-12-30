@@ -33,6 +33,8 @@ public class BoardResponseDTO {
 	private long commentCnt;
 	private String authorName;
 	private char noticeYn;
+	/** 카테고리(공통코드 articleCatg 의 하위 코드 CODE_ID) */
+	private String articleCatg;
 
 	private boolean modifyAuth;
 
@@ -56,6 +58,7 @@ public class BoardResponseDTO {
 		brd.setCommentCnt(board.getCommentCnt());
 		brd.setAuthorName(board.getAuthorName());
 		brd.setNoticeYn(board.getNoticeYn());
+		brd.setArticleCatg(board.getArticleCatg());
 		brd.setRegDt(board.getRegDt());
 
 		if(fileConvertFlag) {

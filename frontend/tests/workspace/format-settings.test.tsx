@@ -13,6 +13,7 @@ import {
 import { FORMAT_SAMPLE_SQL, fromFormatFormValues, toFormatFormValues } from '@/pages/database/workspace/tools/FormatSettingsSection';
 
 const api = vi.hoisted(() => ({ fetchPreference: vi.fn(), savePreference: vi.fn(), renderTemplate: vi.fn(), formatSql: vi.fn() }));
+vi.mock('@/common/components/tree/DaraTreeView', () => import('../mocks/daraTreeView'));
 vi.mock('@/pages/database/workspace/apis/tools', () => ({ fetchPreference: api.fetchPreference, savePreference: api.savePreference, renderTemplate: api.renderTemplate }));
 vi.mock('@/pages/database/workspace/apis', () => ({ formatSql: api.formatSql }));
 vi.mock('@/common/components/ConfirmDialog', () => ({ confirmDialog: vi.fn(async () => true) }));

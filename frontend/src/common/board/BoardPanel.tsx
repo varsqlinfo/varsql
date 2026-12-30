@@ -1,31 +1,63 @@
-import type { Article, ArticleForm, BoardApi, BoardComment, BoardFile } from './apis';
+import type { Article, ArticleCategory, ArticleForm, BoardApi, BoardComment, BoardFile } from './apis';
 import { ArrowLeft, Download, ExternalLink, FileUp, Pencil, Plus, Reply, Save, Trash2, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { confirmDialog } from '@/common/components/ConfirmDialog';
 import { LazyRichEditor } from '@/common/components/editor/LazyRichEditor';
-import { TextField, YnCheckbox } from '@/common/components/form/fields';
+import { SelectField, TextField, YnCheckbox } from '@/common/components/form/fields';
 import { Paginator } from '@/common/components/Paginator';
 import { SearchForm } from '@/common/components/SearchForm';
 import { Button } from '@/common/components/ui/button';
+import { Select } from '@/common/components/ui/select';
 import { Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TableRow } from '@/common/components/ui/table';
 import { usePagedList } from '@/common/hooks/usePagedList';
 import { t } from '@/common/i18n';
 import { cn } from '@/common/utils/cn';
+import { attachCodeCopyButtons } from '@/common/utils/codeCopy';
 import { getContextUrl } from '@/common/utils/context-path';
 import { formatFileSize } from '@/common/utils/format';
 import { FormAlert } from '@/layouts/AuthLayout';
+import { categoryLabel } from './apis';
 import { hasPendingImage, isBlankContent, renderBoardContent, toEditorHtml } from './content';
 
 /** 글 한 건에 올릴 수 있는 첨부 수 */
 export const MAX_BOARD_FILES = 5;
 
-type View = { mode: 'list' } | { mode: 'detail'; articleId: number } | { mode: 'write'; article: Article | null };
+/** 글쓰기에 미리 채울 내용(SQL 편집기의 [게시판에 추가]). id 가 바뀌면 새 요청이다 */
+export interface ArticleDraft {
+  id: number;
+  title: string;
+  contents: string;
+}
+
+type View = { mode: 'list' } | { mode: 'detail'; articleId: number } | { mode: 'write'; article: Article | null; draft?: ArticleDraft };
 
 /** 글 / 댓글 내용(HugeRTE HTML 은 허용 태그만, 이전 markdown 글은 변환해서 보여 준다) */
 function BoardContent({ value, className }: { value: string | null; className?: string }) {
   const html = useMemo(() => renderBoardContent(value), [value]);
-  return <div className={cn('board-content text-sm leading-relaxed break-words', className)} dangerouslySetInnerHTML={{ __html: html }} />;
+  const ref = useRef<HTMLDivElement>(null);
+  // 코드 블록에 복사 버튼(마우스를 올리면 보인다)
+  useEffect(() => (ref.current ? attachCodeCopyButtons(ref.current) : undefined), [html]);
+  return <div ref={ref} className={cn('board-content text-sm leading-relaxed break-words', className)} dangerouslySetInnerHTML={{ __html: html }} />;
+}
+
+/** 고를 수 있는 카테고리(공통코드 articleCatg 의 하위 코드). 읽지 못하면 빈 목록 — 카테고리 없이 게시판을 쓴다 */
+function useArticleCategories(api: BoardApi): ArticleCategory[] {
+  const [categories, setCategories] = useState<ArticleCategory[]>([]);
+  useEffect(() => {
+    let alive = true;
+    api.categories().then((items) => alive && setCategories(items), () => alive && setCategories([]));
+    return () => {
+      alive = false;
+    };
+  }, [api]);
+  return categories;
+}
+
+/** 글 제목 앞의 카테고리 표시 */
+function CategoryBadge({ label, className }: { label: string; className?: string }) {
+  if (!label) return null;
+  return <span data-testid="article-category" className={cn('shrink-0 rounded border px-1.5 text-[11px] text-muted-foreground', className)}>{label}</span>;
 }
 
 function FileLinks({ api, articleId, files }: { api: BoardApi; articleId: number; files: BoardFile[] }) {
@@ -58,15 +90,28 @@ function NewWindowButton({ onClick }: { onClick: () => void }) {
 /**
  * DB 게시판(목록 / 읽기 / 쓰기 / 댓글). 매니저 게시판 관리와 SQL 작업 화면 게시판이 같이 쓴다.
  * onNewWindow 가 있으면 목록 / 읽기에 [새창보기] 를 둔다(읽기면 글 번호를 넘긴다). initialArticleId 면 그 글을 먼저 연다.
+ * draft 가 오면 그 내용을 채운 글쓰기 화면을 열고 onDraftTaken 으로 받았다고 알린다.
  */
-export function BoardPanel({ api, title, onNewWindow, initialArticleId }: {
+export function BoardPanel({ api, title, onNewWindow, initialArticleId, draft, onDraftTaken }: {
   api: BoardApi;
   title?: string;
   onNewWindow?: (articleId?: number) => void;
   initialArticleId?: number;
+  draft?: ArticleDraft | null;
+  onDraftTaken?: () => void;
 }) {
   const [view, setView] = useState<View>(initialArticleId ? { mode: 'detail', articleId: initialArticleId } : { mode: 'list' });
-  const list = usePagedList((query) => api.list(query), [api.base]);
+  const categories = useArticleCategories(api);
+  const [category, setCategory] = useState('');
+  const list = usePagedList((query) => api.list(query, category), [api.base, category]);
+  const draftTakenRef = useRef(onDraftTaken);
+  draftTakenRef.current = onDraftTaken;
+
+  useEffect(() => {
+    if (!draft) return;
+    setView({ mode: 'write', article: null, draft });
+    draftTakenRef.current?.();
+  }, [draft]);
 
   if (view.mode === 'detail') {
     return (
@@ -85,8 +130,10 @@ export function BoardPanel({ api, title, onNewWindow, initialArticleId }: {
   if (view.mode === 'write') {
     return (
       <ArticleWrite
+        key={view.draft?.id ?? 'write'}
         api={api}
         article={view.article}
+        draft={view.draft}
         onCancel={() => setView(view.article ? { mode: 'detail', articleId: view.article.articleId } : { mode: 'list' })}
         onSaved={() => {
           list.reload();
@@ -99,6 +146,12 @@ export function BoardPanel({ api, title, onNewWindow, initialArticleId }: {
   return (
     <section aria-label={title ?? t('게시판')} className="flex min-w-0 flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
+        {categories.length > 0 && (
+          <Select aria-label={t('카테고리')} className="w-32" value={category} onChange={(e) => setCategory(e.target.value)}>
+            <option value="">{t('전체 카테고리')}</option>
+            {categories.map((item) => <option key={item.codeId} value={item.codeId}>{item.codeName || item.code}</option>)}
+          </Select>
+        )}
         <SearchForm className="flex-1" label={t('글 검색')} placeholder={t('제목 / 내용')} value={list.keyword} onChange={list.setKeyword} onSearch={list.search} />
         <Button size="sm" onClick={() => setView({ mode: 'write', article: null })}>
           <Plus />
@@ -121,6 +174,7 @@ export function BoardPanel({ api, title, onNewWindow, initialArticleId }: {
               <TableCell className="max-w-md">
                 <button type="button" className="flex max-w-full items-center gap-1.5 text-left hover:underline" onClick={() => setView({ mode: 'detail', articleId: item.articleId })}>
                   {item.noticeYn === 'Y' && <span className="shrink-0 rounded bg-primary px-1.5 text-[11px] text-primary-foreground">{t('공지')}</span>}
+                  <CategoryBadge label={categoryLabel(categories, item.articleCatg)} />
                   <span className="truncate">{item.title}</span>
                   {item.commentCnt > 0 && <span className="shrink-0 text-xs text-muted-foreground">{`[${item.commentCnt}]`}</span>}
                 </button>
@@ -152,6 +206,7 @@ export function ArticleDetail({ api, articleId, onBack, onEdit, onDeleted, onCha
   onDeleted?: () => void;
   onChanged?: () => void;
 }) {
+  const categories = useArticleCategories(api);
   const [article, setArticle] = useState<Article | null>(null);
   const [comments, setComments] = useState<BoardComment[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -260,6 +315,7 @@ export function ArticleDetail({ api, articleId, onBack, onEdit, onDeleted, onCha
           <header>
             <h2 className="text-lg font-semibold break-all">
               {article.noticeYn === 'Y' && <span className="mr-1.5 rounded bg-primary px-1.5 align-middle text-xs text-primary-foreground">{t('공지')}</span>}
+              <CategoryBadge label={categoryLabel(categories, article.articleCatg)} className="mr-1.5 align-middle text-xs font-normal" />
               {article.title}
             </h2>
             <p className="text-xs text-muted-foreground">{[article.authorName, article.regDt].filter(Boolean).join(' · ')}</p>
@@ -336,13 +392,18 @@ export function ArticleDetail({ api, articleId, onBack, onEdit, onDeleted, onCha
 }
 
 /** 글쓰기 / 고치기 */
-export function ArticleWrite({ api, article, onCancel, onSaved }: { api: BoardApi; article: Article | null; onCancel: () => void; onSaved: () => void }) {
+export function ArticleWrite({ api, article, draft, onCancel, onSaved }: { api: BoardApi; article: Article | null; /** 새 글에 미리 채울 내용 */ draft?: ArticleDraft; onCancel: () => void; onSaved: () => void }) {
   const [form, setForm] = useState<ArticleForm>(() => ({
     articleId: article?.articleId,
-    title: article?.title ?? '',
-    contents: toEditorHtml(article?.contents),
+    title: article?.title ?? draft?.title ?? '',
+    contents: article ? toEditorHtml(article.contents) : draft?.contents ?? '',
     noticeYn: article?.noticeYn === 'Y' ? 'Y' : 'N',
+    articleCatg: article?.articleCatg ?? '',
   }));
+  const categories = useArticleCategories(api);
+  // 고치는 글의 카테고리가 지금은 고를 수 없는 값(사용 안 함 · 삭제)이어도 그대로 둘 수 있게 보기에 넣는다
+  const currentCatg = article?.articleCatg ?? '';
+  const keepCurrent = !!currentCatg && !categories.some((item) => item.codeId === currentCatg);
   const [files, setFiles] = useState<File[]>([]);
   const [removeIds, setRemoveIds] = useState<number[]>([]);
   const [error, setError] = useState('');
@@ -399,6 +460,13 @@ export function ArticleWrite({ api, article, onCancel, onSaved }: { api: BoardAp
         error={error}
         maxLength={250}
       />
+      {(categories.length > 0 || keepCurrent) && (
+        <SelectField id="board-category" label={t('카테고리')} className="max-w-xs" value={form.articleCatg ?? ''} onChange={(value) => setForm((prev) => ({ ...prev, articleCatg: value }))}>
+          <option value="">{t('선택 안 함')}</option>
+          {keepCurrent && <option value={currentCatg}>{currentCatg}</option>}
+          {categories.map((item) => <option key={item.codeId} value={item.codeId}>{item.codeName || item.code}</option>)}
+        </SelectField>
+      )}
       <YnCheckbox id="board-notice" label={t('공지로 올리기')} value={form.noticeYn} onChange={(value) => setForm((prev) => ({ ...prev, noticeYn: value }))} />
       <div className="flex flex-col gap-1.5">
         <span className="text-sm font-medium">{t('내용')}</span>

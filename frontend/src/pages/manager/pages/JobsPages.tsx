@@ -11,6 +11,7 @@ import { toast } from 'sonner';
 import { confirmDialog } from '@/common/components/ConfirmDialog';
 import { DaraFormView } from '@/common/components/form/DaraFormView';
 import { SelectField } from '@/common/components/form/fields';
+import { ADMIN_PAGE_SIZE, ADMIN_ROW_HEIGHT, adminGridHeight } from '@/common/components/grid/gridHeight';
 import { ListGrid } from '@/common/components/grid/ListGrid';
 import { statusCell, TRIGGER_STATE_TONES } from '@/common/components/grid/status';
 import { PageHeader } from '@/common/components/layout/SideMenuLayout';
@@ -276,8 +277,10 @@ function JobShell<D>({ kind, title, description, parse, emptyData, dataFields = 
           deps={[kind]}
           searchPlaceholder={t('이름')}
           buttons={buttons}
+          pageSize={ADMIN_PAGE_SIZE}
+          rowHeight={ADMIN_ROW_HEIGHT}
+          height={adminGridHeight()}
           rowIdField="jobUid"
-          height={480}
           onRowClick={open}
           rowClickFields={['jobName']}
         />
@@ -335,7 +338,7 @@ function JobShell<D>({ kind, title, description, parse, emptyData, dataFields = 
                 <h3 className="text-sm font-medium">{t('트리거')}</h3>
                 {triggers.length === 0
                   ? <p className="text-xs text-muted-foreground">{t('등록된 트리거가 없습니다. 스케줄러(Quartz)가 꺼져 있으면 비어 있습니다.')}</p>
-                  : <ListGrid label={t('트리거')} fields={TRIGGER_FIELDS} items={triggers} rowIdField="rowKey" height={120} />}
+                  : <ListGrid label={t('트리거')} fields={TRIGGER_FIELDS} items={triggers} rowIdField="rowKey" rowHeight={ADMIN_ROW_HEIGHT} height={130} />}
               </section>
             )}
           </div>

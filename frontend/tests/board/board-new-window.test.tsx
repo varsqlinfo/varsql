@@ -24,6 +24,7 @@ function fakeApi() {
   vi.spyOn(api, 'list').mockResolvedValue({ list: [article], page: { totalCount: 1, currPage: 1, countPerPage: 10 } } as never);
   vi.spyOn(api, 'detail').mockResolvedValue(article);
   vi.spyOn(api, 'comments').mockResolvedValue([]);
+  vi.spyOn(api, 'categories').mockResolvedValue([]);
   return api;
 }
 

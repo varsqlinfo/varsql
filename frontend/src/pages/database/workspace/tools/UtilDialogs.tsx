@@ -18,7 +18,9 @@ import {
   convertTableDdl,
   createTableDdl,
   fetchColumnSearchInfo,
+  fetchDataTypes,
   fetchDdlConvertInfo,
+  matchDataTypes,
   tableTemplateParam,
 } from '../apis/tools';
 import { loadObjectList } from '../objectMetaCache';
@@ -51,8 +53,6 @@ function ScriptResult({ value, fileName, onInsert }: { value: string; fileName: 
   );
 }
 
-const DB_TYPES = ['MYSQL', 'MARIADB', 'ORACLE', 'POSTGRESQL', 'SQLSERVER', 'H2', 'DB2', 'TIBERO', 'CUBRID', 'HSQLDB', 'DERBY', 'SYBASE', 'SQLITE', 'FIREBIRD', 'CLICKHOUSE', 'ALTIBASE', 'OTHER'];
-
 function newColumn(index: number): GenColumn {
   return { name: `COLUMN_${index}`, typeName: 'VARCHAR', length: 255, nullable: 'Y', defaultVal: '', comment: '', primaryKey: false };
 }
@@ -60,20 +60,23 @@ function newColumn(index: number): GenColumn {
 const GEN_ACTION = '$action';
 
 /** 테이블 생성 컬럼 그리드(두 번 눌러 고치기, ☰ 로 순서 바꾸기) */
-const GEN_FIELDS = [
+const GEN_FIELDS_BEFORE_TYPE = [
   { name: 'primaryKey', label: 'PK', width: 50, align: 'center' as const, renderer: { type: 'checkbox' }, editRenderer: { type: 'checkbox' } },
   { name: 'name', label: t('컬럼 이름'), width: 180 },
-  { name: 'typeName', label: t('타입'), width: 130 },
+];
+const GEN_FIELDS_AFTER_TYPE = [
   { name: 'length', label: t('길이'), width: 80, align: 'right' as const, editRenderer: { type: 'number' } },
-  { name: 'nullable', label: 'NULL', width: 70, align: 'center' as const, editRenderer: { type: 'dropdown', listItem: { list: [{ label: 'Y', value: 'Y' }, { label: 'N', value: 'N' }] } } },
+  // 체크 = NULL 허용(PK 와 같은 체크박스)
+  { name: 'nullable', label: 'NULL', width: 60, align: 'center' as const, renderer: { type: 'checkbox' }, editRenderer: { type: 'checkbox' } },
   { name: 'defaultVal', label: t('기본값'), width: 120 },
   { name: 'comment', label: t('설명'), width: 220 },
 ];
 
-type GenRow = GenColumn & { id: string; [GEN_ACTION]: string };
+/** 그리드 행. NULL 허용은 체크박스라 참 / 거짓으로 둔다 */
+type GenRow = Omit<GenColumn, 'nullable'> & { nullable: boolean; id: string; [GEN_ACTION]: string };
 
 function genRow(column: GenColumn): GenRow {
-  return { ...column, id: createUid(), [GEN_ACTION]: t('빼기') };
+  return { ...column, nullable: column.nullable === 'Y', id: createUid(), [GEN_ACTION]: t('빼기') };
 }
 
 /** 그리드 행 → 테이블 생성 컬럼. PK 는 NULL 을 허용하지 않는다 */
@@ -85,7 +88,7 @@ export function toGenColumns(rows: Record<string, unknown>[]): GenColumn[] {
       name: String(row.name ?? ''),
       typeName: String(row.typeName ?? '').trim().toUpperCase(),
       length: Number.isFinite(length) && length > 0 ? length : null,
-      nullable: primaryKey || row.nullable === 'N' ? 'N' : 'Y',
+      nullable: primaryKey || row.nullable === false || row.nullable === 'false' || row.nullable === 'N' ? 'N' : 'Y',
       defaultVal: String(row.defaultVal ?? ''),
       comment: String(row.comment ?? ''),
       primaryKey,
@@ -95,7 +98,8 @@ export function toGenColumns(rows: Record<string, unknown>[]): GenColumn[] {
 
 /** 테이블 생성 SQL 만들기(기존 utils/genTable.jsp). 컬럼은 그리드에서 두 번 눌러 고친다 */
 export function GenTableDialog({ conuid, open, onClose, dbType, onInsert }: DialogProps & { dbType: string; onInsert: (text: string) => void }) {
-  const [target, setTarget] = useState(dbType.toUpperCase());
+  // DB 문법은 지금 연결한 DB 의 것으로 만든다(화면에서 고르지 않는다)
+  const target = dbType.toUpperCase();
   const [tableName, setTableName] = useState('');
   const [tableComment, setTableComment] = useState('');
   // 처음 행. 그 뒤 추가 / 고치기 / 빼기 / 순서는 그리드가 들고 있다가 SQL 을 만들 때 읽는다
@@ -114,8 +118,34 @@ export function GenTableDialog({ conuid, open, onClose, dbType, onInsert }: Dial
   const removeRef = useRef(removeRow);
   removeRef.current = removeRow;
 
+  // 타입 자동 완성 : 고른 DB 문법의 타입 목록을 한 번 받아 두고(같은 DB 는 다시 받지 않는다) 입력할 때는 그 목록에서만 거른다
+  const dataTypesRef = useRef<string[]>([]);
+  useEffect(() => {
+    if (!open) return;
+    let alive = true;
+    dataTypesRef.current = [];
+    fetchDataTypes(conuid, target).then((types) => {
+      if (alive) dataTypesRef.current = types;
+    }).catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [conuid, target, open]);
+
   const fields = useMemo(() => [
-    ...GEN_FIELDS,
+    ...GEN_FIELDS_BEFORE_TYPE,
+    {
+      name: 'typeName',
+      label: t('타입'),
+      width: 150,
+      editRenderer: {
+        type: 'autocomplete',
+        // 목록은 ref 로 읽는다(DB 문법을 바꿔도 그리드를 다시 만들지 않는다). 서버를 부르지 않으므로 기다리지 않는다
+        listItem: { list: (info: { keyword?: string }, callback: (list: string[]) => void) => callback(matchDataTypes(dataTypesRef.current, info?.keyword ?? '')) },
+        autocomplete: { minLength: 0, maxItems: 30, delay: 0, strict: false },
+      },
+    },
+    ...GEN_FIELDS_AFTER_TYPE,
     { name: GEN_ACTION, label: '', width: 56, editable: false, renderer: { type: 'button', click: (info: { item?: GenRow }) => info?.item && removeRef.current(info.item.id) } },
   ], []);
   const options = useMemo(() => ({
@@ -158,12 +188,6 @@ export function GenTableDialog({ conuid, open, onClose, dbType, onInsert }: Dial
         <div className="flex flex-wrap items-end gap-3">
           <TextField id="gen-table-name" label={t('테이블 이름')} required value={tableName} onChange={setTableName} className="w-56" />
           <TextField id="gen-table-comment" label={t('테이블 설명')} value={tableComment} onChange={setTableComment} className="w-64" />
-          <label className="flex flex-col gap-1 text-sm">
-            <span className="font-medium">{t('DB 문법')}</span>
-            <Select value={target} onChange={(e) => setTarget(e.target.value)} className="w-40">
-              {[...new Set([dbType.toUpperCase(), ...DB_TYPES])].map((type) => <option key={type} value={type}>{type}</option>)}
-            </Select>
-          </label>
         </div>
         <section aria-label={t('컬럼')} className="flex flex-col gap-1">
           <div className="flex items-center gap-2">

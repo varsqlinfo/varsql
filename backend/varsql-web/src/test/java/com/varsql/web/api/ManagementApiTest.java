@@ -39,6 +39,8 @@ import com.varsql.core.configuration.Configuration;
 import com.varsql.test.BaseTestCase;
 import com.varsql.test.TestDataFactory;
 import com.varsql.web.VarsqlApplication;
+import com.varsql.web.model.entity.code.CommonCodeEntity;
+import com.varsql.web.repository.code.CommonCodeRepository;
 import com.varsql.web.model.entity.db.DBConnectionEntity;
 import com.varsql.web.model.entity.db.DBManagerEntity;
 import com.varsql.web.model.entity.scheduler.JobEntity;
@@ -81,6 +83,9 @@ class ManagementApiTest extends BaseTestCase {
 
 	@Autowired
 	private MockMvc mockMvc;
+
+	@Autowired
+	private CommonCodeRepository commonCodeRepository;
 
 	@PersistenceContext
 	private EntityManager entityManager;
@@ -460,6 +465,80 @@ class ManagementApiTest extends BaseTestCase {
 		assertNotEquals(ResultStatusCode.SUCCESS.getCode(), otherComments.at("/header/resultCode").asInt(), "other board comments : " + otherComments);
 
 		assertSuccess(json(mockMvc.perform(delete(board1 + "/" + articleId).session(admin).with(csrf())).andReturn()));
+	}
+
+	/** 글 카테고리 : 공통코드(codeKey articleCatg)의 사용 중인 하위 코드만 고를 수 있고, 목록을 카테고리로 조회한다 */
+	@Test
+	void boardArticleCategory() throws Exception {
+		MockHttpSession admin = login(ADMIN_ID);
+		String board = "/api/databases/" + findConuid(admin, DB_1) + "/board/articles";
+
+		CommonCodeEntity root = commonCodeRepository.findByCodeKey("articleCatg");
+		if (root == null) {
+			root = commonCodeRepository.saveAndFlush(categoryCode(CommonCodeEntity.ROOT_ID, "articleCatg", "articleCatg", true));
+		}
+		String usedId = commonCodeRepository.saveAndFlush(categoryCode(root.getCodeId(), "t-used", "t.catg.used", true)).getCodeId();
+		String otherId = commonCodeRepository.saveAndFlush(categoryCode(root.getCodeId(), "t-other", "t.catg.other", true)).getCodeId();
+		String unusedId = commonCodeRepository.saveAndFlush(categoryCode(root.getCodeId(), "t-unused", "t.catg.unused", false)).getCodeId();
+
+		// 사용 중인 하위 코드만 나온다
+		JsonNode categories = json(mockMvc.perform(get(board + "/categories").session(admin)).andReturn());
+		assertSuccess(categories);
+		assertEquals("t-used", findBy(categories.at("/body/list"), "codeId", usedId).path("code").asText(), "categories : " + categories);
+		assertFalse(hasItem(categories.at("/body/list"), "codeId", unusedId), "unused category : " + categories);
+
+		assertSuccess(json(mockMvc.perform(multipart(board).session(admin).with(csrf())
+				.param("title", "catg used").param("contents", "c").param("articleCatg", usedId)).andReturn()));
+		assertSuccess(json(mockMvc.perform(multipart(board).session(admin).with(csrf())
+				.param("title", "catg other").param("contents", "c").param("articleCatg", otherId)).andReturn()));
+		assertSuccess(json(mockMvc.perform(multipart(board).session(admin).with(csrf())
+				.param("title", "catg none").param("contents", "c").param("articleCatg", "")).andReturn()));
+
+		// 고를 수 없는 값(사용 안 함, 없는 코드)으로는 저장하지 않는다
+		for (String invalid : new String[] { unusedId, "no-such-code" }) {
+			JsonNode rejected = json(mockMvc.perform(multipart(board).session(admin).with(csrf())
+					.param("title", "catg invalid").param("contents", "c").param("articleCatg", invalid)).andReturn());
+			assertNotEquals(ResultStatusCode.SUCCESS.getCode(), rejected.at("/header/resultCode").asInt(), "invalid category : " + rejected);
+		}
+
+		// 카테고리로 조회
+		JsonNode all = json(mockMvc.perform(get(board).session(admin)).andReturn());
+		assertEquals(usedId, findBy(all.at("/body/list"), "title", "catg used").path("articleCatg").asText());
+		assertTrue(findBy(all.at("/body/list"), "title", "catg none").path("articleCatg").isNull(), "no category : " + all);
+		assertFalse(hasItem(all.at("/body/list"), "title", "catg invalid"), "invalid saved : " + all);
+
+		JsonNode filtered = json(mockMvc.perform(get(board).param("articleCatg", usedId).session(admin)).andReturn());
+		assertSuccess(filtered);
+		assertEquals(1, filtered.at("/body/list").size(), "filtered : " + filtered);
+		assertEquals("catg used", filtered.at("/body/list/0/title").asText());
+
+		// 고칠 때 카테고리를 바꾸거나 뺀다
+		long articleId = filtered.at("/body/list/0/articleId").asLong();
+		assertSuccess(json(mockMvc.perform(multipart(board + "/" + articleId).session(admin).with(csrf())
+				.param("title", "catg used").param("contents", "c").param("articleCatg", otherId)).andReturn()));
+		assertEquals(otherId, json(mockMvc.perform(get(board + "/" + articleId).session(admin)).andReturn()).at("/body/item/articleCatg").asText());
+		assertEquals(2, json(mockMvc.perform(get(board).param("articleCatg", otherId).session(admin)).andReturn()).at("/body/list").size());
+		assertSuccess(json(mockMvc.perform(multipart(board + "/" + articleId).session(admin).with(csrf())
+				.param("title", "catg used").param("contents", "c").param("articleCatg", "")).andReturn()));
+		assertTrue(json(mockMvc.perform(get(board + "/" + articleId).session(admin)).andReturn()).at("/body/item/articleCatg").isNull());
+	}
+
+	private boolean hasItem(JsonNode list, String field, String value) {
+		for (JsonNode item : list) {
+			if (value.equals(item.path(field).asText())) return true;
+		}
+		return false;
+	}
+
+	private CommonCodeEntity categoryCode(String grpCodeId, String code, String codeKey, boolean useYn) {
+		CommonCodeEntity entity = new CommonCodeEntity();
+		entity.setGrpCodeId(grpCodeId);
+		entity.setCode(code);
+		entity.setCodeName(code);
+		entity.setCodeKey(codeKey);
+		entity.setSortOrder(99);
+		entity.setUseYn(useYn);
+		return entity;
 	}
 
 	/**

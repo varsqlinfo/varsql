@@ -212,6 +212,38 @@ export function tableTemplateParam(dbType: string, tableName: string, columns: G
   };
 }
 
+/** DB 종류별 타입 이름. 한 번 받은 목록은 다시 받지 않는다 */
+const dataTypeCache = new Map<string, Promise<string[]>>();
+
+/**
+ * DB 종류의 데이터 타입 이름(서버 DataTypeFactory 의 값. DB 고유 타입이 먼저 온다).
+ * 테이블 생성 화면의 타입 자동 완성에 쓴다 — 목록을 통째로 받아 두고 화면에서 거른다.
+ */
+export function fetchDataTypes(conuid: string, dbType: string): Promise<string[]> {
+  const key = dbType.toUpperCase();
+  let cached = dataTypeCache.get(key);
+  if (!cached) {
+    cached = request({ url: `${base(conuid)}/utils/gen/data-types`, method: 'get', params: { dbType: key } })
+      .then((result) => ((result.list ?? []) as unknown[]).map(String));
+    // 실패한 요청은 남기지 않는다(다음에 다시 받는다)
+    cached.catch(() => dataTypeCache.delete(key));
+    dataTypeCache.set(key, cached);
+  }
+  return cached;
+}
+
+/**
+ * 타입 자동 완성 목록 : 입력한 글자로 시작하는 타입이 먼저, 그 다음 글자가 들어 있는 타입(대소문자 무시).
+ * 입력이 없으면 받은 순서 그대로.
+ */
+export function matchDataTypes(types: string[], keyword: string, max = 30): string[] {
+  const word = keyword.trim().toUpperCase();
+  if (!word) return types.slice(0, max);
+  const starts = types.filter((type) => type.toUpperCase().startsWith(word));
+  const contains = types.filter((type) => !type.toUpperCase().startsWith(word) && type.toUpperCase().includes(word));
+  return [...starts, ...contains].slice(0, max);
+}
+
 export async function createTableDdl(conuid: string, schema: string, convertDb: string, templateParam: ReturnType<typeof tableTemplateParam>): Promise<string> {
   const result = await request({
     url: `${base(conuid)}/utils/gen/create-table-ddl`,

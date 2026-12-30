@@ -16,8 +16,8 @@
 - 패키지 `varsql-frontend` v2.0.0 · React 19 + TypeScript 5.9(strict) · 빌드 Vite 8 · 패키지 관리자 pnpm 12 · 테스트 vitest 5(happy-dom)
 - JSP 화면을 대체한다. 백엔드는 REST API(`{컨텍스트}/api/**`, 응답 `{header, body}`)만 쓴다. 화면 경로 `{컨텍스트}/app/` (`.env` 의 `VITE_*`)
 - 저장소: `../backend`(Spring Boot 3, Gradle 루트) + `frontend/`. `bootWar` 가 `frontend/dist` 를 war 의 `static/app` 에 넣는다
-- 디렉터리: `src/{http, stores, router, layouts, common, pages/<영역>}`, `tests/<영역>`, `vendor/`(로컬 라이브러리 tgz), `harness/`(점검 · 임시 빌드 · 규칙)
-- 로컬 라이브러리: `@daracl/grid`, `@daracl/grid-react`, `@daracl/sql-parser`, `@daracl/cron-builder`, `@daracl/layout` — 원본은 수정하지 않고 `pnpm pack` tgz 를 `vendor/` 에 둔다
+- 디렉터리: `src/{http, stores, router, layouts, common, pages/<영역>}`, `tests/<영역>`, `harness/`(점검 · 임시 빌드 · 규칙)
+- `@daracl/*` 라이브러리(`grid`, `grid-react`, `sql-parser`, `layout`, `cron-builder`, `tree` …)는 모두 npm 에서 설치한다(`vendor/` tgz 는 2026-12-30 에 없앴다). 원본은 수정하지 않는다
 - 상세 문서: `../docs/10-FRONTEND.md`(구성 · 구현 현황 · 남은 일), `../docs/09-REST-API.md`, `../docs/08-BOOT3-MIGRATION-LOG.md`
 
 ## 명령어
@@ -34,7 +34,7 @@
 | `node harness/scripts/temp-build.mjs [-- <스크립트>]` | 임시 사본에서 `build`(기본) 실행. `dist` · 작업 트리 불변 |
 | `pnpm build` | 실제 `dist` 생성 — **war 를 만들 때만, 사용자 요청 시** |
 
-스킬: `/check-frontend`(현황 점검), `/verify-frontend`(검증), `/i18n-sync`(다국어 사전), `/update-vendor`(로컬 라이브러리 tgz 교체, 사용자만 실행). 에이전트: `frontend-reviewer`(변경 검토, 읽기 전용).
+스킬: `/check-frontend`(현황 점검), `/verify-frontend`(검증), `/i18n-sync`(다국어 사전), `/update-vendor`(npm 에 없는 라이브러리를 tgz 로 쓸 때만, 사용자만 실행). 에이전트: `frontend-reviewer`(변경 검토, 읽기 전용).
 
 ## 코드 스타일
 

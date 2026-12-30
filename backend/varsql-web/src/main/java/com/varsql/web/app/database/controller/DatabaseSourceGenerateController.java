@@ -1,5 +1,6 @@
 package com.varsql.web.app.database.controller;
 
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -30,6 +31,12 @@ public class DatabaseSourceGenerateController {
 			@RequestParam(value = "schema", required = true) String schema,
 			@RequestParam(value = "convertDb", required = true) String convertDb) throws Exception {
 		return VarsqlUtils.getResponseResultItemList(databaseSourceGenImpl.convertTableDDL(preferencesInfo, schema, convertDb));
+	}
+
+	/** DB 종류의 데이터 타입 이름(타입 자동 완성용). 파라미터: dbType */
+	@GetMapping("/data-types")
+	public ResponseResult<?> dataTypes(@RequestParam(value = "dbType", required = true) String dbType) {
+		return VarsqlUtils.getResponseResultItemList(databaseSourceGenImpl.dataTypeNames(dbType));
 	}
 
 	/** 템플릿으로 테이블 생성 DDL 만들기. 파라미터: convertDb, templateParam */

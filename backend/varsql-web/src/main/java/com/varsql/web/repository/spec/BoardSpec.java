@@ -15,6 +15,11 @@ import com.daracl.common.app.beans.SearchParameter;
 public class BoardSpec extends DefaultSpec {
 
 	public static Specification<BoardEntity> boardSearch(String boardCode, SearchParameter param) {
+		return boardSearch(boardCode, param, null);
+	}
+
+	/** articleCatg : 이 카테고리의 글만(비우면 전체) */
+	public static Specification<BoardEntity> boardSearch(String boardCode, SearchParameter param, String articleCatg) {
 		
 		return (root, query, cb) -> {
 			List<Predicate> predicates = new ArrayList<>();
@@ -23,6 +28,10 @@ public class BoardSpec extends DefaultSpec {
 				predicates.add(cb.equal(root.get(BoardEntity.BOARD_CODE), boardCode));
 			}
 			
+			if(articleCatg != null && !articleCatg.trim().isEmpty()) {
+				predicates.add(cb.equal(root.get(BoardEntity.ARTICLE_CATG), articleCatg.trim()));
+			}
+
 			titleOrContents(predicates, root, cb, param);
 						
 			return cb.and(predicates.toArray(new Predicate[0]));

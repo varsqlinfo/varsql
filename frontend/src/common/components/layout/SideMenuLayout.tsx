@@ -1,7 +1,7 @@
 import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { ArrowLeft, ChevronRight, Menu, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Link, matchPath, NavLink, Outlet, useLocation } from 'react-router';
 import { Drawer } from '@/common/components/ui/drawer';
 import { useIsDesktop } from '@/common/hooks/useMediaQuery';
@@ -30,6 +30,8 @@ interface SideMenuLayoutProps {
   title: string;
   menus: SideMenu[];
   backTo?: { to: string; label: string };
+  /** 화면에 들어올 때 하위 메뉴 그룹을 모두 접어 둔다(이전에 펼친 그룹과 현재 화면의 그룹도 접힌 채로 시작 — 매니저 / 관리자) */
+  groupsClosedAtStart?: boolean;
 }
 
 export function isGroup(menu: SideMenu): menu is SideMenuGroup {
@@ -50,10 +52,10 @@ interface MenuState {
   groups: Record<string, boolean>;
 }
 
-function readState(key: string): MenuState {
+function readState(key: string, groupsClosed: boolean): MenuState {
   try {
     const value = JSON.parse(localStorage.getItem(STORAGE_PREFIX + key) ?? '{}') as Partial<MenuState>;
-    return { collapsed: value.collapsed === true, groups: value.groups ?? {} };
+    return { collapsed: value.collapsed === true, groups: groupsClosed ? {} : value.groups ?? {} };
   } catch {
     return { collapsed: false, groups: {} };
   }
@@ -120,9 +122,9 @@ function MenuGroup({ group, open, active, collapsed, onToggle }: { group: SideMe
 }
 
 /** 왼쪽 메뉴 + 본문 화면 틀(관리자 / 매니저 / 환경설정, 기존 _templates/left.jsp) */
-export function SideMenuLayout({ label, title, menus, backTo }: SideMenuLayoutProps) {
+export function SideMenuLayout({ label, title, menus, backTo, groupsClosedAtStart = false }: SideMenuLayoutProps) {
   const { pathname } = useLocation();
-  const [state, setState] = useState(() => readState(label));
+  const [state, setState] = useState(() => readState(label, groupsClosedAtStart));
 
   useEffect(() => {
     localStorage.setItem(STORAGE_PREFIX + label, JSON.stringify(state));
@@ -130,8 +132,13 @@ export function SideMenuLayout({ label, title, menus, backTo }: SideMenuLayoutPr
 
   // 다른 화면에서 들어온 경우에도 현재 메뉴가 속한 그룹은 펼친다(기존: 선택된 메뉴 그룹에 in)
   const activeGroup = menus.find((menu) => isGroup(menu) && menu.items.some((item) => matchesItem(item, pathname)))?.label;
+  const shownPath = useRef(pathname);
   useEffect(() => {
-    if (activeGroup && state.groups[activeGroup] === false) {
+    // 접어 두고 시작하는 메뉴 : 들어온 화면에서는 펼치지 않고, 그 뒤 화면을 옮기면 그 화면의 그룹을 펼친다
+    const moved = shownPath.current !== pathname;
+    shownPath.current = pathname;
+    if (groupsClosedAtStart && !moved) return;
+    if (activeGroup && (groupsClosedAtStart ? state.groups[activeGroup] !== true : state.groups[activeGroup] === false)) {
       setState((prev) => ({ ...prev, groups: { ...prev.groups, [activeGroup]: true } }));
     }
     // 경로가 바뀔 때만 확인한다(사용자가 현재 그룹을 접는 것은 허용)
@@ -144,7 +151,7 @@ export function SideMenuLayout({ label, title, menus, backTo }: SideMenuLayoutPr
 
   // 메뉴 접기(아이콘만)는 데스크톱 너비에서만
   const collapsed = state.collapsed && isDesktop;
-  const isOpen = (group: SideMenuGroup) => state.groups[group.label] ?? group.label === activeGroup;
+  const isOpen = (group: SideMenuGroup) => state.groups[group.label] ?? (!groupsClosedAtStart && group.label === activeGroup);
   const toggleGroup = (group: SideMenuGroup) => setState((prev) => (collapsed
     // 접힌 메뉴에서 그룹을 누르면 메뉴를 펼치고 그 그룹을 연다
     ? { collapsed: false, groups: { ...prev.groups, [group.label]: true } }

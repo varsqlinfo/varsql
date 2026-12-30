@@ -6,6 +6,7 @@ import { confirmDialog } from '@/common/components/ConfirmDialog';
 import CodeTemplatesPage from '@/pages/manager/pages/CodeTemplatesPage';
 
 const api = vi.hoisted(() => ({ fetchCodeTemplates: vi.fn(), saveCodeTemplates: vi.fn(), renderCodeTemplate: vi.fn(), fetchDatabaseOptions: vi.fn() }));
+vi.mock('@/common/components/tree/DaraTreeView', () => import('../mocks/daraTreeView'));
 vi.mock('@/pages/manager/apis', async (importOriginal) => ({ ...(await importOriginal<object>()), ...api }));
 vi.mock('@/common/components/ConfirmDialog', () => ({ confirmDialog: vi.fn(async () => true) }));
 // Monaco 대신 textarea(편집) / pre(보기)

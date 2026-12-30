@@ -1,54 +1,70 @@
+import type { GridFieldOption } from '@daracl/grid-react';
 import type { Note, NoteViewMode } from '../apis';
-import { Search, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import type { ListGridHandle } from '@/common/components/grid/ListGrid';
+import type { PageQuery } from '@/common/hooks/usePagedList';
+import { useCallback, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { confirmDialog } from '@/common/components/ConfirmDialog';
-import { Paginator } from '@/common/components/Paginator';
-import { Button } from '@/common/components/ui/button';
-import { Input } from '@/common/components/ui/input';
-import { Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TableRow } from '@/common/components/ui/table';
-import { usePagedList } from '@/common/hooks/usePagedList';
-import { useSelection } from '@/common/hooks/useSelection';
+import { ADMIN_PAGE_SIZE, ADMIN_ROW_HEIGHT, adminGridHeight } from '@/common/components/grid/gridHeight';
+import { ListGrid } from '@/common/components/grid/ListGrid';
 import { t } from '@/common/i18n';
-import { cn } from '@/common/utils/cn';
-import { FormAlert } from '@/layouts/AuthLayout';
 import { deleteNotes, fetchNotes, markNoteViewed } from '../apis';
 import { NoteDetail } from '../components/NoteDetail';
 import { PageTitle } from '../index';
 
 export { isUserNote, parseSystemNote } from '../components/NoteDetail';
 
+const VIEW_MODES = [{ label: t('받은 쪽지'), value: 'recv' }, { label: t('보낸 쪽지'), value: 'send' }];
+
+/** 받은 쪽지 : 읽은 날짜가 비어 있으면 아직 읽지 않은 쪽지다 */
+const RECV_FIELDS: GridFieldOption[] = [
+  { name: 'noteTitle', label: t('제목'), width: 200 },
+  { name: 'regUserInfo', label: t('보낸 사람'), width: 120 },
+  { name: 'regDt', label: t('받은 날짜'), width: 140 },
+  { name: 'viewDt', label: t('읽은 날짜'), width: 140 },
+];
+
+const SEND_FIELDS: GridFieldOption[] = [
+  { name: 'noteTitle', label: t('제목'), width: 240 },
+  { name: 'recvText', label: t('받는 사람'), width: 200 },
+  { name: 'regDt', label: t('보낸 날짜'), width: 150 },
+];
+
 /** 쪽지함(기존 preferences/noteMgmt.jsp) */
 export default function NotesPage() {
   const [viewMode, setViewMode] = useState<NoteViewMode>('recv');
-  const list = usePagedList((query) => fetchNotes(viewMode, query), [viewMode]);
-  const selection = useSelection(list.items.map((item) => item.noteId));
+  const gridRef = useRef<ListGridHandle>(null);
+  const load = useCallback(async (query: PageQuery) => {
+    const result = await fetchNotes(viewMode, query);
+    return { ...result, list: result.list.map((item) => ({ ...item, recvText: (item.recvUsers ?? []).join(', ') })) };
+  }, [viewMode]);
   const [current, setCurrent] = useState<Note | null>(null);
 
   const changeMode = (mode: NoteViewMode) => {
     setViewMode(mode);
     setCurrent(null);
-    selection.clear();
+    gridRef.current?.clearChecked();
   };
 
   const open = (note: Note) => {
     setCurrent(note);
     if (viewMode === 'recv' && !note.viewDt) {
-      markNoteViewed(note.noteId).then(list.reload).catch(() => undefined);
+      markNoteViewed(note.noteId).then(() => gridRef.current?.reload()).catch(() => undefined);
     }
   };
 
   const onDelete = async () => {
-    if (selection.selected.length === 0) {
+    const ids = (gridRef.current?.checkedItems<Note>() ?? []).map((item) => item.noteId);
+    if (ids.length === 0) {
       toast.error(t('삭제할 쪽지를 선택하세요.'));
       return;
     }
-    if (!await confirmDialog({ title: t('쪽지 삭제'), message: t('선택한 쪽지 {0}건을 삭제할까요?', selection.selected.length), confirmLabel: t('삭제'), destructive: true })) return;
+    if (!await confirmDialog({ title: t('쪽지 삭제'), message: t('선택한 쪽지 {0}건을 삭제할까요?', ids.length), confirmLabel: t('삭제'), destructive: true })) return;
     try {
-      await deleteNotes(viewMode, selection.selected);
-      if (current && selection.isSelected(current.noteId)) setCurrent(null);
-      selection.clear();
-      list.reload();
+      await deleteNotes(viewMode, ids);
+      if (current && ids.includes(current.noteId)) setCurrent(null);
+      gridRef.current?.clearChecked();
+      gridRef.current?.reload();
       toast.success(t('삭제했습니다.'));
     } catch (e) {
       toast.error((e as Error).message);
@@ -56,78 +72,28 @@ export default function NotesPage() {
   };
 
   const recv = viewMode === 'recv';
-  const columns = recv ? 5 : 4;
 
   return (
     <section>
       <PageTitle>{t('쪽지')}</PageTitle>
       <div className="grid gap-5 xl:grid-cols-2">
-        <div className="flex min-w-0 flex-col gap-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <div role="radiogroup" aria-label={t('쪽지함')} className="flex rounded-md border p-0.5">
-              {([['recv', t('받은 쪽지')], ['send', t('보낸 쪽지')]] as const).map(([mode, label]) => (
-                <button
-                  key={mode}
-                  type="button"
-                  role="radio"
-                  aria-checked={viewMode === mode}
-                  className={cn('rounded px-3 py-1 text-sm', viewMode === mode ? 'bg-primary text-primary-foreground' : 'hover:bg-accent')}
-                  onClick={() => changeMode(mode)}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-            <form
-              role="search"
-              className="flex min-w-48 flex-1 gap-1"
-              onSubmit={(event) => {
-                event.preventDefault();
-                list.search();
-              }}
-            >
-              <Input aria-label={t('쪽지 제목 검색')} placeholder={t('제목 검색')} value={list.keyword} onChange={(e) => list.setKeyword(e.target.value)} />
-              <Button type="submit" variant="outline" size="icon" aria-label={t('검색')}><Search /></Button>
-            </form>
-            <Button variant="outline" size="sm" onClick={onDelete}>
-              <Trash2 />
-              {t('삭제')}
-            </Button>
-          </div>
-          {list.error && <FormAlert type="error">{list.error}</FormAlert>}
-          <Table aria-label={recv ? t('받은 쪽지 목록') : t('보낸 쪽지 목록')} aria-busy={list.loading} className="rounded-md border">
-            <TableHeader>
-              <TableRow>
-                <TableHead className="w-8">
-                  <input type="checkbox" aria-label={t('전체 선택')} checked={selection.allSelected} onChange={selection.toggleAll} />
-                </TableHead>
-                <TableHead>{t('제목')}</TableHead>
-                {recv ? <TableHead>{t('보낸 사람')}</TableHead> : <TableHead>{t('받는 사람')}</TableHead>}
-                <TableHead>{recv ? t('받은 날짜') : t('보낸 날짜')}</TableHead>
-                {recv && <TableHead>{t('읽은 날짜')}</TableHead>}
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {list.items.map((item) => (
-                <TableRow key={item.noteId} aria-selected={current?.noteId === item.noteId}>
-                  <TableCell>
-                    <input type="checkbox" aria-label={t('{0} 선택', item.noteTitle)} checked={selection.isSelected(item.noteId)} onChange={() => selection.toggle(item.noteId)} />
-                  </TableCell>
-                  <TableCell className="max-w-64">
-                    <button type="button" className={cn('block max-w-full truncate text-left hover:underline', recv && !item.viewDt && 'font-semibold')} onClick={() => open(item)}>
-                      {item.noteTitle}
-                    </button>
-                  </TableCell>
-                  <TableCell className="max-w-40 truncate text-xs">{recv ? item.regUserInfo : (item.recvUsers ?? []).join(', ')}</TableCell>
-                  <TableCell className="text-xs whitespace-nowrap">{item.regDt}</TableCell>
-                  {recv && <TableCell className="text-xs whitespace-nowrap">{item.viewDt}</TableCell>}
-                </TableRow>
-              ))}
-              {!list.loading && list.items.length === 0 && <TableEmpty colSpan={columns}>{t('쪽지가 없습니다.')}</TableEmpty>}
-            </TableBody>
-          </Table>
-          <Paginator pagination={list.pagination} onChange={list.goPage} />
-        </div>
+        <ListGrid<Note>
+          ref={gridRef}
+          label={recv ? t('받은 쪽지 목록') : t('보낸 쪽지 목록')}
+          fields={recv ? RECV_FIELDS : SEND_FIELDS}
+          load={load}
+          deps={[viewMode]}
+          dropdowns={[{ name: 'viewMode', label: t('쪽지함'), width: 130, options: VIEW_MODES, value: viewMode, onChange: (value) => changeMode(value === 'send' ? 'send' : 'recv') }]}
+          searchPlaceholder={t('제목 검색')}
+          buttons={[{ name: 'delete', label: t('삭제'), icon: 'delete', onClick: () => void onDelete() }]}
+          checkbox
+          pageSize={ADMIN_PAGE_SIZE}
+          rowHeight={ADMIN_ROW_HEIGHT}
+          height={adminGridHeight({ scrollX: true })}
+          rowIdField="noteId"
+          onRowClick={open}
+          rowClickFields={['noteTitle']}
+        />
         <section aria-label={t('쪽지 내용')} className="min-w-0 rounded-md border p-4">
           {current ? <NoteDetail key={`${viewMode}-${current.noteId}`} note={current} viewMode={viewMode} /> : <p className="text-sm text-muted-foreground">{t('쪽지를 선택하세요.')}</p>}
         </section>

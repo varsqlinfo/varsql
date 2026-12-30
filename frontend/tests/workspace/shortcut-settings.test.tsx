@@ -18,6 +18,7 @@ import {
 } from '@/pages/database/workspace/tools/shortcutSettings';
 
 const api = vi.hoisted(() => ({ fetchPreference: vi.fn(), savePreference: vi.fn(), renderTemplate: vi.fn() }));
+vi.mock('@/common/components/tree/DaraTreeView', () => import('../mocks/daraTreeView'));
 vi.mock('@/pages/database/workspace/apis/tools', () => ({ fetchPreference: api.fetchPreference, savePreference: api.savePreference, renderTemplate: api.renderTemplate }));
 vi.mock('@/pages/database/workspace/apis', () => ({ formatSql: vi.fn() }));
 vi.mock('@/common/components/ConfirmDialog', () => ({ confirmDialog: vi.fn(async () => true) }));

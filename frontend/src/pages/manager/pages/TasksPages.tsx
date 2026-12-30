@@ -11,6 +11,7 @@ import { toast } from 'sonner';
 import { confirmDialog } from '@/common/components/ConfirmDialog';
 import { DaraFormView } from '@/common/components/form/DaraFormView';
 import { NumberField, SelectField, TextareaField, TextField } from '@/common/components/form/fields';
+import { ADMIN_PAGE_SIZE, ADMIN_ROW_HEIGHT, adminGridHeight } from '@/common/components/grid/gridHeight';
 import { ListGrid } from '@/common/components/grid/ListGrid';
 import { statusCell } from '@/common/components/grid/status';
 import { PageHeader } from '@/common/components/layout/SideMenuLayout';
@@ -226,8 +227,10 @@ function TaskShell<T extends TaskBase>({ kind, title, description, empty, column
           deps={[kind]}
           searchPlaceholder={t('이름')}
           buttons={buttons}
+          pageSize={ADMIN_PAGE_SIZE}
+          rowHeight={ADMIN_ROW_HEIGHT}
+          height={adminGridHeight()}
           rowIdField="taskId"
-          height={480}
           onRowClick={(item) => fill(fromItem({ ...item, useYn: useYnValue(item.useYn) }))}
           rowClickFields={['taskName']}
         />

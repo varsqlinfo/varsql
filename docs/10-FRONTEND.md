@@ -26,7 +26,6 @@ JSP 화면을 대체하는 React + TypeScript 화면이다. 백엔드는 09 문�
 ### 1.2 폴더
 ```
 frontend/
-  vendor/                  로컬 라이브러리 tgz (daracl-grid, daracl-grid-react, daracl-layout)
   src/
     http/                  axios 래퍼(request, toForm), 응답 형식(api-result)
     stores/user.ts         로그인 사용자 / 권한, 인증 오류(401·440) 처리
@@ -76,14 +75,10 @@ pnpm lint && pnpm typecheck && pnpm test && pnpm build
 ```
 
 ### 2.1 로컬 라이브러리 갱신
-원본 저장소는 수정하지 않고 pack 결과만 `vendor/` 에 둔다.
+`@daracl/*` 라이브러리(grid, grid-react, layout, sql-parser, cron-builder, tree …)는 모두 npm 레지스트리 패키지를 쓴다(2026-12-30 부터. `vendor/` tgz 는 없앴다). 새 버전은 원본 저장소에서 npm 에 올린 뒤 버전을 바꾼다.
 ```bash
-cd F:/09.opensource/daracl/ui-grid && pnpm build && pnpm pack --pack-destination <varsql>/frontend/vendor
-cd F:/09.opensource/daracl/ui-grid-react && pnpm build && pnpm pack --pack-destination <varsql>/frontend/vendor
-cd F:/09.opensource/daracl/ui-layout && pnpm build && pnpm pack --pack-destination <varsql>/frontend/vendor
-cd <varsql>/frontend && pnpm install
+cd <varsql>/frontend && pnpm add @daracl/<이름>@<버전>
 ```
-버전이 바뀌면 `package.json` 과 `pnpm-workspace.yaml` 의 `overrides` 파일명을 함께 바꾼다.
 
 ## 3. 구현 / 검증 현황
 

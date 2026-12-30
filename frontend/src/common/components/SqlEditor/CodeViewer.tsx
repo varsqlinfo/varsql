@@ -24,10 +24,15 @@ interface CodeViewerProps {
   onChange?: (value: string) => void;
   /** 긴 줄을 화면 너비에서 접는다(글 편집용). 기본은 접지 않는다 */
   wordWrap?: boolean;
+  /**
+   * 문서 이름. 같은 편집기로 여러 문서를 바꿔 가며 보여 줄 때 준다.
+   * 편집기를 다시 만들지 않고 문서(model)만 바꾸므로 깜박이지 않고, 실행 취소 이력도 문서별로 남는다.
+   */
+  path?: string;
 }
 
 /** 코드 보기(기존 codeEditor). onChange 가 없으면 읽기 전용. Monaco 는 이 컴포넌트를 쓸 때 불러온다 */
-export default function CodeViewer({ value, language, label, className, onChange, wordWrap = false }: CodeViewerProps) {
+export default function CodeViewer({ value, language, label, className, onChange, wordWrap = false, path }: CodeViewerProps) {
   const readOnly = !onChange;
   const dark = useDarkMode();
   return (
@@ -35,6 +40,7 @@ export default function CodeViewer({ value, language, label, className, onChange
       <Editor
         className={MONACO_CONTAINER_CLASS}
         value={value}
+        path={path}
         language={viewerLanguage(language)}
         theme={dark ? 'vs-dark' : 'vs'}
         onChange={onChange ? (next) => onChange(next ?? '') : undefined}
