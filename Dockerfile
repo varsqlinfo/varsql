@@ -6,7 +6,6 @@ RUN corepack enable
 
 # package.json / lock 이 바뀌었을 때만 의존 패키지를 다시 받는다
 COPY frontend/package.json frontend/pnpm-lock.yaml frontend/pnpm-workspace.yaml* /build/frontend/
-COPY frontend/vendor /build/frontend/vendor
 RUN pnpm install --frozen-lockfile
 
 COPY frontend /build/frontend

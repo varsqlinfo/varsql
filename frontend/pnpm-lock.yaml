@@ -185,7 +185,7 @@ overrides:
   dompurify: 3.5.1
   htmlparser2: 12.0.0
   domutils: 4.1.2
-  '@daracl/grid': 1.1.0
+  '@daracl/grid': 1.1.1
 
 importers:
 
@@ -207,11 +207,11 @@ importers:
         specifier: 0.1.1
         version: 0.1.1(@daracl/core@0.0.16)(@daracl/datetimepicker@0.0.21(@daracl/core@0.0.16))(@daracl/toast@0.0.14(@daracl/core@0.0.16))
       '@daracl/grid':
-        specifier: 1.1.0
-        version: 1.1.0(@daracl/core@0.0.16)
+        specifier: 1.1.1
+        version: 1.1.1(@daracl/core@0.0.16)
       '@daracl/grid-react':
-        specifier: 1.0.7
-        version: 1.0.7(@daracl/core@0.0.16)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 1.1.1
+        version: 1.1.1(@daracl/core@0.0.16)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@daracl/layout':
         specifier: 0.1.1
         version: 0.1.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -420,15 +420,15 @@ packages:
       '@daracl/datetimepicker': '>=0.0.19 <0.1.0'
       '@daracl/toast': '>=0.0.10 <0.1.0'
 
-  '@daracl/grid-react@1.0.7':
-    resolution: {integrity: sha512-pODJqCjjeH5/FIfwGpphSC9o2gtTKtvkj+UQ4wZ2ml5cbFPNkezEd7czDARRGjtMA3HHNuJJpj91wun3vMOShw==}
+  '@daracl/grid-react@1.1.1':
+    resolution: {integrity: sha512-Mns7YDROqdEYBSzKPJ7yngQmxXVKUOExFHZR6vXUGj3Oe7h2kidBAx7GhIm5VngmNH6dQpwPKF9tobjpvC/EYw==}
     engines: {node: ^20.19.0 || >=22.12.0}
     peerDependencies:
       react: ^18.2.0 || ^19.0.0
       react-dom: ^18.2.0 || ^19.0.0
 
-  '@daracl/grid@1.1.0':
-    resolution: {integrity: sha512-RtAfP/oekRPs+n+/TxWEoPbaZ2rdFrHD0Ztzrn0CXfZo/A9xUzVpfhu/J0DTTUrc+kRUhtv6LbIn3Gq0WFt5rQ==}
+  '@daracl/grid@1.1.1':
+    resolution: {integrity: sha512-/d6e4TgkOvu4X96G1kMRvGWgyeDBgPhDSB/jr7smXE3ay+FPCkxSm0d69oQEgKSdw4jO0fNKh9dGTkumrC7Jbw==}
     engines: {node: ^20.19.0 || >=22.12.0}
     peerDependencies:
       '@daracl/core': '>=0.0.15 <0.1.0'
@@ -2142,16 +2142,16 @@ snapshots:
     transitivePeerDependencies:
       - sass
 
-  '@daracl/grid-react@1.0.7(@daracl/core@0.0.16)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@daracl/grid-react@1.1.1(@daracl/core@0.0.16)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@daracl/grid': 1.1.0(@daracl/core@0.0.16)
+      '@daracl/grid': 1.1.1(@daracl/core@0.0.16)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
     transitivePeerDependencies:
       - '@daracl/core'
       - sass
 
-  '@daracl/grid@1.1.0(@daracl/core@0.0.16)':
+  '@daracl/grid@1.1.1(@daracl/core@0.0.16)':
     dependencies:
       '@daracl/core': 0.0.16
       '@daracl/ui-style': 0.0.8

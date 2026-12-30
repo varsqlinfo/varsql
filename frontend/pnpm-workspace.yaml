@@ -11,7 +11,8 @@ minimumReleaseAgeExclude:
   - "@daracl/layout@0.1.1"
   - "@daracl/cron-builder@0.1.1"
   - "@daracl/tree@0.1.0 || 0.1.1 || 0.1.2"
-  - "@daracl/grid@1.1.0"
+  - "@daracl/grid@1.1.1"
+  - "@daracl/grid-react@1.1.1"
 
 overrides:
   # 보안 권고 대응(2026-12-23): 간접 의존성을 고친 버전으로 올린다
@@ -20,9 +21,9 @@ overrides:
   "dompurify": "3.5.1"
   "htmlparser2": "12.0.0"
   "domutils": "4.1.2"
-  # @daracl/grid-react 1.0.7 은 @daracl/grid 를 1.0.7 로 고정한다. grid 1.1.0(편집 렌더러 autocomplete)을 같이 쓰도록 맞춘다.
-  # grid-react 가 grid 1.1.0 을 쓰는 버전으로 배포되면 grid-react 를 올리고 이 줄을 지운다
-  "@daracl/grid": "1.1.0"
+  # @daracl/grid-react 1.1.1 은 @daracl/grid 를 1.1.0 으로 고정한다. grid 1.1.1 을 같이 쓰도록 맞춘다.
+  # grid-react 가 grid 1.1.1 을 쓰는 버전으로 배포되면 grid-react 를 올리고 이 줄을 지운다
+  "@daracl/grid": "1.1.1"
 
 # 의존성을 정확한 버전으로 기록한다
 saveExact: true
