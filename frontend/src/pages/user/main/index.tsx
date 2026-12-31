@@ -154,6 +154,11 @@ export default function UserMainPage() {
   activeTabRef.current = opened.find((tab) => tab.conuid === active);
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      // F11 : 브라우저의 전체 화면으로 바뀌지 않게 한다(SQL 편집기에서는 SQL 실행 키). 편집기가 받도록 전파는 막지 않는다
+      if (e.key === 'F11') {
+        e.preventDefault();
+        return;
+      }
       if (!isRefreshKey(e)) return;
       const tab = activeTabRef.current;
       if (!tab) return;

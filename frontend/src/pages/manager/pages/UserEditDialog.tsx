@@ -90,8 +90,8 @@ export function UserEditDialog({ user, onClose, onSaved }: UserEditDialogProps) 
       onClose={onClose}
       footer={(
         <>
-          <Button variant="outline" onClick={onClose} disabled={busy}>{t('취소')}</Button>
           <Button onClick={save} disabled={busy}>{t('저장')}</Button>
+          <Button variant="outline" onClick={onClose} disabled={busy}>{t('취소')}</Button>
         </>
       )}
     >

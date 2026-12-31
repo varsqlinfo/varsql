@@ -8,6 +8,7 @@ import { DaraGrid } from '@daracl/grid-react';
 import { Database, RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
+import { useInitialFitFields } from '@/common/components/grid/fitFields';
 import { GRID_SEARCH, WORKSPACE_GRID_BODY, WORKSPACE_GRID_STYLE } from '@/common/components/grid/gridSearch';
 import { Button } from '@/common/components/ui/button';
 import { DialogBackdropLock } from '@/common/components/ui/dialog';
@@ -121,6 +122,8 @@ export function ObjectPanel({ panel }: PanelComponentProps) {
   const gridItems = useMemo(() => objects.map((item) => ({ name: item.name, remarks: item.remarks ?? '' })), [objects]);
   // 위 스키마 줄과 유형 탭 줄 높이를 뺀다
   const gridHeight = Math.max(80, Math.floor(panel.height) - HEAD_HEIGHT);
+  // 컬럼 넓이 : 처음 그릴 때 패널 넓이에 맞춘다(그 뒤에는 그대로 — 좁히면 가로 스크롤)
+  const objectFields = useInitialFitFields(OBJECT_FIELDS, panel.width);
 
   const insertSql = async (kind: SqlKind, name: string) => {
     try {
@@ -182,8 +185,8 @@ export function ObjectPanel({ panel }: PanelComponentProps) {
   actions.current = { objectType, selectObject, editorInsert, runSelect, openMenu };
   const onCellClick = useMemo(() => (info: GridCell) => {
     const name = info?.item?.name;
-    if (!name) return;
-    // 한 번 누르면 선택만(메타 정보). 데이터 조회는 더블클릭
+    // 객체명 칸을 눌렀을 때만 메타 정보를 바꾼다(설명 칸 · 우클릭은 바꾸지 않는다). 데이터 조회는 더블클릭
+    if (!name || info.field?.name !== 'name') return;
     const { objectType: type, selectObject: select } = actions.current;
     select({ objectType: type, name });
   }, []);
@@ -207,7 +210,6 @@ export function ObjectPanel({ panel }: PanelComponentProps) {
         const name = info?.item?.name;
         const evt = ctx?.evt;
         if (!name || !evt) return;
-        actions.current.selectObject({ objectType: actions.current.objectType, name });
         actions.current.openMenu({ x: evt.clientX, y: evt.clientY, name });
       },
     },
@@ -345,7 +347,7 @@ export function ObjectPanel({ panel }: PanelComponentProps) {
         <DaraGrid
           key={objectType}
           items={gridItems}
-          fields={OBJECT_FIELDS}
+          fields={objectFields}
           height={gridHeight}
           gridStyle={WORKSPACE_GRID_STYLE}
           options={gridOptions}

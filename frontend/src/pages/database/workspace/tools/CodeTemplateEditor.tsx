@@ -175,6 +175,13 @@ export function CodeTemplateEditor({ sourceKey, load: loadValue, save, preview, 
     else toast.info(drag?.templateId ? t('하위 메뉴는 같은 메뉴 안에서만 순서를 바꿀 수 있습니다.') : t('메뉴는 메뉴끼리만 순서를 바꿀 수 있습니다.'));
   };
 
+  // 끄는 동안 : 놓을 수 없는 위치는 트리가 ✖ 로 보여 준다
+  const canMove = (id: string, targetId: string, position: TreeDropPosition) => {
+    const drag = nodes.get(id);
+    const drop = nodes.get(targetId);
+    return !!drag && !!drop && moveMenuNode(groups, drag, drop, position) !== null;
+  };
+
   const addTemplateTo = (id: string) => {
     const node = nodes.get(id);
     if (node) addTemplate(node.groupId);
@@ -281,11 +288,13 @@ export function CodeTemplateEditor({ sourceKey, load: loadValue, save, preview, 
               items={treeItems}
               rootNode={TREE_ROOT}
               showRoot={false}
-              height="100%"
+              // 메뉴가 많아도 화면이 길어지지 않게 높이를 정하고, 넘치면 트리 안에서 스크롤한다
+              height={450}
               selectedId={selection ? nodeId(selection) : undefined}
               onSelect={selectNode}
               buttons={treeButtons}
               onMove={onMove}
+              canMove={canMove}
               onDeleteKey={removeNode}
             />
           </div>

@@ -29,7 +29,7 @@ import { loadObjectColumns, loadObjectList } from '../objectMetaCache';
 import { setAiEditorBridge } from '../plugins/ai/aiEditorBridge';
 import { canReplaceSelection, isEditorChanged, missingParameterNames } from '../plugins/ai/aiSql';
 import { AiSqlDiffDialog } from '../plugins/ai/AiSqlChatPanel';
-import { registerSqlCompletion, setCompletionSource } from '../sqlCompletion';
+import { findObjectAt, registerSqlCompletion, setCompletionSource } from '../sqlCompletion';
 import { isDirty, missingParams, newParamRow, serializeSqlParam, useSqlTabs, useSqlTabStore } from '../sqlTabs';
 import { defaultSchemaOf, limitOptions, schemaListOf, useWorkspace } from '../store';
 import { openTextDiffWindow } from '../tools/AboutDialogs';
@@ -451,6 +451,8 @@ export function SqlEditorPanel({ panel }: PanelComponentProps) {
       editor.addAction({ id: 'varsql.execute', label: t('실행'), keybindings: binding('run'), contextMenuGroupId: '0_varsql', contextMenuOrder: 1, run: () => actionsRef.current.run() }),
       ...(planSupported ? [editor.addAction({ id: 'varsql.explain', label: t('실행계획'), keybindings: binding('explain'), contextMenuGroupId: '0_varsql', contextMenuOrder: 1.5, run: () => actionsRef.current.explain() })] : []),
       editor.addAction({ id: 'varsql.format', label: t('포맷'), keybindings: binding('format'), contextMenuGroupId: '0_varsql', contextMenuOrder: 2, run: () => void actionsRef.current.format() }),
+      // F11 은 설정과 관계없이 항상 실행한다(브라우저의 전체 화면은 사용자 메인에서 막는다)
+      editor.addAction({ id: 'varsql.executeF11', label: `${t('실행')} (F11)`, keybindings: [monaco.KeyCode.F11], run: () => actionsRef.current.run() }),
       editor.addAction({ id: 'varsql.diff', label: 'Diff', contextMenuGroupId: '0_varsql', contextMenuOrder: 3, run: () => actionsRef.current.openDiff() }),
       editor.addAction({ id: 'varsql.board', label: t('게시판에 추가'), contextMenuGroupId: '0_varsql', contextMenuOrder: 4, run: () => actionsRef.current.addToBoard() }),
       editor.addAction({ id: 'varsql.cancel', label: shortcutCommandLabel('cancel'), keybindings: binding('cancel'), run: () => void actionsRef.current.cancel() }),
@@ -459,6 +461,54 @@ export function SqlEditorPanel({ panel }: PanelComponentProps) {
     ];
     return () => disposables.forEach((item) => item.dispose());
   }, [mountedEditor, shortcuts, planSupported]);
+
+  // Ctrl(⌘) + 클릭 : 가리킨 이름이 보고 있는 스키마의 테이블 / 뷰이면 메타 정보 패널에 보여 준다. Ctrl 을 누른 채 올리면 밑줄로 알린다
+  const selectObject = useWorkspace((state) => state.selectObject);
+  useEffect(() => {
+    const editor = mountedEditor;
+    if (!editor) return undefined;
+    const marks = editor.createDecorationsCollection();
+    let sequence = 0;
+    const clear = () => {
+      sequence += 1;
+      marks.clear();
+    };
+    type MouseInfo = Parameters<Parameters<typeof editor.onMouseMove>[0]>[0];
+    /** Ctrl 을 누른 채 글자 위에 있을 때만 그 위치 */
+    const pointed = (info: MouseInfo) => ((info.event.ctrlKey || info.event.metaKey) && info.target.type === monaco.editor.MouseTargetType.CONTENT_TEXT ? info.target.position : null);
+    const find = (position: { lineNumber: number; column: number }) => {
+      const model = editor.getModel();
+      return model ? findObjectAt(conuid, model.getLineContent(position.lineNumber), position.column) : Promise.resolve(null);
+    };
+    const disposables = [
+      editor.onMouseMove((info) => {
+        const position = pointed(info);
+        if (!position) {
+          clear();
+          return;
+        }
+        sequence += 1;
+        const mine = sequence;
+        void find(position).then((found) => {
+          if (mine !== sequence) return;
+          marks.set(found ? [{ range: new monaco.Range(position.lineNumber, found.startColumn, position.lineNumber, found.endColumn), options: { inlineClassName: 'varsql-object-link' } }] : []);
+        });
+      }),
+      editor.onMouseDown((info) => {
+        const position = pointed(info);
+        if (!position || !info.event.leftButton) return;
+        void find(position).then((found) => found && selectObject({ objectType: found.object.type, name: found.object.name }));
+      }),
+      editor.onKeyUp((event) => {
+        if (!event.ctrlKey && !event.metaKey) clear();
+      }),
+      editor.onMouseLeave(clear),
+    ];
+    return () => {
+      disposables.forEach((item) => item.dispose());
+      marks.clear();
+    };
+  }, [mountedEditor, conuid, selectObject]);
 
   const onMount: OnMount = (editor) => {
     editorRef.current = editor;

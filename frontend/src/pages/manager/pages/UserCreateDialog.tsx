@@ -97,8 +97,8 @@ export function UserCreateDialog({ open, onClose, onCreated }: UserCreateDialogP
       initialFocusId="user-create-uid"
       footer={(
         <>
-          <Button variant="outline" onClick={onClose} disabled={busy}>{t('취소')}</Button>
           <Button type="submit" form="user-create-form" disabled={busy}>{busy ? t('등록 중…') : t('등록')}</Button>
+          <Button variant="outline" onClick={onClose} disabled={busy}>{t('취소')}</Button>
         </>
       )}
     >

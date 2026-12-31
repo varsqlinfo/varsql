@@ -352,8 +352,8 @@ export function AiSqlDiffDialog({ original, modified, onApply, onClose }: { orig
         <p className="text-xs text-muted-foreground">{t('왼쪽은 편집기의 SQL, 오른쪽은 AI 가 만든 SQL 입니다.')}</p>
         <LazyDiffViewer className="min-h-0 flex-1 rounded border" original={original} modified={modified} label={t('SQL 비교')} />
         <div className="flex justify-end gap-2">
-          <Button variant="outline" size="sm" onClick={onClose}>{t('닫기')}</Button>
           <Button size="sm" onClick={onApply}>{t('SQL 바꾸기')}</Button>
+          <Button variant="outline" size="sm" onClick={onClose}>{t('닫기')}</Button>
         </div>
       </div>
     </Dialog>

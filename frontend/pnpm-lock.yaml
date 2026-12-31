@@ -222,8 +222,8 @@ importers:
         specifier: 0.0.14
         version: 0.0.14(@daracl/core@0.0.16)
       '@daracl/tree':
-        specifier: 0.1.2
-        version: 0.1.2(@daracl/core@0.0.16)
+        specifier: 0.1.3
+        version: 0.1.3(@daracl/core@0.0.16)
       '@hugerte/hugerte-react':
         specifier: 2.0.2
         version: 2.0.2(hugerte@1.0.15)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -468,8 +468,8 @@ packages:
     peerDependencies:
       '@daracl/core': ^0.0.15
 
-  '@daracl/tree@0.1.2':
-    resolution: {integrity: sha512-kZOHroDKANTcxW0Jl2lp9H71+lUTGqRHSJ2fVzhIHt/kvV18q2Zf161F32hpJ+0FvnhIqIgYekZdizPPiZzFLA==}
+  '@daracl/tree@0.1.3':
+    resolution: {integrity: sha512-GKjkkYE4dT+SFhgotz6etoFPSzExZTqZYX01zyBlOJ30g/QIvd6osCLkcKHuVGBVbjJTOOk6fEg0J6ndG+uMyg==}
     engines: {node: ^20.19.0 || >=22.12.0}
     peerDependencies:
       '@daracl/core': '>=0.0.16'
@@ -2206,7 +2206,7 @@ snapshots:
     transitivePeerDependencies:
       - sass
 
-  '@daracl/tree@0.1.2(@daracl/core@0.0.16)':
+  '@daracl/tree@0.1.3(@daracl/core@0.0.16)':
     dependencies:
       '@daracl/core': 0.0.16
       '@daracl/ui-style': 0.0.8

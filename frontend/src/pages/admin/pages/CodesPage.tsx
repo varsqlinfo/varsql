@@ -240,8 +240,8 @@ export default function CodesPage() {
         footer={(
           <>
             {editing?.code && !editingSystem && <Button variant="outline" className="mr-auto text-destructive" onClick={remove} disabled={busy}>{t('삭제')}</Button>}
-            <Button variant="outline" onClick={() => setEditing(null)}>{t('취소')}</Button>
             <Button onClick={save} disabled={busy}>{t('저장')}</Button>
+            <Button variant="outline" onClick={() => setEditing(null)}>{t('취소')}</Button>
           </>
         )}
       >

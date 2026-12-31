@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/common/components/SqlEditor/monaco', () => ({ monaco: {} }));
 
-const { conuidOfModelPath, invalidateCompletion, setCompletionSource, suggest } = await import('@/pages/database/workspace/sqlCompletion');
+const { conuidOfModelPath, describeAt, findObjectAt, hoverMarkdown, invalidateCompletion, setCompletionSource, suggest } = await import('@/pages/database/workspace/sqlCompletion');
 
 const tables = {
   PUBLIC: [
@@ -128,6 +128,59 @@ describe('SQL 자동완성', () => {
     invalidateCompletion('C1');
     await labels('select * from |');
     expect(loadObjects).toHaveBeenCalledTimes(4);
+  });
+
+  it('가리킨 이름이 보고 있는 스키마의 테이블이면 그 객체와 범위를 준다(Ctrl + 클릭)', async () => {
+    source();
+    const line = 'select b.TITLE from PUBLIC.tb_board b, "MENU" m, OTHER.T_OTHER o';
+    const at = (text: string, offset = 1) => findObjectAt('C1', line, line.indexOf(text) + 1 + offset);
+    // 대소문자를 가리지 않고, 이름의 처음 · 끝 위치도 찾는다
+    expect(await at('tb_board')).toMatchObject({ object: { name: 'TB_BOARD', type: 'table' }, startColumn: line.indexOf('tb_board') + 1, endColumn: line.indexOf('tb_board') + 9 });
+    expect((await at('tb_board', 0))?.object.name).toBe('TB_BOARD');
+    expect((await at('tb_board', 8))?.object.name).toBe('TB_BOARD');
+    // 따옴표로 감싼 이름
+    expect((await at('"MENU"'))?.object.name).toBe('MENU');
+    // 다른 스키마의 객체, 스키마 이름, 별칭.컬럼, 키워드는 찾지 않는다
+    expect(await at('T_OTHER')).toBeNull();
+    expect(await at('PUBLIC')).toBeNull();
+    expect(await at('TITLE')).toBeNull();
+    expect(await at('select')).toBeNull();
+    // DB 정보가 없는 편집기
+    expect(await findObjectAt(null, line, 5)).toBeNull();
+  });
+
+  it('마우스를 올린 이름이 테이블 / 컬럼이면 설명을 준다', async () => {
+    const { loadColumns } = source();
+    loadColumns.mockResolvedValue([{ name: 'MENU_ID', typeAndLength: 'INT', comment: '메뉴 번호' }, { name: 'MENU_NAME' }] as never);
+    const sql = 'select b.TITLE, m.menu_id, MENU_NAME, x.NOPE\nfrom TB_BOARD b join MENU m on m.MENU_ID = b.BOARD_ID\nwhere OTHER.T_OTHER is null and b.TITLE = \'MENU\'';
+    const at = async (text: string, nth = 0) => {
+      let offset = -1;
+      for (let i = 0; i <= nth; i += 1) offset = sql.indexOf(text, offset + 1);
+      const found = await describeAt('C1', sql, offset + 1);
+      return found && { items: found.items, text: sql.slice(found.start, found.end) };
+    };
+    // 테이블 : 종류와 설명
+    expect(await at('TB_BOARD')).toEqual({ items: [{ name: 'TB_BOARD', detail: 'table', comment: '게시판' }], text: 'TB_BOARD' });
+    // 별칭.컬럼 : 그 테이블의 컬럼(유형, 설명). 대소문자를 가리지 않는다
+    expect(await at('TITLE')).toEqual({ items: [{ name: 'TB_BOARD.TITLE', detail: 'VARCHAR(200)', comment: undefined }], text: 'TITLE' });
+    expect((await at('menu_id'))?.items).toEqual([{ name: 'MENU.MENU_ID', detail: 'INT', comment: '메뉴 번호' }]);
+    // 이름만 쓴 컬럼 : 이 문장의 테이블에서 찾는다
+    expect((await at('MENU_NAME'))?.items).toEqual([{ name: 'MENU.MENU_NAME', detail: undefined, comment: undefined }]);
+    // 별칭 : 가리키는 테이블
+    expect((await at(' b ', 0)) ?? (await describeAt('C1', sql, sql.indexOf('TB_BOARD b') + 10))).toMatchObject({ items: [{ name: 'TB_BOARD' }] });
+    // 다른 스키마의 테이블
+    expect((await at('T_OTHER'))?.items).toEqual([{ name: 'T_OTHER', detail: 'table', comment: undefined }]);
+    // 없는 컬럼, 키워드, 문자열 안은 설명이 없다
+    expect(await at('NOPE')).toBeNull();
+    expect(await at('select')).toBeNull();
+    expect(await at('MENU', 3)).toBeNull();
+    expect(await describeAt(null, sql, 10)).toBeNull();
+  });
+
+  it('말풍선 글 : 이름은 코드로, 설명의 markdown 기호는 글자 그대로', () => {
+    expect(hoverMarkdown({ name: 'TB_BOARD', detail: 'table', comment: '게시판' })).toBe('`TB_BOARD` · table  \n게시판');
+    expect(hoverMarkdown({ name: 'T.C', detail: 'INT' })).toBe('`T.C` · INT');
+    expect(hoverMarkdown({ name: 'T.C', comment: '*a* <b>\n2줄' })).toBe('`T.C`  \n\\*a\\* \\<b\\>  \n2줄');
   });
 
   it('DB 정보가 없는 편집기는 키워드 / 함수만', async () => {

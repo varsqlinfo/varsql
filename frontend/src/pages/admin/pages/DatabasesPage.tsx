@@ -437,8 +437,8 @@ function PasswordViewDialog({ target, onClose }: { target: DatabaseItem | null; 
       initialFocusId="db-pw-user"
       footer={(
         <>
-          <Button variant="outline" onClick={onClose}>{t('닫기')}</Button>
           <Button onClick={() => void submit()}>{t('보기')}</Button>
+          <Button variant="outline" onClick={onClose}>{t('닫기')}</Button>
         </>
       )}
     >

@@ -36,7 +36,7 @@ let sequence = 0;
  * 노드 그리기 · 펼치기 · 선택 · 키보드 이동은 트리 컴포넌트의 기능을 그대로 쓴다.
  * items 가 바뀌면 트리를 다시 만들고, 고른 노드(selectedId)는 그대로 둔다.
  */
-export function DaraTreeView({ label, items, rootNode, selectedId, onSelect, height = 420, className, selectOnWholeRow = false, expandButtons = false, buttons, showRoot = true, onMove, onDeleteKey }: {
+export function DaraTreeView({ label, items, rootNode, selectedId, onSelect, height = 420, className, selectOnWholeRow = false, expandButtons = false, buttons, showRoot = true, onMove, canMove, onDeleteKey }: {
   /** 스크린 리더용 이름 */
   label: string;
   items: TreeItem[];
@@ -59,6 +59,8 @@ export function DaraTreeView({ label, items, rootNode, selectedId, onSelect, hei
    * (트리가 스스로 옮기지 않으므로 받아들이지 않을 위치는 아무 것도 하지 않으면 된다).
    */
   onMove?: (id: string, targetId: string, position: TreeDropPosition) => void;
+  /** 끄는 동안 그 위치에 놓을 수 있는지. false 면 트리가 ✖ 로 보여 주고 놓아도 onMove 를 부르지 않는다. 마우스를 움직일 때마다 불리므로 가볍게 판단한다 */
+  canMove?: (id: string, targetId: string, position: TreeDropPosition) => boolean;
   /** 노드에서 Delete 키를 눌렀을 때. 트리가 확인 없이 노드를 지우는 기본 동작은 항상 막는다 */
   onDeleteKey?: (id: string) => void;
 }) {
@@ -72,6 +74,8 @@ export function DaraTreeView({ label, items, rootNode, selectedId, onSelect, hei
   buttonsRef.current = buttons;
   const onMoveRef = useRef(onMove);
   onMoveRef.current = onMove;
+  const canMoveRef = useRef(canMove);
+  canMoveRef.current = canMove;
   const onDeleteKeyRef = useRef(onDeleteKey);
   onDeleteKeyRef.current = onDeleteKey;
   const dnd = onMove !== undefined;
@@ -97,10 +101,22 @@ export function DaraTreeView({ label, items, rootNode, selectedId, onSelect, hei
       items: items.map((item) => ({ ...item })),
       rootNode: { ...rootNode },
       enableRootNode: showRoot,
-      ...(dnd
-        ? {
-            plugins: {
+      plugins: {
+        keydown: {
+          // Delete 키 : 트리가 바로 지우지 않게 하고 화면에 알린다(지우기는 화면이 확인한 뒤 items 로 반영한다)
+          remove: (info: { item?: { id?: string | number } }) => {
+            const id = info?.item?.id;
+            if (id !== undefined && String(id) !== rootNode.id) onDeleteKeyRef.current?.(String(id));
+            return false;
+          },
+        },
+        ...(dnd
+          ? {
               dnd: {
+                allow: (info: { item?: { id?: string | number }; dropItem?: { id?: string | number }; position?: TreeDropPosition }) => {
+                  if (info?.item?.id === undefined || info.dropItem?.id === undefined || !info.position) return true;
+                  return canMoveRef.current?.(String(info.item.id), String(info.dropItem.id), info.position) ?? true;
+                },
                 // 순서는 화면 상태가 정한다. 트리가 직접 옮기지 않게 항상 false
                 drop: (info: { item?: { id?: string | number }; dropItem?: { id?: string | number }; position?: TreeDropPosition }) => {
                   if (info?.item?.id !== undefined && info.dropItem?.id !== undefined && info.position) {
@@ -109,9 +125,9 @@ export function DaraTreeView({ label, items, rootNode, selectedId, onSelect, hei
                   return false;
                 },
               },
-            },
-          }
-        : {}),
+            }
+          : {}),
+      },
       enableIcon: true,
       selectOnWholeRow,
       buttonViewMode: 'hover',
@@ -134,21 +150,7 @@ export function DaraTreeView({ label, items, rootNode, selectedId, onSelect, hei
     } as unknown as TreeOptions);
     treeRef.current = tree;
     select(selectedRef.current);
-    // Delete 키 : 트리는 확인 없이 노드를 지운다. 먼저 받아 막고 화면에 알린다
-    const container = document.getElementById(containerId);
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Delete') return;
-      const target = event.target as HTMLElement | null;
-      if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
-      event.stopImmediatePropagation();
-      event.preventDefault();
-      const config = (tree as unknown as { config?: { focusNode?: { id?: string | number }; selectedNode?: { id?: string | number } } }).config;
-      const id = (config?.focusNode ?? config?.selectedNode)?.id;
-      if (id !== undefined && String(id) !== rootNode.id) onDeleteKeyRef.current?.(String(id));
-    };
-    container?.addEventListener('keydown', onKeyDown, true);
     return () => {
-      container?.removeEventListener('keydown', onKeyDown, true);
       treeRef.current = null;
       tree.destroy();
     };

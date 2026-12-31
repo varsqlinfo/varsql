@@ -7,6 +7,7 @@ import { t } from '@/common/i18n';
 import { cn } from '@/common/utils/cn';
 import { useUserRealtime } from '@/common/ws/useUserRealtime';
 import { homePath, useUserStore } from '@/stores/user';
+import { FullscreenButton } from './FullscreenButton';
 import { NoteAlarm } from './NoteAlarm';
 import { currentArea, screenLinks, UserMenu } from './UserMenu';
 
@@ -91,6 +92,8 @@ export default function MainLayout() {
           )}
           <div className="ml-auto flex items-center gap-1">
             {canUsePreferences && <NoteAlarm openInNewTab={onUserMain} />}
+            {/* 전체 화면 : 사용자 메인(SQL 작업 화면)에서만 */}
+            {onUserMain && <FullscreenButton />}
             <UserMenu
               fullname={user?.fullname}
               uid={user?.uid}

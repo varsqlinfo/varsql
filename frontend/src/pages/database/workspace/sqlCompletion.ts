@@ -1,6 +1,6 @@
 import type { CompletionResult, TableRef } from '@daracl/sql-parser';
 import type { languages } from 'monaco-editor';
-import { complete, getDialect } from '@daracl/sql-parser';
+import { complete, getDialect, parse, statementAt } from '@daracl/sql-parser';
 import { monaco } from '@/common/components/SqlEditor/monaco';
 
 /**
@@ -184,6 +184,124 @@ export async function suggest(conuid: string | null, textBefore: string, textAft
     .sort((a, b) => a.order - b.order);
 }
 
+/* ---------- 편집기에서 가리킨 객체 ---------- */
+
+/** 이름 하나 : "따옴표", `백틱`, [대괄호] 로 감싼 것 또는 글자 · 숫자 · _ $ # */
+const NAME_TOKEN = /"[^"]+"|`[^`]+`|\[[^\]]+\]|[\p{L}_][\p{L}\p{N}_$#]*/gu;
+
+function unquote(token: string): string {
+  return /^["`[]/.test(token) ? token.slice(1, -1) : token;
+}
+
+/**
+ * 편집기 한 줄에서 column(1부터) 위치의 이름이 보고 있는 스키마의 테이블 / 뷰이면 그 객체와 이름의 범위.
+ * `스키마.이름` 은 스키마가 보고 있는 스키마일 때만 찾는다(메타 정보는 보고 있는 스키마의 것만 보여 준다).
+ * 별칭 · 컬럼(`a.NAME`)은 찾지 않는다.
+ */
+export async function findObjectAt(conuid: string | null, lineText: string, column: number): Promise<{ object: HintObject; startColumn: number; endColumn: number } | null> {
+  const source = conuid ? sources.get(conuid) : undefined;
+  if (!source || !conuid) return null;
+  const pointed = nameAt(lineText, column);
+  if (!pointed) return null;
+  // 앞에 `.` 으로 이어진 이름이 있으면 그것이 스키마여야 한다
+  if (pointed.qualifier !== undefined && !same(pointed.qualifier, source.schema)) return null;
+  const object = (await loadObjects(conuid, source, source.schema)).find((item) => same(item.name, pointed.name));
+  return object ? { object, startColumn: pointed.start + 1, endColumn: pointed.end + 1 } : null;
+}
+
+/** 한 줄에서 column(1부터) 위치의 이름과, 바로 앞에 `.` 으로 이어진 이름(qualifier). start / end 는 줄 안의 위치(0부터) */
+function nameAt(lineText: string, column: number): { name: string; qualifier?: string; start: number; end: number } | null {
+  const tokens = [...lineText.matchAll(NAME_TOKEN)].map((match) => ({ text: match[0], start: match.index, end: match.index + match[0].length }));
+  const index = tokens.findIndex((token) => column >= token.start + 1 && column <= token.end + 1);
+  const token = tokens[index];
+  if (!token) return null;
+  const before = tokens[index - 1];
+  const joined = before && /^\s*\.\s*$/.test(lineText.slice(before.end, token.start));
+  return { name: unquote(token.text), qualifier: joined ? unquote(before.text) : undefined, start: token.start, end: token.end };
+}
+
+/* ---------- 마우스를 올린 이름의 설명 ---------- */
+
+/** 말풍선 한 줄 : 이름(테이블 / 테이블.컬럼), 종류나 유형, 설명 */
+export interface HoverInfo {
+  name: string;
+  /** 테이블 / 뷰는 table · view, 컬럼은 유형(VARCHAR(100) …) */
+  detail?: string;
+  comment?: string;
+}
+
+/**
+ * 편집기에서 offset 위치의 이름이 테이블 / 뷰 / 컬럼이면 그 설명(없으면 null). start / end 는 그 이름의 범위(문서 기준).
+ * - `별칭.컬럼` `테이블.컬럼` : 그 테이블의 컬럼
+ * - `스키마.테이블` : 그 스키마의 테이블 / 뷰
+ * - 이름만 : 이 문장이 쓰는 테이블 → 그 테이블들의 컬럼(여러 테이블에 있으면 모두) → 보고 있는 스키마의 테이블 / 뷰 → 별칭이 가리키는 테이블
+ */
+export async function describeAt(conuid: string | null, text: string, offset: number): Promise<{ items: HoverInfo[]; start: number; end: number } | null> {
+  const source = conuid ? sources.get(conuid) : undefined;
+  if (!source || !conuid) return null;
+  const lineStart = text.lastIndexOf('\n', offset - 1) + 1;
+  const lineEnd = text.indexOf('\n', offset);
+  const pointed = nameAt(text.slice(lineStart, lineEnd < 0 ? text.length : lineEnd), offset - lineStart + 1);
+  if (!pointed) return null;
+  const start = lineStart + pointed.start;
+
+  const dialect = getDialect(source.dbType);
+  const result: CompletionResult = complete(text, lineStart + pointed.end, { dialect: dialect.id });
+  if (result.inLiteral) return null;
+  // 그 자리에서 쓸 수 있는 테이블이 먼저, 그다음 이 문장이 쓴 테이블 전부
+  // (자리 분석은 가리킨 이름 자신 — 테이블 이름, 별칭 — 을 입력 중인 글자로 보고 뺀다)
+  const statement = statementAt(text, start, dialect);
+  const tables: TableRef[] = [...result.tables, ...(statement ? parse(statement.text, { dialect: dialect.id }).flatMap((item) => item.tables) : [])];
+
+  const findSchema = (name: string | undefined) => source.schemas.find((item) => same(item, name));
+  const objectOf = async (schema: string, name: string) => (await loadObjects(conuid, source, schema)).find((item) => same(item.name, name));
+  const objectInfo = (object: HintObject): HoverInfo => ({ name: object.name, detail: object.type, comment: object.remarks });
+  /** 테이블 참조의 컬럼 가운데 이름이 같은 것 */
+  const columnOf = async (ref: Pick<TableRef, 'kind' | 'schema' | 'name'>, name: string): Promise<HoverInfo | null> => {
+    if (ref.kind !== 'table') return null;
+    const schema = findSchema(ref.schema) ?? source.schema;
+    const object = await objectOf(schema, ref.name);
+    const column = object && (await loadColumns(conuid, source, schema, object)).find((item) => same(item.name, name));
+    return column ? { name: `${object.name}.${column.name}`, detail: column.typeAndLength, comment: column.comment } : null;
+  };
+  const tableRef = (name: string) => tables.find((item) => same(item.alias, name)) ?? tables.find((item) => same(item.name, name));
+
+  let items: HoverInfo[] = [];
+  const { name, qualifier } = pointed;
+  if (qualifier !== undefined) {
+    const ref = tableRef(qualifier);
+    const column = await columnOf(ref ?? { kind: 'table', name: qualifier }, name);
+    if (column) items = [column];
+    else {
+      const schema = findSchema(qualifier);
+      const object = schema && await objectOf(schema, name);
+      if (object) items = [objectInfo(object)];
+    }
+  } else {
+    const used = tables.find((item) => item.kind === 'table' && same(item.name, name));
+    const object = used && await objectOf(findSchema(used.schema) ?? source.schema, used.name);
+    if (object) items = [objectInfo(object)];
+    else {
+      const columns = (await Promise.all(tables.map((ref) => columnOf(ref, name)))).filter((item): item is HoverInfo => item !== null);
+      // 같은 테이블을 두 번 쓴 문장(self join)은 한 번만 보여 준다
+      items = columns.filter((item, index) => columns.findIndex((other) => other.name === item.name) === index);
+      if (items.length === 0) {
+        const alias = tables.find((item) => item.kind === 'table' && same(item.alias, name));
+        const target = alias ? await objectOf(findSchema(alias.schema) ?? source.schema, alias.name) : await objectOf(source.schema, name);
+        if (target) items = [objectInfo(target)];
+      }
+    }
+  }
+  return items.length > 0 ? { items, start, end: lineStart + pointed.end } : null;
+}
+
+/** 말풍선에 넣을 글(markdown). 이름은 코드로, 설명은 markdown 기호를 글자 그대로 보여 준다 */
+export function hoverMarkdown(info: HoverInfo): string {
+  const head = [`\`${info.name.replace(/`/g, '')}\``, info.detail].filter(Boolean).join(' · ');
+  const comment = (info.comment ?? '').trim().replace(/[\\`*_{}[\]()#+\-.!|<>~]/g, '\\$&').replace(/\r?\n/g, '  \n');
+  return comment ? `${head}  \n${comment}` : head;
+}
+
 /* ---------- Monaco 연결 ---------- */
 
 /** 편집기 모델 경로(varsql-sql/{conuid}/{sqlId}.sql)에서 conuid */
@@ -208,6 +326,19 @@ export function registerSqlCompletion() {
     function: monaco.languages.CompletionItemKind.Function,
     type: monaco.languages.CompletionItemKind.TypeParameter,
   };
+  // 마우스를 올리면 테이블 / 뷰 / 컬럼의 설명을 보여 준다
+  monaco.languages.registerHoverProvider('sql', {
+    provideHover: async (model, position) => {
+      const found = await describeAt(conuidOfModelPath(model.uri.path), model.getValue(), model.getOffsetAt(position));
+      if (!found) return null;
+      const from = model.getPositionAt(found.start);
+      const to = model.getPositionAt(found.end);
+      return {
+        range: { startLineNumber: from.lineNumber, startColumn: from.column, endLineNumber: to.lineNumber, endColumn: to.column },
+        contents: found.items.map((item) => ({ value: hoverMarkdown(item) })),
+      };
+    },
+  });
   monaco.languages.registerCompletionItemProvider('sql', {
     triggerCharacters: ['.'],
     provideCompletionItems: async (model, position) => {

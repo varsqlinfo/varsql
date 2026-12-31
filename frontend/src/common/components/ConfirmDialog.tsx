@@ -79,9 +79,10 @@ export function ConfirmHost() {
         <h2 id={titleId} className="text-base font-semibold">{current.title ?? t('확인')}</h2>
         <p id={messageId} className="mt-2 text-sm whitespace-pre-line text-muted-foreground">{current.message}</p>
         <div className="mt-5 flex justify-end gap-2">
-          <Button ref={cancelRef} variant="outline" onClick={() => close('cancel')}>{current.cancelLabel ?? t('취소')}</Button>
-          {current.secondaryLabel && <Button variant="outline" onClick={() => close('secondary')}>{current.secondaryLabel}</Button>}
+          {/* 버튼 순서 : 실행 → 다른 선택 → 취소(항상 오른쪽 끝) */}
           <Button variant={current.destructive ? 'destructive' : 'default'} onClick={() => close('confirm')}>{current.confirmLabel ?? t('확인')}</Button>
+          {current.secondaryLabel && <Button variant="outline" onClick={() => close('secondary')}>{current.secondaryLabel}</Button>}
+          <Button ref={cancelRef} variant="outline" onClick={() => close('cancel')}>{current.cancelLabel ?? t('취소')}</Button>
         </div>
       </div>
     </div>

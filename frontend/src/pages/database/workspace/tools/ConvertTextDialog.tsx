@@ -140,7 +140,6 @@ export function ConvertTextDialog({ conuid, open, initialText, onClose, onInsert
         <CircleHelp />
         {t('도움말')}
       </Button>
-      <Button variant="outline" onClick={onClose}>{t('취소')}</Button>
       <Button
         variant="outline"
         disabled={busy}
@@ -159,6 +158,7 @@ export function ConvertTextDialog({ conuid, open, initialText, onClose, onInsert
       >
         {t('편집기에 넣기')}
       </Button>
+      <Button variant="outline" onClick={onClose}>{t('취소')}</Button>
     </>
   );
 

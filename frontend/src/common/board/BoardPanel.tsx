@@ -341,8 +341,8 @@ export function ArticleDetail({ api, articleId, onBack, onEdit, onDeleted, onCha
                               <div className="flex flex-col gap-1">
                                 <LazyRichEditor label={t('댓글 고치기')} compact height={180} value={editing.text} onChange={(text) => setEditing((prev) => prev && { ...prev, text })} />
                                 <div className="flex justify-end gap-1">
-                                  <Button size="sm" variant="ghost" onClick={() => setEditing(null)}>{t('취소')}</Button>
                                   <Button size="sm" disabled={busy} onClick={saveEdit}>{t('저장')}</Button>
+                                  <Button size="sm" variant="ghost" onClick={() => setEditing(null)}>{t('취소')}</Button>
                                 </div>
                               </div>
                             )
@@ -369,8 +369,8 @@ export function ArticleDetail({ api, articleId, onBack, onEdit, onDeleted, onCha
                           <div className="mt-1 flex flex-col gap-1">
                             <LazyRichEditor label={t('{0} 댓글에 답글', item.authorName ?? '')} compact height={160} value={reply.text} onChange={(text) => setReply((prev) => prev && { ...prev, text })} />
                             <div className="flex justify-end gap-1">
-                              <Button size="sm" variant="ghost" onClick={() => setReply(null)}>{t('취소')}</Button>
                               <Button size="sm" disabled={busy || isBlankContent(reply.text)} onClick={saveReply}>{t('답글 쓰기')}</Button>
+                              <Button size="sm" variant="ghost" onClick={() => setReply(null)}>{t('취소')}</Button>
                             </div>
                           </div>
                         )}
@@ -442,11 +442,11 @@ export function ArticleWrite({ api, article, draft, onCancel, onSaved }: { api: 
     <section aria-label={article ? t('글 고치기') : t('글쓰기')} className="flex min-w-0 flex-col gap-3">
       <div className="flex items-center gap-1.5">
         <h2 className="mr-auto text-base font-semibold">{article ? t('글 고치기') : t('글쓰기')}</h2>
-        <Button size="sm" variant="outline" onClick={onCancel}>{t('취소')}</Button>
         <Button size="sm" disabled={busy} onClick={() => void save()}>
           <Save />
           {t('저장')}
         </Button>
+        <Button size="sm" variant="outline" onClick={onCancel}>{t('취소')}</Button>
       </div>
       <TextField
         id="board-title"

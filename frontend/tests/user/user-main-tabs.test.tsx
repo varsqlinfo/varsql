@@ -117,6 +117,17 @@ describe('사용자 메인 DB 탭', () => {
     await waitFor(() => expect(mounts.count).toEqual({ a: 2 }));
   });
 
+  it('F11 은 브라우저의 전체 화면으로 바뀌지 않게 막고, 화면은 다시 부르지 않는다', async () => {
+    render(<UserMainPage />);
+    await waitFor(() => expect(mounts.count).toEqual({ a: 1 }));
+    const event = new KeyboardEvent('keydown', { key: 'F11', bubbles: true, cancelable: true });
+    await act(async () => {
+      window.dispatchEvent(event);
+    });
+    expect(event.defaultPrevented).toBe(true);
+    expect(mounts.count).toEqual({ a: 1 });
+  });
+
   it('새로 고침 키 판별', () => {
     expect(isRefreshKey({ key: 'F5', ctrlKey: false, metaKey: false, altKey: false })).toBe(true);
     expect(isRefreshKey({ key: 'F5', ctrlKey: true, metaKey: false, altKey: false })).toBe(true);

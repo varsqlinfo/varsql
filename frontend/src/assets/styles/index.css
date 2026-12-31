@@ -206,12 +206,8 @@
 /* 마우스가 없는 화면(터치)에서는 항상 보인다 */
 @media (hover: none) { .code-copy-btn { opacity: 1; } }
 
-/*
- * 트리 끌어 놓기 표시(@daracl/tree 가 body 에 붙이는 .dt-drag-helper).
- * 원래는 position: absolute 라 끌기 시작할 때(위치를 주기 전)와 화면 아래 · 오른쪽 끝에서 문서 크기를 늘려
- * 스크롤 막대가 생겼다 없어지며 화면이 흔들린다. fixed 로 두어 문서 크기에 영향을 주지 않게 한다.
- */
-body > .dt-drag-helper { position: fixed; pointer-events: none; }
+/* SQL 편집기 : Ctrl 을 누른 채 올린 테이블 / 뷰 이름(누르면 메타 정보를 보여 준다) */
+.monaco-editor .varsql-object-link { color: var(--color-primary); text-decoration: underline; text-underline-position: under; cursor: pointer; }
 
 /* 트리 노드 버튼의 아이콘(DaraTreeView buttons). 글자색을 따르도록 mask 로 그린다 */
 .daracl-tree .dt-node-button > i.varsql-tree-icon { width: 14px; background-color: currentColor; -webkit-mask: var(--varsql-tree-icon) center / 14px 14px no-repeat; mask: var(--varsql-tree-icon) center / 14px 14px no-repeat; }

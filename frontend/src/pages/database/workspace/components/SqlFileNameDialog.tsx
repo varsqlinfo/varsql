@@ -53,8 +53,8 @@ function NameForm({ mode, initialTitle, onClose, onSubmit, focusAfterSave }: Omi
       finalFocus={() => savedRef.current && !!focusAfterSave?.()}
       footer={(
         <>
-          <Button variant="outline" onClick={onClose}>{t('취소')}</Button>
           <Button onClick={submit} disabled={saving}>{saving ? t('저장 중…') : t('저장')}</Button>
+          <Button variant="outline" onClick={onClose}>{t('취소')}</Button>
         </>
       )}
     >

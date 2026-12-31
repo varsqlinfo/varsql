@@ -105,8 +105,8 @@ function SendNoteForm({ onClose, initialContent }: { onClose: () => void; initia
       initialFocusId="send-note-search"
       footer={(
         <>
-          <Button variant="outline" onClick={onClose}>{t('취소')}</Button>
           <Button onClick={submit} disabled={sending}>{sending ? t('보내는 중…') : t('보내기')}</Button>
+          <Button variant="outline" onClick={onClose}>{t('취소')}</Button>
         </>
       )}
     >

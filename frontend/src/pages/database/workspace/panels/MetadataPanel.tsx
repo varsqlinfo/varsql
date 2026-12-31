@@ -8,6 +8,7 @@ import { DaraGrid } from '@daracl/grid-react';
 import { RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
+import { useInitialFitFields } from '@/common/components/grid/fitFields';
 import { GRID_SEARCH, WORKSPACE_GRID_BODY, WORKSPACE_GRID_STYLE } from '@/common/components/grid/gridSearch';
 import { selectedRowIds } from '@/common/components/grid/gridSelection';
 import { LazyCodeViewer } from '@/common/components/SqlEditor/LazyCodeViewer';
@@ -22,7 +23,8 @@ import { TemplateResultDialog } from '../tools/ObjectDialogs';
 import { COLUMN_SQL_KINDS, generateColumnSql } from '../tools/sqlGen';
 import { generateFromTemplate, parseUserTemplates } from '../tools/userTemplates';
 
-const columnFields = [
+// width 는 비율이다. 처음 그릴 때 패널 넓이에 맞춰 나눈다(useInitialFitFields)
+const COLUMN_FIELDS = [
   { name: 'name', label: t('컬럼'), width: 140 },
   { name: 'typeAndLength', label: t('유형'), width: 110 },
   { name: 'nullable', label: 'Null', width: 50 },
@@ -194,6 +196,8 @@ export function MetadataPanel({ panel }: PanelComponentProps) {
   };
 
   const height = Math.max(80, Math.floor(panel.height) - HEAD_HEIGHT);
+  // 컬럼 넓이 : 처음 그릴 때 패널 넓이에 맞춘다(그 뒤에는 그대로 — 좁히면 가로 스크롤)
+  const columnFields = useInitialFitFields(COLUMN_FIELDS, panel.width);
 
   return (
     <div className="flex h-full flex-col" style={{ height: panel.height }}>
